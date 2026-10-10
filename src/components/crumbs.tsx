@@ -42,12 +42,12 @@ export async function Crumbs({
           className="flex items-center gap-1"
         >
           {index > 0 ? (
-            <ChevronRight size={14} className="text-muted-fg" />
+            <ChevronRight size={14} className="text-muted-foreground" />
           ) : null}
           {item.href ? (
             <Link
               href={item.href}
-              className="text-muted-fg hover:text-fg hover:underline"
+              className="text-muted-foreground hover:text-foreground hover:underline"
             >
               {item.label}
             </Link>

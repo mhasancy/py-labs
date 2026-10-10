@@ -44,8 +44,8 @@ export function Blocks({
             return (
               <aside
                 key={index}
-                className={`prose-lesson w-full max-w-none my-5 rounded-md border-l-4 bg-bg-subtle/40 px-4 py-3 text-md ${
-                  block.tone === "warn" ? "border-warn" : "border-primary"
+                className={`prose-lesson w-full max-w-none my-5 rounded-md border-l-4 bg-muted px-4 py-3 text-md ${
+                  block.tone === "warn" ? "border-warning" : "border-primary"
                 }`}
                 dangerouslySetInnerHTML={{ __html: block.html }}
               />
@@ -56,11 +56,11 @@ export function Blocks({
             return (
               <div key={index} className="my-5">
                 {cleanCaption && (
-                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-fg">
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {cleanCaption}
                   </p>
                 )}
-                <pre className="overflow-x-auto rounded-md border border-dashed border-primary/40 bg-primary/5 p-3 font-mono text-code leading-relaxed">
+                <pre className="overflow-x-auto rounded-md border border-dashed border-primary-border bg-primary-subtle p-3 font-mono text-code leading-relaxed">
                   {block.code}
                 </pre>
               </div>
@@ -71,13 +71,13 @@ export function Blocks({
             return (
               <figure key={index} className="my-6">
                 {block.caption && (
-                  <figcaption className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-fg">
+                  <figcaption className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {block.caption}
                   </figcaption>
                 )}
                 <div className="overflow-x-auto rounded-md border border-border">
                   <table className="w-full border-collapse text-sm">
-                    <thead className="bg-bg-subtle/50">
+                    <thead className="bg-muted">
                       <tr>
                         {block.headers.map((header) => (
                           <th
@@ -91,7 +91,7 @@ export function Blocks({
                     </thead>
                     <tbody>
                       {block.rows.map((row, rowIndex) => (
-                        <tr key={rowIndex} className="odd:bg-bg-subtle/20">
+                        <tr key={rowIndex} className="odd:bg-muted">
                           {row.map((cell, cellIndex) => (
                             <td
                               key={cellIndex}

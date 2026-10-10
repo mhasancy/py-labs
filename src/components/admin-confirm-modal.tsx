@@ -51,13 +51,13 @@ export function AdminConfirmModal({
     switch (icon) {
       case "ban":
       case "unban":
-        return <Power size={22} className={tone === "danger" || tone === "warn" ? "text-warn" : "text-primary"} />;
+        return <Power size={22} className={tone === "danger" || tone === "warn" ? "text-warning-text" : "text-primary-text"} />;
       case "logout":
-        return <LogOut size={22} className="text-warn" />;
+        return <LogOut size={22} className="text-warning-text" />;
       case "delete":
-        return <Trash2 size={22} className="text-destructive" />;
+        return <Trash2 size={22} className="text-danger-text" />;
       default:
-        return <AlertTriangle size={22} className="text-warn" />;
+        return <AlertTriangle size={22} className="text-warning-text" />;
     }
   };
 
@@ -69,17 +69,17 @@ export function AdminConfirmModal({
             <div
               className={`p-2.5 rounded-full ${
                 tone === "danger"
-                  ? "bg-destructive/10 text-destructive"
+                  ? "bg-danger-subtle text-danger-text"
                   : tone === "warn"
-                    ? "bg-warn/10 text-warn"
-                    : "bg-primary/10 text-primary"
+                    ? "bg-warning-subtle text-warning-text"
+                    : "bg-primary-subtle text-primary-text"
               }`}
             >
               {getIcon()}
             </div>
             <DialogTitle className="text-lg font-semibold">{title}</DialogTitle>
           </div>
-          <DialogDescription className="mt-2 text-sm text-muted-fg leading-relaxed">
+          <DialogDescription className="mt-2 text-sm text-muted-foreground leading-relaxed">
             {description}
           </DialogDescription>
         </DialogHeader>

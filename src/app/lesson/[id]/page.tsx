@@ -409,7 +409,7 @@ export default async function LessonPage({
             <h1 className="text-3xl font-semibold tracking-tight">
               {lesson.title}
             </h1>
-            <p className="mt-2 text-lg text-muted-fg">{lesson.summary}</p>
+            <p className="mt-2 text-lg text-muted-foreground">{lesson.summary}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {user ? (
@@ -442,9 +442,9 @@ export default async function LessonPage({
       </div>
 
       {lesson.keyPoints?.length ? (
-        <section className="my-8 rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-5">
+        <section className="my-8 rounded-xl border border-primary-border bg-primary-subtle p-4 sm:p-5">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <CheckCircle2 size={16} className="text-primary" /> Key points
+            <CheckCircle2 size={16} className="text-primary-text" /> Key points
           </h2>
           <ul className="mt-3 space-y-1.5 text-md">
             {lesson.keyPoints.map((point) => (

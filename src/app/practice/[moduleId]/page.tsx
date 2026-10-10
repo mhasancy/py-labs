@@ -124,10 +124,10 @@ export default async function PracticeModulePage({
         }
       />
 
-      <Card className="space-y-2 border-primary/25 bg-primary/5">
+      <Card className="space-y-2 border-primary-border bg-primary-subtle">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="font-medium">Module coding progress</span>
-          <span className="tabular-nums text-muted-fg">
+          <span className="tabular-nums text-muted-foreground">
             {user ? `${passed}/${exerciseIds.length} passed` : `${exerciseIds.length} exercises available`}
           </span>
         </div>
@@ -138,14 +138,14 @@ export default async function PracticeModulePage({
       </Card>
 
       {!user ? (
-        <Card className="space-y-4 p-6 sm:p-8 text-center border-ctp-yellow/30 bg-ctp-yellow/5" data-testid="practice-locked">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ctp-yellow/10 text-ctp-yellow">
+        <Card className="space-y-4 p-6 sm:p-8 text-center border-warning-border bg-warning-subtle" data-testid="practice-locked">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-warning-subtle text-warning-text">
             <Lock className="h-7 w-7" />
           </div>
           <div className="space-y-1.5 max-w-lg mx-auto">
-            <h2 className="text-xl font-semibold text-fg">Coding Practice Locked</h2>
-            <p className="text-sm text-muted-fg leading-relaxed">
-              Sign in to unlock interactive Python coding drills and labs for <strong className="text-fg">{courseModule.title}</strong>, run automated checks, and earn XP.
+            <h2 className="text-xl font-semibold text-foreground">Coding Practice Locked</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Sign in to unlock interactive Python coding drills and labs for <strong className="text-foreground">{courseModule.title}</strong>, run automated checks, and earn XP.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
@@ -158,14 +158,14 @@ export default async function PracticeModulePage({
           </div>
         </Card>
       ) : isPracticeLocked ? (
-        <Card className="space-y-4 p-6 sm:p-8 text-center border-ctp-yellow/30 bg-ctp-yellow/5" data-testid="practice-locked">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ctp-yellow/10 text-ctp-yellow">
+        <Card className="space-y-4 p-6 sm:p-8 text-center border-warning-border bg-warning-subtle" data-testid="practice-locked">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-warning-subtle text-warning-text">
             <Lock className="h-7 w-7" />
           </div>
           <div className="space-y-1.5 max-w-lg mx-auto">
-            <h2 className="text-xl font-semibold text-fg">Module Practice Locked</h2>
-            <p className="text-sm text-muted-fg leading-relaxed">
-              To unlock coding practice for <strong className="text-fg">{courseModule.title}</strong>, you must first complete all lessons (including required reading time) and pass all lesson quizzes in this module ({courseModule.lessons.length - incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - incompleteQuizzes.length}/{courseModule.lessons.length} quizzes complete).
+            <h2 className="text-xl font-semibold text-foreground">Module Practice Locked</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              To unlock coding practice for <strong className="text-foreground">{courseModule.title}</strong>, you must first complete all lessons (including required reading time) and pass all lesson quizzes in this module ({courseModule.lessons.length - incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - incompleteQuizzes.length}/{courseModule.lessons.length} quizzes complete).
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">

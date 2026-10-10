@@ -66,10 +66,10 @@ export function AdminUserActions({
 
   // Single compact identity row — shown once inside each modal body
   const learnerIdentityTarget = (
-    <div className="rounded-lg bg-bg-subtle border border-border/70 px-3 py-2.5 text-sm flex items-center justify-between gap-3 my-1 min-w-0">
-      <span className="font-sans text-sm text-fg/90 truncate">{name}</span>
+    <div className="rounded-lg bg-muted border border-border px-3 py-2.5 text-sm flex items-center justify-between gap-3 my-1 min-w-0">
+      <span className="font-sans text-sm text-foreground truncate">{name}</span>
       {activeUsername ? (
-        <span className="font-sans text-xs text-fg/90 shrink-0">@{activeUsername}</span>
+        <span className="font-sans text-xs text-foreground shrink-0">@{activeUsername}</span>
       ) : null}
     </div>
   );
@@ -77,7 +77,7 @@ export function AdminUserActions({
   const modals = (
     <>
       {message ? (
-        <span className="text-xs text-muted-fg" role="status">
+        <span className="text-xs text-muted-foreground" role="status">
           {message}
         </span>
       ) : null}
@@ -229,7 +229,7 @@ export function AdminUserActions({
       <User size={14} />
       <span>Edit Name</span>
       {activeForceName ? (
-        <span className="w-2 h-2 rounded-full bg-ctp-yellow shrink-0" title="Force name change active" />
+        <span className="w-2 h-2 rounded-full bg-warning shrink-0" title="Force name change active" />
       ) : null}
     </Button>
   );

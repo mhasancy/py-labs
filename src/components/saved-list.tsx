@@ -60,11 +60,11 @@ export function SavedList({ groups }: SavedListProps) {
               {group.items.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 sm:px-4 transition-colors hover:border-primary/45"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 sm:px-4 transition-colors hover:border-primary-border"
                 >
                   <Link
                     href={item.href}
-                    className="min-w-0 flex-1 truncate text-sm font-medium hover:text-primary hover:underline"
+                    className="min-w-0 flex-1 truncate text-sm font-medium hover:text-primary-text hover:underline"
                     data-testid={`link-saved-${item.id}`}
                   >
                     {item.title}

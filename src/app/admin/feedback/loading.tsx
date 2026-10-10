@@ -11,7 +11,7 @@ export default function AdminFeedbackLoading() {
       {/* Crumbs */}
       <div className="flex items-center gap-2">
         <Skeleton className="h-4 w-24" />
-        <span className="text-muted-fg/40">/</span>
+        <span className="text-muted-foreground">/</span>
         <Skeleton className="h-4 w-20" />
       </div>
 

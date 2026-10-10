@@ -96,13 +96,13 @@ export default async function BookmarksPage() {
         lead="Quickly access lessons, reference entries, and cheat sheets you have saved to return to."
       />
       <div className="flex items-center justify-between border-b border-border pb-3">
-        <div className="flex items-center gap-2 text-sm text-muted-fg">
-          <Bookmark size={16} className="text-primary" />
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Bookmark size={16} className="text-primary-text" />
           <span>
-            <strong className="text-fg">{totalBookmarks}</strong> saved item{totalBookmarks === 1 ? "" : "s"}
+            <strong className="text-foreground">{totalBookmarks}</strong> saved item{totalBookmarks === 1 ? "" : "s"}
           </span>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+        <div className="flex items-center gap-1.5 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-medium text-primary-text">
           <Sparkles size={12} />
           <span>Persistent across devices</span>
         </div>

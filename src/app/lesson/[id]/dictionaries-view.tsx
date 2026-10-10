@@ -35,7 +35,7 @@ import lessonData from "../../../../content/lessons/dictionaries.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -142,18 +142,18 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
   return (
     <div className="space-y-12 pb-16">
       {/* 1. Header Hero with Stats */}
-      <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card/90 to-ctp-yellow/5 p-6 sm:p-8 lg:p-10 shadow-sm">
+      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card via-card to-warning-subtle p-6 sm:p-8 lg:p-10 shadow-sm">
         <div className="relative z-10 space-y-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-yellow/30 bg-ctp-yellow/10 px-3 py-1 text-xs font-semibold text-ctp-yellow">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-warning-border bg-warning-subtle px-3 py-1 text-xs font-semibold text-warning-text">
               <Key className="h-3.5 w-3.5" />
               Module 04 &bull; Lesson 02
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text">
               <Zap className="h-3.5 w-3.5" />
               PEP 468 Compact Hash Tables
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-green/30 bg-ctp-green/10 px-3 py-1 text-xs font-semibold text-ctp-green">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-subtle px-3 py-1 text-xs font-semibold text-success-text">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Python 3.7+ Guaranteed Order
             </span>
@@ -172,9 +172,9 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
 
           {/* Quick Stats Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
-            <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
+            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Clock className="h-4 w-4 text-primary" />
+                <Clock className="h-4 w-4 text-primary-text" />
                 Est. Duration
               </div>
               <p className="mt-2 text-2xl font-bold text-foreground">
@@ -183,27 +183,27 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
               <p className="text-xs text-muted-foreground mt-0.5">Deep architectural dive</p>
             </div>
 
-            <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
+            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Key className="h-4 w-4 text-ctp-yellow" />
+                <Key className="h-4 w-4 text-warning-text" />
                 Key Invariant
               </div>
               <p className="mt-2 text-2xl font-bold text-foreground">Hashable</p>
               <p className="text-xs text-muted-foreground mt-0.5">Immutable keys only</p>
             </div>
 
-            <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
+            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Cpu className="h-4 w-4 text-ctp-green" />
+                <Cpu className="h-4 w-4 text-success-text" />
                 Lookup Cost
               </div>
               <p className="mt-2 text-2xl font-bold text-foreground">O(1)</p>
               <p className="text-xs text-muted-foreground mt-0.5">Hash table direct index</p>
             </div>
 
-            <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
+            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <ListChecks className="h-4 w-4 text-ctp-lavender" />
+                <ListChecks className="h-4 w-4 text-info-text" />
                 Challenges
               </div>
               <p className="mt-2 text-2xl font-bold text-foreground">
@@ -215,15 +215,15 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
 
           {/* Learning Objectives */}
           {enriched.learning_objectives && enriched.learning_objectives.length > 0 && (
-            <div className="rounded-2xl border border-border/70 bg-background/40 p-5 mt-4">
+            <div className="rounded-2xl border border-border bg-background p-5 mt-4">
               <h2 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2 mb-3">
-                <Sparkles className="h-4 w-4 text-ctp-yellow" />
+                <Sparkles className="h-4 w-4 text-warning-text" />
                 What You Will Master
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {enriched.learning_objectives.map((obj: string, i: number) => (
                   <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-4 w-4 text-primary-text shrink-0 mt-0.5" />
                     <span>{obj}</span>
                   </div>
                 ))}
@@ -234,12 +234,12 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* 2. Sticky Sub-Nav with Scrollspy & Chevrons */}
-      <div className="sticky top-16 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-background/90 backdrop-blur-md border-y border-border/60 py-2.5">
+      <div className="sticky top-16 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-background backdrop-blur-md border-y border-border-subtle py-2.5">
         <div className="relative flex items-center max-w-7xl mx-auto">
           <button
             onClick={() => handleNavScroll("left")}
             aria-label="Scroll left"
-            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border/60 bg-card hover:bg-accent text-muted-foreground hover:text-foreground mr-2 shrink-0 ${focusRing}`}
+            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border-subtle bg-card hover:bg-accent text-muted-foreground hover:text-foreground mr-2 shrink-0 ${focusRing}`}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -257,7 +257,7 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
                   className={`px-3 py-1.5 rounded-full font-medium whitespace-nowrap transition-colors shrink-0 ${focusRing} ${
                     isActive
                       ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent"
                   }`}
                 >
                   {item.label}
@@ -269,7 +269,7 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
           <button
             onClick={() => handleNavScroll("right")}
             aria-label="Scroll right"
-            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border/60 bg-card hover:bg-accent text-muted-foreground hover:text-foreground ml-2 shrink-0 ${focusRing}`}
+            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border-subtle bg-card hover:bg-accent text-muted-foreground hover:text-foreground ml-2 shrink-0 ${focusRing}`}
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -278,8 +278,8 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 3. Section 01: Deep Foundations */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Layers className="h-6 w-6 text-primary" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Layers className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             01 / Deep Architectural Foundations
           </h2>
@@ -299,8 +299,8 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
               class attribute tables (<code>__dict__</code>), function keyword arguments (<code>**kwargs</code>), and global variable scopes
               (<code>globals()</code>) are all implemented directly as Python dictionaries.
             </p>
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs space-y-2">
-              <span className="font-semibold text-primary flex items-center gap-1.5">
+            <div className="rounded-xl border border-primary-border bg-primary-subtle p-4 text-xs space-y-2">
+              <span className="font-semibold text-primary-text flex items-center gap-1.5">
                 <Zap className="h-4 w-4" />
                 Guaranteed Insertion Order (Python 3.7+ / PEP 468)
               </span>
@@ -311,26 +311,26 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card/60 p-5 space-y-3">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-ctp-green" />
+              <ShieldCheck className="h-4 w-4 text-success-text" />
               Dictionary Invariant Rules
             </h3>
             <ul className="space-y-2.5 text-xs text-muted-foreground">
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-success mt-1.5 shrink-0" />
                 <span><strong>Key Immutability:</strong> Keys must be hashable (implementing <code>__hash__()</code> and <code>__eq__()</code>). Strings, numbers, and frozen tuples are allowed; lists and dicts are not.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-success mt-1.5 shrink-0" />
                 <span><strong>Key Uniqueness:</strong> Inserting a duplicate key silently overwrites the previous value at that key.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-success mt-1.5 shrink-0" />
                 <span><strong>Value Arbitrariness:</strong> Values can be any Python object, mutable or immutable, nested to arbitrary depth.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-success mt-1.5 shrink-0" />
                 <span><strong>Dynamic View Objects:</strong> <code>keys()</code>, <code>values()</code>, and <code>items()</code> return live views that reflect updates without copying memory.</span>
               </li>
             </ul>
@@ -340,20 +340,20 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 4. Section 02: Syntax Anatomy */}
       <section id="syntax-anatomy" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Terminal className="h-6 w-6 text-ctp-lavender" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Terminal className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             02 / Syntax Anatomy &amp; Construction Paradigms
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-border/70 bg-card p-5 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">Literal &amp; Constructor</span>
-              <span className="text-[10px] font-mono text-muted-foreground">Standard &amp; Clean</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">Literal &amp; Constructor</span>
+              <span className="text-3xs font-mono text-muted-foreground">Standard &amp; Clean</span>
             </div>
-            <pre className="text-xs font-mono bg-muted/50 p-3 rounded-lg border border-border/50 text-foreground overflow-x-auto">
+            <pre className="text-xs font-mono bg-muted p-3 rounded-lg border border-border-subtle text-foreground overflow-x-auto">
 {`# 1. Standard literal syntax
 user = {"id": 101, "role": "admin", "active": True}
 
@@ -369,12 +369,12 @@ pairs = dict([("region", "us-east-1"), ("tier", "p2")])`}
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/70 bg-card p-5 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-ctp-yellow">Zip Pairing &amp; Comprehensions</span>
-              <span className="text-[10px] font-mono text-muted-foreground">Dynamic Generation</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-warning-text">Zip Pairing &amp; Comprehensions</span>
+              <span className="text-3xs font-mono text-muted-foreground">Dynamic Generation</span>
             </div>
-            <pre className="text-xs font-mono bg-muted/50 p-3 rounded-lg border border-border/50 text-foreground overflow-x-auto">
+            <pre className="text-xs font-mono bg-muted p-3 rounded-lg border border-border-subtle text-foreground overflow-x-auto">
 {`# 1. Parallel iterable pairing with zip()
 headers = ["Host", "User-Agent", "Accept"]
 values = ["api.pylabs.org", "curl/8.1", "*/*"]
@@ -393,14 +393,14 @@ squares = {x: x**2 for x in range(6) if x % 2 == 0}
 
       {/* 5. Section 03: CPython Hash Table & Compact Dict Architecture */}
       <section id="execution-architecture" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Cpu className="h-6 w-6 text-ctp-green" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Cpu className="h-6 w-6 text-success-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             03 / CPython Architecture: The PEP 468 Compact Hash Table
           </h2>
         </div>
 
-        <div className="rounded-2xl border border-border/70 bg-card p-6 space-y-6">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-6">
           <div className="space-y-3">
             <h3 className="text-base font-bold text-foreground">
               How PEP 468 Slashed Dict Memory by 25% and Guaranteed Order
@@ -415,11 +415,11 @@ squares = {x: x**2 for x in range(6) if x % 2 == 0}
 
           {/* Architecture Comparison Diagram */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="rounded-xl border border-ctp-red/30 bg-ctp-red/5 p-4 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-ctp-red">
+            <div className="rounded-xl border border-danger-border bg-danger-subtle p-4 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-danger-text">
                 Legacy Sparse Table (Python &lt; 3.6): 24-Byte Waste
               </span>
-              <pre className="text-xs font-mono bg-background/80 p-3 rounded border border-border/60 text-muted-foreground overflow-x-auto">
+              <pre className="text-xs font-mono bg-background p-3 rounded border border-border-subtle text-muted-foreground overflow-x-auto">
 {`Slot  Hash       Key        Value
 ------------------------------------------
 0     -          EMPTY      EMPTY    <-- 24 bytes wasted!
@@ -432,11 +432,11 @@ Result: Massive memory waste + Non-deterministic order`}
               </pre>
             </div>
 
-            <div className="rounded-xl border border-ctp-green/30 bg-ctp-green/5 p-4 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
+            <div className="rounded-xl border border-success-border bg-success-subtle p-4 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-success-text">
                 Modern Compact Dict (PEP 468, 3.7+): Dense + Sparse
               </span>
-              <pre className="text-xs font-mono bg-background/80 p-3 rounded border border-border/60 text-foreground overflow-x-auto">
+              <pre className="text-xs font-mono bg-background p-3 rounded border border-border-subtle text-foreground overflow-x-auto">
 {`# 1. Sparse Indices Array (tiny int8 integers):
 indices = [-1,  0, -1,  1, -1, -1, -1, -1]  # 1 byte each!
 
@@ -452,15 +452,15 @@ Result: 20-25% RAM savings + Strict Insertion Order!`}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs pt-2">
-            <div className="p-3.5 rounded-xl border border-border/60 bg-muted/30">
+            <div className="p-3.5 rounded-xl border border-border-subtle bg-muted">
               <p className="font-semibold text-foreground mb-1">1. Hash Computation</p>
               <p className="text-muted-foreground">CPython calls <code>hash(key)</code>. SipHash randomized per process prevents HashDoS collision attacks.</p>
             </div>
-            <div className="p-3.5 rounded-xl border border-border/60 bg-muted/30">
+            <div className="p-3.5 rounded-xl border border-border-subtle bg-muted">
               <p className="font-semibold text-foreground mb-1">2. Sparse Index Lookup</p>
               <p className="text-muted-foreground"><code>slot = hash &amp; (table_size - 1)</code>. Reads the byte at <code>indices[slot]</code>.</p>
             </div>
-            <div className="p-3.5 rounded-xl border border-border/60 bg-muted/30">
+            <div className="p-3.5 rounded-xl border border-border-subtle bg-muted">
               <p className="font-semibold text-foreground mb-1">3. Dense Array Access</p>
               <p className="text-muted-foreground">Uses the index to directly fetch <code>entries[index]</code>. Checks identity (<code>is</code>) then equality (<code>==</code>).</p>
             </div>
@@ -470,16 +470,16 @@ Result: 20-25% RAM savings + Strict Insertion Order!`}
 
       {/* 6. Section 04: Comparison Matrix */}
       <section id="comparison-matrix" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Boxes className="h-6 w-6 text-ctp-yellow" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Boxes className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             04 / Collection Matrix: When to Use Dict vs Others
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-sm">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="border-b border-border/70 bg-muted/50 font-bold uppercase tracking-wider text-foreground">
+            <thead className="border-b border-border bg-muted font-bold uppercase tracking-wider text-foreground">
               <tr>
                 <th className="p-3.5 sm:p-4">Data Structure</th>
                 <th className="p-3.5 sm:p-4">Key / Index Type</th>
@@ -488,36 +488,36 @@ Result: 20-25% RAM savings + Strict Insertion Order!`}
                 <th className="p-3.5 sm:p-4">Primary Use Case</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60 text-muted-foreground">
-              <tr className="bg-primary/5">
+            <tbody className="divide-y divide-border-subtle text-muted-foreground">
+              <tr className="bg-primary-subtle">
                 <td className="p-3.5 sm:p-4 font-bold text-foreground flex items-center gap-1.5">
-                  <Key className="h-3.5 w-3.5 text-primary" />
+                  <Key className="h-3.5 w-3.5 text-primary-text" />
                   <code>dict</code>
                 </td>
                 <td className="p-3.5 sm:p-4 font-mono">Any Hashable Key</td>
-                <td className="p-3.5 sm:p-4 font-mono font-semibold text-ctp-green">O(1) Avg</td>
-                <td className="p-3.5 sm:p-4 font-semibold text-ctp-green">Yes (3.7+)</td>
+                <td className="p-3.5 sm:p-4 font-mono font-semibold text-success-text">O(1) Avg</td>
+                <td className="p-3.5 sm:p-4 font-semibold text-success-text">Yes (3.7+)</td>
                 <td className="p-3.5 sm:p-4">Key-value mappings, entity records, JSON API payloads, fast associative lookup.</td>
               </tr>
               <tr>
                 <td className="p-3.5 sm:p-4 font-bold text-foreground"><code>list</code></td>
                 <td className="p-3.5 sm:p-4 font-mono">Integer Index (0..N-1)</td>
                 <td className="p-3.5 sm:p-4 font-mono">O(1) by index, O(N) by value</td>
-                <td className="p-3.5 sm:p-4 font-semibold text-ctp-green">Yes</td>
+                <td className="p-3.5 sm:p-4 font-semibold text-success-text">Yes</td>
                 <td className="p-3.5 sm:p-4">Ordered sequences, stacks, dynamic buffers, queues.</td>
               </tr>
               <tr>
                 <td className="p-3.5 sm:p-4 font-bold text-foreground"><code>set</code></td>
                 <td className="p-3.5 sm:p-4 font-mono">No keys (values only)</td>
-                <td className="p-3.5 sm:p-4 font-mono font-semibold text-ctp-green">O(1) Avg</td>
-                <td className="p-3.5 sm:p-4 text-ctp-red font-semibold">No</td>
+                <td className="p-3.5 sm:p-4 font-mono font-semibold text-success-text">O(1) Avg</td>
+                <td className="p-3.5 sm:p-4 text-danger-text font-semibold">No</td>
                 <td className="p-3.5 sm:p-4">Deduplication, membership testing, Venn set algebra.</td>
               </tr>
               <tr>
                 <td className="p-3.5 sm:p-4 font-bold text-foreground"><code>collections.defaultdict</code></td>
                 <td className="p-3.5 sm:p-4 font-mono">Any Hashable Key</td>
-                <td className="p-3.5 sm:p-4 font-mono font-semibold text-ctp-green">O(1) Avg</td>
-                <td className="p-3.5 sm:p-4 font-semibold text-ctp-green">Yes (3.7+)</td>
+                <td className="p-3.5 sm:p-4 font-mono font-semibold text-success-text">O(1) Avg</td>
+                <td className="p-3.5 sm:p-4 font-semibold text-success-text">Yes (3.7+)</td>
                 <td className="p-3.5 sm:p-4">Grouping and accumulation without manual <code>setdefault()</code> guards.</td>
               </tr>
             </tbody>
@@ -527,15 +527,15 @@ Result: 20-25% RAM savings + Strict Insertion Order!`}
 
       {/* 7. Section 05: Syntax Reference Sandbox */}
       <section id="syntax-reference" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Sliders className="h-6 w-6 text-primary" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Sliders className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             05 / Interactive Syntax Reference Sandbox
           </h2>
         </div>
 
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2 border-b border-border/60 pb-2">
+          <div className="flex flex-wrap gap-2 border-b border-border-subtle pb-2">
             {[
               { id: "construction", label: "1. Construction" },
               { id: "retrieval", label: "2. Retrieval & Containment" },
@@ -549,7 +549,7 @@ Result: 20-25% RAM savings + Strict Insertion Order!`}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${focusRing} ${
                   syntaxTab === tab.id
                     ? "bg-primary text-primary-foreground shadow-sm"
-                    : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground"
+                    : "bg-muted hover:bg-muted text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -557,7 +557,7 @@ Result: 20-25% RAM savings + Strict Insertion Order!`}
             ))}
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card p-5">
+          <div className="rounded-2xl border border-border bg-card p-5">
             {syntaxTab === "construction" && (
               <div className="space-y-3">
                 <h4 className="text-sm font-bold text-foreground">Dictionary Construction Idioms</h4>
@@ -724,8 +724,8 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
       {/* 8. Section 06: Tiered Walkthroughs */}
       <section id="walkthroughs" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Zap className="h-6 w-6 text-ctp-yellow" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Zap className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             06 / Tiered Walkthroughs: From Foundation to Mastery
           </h2>
@@ -737,16 +737,16 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-border/70 bg-card p-6 space-y-4 shadow-sm"
+                className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-sm"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
                     {parsed.tier ? (
                       <span className={parsed.tier.className}>
                         {parsed.tier.label}
                       </span>
                     ) : (
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                         Level {idx + 1}
                       </span>
                     )}
@@ -773,7 +773,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
                 />
 
                 {ex.explanation && (
-                  <div className="rounded-xl border border-border/60 bg-muted/30 p-3.5 text-xs text-muted-foreground leading-relaxed">
+                  <div className="rounded-xl border border-border-subtle bg-muted p-3.5 text-xs text-muted-foreground leading-relaxed">
                     <strong className="text-foreground">Architectural Insight: </strong>
                     {ex.explanation}
                   </div>
@@ -786,8 +786,8 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
       {/* 9. Section 07: Anti-Patterns & Common Pitfalls */}
       <section id="anti-patterns" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Bug className="h-6 w-6 text-ctp-red" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Bug className="h-6 w-6 text-danger-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             07 / Anti-Patterns &amp; Production Pitfalls
           </h2>
@@ -801,16 +801,16 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-border/70 bg-card p-5 space-y-3.5 shadow-sm"
+                className="rounded-2xl border border-border bg-card p-5 space-y-3.5 shadow-sm"
               >
                 <div className="flex items-center gap-2">
                   <AlertTriangle
                     className={`h-4 w-4 shrink-0 ${
                       isBeginner
-                        ? "text-ctp-green"
+                        ? "text-success-text"
                         : isIntermediate
-                        ? "text-ctp-yellow"
-                        : "text-ctp-red"
+                        ? "text-warning-text"
+                        : "text-danger-text"
                     }`}
                   />
                   <h3 className="text-sm font-bold text-foreground">
@@ -819,27 +819,27 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ctp-red">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-danger-text">
                     Defective Code Pattern
                   </span>
-                  <pre className="text-xs font-mono bg-ctp-red/5 text-ctp-red p-2.5 rounded-lg border border-ctp-red/20 overflow-x-auto">
+                  <pre className="text-xs font-mono bg-danger-subtle text-danger-text p-2.5 rounded-lg border border-danger-border overflow-x-auto">
                     {pf.buggy_code}
                   </pre>
-                  <p className="text-[11px] font-mono text-ctp-red">
+                  <p className="text-2xs font-mono text-danger-text">
                     Error Behavior: {pf.error_behavior}
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ctp-green">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-success-text">
                     Hardened Production Fix
                   </span>
-                  <pre className="text-xs font-mono bg-ctp-green/5 text-ctp-green p-2.5 rounded-lg border border-ctp-green/20 overflow-x-auto">
+                  <pre className="text-xs font-mono bg-success-subtle text-success-text p-2.5 rounded-lg border border-success-border overflow-x-auto">
                     {pf.how_to_fix}
                   </pre>
                 </div>
 
-                <div className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground">
+                <div className="rounded-lg bg-muted p-2.5 text-xs text-muted-foreground">
                   <strong className="text-foreground">Why It Happens: </strong>
                   {pf.why_it_happens}
                 </div>
@@ -851,8 +851,8 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
       {/* 10. Section 08: Real-World Systems */}
       <section id="real-world" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Server className="h-6 w-6 text-ctp-lavender" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Server className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             08 / Production Systems &amp; Industry Architecture
           </h2>
@@ -862,10 +862,10 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
           {realWorld.map((rw: any, idx: number) => (
             <div
               key={idx}
-              className="rounded-2xl border border-border/70 bg-card p-5 space-y-3.5 shadow-sm flex flex-col justify-between"
+              className="rounded-2xl border border-border bg-card p-5 space-y-3.5 shadow-sm flex flex-col justify-between"
             >
               <div className="space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                <span className="text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                   {rw.industry}
                 </span>
                 <h3 className="text-sm font-bold text-foreground">{rw.title}</h3>
@@ -875,10 +875,10 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
               </div>
 
               <div className="space-y-2 pt-2">
-                <pre className="text-xs font-mono bg-muted/60 p-2.5 rounded-lg border border-border/60 text-foreground overflow-x-auto">
+                <pre className="text-xs font-mono bg-muted p-2.5 rounded-lg border border-border-subtle text-foreground overflow-x-auto">
                   {rw.code}
                 </pre>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {rw.explanation}
                 </p>
               </div>
@@ -889,14 +889,14 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
       {/* 11. Section 09: Industry Case Study */}
       <section id="case-study" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Database className="h-6 w-6 text-primary" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Database className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             09 / Engineering Case Study: High-Throughput In-Memory Key-Value Caching
           </h2>
         </div>
 
-        <div className="rounded-2xl border border-border/70 bg-card p-6 space-y-6">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-6">
           <div className="space-y-3">
             <h3 className="text-lg font-bold text-foreground">
               Architecture Analysis: Redis-Style In-Memory Store with LIFO Trimming
@@ -909,9 +909,9 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="p-4 rounded-xl border border-border/60 bg-muted/30 space-y-2">
+            <div className="p-4 rounded-xl border border-border-subtle bg-muted space-y-2">
               <h4 className="font-bold text-foreground flex items-center gap-1.5">
-                <Zap className="h-4 w-4 text-ctp-yellow" />
+                <Zap className="h-4 w-4 text-warning-text" />
                 1. Avoiding Mutation Invalidation
               </h4>
               <p className="text-muted-foreground">
@@ -921,9 +921,9 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
               </p>
             </div>
 
-            <div className="p-4 rounded-xl border border-border/60 bg-muted/30 space-y-2">
+            <div className="p-4 rounded-xl border border-border-subtle bg-muted space-y-2">
               <h4 className="font-bold text-foreground flex items-center gap-1.5">
-                <Cpu className="h-4 w-4 text-ctp-green" />
+                <Cpu className="h-4 w-4 text-success-text" />
                 2. Constant-Time Capacity Limiting
               </h4>
               <p className="text-muted-foreground">
@@ -937,8 +937,8 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
       {/* 12. Section 10: Guided Exercises */}
       <section id="guided-exercises" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Terminal className="h-6 w-6 text-primary" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Terminal className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             10 / Guided Labs: Hands-On Implementation
           </h2>
@@ -950,11 +950,11 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
             return (
               <div
                 key={ex.id || idx}
-                className="rounded-2xl border border-border/70 bg-card p-6 space-y-4 shadow-sm"
+                className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-sm"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                       Lab {idx + 1}
                     </span>
                     <h3 className="text-base font-bold text-foreground">{ex.title}</h3>
@@ -970,15 +970,15 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
                 {/* Hints */}
                 {ex.hints && ex.hints.length > 0 && (
-                  <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-4 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-ctp-yellow flex items-center gap-1.5">
+                  <div className="rounded-xl border border-warning-border bg-warning-subtle p-4 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-warning-text flex items-center gap-1.5">
                       <Lightbulb className="h-3.5 w-3.5" />
                       Implementation Hints
                     </span>
                     <ul className="space-y-1 text-xs text-muted-foreground">
                       {ex.hints.map((hint: string, hIdx: number) => (
                         <li key={hIdx} className="flex items-start gap-2">
-                          <span className="h-1 w-1 rounded-full bg-ctp-yellow mt-2 shrink-0" />
+                          <span className="h-1 w-1 rounded-full bg-warning mt-2 shrink-0" />
                           <span>{hint}</span>
                         </li>
                       ))}
@@ -999,15 +999,15 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
                 {/* Test Cases */}
                 {ex.test_cases && ex.test_cases.length > 0 && (
-                  <div className="rounded-xl border border-border/60 bg-muted/20 p-4 space-y-2">
+                  <div className="rounded-xl border border-border-subtle bg-muted p-4 space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Verification Test Cases
                     </span>
                     <div className="space-y-1.5 text-xs font-mono">
                       {ex.test_cases.map((tc: any, tIdx: number) => (
-                        <div key={tIdx} className="flex items-center justify-between text-muted-foreground border-b border-border/40 pb-1 last:border-0 last:pb-0">
+                        <div key={tIdx} className="flex items-center justify-between text-muted-foreground border-b border-border-subtle pb-1 last:border-0 last:pb-0">
                           <span>{tc.input}</span>
-                          <span className="text-primary font-semibold">&rarr; {tc.expected}</span>
+                          <span className="text-primary-text font-semibold">&rarr; {tc.expected}</span>
                         </div>
                       ))}
                     </div>
@@ -1018,7 +1018,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
                 <div className="pt-2">
                   <button
                     onClick={() => toggleSolution(ex.id)}
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/70 bg-card hover:bg-accent text-xs font-semibold text-foreground transition-colors ${focusRing}`}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-accent text-xs font-semibold text-foreground transition-colors ${focusRing}`}
                   >
                     {isRevealed ? (
                       <>
@@ -1035,7 +1035,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
                   {isRevealed && (
                     <div className="mt-3 space-y-2">
-                      <span className="text-xs font-semibold text-ctp-green">
+                      <span className="text-xs font-semibold text-success-text">
                         Production Reference Implementation
                       </span>
                       <CodeCard
@@ -1055,17 +1055,17 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
       {/* 13. Section 11: Practice Tasks */}
       <section id="practice-tasks" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <ListChecks className="h-6 w-6 text-ctp-lavender" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <ListChecks className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             11 / Independent Practice Tasks
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
+              <span className="text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-success-subtle text-success-text border border-success-border">
                 Task 1 &bull; Easy
               </span>
               <h3 className="text-sm font-bold text-foreground">Nested Config Flattener</h3>
@@ -1075,14 +1075,14 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
                 a flat dictionary <code>&#123;&quot;db.host&quot;: &quot;localhost&quot;, &quot;db.port&quot;: 5432&#125;</code>.
               </p>
             </div>
-            <div className="text-[11px] text-muted-foreground font-mono bg-muted/40 p-2.5 rounded-lg border border-border/50">
+            <div className="text-2xs text-muted-foreground font-mono bg-muted p-2.5 rounded-lg border border-border-subtle">
               Target: Recursion + dict unpacking
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-yellow/10 text-ctp-yellow border border-ctp-yellow/20">
+              <span className="text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-warning-subtle text-warning-text border border-warning-border">
                 Task 2 &bull; Medium
               </span>
               <h3 className="text-sm font-bold text-foreground">Multi-Key Composite Indexer</h3>
@@ -1091,14 +1091,14 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
                 index them by composite tuple key <code>(user_id, event_type)</code> to enable instant $O(1)$ event history lookups.
               </p>
             </div>
-            <div className="text-[11px] text-muted-foreground font-mono bg-muted/40 p-2.5 rounded-lg border border-border/50">
+            <div className="text-2xs text-muted-foreground font-mono bg-muted p-2.5 rounded-lg border border-border-subtle">
               Target: Tuple keys + setdefault()
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-red/10 text-ctp-red border border-ctp-red/20">
+              <span className="text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-danger-subtle text-danger-text border border-danger-border">
                 Task 3 &bull; Hard
               </span>
               <h3 className="text-sm font-bold text-foreground">LRU Cache with Move-to-End</h3>
@@ -1107,7 +1107,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
                 When a key is read or updated, delete and reinsert it so that <code>next(iter(d))</code> always yields the oldest key.
               </p>
             </div>
-            <div className="text-[11px] text-muted-foreground font-mono bg-muted/40 p-2.5 rounded-lg border border-border/50">
+            <div className="text-2xs text-muted-foreground font-mono bg-muted p-2.5 rounded-lg border border-border-subtle">
               Target: Insertion order manipulation
             </div>
           </div>
@@ -1116,37 +1116,37 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
       {/* 14. Section 12: Key Takeaways & Cheat Sheet */}
       <section id="takeaways-glossary" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <FileText className="h-6 w-6 text-primary" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <FileText className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             12 / Key Takeaways &amp; Quick Cheat Sheet
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-ctp-green" />
+              <CheckCircle2 className="h-4 w-4 text-success-text" />
               Core Invariants &amp; Rules
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
               {(enriched.key_takeaways || []).map((point: string, pIdx: number) => (
                 <li key={pIdx} className="flex items-start gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-success mt-1.5 shrink-0" />
                   <span>{point}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <Hash className="h-4 w-4 text-primary" />
+              <Hash className="h-4 w-4 text-primary-text" />
               Cheat Sheet Reference
             </h3>
             <div className="space-y-1.5 font-mono text-xs text-muted-foreground">
               {(enriched.cheat_sheet_reference || []).map((cs: string, cIdx: number) => (
-                <div key={cIdx} className="p-2 rounded bg-muted/30 border border-border/40">
+                <div key={cIdx} className="p-2 rounded bg-muted border border-border-subtle">
                   {cs}
                 </div>
               ))}
@@ -1157,9 +1157,9 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
       {/* 15. Section 13: Quiz Booster */}
       <section id="quiz-booster" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center justify-between border-b border-border/70 pb-3">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
-            <ListChecks className="h-6 w-6 text-ctp-lavender" />
+            <ListChecks className="h-6 w-6 text-info-text" />
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
               13 / Interactive Quiz Assessment ({additionalQuizzes.length} Questions)
             </h2>
@@ -1181,9 +1181,9 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
                 className={`rounded-2xl border p-5 sm:p-6 space-y-4 transition-colors ${
                   isSubmitted
                     ? isCorrect
-                      ? "border-ctp-green/40 bg-ctp-green/5"
-                      : "border-ctp-red/40 bg-ctp-red/5"
-                    : "border-border/70 bg-card"
+                      ? "border-success-border bg-success-subtle"
+                      : "border-danger-border bg-danger-subtle"
+                    : "border-border bg-card"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -1204,18 +1204,18 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
                   {qItem.options.map((opt: string, optIdx: number) => {
                     const isSelected = selectedOpt === optIdx;
                     let optStyle =
-                      "border-border/60 hover:border-primary/50 hover:bg-accent/40 text-foreground";
+                      "border-border-subtle hover:border-primary-border hover:bg-accent text-foreground";
 
                     if (isSubmitted) {
                       if (optIdx === qItem.answer) {
-                        optStyle = "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
+                        optStyle = "border-success bg-success-subtle text-success-text font-semibold";
                       } else if (isSelected) {
-                        optStyle = "border-ctp-red bg-ctp-red/10 text-ctp-red font-semibold";
+                        optStyle = "border-danger bg-danger-subtle text-danger-text font-semibold";
                       } else {
-                        optStyle = "border-border/40 opacity-50 text-muted-foreground";
+                        optStyle = "border-border-subtle opacity-50 text-muted-foreground";
                       }
                     } else if (isSelected) {
-                      optStyle = "border-primary bg-primary/10 text-primary font-semibold";
+                      optStyle = "border-primary bg-primary-subtle text-primary-text font-semibold";
                     }
 
                     return (
@@ -1252,8 +1252,8 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
                       <span
                         className={`text-xs font-bold flex items-center gap-1.5 ${
                           isCorrect
-                            ? "text-ctp-green"
-                            : "text-ctp-red"
+                            ? "text-success-text"
+                            : "text-danger-text"
                         }`}
                       >
                         {isCorrect ? (
@@ -1277,7 +1277,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
                 </div>
 
                 {isSubmitted && qItem.explain && (
-                  <div className="rounded-xl border border-border/60 bg-muted/40 p-3 text-xs text-muted-foreground leading-relaxed">
+                  <div className="rounded-xl border border-border-subtle bg-muted p-3 text-xs text-muted-foreground leading-relaxed">
                     <strong className="text-foreground">Explanation: </strong>
                     {qItem.explain}
                   </div>
@@ -1290,8 +1290,8 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
 
       {/* 16. Section 14: Study Guide & FAQ */}
       <section id="faq-reference" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Lightbulb className="h-6 w-6 text-ctp-yellow" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Lightbulb className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             14 / Study Guide &amp; Technical FAQ
           </h2>
@@ -1301,10 +1301,10 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
           {(enriched.faq || []).map((faqItem: any, fIdx: number) => (
             <div
               key={fIdx}
-              className="rounded-2xl border border-border/70 bg-card p-5 space-y-2.5 shadow-sm"
+              className="rounded-2xl border border-border bg-card p-5 space-y-2.5 shadow-sm"
             >
               <h3 className="text-sm font-bold text-foreground flex items-start gap-2">
-                <span className="text-ctp-yellow font-mono font-bold">Q{fIdx + 1}:</span>
+                <span className="text-warning-text font-mono font-bold">Q{fIdx + 1}:</span>
                 <span>{faqItem.question}</span>
               </h3>
               <p className="text-xs text-muted-foreground leading-relaxed pl-6">
@@ -1316,11 +1316,11 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
       </section>
 
       {/* 17. Lesson Completion & Navigation Footer */}
-      <section className="pt-8 border-t border-border/70">
+      <section className="pt-8 border-t border-border">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <Link
             href="/lesson/sets-dicts"
-            className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl border border-border/70 bg-card hover:bg-accent text-sm font-semibold text-foreground transition-all shadow-sm ${focusRing}`}
+            className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl border border-border bg-card hover:bg-accent text-sm font-semibold text-foreground transition-all shadow-sm ${focusRing}`}
           >
             <ChevronLeft className="h-4 w-4" />
             Previous: Sets &amp; Venn Algebra

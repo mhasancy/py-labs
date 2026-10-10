@@ -36,7 +36,7 @@ import lessonData from "../../../../content/lessons/functions.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -184,14 +184,14 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
       {/* STICKY SUB-NAVIGATION */}
       <nav
         aria-label="Lesson Sub-navigation"
-        className="sticky top-16 z-30 -mx-4 border-b border-border/80 bg-background/95 px-4 py-2 backdrop-blur-md supports-backdrop-filter:bg-background/80 sm:-mx-6 sm:px-6"
+        className="sticky top-16 z-30 -mx-4 border-b border-border bg-background px-4 py-2 backdrop-blur-md supports-backdrop-filter:bg-background sm:-mx-6 sm:px-6"
       >
         <div className="relative flex items-center">
           <button
             type="button"
             onClick={() => handleNavScroll("left")}
             aria-label="Scroll navigation left"
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card text-muted-foreground hover:bg-bg-subtle hover:text-foreground md:flex ${focusRing}`}
+            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:flex ${focusRing}`}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -209,7 +209,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                     isActive
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "text-muted-foreground hover:bg-bg-subtle hover:text-foreground"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   } ${focusRing}`}
                 >
                   {item.label}
@@ -222,7 +222,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             onClick={() => handleNavScroll("right")}
             aria-label="Scroll navigation right"
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card text-muted-foreground hover:bg-bg-subtle hover:text-foreground md:flex ${focusRing}`}
+            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:flex ${focusRing}`}
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -230,12 +230,12 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
       </nav>
 
       {/* HEADER SECTION */}
-      <header className="space-y-4 border-b border-border/80 pb-6">
+      <header className="space-y-4 border-b border-border pb-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold text-primary">
+          <span className="rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 font-mono text-xs font-bold text-primary-text">
             Module 05 / Lesson 01
           </span>
-          <span className="rounded-md border border-border/80 bg-bg-subtle/80 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+          <span className="rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
             {(lessonData as any).difficulty || "Beginner"}
           </span>
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -262,14 +262,14 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-ctp-green" />
+            <CheckCircle2 className="h-4 w-4 text-success-text" />
             <span>
               Prerequisites: <strong>variables-constants</strong>,{" "}
               <strong>if-else</strong>, <strong>for-loop</strong>
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Boxes className="h-4 w-4 text-primary" />
+            <Boxes className="h-4 w-4 text-primary-text" />
             <span>Core Concept: First-Class Objects &amp; Call Stacks</span>
           </div>
         </div>
@@ -277,8 +277,8 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 01: FOUNDATIONS & MENTAL MODEL */}
       <section id="foundations" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Layers className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Layers className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             01 / Mental Model: Computational Engines &amp; First-Class Objects
           </h2>
@@ -297,9 +297,9 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
         </p>
 
         {/* Tabbed Visualizer */}
-        <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+        <div className="rounded-xl border border-border bg-card p-4 shadow-xs sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary-text">
               Interactive Conceptual Visualizer
             </span>
             <div className="flex gap-1.5">
@@ -316,7 +316,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   className={`rounded-md px-3 py-1 font-mono text-xs font-medium transition-all ${
                     mentalModelTab === tab.id
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "border border-border/70 bg-bg-subtle text-muted-foreground hover:text-foreground"
+                      : "border border-border bg-muted text-muted-foreground hover:text-foreground"
                   } ${focusRing}`}
                 >
                   {tab.label}
@@ -328,8 +328,8 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
           <div className="pt-4 font-mono text-xs">
             {mentalModelTab === "vending-machine" && (
               <div className="space-y-3">
-                <div className="rounded-lg border border-border/80 bg-bg-subtle/50 p-4">
-                  <pre className="overflow-x-auto text-[11px] text-foreground">
+                <div className="rounded-lg border border-border bg-muted p-4">
+                  <pre className="overflow-x-auto text-2xs text-foreground">
 {`   [ Caller Scope ]
         │
    Arguments passed: price=100, tax_rate=0.08
@@ -361,32 +361,32 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
             {mentalModelTab === "call-lifecycle" && (
               <div className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle/60 p-3">
-                    <span className="font-bold text-primary">
+                  <div className="rounded-lg border border-border bg-muted p-3">
+                    <span className="font-bold text-primary-text">
                       1. Frame Push
                     </span>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-2xs text-muted-foreground">
                       CPython allocates a{" "}
                       <code className="text-foreground">_PyInterpreterFrame</code>{" "}
                       on the call stack, binding arguments to fastlocals pointer
                       slots.
                     </p>
                   </div>
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle/60 p-3">
-                    <span className="font-bold text-primary">
+                  <div className="rounded-lg border border-border bg-muted p-3">
+                    <span className="font-bold text-primary-text">
                       2. Body Execution
                     </span>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-2xs text-muted-foreground">
                       Bytecode runs sequentially. Local variable lookups use{" "}
                       <code className="text-foreground">LOAD_FAST</code> (O(1)
                       direct array indexing).
                     </p>
                   </div>
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle/60 p-3">
-                    <span className="font-bold text-primary">
+                  <div className="rounded-lg border border-border bg-muted p-3">
+                    <span className="font-bold text-primary-text">
                       3. Frame Pop
                     </span>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-2xs text-muted-foreground">
                       <code className="text-foreground">RETURN_VALUE</code>{" "}
                       pushes output to caller&apos;s stack, decrements local
                       refcounts, and destroys frame.
@@ -398,11 +398,11 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
             {mentalModelTab === "first-class-object" && (
               <div className="space-y-3">
-                <div className="rounded-lg border border-ctp-green/30 bg-ctp-green/10 p-3">
-                  <span className="font-bold text-ctp-green">
+                <div className="rounded-lg border border-success-border bg-success-subtle p-3">
+                  <span className="font-bold text-success-text">
                     Living First-Class Object Properties:
                   </span>
-                  <ul className="mt-2 list-disc pl-4 space-y-1 text-[11px] text-muted-foreground">
+                  <ul className="mt-2 list-disc pl-4 space-y-1 text-2xs text-muted-foreground">
                     <li>
                       <strong className="text-foreground">Passable:</strong> Pass
                       functions into higher-order functions as callbacks (e.g.{" "}
@@ -428,15 +428,15 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 02: SYNTAX ANATOMY */}
       <section id="syntax-anatomy" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Workflow className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Workflow className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             02 / Syntax Anatomy: Declaration, Parameters, Return &amp; Docstring
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-          <pre className="rounded-lg bg-bg-subtle p-4 font-mono text-xs text-foreground overflow-x-auto border border-border/70">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+          <pre className="rounded-lg bg-muted p-4 font-mono text-xs text-foreground overflow-x-auto border border-border">
 {`#   [1]     [2]              [3]                   [4]
     def calculate_tax(subtotal: float, rate: float = 0.08) -> float:
 #       [5]
@@ -451,53 +451,53 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
           </pre>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 font-mono text-xs">
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[1] def keyword:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[1] def keyword:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Instructs compiler to assemble a PyFunctionObject on the heap.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[2] Function name:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[2] Function name:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Snake_case verb phrase identifier bound in the current scope.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[3] Parameter list:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[3] Parameter list:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Positional and keyword parameters with optional default values.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[4] Return hint:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[4] Return hint:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Optional type annotation attached to{" "}
                 <code className="text-foreground">__annotations__</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[5] Docstring:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[5] Docstring:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Triple-quoted text stored in{" "}
                 <code className="text-foreground">func.__doc__</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[6] Guard Clause:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[6] Guard Clause:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Early exit terminating the frame before executing heavy logic.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[7] Local Variable:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[7] Local Variable:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Stored in fastlocals array for O(1) indexed CPU operations.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[8] return statement:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[8] return statement:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Ejects calculated value and transfers control back to caller.
               </p>
             </div>
@@ -507,16 +507,16 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 03: UNDER THE HOOD: CPYTHON STACK FRAMES */}
       <section id="under-the-hood" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Cpu className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Cpu className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             03 / Under the Hood: CPython Bytecode &amp; Stack Frame Allocation
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+        <div className="rounded-xl border border-border bg-card p-4 shadow-xs sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary-text">
               CPython Execution Sequence
             </span>
             <div className="flex gap-1.5">
@@ -527,7 +527,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   className={`h-7 px-3 rounded-md font-mono text-xs font-semibold transition-all ${
                     cpythonStep === stepIdx
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "border border-border/70 bg-bg-subtle text-muted-foreground hover:text-foreground"
+                      : "border border-border bg-muted text-muted-foreground hover:text-foreground"
                   } ${focusRing}`}
                 >
                   Stage {stepIdx + 1}
@@ -539,7 +539,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
           <div className="pt-4 font-mono text-xs">
             {cpythonStep === 0 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 1: Definition &amp; Bytecode Compilation (MAKE_FUNCTION)
                 </span>
                 <p className="text-muted-foreground">
@@ -556,7 +556,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   stores the reference with{" "}
                   <code className="text-foreground">STORE_NAME</code>.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`0 LOAD_CONST         0 (<code object add at 0x100>)
 2 MAKE_FUNCTION      0
 4 STORE_NAME         0 (add)`}
@@ -566,7 +566,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
             {cpythonStep === 1 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 2: Invocation &amp; Frame Push (CALL)
                 </span>
                 <p className="text-muted-foreground">
@@ -579,7 +579,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   <strong>fastlocals</strong> array: a contiguous block of C
                   pointers storing parameters and locals.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`Frame allocated for add(2, 5):
   fastlocals[0] -> PyLong(2)  [left]
   fastlocals[1] -> PyLong(5)  [right]
@@ -590,7 +590,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
             {cpythonStep === 2 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 3: Local Variable Lookup (LOAD_FAST &amp; BINARY_OP)
                 </span>
                 <p className="text-muted-foreground">
@@ -601,7 +601,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   in O(1) CPU time. This makes local function code dramatically
                   faster than global module-level code.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`0 LOAD_FAST          0 (left)    # direct index fastlocals[0]
 2 LOAD_FAST          1 (right)   # direct index fastlocals[1]
 4 BINARY_OP          0 (+)       # pushes 7 onto value stack`}
@@ -611,7 +611,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
             {cpythonStep === 3 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 4: Return &amp; Stack Tear Down (RETURN_VALUE)
                 </span>
                 <p className="text-muted-foreground">
@@ -625,7 +625,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   <code className="text-foreground">LOAD_CONST (None)</code>{" "}
                   followed by <code className="text-foreground">RETURN_VALUE</code>.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`6 RETURN_VALUE        # Frame popped; 7 returned to caller; locals freed.`}
                 </pre>
               </div>
@@ -636,8 +636,8 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 04: PARADIGM COMPARISON MATRIX */}
       <section id="comparison-matrix" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Sliders className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Sliders className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             04 / Paradigm Matrix: Return vs. Print &amp; Functional Boundaries
           </h2>
@@ -656,7 +656,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
               className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold transition-all ${
                 matrixTab === tab.id
                   ? "bg-primary text-primary-foreground shadow-xs"
-                  : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:text-foreground"
+                  : "border border-border bg-muted text-muted-foreground hover:text-foreground"
               } ${focusRing}`}
             >
               {tab.label}
@@ -664,37 +664,37 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
           ))}
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card p-4 shadow-xs">
           {matrixTab === "return-vs-print" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Characteristic</th>
                   <th className="pb-2">return</th>
                   <th className="pb-2">print()</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Purpose</td>
-                  <td className="py-2.5 text-ctp-green">
+                  <td className="py-2.5 font-bold text-primary-text">Purpose</td>
+                  <td className="py-2.5 text-success-text">
                     Sends computation result back to caller
                   </td>
-                  <td className="py-2.5 text-ctp-yellow">
+                  <td className="py-2.5 text-warning-text">
                     Outputs text to terminal/stdout stream
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Evaluation Value</td>
-                  <td className="py-2.5 text-ctp-green">
+                  <td className="py-2.5 font-bold text-primary-text">Evaluation Value</td>
+                  <td className="py-2.5 text-success-text">
                     The specified PyObject
                   </td>
-                  <td className="py-2.5 text-ctp-red">
+                  <td className="py-2.5 text-danger-text">
                     Evaluates to None
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Frame Control</td>
+                  <td className="py-2.5 font-bold text-primary-text">Frame Control</td>
                   <td className="py-2.5">
                     Immediately terminates the active function frame
                   </td>
@@ -703,12 +703,12 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Composability</td>
-                  <td className="py-2.5 text-ctp-green">
+                  <td className="py-2.5 font-bold text-primary-text">Composability</td>
+                  <td className="py-2.5 text-success-text">
                     Fully composable:{" "}
                     <code className="text-foreground">fn() * 2</code>
                   </td>
-                  <td className="py-2.5 text-ctp-red">
+                  <td className="py-2.5 text-danger-text">
                     Non-composable: raises TypeError with NoneType
                   </td>
                 </tr>
@@ -719,15 +719,15 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
           {matrixTab === "param-vs-arg" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Aspect</th>
                   <th className="pb-2">Parameter</th>
                   <th className="pb-2">Argument</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Where Declared</td>
+                  <td className="py-2.5 font-bold text-primary-text">Where Declared</td>
                   <td className="py-2.5">
                     In the function definition header (
                     <code className="text-foreground">def fn(x, y):</code>)
@@ -738,7 +738,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Nature</td>
+                  <td className="py-2.5 font-bold text-primary-text">Nature</td>
                   <td className="py-2.5">
                     Variable identifier name placeholder
                   </td>
@@ -747,7 +747,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Memory Presence</td>
+                  <td className="py-2.5 font-bold text-primary-text">Memory Presence</td>
                   <td className="py-2.5">
                     Recorded in{" "}
                     <code className="text-foreground">co_varnames</code> of code
@@ -764,33 +764,33 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
           {matrixTab === "local-vs-global" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Scope Layer</th>
                   <th className="pb-2">CPython Opcode</th>
                   <th className="pb-2">Lookup Mechanism</th>
                   <th className="pb-2">Time Complexity</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-ctp-green">
+                  <td className="py-2.5 font-bold text-success-text">
                     Local Variable
                   </td>
                   <td className="py-2.5 font-semibold">LOAD_FAST</td>
                   <td className="py-2.5">
                     Direct index into C pointer array (fastlocals)
                   </td>
-                  <td className="py-2.5 text-ctp-green">O(1) nanosecond</td>
+                  <td className="py-2.5 text-success-text">O(1) nanosecond</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-ctp-yellow">
+                  <td className="py-2.5 font-bold text-warning-text">
                     Global Variable
                   </td>
                   <td className="py-2.5 font-semibold">LOAD_GLOBAL</td>
                   <td className="py-2.5">
                     Hash table lookup in module __dict__ dictionary
                   </td>
-                  <td className="py-2.5 text-ctp-yellow">O(1) with hash overhead</td>
+                  <td className="py-2.5 text-warning-text">O(1) with hash overhead</td>
                 </tr>
               </tbody>
             </table>
@@ -799,22 +799,22 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
           {matrixTab === "pure-vs-effect" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Classification</th>
                   <th className="pb-2">Characteristics</th>
                   <th className="pb-2">Testability</th>
                   <th className="pb-2">Example</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-ctp-green">
+                  <td className="py-2.5 font-bold text-success-text">
                     Pure Function
                   </td>
                   <td className="py-2.5">
                     Same inputs always return same output; no state mutated
                   </td>
-                  <td className="py-2.5 text-ctp-green">
+                  <td className="py-2.5 text-success-text">
                     Trivial (unit test assertions)
                   </td>
                   <td className="py-2.5">
@@ -822,13 +822,13 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-ctp-yellow">
+                  <td className="py-2.5 font-bold text-warning-text">
                     Side-Effect Function
                   </td>
                   <td className="py-2.5">
                     Mutates external arguments, writes to disk, or talks to network
                   </td>
-                  <td className="py-2.5 text-ctp-yellow">
+                  <td className="py-2.5 text-warning-text">
                     Requires mocks &amp; fixtures
                   </td>
                   <td className="py-2.5">
@@ -843,28 +843,28 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 05: SYNTAX REFERENCE TABLE */}
       <section id="syntax-reference" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <FileText className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <FileText className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             05 / Syntax Reference: Declaration, Returns &amp; Introspection
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card p-4 shadow-xs">
           <table className="w-full text-left font-mono text-xs">
             <thead>
-              <tr className="border-b border-border/80 text-muted-foreground">
+              <tr className="border-b border-border text-muted-foreground">
                 <th className="pb-2">Syntax Element</th>
                 <th className="pb-2">Purpose</th>
                 <th className="pb-2">Return Behavior</th>
                 <th className="pb-2">Notes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60 text-foreground">
+            <tbody className="divide-y divide-border-subtle text-foreground">
               {(lessonData as any).syntax_reference_table?.map(
                 (row: any, idx: number) => (
-                  <tr key={idx} className="hover:bg-bg-subtle/50">
-                    <td className="py-2.5 font-bold text-primary">
+                  <tr key={idx} className="hover:bg-muted">
+                    <td className="py-2.5 font-bold text-primary-text">
                       {row.syntax_element}
                     </td>
                     <td className="py-2.5 font-semibold text-foreground">
@@ -873,7 +873,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                     <td className="py-2.5 text-muted-foreground">
                       {row.return_behavior}
                     </td>
-                    <td className="py-2.5 text-[11px] text-muted-foreground">
+                    <td className="py-2.5 text-2xs text-muted-foreground">
                       {row.notes}
                     </td>
                   </tr>
@@ -886,8 +886,8 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 06: CORE CODE EXAMPLES (WALKTHROUGHS) */}
       <section id="walkthroughs" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Terminal className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             06 / Core Code Walkthroughs: 7 Modular Code Patterns
           </h2>
@@ -902,7 +902,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
               className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                 exampleTab === idx
                   ? "bg-primary text-primary-foreground shadow-xs"
-                  : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:text-foreground"
+                  : "border border-border bg-muted text-muted-foreground hover:text-foreground"
               } ${focusRing}`}
             >
               Ex 0{idx + 1}: {ex.title?.split(":")[0] || `Pattern ${idx + 1}`}
@@ -912,7 +912,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
         {/* Active Example Card */}
         {workedExamples[exampleTab] && (
-          <div className="space-y-4 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
+          <div className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-xs">
             <div>
               <h3 className="text-base font-bold text-foreground sm:text-lg">
                 {workedExamples[exampleTab].title}
@@ -942,8 +942,8 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 07: INTERACTIVE PLAYGROUND & SANDBOX */}
       <section id="playground" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Zap className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Zap className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             07 / Interactive Playground: Return Values &amp; Dispatch Tables
           </h2>
@@ -987,8 +987,8 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
       {/* 08: COMMON PITFALLS & ANTI-PATTERNS */}
       <section id="anti-patterns" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Bug className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             08 / Common Pitfalls &amp; Anti-Patterns
           </h2>
@@ -998,10 +998,10 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
           {pitfalls.map((pitfall: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+              className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs"
             >
               <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-text" />
                 <h3 className="text-sm font-bold text-foreground">
                   {pitfall.name || pitfall.title}
                 </h3>
@@ -1013,10 +1013,10 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
               {pitfall.bad_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-ctp-red">
+                  <span className="font-mono text-2xs font-bold text-danger-text">
                     ❌ Anti-Pattern:
                   </span>
-                  <pre className="rounded bg-ctp-red/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-red/30 overflow-x-auto">
+                  <pre className="rounded bg-danger-subtle p-2.5 font-mono text-2xs text-foreground border border-danger-border overflow-x-auto">
                     {pitfall.bad_code}
                   </pre>
                 </div>
@@ -1024,10 +1024,10 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
               {pitfall.good_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-ctp-green">
+                  <span className="font-mono text-2xs font-bold text-success-text">
                     ✅ Idiomatic Solution:
                   </span>
-                  <pre className="rounded bg-ctp-green/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-green/30 overflow-x-auto">
+                  <pre className="rounded bg-success-subtle p-2.5 font-mono text-2xs text-foreground border border-success-border overflow-x-auto">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -1039,8 +1039,8 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
       {/* 09: EDGE CASES & BOUNDARY CONDITIONS */}
       <section id="edge-cases" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <ShieldCheck className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <ShieldCheck className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             09 / Edge Cases: Trailing Commas, In-Place Mutations &amp; Stubs
           </h2>
@@ -1050,10 +1050,10 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
           {edgeCases.map((ec: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+              className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-subtle text-xs font-bold text-primary-text">
                   {idx + 1}
                 </div>
                 <h3 className="text-sm font-bold text-foreground">{ec.case}</h3>
@@ -1064,14 +1064,14 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
               </p>
 
               {ec.example && (
-                <pre className="rounded bg-bg-subtle p-3 font-mono text-[11px] text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 font-mono text-2xs text-foreground border border-border overflow-x-auto">
                   {ec.example}
                 </pre>
               )}
 
               {ec.output && (
-                <div className="rounded bg-card/60 p-2 font-mono text-[10px] text-muted-foreground border border-border/50">
-                  <span className="font-semibold text-primary">Output: </span>
+                <div className="rounded bg-card p-2 font-mono text-3xs text-muted-foreground border border-border-subtle">
+                  <span className="font-semibold text-primary-text">Output: </span>
                   {ec.output.trim()}
                 </div>
               )}
@@ -1082,8 +1082,8 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
       {/* 10: MEMORY & PERFORMANCE TRADE-OFFS */}
       <section id="performance" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Server className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Server className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             10 / Memory &amp; Performance Trade-Offs
           </h2>
@@ -1124,16 +1124,16 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
             return (
               <div
                 key={idx}
-                className="space-y-2 rounded-xl border border-border/80 bg-card p-4 shadow-xs"
+                className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-xs"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Icon className="h-4 w-4 text-primary" />
+                    <Icon className="h-4 w-4 text-primary-text" />
                     <h3 className="font-mono text-xs font-bold text-foreground">
                       {item.title}
                     </h3>
                   </div>
-                  <span className="rounded bg-bg-subtle px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+                  <span className="rounded bg-muted px-2 py-0.5 font-mono text-3xs font-semibold text-muted-foreground">
                     {item.badge}
                   </span>
                 </div>
@@ -1148,15 +1148,15 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
       {/* 11: STEP-BY-STEP PROBLEM SOLVING WORKFLOW */}
       <section id="workflow" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <GitFork className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <GitFork className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             11 / Step-by-Step Problem Solving: Designing Robust Production Functions
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-          <div className="flex flex-wrap gap-2 border-b border-border/70 pb-3">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+          <div className="flex flex-wrap gap-2 border-b border-border pb-3">
             {[
               "1. Contract & Annotations",
               "2. Guard Clause Interception",
@@ -1169,7 +1169,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                 className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                   workflowStep === idx
                     ? "bg-primary text-primary-foreground shadow-xs"
-                    : "border border-border/70 bg-bg-subtle text-muted-foreground hover:text-foreground"
+                    : "border border-border bg-muted text-muted-foreground hover:text-foreground"
                 } ${focusRing}`}
               >
                 {stepLabel}
@@ -1180,7 +1180,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
           <div className="pt-4 font-mono text-xs">
             {workflowStep === 0 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 1: Declare the Contract &amp; Annotations
                 </span>
                 <p className="text-muted-foreground">
@@ -1188,7 +1188,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                   type hints for each parameter and return type, and write a
                   one-sentence PEP 257 docstring explaining its exact purpose.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`def parse_reading(raw_sensor: str, threshold: float = 100.0) -> float | None:
     """Parse sensor string and return reading if within valid threshold."""`}
                 </pre>
@@ -1197,7 +1197,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
             {workflowStep === 1 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 2: Intercept Invalid States with Guard Clauses
                 </span>
                 <p className="text-muted-foreground">
@@ -1205,7 +1205,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                   <code className="text-foreground">if/else</code> pyramids. Use
                   early returns to filter bad inputs immediately.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`    if not raw_sensor or not raw_sensor.strip():
         return None
     if threshold <= 0:
@@ -1216,7 +1216,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
             {workflowStep === 2 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 3: Isolated Pure Calculation
                 </span>
                 <p className="text-muted-foreground">
@@ -1224,7 +1224,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                   mutable arguments passed in by the caller unless explicitly
                   intended by the function&apos;s documented API contract.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`    value = float(raw_sensor.strip())
     if value > threshold:
         return threshold`}
@@ -1234,7 +1234,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
             {workflowStep === 3 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 4: Eject Concrete Output via return
                 </span>
                 <p className="text-muted-foreground">
@@ -1242,7 +1242,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                   statement. Avoid dangling execution paths that inadvertently
                   evaluate to <code className="text-foreground">None</code>.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`    return round(value, 2)`}
                 </pre>
               </div>
@@ -1253,8 +1253,8 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
       {/* 12: REAL-WORLD APPLICATIONS & INDUSTRY ARCHITECTURE */}
       <section id="real-world" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Database className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Database className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             12 / Real-World Applications &amp; Production Architecture
           </h2>
@@ -1264,10 +1264,10 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
           {realWorld.map((rw: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-2 rounded-xl border border-border/80 bg-card p-4 shadow-xs"
+              className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/20 font-mono text-xs font-bold text-primary">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary-subtle font-mono text-xs font-bold text-primary-text">
                   0{idx + 1}
                 </span>
                 <h3 className="font-mono text-xs font-bold text-foreground">
@@ -1284,9 +1284,9 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
       {/* 13: INTERACTIVE QUIZ BOOSTER */}
       <section id="quiz-booster" className="space-y-6 pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-2">
           <div className="flex items-center gap-2">
-            <ListChecks className="h-5 w-5 text-primary" />
+            <ListChecks className="h-5 w-5 text-primary-text" />
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               13 / Interactive Quiz Booster ({additionalQuizzes.length} Questions)
             </h2>
@@ -1294,12 +1294,12 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs font-bold text-muted-foreground">
               Score:{" "}
-              <strong className="text-primary font-extrabold">{quizScore}</strong>{" "}
+              <strong className="text-primary-text font-extrabold">{quizScore}</strong>{" "}
               / {additionalQuizzes.length}
             </span>
             <button
               onClick={resetQuiz}
-              className={`rounded-md border border-border/80 bg-bg-subtle px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
+              className={`rounded-md border border-border bg-muted px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
             >
               Reset Quiz
             </button>
@@ -1315,20 +1315,20 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
             return (
               <div
                 key={quizItem.id || qIdx}
-                className="space-y-3 rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-5"
+                className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-xs sm:p-5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
-                    <span className="font-mono text-xs font-bold text-primary">
+                    <span className="font-mono text-xs font-bold text-primary-text">
                       Question {qIdx + 1} of {additionalQuizzes.length}
                     </span>
                     <div
-                      className="text-sm font-semibold text-foreground [&_pre]:mt-1.5 [&_pre]:rounded [&_pre]:bg-bg-subtle [&_pre]:p-2.5 [&_pre]:font-mono [&_pre]:text-xs [&_pre]:border [&_pre]:border-border/70"
+                      className="text-sm font-semibold text-foreground [&_pre]:mt-1.5 [&_pre]:rounded [&_pre]:bg-muted [&_pre]:p-2.5 [&_pre]:font-mono [&_pre]:text-xs [&_pre]:border [&_pre]:border-border"
                       dangerouslySetInnerHTML={{ __html: quizItem.q }}
                     />
                   </div>
                   {quizItem.difficulty && (
-                    <span className="rounded bg-bg-subtle px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                    <span className="rounded bg-muted px-2 py-0.5 font-mono text-3xs text-muted-foreground">
                       {quizItem.difficulty}
                     </span>
                   )}
@@ -1337,16 +1337,16 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                 <div className="grid gap-2 pt-1 sm:grid-cols-2">
                   {quizItem.options.map((opt: string, optIdx: number) => {
                     let optStyle =
-                      "border-border/70 bg-bg-subtle/50 text-foreground hover:bg-bg-subtle";
+                      "border-border bg-muted text-foreground hover:bg-muted";
                     if (isAnswered) {
                       if (optIdx === quizItem.answer) {
                         optStyle =
-                          "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
+                          "border-success bg-success-subtle text-success-text font-semibold";
                       } else if (optIdx === userChoice) {
                         optStyle =
-                          "border-ctp-red bg-ctp-red/10 text-ctp-red font-semibold";
+                          "border-danger bg-danger-subtle text-danger-text font-semibold";
                       } else {
-                        optStyle = "opacity-40 border-border/50";
+                        optStyle = "opacity-40 border-border-subtle";
                       }
                     }
 
@@ -1359,12 +1359,12 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quizItem.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-success-text" />
                         )}
                         {isAnswered &&
                           optIdx === userChoice &&
                           optIdx !== quizItem.answer && (
-                            <AlertTriangle className="h-4 w-4 shrink-0 text-ctp-red" />
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-danger-text" />
                           )}
                       </button>
                     );
@@ -1375,8 +1375,8 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                   <div
                     className={`mt-2 rounded-lg p-3 text-xs leading-relaxed border ${
                       isCorrect
-                        ? "border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
-                        : "border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
+                        ? "border-success-border bg-success-subtle text-success-text"
+                        : "border-warning-border bg-warning-subtle text-warning-text"
                     }`}
                   >
                     <strong>{isCorrect ? "Correct!" : "Explanation:"}</strong>{" "}
@@ -1391,8 +1391,8 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
       {/* 14: GUIDED PRACTICE LABS */}
       <section id="guided-exercises" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Sparkles className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Sparkles className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             14 / Guided Practice Labs &amp; Test Suites
           </h2>
@@ -1404,18 +1404,18 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
             return (
               <div
                 key={exercise.id || idx}
-                className="space-y-4 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+                className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-xs"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/20 font-mono text-xs font-bold text-primary">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary-subtle font-mono text-xs font-bold text-primary-text">
                       Lab {idx + 1}
                     </span>
                     <h3 className="font-bold text-foreground">
                       {exercise.title}
                     </h3>
                   </div>
-                  <span className="rounded bg-bg-subtle px-2.5 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
+                  <span className="rounded bg-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
                     {exercise.difficulty || "Practice"}
                   </span>
                 </div>
@@ -1425,8 +1425,8 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                 </p>
 
                 {exercise.hint && (
-                  <div className="flex items-start gap-2 rounded-lg bg-bg-subtle/80 p-3 text-xs text-muted-foreground border border-border/70">
-                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
+                  <div className="flex items-start gap-2 rounded-lg bg-muted p-3 text-xs text-muted-foreground border border-border">
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-warning-text" />
                     <span>
                       <strong>Hint: </strong>
                       {exercise.hint}
@@ -1441,7 +1441,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                     </span>
                     <button
                       onClick={() => toggleSolution(idx)}
-                      className={`flex items-center gap-1.5 rounded-md border border-border/80 bg-bg-subtle px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
+                      className={`flex items-center gap-1.5 rounded-md border border-border bg-muted px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
                     >
                       {isRevealed ? (
                         <>
@@ -1475,10 +1475,10 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
                 {exercise.tests && (
                   <div className="space-y-1">
-                    <span className="font-mono text-[11px] font-bold text-muted-foreground">
+                    <span className="font-mono text-2xs font-bold text-muted-foreground">
                       Verification Test Assertions:
                     </span>
-                    <pre className="rounded bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground border border-border/70 overflow-x-auto">
+                    <pre className="rounded bg-muted p-2.5 font-mono text-2xs text-foreground border border-border overflow-x-auto">
                       {exercise.tests}
                     </pre>
                   </div>
@@ -1491,8 +1491,8 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
       {/* 15: DEBUGGING SCENARIOS */}
       <section id="debugging-lab" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Bug className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             15 / Debugging Scenarios: Production Post-Mortems
           </h2>
@@ -1502,10 +1502,10 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
           {debugScenarios.map((scenario: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+              className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ctp-red/20 font-mono text-xs font-bold text-ctp-red">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-danger-subtle font-mono text-xs font-bold text-danger-text">
                   Case 0{idx + 1}
                 </span>
                 <h3 className="font-mono text-xs font-bold text-foreground">
@@ -1514,17 +1514,17 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-ctp-red">Symptom:</span>
+                <span className="font-bold text-danger-text">Symptom:</span>
                 <p className="text-muted-foreground">{scenario.symptom}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-ctp-yellow">Root Cause:</span>
+                <span className="font-bold text-warning-text">Root Cause:</span>
                 <p className="text-muted-foreground">{scenario.cause}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-ctp-green">Resolution:</span>
+                <span className="font-bold text-success-text">Resolution:</span>
                 <p className="text-muted-foreground">{scenario.resolution}</p>
               </div>
             </div>
@@ -1534,22 +1534,22 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
       {/* 16: BEST PRACTICES, KEY TAKEAWAYS, CHEATSHEET & FAQ */}
       <section id="takeaways-cheatsheet" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <ListChecks className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <ListChecks className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             16 / Best Practices, Key Takeaways &amp; Quick Cheatsheet
           </h2>
         </div>
 
         {/* Best Practices Checklist */}
-        <div className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-primary">
+        <div className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-primary-text">
             Engineering Best Practices
           </h3>
           <div className="grid gap-2 sm:grid-cols-2">
             {bestPractices.map((bp: string, idx: number) => (
               <div key={idx} className="flex items-start gap-2 text-xs">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success-text" />
                 <span className="text-muted-foreground">{bp}</span>
               </div>
             ))}
@@ -1557,15 +1557,15 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
         </div>
 
         {/* Key Takeaways */}
-        <div className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-primary">
+        <div className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-primary-text">
             Core Mental Pillars
           </h3>
           <div className="grid gap-2 sm:grid-cols-2">
             {keyTakeaways.map((kt: string, idx: number) => (
               <div
                 key={idx}
-                className="rounded-lg border border-border/70 bg-bg-subtle/50 p-3 text-xs text-muted-foreground"
+                className="rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground"
               >
                 <span className="font-bold text-foreground">Pillar {idx + 1}: </span>
                 {kt}
@@ -1604,12 +1604,12 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
             ].map((card, idx) => (
               <div
                 key={idx}
-                className="space-y-1 rounded-lg border border-border/80 bg-card p-3 shadow-2xs"
+                className="space-y-1 rounded-lg border border-border bg-card p-3 shadow-2xs"
               >
-                <span className="font-mono text-xs font-bold text-primary">
+                <span className="font-mono text-xs font-bold text-primary-text">
                   {card.name}
                 </span>
-                <code className="block font-mono text-[10px] text-muted-foreground">
+                <code className="block font-mono text-3xs text-muted-foreground">
                   {card.syntax}
                 </code>
                 <p className="text-xs text-muted-foreground">{card.desc}</p>
@@ -1621,10 +1621,10 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
         {/* FAQ Accordion */}
         <div className="space-y-3 pt-4">
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-            <HelpCircle className="h-4 w-4 text-primary" />
+            <HelpCircle className="h-4 w-4 text-primary-text" />
             Frequently Asked Questions
           </h3>
-          <div className="divide-y divide-border/60 rounded-xl border border-border/80 bg-card shadow-xs">
+          <div className="divide-y divide-border-subtle rounded-xl border border-border bg-card shadow-xs">
             {[
               {
                 q: "Why do functions without a return statement output None when printed?",
@@ -1668,17 +1668,17 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
       </section>
 
       {/* FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-6">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
         <Link
           href="/lesson/nested-data-structures"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
         >
           <ChevronLeft className="h-4 w-4" />
           <span>Previous: Nested Data Structures</span>
         </Link>
         <Link
           href="/lesson/function-arguments"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
         >
           <span>Next: Positional &amp; Keyword Arguments</span>
           <ArrowRight className="h-4 w-4" />

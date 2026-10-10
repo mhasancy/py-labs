@@ -70,7 +70,7 @@ export function ChangePasswordForm() {
 
       {state.ok && showSuccess ? (
         <p
-          className="rounded-lg border border-good/30 bg-good/10 px-3 py-2 text-sm text-good"
+          className="rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-sm text-success-text"
           role="status"
           data-testid="text-change-password-ok"
         >
@@ -79,7 +79,7 @@ export function ChangePasswordForm() {
       ) : null}
       {!state.ok && state.message ? (
         <p
-          className="rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad"
+          className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
           role="alert"
           data-testid="text-change-password-error"
         >

@@ -46,7 +46,7 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
   return (
     <section>
       <div className="mb-4 flex items-center gap-2">
-        <History size={18} className="text-primary" />
+        <History size={18} className="text-primary-text" />
         <h2 className="text-xl font-semibold">Recent quiz attempts</h2>
       </div>
       {recentQuizzes.length ? (
@@ -54,7 +54,7 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-205 text-left text-sm">
               <caption className="sr-only">Your ten most recent quiz attempts</caption>
-              <thead className="bg-bg-subtle text-xs text-muted-fg">
+              <thead className="bg-muted text-xs text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-medium">Category</th>
                   <th scope="col" className="px-4 py-3 font-medium">Quiz</th>
@@ -74,7 +74,7 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
                     <tr key={quiz.id} className="border-t border-border row-sweep">
                       <td className="px-4 py-3">
                         <Badge className="inline-flex items-center gap-1.5">
-                          <Icon size={12} className="text-muted-fg" />
+                          <Icon size={12} className="text-muted-foreground" />
                           {label}
                         </Badge>
                       </td>
@@ -87,7 +87,7 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
                       <td className="px-4 py-3 tabular-nums">
                         {percent(quiz.score, quiz.total)}%
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-muted-fg">
+                      <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                         {formatDateTime(quiz.createdAt)}
                       </td>
                       <td className="px-4 py-3">

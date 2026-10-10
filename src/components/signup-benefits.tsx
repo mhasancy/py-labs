@@ -121,7 +121,7 @@ export function SignupBenefits({
       >
         <div>
           <h2 className="text-base font-semibold">Signing up takes a minute</h2>
-          <p className="mt-1 text-sm text-muted-fg">
+          <p className="mt-1 text-sm text-muted-foreground">
             No email address, no card, nothing to confirm.
           </p>
           <ul className="mt-5 space-y-3.5">
@@ -132,12 +132,12 @@ export function SignupBenefits({
               >
                 <Icon
                   size={15}
-                  className="mt-0.5 shrink-0 text-primary"
+                  className="mt-0.5 shrink-0 text-primary-text"
                   aria-hidden="true"
                 />
                 <p className="text-sm leading-snug">
-                  <span className="font-medium text-fg">{title}.</span>{" "}
-                  <span className="text-muted-fg">{short}</span>
+                  <span className="font-medium text-foreground">{title}.</span>{" "}
+                  <span className="text-muted-foreground">{short}</span>
                 </p>
               </li>
             ))}
@@ -153,22 +153,22 @@ export function SignupBenefits({
               <li key={title} className="flex items-center gap-2">
                 <Icon
                   size={14}
-                  className="shrink-0 text-primary"
+                  className="shrink-0 text-primary-text"
                   aria-hidden="true"
                 />
-                <span className="text-sm font-medium text-fg">{title}</span>
+                <span className="text-sm font-medium text-foreground">{title}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-4 flex items-start gap-2 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-xs leading-relaxed text-muted-fg">
+          <p className="mt-4 flex items-start gap-2 rounded-lg border border-primary-border bg-primary-subtle px-3 py-2 text-xs leading-relaxed text-muted-foreground">
             <Info
               size={13}
-              className="mt-0.5 shrink-0 text-primary"
+              className="mt-0.5 shrink-0 text-primary-text"
               aria-hidden="true"
             />
             <span>
               The course itself is open without an account.{" "}
-              <strong className="font-semibold text-fg">
+              <strong className="font-semibold text-foreground">
                 An ID is what saves what you did in it.
               </strong>
             </span>
@@ -185,9 +185,9 @@ export function SignupBenefits({
           // float-up-1…9 are plain stagger classes in globals.css, not Tailwind utilities.
           // eslint-disable-next-line shadcn/require-static-classes
           <Card key={title} className={`space-y-2 float-up float-up-${(i % 9) + 1}`}>
-            <Icon size={20} className="text-primary" aria-hidden="true" />
+            <Icon size={20} className="text-primary-text" aria-hidden="true" />
             <h3 className="text-md font-semibold">{title}</h3>
-            <p className="text-sm leading-relaxed text-muted-fg">{body}</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
           </Card>
         ))}
       </div>
@@ -196,7 +196,7 @@ export function SignupBenefits({
         <h3 className="text-lg font-semibold">
           And it is a username and a password, nothing else
         </h3>
-        <p className="mt-1 max-w-2xl text-sm text-muted-fg">
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           The course, the playground, the reference and every quiz work without
           an account. An ID exists so the work you put in survives closing the
           tab.
@@ -206,12 +206,12 @@ export function SignupBenefits({
             <li key={title} className="flex gap-3">
               <Icon
                 size={18}
-                className="mt-0.5 shrink-0 text-primary"
+                className="mt-0.5 shrink-0 text-primary-text"
                 aria-hidden="true"
               />
               <div>
                 <p className="text-sm font-medium">{title}</p>
-                <p className="mt-0.5 text-sm leading-relaxed text-muted-fg">
+                <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
                   {body}
                 </p>
               </div>

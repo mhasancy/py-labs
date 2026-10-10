@@ -53,8 +53,8 @@ export function CheatSheetTimer({ signedIn }: CheatSheetTimerProps) {
       <XpTimerBanner isPaused={isPaused} reason={pauseReason} />
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 text-sm">
         <div className="flex items-center gap-2">
-          <Clock size={16} className={isPaused ? "text-warn" : "text-primary"} />
-          <span className="font-medium text-fg">Active Study Timer</span>
+          <Clock size={16} className={isPaused ? "text-warning-text" : "text-primary-text"} />
+          <span className="font-medium text-foreground">Active Study Timer</span>
           <Badge tone={isCompleted ? "good" : "neutral"} className="text-xs">
             {isCompleted ? `${studyTimeLabel(REQUIRED_SECONDS)} target reached` : `${formattedActive} / ${formattedRequired}`}
           </Badge>
@@ -67,12 +67,12 @@ export function CheatSheetTimer({ signedIn }: CheatSheetTimerProps) {
             <span
               role="status"
               aria-live="polite"
-              className="inline-flex items-center gap-1 rounded-full bg-good/20 px-2 py-0.5 text-xs font-semibold text-good animate-in fade-in"
+              className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-text animate-in fade-in"
             >
               <Sparkles size={12} /> +{xpNotice} XP earned!
             </span>
           ) : (
-            <span className="text-xs text-muted-fg">
+            <span className="text-xs text-muted-foreground">
               {signedIn
                 ? `+${XP_VALUES.CHEAT_SHEET_TIMER} XP for ${studyTimeLabel(REQUIRED_SECONDS)} active study`
                 : `Sign in to earn +${XP_VALUES.CHEAT_SHEET_TIMER} XP`}

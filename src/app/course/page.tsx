@@ -76,7 +76,7 @@ export default async function CoursePage() {
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="font-medium">Your course progress</span>
             <div className="flex items-center gap-3">
-              <span className="tabular-nums text-muted-fg">
+              <span className="tabular-nums text-muted-foreground">
                 {completed}/{LESSONS.length} lessons
               </span>
               <ButtonLink href="/certificate" size="sm" variant="outline">
@@ -101,27 +101,27 @@ export default async function CoursePage() {
 
           return (
             <li key={courseModule.id} className={`float-up float-up-${(moduleIndex % 9) + 1}`}>
-              <Card className="flex h-full flex-col overflow-hidden p-0 hover-lift border-border border-y-2 border-y-primary/15 transition-all hover:border-primary/45">
-                <header className="border-b border-border bg-gradient-to-r from-card via-card to-primary/5 p-5 pb-3 sm:p-6 sm:pb-4">
+              <Card className="flex h-full flex-col overflow-hidden p-0 hover-lift border-border border-y-2 border-y-primary-border transition-all hover:border-primary-border">
+                <header className="border-b border-border bg-gradient-to-r from-card via-card to-primary-subtle p-5 pb-3 sm:p-6 sm:pb-4">
                   {/* Fixed header skeleton shared by every card: number, title
                       row (with the Go button on the right), a two-line blurb and
                       the meta line, so headers line up across the grid. */}
                   <div className="flex items-start gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-sm font-bold text-primary">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary-border bg-primary-subtle text-sm font-bold text-primary-text">
                       {moduleIndex + 1}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h2 className="text-xl font-bold tracking-tight text-fg">
+                          <h2 className="text-xl font-bold tracking-tight text-foreground">
                             <Link
                               href={`/module/${courseModule.id}`}
-                              className="transition-colors hover:text-primary"
+                              className="transition-colors hover:text-primary-text"
                             >
                               {courseModule.title}
                             </Link>
                           </h2>
-                          <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-relaxed text-muted-fg">
+                          <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-relaxed text-muted-foreground">
                             {courseModule.blurb}
                           </p>
                         </div>
@@ -138,15 +138,15 @@ export default async function CoursePage() {
                       {/* Three fixed columns so progress stays left, time
                           stays centred and the question count stays right on
                           every card, signed in or not. */}
-                      <div className="mt-3 grid grid-cols-1 gap-1.5 text-xs text-muted-fg sm:grid-cols-3 sm:items-center sm:gap-2">
+                      <div className="mt-3 grid grid-cols-1 gap-1.5 text-xs text-muted-foreground sm:grid-cols-3 sm:items-center sm:gap-2">
                         <span className="justify-self-start">
                           {user ? (
                             <span
                               className={cn(
                                 "inline-flex items-center rounded-full border px-2 py-0.5 text-2xs font-semibold",
                                 done === courseModule.lessons.length
-                                  ? "border-good/30 bg-good/10 text-good"
-                                  : "border-primary/25 bg-primary/10 text-primary",
+                                  ? "border-success-border bg-success-subtle text-success-text"
+                                  : "border-primary-border bg-primary-subtle text-primary-text",
                               )}
                             >
                               {done}/{courseModule.lessons.length} complete
@@ -174,22 +174,22 @@ export default async function CoursePage() {
                   </div>
                 ) : null}
 
-                <ul className="mt-2 flex-1 divide-y divide-border/60">
+                <ul className="mt-2 flex-1 divide-y divide-border-subtle">
                   {courseModule.lessons.map((lesson, lessonIndex) => (
                     <li key={lesson.id}>
                       <Link
                         href={`/lesson/${lesson.id}`}
-                        className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-primary/5"
+                        className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-primary-subtle"
                         data-testid={`link-lesson-${lesson.id}`}
                       >
                         {progress.lessons[lesson.id]?.completed ? (
                           <CheckCircle2
                             size={17}
-                            className="shrink-0 text-good"
+                            className="shrink-0 text-success-text"
                             aria-label="Completed"
                           />
                         ) : (
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border text-xs font-medium text-muted-fg">
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border text-xs font-medium text-muted-foreground">
                             {lessonIndex + 1}
                           </span>
                         )}
@@ -197,22 +197,22 @@ export default async function CoursePage() {
                           <span className="block font-medium">
                             {lesson.title}
                           </span>
-                          <span className="mt-0.5 block text-sm text-muted-fg line-clamp-2">
+                          <span className="mt-0.5 block text-sm text-muted-foreground line-clamp-2">
                             {lesson.summary}
                           </span>
                         </span>
-                        <span className="hidden shrink-0 items-center gap-1 text-xs text-muted-fg sm:flex">
+                        <span className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground sm:flex">
                           <Clock3 size={13} /> {lesson.minutes} min
                         </span>
-                        <span className="hidden shrink-0 items-center gap-1 text-xs text-muted-fg md:flex">
+                        <span className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground md:flex">
                           <ListChecks size={13} /> {lesson.quizCount}
                         </span>
                       </Link>
                     </li>
                   ))}
                 </ul>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-bg-subtle/40 px-5 py-3.5">
-                  <span className="flex items-center gap-2 text-xs font-medium text-muted-fg">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted px-5 py-3.5">
+                  <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                     <BookOpen size={15} /> {courseModule.lessons.length} lessons
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -249,18 +249,18 @@ export default async function CoursePage() {
       </ol>
 
       {/* Capstone Graduation & Certificate Card */}
-      <Card className="overflow-hidden border-primary/30 bg-gradient-to-r from-card via-card to-primary/10 p-5 sm:p-6 shadow-sm">
+      <Card className="overflow-hidden border-primary-border bg-gradient-to-r from-card via-card to-primary-subtle p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary border border-primary/25">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-primary-border">
               <Award size={22} />
             </span>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-bold text-fg">PyLabs Course Certificate</h2>
+                <h2 className="text-lg font-bold text-foreground">PyLabs Course Certificate</h2>
                 <Badge tone="primary">Capstone & Graduation</Badge>
               </div>
-              <p className="text-xs leading-relaxed text-muted-fg max-w-xl">
+              <p className="text-xs leading-relaxed text-muted-foreground max-w-xl">
                 Complete all {STATS.lessons} lessons across {STATS.modules} modules and pass the Comprehensive Final Exam with 80%+ to earn your verified PyLabs certificate.
               </p>
             </div>

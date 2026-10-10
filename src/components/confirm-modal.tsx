@@ -43,10 +43,10 @@ export function ConfirmModal({
 
   const iconBg =
     tone === "danger"
-      ? "bg-bad/15 text-bad border-bad/30"
+      ? "bg-danger-subtle text-danger-text border-danger-border"
       : tone === "warn"
-        ? "bg-warn/15 text-warn border-warn/30"
-        : "bg-primary/15 text-primary border-primary/30";
+        ? "bg-warning-subtle text-warning-text border-warning-border"
+        : "bg-primary-subtle text-primary-text border-primary-border";
 
   const buttonVariant =
     tone === "danger"
@@ -57,7 +57,7 @@ export function ConfirmModal({
 
   return (
     <Dialog open={open} onOpenChange={pending ? undefined : onOpenChange}>
-      <DialogContent className="sm:max-w-md border border-border bg-card/95 backdrop-blur-xl shadow-2xl p-6">
+      <DialogContent className="sm:max-w-md border border-border bg-card backdrop-blur-xl shadow-2xl p-6">
         <DialogHeader className="gap-3 sm:gap-3 text-left">
           <div className="flex items-center gap-3">
             <div
@@ -65,11 +65,11 @@ export function ConfirmModal({
             >
               <Icon size={20} />
             </div>
-            <DialogTitle className="text-lg font-semibold text-fg">
+            <DialogTitle className="text-lg font-semibold text-foreground">
               {title}
             </DialogTitle>
           </div>
-          <DialogDescription className="text-sm text-muted-fg leading-relaxed break-words pt-1">
+          <DialogDescription className="text-sm text-muted-foreground leading-relaxed break-words pt-1">
             {description}
           </DialogDescription>
         </DialogHeader>

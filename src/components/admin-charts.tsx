@@ -35,18 +35,18 @@ export type StorageQuotaPoint = {
   backend: string;
 };
 
-const axis = { fill: "var(--muted-fg)", fontSize: 11 };
+const axis = { fill: "var(--muted-foreground)", fontSize: 11 };
 const grid = "var(--border)";
 const tooltipStyle = {
   background: "var(--card)",
   border: "1px solid var(--border)",
   borderRadius: 8,
-  color: "var(--fg)",
+  color: "var(--foreground)",
 };
 const cardClass = "flex h-full min-w-0 flex-col p-5 sm:p-6";
 const chartBox = "mt-3 h-32";
 const emptyBox =
-  "mt-3 flex h-32 items-center justify-center rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-fg";
+  "mt-3 flex h-32 items-center justify-center rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground";
 
 export function AdminCharts({
   signups,
@@ -71,7 +71,7 @@ function SignupsCard({ signups }: { signups: SignupPoint[] }) {
   return (
     <Card className={cardClass}>
       <h2 className="text-base font-semibold">New signups</h2>
-      <p className="mt-0.5 text-xs text-muted-fg">
+      <p className="mt-0.5 text-xs text-muted-foreground">
         Daily accounts created over the last 30 days.
       </p>
       {signups.length ? (
@@ -107,8 +107,8 @@ function SignupsCard({ signups }: { signups: SignupPoint[] }) {
       ) : (
         <p className={emptyBox}>No new signups in the last 30 days.</p>
       )}
-      <p className="mt-3 text-xs text-muted-fg">
-        <span className="font-semibold text-fg tabular-nums">
+      <p className="mt-3 text-xs text-muted-foreground">
+        <span className="font-semibold text-foreground tabular-nums">
           {total.toLocaleString()}
         </span>{" "}
         signups in the last 30 days.
@@ -124,12 +124,12 @@ function StorageQuotaCard({ storage }: { storage: StorageQuotaPoint }) {
   const classAUsed = clamp(storage.classAPercent);
   const storageTone =
     storage.isEmergencyPaused || storage.isExceeded
-      ? "var(--bad)"
+      ? "var(--danger)"
       : "var(--primary)";
   return (
     <Card className={cardClass}>
       <h2 className="text-base font-semibold">Stored files & storage quota</h2>
-      <p className="mt-0.5 text-xs text-muted-fg">
+      <p className="mt-0.5 text-xs text-muted-foreground">
         Lifetime storage and monthly Class A write limits.
       </p>
       <div
@@ -145,17 +145,17 @@ function StorageQuotaCard({ storage }: { storage: StorageQuotaPoint }) {
         <QuotaGauge
           label="Class A writes"
           percent={classAUsed}
-          color="var(--warn)"
+          color="var(--warning)"
           detail={`${storage.classAOperationsCount.toLocaleString()} / ${storage.classAMaxOps.toLocaleString()}`}
         />
       </div>
-      <p className="mt-auto pt-3 text-2xs text-muted-fg">
-        <span className="font-semibold text-fg tabular-nums">
+      <p className="mt-auto pt-3 text-2xs text-muted-foreground">
+        <span className="font-semibold text-foreground tabular-nums">
           {storage.count.toLocaleString()}
         </span>{" "}
         files · {storage.backend}
         {(storage.isEmergencyPaused || storage.isExceeded) && (
-          <span className="ml-1 font-semibold text-bad">· uploads paused</span>
+          <span className="ml-1 font-semibold text-danger-text">· uploads paused</span>
         )}
       </p>
     </Card>
@@ -197,13 +197,13 @@ function QuotaGauge({
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-bold text-fg tabular-nums">
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-bold text-foreground tabular-nums">
           {percent.toFixed(percent < 10 ? 1 : 0)}%
         </span>
       </div>
-      <span className="mt-1 text-2xs font-semibold text-fg">{label}</span>
+      <span className="mt-1 text-2xs font-semibold text-foreground">{label}</span>
       <span
-        className="w-full truncate text-3xs text-muted-fg"
+        className="w-full truncate text-3xs text-muted-foreground"
         title={detail}
       >
         {detail}
@@ -220,7 +220,7 @@ function LearningActivityCard({ activity }: { activity: ActivityPoint[] }) {
   return (
     <Card className={cardClass}>
       <h2 className="text-base font-semibold">Learning activity</h2>
-      <p className="mt-0.5 text-xs text-muted-fg">
+      <p className="mt-0.5 text-xs text-muted-foreground">
         Lesson views, quizzes, and exercise attempts over 14 days.
       </p>
       {activity.length ? (
@@ -243,7 +243,7 @@ function LearningActivityCard({ activity }: { activity: ActivityPoint[] }) {
                 tickLine={false}
               />
               <Tooltip contentStyle={tooltipStyle} />
-              <Legend wrapperStyle={{ color: "var(--muted-fg)", fontSize: 12 }} />
+              <Legend wrapperStyle={{ color: "var(--muted-foreground)", fontSize: 12 }} />
               <Bar
                 dataKey="lessons"
                 fill="var(--primary)"
@@ -253,14 +253,14 @@ function LearningActivityCard({ activity }: { activity: ActivityPoint[] }) {
               />
               <Bar
                 dataKey="quizzes"
-                fill="var(--good)"
+                fill="var(--success)"
                 name="Quizzes"
                 stackId="activity"
                 maxBarSize={40}
               />
               <Bar
                 dataKey="exercises"
-                fill="var(--warn)"
+                fill="var(--warning)"
                 name="Exercises"
                 stackId="activity"
                 maxBarSize={40}
@@ -272,8 +272,8 @@ function LearningActivityCard({ activity }: { activity: ActivityPoint[] }) {
       ) : (
         <p className={emptyBox}>No learning activity in the last 14 days.</p>
       )}
-      <p className="mt-3 text-xs text-muted-fg">
-        <span className="font-semibold text-fg tabular-nums">
+      <p className="mt-3 text-xs text-muted-foreground">
+        <span className="font-semibold text-foreground tabular-nums">
           {total.toLocaleString()}
         </span>{" "}
         tracked events over 14 days.

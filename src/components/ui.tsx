@@ -118,7 +118,7 @@ export function Card({ className, ...rest }: ComponentProps<typeof ShadCard>) {
       className={cn(
         // shadcn's Card ships its own vertical rhythm (gap-6 py-6). The app
         // controls padding per surface, so both are reset here.
-        "gap-0 border-border bg-card py-0 text-fg shadow-card",
+        "gap-0 border-border bg-card py-0 text-foreground shadow-card",
         "p-5 glow-card hover-lift",
         className,
       )}
@@ -130,11 +130,11 @@ export function Card({ className, ...rest }: ComponentProps<typeof ShadCard>) {
 /* ---------------------------------------------------------------- badge */
 
 const TONES = {
-  neutral: "bg-bg-subtle/80 text-muted-fg border-border/60",
-  primary: "bg-primary/10 text-primary border-primary/25 shadow-sm shadow-primary/5",
-  good: "bg-good/10 text-good border-good/25",
-  warn: "bg-warn/15 text-warn border-warn/30",
-  bad: "bg-bad/12 text-bad border-bad/25",
+  neutral: "bg-muted text-muted-foreground border-border-subtle",
+  primary: "bg-primary-subtle text-primary-text border-primary-border shadow-sm shadow-primary-border",
+  good: "bg-success-subtle text-success-text border-success-border",
+  warn: "bg-warning-subtle text-warning-text border-warning-border",
+  bad: "bg-danger-subtle text-danger-text border-danger-border",
 } as const;
 
 export function Badge({
@@ -175,7 +175,7 @@ export function Progress({
   return (
     <div
       className={cn(
-        "h-2 w-full overflow-hidden rounded-full bg-bg-subtle progress-shimmer",
+        "h-2 w-full overflow-hidden rounded-full bg-muted progress-shimmer",
         className,
       )}
       role="progressbar"
@@ -211,13 +211,13 @@ export function Field({
         {label}
       </Label>
       {children}
-      {hint ? <p className="text-xs text-muted-fg">{hint}</p> : null}
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
 
 export const inputClass =
-  "h-10 w-full rounded-lg border border-border bg-input-bg px-3 text-base md:text-sm outline-none placeholder:text-muted-fg/70 focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors";
+  "h-10 w-full rounded-lg border border-border bg-popover px-3 text-base md:text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary-border transition-colors";
 
 export function Input({
   className,
@@ -226,7 +226,7 @@ export function Input({
   return (
     <ShadInput
       className={cn(
-        "h-10 rounded-lg border-border bg-input-bg placeholder:text-muted-fg/70",
+        "h-10 rounded-lg border-border bg-popover placeholder:text-muted-foreground",
         className,
       )}
       {...rest}
@@ -288,11 +288,11 @@ export function Select({
         aria-label={ariaLabel}
         data-testid={dataTestId}
         className={cn(
-          "h-10 w-full rounded-lg border border-border bg-input-bg px-3 text-base text-fg shadow-none transition-colors md:text-sm",
+          "h-10 w-full rounded-lg border border-border bg-popover px-3 text-base text-foreground shadow-none transition-colors md:text-sm",
           "data-[size=default]:h-10 data-[size=sm]:h-10",
-          "dark:hover:bg-input-bg",
-          "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:outline-none",
-          "data-[placeholder]:text-muted-fg/70",
+          "",
+          "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary-border focus-visible:outline-none",
+          "data-[placeholder]:text-muted-foreground",
           "[&_svg]:transition-transform [&_svg]:duration-200 data-[state=open]:[&_svg]:rotate-180",
           className,
         )}
@@ -302,14 +302,14 @@ export function Select({
       <SelectContent
         position="popper"
         sideOffset={6}
-        className="min-w-[var(--radix-select-trigger-width)] rounded-xl border border-border/80 bg-card/95 p-1.5 shadow-xl backdrop-blur-xl"
+        className="min-w-[var(--radix-select-trigger-width)] rounded-xl border border-border bg-card p-1.5 shadow-xl backdrop-blur-xl"
       >
         {options.map((option, index) => (
           <SelectItem
             key={option.value}
             value={option.value}
             style={{ animationDelay: `${index * 35}ms` }}
-            className="animate-dropdown-item cursor-pointer rounded-md py-2 pr-8 pl-2.5 text-sm text-fg focus:bg-accent focus:text-fg"
+            className="animate-dropdown-item cursor-pointer rounded-md py-2 pr-8 pl-2.5 text-sm text-foreground focus:bg-accent focus:text-foreground"
           >
             {option.label}
           </SelectItem>
@@ -333,17 +333,17 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-4 border-b border-border/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <header className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 flex-1 space-y-2">
         {eyebrow ? (
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold tracking-wider text-primary uppercase backdrop-blur-md">
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold tracking-wider text-primary-text uppercase backdrop-blur-md">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             {eyebrow}
           </p>
         ) : null}
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl flex items-baseline gap-2">
           <span
-            className="font-mono text-primary text-xl sm:text-2xl select-none opacity-80 font-bold shrink-0"
+            className="font-mono text-primary-text text-xl sm:text-2xl select-none opacity-80 font-bold shrink-0"
             aria-hidden="true"
           >
             &gt;
@@ -355,7 +355,7 @@ export function PageHeader({
           />
         </h1>
         {lead ? (
-          <div className="max-w-2xl text-sm text-muted-fg sm:text-base leading-relaxed">{lead}</div>
+          <div className="max-w-2xl text-sm text-muted-foreground sm:text-base leading-relaxed">{lead}</div>
         ) : null}
       </div>
       {actions ? (
@@ -380,14 +380,14 @@ export function Stat({
   icon?: LucideIcon;
 }) {
   return (
-    <Card className="space-y-1.5 p-5 sm:p-6 hover-lift card-glow-top bg-card/90 border-border/80">
-      <p className="flex items-center gap-1.5 text-xs font-mono font-semibold tracking-wider text-primary uppercase">
+    <Card className="space-y-1.5 p-5 sm:p-6 hover-lift card-glow-top bg-card border-border">
+      <p className="flex items-center gap-1.5 text-xs font-mono font-semibold tracking-wider text-primary-text uppercase">
         {Icon ? <Icon size={13} className="shrink-0" aria-hidden="true" /> : null}
         {"// "}
         {label}
       </p>
-      <p className="text-2xl font-bold tabular-nums font-mono text-fg">{value}</p>
-      {hint ? <p className="text-xs text-muted-fg leading-relaxed">{hint}</p> : null}
+      <p className="text-2xl font-bold tabular-nums font-mono text-foreground">{value}</p>
+      {hint ? <p className="text-xs text-muted-foreground leading-relaxed">{hint}</p> : null}
     </Card>
   );
 }
@@ -404,7 +404,7 @@ export function EmptyState({
   return (
     <Card className="flex flex-col items-center gap-3 py-12 text-center">
       <p className="font-medium">{title}</p>
-      <p className="max-w-sm text-sm text-muted-fg">{body}</p>
+      <p className="max-w-sm text-sm text-muted-foreground">{body}</p>
       {action}
     </Card>
   );

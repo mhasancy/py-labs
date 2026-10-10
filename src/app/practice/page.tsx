@@ -61,12 +61,12 @@ export default async function PracticePage() {
       </section>
 
       {!user ? (
-        <Card className="flex flex-col gap-3 border-primary/30 bg-primary/5 sm:flex-row sm:items-center sm:justify-between">
+        <Card className="flex flex-col gap-3 border-primary-border bg-primary-subtle sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="flex items-center gap-2 font-semibold">
               <Lock size={16} aria-hidden="true" /> Sign in to practise
             </h2>
-            <p className="mt-1 text-sm text-muted-fg">
+            <p className="mt-1 text-sm text-muted-foreground">
               Coding drills and labs need a free ID, which also stores passes,
               attempts, XP and your place across devices. Lessons, examples and
               the playground stay open without one.
@@ -90,7 +90,7 @@ export default async function PracticePage() {
             ).length;
             return (
               <li key={courseModule.id}>
-                <Card className="flex h-full flex-col p-0 transition-colors hover:border-primary/45 hover:bg-primary/5">
+                <Card className="flex h-full flex-col p-0 transition-colors hover:border-primary-border hover:bg-primary-subtle">
                   <div className="flex-1 p-5">
                     {(() => {
                       const isLocked = Boolean(user) && (
@@ -108,28 +108,28 @@ export default async function PracticePage() {
                                 </Badge>
                               ) : null}
                             </div>
-                            <span className="text-xs tabular-nums text-muted-fg">
+                            <span className="text-xs tabular-nums text-muted-foreground">
                               {user ? `${passed}/${exerciseIds.length} passed` : `${exerciseIds.length} exercises`}
                             </span>
                           </div>
                           <h2 className="mt-3 text-lg font-semibold">
                             <Link
                               href={`/practice/${courseModule.id}`}
-                              className="hover:text-primary hover:underline"
+                              className="hover:text-primary-text hover:underline"
                             >
                               {courseModule.title}
                             </Link>
                           </h2>
-                          <p className="mt-1 text-sm leading-relaxed text-muted-fg">
+                          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                             {courseModule.blurb}
                           </p>
-                          <ul className="mt-4 space-y-1.5 text-sm text-muted-fg">
+                          <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
                             {courseModule.lessons.slice(0, 4).map((lesson) => (
                               <li key={lesson.id} className="flex items-center gap-2">
                                 {progress.exercises[lesson.id]?.passed ? (
-                                  <CheckCircle2 size={14} className="shrink-0 text-good" />
+                                  <CheckCircle2 size={14} className="shrink-0 text-success-text" />
                                 ) : (
-                                  <Code2 size={14} className="shrink-0 text-primary" />
+                                  <Code2 size={14} className="shrink-0 text-primary-text" />
                                 )}
                                 <span className="truncate">{lesson.title}</span>
                               </li>

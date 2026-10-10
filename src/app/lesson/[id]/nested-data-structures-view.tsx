@@ -36,7 +36,7 @@ import lessonData from "../../../../content/lessons/nested-data-structures.json"
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -185,14 +185,14 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
       {/* STICKY SUB-NAVIGATION */}
       <nav
         aria-label="Lesson Sub-navigation"
-        className="sticky top-16 z-30 -mx-4 border-b border-border/80 bg-background/95 px-4 py-2 backdrop-blur-md supports-backdrop-filter:bg-background/80 sm:-mx-6 sm:px-6"
+        className="sticky top-16 z-30 -mx-4 border-b border-border bg-background px-4 py-2 backdrop-blur-md supports-backdrop-filter:bg-background sm:-mx-6 sm:px-6"
       >
         <div className="relative flex items-center">
           <button
             type="button"
             onClick={() => handleNavScroll("left")}
             aria-label="Scroll navigation left"
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card text-muted-foreground hover:bg-bg-subtle hover:text-foreground md:flex ${focusRing}`}
+            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:flex ${focusRing}`}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -210,7 +210,7 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
                   className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                     isActive
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "text-muted-foreground hover:bg-bg-subtle hover:text-foreground"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   } ${focusRing}`}
                 >
                   {item.label}
@@ -223,7 +223,7 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
             type="button"
             onClick={() => handleNavScroll("right")}
             aria-label="Scroll navigation right"
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card text-muted-foreground hover:bg-bg-subtle hover:text-foreground md:flex ${focusRing}`}
+            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:flex ${focusRing}`}
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -231,12 +231,12 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
       </nav>
 
       {/* HEADER SECTION */}
-      <header className="space-y-4 border-b border-border/80 pb-6">
+      <header className="space-y-4 border-b border-border pb-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold text-primary">
+          <span className="rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 font-mono text-xs font-bold text-primary-text">
             Module 04 / Lesson 06 (Capstone)
           </span>
-          <span className="rounded-md border border-border/80 bg-bg-subtle/80 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+          <span className="rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
             {(lessonData as any).difficulty || "Intermediate"}
           </span>
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -263,14 +263,14 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
 
         <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-ctp-green" />
+            <CheckCircle2 className="h-4 w-4 text-success-text" />
             <span>
               Prerequisites: <strong>dictionaries</strong>,{" "}
               <strong>specialized-collections</strong>
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Boxes className="h-4 w-4 text-primary" />
+            <Boxes className="h-4 w-4 text-primary-text" />
             <span>Architecture: Pointer Graphs &amp; JSON Serialization</span>
           </div>
         </div>
@@ -278,8 +278,8 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
 
       {/* 01: FOUNDATIONS & MENTAL MODEL */}
       <section id="foundations" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Layers className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Layers className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             01 / Mental Model: Hierarchical Object Trees &amp; Pointer Chains
           </h2>
@@ -296,9 +296,9 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
         </p>
 
         {/* Tabbed Visualizer */}
-        <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+        <div className="rounded-xl border border-border bg-card p-4 shadow-xs sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary-text">
               Interactive Architecture Visualizer
             </span>
             <div className="flex gap-1.5">
@@ -315,7 +315,7 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
                   className={`rounded-md px-3 py-1 font-mono text-xs font-medium transition-all ${
                     mentalModelTab === tab.id
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "border border-border/70 bg-bg-subtle text-muted-foreground hover:text-foreground"
+                      : "border border-border bg-muted text-muted-foreground hover:text-foreground"
                   } ${focusRing}`}
                 >
                   {tab.label}
@@ -327,12 +327,12 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
           <div className="pt-4 font-mono text-xs">
             {mentalModelTab === "tree-graph" && (
               <div className="space-y-3">
-                <div className="rounded-lg border border-border/80 bg-bg-subtle/50 p-4">
+                <div className="rounded-lg border border-border bg-muted p-4">
                   <div className="text-xs text-muted-foreground">
                     <span className="font-bold text-foreground">
                       Root API Response Tree:
                     </span>
-                    <pre className="mt-2 overflow-x-auto text-[11px] text-foreground">
+                    <pre className="mt-2 overflow-x-auto text-2xs text-foreground">
 {`response (dict: 0x7fa10)
 ├── 'status': "success"
 └── 'data' (dict: 0x7fa28)
@@ -363,30 +363,30 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
             {mentalModelTab === "pointer-chain" && (
               <div className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle/60 p-3">
-                    <span className="font-bold text-primary">
+                  <div className="rounded-lg border border-border bg-muted p-3">
+                    <span className="font-bold text-primary-text">
                       1. Outer PyDictObject
                     </span>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-2xs text-muted-foreground">
                       Stores hash entries: keys point to PyUnicodeObject, values
                       point to heap memory of child lists/dicts.
                     </p>
                   </div>
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle/60 p-3">
-                    <span className="font-bold text-primary">
+                  <div className="rounded-lg border border-border bg-muted p-3">
+                    <span className="font-bold text-primary-text">
                       2. Inner PyListObject
                     </span>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-2xs text-muted-foreground">
                       Stores an array of 64-bit pointers (
                       <code className="text-foreground">PyObject** ob_item</code>
                       ). Each slot points to an independent heap object.
                     </p>
                   </div>
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle/60 p-3">
-                    <span className="font-bold text-primary">
+                  <div className="rounded-lg border border-border bg-muted p-3">
+                    <span className="font-bold text-primary-text">
                       3. Reference Counts
                     </span>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-2xs text-muted-foreground">
                       Child containers increment their{" "}
                       <code className="text-foreground">ob_refcnt</code> when
                       referenced. If multiple parents point to it, mutating one
@@ -399,20 +399,20 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
 
             {mentalModelTab === "matrix-alloc" && (
               <div className="space-y-3">
-                <div className="rounded-lg border border-ctp-red/30 bg-ctp-red/10 p-3">
-                  <span className="font-bold text-ctp-red">
+                <div className="rounded-lg border border-danger-border bg-danger-subtle p-3">
+                  <span className="font-bold text-danger-text">
                     Flawed Matrix: [[0] * 3] * 3
                   </span>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-2xs text-muted-foreground">
                     Allocates 1 inner list, then repeats 3 pointers to that same
                     list! Mutating row 0 mutates rows 1 and 2 simultaneously!
                   </p>
                 </div>
-                <div className="rounded-lg border border-ctp-green/30 bg-ctp-green/10 p-3">
-                  <span className="font-bold text-ctp-green">
+                <div className="rounded-lg border border-success-border bg-success-subtle p-3">
+                  <span className="font-bold text-success-text">
                     Clean Matrix: [[0] * 3 for _ in range(3)]
                   </span>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-2xs text-muted-foreground">
                     Evaluates the inner comprehension on every iteration of the
                     outer loop, allocating 3 distinct, independent
                     PyListObjects on the heap.
@@ -426,20 +426,20 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
 
       {/* 02: SYNTAX ANATOMY & SAFE ACCESS PATTERNS */}
       <section id="syntax-anatomy" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Workflow className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Workflow className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             02 / Syntax Anatomy: Direct Subscripting vs. Defensive Chaining
           </h2>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-3 rounded-xl border border-border/80 bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 font-mono text-xs font-bold text-ctp-yellow">
+          <div className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 font-mono text-xs font-bold text-warning-text">
               <AlertTriangle className="h-4 w-4" />
               <span>Direct Subscript Navigation (Fragile)</span>
             </div>
-            <pre className="rounded-lg bg-bg-subtle p-3 font-mono text-xs text-foreground overflow-x-auto">
+            <pre className="rounded-lg bg-muted p-3 font-mono text-xs text-foreground overflow-x-auto">
 {`# Crashes with KeyError if 'user' or 'address' missing!
 # Crashes with TypeError if payload['user'] is None!
 city = payload['user']['address']['city']`}
@@ -451,12 +451,12 @@ city = payload['user']['address']['city']`}
             </p>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-border/80 bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 font-mono text-xs font-bold text-ctp-green">
+          <div className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 font-mono text-xs font-bold text-success-text">
               <ShieldCheck className="h-4 w-4" />
               <span>Idiomatic Defensive Chaining (Resilient)</span>
             </div>
-            <pre className="rounded-lg bg-bg-subtle p-3 font-mono text-xs text-foreground overflow-x-auto">
+            <pre className="rounded-lg bg-muted p-3 font-mono text-xs text-foreground overflow-x-auto">
 {`# (x or {}) handles explicit None values gracefully!
 user_data = payload.get('user') or {}
 address = user_data.get('address') or {}
@@ -474,16 +474,16 @@ city = address.get('city', 'Unknown')`}
 
       {/* 03: UNDER THE HOOD: CPYTHON POINTERS & MEMORY GRAPH */}
       <section id="under-the-hood" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Cpu className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Cpu className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             03 / Under the Hood: CPython Internals &amp; Deep Copy Memoization
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+        <div className="rounded-xl border border-border bg-card p-4 shadow-xs sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary-text">
               CPython Execution Stages
             </span>
             <div className="flex gap-1.5">
@@ -494,7 +494,7 @@ city = address.get('city', 'Unknown')`}
                   className={`h-7 px-3 rounded-md font-mono text-xs font-semibold transition-all ${
                     cpythonStep === stepIdx
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "border border-border/70 bg-bg-subtle text-muted-foreground hover:text-foreground"
+                      : "border border-border bg-muted text-muted-foreground hover:text-foreground"
                   } ${focusRing}`}
                 >
                   Stage {stepIdx + 1}
@@ -506,7 +506,7 @@ city = address.get('city', 'Unknown')`}
           <div className="pt-4 font-mono text-xs">
             {cpythonStep === 0 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 1: Heap Allocation &amp; Pointer Graph
                 </span>
                 <p className="text-muted-foreground">
@@ -519,7 +519,7 @@ city = address.get('city', 'Unknown')`}
                   the parent&apos;s memory buffer—only an 8-byte memory address
                   pointer does.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`data = {'scores': [80, 90]}
 PyDictObject at 0x1000
   ├── key: PyUnicodeObject "scores" (0x2000)
@@ -530,7 +530,7 @@ PyDictObject at 0x1000
 
             {cpythonStep === 1 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 2: Shallow Copy Mechanics (dict.copy / slice [:])
                 </span>
                 <p className="text-muted-foreground">
@@ -547,7 +547,7 @@ PyDictObject at 0x1000
                   <code className="text-foreground">clone[&apos;scores&apos;]</code>{" "}
                   point to <code className="text-foreground">0x3000</code>!
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`clone = original.copy()
 id(original) != id(clone)           # True (outer dicts differ)
 id(original['scores']) == id(clone['scores'])  # True (inner list shared!)`}
@@ -557,7 +557,7 @@ id(original['scores']) == id(clone['scores'])  # True (inner list shared!)`}
 
             {cpythonStep === 2 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 3: Deep Copy &amp; the Memo Dictionary (copy.deepcopy)
                 </span>
                 <p className="text-muted-foreground">
@@ -573,7 +573,7 @@ id(original['scores']) == id(clone['scores'])  # True (inner list shared!)`}
                   . If an object ID is already in the memo, the existing clone is
                   returned immediately.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`def deepcopy(x, memo=None):
     if memo is None: memo = {}
     d = id(x)
@@ -589,7 +589,7 @@ id(original['scores']) == id(clone['scores'])  # True (inner list shared!)`}
 
             {cpythonStep === 3 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 4: JSON Serialization Mapping &amp; C Extension
                 </span>
                 <p className="text-muted-foreground">
@@ -603,7 +603,7 @@ id(original['scores']) == id(clone['scores'])  # True (inner list shared!)`}
                   <code className="text-foreground">TypeError</code> unless
                   passed a custom serialization hook.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`Python dict   -> JSON object {}
 Python tuple  -> JSON array [] (Deserializes as Python list!)
 Python set    -> TypeError: Object of type set is not JSON serializable`}
@@ -616,8 +616,8 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
 
       {/* 04: COMPARISON MATRIX */}
       <section id="comparison-matrix" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Sliders className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Sliders className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             04 / Comparison Matrix: Copying Strategies &amp; Access Paradigms
           </h2>
@@ -636,7 +636,7 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
               className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold transition-all ${
                 matrixTab === tab.id
                   ? "bg-primary text-primary-foreground shadow-xs"
-                  : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:text-foreground"
+                  : "border border-border bg-muted text-muted-foreground hover:text-foreground"
               } ${focusRing}`}
             >
               {tab.label}
@@ -644,11 +644,11 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
           ))}
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card p-4 shadow-xs">
           {matrixTab === "shallow-deep" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Operation</th>
                   <th className="pb-2">Outer Container</th>
                   <th className="pb-2">Nested Elements</th>
@@ -656,22 +656,22 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
                   <th className="pb-2">Memory Overhead</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">
+                  <td className="py-2.5 font-bold text-primary-text">
                     dict.copy() / list[:]
                   </td>
-                  <td className="py-2.5 text-ctp-green">Newly allocated</td>
-                  <td className="py-2.5 text-ctp-red">Shared references</td>
+                  <td className="py-2.5 text-success-text">Newly allocated</td>
+                  <td className="py-2.5 text-danger-text">Shared references</td>
                   <td className="py-2.5">O(N) top-level keys</td>
                   <td className="py-2.5">Low (~hash table only)</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">
+                  <td className="py-2.5 font-bold text-primary-text">
                     copy.deepcopy(x)
                   </td>
-                  <td className="py-2.5 text-ctp-green">Newly allocated</td>
-                  <td className="py-2.5 text-ctp-green">
+                  <td className="py-2.5 text-success-text">Newly allocated</td>
+                  <td className="py-2.5 text-success-text">
                     Completely duplicated
                   </td>
                   <td className="py-2.5">O(V + E) full graph</td>
@@ -684,7 +684,7 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
           {matrixTab === "direct-safe" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Pattern</th>
                   <th className="pb-2">Missing Key</th>
                   <th className="pb-2">None Value</th>
@@ -692,33 +692,33 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
                   <th className="pb-2">Production Safety</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-ctp-red">
+                  <td className="py-2.5 font-bold text-danger-text">
                     d[&apos;a&apos;][&apos;b&apos;]
                   </td>
                   <td className="py-2.5">Raises KeyError</td>
                   <td className="py-2.5">Raises TypeError</td>
                   <td className="py-2.5">High</td>
-                  <td className="py-2.5 text-ctp-red">Unsafe without schema</td>
+                  <td className="py-2.5 text-danger-text">Unsafe without schema</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-ctp-yellow">
+                  <td className="py-2.5 font-bold text-warning-text">
                     d.get(&apos;a&apos;, &#123;&#125;).get(&apos;b&apos;)
                   </td>
                   <td className="py-2.5">Returns None</td>
                   <td className="py-2.5">Raises AttributeError</td>
                   <td className="py-2.5">Medium</td>
-                  <td className="py-2.5 text-ctp-yellow">Moderate</td>
+                  <td className="py-2.5 text-warning-text">Moderate</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-ctp-green">
+                  <td className="py-2.5 font-bold text-success-text">
                     (d.get(&apos;a&apos;) or &#123;&#125;).get(&apos;b&apos;)
                   </td>
                   <td className="py-2.5">Returns None</td>
                   <td className="py-2.5">Returns None</td>
                   <td className="py-2.5">Medium</td>
-                  <td className="py-2.5 text-ctp-green">High resilience</td>
+                  <td className="py-2.5 text-success-text">High resilience</td>
                 </tr>
               </tbody>
             </table>
@@ -727,36 +727,36 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
           {matrixTab === "json-roundtrip" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Dimension</th>
                   <th className="pb-2">copy.deepcopy(obj)</th>
                   <th className="pb-2">json.loads(json.dumps(obj))</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Tuple Support</td>
-                  <td className="py-2.5 text-ctp-green">Preserved as tuples</td>
-                  <td className="py-2.5 text-ctp-red">Coerced to lists</td>
+                  <td className="py-2.5 font-bold text-primary-text">Tuple Support</td>
+                  <td className="py-2.5 text-success-text">Preserved as tuples</td>
+                  <td className="py-2.5 text-danger-text">Coerced to lists</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Key Types</td>
-                  <td className="py-2.5 text-ctp-green">Any hashable object</td>
-                  <td className="py-2.5 text-ctp-yellow">
+                  <td className="py-2.5 font-bold text-primary-text">Key Types</td>
+                  <td className="py-2.5 text-success-text">Any hashable object</td>
+                  <td className="py-2.5 text-warning-text">
                     Forced to strings (&quot;1&quot;)
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Sets &amp; Dates</td>
-                  <td className="py-2.5 text-ctp-green">Supported natively</td>
-                  <td className="py-2.5 text-ctp-red">Raises TypeError</td>
+                  <td className="py-2.5 font-bold text-primary-text">Sets &amp; Dates</td>
+                  <td className="py-2.5 text-success-text">Supported natively</td>
+                  <td className="py-2.5 text-danger-text">Raises TypeError</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Circular References</td>
-                  <td className="py-2.5 text-ctp-green">
+                  <td className="py-2.5 font-bold text-primary-text">Circular References</td>
+                  <td className="py-2.5 text-success-text">
                     Handled safely via memo
                   </td>
-                  <td className="py-2.5 text-ctp-red">Raises ValueError</td>
+                  <td className="py-2.5 text-danger-text">Raises ValueError</td>
                 </tr>
               </tbody>
             </table>
@@ -765,38 +765,38 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
           {matrixTab === "storage-cost" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Data Shape</th>
                   <th className="pb-2">Pointer Overhead</th>
                   <th className="pb-2">Cache Locality</th>
                   <th className="pb-2">Recommended Architecture</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">
+                  <td className="py-2.5 font-bold text-primary-text">
                     List of Dicts (JSON)
                   </td>
-                  <td className="py-2.5 text-ctp-yellow">High (64-bit per field)</td>
-                  <td className="py-2.5 text-ctp-yellow">Poor (scattered heap)</td>
+                  <td className="py-2.5 text-warning-text">High (64-bit per field)</td>
+                  <td className="py-2.5 text-warning-text">Poor (scattered heap)</td>
                   <td className="py-2.5">Pydantic / Dataclasses / Slots</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">
+                  <td className="py-2.5 font-bold text-primary-text">
                     2D List of Ints
                   </td>
-                  <td className="py-2.5 text-ctp-red">
+                  <td className="py-2.5 text-danger-text">
                     Very High (PyLong + pointer)
                   </td>
-                  <td className="py-2.5 text-ctp-red">Low cache hit rate</td>
+                  <td className="py-2.5 text-danger-text">Low cache hit rate</td>
                   <td className="py-2.5">NumPy array or Python array.array</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">
+                  <td className="py-2.5 font-bold text-primary-text">
                     Flat Config Dict
                   </td>
-                  <td className="py-2.5 text-ctp-green">Minimal</td>
-                  <td className="py-2.5 text-ctp-green">Compact table</td>
+                  <td className="py-2.5 text-success-text">Minimal</td>
+                  <td className="py-2.5 text-success-text">Compact table</td>
                   <td className="py-2.5">Native dict with dot flattening</td>
                 </tr>
               </tbody>
@@ -807,17 +807,17 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
 
       {/* 05: SYNTAX REFERENCE TABLE */}
       <section id="syntax-reference" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <FileText className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <FileText className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             05 / Syntax Reference: Navigation &amp; JSON APIs
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card p-4 shadow-xs">
           <table className="w-full text-left font-mono text-xs">
             <thead>
-              <tr className="border-b border-border/80 text-muted-foreground">
+              <tr className="border-b border-border text-muted-foreground">
                 <th className="pb-2">Operation</th>
                 <th className="pb-2">Syntax</th>
                 <th className="pb-2">Safety Behavior</th>
@@ -825,21 +825,21 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
                 <th className="pb-2">Notes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60 text-foreground">
+            <tbody className="divide-y divide-border-subtle text-foreground">
               {(lessonData as any).syntax_reference_table?.map(
                 (row: any, idx: number) => (
-                  <tr key={idx} className="hover:bg-bg-subtle/50">
-                    <td className="py-2.5 font-bold text-primary">
+                  <tr key={idx} className="hover:bg-muted">
+                    <td className="py-2.5 font-bold text-primary-text">
                       {row.operation}
                     </td>
-                    <td className="py-2.5 font-semibold text-ctp-green">
+                    <td className="py-2.5 font-semibold text-success-text">
                       {row.syntax}
                     </td>
                     <td className="py-2.5 text-muted-foreground">
                       {row.safety_behavior}
                     </td>
                     <td className="py-2.5">{row.time_complexity}</td>
-                    <td className="py-2.5 text-[11px] text-muted-foreground">
+                    <td className="py-2.5 text-2xs text-muted-foreground">
                       {row.notes}
                     </td>
                   </tr>
@@ -852,8 +852,8 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
 
       {/* 06: CORE CODE EXAMPLES (WALKTHROUGHS) */}
       <section id="walkthroughs" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Terminal className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             06 / Core Code Walkthroughs: 7 Deep Industry Patterns
           </h2>
@@ -868,7 +868,7 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
               className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                 exampleTab === idx
                   ? "bg-primary text-primary-foreground shadow-xs"
-                  : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:text-foreground"
+                  : "border border-border bg-muted text-muted-foreground hover:text-foreground"
               } ${focusRing}`}
             >
               Ex 0{idx + 1}: {ex.title?.split(":")[0] || `Pattern ${idx + 1}`}
@@ -878,7 +878,7 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
 
         {/* Active Example Card */}
         {workedExamples[exampleTab] && (
-          <div className="space-y-4 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
+          <div className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-xs">
             <div>
               <h3 className="text-base font-bold text-foreground sm:text-lg">
                 {workedExamples[exampleTab].title}
@@ -908,8 +908,8 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
 
       {/* 07: INTERACTIVE PLAYGROUND & SANDBOX */}
       <section id="playground" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Zap className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Zap className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             07 / Interactive Playground: Tree Traversal &amp; Deep Copying
           </h2>
@@ -956,8 +956,8 @@ Deep ports: [80, 443, 8080, 9000]`}
 
       {/* 08: COMMON PITFALLS & ANTI-PATTERNS */}
       <section id="anti-patterns" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Bug className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             08 / Common Pitfalls &amp; Anti-Patterns
           </h2>
@@ -967,10 +967,10 @@ Deep ports: [80, 443, 8080, 9000]`}
           {pitfalls.map((pitfall: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+              className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs"
             >
               <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-text" />
                 <h3 className="text-sm font-bold text-foreground">
                   {pitfall.name || pitfall.title}
                 </h3>
@@ -982,10 +982,10 @@ Deep ports: [80, 443, 8080, 9000]`}
 
               {pitfall.bad_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-ctp-red">
+                  <span className="font-mono text-2xs font-bold text-danger-text">
                     ❌ Anti-Pattern:
                   </span>
-                  <pre className="rounded bg-ctp-red/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-red/30 overflow-x-auto">
+                  <pre className="rounded bg-danger-subtle p-2.5 font-mono text-2xs text-foreground border border-danger-border overflow-x-auto">
                     {pitfall.bad_code}
                   </pre>
                 </div>
@@ -993,10 +993,10 @@ Deep ports: [80, 443, 8080, 9000]`}
 
               {pitfall.good_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-ctp-green">
+                  <span className="font-mono text-2xs font-bold text-success-text">
                     ✅ Idiomatic Solution:
                   </span>
-                  <pre className="rounded bg-ctp-green/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-green/30 overflow-x-auto">
+                  <pre className="rounded bg-success-subtle p-2.5 font-mono text-2xs text-foreground border border-success-border overflow-x-auto">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -1008,8 +1008,8 @@ Deep ports: [80, 443, 8080, 9000]`}
 
       {/* 09: EDGE CASES & BOUNDARY CONDITIONS */}
       <section id="edge-cases" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <ShieldCheck className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <ShieldCheck className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             09 / Edge Cases: Cycles, Tuples, Key Types &amp; Empty Leaves
           </h2>
@@ -1019,10 +1019,10 @@ Deep ports: [80, 443, 8080, 9000]`}
           {edgeCases.map((ec: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+              className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-subtle text-xs font-bold text-primary-text">
                   {idx + 1}
                 </div>
                 <h3 className="text-sm font-bold text-foreground">{ec.case}</h3>
@@ -1033,14 +1033,14 @@ Deep ports: [80, 443, 8080, 9000]`}
               </p>
 
               {ec.example && (
-                <pre className="rounded bg-bg-subtle p-3 font-mono text-[11px] text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 font-mono text-2xs text-foreground border border-border overflow-x-auto">
                   {ec.example}
                 </pre>
               )}
 
               {ec.output && (
-                <div className="rounded bg-card/60 p-2 font-mono text-[10px] text-muted-foreground border border-border/50">
-                  <span className="font-semibold text-primary">Output: </span>
+                <div className="rounded bg-card p-2 font-mono text-3xs text-muted-foreground border border-border-subtle">
+                  <span className="font-semibold text-primary-text">Output: </span>
                   {ec.output.trim()}
                 </div>
               )}
@@ -1051,8 +1051,8 @@ Deep ports: [80, 443, 8080, 9000]`}
 
       {/* 10: MEMORY & PERFORMANCE TRADE-OFFS */}
       <section id="performance" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Server className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Server className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             10 / Memory &amp; Performance Trade-Offs
           </h2>
@@ -1093,16 +1093,16 @@ Deep ports: [80, 443, 8080, 9000]`}
             return (
               <div
                 key={idx}
-                className="space-y-2 rounded-xl border border-border/80 bg-card p-4 shadow-xs"
+                className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-xs"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Icon className="h-4 w-4 text-primary" />
+                    <Icon className="h-4 w-4 text-primary-text" />
                     <h3 className="font-mono text-xs font-bold text-foreground">
                       {item.title}
                     </h3>
                   </div>
-                  <span className="rounded bg-bg-subtle px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+                  <span className="rounded bg-muted px-2 py-0.5 font-mono text-3xs font-semibold text-muted-foreground">
                     {item.badge}
                   </span>
                 </div>
@@ -1117,15 +1117,15 @@ Deep ports: [80, 443, 8080, 9000]`}
 
       {/* 11: STEP-BY-STEP PROBLEM SOLVING WORKFLOW */}
       <section id="workflow" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <GitFork className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <GitFork className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             11 / Step-by-Step Problem Solving: Handling Nested API Payloads
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-          <div className="flex flex-wrap gap-2 border-b border-border/70 pb-3">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+          <div className="flex flex-wrap gap-2 border-b border-border pb-3">
             {[
               "1. Inspect & Validate",
               "2. Defensive Extraction",
@@ -1138,7 +1138,7 @@ Deep ports: [80, 443, 8080, 9000]`}
                 className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                   workflowStep === idx
                     ? "bg-primary text-primary-foreground shadow-xs"
-                    : "border border-border/70 bg-bg-subtle text-muted-foreground hover:text-foreground"
+                    : "border border-border bg-muted text-muted-foreground hover:text-foreground"
                 } ${focusRing}`}
               >
                 {stepLabel}
@@ -1149,7 +1149,7 @@ Deep ports: [80, 443, 8080, 9000]`}
           <div className="pt-4 font-mono text-xs">
             {workflowStep === 0 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 1: Inspect &amp; Validate Structure
                 </span>
                 <p className="text-muted-foreground">
@@ -1158,7 +1158,7 @@ Deep ports: [80, 443, 8080, 9000]`}
                   contain explicit <code className="text-foreground">None</code>{" "}
                   instead of missing keys.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`if not isinstance(payload, dict):
     raise ValueError("Expected root JSON object")`}
                 </pre>
@@ -1167,7 +1167,7 @@ Deep ports: [80, 443, 8080, 9000]`}
 
             {workflowStep === 1 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 2: Defensive Extraction with Fallbacks
                 </span>
                 <p className="text-muted-foreground">
@@ -1179,7 +1179,7 @@ Deep ports: [80, 443, 8080, 9000]`}
                   <code className="text-foreground">None</code> entries without
                   raising KeyError or TypeError.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`user = payload.get("user") or {}
 address = user.get("address") or {}
 city = address.get("city", "Unknown")`}
@@ -1189,7 +1189,7 @@ city = address.get("city", "Unknown")`}
 
             {workflowStep === 2 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 3: Safe Mutation or Cloning
                 </span>
                 <p className="text-muted-foreground">
@@ -1199,7 +1199,7 @@ city = address.get("city", "Unknown")`}
                   <code className="text-foreground">copy.deepcopy()</code>{" "}
                   before modifying inner lists or dictionaries.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`import copy
 isolated_user = copy.deepcopy(user)
 isolated_user["roles"].append("auditor")`}
@@ -1209,7 +1209,7 @@ isolated_user["roles"].append("auditor")`}
 
             {workflowStep === 3 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 4: Re-Serialization &amp; Custom Encoders
                 </span>
                 <p className="text-muted-foreground">
@@ -1217,7 +1217,7 @@ isolated_user["roles"].append("auditor")`}
                   supply a <code className="text-foreground">default=...</code>{" "}
                   hook to handle sets, dates, and non-primitive values.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`json_str = json.dumps(
     payload,
     default=lambda o: sorted(list(o)) if isinstance(o, set) else str(o),
@@ -1232,8 +1232,8 @@ isolated_user["roles"].append("auditor")`}
 
       {/* 12: REAL-WORLD APPLICATIONS & INDUSTRY ARCHITECTURE */}
       <section id="real-world" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Database className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Database className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             12 / Real-World Applications &amp; Production Architecture
           </h2>
@@ -1243,10 +1243,10 @@ isolated_user["roles"].append("auditor")`}
           {realWorld.map((rw: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-2 rounded-xl border border-border/80 bg-card p-4 shadow-xs"
+              className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/20 font-mono text-xs font-bold text-primary">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary-subtle font-mono text-xs font-bold text-primary-text">
                   0{idx + 1}
                 </span>
                 <h3 className="font-mono text-xs font-bold text-foreground">
@@ -1263,9 +1263,9 @@ isolated_user["roles"].append("auditor")`}
 
       {/* 13: INTERACTIVE QUIZ BOOSTER */}
       <section id="quiz-booster" className="space-y-6 pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-2">
           <div className="flex items-center gap-2">
-            <ListChecks className="h-5 w-5 text-primary" />
+            <ListChecks className="h-5 w-5 text-primary-text" />
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               13 / Interactive Quiz Booster ({additionalQuizzes.length} Questions)
             </h2>
@@ -1273,12 +1273,12 @@ isolated_user["roles"].append("auditor")`}
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs font-bold text-muted-foreground">
               Score:{" "}
-              <strong className="text-primary font-extrabold">{quizScore}</strong>{" "}
+              <strong className="text-primary-text font-extrabold">{quizScore}</strong>{" "}
               / {additionalQuizzes.length}
             </span>
             <button
               onClick={resetQuiz}
-              className={`rounded-md border border-border/80 bg-bg-subtle px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
+              className={`rounded-md border border-border bg-muted px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
             >
               Reset Quiz
             </button>
@@ -1294,20 +1294,20 @@ isolated_user["roles"].append("auditor")`}
             return (
               <div
                 key={quizItem.id || qIdx}
-                className="space-y-3 rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-5"
+                className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-xs sm:p-5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
-                    <span className="font-mono text-xs font-bold text-primary">
+                    <span className="font-mono text-xs font-bold text-primary-text">
                       Question {qIdx + 1} of {additionalQuizzes.length}
                     </span>
                     <div
-                      className="text-sm font-semibold text-foreground [&_pre]:mt-1.5 [&_pre]:rounded [&_pre]:bg-bg-subtle [&_pre]:p-2.5 [&_pre]:font-mono [&_pre]:text-xs [&_pre]:border [&_pre]:border-border/70"
+                      className="text-sm font-semibold text-foreground [&_pre]:mt-1.5 [&_pre]:rounded [&_pre]:bg-muted [&_pre]:p-2.5 [&_pre]:font-mono [&_pre]:text-xs [&_pre]:border [&_pre]:border-border"
                       dangerouslySetInnerHTML={{ __html: quizItem.q }}
                     />
                   </div>
                   {quizItem.difficulty && (
-                    <span className="rounded bg-bg-subtle px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                    <span className="rounded bg-muted px-2 py-0.5 font-mono text-3xs text-muted-foreground">
                       {quizItem.difficulty}
                     </span>
                   )}
@@ -1316,16 +1316,16 @@ isolated_user["roles"].append("auditor")`}
                 <div className="grid gap-2 pt-1 sm:grid-cols-2">
                   {quizItem.options.map((opt: string, optIdx: number) => {
                     let optStyle =
-                      "border-border/70 bg-bg-subtle/50 text-foreground hover:bg-bg-subtle";
+                      "border-border bg-muted text-foreground hover:bg-muted";
                     if (isAnswered) {
                       if (optIdx === quizItem.answer) {
                         optStyle =
-                          "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
+                          "border-success bg-success-subtle text-success-text font-semibold";
                       } else if (optIdx === userChoice) {
                         optStyle =
-                          "border-ctp-red bg-ctp-red/10 text-ctp-red font-semibold";
+                          "border-danger bg-danger-subtle text-danger-text font-semibold";
                       } else {
-                        optStyle = "opacity-40 border-border/50";
+                        optStyle = "opacity-40 border-border-subtle";
                       }
                     }
 
@@ -1338,12 +1338,12 @@ isolated_user["roles"].append("auditor")`}
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quizItem.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-success-text" />
                         )}
                         {isAnswered &&
                           optIdx === userChoice &&
                           optIdx !== quizItem.answer && (
-                            <AlertTriangle className="h-4 w-4 shrink-0 text-ctp-red" />
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-danger-text" />
                           )}
                       </button>
                     );
@@ -1354,8 +1354,8 @@ isolated_user["roles"].append("auditor")`}
                   <div
                     className={`mt-2 rounded-lg p-3 text-xs leading-relaxed border ${
                       isCorrect
-                        ? "border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
-                        : "border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
+                        ? "border-success-border bg-success-subtle text-success-text"
+                        : "border-warning-border bg-warning-subtle text-warning-text"
                     }`}
                   >
                     <strong>{isCorrect ? "Correct!" : "Explanation:"}</strong>{" "}
@@ -1370,8 +1370,8 @@ isolated_user["roles"].append("auditor")`}
 
       {/* 14: GUIDED PRACTICE LABS */}
       <section id="guided-exercises" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Sparkles className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Sparkles className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             14 / Guided Practice Labs &amp; Test Suites
           </h2>
@@ -1383,18 +1383,18 @@ isolated_user["roles"].append("auditor")`}
             return (
               <div
                 key={exercise.id || idx}
-                className="space-y-4 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+                className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-xs"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/20 font-mono text-xs font-bold text-primary">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary-subtle font-mono text-xs font-bold text-primary-text">
                       Lab {idx + 1}
                     </span>
                     <h3 className="font-bold text-foreground">
                       {exercise.title}
                     </h3>
                   </div>
-                  <span className="rounded bg-bg-subtle px-2.5 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
+                  <span className="rounded bg-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
                     {exercise.difficulty || "Practice"}
                   </span>
                 </div>
@@ -1404,8 +1404,8 @@ isolated_user["roles"].append("auditor")`}
                 </p>
 
                 {exercise.hint && (
-                  <div className="flex items-start gap-2 rounded-lg bg-bg-subtle/80 p-3 text-xs text-muted-foreground border border-border/70">
-                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
+                  <div className="flex items-start gap-2 rounded-lg bg-muted p-3 text-xs text-muted-foreground border border-border">
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-warning-text" />
                     <span>
                       <strong>Hint: </strong>
                       {exercise.hint}
@@ -1420,7 +1420,7 @@ isolated_user["roles"].append("auditor")`}
                     </span>
                     <button
                       onClick={() => toggleSolution(idx)}
-                      className={`flex items-center gap-1.5 rounded-md border border-border/80 bg-bg-subtle px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
+                      className={`flex items-center gap-1.5 rounded-md border border-border bg-muted px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
                     >
                       {isRevealed ? (
                         <>
@@ -1454,10 +1454,10 @@ isolated_user["roles"].append("auditor")`}
 
                 {exercise.tests && (
                   <div className="space-y-1">
-                    <span className="font-mono text-[11px] font-bold text-muted-foreground">
+                    <span className="font-mono text-2xs font-bold text-muted-foreground">
                       Verification Test Assertions:
                     </span>
-                    <pre className="rounded bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground border border-border/70 overflow-x-auto">
+                    <pre className="rounded bg-muted p-2.5 font-mono text-2xs text-foreground border border-border overflow-x-auto">
                       {exercise.tests}
                     </pre>
                   </div>
@@ -1470,8 +1470,8 @@ isolated_user["roles"].append("auditor")`}
 
       {/* 15: DEBUGGING SCENARIOS */}
       <section id="debugging-lab" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Bug className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             15 / Debugging Scenarios: Production Post-Mortems
           </h2>
@@ -1481,10 +1481,10 @@ isolated_user["roles"].append("auditor")`}
           {debugScenarios.map((scenario: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+              className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ctp-red/20 font-mono text-xs font-bold text-ctp-red">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-danger-subtle font-mono text-xs font-bold text-danger-text">
                   Case 0{idx + 1}
                 </span>
                 <h3 className="font-mono text-xs font-bold text-foreground">
@@ -1493,17 +1493,17 @@ isolated_user["roles"].append("auditor")`}
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-ctp-red">Symptom:</span>
+                <span className="font-bold text-danger-text">Symptom:</span>
                 <p className="text-muted-foreground">{scenario.symptom}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-ctp-yellow">Root Cause:</span>
+                <span className="font-bold text-warning-text">Root Cause:</span>
                 <p className="text-muted-foreground">{scenario.cause}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-ctp-green">Resolution:</span>
+                <span className="font-bold text-success-text">Resolution:</span>
                 <p className="text-muted-foreground">{scenario.resolution}</p>
               </div>
             </div>
@@ -1513,22 +1513,22 @@ isolated_user["roles"].append("auditor")`}
 
       {/* 16: BEST PRACTICES, KEY TAKEAWAYS, CHEATSHEET & FAQ */}
       <section id="takeaways-cheatsheet" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <ListChecks className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <ListChecks className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             16 / Best Practices, Key Takeaways &amp; Quick Cheatsheet
           </h2>
         </div>
 
         {/* Best Practices Checklist */}
-        <div className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-primary">
+        <div className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-primary-text">
             Engineering Best Practices
           </h3>
           <div className="grid gap-2 sm:grid-cols-2">
             {bestPractices.map((bp: string, idx: number) => (
               <div key={idx} className="flex items-start gap-2 text-xs">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success-text" />
                 <span className="text-muted-foreground">{bp}</span>
               </div>
             ))}
@@ -1536,15 +1536,15 @@ isolated_user["roles"].append("auditor")`}
         </div>
 
         {/* Key Takeaways */}
-        <div className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-primary">
+        <div className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-primary-text">
             Core Mental Pillars
           </h3>
           <div className="grid gap-2 sm:grid-cols-2">
             {keyTakeaways.map((kt: string, idx: number) => (
               <div
                 key={idx}
-                className="rounded-lg border border-border/70 bg-bg-subtle/50 p-3 text-xs text-muted-foreground"
+                className="rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground"
               >
                 <span className="font-bold text-foreground">Pillar {idx + 1}: </span>
                 {kt}
@@ -1583,12 +1583,12 @@ isolated_user["roles"].append("auditor")`}
             ].map((card, idx) => (
               <div
                 key={idx}
-                className="space-y-1 rounded-lg border border-border/80 bg-card p-3 shadow-2xs"
+                className="space-y-1 rounded-lg border border-border bg-card p-3 shadow-2xs"
               >
-                <span className="font-mono text-xs font-bold text-primary">
+                <span className="font-mono text-xs font-bold text-primary-text">
                   {card.name}
                 </span>
-                <code className="block font-mono text-[10px] text-muted-foreground">
+                <code className="block font-mono text-3xs text-muted-foreground">
                   {card.syntax}
                 </code>
                 <p className="text-xs text-muted-foreground">{card.desc}</p>
@@ -1602,7 +1602,7 @@ isolated_user["roles"].append("auditor")`}
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
             Frequently Asked Questions
           </h3>
-          <div className="divide-y divide-border/60 rounded-xl border border-border/80 bg-card shadow-xs">
+          <div className="divide-y divide-border-subtle rounded-xl border border-border bg-card shadow-xs">
             {[
               {
                 q: "Why does [[0] * 3] * 3 mutate all rows when changing grid[0][0]?",
@@ -1648,14 +1648,14 @@ isolated_user["roles"].append("auditor")`}
       {/* 17: MILESTONE ACHIEVEMENT BANNER (MODULE 04 COMPLETED) */}
       <section
         id="milestone-banner"
-        className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-background p-6 text-center sm:p-8"
+        className="relative overflow-hidden rounded-2xl border border-primary-border bg-gradient-to-br from-primary-subtle via-card to-background p-6 text-center sm:p-8"
       >
         <div className="mx-auto max-w-xl space-y-4">
-          <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/20 text-primary shadow-sm">
+          <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-subtle text-primary-text shadow-sm">
             <Award className="h-7 w-7" />
           </div>
           <div className="space-y-2">
-            <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs font-bold text-primary">
+            <span className="rounded-full border border-primary-border bg-primary-subtle px-3 py-1 font-mono text-xs font-bold text-primary-text">
               Milestone Achieved
             </span>
             <h3 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
@@ -1672,7 +1672,7 @@ isolated_user["roles"].append("auditor")`}
           <div className="pt-2">
             <Link
               href="/module/functions"
-              className={`inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-mono text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 ${focusRing}`}
+              className={`inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-mono text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary ${focusRing}`}
             >
               <span>Advance to Module 05: Functions &amp; Scopes</span>
               <ArrowRight className="h-4 w-4" />
@@ -1682,17 +1682,17 @@ isolated_user["roles"].append("auditor")`}
       </section>
 
       {/* FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-6">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
         <Link
           href="/lesson/specialized-collections"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
         >
           <ChevronLeft className="h-4 w-4" />
           <span>Previous: Specialized Collections</span>
         </Link>
         <Link
           href="/module/functions"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
         >
           <span>Module 05: Functions &amp; Scopes</span>
           <ArrowRight className="h-4 w-4" />

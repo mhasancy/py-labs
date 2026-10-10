@@ -143,15 +143,15 @@ describe("feedback fixes regression test suite", () => {
     expect(css).toContain(".cm-s-PyLabs .CodeMirror-linenumber");
     // Editor colours are --syn-* tokens declared with the palette.
     expect(css).toContain("color: var(--syn-line-number);");
-    expect(css).toContain("--syn-comment: #2e6161;");
+    expect(css).toContain("--syn-comment: #7c7f93;");
 
     const terminalFile = fs.readFileSync(
       path.resolve(__dirname, "../src/components/terminal-typing.tsx"),
       "utf-8",
     );
     // Terminal tokens use theme palette classes.
-    expect(terminalFile).toContain("text-muted-fg italic");
-    expect(terminalFile).toContain("text-ctp-yellow");
+    expect(terminalFile).toContain("text-syn-comment italic");
+    expect(terminalFile).toContain("text-syn-string");
 
     const accountFile = fs.readFileSync(
       path.resolve(__dirname, "../src/app/account/page.tsx"),
@@ -159,7 +159,7 @@ describe("feedback fixes regression test suite", () => {
     );
     // Admin badge now uses the shared --good token (light/dark aware) instead
     // of the one-off emerald palette.
-    expect(accountFile).toContain("border-good/30 bg-good/10 px-2 py-0.5 text-2xs font-semibold text-good");
+    expect(accountFile).toContain("border-success-border bg-success-subtle px-2 py-0.5 text-2xs font-semibold text-success-text");
   });
 
   it("verifies dark mode contrast tokens and search box readability", () => {
@@ -168,9 +168,9 @@ describe("feedback fixes regression test suite", () => {
       "utf-8",
     );
     // Borders are palette surfaces in both flavours; inputs get the stronger one.
-    expect(css).toContain("--border: var(--ctp-surface0);");
-    expect(css).toContain("--input: var(--ctp-surface1);");
-    expect(css).toContain("--ctp-surface0: #ffffff24;");
+    expect(css).toContain("--border: #e2e8f0;");
+    expect(css).toContain("--input: var(--border);");
+    expect(css).toContain("--border: #ffffff24;");
 
     const searchTypewriterFile = fs.readFileSync(
       path.resolve(__dirname, "../src/components/search-typewriter.tsx"),
@@ -185,8 +185,8 @@ describe("feedback fixes regression test suite", () => {
     );
     // Recessed dark well and crisp borders on inputClass. The dark surface is
     // owned by the --input-bg token so it stays consistent across every input.
-    expect(uiFile).toContain("bg-input-bg");
-    expect(css).toContain("--input-bg: var(--ctp-crust);");
+    expect(uiFile).toContain("bg-popover");
+    expect(css).toContain("--popover: #0d0d18;");
 
     const searchPageFile = fs.readFileSync(
       path.resolve(__dirname, "../src/app/search/page.tsx"),
@@ -200,14 +200,14 @@ describe("feedback fixes regression test suite", () => {
       path.resolve(__dirname, "../src/components/user-nav-dropdown.tsx"),
       "utf-8",
     );
-    // All items should have text-muted-fg on their icons (no ad-hoc text-primary on Dashboard or Certificate)
-    expect(dropdownFile).not.toContain('<LayoutDashboard size={15} className="text-primary"');
-    expect(dropdownFile).not.toContain('<Award size={15} className="text-primary"');
-    expect(dropdownFile).toContain('<LayoutDashboard size={15} className="text-muted-fg shrink-0"');
-    expect(dropdownFile).toContain('<Award size={15} className="text-muted-fg shrink-0"');
-    expect(dropdownFile).toContain('<UserRound size={15} className="text-muted-fg shrink-0"');
-    expect(dropdownFile).toContain('<HardDrive size={15} className="text-muted-fg shrink-0"');
-    expect(dropdownFile).toContain('<Trophy size={15} className="text-muted-fg shrink-0"');
-    expect(dropdownFile).toContain('<Shield size={15} className="text-muted-fg shrink-0"');
+    // All items should have text-muted-foreground on their icons (no ad-hoc text-primary-text on Dashboard or Certificate)
+    expect(dropdownFile).not.toContain('<LayoutDashboard size={15} className="text-primary-text"');
+    expect(dropdownFile).not.toContain('<Award size={15} className="text-primary-text"');
+    expect(dropdownFile).toContain('<LayoutDashboard size={15} className="text-muted-foreground shrink-0"');
+    expect(dropdownFile).toContain('<Award size={15} className="text-muted-foreground shrink-0"');
+    expect(dropdownFile).toContain('<UserRound size={15} className="text-muted-foreground shrink-0"');
+    expect(dropdownFile).toContain('<HardDrive size={15} className="text-muted-foreground shrink-0"');
+    expect(dropdownFile).toContain('<Trophy size={15} className="text-muted-foreground shrink-0"');
+    expect(dropdownFile).toContain('<Shield size={15} className="text-muted-foreground shrink-0"');
   });
 });

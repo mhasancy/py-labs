@@ -98,29 +98,29 @@ export function XpToastContainer() {
             data-testid="xp-toast"
             className={`pointer-events-auto flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium shadow-lg backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-bottom-3 ${
               isPositive
-                ? "border-good/40 bg-card/95 text-fg shadow-good/10 dark:bg-card/95"
-                : "border-warn/40 bg-card/95 text-fg shadow-warn/10 dark:bg-card/95"
+                ? "border-success-border bg-card text-foreground shadow-success-border"
+                : "border-warning-border bg-card text-foreground shadow-warning-border"
             }`}
           >
             <span
               className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                 isPositive
-                  ? "bg-good/15 text-good"
-                  : "bg-warn/15 text-warn"
+                  ? "bg-success-subtle text-success-text"
+                  : "bg-warning-subtle text-warning-text"
               }`}
             >
               {isPositive ? (
-                <Sparkles size={13} className="text-good" />
+                <Sparkles size={13} className="text-success-text" />
               ) : (
-                <AlertTriangle size={13} className="text-warn" />
+                <AlertTriangle size={13} className="text-warning-text" />
               )}
             </span>
             <div className="flex items-center gap-1.5 leading-snug">
-              <span className={`font-bold ${isPositive ? "text-good" : "text-warn"}`}>
+              <span className={`font-bold ${isPositive ? "text-success-text" : "text-warning-text"}`}>
                 {isPositive ? `+${toast.amount}` : toast.amount} XP
               </span>
-              <span className="text-muted-fg font-normal">—</span>
-              <span className="text-fg">{toast.reason}</span>
+              <span className="text-muted-foreground font-normal">—</span>
+              <span className="text-foreground">{toast.reason}</span>
             </div>
           </div>
         );

@@ -33,7 +33,7 @@ import lessonData from "../../../../content/lessons/comprehensions.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -135,21 +135,21 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
   return (
     <div className="space-y-12 pb-16">
       {/* 1. HEADER & HERO */}
-      <header className="space-y-4 border-b border-border/80 pb-8">
+      <header className="space-y-4 border-b border-border pb-8">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text">
             <Boxes className="h-3.5 w-3.5" />
             Module 03 / Data Structures
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-yellow/20 bg-ctp-yellow/10 px-2.5 py-1 text-xs font-medium text-ctp-yellow">
+          <span className="inline-flex items-center gap-1 rounded-md border border-warning-border bg-warning-subtle px-2.5 py-1 text-xs font-medium text-warning-text">
             <Award className="h-3.5 w-3.5" />
             Lesson 6 of 6 (Module Capstone)
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-green/20 bg-ctp-green/10 px-2.5 py-1 text-xs font-medium text-ctp-green">
+          <span className="inline-flex items-center gap-1 rounded-md border border-success-border bg-success-subtle px-2.5 py-1 text-xs font-medium text-success-text">
             <Sliders className="h-3.5 w-3.5" />
             Intermediate
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-bg-subtle px-2.5 py-1 text-xs font-medium text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
             15 min read
           </span>
@@ -166,13 +166,13 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
       </header>
 
       {/* 2. STICKY SUB-NAV */}
-      <div className="sticky top-16 z-30 -mx-4 border-y border-border/80 bg-background/95 px-4 py-2.5 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border">
+      <div className="sticky top-16 z-30 -mx-4 border-y border-border bg-background px-4 py-2.5 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border">
         <div className="relative flex items-center">
           <button
             type="button"
             onClick={() => handleNavScroll("left")}
             aria-label="Scroll sub-navigation left"
-            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:bg-bg-subtle sm:flex"
+            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:bg-muted sm:flex"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -188,7 +188,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
                 className={`whitespace-nowrap rounded-md px-3 py-1 font-mono text-xs font-semibold transition-colors ${
                   activeSection === item.id
                     ? "bg-primary text-primary-foreground shadow-2xs"
-                    : "text-muted-foreground hover:bg-bg-subtle hover:text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 } ${focusRing}`}
               >
                 {item.label}
@@ -199,7 +199,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             onClick={() => handleNavScroll("right")}
             aria-label="Scroll sub-navigation right"
-            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:bg-bg-subtle sm:flex"
+            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:bg-muted sm:flex"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -209,7 +209,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
       {/* 3. SECTION 1: FOUNDATIONS */}
       <section id="foundations" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             01
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -218,24 +218,24 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Learning Ladder Banner */}
-        <div className="rounded-xl border border-border/80 bg-gradient-to-r from-ctp-green/10 via-ctp-yellow/10 to-ctp-red/10 p-4">
+        <div className="rounded-xl border border-border bg-gradient-to-r from-success-subtle via-warning-subtle to-danger-subtle p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" />
+              <Sparkles className="h-5 w-5 text-primary-text" />
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
                 3-Tier Learning Ladder
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <span className="rounded-md border border-ctp-green/30 bg-ctp-green/10 px-2 py-0.5 text-ctp-green font-semibold">
+              <span className="rounded-md border border-success-border bg-success-subtle px-2 py-0.5 text-success-text font-semibold">
                 🟢 Level 1: Filtering & Mapping
               </span>
               <span className="text-muted-foreground">→</span>
-              <span className="rounded-md border border-ctp-yellow/30 bg-ctp-yellow/10 px-2 py-0.5 text-ctp-yellow font-semibold">
+              <span className="rounded-md border border-warning-border bg-warning-subtle px-2 py-0.5 text-warning-text font-semibold">
                 🟡 Level 2: Inverted Index & Sets
               </span>
               <span className="text-muted-foreground">→</span>
-              <span className="rounded-md border border-ctp-red/30 bg-ctp-red/10 px-2 py-0.5 text-ctp-red font-semibold">
+              <span className="rounded-md border border-danger-border bg-danger-subtle px-2 py-0.5 text-danger-text font-semibold">
                 🔴 Level 3: Matrix Transposition & Joins
               </span>
             </div>
@@ -243,9 +243,9 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Why this matters alert */}
-        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
+        <div className="rounded-xl border border-primary-border bg-primary-subtle p-4 sm:p-5">
           <div className="flex items-start gap-3">
-            <Zap className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+            <Zap className="mt-0.5 h-5 w-5 shrink-0 text-primary-text" />
             <div className="space-y-1">
               <h3 className="text-sm font-semibold text-foreground">
                 Why Master Python Comprehensions?
@@ -260,8 +260,8 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
 
         {/* 4 Architectural Pillar Cards */}
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-primary">
+          <div className="rounded-xl border border-border bg-card p-4 transition-all hover:border-primary-border">
+            <div className="flex items-center gap-2.5 text-primary-text">
               <Boxes className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 1. Set-Builder Mathematical Notation
@@ -274,8 +274,8 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-ctp-green">
+          <div className="rounded-xl border border-border bg-card p-4 transition-all hover:border-primary-border">
+            <div className="flex items-center gap-2.5 text-success-text">
               <Layers className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 2. The Placement Rule
@@ -288,8 +288,8 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-ctp-yellow">
+          <div className="rounded-xl border border-border bg-card p-4 transition-all hover:border-primary-border">
+            <div className="flex items-center gap-2.5 text-warning-text">
               <Database className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 3. The Four Flavors
@@ -302,8 +302,8 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-ctp-red">
+          <div className="rounded-xl border border-border bg-card p-4 transition-all hover:border-primary-border">
+            <div className="flex items-center gap-2.5 text-danger-text">
               <Cpu className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 4. PEP 709 Inlined Bytecode
@@ -318,9 +318,9 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Learning Objectives Checklist */}
-        <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
           <h3 className="flex items-center gap-2 font-mono text-sm font-bold text-foreground">
-            <ListChecks className="h-4 w-4 text-primary" />
+            <ListChecks className="h-4 w-4 text-primary-text" />
             Curriculum Learning Objectives
           </h3>
           <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -333,7 +333,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
               "Analyze CPython PEP 709 inlined comprehension architecture and variable scope isolation.",
             ]).map((obj: string, i: number) => (
               <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success-text" />
                 <span>{obj}</span>
               </li>
             ))}
@@ -344,7 +344,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
       {/* 4. SECTION 2: SYNTAX ANATOMY */}
       <section id="syntax-anatomy" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             02
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -353,11 +353,11 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Master Anatomy Box */}
-        <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5 space-y-4">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4">
           <h3 className="font-mono text-sm font-bold text-foreground">
             The 3-Part Comprehension Equation
           </h3>
-          <div className="overflow-x-auto rounded-lg border border-border/80 bg-bg-subtle p-3 sm:p-4 font-mono text-xs text-foreground">
+          <div className="overflow-x-auto rounded-lg border border-border bg-muted p-3 sm:p-4 font-mono text-xs text-foreground">
             <pre className="leading-relaxed">
 {`[  output_expression   FOR  item  IN  iterable   IF  filter_condition  ]
    ^^^^^^^^^^^^^^^^^        ^^^^^^^^^^^^^^^^^^^       ^^^^^^^^^^^^^^^^^^^^
@@ -365,14 +365,14 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
             </pre>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 text-xs text-muted-foreground">
-            <div className="rounded-lg bg-bg-subtle/60 p-3">
+            <div className="rounded-lg bg-muted p-3">
               <strong className="text-foreground font-mono">1. Trailing Filter (Discarding):</strong>
               <p className="mt-1">
                 <code>[x for x in nums if x % 2 == 0]</code> — The <code>if</code> evaluates per item.
                 If false, the item is dropped completely. Output length is $\le$ input length.
               </p>
             </div>
-            <div className="rounded-lg bg-bg-subtle/60 p-3">
+            <div className="rounded-lg bg-muted p-3">
               <strong className="text-foreground font-mono">2. Leading Ternary (Transforming):</strong>
               <p className="mt-1">
                 <code>[&apos;even&apos; if x % 2 == 0 else &apos;odd&apos; for x in nums]</code> — The ternary
@@ -384,74 +384,74 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
 
         {/* 4 Flavors Grid */}
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-border/80 bg-card p-4">
-            <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-primary">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <span className="font-mono text-xs font-bold text-primary-text">
                 List Comprehension: [...]
               </span>
-              <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary">
+              <span className="rounded bg-primary-subtle px-1.5 py-0.5 font-mono text-3xs font-semibold text-primary-text">
                 Ordered / Mutable
               </span>
             </div>
             <div className="mt-3 space-y-2 text-xs text-muted-foreground">
               <p>Constructs a newly allocated, indexed mutable Python list.</p>
-              <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
+              <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground">
                 <div>[x * 2 for x in [1, 2, 3]]</div>
-                <div className="text-ctp-green">→ [2, 4, 6]</div>
+                <div className="text-success-text">→ [2, 4, 6]</div>
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4">
-            <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-ctp-green">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <span className="font-mono text-xs font-bold text-success-text">
                 Set Comprehension: &#123;...&#125;
               </span>
-              <span className="rounded bg-ctp-green/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-green">
+              <span className="rounded bg-success-subtle px-1.5 py-0.5 font-mono text-3xs font-semibold text-success-text">
                 Deduplicated
               </span>
             </div>
             <div className="mt-3 space-y-2 text-xs text-muted-foreground">
               <p>Builds a hash-backed set, enforcing uniqueness automatically.</p>
-              <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
+              <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground">
                 <div>&#123;len(w) for w in [&quot;cat&quot;, &quot;dog&quot;, &quot;horse&quot;]&#125;</div>
-                <div className="text-ctp-green">→ &#123;3, 5&#125;</div>
+                <div className="text-success-text">→ &#123;3, 5&#125;</div>
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4">
-            <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-ctp-yellow">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <span className="font-mono text-xs font-bold text-warning-text">
                 Dict Comprehension: &#123;k: v...&#125;
               </span>
-              <span className="rounded bg-ctp-yellow/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-yellow">
+              <span className="rounded bg-warning-subtle px-1.5 py-0.5 font-mono text-3xs font-semibold text-warning-text">
                 Key-Value Mapping
               </span>
             </div>
             <div className="mt-3 space-y-2 text-xs text-muted-foreground">
               <p>Constructs an associative hash map. Requires explicit colon <code>k: v</code> pair.</p>
-              <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
+              <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground">
                 <div>&#123;x: x**2 for x in (1, 2, 3)&#125;</div>
-                <div className="text-ctp-green">→ &#123;1: 1, 2: 4, 3: 9&#125;</div>
+                <div className="text-success-text">→ &#123;1: 1, 2: 4, 3: 9&#125;</div>
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4">
-            <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-ctp-red">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <span className="font-mono text-xs font-bold text-danger-text">
                 Generator Expression: (...)
               </span>
-              <span className="rounded bg-ctp-red/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-red">
+              <span className="rounded bg-danger-subtle px-1.5 py-0.5 font-mono text-3xs font-semibold text-danger-text">
                 Lazy / O(1) RAM
               </span>
             </div>
             <div className="mt-3 space-y-2 text-xs text-muted-foreground">
               <p>Evaluates on demand using iterator protocol. Zero eager allocation.</p>
-              <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
+              <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground">
                 <div>sum(x * x for x in range(1_000_000))</div>
-                <div className="text-ctp-green">→ 333332833333500000</div>
+                <div className="text-success-text">→ 333332833333500000</div>
               </div>
             </div>
           </div>
@@ -461,7 +461,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
       {/* 5. SECTION 3: EXECUTION ARCHITECTURE & MEMORY MODEL */}
       <section id="execution-architecture" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             03
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -469,8 +469,8 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5 space-y-4">
-          <div className="flex items-center gap-2 text-primary">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-2 text-primary-text">
             <Cpu className="h-4 w-4" />
             <h3 className="font-mono text-sm font-bold text-foreground">
               PEP 709: Inlined Comprehensions in Modern CPython (Python 3.12+)
@@ -486,7 +486,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
           </p>
 
           {/* ASCII Memory Model Diagram */}
-          <div className="overflow-x-auto rounded-lg border border-border/80 bg-bg-subtle/80 p-3 sm:p-4 font-mono text-xs text-foreground">
+          <div className="overflow-x-auto rounded-lg border border-border bg-muted p-3 sm:p-4 font-mono text-xs text-foreground">
             <pre className="leading-tight">
 {`Visual Architecture: Data Flow in Comprehensions
 
@@ -508,8 +508,8 @@ O(N) Peak Memory            O(1) Peak Memory`}
         </div>
 
         {/* 2D Grid Aliasing Trap Deep Dive */}
-        <div className="rounded-xl border border-ctp-red/20 bg-ctp-red/5 p-4 sm:p-5 space-y-2">
-          <div className="flex items-center gap-2 text-ctp-red">
+        <div className="rounded-xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
+          <div className="flex items-center gap-2 text-danger-text">
             <AlertTriangle className="h-4 w-4" />
             <h3 className="font-mono text-sm font-bold">
               Memory Aliasing Bug: Why [[0]*3]*3 Silently Corrupts Grids
@@ -520,7 +520,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
             pointing to the <em>exact same inner list in RAM</em>. Modifying <code>grid[0][0] = 99</code>{" "}
             mutates every row because there is only one list object!
           </p>
-          <div className="rounded-lg bg-bg-subtle p-3 font-mono text-xs text-ctp-green">
+          <div className="rounded-lg bg-muted p-3 font-mono text-xs text-success-text">
             {"# Always use nested comprehensions for independent row memory allocations:"}
             <br />
             grid = [[0 for _ in range(cols)] for _ in range(rows)]
@@ -531,7 +531,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
       {/* 6. SECTION 4: COMPARISON MATRIX */}
       <section id="comparison-matrix" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             04
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -539,9 +539,9 @@ O(N) Peak Memory            O(1) Peak Memory`}
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-left font-mono text-xs">
-            <thead className="border-b border-border/80 bg-bg-subtle/80 text-foreground">
+            <thead className="border-b border-border bg-muted text-foreground">
               <tr>
                 <th className="p-3">Flavor</th>
                 <th className="p-3">Syntax Template</th>
@@ -551,36 +551,36 @@ O(N) Peak Memory            O(1) Peak Memory`}
                 <th className="p-3">Primary Engineering Use Case</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/80 bg-card text-muted-foreground">
-              <tr className="hover:bg-bg-subtle/40">
+            <tbody className="divide-y divide-border bg-card text-muted-foreground">
+              <tr className="hover:bg-muted">
                 <td className="p-3 font-semibold text-foreground">List Comp</td>
                 <td className="p-3">[x for x in seq]</td>
-                <td className="p-3 text-primary font-bold">list</td>
-                <td className="p-3 text-ctp-yellow font-bold">O(N) Eager</td>
+                <td className="p-3 text-primary-text font-bold">list</td>
+                <td className="p-3 text-warning-text font-bold">O(N) Eager</td>
                 <td className="p-3">Preserved</td>
                 <td className="p-3">Indexed collections, UI lists, sequential data</td>
               </tr>
-              <tr className="hover:bg-bg-subtle/40">
+              <tr className="hover:bg-muted">
                 <td className="p-3 font-semibold text-foreground">Set Comp</td>
                 <td className="p-3">&#123;x for x in seq&#125;</td>
-                <td className="p-3 text-ctp-green font-bold">set</td>
-                <td className="p-3 text-ctp-yellow font-bold">O(U) Eager</td>
-                <td className="p-3 text-ctp-green font-bold">Deduplicated</td>
+                <td className="p-3 text-success-text font-bold">set</td>
+                <td className="p-3 text-warning-text font-bold">O(U) Eager</td>
+                <td className="p-3 text-success-text font-bold">Deduplicated</td>
                 <td className="p-3">Unique tag extractors, vocabulary building</td>
               </tr>
-              <tr className="hover:bg-bg-subtle/40">
+              <tr className="hover:bg-muted">
                 <td className="p-3 font-semibold text-foreground">Dict Comp</td>
                 <td className="p-3">&#123;k: v for k, v in seq&#125;</td>
-                <td className="p-3 text-ctp-yellow font-bold">dict</td>
-                <td className="p-3 text-ctp-yellow font-bold">O(K) Eager</td>
-                <td className="p-3 text-ctp-red font-bold">Overwritten</td>
+                <td className="p-3 text-warning-text font-bold">dict</td>
+                <td className="p-3 text-warning-text font-bold">O(K) Eager</td>
+                <td className="p-3 text-danger-text font-bold">Overwritten</td>
                 <td className="p-3">O(1) lookup tables, indexing, record transformations</td>
               </tr>
-              <tr className="hover:bg-bg-subtle/40">
+              <tr className="hover:bg-muted">
                 <td className="p-3 font-semibold text-foreground">Generator Exp</td>
                 <td className="p-3">(x for x in seq)</td>
-                <td className="p-3 text-ctp-red font-bold">generator</td>
-                <td className="p-3 text-ctp-green font-bold">O(1) Lazy</td>
+                <td className="p-3 text-danger-text font-bold">generator</td>
+                <td className="p-3 text-success-text font-bold">O(1) Lazy</td>
                 <td className="p-3">Preserved</td>
                 <td className="p-3">Streaming huge datasets, single-pass pipeline reductions</td>
               </tr>
@@ -592,7 +592,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
       {/* 7. SECTION 5: SYNTAX REFERENCE & SANDBOX */}
       <section id="syntax-reference" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             05
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -601,7 +601,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
         </div>
 
         {/* Category Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-border/80 pb-3">
+        <div className="flex flex-wrap gap-2 border-b border-border pb-3">
           {[
             { id: "basic", label: "Basic Mapping" },
             { id: "filter", label: "Filtered Comps" },
@@ -617,7 +617,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
               className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                 activeCategory === tab.id
                   ? "bg-primary text-primary-foreground shadow-2xs"
-                  : "border border-border/80 bg-card text-muted-foreground hover:bg-bg-subtle hover:text-foreground"
+                  : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
               } ${focusRing}`}
             >
               {tab.label}
@@ -626,7 +626,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
         </div>
 
         {/* Tab Content Box */}
-        <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
           {activeCategory === "basic" && (
             <div className="space-y-3">
               <h3 className="font-mono text-sm font-bold text-foreground">
@@ -734,7 +734,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
       {/* 8. SECTION 6: TIERED CODE WALKTHROUGHS */}
       <section id="walkthroughs" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             06
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -750,17 +750,17 @@ O(N) Peak Memory            O(1) Peak Memory`}
             return (
               <div
                 key={idx}
-                className="overflow-hidden rounded-xl border border-border/80 bg-card transition-all"
+                className="overflow-hidden rounded-xl border border-border bg-card transition-all"
               >
                 <div
-                  className="flex cursor-pointer items-center justify-between border-b border-border/80 bg-bg-subtle/50 px-4 py-3 sm:px-5"
+                  className="flex cursor-pointer items-center justify-between border-b border-border bg-muted px-4 py-3 sm:px-5"
                   onClick={() =>
                     setExpandedExample((prev) => ({ ...prev, [idx]: !isExpanded }))
                   }
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     {heading.tier && (
-                      <span className="rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
+                      <span className="rounded-md border border-primary-border bg-primary-subtle px-2 py-0.5 font-mono text-xs font-semibold text-primary-text">
                         {heading.tier.label}
                       </span>
                     )}
@@ -771,7 +771,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
                   <button
                     type="button"
                     aria-label="Toggle walkthrough details"
-                    className="rounded p-1 text-muted-foreground hover:bg-bg-subtle hover:text-foreground"
+                    className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     {isExpanded ? (
                       <ChevronRight className="h-4 w-4 rotate-90 transition-transform" />
@@ -783,9 +783,9 @@ O(N) Peak Memory            O(1) Peak Memory`}
 
                 {isExpanded && (
                   <div className="space-y-4 p-4 sm:p-5">
-                    <div className="rounded-lg border border-border/80 bg-bg-subtle/60 p-3 sm:p-4">
+                    <div className="rounded-lg border border-border bg-muted p-3 sm:p-4">
                       <div className="flex items-center gap-2 text-xs font-mono font-bold text-foreground">
-                        <Terminal className="h-3.5 w-3.5 text-primary" />
+                        <Terminal className="h-3.5 w-3.5 text-primary-text" />
                         Engineering Requirement
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
@@ -800,8 +800,8 @@ O(N) Peak Memory            O(1) Peak Memory`}
                       runnable={true}
                     />
 
-                    <div className="rounded-lg border border-primary/10 bg-primary/5 p-3 sm:p-4">
-                      <div className="flex items-center gap-2 text-xs font-mono font-bold text-primary">
+                    <div className="rounded-lg border border-primary-border bg-primary-subtle p-3 sm:p-4">
+                      <div className="flex items-center gap-2 text-xs font-mono font-bold text-primary-text">
                         <Lightbulb className="h-3.5 w-3.5" />
                         Architectural Breakdown & Performance Highlights
                       </div>
@@ -820,7 +820,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
       {/* 9. SECTION 7: ANTI-PATTERNS & PITFALLS */}
       <section id="anti-patterns" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             07
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -841,17 +841,17 @@ O(N) Peak Memory            O(1) Peak Memory`}
             return (
               <div
                 key={idx}
-                className="overflow-hidden rounded-xl border border-ctp-red/20 bg-card transition-all"
+                className="overflow-hidden rounded-xl border border-danger-border bg-card transition-all"
               >
                 <div
-                  className="flex cursor-pointer items-center justify-between border-b border-ctp-red/20 bg-ctp-red/5 px-4 py-3 sm:px-5"
+                  className="flex cursor-pointer items-center justify-between border-b border-danger-border bg-danger-subtle px-4 py-3 sm:px-5"
                   onClick={() =>
                     setExpandedPitfall((prev) => ({ ...prev, [idx]: !isExpanded }))
                   }
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-ctp-red" />
-                    <span className="font-mono text-xs font-bold text-ctp-red">
+                    <AlertTriangle className="h-4 w-4 text-danger-text" />
+                    <span className="font-mono text-xs font-bold text-danger-text">
                       {heading.tier ? `[${heading.tier.label}] ` : ""}
                       {heading.cleanTitle}
                     </span>
@@ -859,7 +859,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
                   <button
                     type="button"
                     aria-label="Toggle pitfall view"
-                    className="rounded p-1 text-muted-foreground hover:bg-bg-subtle hover:text-foreground"
+                    className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     {isExpanded ? (
                       <ChevronRight className="h-4 w-4 rotate-90 transition-transform" />
@@ -873,30 +873,30 @@ O(N) Peak Memory            O(1) Peak Memory`}
                   <div className="space-y-4 p-4 sm:p-5">
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-ctp-red">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-danger-text">
                           <Bug className="h-3.5 w-3.5" />
                           <span>Defective Implementation</span>
                         </div>
-                        <div className="rounded-lg border border-ctp-red/30 bg-ctp-red/5 p-3 font-mono text-xs text-foreground">
+                        <div className="rounded-lg border border-danger-border bg-danger-subtle p-3 font-mono text-xs text-foreground">
                           <pre className="whitespace-pre-wrap">{pit.buggy_code}</pre>
                         </div>
-                        <div className="text-[11px] text-ctp-red">
+                        <div className="text-2xs text-danger-text">
                           <strong>Failure Symptom:</strong> {pit.error_behavior}
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-ctp-green">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-success-text">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           <span>Production-Safe Solution</span>
                         </div>
-                        <div className="rounded-lg border border-ctp-green/30 bg-ctp-green/5 p-3 font-mono text-xs text-foreground">
+                        <div className="rounded-lg border border-success-border bg-success-subtle p-3 font-mono text-xs text-foreground">
                           <pre className="whitespace-pre-wrap">{pit.how_to_fix}</pre>
                         </div>
                       </div>
                     </div>
 
-                    <div className="rounded-lg border border-border/80 bg-bg-subtle p-3 text-xs leading-relaxed text-muted-foreground">
+                    <div className="rounded-lg border border-border bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
                       <strong>Root Cause:</strong> {pit.why_it_happens}
                     </div>
                   </div>
@@ -910,7 +910,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
       {/* 10. SECTION 8: REAL-WORLD SYSTEMS */}
       <section id="real-world" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             08
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -925,15 +925,15 @@ O(N) Peak Memory            O(1) Peak Memory`}
             return (
               <div
                 key={idx}
-                className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40 sm:p-5"
+                className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 transition-all hover:border-primary-border sm:p-5"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold text-primary">
+                    <span className="rounded bg-primary-subtle px-2 py-0.5 font-mono text-3xs font-bold text-primary-text">
                       {rw.industry || "Infrastructure"}
                     </span>
                     {heading.tier && (
-                      <span className="font-mono text-[10px] text-muted-foreground">
+                      <span className="font-mono text-3xs text-muted-foreground">
                         {heading.tier.label}
                       </span>
                     )}
@@ -942,11 +942,11 @@ O(N) Peak Memory            O(1) Peak Memory`}
                     {heading.cleanTitle}
                   </h3>
                   <p className="text-xs text-muted-foreground">{rw.company_context}</p>
-                  <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
+                  <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground">
                     <pre className="whitespace-pre-wrap">{rw.code}</pre>
                   </div>
                 </div>
-                <div className="mt-4 border-t border-border/80 pt-3 text-[11px] text-muted-foreground">
+                <div className="mt-4 border-t border-border pt-3 text-2xs text-muted-foreground">
                   {rw.explanation}
                 </div>
               </div>
@@ -958,7 +958,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
       {/* 11. SECTION 9: INDUSTRY CASE STUDY */}
       <section id="case-study" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             09
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -966,15 +966,15 @@ O(N) Peak Memory            O(1) Peak Memory`}
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-3">
+        <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2">
-              <Server className="h-4 w-4 text-primary" />
+              <Server className="h-4 w-4 text-primary-text" />
               <span className="font-mono text-sm font-bold text-foreground">
                 Search Engine Corpus Indexing: Multi-Level Vocabulary Flattening
               </span>
             </div>
-            <span className="rounded bg-ctp-green/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-green">
+            <span className="rounded bg-success-subtle px-2 py-0.5 font-mono text-xs font-semibold text-success-text">
               $O(1)$ Hash Map Lookups
             </span>
           </div>
@@ -988,7 +988,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
             higher indexing speed and zero memory leakage.
           </p>
 
-          <div className="rounded-lg border border-border/80 bg-bg-subtle p-3.5 font-mono text-xs text-foreground">
+          <div className="rounded-lg border border-border bg-muted p-3.5 font-mono text-xs text-foreground">
             <pre className="whitespace-pre-wrap">
 {`# 1. Global Unique Vocabulary via Flattened Set Comprehension:
 vocab = {word for tokens in tokenized_corpus.values() for word in tokens}
@@ -1006,7 +1006,7 @@ inverted_index = {
       {/* 12. SECTION 10: GUIDED EXERCISES */}
       <section id="guided-exercises" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             10
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -1020,15 +1020,15 @@ inverted_index = {
             const hasHint = showHint[idx] ?? false;
 
             return (
-              <div key={ex.id || idx} className="rounded-xl border border-border/80 bg-card p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-3">
+              <div key={ex.id || idx} className="rounded-xl border border-border bg-card p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary">
+                    <span className="rounded-md bg-primary-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary-text">
                       Lab {idx + 1}
                     </span>
                     <h3 className="font-mono text-sm font-bold text-foreground">{ex.title}</h3>
                   </div>
-                  <span className="rounded bg-ctp-yellow/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-yellow">
+                  <span className="rounded bg-warning-subtle px-2 py-0.5 font-mono text-xs font-semibold text-warning-text">
                     {ex.difficulty || "Medium"}
                   </span>
                 </div>
@@ -1041,7 +1041,7 @@ inverted_index = {
                   <div className="flex items-center justify-between text-xs font-mono text-muted-foreground">
                     <span>Starter Template:</span>
                   </div>
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle p-3 font-mono text-xs text-foreground">
+                  <div className="rounded-lg border border-border bg-muted p-3 font-mono text-xs text-foreground">
                     <pre className="whitespace-pre-wrap">{ex.starter_code}</pre>
                   </div>
                 </div>
@@ -1050,16 +1050,16 @@ inverted_index = {
                   <button
                     type="button"
                     onClick={() => setShowHint((prev) => ({ ...prev, [idx]: !hasHint }))}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
                   >
-                    <Lightbulb className="h-3.5 w-3.5 text-ctp-yellow" />
+                    <Lightbulb className="h-3.5 w-3.5 text-warning-text" />
                     <span>{hasHint ? "Hide Hints" : "View Hints"}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setShowSolution((prev) => ({ ...prev, [idx]: !hasSolution }))}
-                    className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 ${focusRing}`}
+                    className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
                   >
                     {hasSolution ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     <span>{hasSolution ? "Hide Solution" : "Reveal Verified Solution"}</span>
@@ -1067,8 +1067,8 @@ inverted_index = {
                 </div>
 
                 {hasHint && ex.hints && (
-                  <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 text-xs space-y-1.5 text-muted-foreground">
-                    <span className="font-mono font-bold text-ctp-yellow">
+                  <div className="rounded-lg border border-warning-border bg-warning-subtle p-3 text-xs space-y-1.5 text-muted-foreground">
+                    <span className="font-mono font-bold text-warning-text">
                       Implementation Clues:
                     </span>
                     <ul className="list-inside list-disc space-y-1">
@@ -1081,7 +1081,7 @@ inverted_index = {
 
                 {hasSolution && (
                   <div className="space-y-3 pt-2">
-                    <div className="flex items-center gap-2 font-mono text-xs font-bold text-ctp-green">
+                    <div className="flex items-center gap-2 font-mono text-xs font-bold text-success-text">
                       <CheckCircle2 className="h-4 w-4" />
                       <span>Verified Model Solution:</span>
                     </div>
@@ -1102,7 +1102,7 @@ inverted_index = {
       {/* 13. SECTION 11: PRACTICE TASKS */}
       <section id="practice-tasks" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             11
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -1111,10 +1111,10 @@ inverted_index = {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-ctp-green">Task 1</span>
-              <span className="rounded bg-ctp-green/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-green">
+              <span className="font-mono text-xs font-bold text-success-text">Task 1</span>
+              <span className="rounded bg-success-subtle px-2 py-0.5 font-mono text-3xs font-semibold text-success-text">
                 Beginner
               </span>
             </div>
@@ -1127,10 +1127,10 @@ inverted_index = {
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-ctp-yellow">Task 2</span>
-              <span className="rounded bg-ctp-yellow/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-yellow">
+              <span className="font-mono text-xs font-bold text-warning-text">Task 2</span>
+              <span className="rounded bg-warning-subtle px-2 py-0.5 font-mono text-3xs font-semibold text-warning-text">
                 Intermediate
               </span>
             </div>
@@ -1143,10 +1143,10 @@ inverted_index = {
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-ctp-red">Task 3</span>
-              <span className="rounded bg-ctp-red/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-red">
+              <span className="font-mono text-xs font-bold text-danger-text">Task 3</span>
+              <span className="rounded bg-danger-subtle px-2 py-0.5 font-mono text-3xs font-semibold text-danger-text">
                 Advanced
               </span>
             </div>
@@ -1164,7 +1164,7 @@ inverted_index = {
       {/* 14. SECTION 12: KEY TAKEAWAYS & CHEAT SHEET */}
       <section id="takeaways-glossary" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             12
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -1173,9 +1173,9 @@ inverted_index = {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-border/80 bg-card p-5 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
             <h3 className="flex items-center gap-2 font-mono text-sm font-bold text-foreground">
-              <CheckCircle2 className="h-4 w-4 text-ctp-green" />
+              <CheckCircle2 className="h-4 w-4 text-success-text" />
               Core Invariants
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
@@ -1196,9 +1196,9 @@ inverted_index = {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-5 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
             <h3 className="flex items-center gap-2 font-mono text-sm font-bold text-foreground">
-              <FileText className="h-4 w-4 text-primary" />
+              <FileText className="h-4 w-4 text-primary-text" />
               Quick Reference Card
             </h3>
             <div className="space-y-1.5 font-mono text-xs text-muted-foreground">
@@ -1212,7 +1212,7 @@ inverted_index = {
                 "[item for row in matrix for item in row] — Flatten 2D matrix.",
                 "[[0 for _ in range(cols)] for _ in range(rows)] — Independent 2D grid initialization.",
               ]).map((cs: string, i: number) => (
-                <div key={i} className="rounded bg-bg-subtle/80 p-1.5">
+                <div key={i} className="rounded bg-muted p-1.5">
                   {cs}
                 </div>
               ))}
@@ -1224,7 +1224,7 @@ inverted_index = {
       {/* 15. SECTION 13: QUIZ BOOSTER */}
       <section id="quiz-booster" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             13
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -1246,11 +1246,11 @@ inverted_index = {
             return (
               <div
                 key={quiz.id || qIdx}
-                className="rounded-xl border border-border/80 bg-card p-4 sm:p-5 space-y-3"
+                className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary">
+                    <span className="rounded bg-primary-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary-text">
                       Q{qIdx + 1}
                     </span>
                     <span className="font-mono text-xs text-muted-foreground capitalize">
@@ -1261,8 +1261,8 @@ inverted_index = {
                     <span
                       className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold ${
                         isCorrect
-                          ? "bg-ctp-green/10 text-ctp-green"
-                          : "bg-ctp-red/10 text-ctp-red"
+                          ? "bg-success-subtle text-success-text"
+                          : "bg-danger-subtle text-danger-text"
                       }`}
                     >
                       {isCorrect ? "Correct" : "Incorrect"}
@@ -1278,15 +1278,15 @@ inverted_index = {
                 <div className="grid gap-2 sm:grid-cols-2 pt-1">
                   {quiz.options.map((opt: string, optIdx: number) => {
                     let optStyle =
-                      "border-border/80 bg-card text-muted-foreground hover:bg-bg-subtle hover:text-foreground";
+                      "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground";
 
                     if (isAnswered) {
                       if (optIdx === quiz.answer) {
                         optStyle =
-                          "border-ctp-green/40 bg-ctp-green/10 text-ctp-green font-semibold";
+                          "border-success-border bg-success-subtle text-success-text font-semibold";
                       } else if (optIdx === selectedOpt) {
                         optStyle =
-                          "border-ctp-red/40 bg-ctp-red/10 text-ctp-red";
+                          "border-danger-border bg-danger-subtle text-danger-text";
                       }
                     }
 
@@ -1300,7 +1300,7 @@ inverted_index = {
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quiz.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-success-text" />
                         )}
                       </button>
                     );
@@ -1308,7 +1308,7 @@ inverted_index = {
                 </div>
 
                 {isAnswered && (
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle p-3 text-xs leading-relaxed text-muted-foreground">
+                  <div className="rounded-lg border border-border bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
                     <strong className="text-foreground">Explanation: </strong>
                     {quiz.explain}
                   </div>
@@ -1322,7 +1322,7 @@ inverted_index = {
       {/* 16. SECTION 14: FAQ & STUDY GUIDE */}
       <section id="faq-reference" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             14
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -1330,7 +1330,7 @@ inverted_index = {
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-5 space-y-4">
+        <div className="rounded-xl border border-border bg-card p-5 space-y-4">
           <div className="space-y-4">
             {(enriched.faq || [
               {
@@ -1354,7 +1354,7 @@ inverted_index = {
                   "Yes. Comprehensions avoid the overhead of repeated attribute lookups (.append) on each iteration. Furthermore, CPython pre-allocates list capacity and runs the loop in optimized C bytecode. In Python 3.12 (PEP 709), comprehensions are inlined directly into bytecode frames, eliminating function call overhead.",
               },
             ]).map((faqItem: any, i: number) => (
-              <div key={i} className="border-b border-border/80 pb-3 last:border-none last:pb-0">
+              <div key={i} className="border-b border-border pb-3 last:border-none last:pb-0">
                 <h3 className="font-mono text-xs font-bold text-foreground">
                   Q: {faqItem.question}
                 </h3>
@@ -1368,13 +1368,13 @@ inverted_index = {
       </section>
 
       {/* MILESTONE ACHIEVEMENT BANNER (MODULE 03 COMPLETED) */}
-      <section className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-background p-6 text-center sm:p-8">
+      <section className="relative overflow-hidden rounded-2xl border border-primary-border bg-gradient-to-br from-primary-subtle via-card to-background p-6 text-center sm:p-8">
         <div className="mx-auto max-w-xl space-y-4">
-          <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/20 text-primary shadow-sm">
+          <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-subtle text-primary-text shadow-sm">
             <Award className="h-7 w-7" />
           </div>
           <div className="space-y-2">
-            <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs font-bold text-primary">
+            <span className="rounded-full border border-primary-border bg-primary-subtle px-3 py-1 font-mono text-xs font-bold text-primary-text">
               Milestone Achieved
             </span>
             <h3 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
@@ -1389,7 +1389,7 @@ inverted_index = {
           <div className="pt-2">
             <Link
               href="/module/dictionaries-sets"
-              className={`inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-mono text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 ${focusRing}`}
+              className={`inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-mono text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary ${focusRing}`}
             >
               <span>Advance to Module 04: Dictionaries & Sets</span>
               <ArrowRight className="h-4 w-4" />
@@ -1399,17 +1399,17 @@ inverted_index = {
       </section>
 
       {/* 17. FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-6">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
         <Link
           href="/lesson/string-methods"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
         >
           <ChevronLeft className="h-4 w-4" />
           <span>Previous: String Methods & Text Sanitization</span>
         </Link>
         <Link
           href="/module/dictionaries-sets"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
         >
           <span>Module 04: Dictionaries & Sets</span>
           <ArrowRight className="h-4 w-4" />

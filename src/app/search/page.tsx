@@ -122,7 +122,7 @@ export default async function SearchPage({
         <div className="relative min-w-0 flex-1">
           <Search
             size={16}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-fg"
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
           />
           <input
             id="search-query"
@@ -155,27 +155,27 @@ export default async function SearchPage({
 
       {/* Surface Bookmarks feature card if user queries bookmark or saved */}
       {query && isBookmarkQuery ? (
-        <section className="rounded-xl border border-primary/40 bg-primary/5 p-4 sm:p-5" data-testid="search-feature-bookmarks">
+        <section className="rounded-xl border border-primary-border bg-primary-subtle p-4 sm:p-5" data-testid="search-feature-bookmarks">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text">
                 <Bookmark size={20} />
               </span>
               <div>
                 <Badge tone="primary" className="mb-1">Platform Feature</Badge>
-                <h3 className="text-lg font-semibold text-fg">
+                <h3 className="text-lg font-semibold text-foreground">
                   <Link href="/bookmarks" className="hover:underline">
                     My Bookmarks &amp; Saved Items
                   </Link>
                 </h3>
-                <p className="mt-1 text-sm text-muted-fg">
+                <p className="mt-1 text-sm text-muted-foreground">
                   View and manage all your saved lessons, reference entries, and cheat sheets across sessions and devices.
                 </p>
               </div>
             </div>
             <Link
               href="/bookmarks"
-              className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary transition-colors"
             >
               Open Bookmarks
             </Link>
@@ -185,8 +185,8 @@ export default async function SearchPage({
 
       {query && combinedResults.length > 0 ? (
         <>
-          <p className="text-sm text-muted-fg">
-            <span className="font-medium text-fg">{combinedResults.length}</span> result
+          <p className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">{combinedResults.length}</span> result
             {combinedResults.length === 1 ? "" : "s"} for “{query}”
           </p>
           <div className="space-y-7">
@@ -204,7 +204,7 @@ export default async function SearchPage({
                           href={result.href}
                           className="block"
                         >
-                          <Card className="transition-colors hover:border-primary/45">
+                          <Card className="transition-colors hover:border-primary-border">
                             <div className="flex flex-wrap items-center gap-2">
                               <Badge tone="primary">{result.kind}</Badge>
                               {isSaved ? (
@@ -213,11 +213,11 @@ export default async function SearchPage({
                                 </Badge>
                               ) : null}
                               <h3 className="font-semibold">{result.title}</h3>
-                              <span className="ml-auto text-xs text-muted-fg">
+                              <span className="ml-auto text-xs text-muted-foreground">
                                 {result.subtitle}
                               </span>
                             </div>
-                            <p className="mt-2 text-sm leading-relaxed text-muted-fg">
+                            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                               {result.snippet}
                             </p>
                           </Card>

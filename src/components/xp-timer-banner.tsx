@@ -18,14 +18,14 @@ export function XpTimerBanner({
   return (
     <div
       role="alert"
-      className="my-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-ctp-yellow/40 bg-ctp-yellow/10 p-3.5 text-sm text-ctp-yellow animate-in fade-in slide-in-from-top-2 duration-200"
+      className="my-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-warning-border bg-warning-subtle p-3.5 text-sm text-warning-text animate-in fade-in slide-in-from-top-2 duration-200"
       data-testid="xp-timer-warning"
     >
       <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
         {reason === "multi_tab" ? (
-          <Layers size={18} className="shrink-0 text-ctp-yellow mt-0.5 sm:mt-0" />
+          <Layers size={18} className="shrink-0 text-warning-text mt-0.5 sm:mt-0" />
         ) : (
-          <Smartphone size={18} className="shrink-0 text-ctp-yellow mt-0.5 sm:mt-0" />
+          <Smartphone size={18} className="shrink-0 text-warning-text mt-0.5 sm:mt-0" />
         )}
         <div className="min-w-0 flex-1">
           <p className="font-semibold">
@@ -33,7 +33,7 @@ export function XpTimerBanner({
               ? "Multiple tabs detected — Learning timer stopped"
               : "Multiple devices detected — Learning timer stopped"}
           </p>
-          <p className="mt-0.5 text-xs text-ctp-yellow/90">
+          <p className="mt-0.5 text-xs text-warning-text">
             {reason === "multi_tab"
               ? "To ensure active engagement, XP timers pause when multiple tabs of PyLabs are open. Close other tabs to resume earning XP."
               : "Your account is logged into 2 or more devices simultaneously. To ensure fair XP earning, study timers pause until extra sessions are closed."}
@@ -44,7 +44,7 @@ export function XpTimerBanner({
       {reason === "multi_device" && (
         <Link
           href="/dashboard#sessions"
-          className="inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center rounded-lg border border-ctp-yellow/40 bg-ctp-yellow/20 px-3 py-1.5 text-xs font-semibold text-ctp-yellow hover:bg-ctp-yellow/30 transition-colors"
+          className="inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center rounded-lg border border-warning-border bg-warning-subtle px-3 py-1.5 text-xs font-semibold text-warning-text hover:bg-warning transition-colors"
           data-testid="link-manage-sessions"
         >
           <span>Manage sessions</span>

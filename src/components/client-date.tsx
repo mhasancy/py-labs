@@ -117,12 +117,12 @@ export function ClientDate({
         className={cn("inline-flex flex-col text-left leading-tight", className)}
       >
         {timePart ? (
-          <span className="font-medium text-fg/90">
+          <span className="font-medium text-foreground">
             {prefix}
             {timePart}
           </span>
         ) : null}
-        <span className="text-2xs text-muted-fg">
+        <span className="text-2xs text-muted-foreground">
           {datePart}
           {suffix}
         </span>

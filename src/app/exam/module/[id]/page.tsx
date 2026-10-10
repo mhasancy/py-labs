@@ -99,13 +99,13 @@ export default async function ModuleExamPage({
         ]}
       />
       <header className="mb-6 border-b border-border pb-6">
-        <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
+        <p className="text-xs font-semibold tracking-[0.14em] text-primary-text uppercase">
           Module exam
         </p>
         <h1 className="mt-2 text-3xl font-semibold">
           {courseModule.title}
         </h1>
-        <p className="mt-2 text-sm text-muted-fg">
+        <p className="mt-2 text-sm text-muted-foreground">
           {questions.length} questions shuffled from every lesson in this
           module. Answers stay hidden until you finish.
         </p>

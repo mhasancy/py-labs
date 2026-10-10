@@ -397,8 +397,8 @@ export function CodeCard({
 
   return (
     <div data-python-editor className="my-6 overflow-hidden rounded-lg border border-border bg-card">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-bg-subtle/40 px-3 py-2">
-        <span className="min-w-0 flex-1 basis-full text-xs font-semibold uppercase tracking-wide text-muted-fg sm:basis-auto flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted px-3 py-2">
+        <span className="min-w-0 flex-1 basis-full text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:basis-auto flex flex-wrap items-center gap-2">
           {parsedCaption?.tier ? (
             <span className={parsedCaption.tier.className}>
               {parsedCaption.tier.label}
@@ -413,8 +413,8 @@ export function CodeCard({
                 <Check className="h-3 w-3 inline" /> +{workedExampleXp} XP earned
               </Badge>
             ) : (
-              <span className="text-xs normal-case font-medium text-primary flex items-center gap-1">
-                <Zap className="h-3.5 w-3.5 inline text-primary shrink-0" /> Run cleanly to earn +1 XP
+              <span className="text-xs normal-case font-medium text-primary-text flex items-center gap-1">
+                <Zap className="h-3.5 w-3.5 inline text-primary-text shrink-0" /> Run cleanly to earn +1 XP
               </span>
             )
           ) : null}
@@ -473,13 +473,13 @@ export function CodeCard({
 
       <div ref={hostRef} className="cm-bounded text-sm" />
       {!ready && !failedToLoad && (
-        <pre className="overflow-x-auto bg-code-bg p-4 text-code leading-relaxed text-fg">
+        <pre className="overflow-x-auto bg-muted p-4 text-code leading-relaxed text-foreground">
           {source}
         </pre>
       )}
       {failedToLoad ? (
-        <div className="bg-code-bg p-3">
-          <p className="mb-2 text-xs text-muted-fg">
+        <div className="bg-muted p-3">
+          <p className="mb-2 text-xs text-muted-foreground">
             The enhanced editor is unavailable, so a basic editor is shown.
           </p>
           <textarea
@@ -488,7 +488,7 @@ export function CodeCard({
             readOnly={!runnable}
             rows={Math.max(5, source.split("\n").length + 1)}
             aria-label={caption ? `${caption} code` : "Python code"}
-            className="w-full resize-y rounded-md border border-border bg-bg p-3 font-mono text-code leading-relaxed text-fg"
+            className="w-full resize-y rounded-md border border-border bg-background p-3 font-mono text-code leading-relaxed text-foreground"
           />
         </div>
       ) : null}
@@ -497,23 +497,23 @@ export function CodeCard({
         <div
           className={`flex items-center gap-2 border-t border-border px-3 py-2 text-xs transition-colors ${
             workedExampleXp
-              ? "bg-good/10 text-good font-medium"
-              : "bg-primary/5 text-muted-fg"
+              ? "bg-success-subtle text-success-text font-medium"
+              : "bg-primary-subtle text-muted-foreground"
           }`}
         >
           {workedExampleXp ? (
             <>
-              <Check className="h-3.5 w-3.5 text-good shrink-0" />
+              <Check className="h-3.5 w-3.5 text-success-text shrink-0" />
               <span>
                 Completed! You earned <strong>+{workedExampleXp} XP</strong> for running this example.
               </span>
             </>
           ) : (
             <>
-              <Zap className="h-3.5 w-3.5 text-primary shrink-0" />
+              <Zap className="h-3.5 w-3.5 text-primary-text shrink-0" />
               <span>
-                <strong className="font-semibold text-fg">Run cleanly to earn +1 XP:</strong>{" "}
-                Select <strong className="font-semibold text-primary">Run</strong>
+                <strong className="font-semibold text-foreground">Run cleanly to earn +1 XP:</strong>{" "}
+                Select <strong className="font-semibold text-primary-text">Run</strong>
                 {suggestedChange ? ` — or try: ${suggestedChange}` : " (or edit code first to experiment)"}! Runs that end in an error earn no XP.
               </span>
             </>
@@ -523,7 +523,7 @@ export function CodeCard({
 
       {runnable && needsStdin && (
         <div className="border-t border-border px-3 py-2">
-          <label htmlFor={stdinId} className="text-xs font-semibold uppercase tracking-wide text-muted-fg">
+          <label htmlFor={stdinId} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Input for input() (one value per line)
           </label>
           <textarea
@@ -532,7 +532,7 @@ export function CodeCard({
             onChange={(event) => setStdin(event.target.value)}
             disabled={busy}
             rows={2}
-            className="mt-1 w-full rounded-md border border-input bg-bg p-2 font-mono text-xs"
+            className="mt-1 w-full rounded-md border border-input bg-background p-2 font-mono text-xs"
             placeholder="42"
           />
         </div>
@@ -541,7 +541,7 @@ export function CodeCard({
       {(output !== null || busy) && (
         <div className="border-t border-border" role="region" aria-label="Python execution output">
           <div className="flex items-center justify-between px-3 py-2">
-            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-fg">
+            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               <Terminal className="h-3.5 w-3.5" /> Output
             </span>
             <Button
@@ -560,7 +560,7 @@ export function CodeCard({
             </Button>
           </div>
           {previousOutput && output ? (
-            <div className="h-5 px-4 text-3xs text-muted-fg" data-testid="previous-output-label">
+            <div className="h-5 px-4 text-3xs text-muted-foreground" data-testid="previous-output-label">
               {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
             </div>
           ) : null}
@@ -568,7 +568,7 @@ export function CodeCard({
             aria-label="Python output"
             tabIndex={0}
             className={`m-0 max-h-40 overflow-auto whitespace-pre-wrap px-4 pb-2 font-mono text-code leading-relaxed [overflow-anchor:none] ${
-              failed ? "text-bad" : "text-fg"
+              failed ? "text-danger-text" : "text-foreground"
             }`}
             data-testid="text-output"
           >
@@ -577,7 +577,7 @@ export function CodeCard({
           {comparable ? (
             <p
               className={`px-4 pb-2 text-xs ${
-                matchesExpected ? "text-good" : "text-warn"
+                matchesExpected ? "text-success-text" : "text-warning-text"
               }`}
               data-testid="text-output-match"
             >
@@ -856,7 +856,7 @@ export function ExerciseCard({
         data-exercise-id={exerciseId}
         data-testid="exercise-locked"
       >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <h2 className="m-0 text-xl font-semibold">{title}</h2>
           </div>
@@ -866,16 +866,16 @@ export function ExerciseCard({
         </div>
 
         <div
-          className="prose-lesson text-md text-muted-fg select-none"
+          className="prose-lesson text-md text-muted-foreground select-none"
           dangerouslySetInnerHTML={{ __html: exercise.prompt }}
         />
 
-        <div className="mt-5 rounded-xl border border-dashed border-border bg-bg-subtle/40 p-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <div className="mt-5 rounded-xl border border-dashed border-border bg-muted p-6 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary-text">
             <Lock size={22} />
           </div>
-          <h3 className="text-base font-semibold text-fg">Coding Practice is Locked</h3>
-          <p className="mx-auto mt-1 max-w-md text-xs text-muted-fg leading-relaxed">
+          <h3 className="text-base font-semibold text-foreground">Coding Practice is Locked</h3>
+          <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground leading-relaxed">
             Sign in to access the interactive Python editor, write and run code checks against automated tests, use hints, and earn XP.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
@@ -925,13 +925,13 @@ export function ExerciseCard({
       <div className="mt-4 overflow-hidden rounded-md border border-border">
         <div ref={hostRef} className="cm-bounded text-sm" />
         {!ready && !failedToLoad && (
-          <pre className="overflow-x-auto bg-code-bg p-4 text-code text-fg">
+          <pre className="overflow-x-auto bg-muted p-4 text-code text-foreground">
             {source}
           </pre>
         )}
         {failedToLoad ? (
-          <div className="bg-code-bg p-3">
-            <p className="mb-2 text-xs text-muted-fg">
+          <div className="bg-muted p-3">
+            <p className="mb-2 text-xs text-muted-foreground">
               The enhanced editor is unavailable, so a basic editor is shown.
             </p>
             <textarea
@@ -943,22 +943,22 @@ export function ExerciseCard({
               }}
               rows={Math.max(6, source.split("\n").length + 2)}
               aria-label={`${title} code`}
-              className="w-full resize-y rounded-md border border-border bg-bg p-3 font-mono text-code leading-relaxed text-fg"
+              className="w-full resize-y rounded-md border border-border bg-background p-3 font-mono text-code leading-relaxed text-foreground"
             />
           </div>
         ) : null}
       </div>
 
       {pasteBlockedNotice && (
-        <div className="mt-2 flex items-center gap-2 rounded-md border border-warn/40 bg-warn/10 p-2.5 text-xs text-fg animate-in fade-in">
-          <CircleAlert className="h-4 w-4 shrink-0 text-warn" />
+        <div className="mt-2 flex items-center gap-2 rounded-md border border-warning-border bg-warning-subtle p-2.5 text-xs text-foreground animate-in fade-in">
+          <CircleAlert className="h-4 w-4 shrink-0 text-warning-text" />
           <span>
             <strong>Pasting is disabled</strong> in practice exercises to help you learn by typing. You can still paste in the Playground!
           </span>
         </div>
       )}
 
-      <p className="mt-3 mb-2 text-xs text-muted-fg">
+      <p className="mt-3 mb-2 text-xs text-muted-foreground">
         Tip: Make sure variable names and printed values match the prompt instructions.
       </p>
 
@@ -1048,27 +1048,27 @@ export function ExerciseCard({
         )}
       </div>
 
-      <p className="m-0 min-h-6 pt-1 text-xs text-muted-fg" role="status" aria-live="polite" data-testid="practice-save-status">
+      <p className="m-0 min-h-6 pt-1 text-xs text-muted-foreground" role="status" aria-live="polite" data-testid="practice-save-status">
         {pendingSaves > 0 && signedIn ? "Saving practice…" : saveFailed ? "Your checks ran, but practice could not be saved. Try again when your connection returns." : ""}
       </p>
       {revealError ? (
-        <p className="m-0 text-xs font-medium text-bad" role="alert" data-testid="text-reveal-error">
+        <p className="m-0 text-xs font-medium text-danger-text" role="alert" data-testid="text-reveal-error">
           {revealError}
         </p>
       ) : null}
 
       {hintsShown > 0 && signedIn && (
         <div className="mt-3 space-y-2">
-          <p className="text-xs text-muted-fg">
-            Each hint revealed deducts {hintPenalty} XP. Remaining reward: <span className="font-semibold text-fg">{potentialXp} XP</span>.
+          <p className="text-xs text-muted-foreground">
+            Each hint revealed deducts {hintPenalty} XP. Remaining reward: <span className="font-semibold text-foreground">{potentialXp} XP</span>.
           </p>
           <ol className="space-y-2 text-sm">
             {hints.slice(0, hintsShown).map((hint, index) => (
               <li
                 key={index}
-                className="rounded-md border border-border bg-bg-subtle/40 px-3 py-2 text-muted-fg"
+                className="rounded-md border border-border bg-muted px-3 py-2 text-muted-foreground"
               >
-                <span className="mr-1 font-semibold text-fg">
+                <span className="mr-1 font-semibold text-foreground">
                   Hint {index + 1}:
                 </span>
                 {hint}
@@ -1079,12 +1079,12 @@ export function ExerciseCard({
       )}
 
       {(output !== null || busy) && (
-        <div className="mt-3 overflow-hidden rounded-md border border-border bg-bg/70" role="region" aria-label="Practice execution output">
-          <div className="flex h-9 items-center gap-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-muted-fg">
+        <div className="mt-3 overflow-hidden rounded-md border border-border bg-background" role="region" aria-label="Practice execution output">
+          <div className="flex h-9 items-center gap-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             <Terminal className="h-3.5 w-3.5" /> Output
           </div>
           {previousOutput && output ? (
-            <div className="h-5 px-3 text-3xs text-muted-fg" data-testid="previous-output-label">
+            <div className="h-5 px-3 text-3xs text-muted-foreground" data-testid="previous-output-label">
               {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
             </div>
           ) : null}
@@ -1099,27 +1099,27 @@ export function ExerciseCard({
         <div
           className={`mt-4 rounded-md border px-3 py-3 text-sm ${
             verdict.ok
-              ? "border-primary/40 bg-primary/10 text-fg"
-              : "border-bad/40 bg-bad/10 text-fg"
+              ? "border-primary-border bg-primary-subtle text-foreground"
+              : "border-danger-border bg-danger-subtle text-foreground"
           }`}
           data-testid="text-verdict"
           role={busy || stopped ? "region" : verdict.ok ? "status" : "alert"}
           aria-live={busy || stopped ? "off" : verdict.ok ? "polite" : "assertive"}
           aria-atomic="true"
         >
-          {busy ? (previousOutput ? <p className="mt-0 mb-2 text-xs text-muted-fg">Previous check result — running your current code.</p> : null) : stopped ? <p className="mt-0 mb-2 text-xs text-muted-fg">Previous check result — current checks stopped.</p> : null}
+          {busy ? (previousOutput ? <p className="mt-0 mb-2 text-xs text-muted-foreground">Previous check result — running your current code.</p> : null) : stopped ? <p className="mt-0 mb-2 text-xs text-muted-foreground">Previous check result — current checks stopped.</p> : null}
           <p className="m-0 flex items-center gap-2 font-medium">
             {verdict.ok ? (
-              <CircleCheck className="h-4 w-4 text-primary" />
+              <CircleCheck className="h-4 w-4 text-primary-text" />
             ) : (
-              <CircleAlert className="h-4 w-4 text-bad" />
+              <CircleAlert className="h-4 w-4 text-danger-text" />
             )}
             {verdict.ok
               ? `Checks passed! ${solutionEverRevealed ? "Solution was viewed (0 XP awarded)." : `+${localEarnedXp ?? potentialXp} XP earned!`}`
               : "Not quite yet."}
           </p>
           {!verdict.ok && (
-            <p className="mt-1 mb-0 text-muted-fg">{verdict.message}</p>
+            <p className="mt-1 mb-0 text-muted-foreground">{verdict.message}</p>
           )}
         </div>
       )}
@@ -1128,18 +1128,18 @@ export function ExerciseCard({
       {showSolution && signedIn && solution !== null && (
         <div className="mt-4">
           <div className="mb-2 flex items-center justify-between">
-            <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted-fg">
+            <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               One possible solution
             </p>
             <Badge tone="warn" className="text-xs">
               0 XP for this attempt
             </Badge>
           </div>
-          <p className="mb-2 text-xs text-muted-fg">
+          <p className="mb-2 text-xs text-muted-foreground">
             Use the solution to understand the approach, then try again on your own. Browser checks record practice, not verified mastery.
           </p>
           <pre
-            className="overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-code text-fg select-none"
+            className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-code text-foreground select-none"
             onCopy={(e) => e.preventDefault()}
           >
             {solution}
@@ -1240,14 +1240,14 @@ export function RuntimeChip({ compact = false, stableWidth = false }: { compact?
     state === "ready" || state === "finished"
       ? "bg-primary"
       : state === "error"
-        ? "bg-bad"
+        ? "bg-danger"
         : state === "idle" || state === "stopped"
           ? "bg-bg-subtle-foreground"
-          : "bg-warn animate-pulse";
+          : "bg-warning animate-pulse";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-muted-fg${stableWidth ? " w-40 shrink-0" : ""}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground${stableWidth ? " w-40 shrink-0" : ""}`}
       title={LABELS[state]}
       data-testid="chip-runtime"
       role="status"

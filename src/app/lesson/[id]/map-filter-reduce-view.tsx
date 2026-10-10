@@ -34,7 +34,7 @@ import lessonData from "../../../../content/lessons/map-filter-reduce.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -163,18 +163,18 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 01. HERO / HEADER & META */}
       <section
         id="foundations"
-        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card/60 p-6 md:p-8 shadow-sm"
+        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card p-6 md:p-8 shadow-sm"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+              <span className="rounded-md bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text">
                 Module 06 — Functional Python
               </span>
-              <span className="rounded-md bg-ctp-green/10 px-2.5 py-1 text-xs font-semibold text-ctp-green">
+              <span className="rounded-md bg-success-subtle px-2.5 py-1 text-xs font-semibold text-success-text">
                 Lesson 02
               </span>
-              <span className="rounded-md bg-ctp-mauve/10 px-2.5 py-1 text-xs font-semibold text-ctp-mauve">
+              <span className="rounded-md bg-highlight-subtle px-2.5 py-1 text-xs font-semibold text-highlight-text">
                 {(lessonData as any).difficulty || "Intermediate"}
               </span>
             </div>
@@ -184,11 +184,11 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <Clock className="size-4 text-primary" />
+              <Clock className="size-4 text-primary-text" />
               {lesson.minutes || lessonData.readingTime} min study
             </span>
             <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <Boxes className="size-4 text-ctp-green" />
+              <Boxes className="size-4 text-success-text" />
               17 Deep Sections
             </span>
           </div>
@@ -200,15 +200,15 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
         {/* PREREQUISITES & OBJECTIVES PILLS */}
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-border/80 bg-background/50 p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
+          <div className="rounded-xl border border-border bg-background p-4">
+            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-text">
               <Sparkles className="size-4" /> Prerequisites &amp; Prior Knowledge
             </h2>
             <div className="mt-2.5 flex flex-wrap gap-2">
               {lessonData.prerequisites.map((prereq) => (
                 <span
                   key={prereq}
-                  className="rounded-md border border-border/60 bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground"
+                  className="rounded-md border border-border-subtle bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
                 >
                   `{prereq}`
                 </span>
@@ -216,14 +216,14 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-background/50 p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ctp-green">
+          <div className="rounded-xl border border-border bg-background p-4">
+            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-success-text">
               <CheckCircle2 className="size-4" /> Core Mastery Goals
             </h2>
             <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
               {lessonData.learningObjectives.slice(0, 3).map((obj, i) => (
                 <li key={i} className="flex items-start gap-1.5">
-                  <span className="text-ctp-green font-bold">•</span>
+                  <span className="text-success-text font-bold">•</span>
                   <span>{obj}</span>
                 </li>
               ))}
@@ -235,7 +235,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* STICKY QUICK-JUMP NAVIGATION */}
       <nav
         aria-label="Lesson sections"
-        className="sticky top-16 z-30 -mx-2 rounded-xl border border-border/80 bg-card/95 px-3 py-2.5 backdrop-blur-md shadow-xs md:mx-0"
+        className="sticky top-16 z-30 -mx-2 rounded-xl border border-border bg-card px-3 py-2.5 backdrop-blur-md shadow-xs md:mx-0"
       >
         <div
           ref={navTrackRef}
@@ -265,7 +265,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="pure-functions" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 02
             </span>
             <span className="text-muted-foreground">/</span>
@@ -287,8 +287,8 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-ctp-red/20 bg-ctp-red/5 p-5">
-            <div className="flex items-center gap-2 text-sm font-bold text-ctp-red">
+          <div className="rounded-xl border border-danger-border bg-danger-subtle p-5">
+            <div className="flex items-center gap-2 text-sm font-bold text-danger-text">
               <AlertTriangle className="size-4" /> Impure Function (Side Effects)
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -305,8 +305,8 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-ctp-green/20 bg-ctp-green/5 p-5">
-            <div className="flex items-center gap-2 text-sm font-bold text-ctp-green">
+          <div className="rounded-xl border border-success-border bg-success-subtle p-5">
+            <div className="flex items-center gap-2 text-sm font-bold text-success-text">
               <CheckCircle2 className="size-4" /> Pure Function (Referential Transparency)
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -329,7 +329,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="map-deep-dive" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 03
             </span>
             <span className="text-muted-foreground">/</span>
@@ -342,7 +342,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="prose-lesson text-muted-foreground">
           <p>
-            The built-in function <code className="text-primary font-mono font-semibold">map(func, *iterables)</code> transforms
+            The built-in function <code className="text-primary-text font-mono font-semibold">map(func, *iterables)</code> transforms
             elements by applying a callable <code>func</code> to each item from one or more iterables.
             In Python 3, <code>map()</code> does not allocate an eager list; it returns a memory-efficient{" "}
             <strong className="text-foreground">lazy iterator</strong> yielding elements on demand.
@@ -352,7 +352,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <Zap className="size-4 text-ctp-yellow" />
+              <Zap className="size-4 text-warning-text" />
               <span>O(1) Memory Footprint</span>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
@@ -362,7 +362,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <GitBranch className="size-4 text-ctp-blue" />
+              <GitBranch className="size-4 text-info-text" />
               <span>Multi-Iterable Mapping</span>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
@@ -372,7 +372,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <ShieldCheck className="size-4 text-ctp-green" />
+              <ShieldCheck className="size-4 text-success-text" />
               <span>Shortest Termination</span>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
@@ -397,7 +397,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="filter-deep-dive" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 04
             </span>
             <span className="text-muted-foreground">/</span>
@@ -410,7 +410,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="prose-lesson text-muted-foreground">
           <p>
-            The built-in function <code className="text-primary font-mono font-semibold">filter(predicate, iterable)</code> constructs
+            The built-in function <code className="text-primary-text font-mono font-semibold">filter(predicate, iterable)</code> constructs
             an iterator yielding only those elements for which <code>predicate(item)</code> evaluates to a truthy value.
             Like <code>map()</code>, <code>filter()</code> is fully lazy.
           </p>
@@ -419,7 +419,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-              <Filter className="size-4 text-primary" /> Callable Predicate Mode
+              <Filter className="size-4 text-primary-text" /> Callable Predicate Mode
             </h3>
             <p className="mt-2 text-xs text-muted-foreground">
               Supplying a function or lambda evaluates <code>bool(predicate(item))</code> on every item.
@@ -437,7 +437,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
           <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-              <Zap className="size-4 text-ctp-yellow" /> C-Speed Truthy Mode: filter(None, ...)
+              <Zap className="size-4 text-warning-text" /> C-Speed Truthy Mode: filter(None, ...)
             </h3>
             <p className="mt-2 text-xs text-muted-foreground">
               Passing <code>None</code> as the predicate applies Python&apos;s native truth value testing directly
@@ -460,7 +460,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="reduce-deep-dive" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 05
             </span>
             <span className="text-muted-foreground">/</span>
@@ -479,13 +479,13 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </p>
         </div>
 
-        <div className="rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/5 p-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-2 text-ctp-yellow font-bold text-sm">
+        <div className="rounded-xl border border-warning-border bg-warning-subtle p-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 text-warning-text font-bold text-sm">
             <AlertTriangle className="size-4" /> The Critical Empty-Iterable Rule:
           </div>
           <p className="mt-1">
             Calling <code>reduce(func, [])</code> <em>without</em> an initializer raises a fatal{" "}
-            <code className="text-ctp-red font-mono">TypeError: reduce() of empty iterable with no initial value</code>.
+            <code className="text-danger-text font-mono">TypeError: reduce() of empty iterable with no initial value</code>.
             Always pass an explicit <code>initializer</code> (e.g. <code>0</code> for addition, <code>1</code> for product, <code>{}</code> for dictionaries)
             to ensure type stability and safety on zero-length streams.
           </p>
@@ -505,18 +505,18 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 06. INTERACTIVE FUNCTIONAL PIPELINE SIMULATOR */}
       <section
         id="pipeline-simulator"
-        className="rounded-2xl border border-primary/30 bg-primary/[0.02] p-6 shadow-sm space-y-6"
+        className="rounded-2xl border border-primary-border bg-primary-subtle p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 06
             </span>
             <span className="text-muted-foreground">/</span>
             <span className="text-xs text-muted-foreground">Interactive Lab</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Workflow className="size-6 text-primary" />
+            <Workflow className="size-6 text-primary-text" />
             Interactive Functional Pipeline Simulator
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
@@ -590,7 +590,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             <button
               type="button"
               onClick={() => setPipelineCurrentStep((prev) => (prev + 1) % 4)}
-              className={`flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary/90 transition-all ${focusRing}`}
+              className={`flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary transition-all ${focusRing}`}
             >
               <Play className="size-3.5" /> Step Stage ({pipelineCurrentStep === 0 ? "All" : `Stage ${pipelineCurrentStep}`})
             </button>
@@ -603,18 +603,18 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             {/* Step 0: Input */}
             <div className={`rounded-xl border p-3.5 transition-all ${
               pipelineCurrentStep === 0 || pipelineCurrentStep === 1
-                ? "border-primary bg-primary/5"
+                ? "border-primary bg-primary-subtle"
                 : "border-border bg-card"
             }`}>
               <div className="flex items-center justify-between text-xs font-bold text-foreground">
                 <span>Raw Iterable</span>
-                <span className="text-[10px] text-muted-foreground font-mono">len: {parsedInputs.length}</span>
+                <span className="text-3xs text-muted-foreground font-mono">len: {parsedInputs.length}</span>
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
                 {parsedInputs.map((val, idx) => (
                   <span
                     key={idx}
-                    className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-mono font-medium text-foreground"
+                    className="rounded bg-muted px-1.5 py-0.5 text-2xs font-mono font-medium text-foreground"
                   >
                     {val}
                   </span>
@@ -625,18 +625,18 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             {/* Step 1: Filter */}
             <div className={`rounded-xl border p-3.5 transition-all ${
               pipelineCurrentStep === 0 || pipelineCurrentStep === 2
-                ? "border-ctp-green bg-ctp-green/5"
+                ? "border-success bg-success-subtle"
                 : "border-border bg-card"
             }`}>
-              <div className="flex items-center justify-between text-xs font-bold text-ctp-green">
+              <div className="flex items-center justify-between text-xs font-bold text-success-text">
                 <span>filter({filterPredicate})</span>
-                <span className="text-[10px] text-muted-foreground font-mono">kept: {filteredItems.length}</span>
+                <span className="text-3xs text-muted-foreground font-mono">kept: {filteredItems.length}</span>
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
                 {filteredItems.map((val, idx) => (
                   <span
                     key={idx}
-                    className="rounded bg-ctp-green/10 text-ctp-green px-1.5 py-0.5 text-[11px] font-mono font-medium"
+                    className="rounded bg-success-subtle text-success-text px-1.5 py-0.5 text-2xs font-mono font-medium"
                   >
                     {val}
                   </span>
@@ -647,18 +647,18 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             {/* Step 2: Map */}
             <div className={`rounded-xl border p-3.5 transition-all ${
               pipelineCurrentStep === 0 || pipelineCurrentStep === 3
-                ? "border-ctp-blue bg-ctp-blue/5"
+                ? "border-info bg-info-subtle"
                 : "border-border bg-card"
             }`}>
-              <div className="flex items-center justify-between text-xs font-bold text-ctp-blue">
+              <div className="flex items-center justify-between text-xs font-bold text-info-text">
                 <span>map({mapTransform})</span>
-                <span className="text-[10px] text-muted-foreground font-mono">yields: {mappedItems.length}</span>
+                <span className="text-3xs text-muted-foreground font-mono">yields: {mappedItems.length}</span>
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
                 {mappedItems.map((val, idx) => (
                   <span
                     key={idx}
-                    className="rounded bg-ctp-blue/10 text-ctp-blue px-1.5 py-0.5 text-[11px] font-mono font-medium"
+                    className="rounded bg-info-subtle text-info-text px-1.5 py-0.5 text-2xs font-mono font-medium"
                   >
                     {val}
                   </span>
@@ -667,22 +667,22 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Step 3: Reduce */}
-            <div className="rounded-xl border border-ctp-mauve/40 bg-ctp-mauve/5 p-3.5">
-              <div className="flex items-center justify-between text-xs font-bold text-ctp-mauve">
+            <div className="rounded-xl border border-highlight-border bg-highlight-subtle p-3.5">
+              <div className="flex items-center justify-between text-xs font-bold text-highlight-text">
                 <span>reduce({reduceAccumulator})</span>
-                <span className="text-[10px] text-muted-foreground font-mono">Scalar</span>
+                <span className="text-3xs text-muted-foreground font-mono">Scalar</span>
               </div>
               <div className="mt-2">
-                <span className="inline-block rounded-md bg-ctp-mauve px-3 py-1 text-sm font-mono font-bold text-primary-fg shadow-xs">
+                <span className="inline-block rounded-md bg-highlight px-3 py-1 text-sm font-mono font-bold text-highlight-foreground shadow-xs">
                   {finalReducedDisplay}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-muted/40 p-3 font-mono text-xs text-foreground">
+          <div className="rounded-xl border border-border bg-muted p-3 font-mono text-xs text-foreground">
             <span className="text-muted-foreground"># Generated Python Expression:</span>
-            <div className="mt-1 font-semibold text-primary">
+            <div className="mt-1 font-semibold text-primary-text">
               reduce({reduceAccumulator === "sum" ? "operator.add" : reduceAccumulator === "prod" ? "operator.mul" : "max"},{" "}
               map(lambda x: ..., filter(lambda x: ..., items)),{" "}
               {reduceAccumulator === "prod" ? 1 : reduceAccumulator === "max" ? "-math.inf" : 0})
@@ -698,14 +698,14 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       >
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 07
             </span>
             <span className="text-muted-foreground">/</span>
             <span className="text-xs text-muted-foreground">Runtime Trap</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <RotateCcw className="size-6 text-ctp-yellow" />
+            <RotateCcw className="size-6 text-warning-text" />
             Lazy Iterator Exhaustion Lab
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
@@ -725,50 +725,50 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                     setExhaustionConsumedPass1(false);
                     setExhaustionConsumedPass2(false);
                   }}
-                  className={`flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline ${focusRing}`}
+                  className={`flex items-center gap-1 text-2xs font-semibold text-primary-text hover:underline ${focusRing}`}
                 >
                   <RefreshCw className="size-3" /> Reset Iterator
                 </button>
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 p-2.5">
+                <div className="flex items-center justify-between rounded-lg border border-border-subtle bg-muted p-2.5">
                   <div className="text-xs font-mono">1. it = map(double, [10, 20, 30])</div>
-                  <span className="rounded bg-ctp-green/10 px-2 py-0.5 text-[10px] font-bold text-ctp-green">
+                  <span className="rounded bg-success-subtle px-2 py-0.5 text-3xs font-bold text-success-text">
                     Ready (Unconsumed)
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 p-2.5">
+                <div className="flex items-center justify-between rounded-lg border border-border-subtle bg-muted p-2.5">
                   <div className="text-xs font-mono">2. list1 = list(it)</div>
                   {exhaustionConsumedPass1 ? (
-                    <span className="rounded bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                    <span className="rounded bg-primary-subtle px-2 py-0.5 text-3xs font-bold text-primary-text">
                       Output: [20, 40, 60]
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => setExhaustionConsumedPass1(true)}
-                      className="rounded bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground shadow-xs hover:bg-primary/90"
+                      className="rounded bg-primary px-2.5 py-1 text-2xs font-bold text-primary-foreground shadow-xs hover:bg-primary"
                     >
                       Consume Pass 1
                     </button>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 p-2.5">
+                <div className="flex items-center justify-between rounded-lg border border-border-subtle bg-muted p-2.5">
                   <div className="text-xs font-mono">3. list2 = list(it)</div>
                   {!exhaustionConsumedPass1 ? (
-                    <span className="text-[10px] text-muted-foreground italic">Requires Pass 1</span>
+                    <span className="text-3xs text-muted-foreground italic">Requires Pass 1</span>
                   ) : exhaustionConsumedPass2 ? (
-                    <span className="rounded bg-ctp-red/10 px-2 py-0.5 text-[10px] font-bold text-ctp-red">
+                    <span className="rounded bg-danger-subtle px-2 py-0.5 text-3xs font-bold text-danger-text">
                       Output: [] (Exhausted!)
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => setExhaustionConsumedPass2(true)}
-                      className="rounded bg-ctp-yellow px-2.5 py-1 text-[11px] font-bold text-primary-fg shadow-xs hover:bg-ctp-yellow"
+                      className="rounded bg-warning px-2.5 py-1 text-2xs font-bold text-warning-foreground shadow-xs hover:bg-warning"
                     >
                       Consume Pass 2
                     </button>
@@ -777,8 +777,8 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-ctp-red/20 bg-ctp-red/5 p-4 text-xs text-muted-foreground">
-              <strong className="text-ctp-red">Production Impact:</strong> Passing an iterator
+            <div className="rounded-xl border border-danger-border bg-danger-subtle p-4 text-xs text-muted-foreground">
+              <strong className="text-danger-text">Production Impact:</strong> Passing an iterator
               to <code>sum(it)</code> and subsequently to <code>len(list(it))</code> causes the second operation
               to return <code>0</code> silently, resulting in fatal <code>ZeroDivisionError</code> bugs in average calculations!
             </div>
@@ -792,12 +792,12 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               <div className="rounded-lg border border-border bg-card p-3">
                 <div className="flex justify-between text-xs font-bold text-foreground">
                   <span>map() / filter() iterator</span>
-                  <span className="font-mono text-ctp-green">~48 Bytes</span>
+                  <span className="font-mono text-success-text">~48 Bytes</span>
                 </div>
                 <div className="mt-1 h-2 w-full rounded-full bg-muted overflow-hidden">
-                  <div className="h-full bg-ctp-green w-[2%]" />
+                  <div className="h-full bg-success w-[2%]" />
                 </div>
-                <p className="mt-1 text-[11px] text-muted-foreground">
+                <p className="mt-1 text-2xs text-muted-foreground">
                   Holds only generator pointer state and function reference. Zero heap allocation for transformed elements.
                 </p>
               </div>
@@ -805,12 +805,12 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               <div className="rounded-lg border border-border bg-card p-3">
                 <div className="flex justify-between text-xs font-bold text-foreground">
                   <span>Eager List [x * 2 for x in ...]</span>
-                  <span className="font-mono text-ctp-red">~80 Megabytes</span>
+                  <span className="font-mono text-danger-text">~80 Megabytes</span>
                 </div>
                 <div className="mt-1 h-2 w-full rounded-full bg-muted overflow-hidden">
-                  <div className="h-full bg-ctp-red w-[95%]" />
+                  <div className="h-full bg-danger w-[95%]" />
                 </div>
-                <p className="mt-1 text-[11px] text-muted-foreground">
+                <p className="mt-1 text-2xs text-muted-foreground">
                   Immediately populates and retains all 10M pointers in memory. Risks Out-Of-Memory (OOM) crashes on large files.
                 </p>
               </div>
@@ -823,7 +823,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="comprehension-matrix" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 08
             </span>
             <span className="text-muted-foreground">/</span>
@@ -836,7 +836,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-border bg-muted/50 font-semibold text-foreground">
+            <thead className="border-b border-border bg-muted font-semibold text-foreground">
               <tr>
                 <th className="p-3">Dimension</th>
                 <th className="p-3">map() / filter()</th>
@@ -847,32 +847,32 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             <tbody className="divide-y divide-border text-muted-foreground">
               <tr>
                 <td className="p-3 font-semibold text-foreground">Evaluation Timing</td>
-                <td className="p-3 font-mono text-ctp-green">Strictly Lazy (Iterators)</td>
+                <td className="p-3 font-mono text-success-text">Strictly Lazy (Iterators)</td>
                 <td className="p-3 font-mono">Eager `[...]` or Lazy `(...)`</td>
                 <td className="p-3">Comprehensions allow flexible choice</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-foreground">Lambda Call Overhead</td>
-                <td className="p-3 text-ctp-red font-semibold">High (C-to-Python frame per item)</td>
-                <td className="p-3 text-ctp-green font-semibold">Zero (Inline bytecode loop)</td>
+                <td className="p-3 text-danger-text font-semibold">High (C-to-Python frame per item)</td>
+                <td className="p-3 text-success-text font-semibold">Zero (Inline bytecode loop)</td>
                 <td className="p-3">Comprehensions are ~20-30% faster for lambdas</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-foreground">C Built-in Performance</td>
-                <td className="p-3 text-ctp-green font-semibold">Fastest (direct C function pointer)</td>
+                <td className="p-3 text-success-text font-semibold">Fastest (direct C function pointer)</td>
                 <td className="p-3">Slightly slower function calls</td>
                 <td className="p-3">Use `map(int, strings)` over `[int(x) for x in strings]`</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-foreground">Multi-Sequence Inputs</td>
-                <td className="p-3 text-ctp-green font-semibold">Native parallel: `map(f, s1, s2)`</td>
+                <td className="p-3 text-success-text font-semibold">Native parallel: `map(f, s1, s2)`</td>
                 <td className="p-3">Requires explicit `zip()`</td>
                 <td className="p-3">`map()` excels when zipping multiple inputs</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-foreground">Readability &amp; PEP 8</td>
                 <td className="p-3">Can become messy when nested</td>
-                <td className="p-3 text-ctp-green font-semibold">Idiomatic Python standard</td>
+                <td className="p-3 text-success-text font-semibold">Idiomatic Python standard</td>
                 <td className="p-3">Favor comprehensions for readability</td>
               </tr>
             </tbody>
@@ -893,7 +893,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="operator-module" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 09
             </span>
             <span className="text-muted-foreground">/</span>
@@ -908,26 +908,26 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           <p>
             Whenever you pass a lambda like <code>lambda a, b: a + b</code> to <code>reduce()</code> or <code>sorted()</code>,
             Python spins up a full Python stack frame for every single invocation. Python&apos;s standard{" "}
-            <code className="text-primary font-mono font-semibold">operator</code> module exposes pre-compiled C-level
+            <code className="text-primary-text font-mono font-semibold">operator</code> module exposes pre-compiled C-level
             functions for all arithmetic, comparison, and item access operations.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="font-mono text-xs font-bold text-primary">operator.add / mul</div>
+            <div className="font-mono text-xs font-bold text-primary-text">operator.add / mul</div>
             <p className="mt-1 text-xs text-muted-foreground">
               Replaces <code>lambda a, b: a + b</code> and <code>lambda a, b: a * b</code> with direct C-speed reduction.
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="font-mono text-xs font-bold text-primary">operator.itemgetter(key)</div>
+            <div className="font-mono text-xs font-bold text-primary-text">operator.itemgetter(key)</div>
             <p className="mt-1 text-xs text-muted-foreground">
               Replaces <code>lambda x: x[&apos;key&apos;]</code>. Ultra-fast sorting and mapping of dictionaries and tuples.
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="font-mono text-xs font-bold text-primary">operator.attrgetter(attr)</div>
+            <div className="font-mono text-xs font-bold text-primary-text">operator.attrgetter(attr)</div>
             <p className="mt-1 text-xs text-muted-foreground">
               Replaces <code>lambda obj: obj.attr</code> for high-throughput object attribute projection.
             </p>
@@ -948,7 +948,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="code-walkthroughs" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 10
             </span>
             <span className="text-muted-foreground">/</span>
@@ -967,7 +967,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 key={idx}
                 className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-xs space-y-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
                     {tier && (
                       <span className={tier.className}>{tier.label}</span>
@@ -1003,7 +1003,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="pitfalls-antipatterns" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 11
             </span>
             <span className="text-muted-foreground">/</span>
@@ -1022,8 +1022,8 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 key={idx}
                 className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-xs space-y-4"
               >
-                <div className="flex items-center gap-2 border-b border-border/60 pb-3">
-                  <Bug className="size-4 text-ctp-red" />
+                <div className="flex items-center gap-2 border-b border-border-subtle pb-3">
+                  <Bug className="size-4 text-danger-text" />
                   {tier && (
                     <span className={tier.className}>{tier.label}</span>
                   )}
@@ -1034,25 +1034,25 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <span className="text-xs font-bold text-ctp-red flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-danger-text flex items-center gap-1.5">
                       <AlertTriangle className="size-3.5" /> Buggy Pattern
                     </span>
-                    <div className="rounded-lg border border-ctp-red/20 bg-ctp-red/5 p-3 font-mono text-xs text-ctp-red">
+                    <div className="rounded-lg border border-danger-border bg-danger-subtle p-3 font-mono text-xs text-danger-text">
                       <pre className="whitespace-pre-wrap">{pitfall.buggy_code}</pre>
                     </div>
-                    <div className="text-[11px] text-muted-foreground">
+                    <div className="text-2xs text-muted-foreground">
                       <strong>Why it fails:</strong> {pitfall.why_it_happens}
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-success-text flex items-center gap-1.5">
                       <CheckCircle2 className="size-3.5" /> Correct Production Fix
                     </span>
-                    <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3 font-mono text-xs text-ctp-green">
+                    <div className="rounded-lg border border-success-border bg-success-subtle p-3 font-mono text-xs text-success-text">
                       <pre className="whitespace-pre-wrap">{pitfall.how_to_fix}</pre>
                     </div>
-                    <div className="text-[11px] text-muted-foreground">
+                    <div className="text-2xs text-muted-foreground">
                       <strong>Expected:</strong> {pitfall.error_behavior || "Safe deterministic execution"}
                     </div>
                   </div>
@@ -1067,7 +1067,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="production-etl" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 12
             </span>
             <span className="text-muted-foreground">/</span>
@@ -1101,7 +1101,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="real-world" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 13
             </span>
             <span className="text-muted-foreground">/</span>
@@ -1119,7 +1119,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               className="rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-col justify-between"
             >
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-primary">
+                <div className="flex items-center justify-between text-xs font-semibold text-primary-text">
                   <span>{rw.industry || "Enterprise"}</span>
                   <Server className="size-4" />
                 </div>
@@ -1130,7 +1130,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               </div>
 
               {rw.code && (
-                <div className="mt-4 rounded-lg bg-muted/60 p-3 font-mono text-[11px] text-foreground">
+                <div className="mt-4 rounded-lg bg-muted p-3 font-mono text-2xs text-foreground">
                   <pre className="whitespace-pre-wrap">{rw.code}</pre>
                 </div>
               )}
@@ -1146,14 +1146,14 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       >
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 14
             </span>
             <span className="text-muted-foreground">/</span>
             <span className="text-xs text-muted-foreground">Knowledge Verification</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <ListChecks className="size-6 text-primary" />
+            <ListChecks className="size-6 text-primary-text" />
             Comprehensive Self-Check Quiz Booster
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
@@ -1171,11 +1171,11 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             return (
               <div
                 key={qItem.id || qIdx}
-                className="rounded-xl border border-border/80 bg-background/50 p-4 md:p-5 space-y-3"
+                className="rounded-xl border border-border bg-background p-4 md:p-5 space-y-3"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                       Question {qIdx + 1} of {quizList.length} • {qItem.kind || "concept"} ({qItem.difficulty || "medium"})
                     </span>
                     <div
@@ -1188,12 +1188,12 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 pt-2">
                   {qItem.options.map((opt: string, optIdx: number) => {
                     const isCurrentSelected = selectedOpt === optIdx;
-                    let optStyle = "border-border bg-card hover:bg-muted/50 text-foreground";
+                    let optStyle = "border-border bg-card hover:bg-muted text-foreground";
                     if (isAnswered) {
                       if (optIdx === qItem.answer) {
-                        optStyle = "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
+                        optStyle = "border-success bg-success-subtle text-success-text font-semibold";
                       } else if (isCurrentSelected) {
-                        optStyle = "border-ctp-red bg-ctp-red/10 text-ctp-red";
+                        optStyle = "border-danger bg-danger-subtle text-danger-text";
                       }
                     }
 
@@ -1209,7 +1209,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === qItem.answer && (
-                          <CheckCircle2 className="size-4 shrink-0 text-ctp-green" />
+                          <CheckCircle2 className="size-4 shrink-0 text-success-text" />
                         )}
                       </button>
                     );
@@ -1219,8 +1219,8 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 {showExplanation && (
                   <div className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
                     isCorrect
-                      ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
-                      : "border-ctp-red/30 bg-ctp-red/5 text-ctp-red"
+                      ? "border-success-border bg-success-subtle text-success-text"
+                      : "border-danger-border bg-danger-subtle text-danger-text"
                   }`}>
                     <div className="font-bold mb-1">
                       {isCorrect ? "✓ Correct!" : "✗ Incorrect"}
@@ -1238,7 +1238,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="guided-exercises" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 15
             </span>
             <span className="text-muted-foreground">/</span>
@@ -1250,9 +1250,9 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {lessonData.exercise && (
-          <div className="rounded-2xl border border-primary/30 bg-card p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+          <div className="rounded-2xl border border-primary-border bg-card p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                 <Terminal className="size-4" /> Official Lesson Challenge
               </span>
               <span className="text-xs font-medium text-muted-foreground">
@@ -1283,7 +1283,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 }
                 className={`flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all ${focusRing}`}
               >
-                <Lightbulb className="size-3.5 text-ctp-yellow" />
+                <Lightbulb className="size-3.5 text-warning-text" />
                 {revealedHints[99] ? "Hide Hints" : "View Hints"}
               </button>
 
@@ -1298,17 +1298,17 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 className={`flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all ${focusRing}`}
               >
                 {revealedSolutions[99] ? (
-                  <EyeOff className="size-3.5 text-ctp-red" />
+                  <EyeOff className="size-3.5 text-danger-text" />
                 ) : (
-                  <Eye className="size-3.5 text-ctp-green" />
+                  <Eye className="size-3.5 text-success-text" />
                 )}
                 {revealedSolutions[99] ? "Hide Solution" : "Reveal Solution"}
               </button>
             </div>
 
             {revealedHints[99] && (
-              <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-4 text-xs space-y-1 text-muted-foreground">
-                <span className="font-bold text-ctp-yellow">Hints:</span>
+              <div className="rounded-xl border border-warning-border bg-warning-subtle p-4 text-xs space-y-1 text-muted-foreground">
+                <span className="font-bold text-warning-text">Hints:</span>
                 <ul className="list-disc pl-4 space-y-1">
                   {lessonData.exercise.hints.map((hint, hIdx) => (
                     <li key={hIdx}>{hint}</li>
@@ -1318,8 +1318,8 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             )}
 
             {revealedSolutions[99] && (
-              <div className="rounded-xl border border-ctp-green/20 bg-ctp-green/5 p-4 space-y-2">
-                <span className="text-xs font-bold text-ctp-green">
+              <div className="rounded-xl border border-success-border bg-success-subtle p-4 space-y-2">
+                <span className="text-xs font-bold text-success-text">
                   Model Solution:
                 </span>
                 <div className="font-mono text-xs text-foreground bg-background p-3 rounded-lg border border-border">
@@ -1335,21 +1335,21 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       <section id="performance-memory" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 16
             </span>
             <span className="text-muted-foreground">/</span>
             <span className="text-xs text-muted-foreground">Complexity Engineering</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Cpu className="size-6 text-primary" />
+            <Cpu className="size-6 text-primary-text" />
             Performance &amp; Big-O Complexity
           </h2>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">map() / filter() Time</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">map() / filter() Time</span>
             <div className="font-mono text-lg font-bold text-foreground">O(N)</div>
             <p className="text-xs text-muted-foreground">
               Single-pass linear traversal. Elements are evaluated on-demand as consumed by downstream consumers.
@@ -1357,7 +1357,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
+            <span className="text-xs font-bold uppercase tracking-wider text-success-text">
               map() / filter() Space
             </span>
             <div className="font-mono text-lg font-bold text-foreground">O(1)</div>
@@ -1367,7 +1367,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-ctp-mauve">
+            <span className="text-xs font-bold uppercase tracking-wider text-highlight-text">
               functools.reduce() Space
             </span>
             <div className="font-mono text-lg font-bold text-foreground">O(1) Iterative</div>
@@ -1381,18 +1381,18 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 17. KEY TAKEAWAYS, CHEATSHEET & NEXT LESSON BRIDGE */}
       <section
         id="takeaways-cheatsheet"
-        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card/60 p-6 md:p-8 shadow-sm space-y-6"
+        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card p-6 md:p-8 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 17
             </span>
             <span className="text-muted-foreground">/</span>
             <span className="text-xs text-muted-foreground">Summary &amp; Forward Path</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <FileText className="size-6 text-primary" />
+            <FileText className="size-6 text-primary-text" />
             Key Takeaways &amp; Architectural Cheatsheet
           </h2>
         </div>
@@ -1401,18 +1401,18 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           {lessonData.keyTakeaways.map((takeaway, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-2.5 rounded-xl border border-border/80 bg-background/50 p-3.5 text-xs text-muted-foreground"
+              className="flex items-start gap-2.5 rounded-xl border border-border bg-background p-3.5 text-xs text-muted-foreground"
             >
-              <CheckCircle2 className="size-4 shrink-0 text-ctp-green mt-0.5" />
+              <CheckCircle2 className="size-4 shrink-0 text-success-text mt-0.5" />
               <span>{takeaway}</span>
             </div>
           ))}
         </div>
 
         {/* FORWARD LESSON BRIDGE */}
-        <div className="mt-8 rounded-xl border border-primary/30 bg-primary/5 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-8 rounded-xl border border-primary-border bg-primary-subtle p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="space-y-1 text-center sm:text-left">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Up Next in Module 06
             </span>
             <h3 className="text-base font-bold text-foreground">
@@ -1424,7 +1424,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <Link
             href="/lesson/modules-packages"
-            className={`flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 transition-all shrink-0 ${focusRing}`}
+            className={`flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary transition-all shrink-0 ${focusRing}`}
           >
             <span>Continue to Modules &amp; Packages</span>
             <ArrowRight className="size-4" />

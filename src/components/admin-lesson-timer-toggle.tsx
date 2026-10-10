@@ -8,7 +8,7 @@ type TimerModule = { id: string; title: string; lessons: { id: string; title: st
 
 const pill = (on: boolean) =>
   `shrink-0 rounded-full border px-3 py-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${
-    on ? "border-good/40 bg-good/10 text-good" : "border-warn/40 bg-warn/10 text-warn"
+    on ? "border-success-border bg-success-subtle text-success-text" : "border-warning-border bg-warning-subtle text-warning-text"
   }`;
 
 /** All timer switches for one learner; module and "all" switches share the per-lesson state. */

@@ -70,7 +70,7 @@ export function ExerciseCollection({
   if (!items.length) {
     return (
       <section
-        className="rounded-xl border border-dashed border-border p-5 text-sm text-muted-fg"
+        className="rounded-xl border border-dashed border-border p-5 text-sm text-muted-foreground"
         id={sectionId}
       >
         No coding exercises are available in this section yet.
@@ -87,10 +87,10 @@ export function ExerciseCollection({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <Icon size={18} className="text-primary" />
+            <Icon size={18} className="text-primary-text" />
             {title}
           </h2>
-          <p className="mt-1 text-sm text-muted-fg">
+          <p className="mt-1 text-sm text-muted-foreground">
             {description}{" "}
             <span className="tabular-nums">
               ({signedIn ? `${passedCount}/${items.length} passed` : `${items.length} exercises`})
@@ -105,19 +105,19 @@ export function ExerciseCollection({
       </div>
 
       {!signedIn ? (
-        <p className="rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-sm text-muted-fg">
+        <p className="rounded-lg border border-primary-border bg-primary-subtle px-3 py-2 text-sm text-muted-foreground">
           Coding practice needs an account.{" "}
-          <Link href="/signin" className="font-medium text-primary underline">
+          <Link href="/signin" className="font-medium text-primary-text underline">
             Sign in
           </Link>{" "}
           or{" "}
-          <Link href="/signup" className="font-medium text-primary underline">
+          <Link href="/signup" className="font-medium text-primary-text underline">
             create a free ID
           </Link>{" "}
           to run these exercises.
         </p>
       ) : note ? (
-        <p className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
+        <p className="rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-sm">
           {note}
         </p>
       ) : null}

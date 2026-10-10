@@ -26,10 +26,10 @@ export async function ActivityHeatmap({
   return (
         <Card className="p-5 sm:p-6" data-testid="heatmap">
           <div className="flex items-center gap-2">
-            <Activity size={18} className="text-primary" />
+            <Activity size={18} className="text-primary-text" />
             <h2 className="text-xl font-semibold">Learning activity</h2>
           </div>
-          <p className="mt-1 text-sm text-muted-fg">
+          <p className="mt-1 text-sm text-muted-foreground">
             Completed lessons, saved coding practice, and finished quizzes over
             your first 120 days, starting the day you joined.
           </p>
@@ -47,13 +47,13 @@ export async function ActivityHeatmap({
             {heatmap.map((day, index) => {
               const intensity =
                 day.count === 0
-                  ? "bg-bg-subtle"
+                  ? "bg-muted"
                   : day.count === 1
-                    ? "bg-primary/25"
+                    ? "bg-primary-subtle"
                     : day.count === 2
-                      ? "bg-primary/50"
+                      ? "bg-primary"
                       : day.count === 3
-                        ? "bg-primary/75"
+                        ? "bg-primary"
                         : "bg-primary";
               const activityLabel = `${day.day}: ${day.count} ${
                 day.count === 1 ? "activity" : "activities"
@@ -71,12 +71,12 @@ export async function ActivityHeatmap({
               );
             })}
           </div>
-          <div className="mt-3 flex items-center justify-end gap-1 text-xs text-muted-fg">
+          <div className="mt-3 flex items-center justify-end gap-1 text-xs text-muted-foreground">
             <span>Less</span>
-            <span className="h-3 w-3 rounded-sm bg-bg-subtle" />
-            <span className="h-3 w-3 rounded-sm bg-primary/25" />
-            <span className="h-3 w-3 rounded-sm bg-primary/50" />
-            <span className="h-3 w-3 rounded-sm bg-primary/75" />
+            <span className="h-3 w-3 rounded-sm bg-muted" />
+            <span className="h-3 w-3 rounded-sm bg-primary-subtle" />
+            <span className="h-3 w-3 rounded-sm bg-primary" />
+            <span className="h-3 w-3 rounded-sm bg-primary" />
             <span className="h-3 w-3 rounded-sm bg-primary" />
             <span>More</span>
           </div>

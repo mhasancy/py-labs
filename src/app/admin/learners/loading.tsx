@@ -12,7 +12,7 @@ export default function AdminLearnersLoading() {
       {/* Crumbs */}
       <div className="flex items-center gap-2">
         <Skeleton className="h-4 w-24" />
-        <span className="text-muted-fg/40">/</span>
+        <span className="text-muted-foreground">/</span>
         <Skeleton className="h-4 w-20" />
       </div>
 
@@ -32,12 +32,12 @@ export default function AdminLearnersLoading() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex items-center gap-2.5">
-              <h2 className="text-xl font-semibold text-fg">Learner Directory</h2>
-              <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                <Skeleton className="h-3 w-16 bg-primary/20" />
+              <h2 className="text-xl font-semibold text-foreground">Learner Directory</h2>
+              <span className="inline-flex items-center rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
+                <Skeleton className="h-3 w-16 bg-primary-subtle" />
               </span>
             </div>
-            <p className="mt-1 text-sm text-muted-fg">
+            <p className="mt-1 text-sm text-muted-foreground">
               Instant search, filtering, and management for all registered accounts.
             </p>
           </div>
@@ -49,25 +49,25 @@ export default function AdminLearnersLoading() {
         </div>
 
         {/* Filter Toolbar Skeleton */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
-          <div className="flex items-center gap-1.5 text-xs text-muted-fg mr-1">
-            <Filter size={14} className="text-muted-fg/50" />
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border-subtle">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mr-1">
+            <Filter size={14} className="text-muted-foreground" />
             <span>Filter:</span>
           </div>
           {/* Role pills */}
-          <div className="inline-flex rounded-lg border border-border/80 bg-bg-subtle/50 p-0.5 gap-1">
+          <div className="inline-flex rounded-lg border border-border bg-muted p-0.5 gap-1">
             <Skeleton className="h-6 w-16 rounded-md" />
             <Skeleton className="h-6 w-16 rounded-md" />
             <Skeleton className="h-6 w-16 rounded-md" />
           </div>
           {/* Status pills */}
-          <div className="inline-flex rounded-lg border border-border/80 bg-bg-subtle/50 p-0.5 gap-1">
+          <div className="inline-flex rounded-lg border border-border bg-muted p-0.5 gap-1">
             <Skeleton className="h-6 w-16 rounded-md" />
             <Skeleton className="h-6 w-14 rounded-md" />
             <Skeleton className="h-6 w-14 rounded-md" />
           </div>
           {/* Leaderboard pills */}
-          <div className="inline-flex rounded-lg border border-border/80 bg-bg-subtle/50 p-0.5 gap-1">
+          <div className="inline-flex rounded-lg border border-border bg-muted p-0.5 gap-1">
             <Skeleton className="h-6 w-14 rounded-md" />
             <Skeleton className="h-6 w-20 rounded-md" />
           </div>
@@ -76,7 +76,7 @@ export default function AdminLearnersLoading() {
         {/* Real Table Structure Skeleton */}
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full min-w-[900px] border-collapse text-left text-xs">
-            <thead className="border-b border-border bg-bg-subtle/60 text-muted-fg">
+            <thead className="border-b border-border bg-muted text-muted-foreground">
               <tr>
                 <th className="px-3 py-3 w-10 font-medium">SL</th>
                 <th className="px-3 py-3 font-medium">Name</th>
@@ -91,10 +91,10 @@ export default function AdminLearnersLoading() {
                 <th className="px-3 py-3 text-right font-medium">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60">
+            <tbody className="divide-y divide-border-subtle">
               {Array.from({ length: 10 }, (_, i) => (
-                <tr key={i} className="hover:bg-accent/40">
-                  <td className="px-3 py-3 text-muted-fg font-mono">
+                <tr key={i} className="hover:bg-accent">
+                  <td className="px-3 py-3 text-muted-foreground font-mono">
                     <Skeleton className="h-3.5 w-4" />
                   </td>
                   <td className="px-3 py-3">
@@ -141,7 +141,7 @@ export default function AdminLearnersLoading() {
         </div>
 
         {/* Pagination Skeleton */}
-        <div className="flex items-center justify-between pt-3 text-xs text-muted-fg">
+        <div className="flex items-center justify-between pt-3 text-xs text-muted-foreground">
           <Skeleton className="h-4 w-40" />
           <div className="flex items-center gap-2">
             <Skeleton className="h-8 w-20 rounded-md" />

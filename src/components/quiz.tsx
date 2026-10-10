@@ -85,7 +85,7 @@ export function renderQuizOptionText(text: string) {
                 return (
                   <span
                     key={i}
-                    className="inline-flex items-center justify-center rounded px-1 py-0.5 mx-[1.5px] bg-primary/20 text-primary text-2xs font-mono leading-none border border-primary/40 select-none shadow-sm"
+                    className="inline-flex items-center justify-center rounded px-1 py-0.5 mx-[1.5px] bg-primary-subtle text-primary-text text-2xs font-mono leading-none border border-primary-border select-none shadow-sm"
                     title="Space character"
                     aria-label="space"
                   >
@@ -105,10 +105,10 @@ export function renderQuizOptionText(text: string) {
 export type QuizOptionState = "unselected" | "selected" | "correct" | "incorrect";
 
 const OPTION_TONES: Record<QuizOptionState, string> = {
-  unselected: "border-border bg-card text-fg hover:border-primary/60 hover:bg-primary/5",
-  selected: "border-primary bg-primary/20 text-primary ring-2 ring-primary/30",
-  correct: "border-good bg-good/10 text-good",
-  incorrect: "border-bad bg-bad/10 text-bad",
+  unselected: "border-border bg-card text-foreground hover:border-primary-border hover:bg-primary-subtle",
+  selected: "border-primary bg-primary-subtle text-primary-text ring-2 ring-primary-border",
+  correct: "border-success bg-success-subtle text-success-text",
+  incorrect: "border-danger bg-danger-subtle text-danger-text",
 };
 
 /** Shared visual feedback; a selected option makes no claim about correctness. */
@@ -158,24 +158,24 @@ export function QuizReview({ questions, answers }: { questions: QuizQuestion[]; 
         const chosen = answer?.chosen ?? -1;
         const correct = answer?.correct === true;
         return (
-          <li key={item.id} data-testid={`review-${item.id}`} data-answer-state={correct ? "correct" : "incorrect"} className={`rounded-md border-l-4 border p-3 ${correct ? "border-good/50 bg-good/10" : "border-bad/50 bg-bad/10"}`}>
-            <div className={`mb-2 flex items-center gap-2 text-sm font-semibold ${correct ? "text-good" : "text-bad"}`}>
+          <li key={item.id} data-testid={`review-${item.id}`} data-answer-state={correct ? "correct" : "incorrect"} className={`rounded-md border-l-4 border p-3 ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}>
+            <div className={`mb-2 flex items-center gap-2 text-sm font-semibold ${correct ? "text-success-text" : "text-danger-text"}`}>
               {correct ? <CircleCheck aria-hidden="true" className="h-5 w-5 shrink-0" /> : <CircleX aria-hidden="true" className="h-5 w-5 shrink-0" />}
               <span>{correct ? "Correct" : chosen < 0 ? "Unanswered" : "Incorrect"}</span>
               {!correct && <span className="sr-only">Incorrect or unanswered</span>}
             </div>
             <div className="quiz-prompt mb-2 min-w-0 text-sm font-medium" dangerouslySetInnerHTML={{ __html: `${position + 1}. ${item.q}` }} />
             <p className="m-0 text-sm">
-              <span className="font-medium text-good">Correct answer: </span>
+              <span className="font-medium text-success-text">Correct answer: </span>
               <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[item.answer])}</span>
             </p>
             {chosen >= 0 ? (
               <p className="mt-1 mb-0 text-sm">
-                <span className={`font-medium ${correct ? "text-good" : "text-bad"}`}>You chose: </span>
+                <span className={`font-medium ${correct ? "text-success-text" : "text-danger-text"}`}>You chose: </span>
                 <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[chosen] ?? "Unavailable option")}</span>
               </p>
-            ) : <p className="mt-1 mb-0 text-sm text-bad">No answer selected. This counts as incorrect.</p>}
-            <p className="mt-2 mb-0 text-sm text-muted-fg">{item.explain}</p>
+            ) : <p className="mt-1 mb-0 text-sm text-danger-text">No answer selected. This counts as incorrect.</p>}
+            <p className="mt-2 mb-0 text-sm text-muted-foreground">{item.explain}</p>
           </li>
         );
       })}
@@ -190,7 +190,7 @@ export function QuizXpAward({ earnedXp, guest = false }: { earnedXp: number | nu
       <Badge tone={earnedXp !== null && earnedXp > 0 ? "good" : earnedXp !== null && earnedXp < 0 ? "bad" : "neutral"} className="text-xs font-semibold">
         {earnedXp === null ? "XP award unavailable" : earnedXp > 0 ? `+${earnedXp} XP earned` : earnedXp < 0 ? `${earnedXp} XP` : "+0 XP earned"}
       </Badge>
-      <span className="text-xs text-muted-fg">
+      <span className="text-xs text-muted-foreground">
         {guest ? "Guest practice awards no XP. Sign in and complete an assessment to earn XP." : earnedXp === null ? "This older attempt has no recorded XP award. Your saved total is unchanged." : earnedXp > 0 ? "Added to your saved XP for this attempt." : earnedXp < 0 ? "XP deducted based on incorrect answers." : "No additional XP. Only an improved best result earns more or retakes are for practice."}
       </span>
     </div>
@@ -279,7 +279,7 @@ export function Quiz({
 
   if (questions.length === 0) {
     return (
-      <p className="rounded-md border border-border bg-card p-4 text-sm text-muted-fg">
+      <p className="rounded-md border border-border bg-card p-4 text-sm text-muted-foreground">
         No questions available for this section yet.
       </p>
     );
@@ -292,34 +292,34 @@ export function Quiz({
         data-testid="quiz-start"
       >
         <h3 className="m-0 text-lg font-semibold">{title}</h3>
-        <p className="mx-auto mt-2 max-w-prose text-sm text-muted-fg">
+        <p className="mx-auto mt-2 max-w-prose text-sm text-muted-foreground">
           {questions.length} questions.{" "}
           {mode === "exam"
             ? "Answers stay hidden until you finish, and the timer starts the moment you press the button."
             : "You get instant feedback per question, and the timer starts when you press the button."}
         </p>
-        <p className="mt-1 text-xs text-muted-fg">
-          Scoring: <span className="font-medium text-good">+2 XP correct</span>,{" "}
-          <span className="font-medium text-bad">-2 XP incorrect</span>,{" "}
-          <span className="font-medium text-primary">+10 XP perfect bonus</span>.{" "}
+        <p className="mt-1 text-xs text-muted-foreground">
+          Scoring: <span className="font-medium text-success-text">+2 XP correct</span>,{" "}
+          <span className="font-medium text-danger-text">-2 XP incorrect</span>,{" "}
+          <span className="font-medium text-primary-text">+10 XP perfect bonus</span>.{" "}
           XP is awarded only on your first completed attempt.
         </p>
         {best ? (
           <div className="mt-2 space-y-1">
-            <p className="mt-1 text-sm text-muted-fg">
+            <p className="mt-1 text-sm text-muted-foreground">
               Your best so far:{" "}
-              <span className="font-medium text-fg">
+              <span className="font-medium text-foreground">
                 {best.best}/{best.total}
               </span>
             </p>
-            <p className="text-xs text-muted-fg">
+            <p className="text-xs text-muted-foreground">
               You have already completed this quiz. XP was awarded on your first attempt; retakes are for practice only.
             </p>
           </div>
         ) : (
-          <p className="mt-1 text-xs text-muted-fg">
+          <p className="mt-1 text-xs text-muted-foreground">
             Sign in to earn up to{" "}
-            <span className="font-semibold text-primary">
+            <span className="font-semibold text-primary-text">
               +{Math.max(0, questions.length * XP.quizCorrect - questions.length * XP.quizIncorrect) + XP.perfectQuizBonus} XP
             </span>{" "}
             on your first completed attempt.
@@ -356,13 +356,13 @@ export function Quiz({
         data-testid="quiz-results"
       >
         <div className="flex flex-wrap items-center gap-3">
-          <Trophy className="h-6 w-6 text-primary" />
+          <Trophy className="h-6 w-6 text-primary-text" />
           <div>
             <h3 className="m-0 text-lg font-semibold">
               {outcome.score} / {outcome.total} correct ({percent}%)
             </h3>
             <QuizXpAward earnedXp={0} guest />
-            <p className="mt-1 mb-0 text-sm text-muted-fg">
+            <p className="mt-1 mb-0 text-sm text-muted-foreground">
               {verdict} Finished in {formatClock(outcome.seconds)}.
               {best && best.best > outcome.score
                 ? ` Your best is still ${best.best}/${best.total}.`
@@ -374,12 +374,12 @@ export function Quiz({
         <Progress value={percent} className="mt-4" />
 
         {mode === "exam" && !signedIn ? (
-          <div className="mt-5 rounded-lg border border-warn/40 bg-warn/5 p-4 text-center">
-            <div className="flex items-center justify-center gap-2 font-medium text-fg">
-              <Lock className="h-4 w-4 text-warn" />
+          <div className="mt-5 rounded-lg border border-warning-border bg-warning-subtle p-4 text-center">
+            <div className="flex items-center justify-center gap-2 font-medium text-foreground">
+              <Lock className="h-4 w-4 text-warning-text" />
               <span>Exam answers and explanations are protected</span>
             </div>
-            <p className="mt-1 text-sm text-muted-fg max-w-md mx-auto">
+            <p className="mt-1 text-sm text-muted-foreground max-w-md mx-auto">
               Sign in to unlock question-by-question review, save your score, and qualify for your verified certificate.
             </p>
             <ButtonLink href="/signin" size="sm" className="mt-3">
@@ -412,10 +412,10 @@ export function Quiz({
       data-testid="quiz"
     >
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-fg">
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {title}
         </span>
-        <span className="ml-auto flex items-center gap-1 text-xs text-muted-fg">
+        <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
           <Clock className="h-3.5 w-3.5" /> {formatClock(seconds)}
         </span>
       </div>
@@ -425,7 +425,7 @@ export function Quiz({
       />
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="text-sm text-muted-fg">
+        <span className="text-sm text-muted-foreground">
           Question {index + 1} of {questions.length}
         </span>
         <Badge tone={DIFFICULTY_TONE[question.difficulty]}>
@@ -459,8 +459,8 @@ export function Quiz({
       </div>
 
       {showFeedback && (
-        <p role="status" aria-live="polite" className="mt-3 rounded-md border border-border bg-bg-subtle/40 px-3 py-2 text-sm text-muted-fg">
-          <span className={`font-semibold ${chosen === question.answer ? "text-good" : "text-bad"}`}>{chosen === question.answer ? "Correct. " : "Incorrect. "}</span>{question.explain}
+        <p role="status" aria-live="polite" className="mt-3 rounded-md border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
+          <span className={`font-semibold ${chosen === question.answer ? "text-success-text" : "text-danger-text"}`}>{chosen === question.answer ? "Correct. " : "Incorrect. "}</span>{question.explain}
         </p>
       )}
 
@@ -485,13 +485,13 @@ export function Quiz({
             Finish quiz
           </Button>
         )}
-        <span className="ml-auto text-xs text-muted-fg">
+        <span className="ml-auto text-xs text-muted-foreground">
           {answeredCount} of {questions.length} answered
         </span>
       </div>
 
       {mode === "exam" && (
-        <p className="mt-3 mb-0 text-xs text-muted-fg">
+        <p className="mt-3 mb-0 text-xs text-muted-foreground">
           Answers stay hidden until you finish because this is an exam.
         </p>
       )}

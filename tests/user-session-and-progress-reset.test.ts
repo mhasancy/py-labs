@@ -131,7 +131,7 @@ describe("User session persistence, progress reset, timer 90%, and bonus XP", ()
       "utf-8",
     );
     expect(fontControlFile).toContain("bg-primary");
-    expect(fontControlFile).toContain("text-primary-fg");
+    expect(fontControlFile).toContain("text-primary-foreground");
   });
 
   it("calculates lesson timer at 90% using Math.ceil with no floating minutes", () => {

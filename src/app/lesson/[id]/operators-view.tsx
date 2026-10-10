@@ -41,7 +41,7 @@ import lessonData from "../../../../content/lessons/operators.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 function renderCodePills(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`)/g);
@@ -51,7 +51,7 @@ function renderCodePills(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
+          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
         >
           {code}
         </code>
@@ -250,13 +250,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "total = price + tax",
       sampleOutput: "AST: BinOp(left=Name(id='price'), op=Add(), right=Name(id='tax'))",
       snippet: "total = price + tax (BinOp)",
-      btnActive: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire",
-      btnInactive: "border-ctp-sapphire/25 bg-ctp-sapphire/[0.03] hover:bg-ctp-sapphire/10 hover:border-ctp-sapphire/50 text-foreground",
-      numActive: "bg-ctp-sapphire text-primary-fg font-bold",
-      numInactive: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/25 font-bold",
-      badgeClass: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/30",
-      cardStyle: "border-ctp-sapphire/30 border-l-4 border-l-ctp-sapphire bg-ctp-sapphire/[0.04]",
-      pillStyle: "border-ctp-sapphire/30 bg-card/90 text-ctp-sapphire",
+      btnActive: "border-primary-border bg-primary-subtle ring-2 ring-primary-border shadow-xs text-primary-text",
+      btnInactive: "border-primary-border bg-primary-subtle hover:bg-primary-subtle hover:border-primary-border text-foreground",
+      numActive: "bg-primary text-primary-foreground font-bold",
+      numInactive: "bg-primary-subtle text-primary-text border border-primary-border font-bold",
+      badgeClass: "bg-primary-subtle text-primary-text border border-primary-border",
+      cardStyle: "border-primary-border border-l-4 border-l-primary bg-primary-subtle",
+      pillStyle: "border-primary-border bg-card text-primary-text",
     },
     {
       step: 2,
@@ -267,13 +267,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "type(price).__add__(price, tax)",
       sampleOutput: "Result: 161.95 (Dispatched via PyFloatObject.nb_add)",
       snippet: "type(a).__add__(a, b) -> Result",
-      btnActive: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve",
-      btnInactive: "border-ctp-mauve/25 bg-ctp-mauve/[0.03] hover:bg-ctp-mauve/10 hover:border-ctp-mauve/50 text-foreground",
-      numActive: "bg-ctp-mauve text-primary-fg font-bold",
-      numInactive: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/25 font-bold",
-      badgeClass: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/30",
-      cardStyle: "border-ctp-mauve/30 border-l-4 border-l-ctp-mauve bg-ctp-mauve/[0.04]",
-      pillStyle: "border-ctp-mauve/30 bg-card/90 text-ctp-mauve",
+      btnActive: "border-highlight-border bg-highlight-subtle ring-2 ring-highlight-border shadow-xs text-highlight-text",
+      btnInactive: "border-highlight-border bg-highlight-subtle hover:bg-highlight-subtle hover:border-highlight-border text-foreground",
+      numActive: "bg-highlight text-highlight-foreground font-bold",
+      numInactive: "bg-highlight-subtle text-highlight-text border border-highlight-border font-bold",
+      badgeClass: "bg-highlight-subtle text-highlight-text border border-highlight-border",
+      cardStyle: "border-highlight-border border-l-4 border-l-highlight bg-highlight-subtle",
+      pillStyle: "border-highlight-border bg-card text-highlight-text",
     },
     {
       step: 3,
@@ -284,13 +284,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "type(b).__radd__(b, a)",
       sampleOutput: "Reflected call succeeds or raises TypeError: unsupported operand type(s)",
       snippet: "type(b).__radd__(b, a) -> Fallback",
-      btnActive: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow",
-      btnInactive: "border-ctp-yellow/25 bg-ctp-yellow/[0.03] hover:bg-ctp-yellow/10 hover:border-ctp-yellow/50 text-foreground",
-      numActive: "bg-ctp-yellow text-primary-fg font-bold",
-      numInactive: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/25 font-bold",
-      badgeClass: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/30",
-      cardStyle: "border-ctp-yellow/30 border-l-4 border-l-ctp-yellow bg-ctp-yellow/[0.04]",
-      pillStyle: "border-ctp-yellow/30 bg-card/90 text-ctp-yellow",
+      btnActive: "border-warning-border bg-warning-subtle ring-2 ring-warning-border shadow-xs text-warning-text",
+      btnInactive: "border-warning-border bg-warning-subtle hover:bg-warning-subtle hover:border-warning-border text-foreground",
+      numActive: "bg-warning text-warning-foreground font-bold",
+      numInactive: "bg-warning-subtle text-warning-text border border-warning-border font-bold",
+      badgeClass: "bg-warning-subtle text-warning-text border border-warning-border",
+      cardStyle: "border-warning-border border-l-4 border-l-warning bg-warning-subtle",
+      pillStyle: "border-warning-border bg-card text-warning-text",
     },
     {
       step: 4,
@@ -301,13 +301,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'user = cached_user or fetch_db()',
       sampleOutput: "CPython skips fetch_db() completely if cached_user is truthy!",
       snippet: "JUMP_IF_TRUE_OR_POP -> Return 'a'",
-      btnActive: "border-ctp-green/60 bg-ctp-green/15 ring-2 ring-ctp-green/25 shadow-xs text-ctp-green",
-      btnInactive: "border-ctp-green/25 bg-ctp-green/[0.03] hover:bg-ctp-green/10 hover:border-ctp-green/50 text-foreground",
-      numActive: "bg-ctp-green text-primary-fg font-bold",
-      numInactive: "bg-ctp-green/15 text-ctp-green border border-ctp-green/25 font-bold",
-      badgeClass: "bg-ctp-green/15 text-ctp-green border border-ctp-green/30",
-      cardStyle: "border-ctp-green/30 border-l-4 border-l-ctp-green bg-ctp-green/[0.04]",
-      pillStyle: "border-ctp-green/30 bg-card/90 text-ctp-green",
+      btnActive: "border-success-border bg-success-subtle ring-2 ring-success-border shadow-xs text-success-text",
+      btnInactive: "border-success-border bg-success-subtle hover:bg-success-subtle hover:border-success-border text-foreground",
+      numActive: "bg-success text-success-foreground font-bold",
+      numInactive: "bg-success-subtle text-success-text border border-success-border font-bold",
+      badgeClass: "bg-success-subtle text-success-text border border-success-border",
+      cardStyle: "border-success-border border-l-4 border-l-success bg-success-subtle",
+      pillStyle: "border-success-border bg-card text-success-text",
     },
   ];
 
@@ -320,11 +320,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Floor Division (//): Truncates fractional parts towards negative infinity (-inf), returning int for integer inputs (e.g. 10 // 2 produces 5, but -7 // 2 produces -4).",
       highlight: "In Python, floor division rounds down towards -inf, NOT towards zero as in C or Java. Use int(a / b) if truncation towards zero is desired.",
       tag: "Division Semantics",
-      dotClass: "bg-ctp-sapphire",
-      activeTabClass: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire font-bold",
-      pillClass: "border-ctp-sapphire/20 bg-ctp-sapphire/5 text-ctp-sapphire",
-      colorBorder: "border-ctp-sapphire/30",
-      colorBg: "bg-ctp-sapphire/5",
+      dotClass: "bg-primary",
+      activeTabClass: "border-primary-border bg-primary-subtle ring-2 ring-primary-border shadow-xs text-primary-text font-bold",
+      pillClass: "border-primary-border bg-primary-subtle text-primary-text",
+      colorBorder: "border-primary-border",
+      colorBg: "bg-primary-subtle",
     },
     {
       title: "Value Equality (==) vs Object Identity (is)",
@@ -333,11 +333,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Identity (is): Checks whether two variables point to the exact same physical memory address in RAM (id(a) == id(b)). Use exclusively for singletons like None.",
       highlight: "Never use 'is' to compare numbers or strings. While small integers (-5 to 256) share cached addresses, numbers outside this range fail identity tests.",
       tag: "Comparison Precision",
-      dotClass: "bg-ctp-mauve",
-      activeTabClass: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve font-bold",
-      pillClass: "border-ctp-mauve/20 bg-ctp-mauve/5 text-ctp-mauve",
-      colorBorder: "border-ctp-mauve/30",
-      colorBg: "bg-ctp-mauve/5",
+      dotClass: "bg-highlight",
+      activeTabClass: "border-highlight-border bg-highlight-subtle ring-2 ring-highlight-border shadow-xs text-highlight-text font-bold",
+      pillClass: "border-highlight-border bg-highlight-subtle text-highlight-text",
+      colorBorder: "border-highlight-border",
+      colorBg: "bg-highlight-subtle",
     },
     {
       title: "Logical Operators (and/or) vs Bitwise (&/|)",
@@ -346,11 +346,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Bitwise (&, |): Perform low-level bit-by-bit manipulation on binary integer representations, always evaluating both sides without short-circuiting.",
       highlight: "Using & or | in conditional statements disables short-circuit evaluation, risking AttributeError or ZeroDivisionError if the right side is guarded.",
       tag: "Boolean vs Binary",
-      dotClass: "bg-ctp-yellow",
-      activeTabClass: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow font-bold",
-      pillClass: "border-ctp-yellow/20 bg-ctp-yellow/5 text-ctp-yellow",
-      colorBorder: "border-ctp-yellow/30",
-      colorBg: "bg-ctp-yellow/5",
+      dotClass: "bg-warning",
+      activeTabClass: "border-warning-border bg-warning-subtle ring-2 ring-warning-border shadow-xs text-warning-text font-bold",
+      pillClass: "border-warning-border bg-warning-subtle text-warning-text",
+      colorBorder: "border-warning-border",
+      colorBg: "bg-warning-subtle",
     },
     {
       title: "Membership (in) on Lists vs Sets/Dicts",
@@ -359,11 +359,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Hash-Table (in set/dict): Executes instantaneous O(1) hash lookup. Checking membership on 1,000,000 items takes constant time under 50 nanoseconds.",
       highlight: "Convert high-frequency lookup lists to sets (allowed_roles = set(roles)) to prevent severe O(n) algorithmic bottlenecks in API filters.",
       tag: "Complexity Scaling",
-      dotClass: "bg-ctp-green",
-      activeTabClass: "border-ctp-green/60 bg-ctp-green/15 ring-2 ring-ctp-green/25 shadow-xs text-ctp-green font-bold",
-      pillClass: "border-ctp-green/20 bg-ctp-green/5 text-ctp-green",
-      colorBorder: "border-ctp-green/30",
-      colorBg: "bg-ctp-green/5",
+      dotClass: "bg-success",
+      activeTabClass: "border-success-border bg-success-subtle ring-2 ring-success-border shadow-xs text-success-text font-bold",
+      pillClass: "border-success-border bg-success-subtle text-success-text",
+      colorBorder: "border-success-border",
+      colorBg: "bg-success-subtle",
     },
   ];
 
@@ -372,14 +372,14 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       {/* -------------------------------------------------------------
           HERO & OVERVIEW SECTION
       ------------------------------------------------------------- */}
-      <header className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
+      <header className="relative overflow-hidden rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/15 px-3.5 py-1 text-xs font-bold text-primary">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3.5 py-1 text-xs font-bold text-primary-text">
               <BookOpen size={13} />
               MODULE 02 · LESSON 01
             </div>
-            <span className="text-muted-fg text-xs font-mono">Control Flow &amp; Logic</span>
+            <span className="text-muted-foreground text-xs font-mono">Control Flow &amp; Logic</span>
           </div>
         </div>
 
@@ -387,74 +387,74 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             {lesson.title}
           </h1>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             {lesson.summary}
           </p>
         </div>
 
         {/* Quick Topic Milestones Grid */}
-        <div className="pt-2 border-t border-border/50">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg/80 block mb-2">
+        <div className="pt-2 border-t border-border-subtle">
+          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-2">
             Core Learning Milestones:
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>Arithmetic Dunders</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">__add__ &amp; __radd__</div>
+              <div className="text-2xs text-muted-foreground pl-4">__add__ &amp; __radd__</div>
             </div>
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>Knuth Division</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">{"//"} rounds towards -inf</div>
+              <div className="text-2xs text-muted-foreground pl-4">{"//"} rounds towards -inf</div>
             </div>
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>Chained Comparisons</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">18 &lt;= age &lt;= 65</div>
+              <div className="text-2xs text-muted-foreground pl-4">18 &lt;= age &lt;= 65</div>
             </div>
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>Short-Circuiting</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">Bytecode jump optimization</div>
+              <div className="text-2xs text-muted-foreground pl-4">Bytecode jump optimization</div>
             </div>
           </div>
         </div>
 
         {/* 3-Stat Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-primary-text text-xs font-semibold uppercase tracking-wider">
               <Clock size={14} /> Estimated Time
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.minutes} Minutes
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Comprehensive deep dive</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-success-text text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Beginner Friendly</div>
-            <div className="text-xs text-muted-fg mt-0.5">Step-by-step guidance</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Step-by-step guidance</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-warning-text text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.quizCount} Questions
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">
+            <div className="text-xs text-muted-foreground mt-0.5">
               +{lesson.quizCount * 2 + 5} XP Potential
             </div>
           </div>
@@ -475,7 +475,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation left"
             onClick={() => scrollNav("left")}
-            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronLeft size={14} />
           </button>
@@ -484,7 +484,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             ref={navScrollRef}
             role="tablist"
             aria-label="Lesson sections"
-            className="w-full rounded-2xl border border-border/80 bg-card/90 dark:bg-card/80 backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
+            className="w-full rounded-2xl border border-border bg-card backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
           >
             {quickNavItems.map((item) => {
               const isActive = activeSection === item.id;
@@ -502,8 +502,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   }}
                   className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap border ${focusRing} ${
                     isActive
-                      ? "bg-primary text-primary-fg border-primary shadow-xs font-semibold"
-                      : "border-border/60 bg-bg-subtle/50 text-muted-fg hover:text-foreground hover:bg-bg-subtle hover:border-border"
+                      ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
+                      : "border-border-subtle bg-muted text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border"
                   }`}
                 >
                   {item.label}
@@ -516,7 +516,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation right"
             onClick={() => scrollNav("right")}
-            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronRight size={14} />
           </button>
@@ -527,7 +527,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           01 / FOUNDATIONS: Origins & Mental Model
       ------------------------------------------------------------- */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Compass size={14} />
           <span>01 / Foundations</span>
         </div>
@@ -536,7 +536,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             The Philosophy of Python Operators &amp; Computational Dispatch
           </h2>
-          <div className="text-sm sm:text-base text-foreground/85 leading-relaxed space-y-3">
+          <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
               In primitive assembly programming, operations are rigid CPU opcodes directly bound to hardware arithmetic logic units (ALUs). Writing <code>ADD R1, R2</code> simply combines two 32-bit registers.
             </p>
@@ -547,47 +547,47 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               Technically, computer scientists understand Python&apos;s computational operators through three foundational pillars:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-primary/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-primary-border transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-primary flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-primary-text flex items-center gap-1.5">
                     <Cpu size={14} />
                     1. Polymorphic Dunder Dispatch
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                     __add__ / __radd__
                   </span>
                 </div>
-                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                <p className="text-xs text-foreground leading-relaxed font-medium">
                   Operators delegate to object magic methods. If the left operand does not support the type, Python gracefully falls back to the right operand&apos;s reflected method.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-highlight-border transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-ctp-mauve flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-highlight-text flex items-center gap-1.5">
                     <Sliders size={14} />
                     2. Knuth&apos;s Floor Invariant
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-mauve/10 text-ctp-mauve border border-ctp-mauve/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-highlight-subtle text-highlight-text border border-highlight-border">
                     Floor &amp; Modulo
                   </span>
                 </div>
-                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                <p className="text-xs text-foreground leading-relaxed font-medium">
                   Floor division <code>{"//"}</code> rounds towards negative infinity ($-\infty$), ensuring the mathematical guarantee <code>a == (a // b) * b + (a % b)</code> with consistent positive remainders.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-green/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-success-border transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-success-text flex items-center gap-1.5">
                     <Zap size={14} />
                     3. Short-Circuit Bytecode
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-success-subtle text-success-text border border-success-border">
                     Jump Optimizations
                   </span>
                 </div>
-                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                <p className="text-xs text-foreground leading-relaxed font-medium">
                   Logical <code>and</code> and <code>or</code> compile into conditional jump bytecodes, evaluating operands from left to right and returning the actual satisfying operand instantly.
                 </p>
               </div>
@@ -599,73 +599,73 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Analogy Callout Card */}
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6 space-y-2">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm">
+        <div className="rounded-2xl border border-primary-border bg-primary-subtle p-5 sm:p-6 space-y-2">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm">
             <Zap size={16} /> Think of it like this:
           </div>
-          <p className="text-sm text-foreground/90 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             Think of Python operators like <strong>specialized tools on an automated factory assembly line</strong>: arithmetic operators are precision milling machines shaping raw numbers; comparison calipers verify that parts fall within acceptable tolerances; and logical operators act like emergency stop sensors that instantly short-circuit and halt downstream operations the moment a safety condition fails!
           </p>
         </div>
 
         {/* Side-by-Side Language Contrast */}
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 Why Python Shines: Clarity &amp; Mathematical Consistency
               </span>
               <h3 className="text-lg sm:text-xl font-bold text-foreground">
                 Integer Division &amp; Chained Comparisons: C/Java vs. Python
               </h3>
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-ctp-green/30 bg-ctp-green/10 px-3 py-1.5 text-xs text-ctp-green font-semibold">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-success-border bg-success-subtle px-3 py-1.5 text-xs text-success-text font-semibold">
               <Zap size={13} />
               <span>Mathematical Invariance</span>
             </div>
           </div>
 
-          <p className="text-sm text-muted-fg leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Compare how traditional languages truncate division towards zero (causing negative modulo surprises), while Python adheres to Knuth&apos;s floored division and supports elegant chained comparisons:
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
             {/* Traditional Languages */}
-            <div className="rounded-2xl border border-border bg-bg-subtle/60 p-5 space-y-3 flex flex-col justify-between">
+            <div className="rounded-2xl border border-border bg-muted p-5 space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-muted-fg">Traditional Languages (C / Java)</span>
-                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-card border border-border text-muted-fg">Truncation Towards Zero</span>
+                  <span className="text-muted-foreground">Traditional Languages (C / Java)</span>
+                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-card border border-border text-muted-foreground">Truncation Towards Zero</span>
                 </div>
-                <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-fg leading-relaxed overflow-x-auto">
-                  <div className="text-muted-fg/60">{"// Truncates toward zero: -7 / 2 is -3"}</div>
-                  <div><span className="text-ctp-mauve font-semibold">int</span> q = -7 / 2; <span className="text-bad font-semibold">{"// -3"}</span></div>
-                  <div><span className="text-ctp-mauve font-semibold">int</span> r = -7 % 2; <span className="text-bad font-semibold">{"// -1 (Negative remainder!)"}</span></div>
-                  <div className="text-muted-fg/60 mt-1">{"// Verbose range check:"}</div>
+                <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-foreground leading-relaxed overflow-x-auto">
+                  <div className="text-muted-foreground">{"// Truncates toward zero: -7 / 2 is -3"}</div>
+                  <div><span className="text-highlight-text font-semibold">int</span> q = -7 / 2; <span className="text-danger-text font-semibold">{"// -3"}</span></div>
+                  <div><span className="text-highlight-text font-semibold">int</span> r = -7 % 2; <span className="text-danger-text font-semibold">{"// -1 (Negative remainder!)"}</span></div>
+                  <div className="text-muted-foreground mt-1">{"// Verbose range check:"}</div>
                   <div>if (age &gt;= 18 &amp;&amp; age &lt;= 65) ...</div>
                 </div>
               </div>
-              <p className="text-xs text-muted-fg">
+              <p className="text-xs text-muted-foreground">
                 Negative remainders break circular buffer indexes and clock arithmetic.
               </p>
             </div>
 
             {/* The Python Way */}
-            <div className="rounded-2xl border border-ctp-green/30 bg-ctp-green/5 p-5 space-y-3 flex flex-col justify-between">
+            <div className="rounded-2xl border border-success-border bg-success-subtle p-5 space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-ctp-green">The Python Way</span>
-                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-ctp-green/10 border border-ctp-green/25 text-ctp-green">Knuth Floor &amp; Chained Syntax</span>
+                  <span className="text-success-text">The Python Way</span>
+                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-success-subtle border border-success-border text-success-text">Knuth Floor &amp; Chained Syntax</span>
                 </div>
-                <div className="rounded-xl border border-ctp-green/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
-                  <div className="text-ctp-green">{"# Floor division rounds toward -inf"}</div>
-                  <div>q = -7 // 2 <span className="text-primary font-bold">{"# -4"}</span></div>
-                  <div>r = -7 % 2  <span className="text-ctp-green font-bold">{"# 1 (Always positive modulo!)"}</span></div>
-                  <div className="text-ctp-green mt-1">{"# Clean chained comparison:"}</div>
-                  <div className="text-primary font-bold">if 18 &lt;= age &lt;= 65:</div>
+                <div className="rounded-xl border border-success-border bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
+                  <div className="text-success-text">{"# Floor division rounds toward -inf"}</div>
+                  <div>q = -7 // 2 <span className="text-primary-text font-bold">{"# -4"}</span></div>
+                  <div>r = -7 % 2  <span className="text-success-text font-bold">{"# 1 (Always positive modulo!)"}</span></div>
+                  <div className="text-success-text mt-1">{"# Clean chained comparison:"}</div>
+                  <div className="text-primary-text font-bold">if 18 &lt;= age &lt;= 65:</div>
                 </div>
               </div>
-              <p className="text-xs text-foreground/90 font-medium">
+              <p className="text-xs text-foreground font-medium">
                 Knuth floor guarantees mathematical invariants and seamless coordinate wrapping.
               </p>
             </div>
@@ -681,55 +681,55 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Operators & Expressions Glossary */}
-        <div className="rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/5 to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm tracking-wide uppercase">
+        <div className="rounded-2xl border border-primary-border bg-gradient-to-b from-primary-subtle to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm tracking-wide uppercase">
             <Zap size={16} /> Operators &amp; Expressions Glossary: Computational Engine Terms
           </div>
-          <p className="text-sm text-muted-fg leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Master the core concepts governing operator overloading, arithmetic rules, and boolean short-circuiting:
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             {/* Dunder Protocol */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">Dunder Protocol</span>
+                <span className="font-bold text-sm text-foreground font-mono text-primary-text">Dunder Protocol</span>
                 <Badge tone="primary" className="text-3xs">__add__ / __radd__</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Python&apos;s special method dispatch mechanism that maps mathematical operators to object methods. Allows classes to define custom addition, subtraction, and comparison logic.
               </p>
             </div>
 
             {/* Knuth's Floor Rule */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">Knuth&apos;s Floor Rule</span>
+                <span className="font-bold text-sm text-foreground font-mono text-highlight-text">Knuth&apos;s Floor Rule</span>
                 <Badge tone="warn" className="text-3xs">Floor Division</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Integer floor division {renderCodePills("`//`")} rounds down towards $-\infty$. Preserves the invariant {renderCodePills("`a == (a // b) * b + (a % b)`")} and ensures remainders share the divisor&apos;s sign.
               </p>
             </div>
 
             {/* Short-Circuiting */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">Short-Circuiting</span>
+                <span className="font-bold text-sm text-foreground font-mono text-warning-text">Short-Circuiting</span>
                 <Badge tone="neutral" className="text-3xs">Jump Bytecode</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Logical evaluation strategy where CPython stops processing remaining expressions once the truth value is established, returning the actual satisfying operand.
               </p>
             </div>
 
             {/* Chained Comparisons */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">Chained Comparisons</span>
+                <span className="font-bold text-sm text-foreground font-mono text-success-text">Chained Comparisons</span>
                 <Badge tone="good" className="text-3xs">Single Eval</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Mathematical syntax like {renderCodePills("`0 <= x <= 100`")} translated into {renderCodePills("`(0 <= x) and (x <= 100)`")}, guaranteeing the middle operand {renderCodePills("`x`")} evaluates exactly once.
               </p>
             </div>
@@ -741,7 +741,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           02 / INTERACTIVE SYNTAX ANATOMY EXPLORER
       ------------------------------------------------------------- */}
       <section id="syntax-explorer" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Sliders size={14} />
           <span>02 / Syntax Anatomy</span>
         </div>
@@ -752,11 +752,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               <h3 className="text-xl font-bold text-foreground">
                 Interactive Syntax Inspector: Anatomy of a Compound Operator Statement
               </h3>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                 Click any token below to inspect!
               </span>
             </div>
-            <p className="text-sm text-muted-fg">
+            <p className="text-sm text-muted-foreground">
               Every token in a Python expression plays a distinct syntactic role. Click each part of the statement below to see what it does, how CPython evaluates it, and critical traps to avoid:
             </p>
           </div>
@@ -765,7 +765,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           <div
             role="group"
             aria-label="Parts of the compound operator statement: select one to inspect"
-            className="rounded-2xl border border-border bg-bg-subtle/80 p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base font-mono"
+            className="rounded-2xl border border-border bg-muted p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base font-mono"
           >
             <button
               type="button"
@@ -773,8 +773,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("target")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "target"
-                  ? "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-primary hover:bg-card/80 border border-border"
+                  ? "bg-primary text-primary-foreground ring-4 ring-primary-border scale-105 shadow-md font-bold"
+                  : "bg-card text-primary-text hover:bg-card border border-border"
               }`}
             >
               is_eligible
@@ -786,8 +786,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("chained")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "chained"
-                  ? "bg-ctp-sapphire text-primary-fg ring-4 ring-ctp-sapphire/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-ctp-sapphire hover:bg-card/80 border border-border"
+                  ? "bg-primary text-primary-foreground ring-4 ring-primary-border scale-105 shadow-md font-bold"
+                  : "bg-card text-primary-text hover:bg-card border border-border"
               }`}
             >
               18 &lt;= age &lt;= 65
@@ -799,8 +799,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("conjunction")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "conjunction"
-                  ? "bg-ctp-yellow text-primary-fg ring-4 ring-ctp-yellow/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-ctp-yellow hover:bg-card/80 border border-border"
+                  ? "bg-warning text-warning-foreground ring-4 ring-warning-border scale-105 shadow-md font-bold"
+                  : "bg-card text-warning-text hover:bg-card border border-border"
               }`}
             >
               and
@@ -812,8 +812,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("relational")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "relational"
-                  ? "bg-ctp-mauve text-primary-fg ring-4 ring-ctp-mauve/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-ctp-mauve hover:bg-card/80 border border-border"
+                  ? "bg-highlight text-highlight-foreground ring-4 ring-highlight-border scale-105 shadow-md font-bold"
+                  : "bg-card text-highlight-text hover:bg-card border border-border"
               }`}
             >
               balance &gt;= 500
@@ -825,8 +825,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("membership")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "membership"
-                  ? "bg-ctp-green text-primary-fg ring-4 ring-ctp-green/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-ctp-green hover:bg-card/80 border border-border"
+                  ? "bg-success text-success-foreground ring-4 ring-success-border scale-105 shadow-md font-bold"
+                  : "bg-card text-success-text hover:bg-card border border-border"
               }`}
             >
               role in ROLES
@@ -834,23 +834,23 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Token Breakdown Detail Card */}
-          <div className="rounded-2xl border border-border bg-bg-subtle/40 p-5 sm:p-6 space-y-4">
+          <div className="rounded-2xl border border-border bg-muted p-5 sm:p-6 space-y-4">
             {activeToken === "target" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">is_eligible</span>
+                    <span className="font-mono text-sm font-bold text-primary-text bg-primary-subtle px-2 py-0.5 rounded border border-primary-border">is_eligible</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-primary font-bold">result target variable</strong> (Symbol Binding)
+                      is the <strong className="text-primary-text font-bold">result target variable</strong> (Symbol Binding)
                     </span>
                   </div>
                   <Badge tone="primary" className="text-xs font-mono">Boolean Target</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">
                   The identifier {renderCodePills("`is_eligible`")} receives a reference to the boolean result of the full compound expression. CPython evaluates the right-hand expression completely before binding the resulting reference in the local namespace.
                 </p>
-                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
-                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-foreground flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-danger-text shrink-0 mt-0.5" />
                   <span>
                     <strong>Common Pitfall:</strong> Accidentally using a single equals {renderCodePills("`=`")} inside conditional checks instead of comparison {renderCodePills("`==`")}. Python raises a compile-time {renderCodePills("`SyntaxError`")} to prevent accidental assignments in conditionals.
                   </span>
@@ -860,20 +860,20 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
 
             {activeToken === "chained" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-ctp-sapphire bg-ctp-sapphire/10 px-2 py-0.5 rounded border border-ctp-sapphire/20">18 &lt;= age &lt;= 65</span>
+                    <span className="font-mono text-sm font-bold text-primary-text bg-primary-subtle px-2 py-0.5 rounded border border-primary-border">18 &lt;= age &lt;= 65</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-ctp-sapphire font-bold">chained relational comparison</strong> (Single-Eval Range)
+                      is the <strong className="text-primary-text font-bold">chained relational comparison</strong> (Single-Eval Range)
                     </span>
                   </div>
                   <Badge tone="good" className="text-xs font-mono">Range Contract</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">
                   Python compiles chained comparisons into a composite test: {renderCodePills("`(18 <= age) and (age <= 65)`")}. Crucially, CPython guarantees that the middle operand {renderCodePills("`age`")} is evaluated exactly once, preventing double-invocation bugs if the middle term is a function call.
                 </p>
-                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
-                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-foreground flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-danger-text shrink-0 mt-0.5" />
                   <span>
                     <strong>Common Pitfall:</strong> Writing {renderCodePills("`18 <= age == True`")}. Python chains all comparisons, translating this into {renderCodePills("`(18 <= age) and (age == True)`")}, which fails because the integer {renderCodePills("`age`")} is compared directly with {renderCodePills("`True`")} (1)!
                   </span>
@@ -883,20 +883,20 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
 
             {activeToken === "conjunction" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-ctp-yellow bg-ctp-yellow/10 px-2 py-0.5 rounded border border-ctp-yellow/20">and</span>
+                    <span className="font-mono text-sm font-bold text-warning-text bg-warning-subtle px-2 py-0.5 rounded border border-warning-border">and</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-ctp-yellow font-bold">short-circuit logical conjunction</strong> (Jump Gate)
+                      is the <strong className="text-warning-text font-bold">short-circuit logical conjunction</strong> (Jump Gate)
                     </span>
                   </div>
                   <Badge tone="warn" className="text-xs font-mono">Short-Circuit</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">
                   The {renderCodePills("`and`")} keyword short-circuits. If the preceding condition is false, CPython halts execution immediately and never evaluates the remaining terms. This allows you to place inexpensive bounds checks first to protect against costly downstream database or network queries.
                 </p>
-                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
-                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-foreground flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-danger-text shrink-0 mt-0.5" />
                   <span>
                     <strong>Common Pitfall:</strong> Using bitwise {renderCodePills("`&`")} instead of logical {renderCodePills("`and`")}. Bitwise operators do not short-circuit, which causes exceptions like {renderCodePills("`ZeroDivisionError`")} or {renderCodePills("`AttributeError`")} if the right operand relies on left operand guards!
                   </span>
@@ -906,20 +906,20 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
 
             {activeToken === "relational" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-ctp-mauve bg-ctp-mauve/10 px-2 py-0.5 rounded border border-ctp-mauve/20">balance &gt;= 500</span>
+                    <span className="font-mono text-sm font-bold text-highlight-text bg-highlight-subtle px-2 py-0.5 rounded border border-highlight-border">balance &gt;= 500</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-ctp-mauve font-bold">relational boundary test</strong> (Numerical Threshold)
+                      is the <strong className="text-highlight-text font-bold">relational boundary test</strong> (Numerical Threshold)
                     </span>
                   </div>
                   <Badge tone="neutral" className="text-xs font-mono">Dunder __ge__</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">
                   The comparison {renderCodePills("`balance >= 500`")} triggers {renderCodePills("`type(balance).__ge__(balance, 500)`")}. Relational operators strictly return a boolean {renderCodePills("`True`")} or {renderCodePills("`False`")}, maintaining unambiguous control flow branching.
                 </p>
-                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
-                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-foreground flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-danger-text shrink-0 mt-0.5" />
                   <span>
                     <strong>Common Pitfall:</strong> Testing exact floating-point equality with {renderCodePills("`==`")}. Due to IEEE 754 precision, {renderCodePills("`0.1 + 0.2 == 0.3`")} evaluates to {renderCodePills("`False`")}. Use {renderCodePills("`math.isclose()`")} for float comparisons!
                   </span>
@@ -929,20 +929,20 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
 
             {activeToken === "membership" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-ctp-green bg-ctp-green/10 px-2 py-0.5 rounded border border-ctp-green/20">role in ROLES</span>
+                    <span className="font-mono text-sm font-bold text-success-text bg-success-subtle px-2 py-0.5 rounded border border-success-border">role in ROLES</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-ctp-green font-bold">container membership query</strong> (Dunder __contains__)
+                      is the <strong className="text-success-text font-bold">container membership query</strong> (Dunder __contains__)
                     </span>
                   </div>
                   <Badge tone="good" className="text-xs font-mono">Dunder __contains__</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">
                   The {renderCodePills("`in`")} operator queries container collections via {renderCodePills("`type(ROLES).__contains__(ROLES, role)`")}. For sets and dictionaries, this operation executes in instantaneous $O(1)$ constant time; for lists and tuples, it performs an $O(n)$ linear traversal.
                 </p>
-                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
-                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-foreground flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-danger-text shrink-0 mt-0.5" />
                   <span>
                     <strong>Common Pitfall:</strong> Testing dictionary values with {renderCodePills("`\"admin\" in user_dict`")}. By default, {renderCodePills("`in`")} checks dictionary <em>keys</em>. To test values, you must explicitly write {renderCodePills("`\"admin\" in user_dict.values()`")}.
                   </span>
@@ -954,11 +954,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           {/* 5 Summary Action Chips */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
             {[
-              { id: "target", label: "is_eligible", desc: "Result variable", color: "text-primary border-primary bg-primary/10" },
-              { id: "chained", label: "18 <= age <= 65", desc: "Chained range", color: "text-ctp-sapphire border-ctp-sapphire bg-ctp-sapphire/10" },
-              { id: "conjunction", label: "and", desc: "Short-circuit gate", color: "text-ctp-yellow border-ctp-yellow bg-ctp-yellow/10" },
-              { id: "relational", label: "balance >= 500", desc: "Boundary check", color: "text-ctp-mauve border-ctp-mauve bg-ctp-mauve/10" },
-              { id: "membership", label: "role in ROLES", desc: "Container query", color: "text-ctp-green border-ctp-green bg-ctp-green/10" },
+              { id: "target", label: "is_eligible", desc: "Result variable", color: "text-primary-text border-primary bg-primary-subtle" },
+              { id: "chained", label: "18 <= age <= 65", desc: "Chained range", color: "text-primary-text border-primary bg-primary-subtle" },
+              { id: "conjunction", label: "and", desc: "Short-circuit gate", color: "text-warning-text border-warning bg-warning-subtle" },
+              { id: "relational", label: "balance >= 500", desc: "Boundary check", color: "text-highlight-text border-highlight bg-highlight-subtle" },
+              { id: "membership", label: "role in ROLES", desc: "Container query", color: "text-success-text border-success bg-success-subtle" },
             ].map((chip) => (
               <button
                 key={chip.id}
@@ -966,11 +966,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 aria-pressed={activeToken === chip.id}
                 onClick={() => setActiveToken(chip.id as any)}
                 className={`text-left rounded-xl p-2.5 sm:p-3 border transition-all cursor-pointer ${focusRing} ${
-                  activeToken === chip.id ? chip.color + " shadow-xs font-bold" : "border-border bg-card hover:bg-bg-subtle text-foreground"
+                  activeToken === chip.id ? chip.color + " shadow-xs font-bold" : "border-border bg-card hover:bg-muted text-foreground"
                 }`}
               >
                 <div className="text-xs font-mono font-bold truncate">{chip.label}</div>
-                <div className="text-2xs text-muted-fg mt-0.5 truncate">{chip.desc}</div>
+                <div className="text-2xs text-muted-foreground mt-0.5 truncate">{chip.desc}</div>
               </button>
             ))}
           </div>
@@ -983,7 +983,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       <section id="architecture" className="space-y-6 scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Server size={14} />
               <span>03 / Execution Architecture</span>
             </div>
@@ -999,8 +999,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setEngineMode("stepper")}
               className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${focusRing} ${
                 engineMode === "stepper"
-                  ? "bg-primary text-primary-fg font-bold shadow-xs"
-                  : "text-muted-fg hover:text-foreground"
+                  ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Interactive Stepper
@@ -1010,8 +1010,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setEngineMode("flow")}
               className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${focusRing} ${
                 engineMode === "flow"
-                  ? "bg-primary text-primary-fg font-bold shadow-xs"
-                  : "text-muted-fg hover:text-foreground"
+                  ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Full Architecture Flow
@@ -1061,9 +1061,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 <div
                   className={`rounded-2xl border p-5 sm:p-7 space-y-5 transition-all ${current.cardStyle}`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                     <div className="flex items-center gap-2">
-                      <span className={`h-3 w-3 rounded-full ${current.btnActive.includes("cyan") ? "bg-ctp-sapphire" : current.btnActive.includes("violet") ? "bg-ctp-mauve" : current.btnActive.includes("amber") ? "bg-ctp-yellow" : "bg-ctp-green"}`} />
+                      <span className={`h-3 w-3 rounded-full ${current.btnActive.includes("cyan") ? "bg-primary" : current.btnActive.includes("violet") ? "bg-highlight" : current.btnActive.includes("amber") ? "bg-warning" : "bg-success"}`} />
                       <h3 className="text-base sm:text-lg font-bold text-foreground">
                         Stage {current.step}: {current.title}
                       </h3>
@@ -1075,31 +1075,31 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                     </span>
                   </div>
 
-                  <p className="text-sm sm:text-base text-foreground/90 font-medium leading-relaxed">
+                  <p className="text-sm sm:text-base text-foreground font-medium leading-relaxed">
                     {current.whatHappens}
                   </p>
 
-                  <div className="rounded-xl border border-border/80 bg-card p-4 space-y-2">
-                    <span className="text-2xs font-bold uppercase tracking-wider text-primary block">
+                  <div className="rounded-xl border border-border bg-card p-4 space-y-2">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-primary-text block">
                       Under the Hood Engine Internals:
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed font-mono">
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed font-mono">
                       {current.internals}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-border/70 bg-bg-subtle/80 p-3 space-y-1">
-                      <span className="text-3xs font-mono uppercase tracking-wider text-muted-fg block">
+                    <div className="rounded-xl border border-border bg-muted p-3 space-y-1">
+                      <span className="text-3xs font-mono uppercase tracking-wider text-muted-foreground block">
                         Input Expression Sample
                       </span>
-                      <pre className="font-mono text-xs text-foreground/90">{current.sampleInput}</pre>
+                      <pre className="font-mono text-xs text-foreground">{current.sampleInput}</pre>
                     </div>
-                    <div className="rounded-xl border border-border/70 bg-bg-subtle/80 p-3 space-y-1">
-                      <span className="text-3xs font-mono uppercase tracking-wider text-muted-fg block">
+                    <div className="rounded-xl border border-border bg-muted p-3 space-y-1">
+                      <span className="text-3xs font-mono uppercase tracking-wider text-muted-foreground block">
                         Runtime Engine State
                       </span>
-                      <pre className="font-mono text-xs text-primary font-bold">{current.sampleOutput}</pre>
+                      <pre className="font-mono text-xs text-primary-text font-bold">{current.sampleOutput}</pre>
                     </div>
                   </div>
 
@@ -1108,18 +1108,18 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                       type="button"
                       disabled={activeStage === 1}
                       onClick={() => setActiveStage((prev) => Math.max(1, prev - 1))}
-                      className="px-3.5 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-fg hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
                     >
                       ◀ Previous Stage
                     </button>
-                    <span className="text-xs text-muted-fg font-mono">
+                    <span className="text-xs text-muted-foreground font-mono">
                       Stage {activeStage} of {operatorStages.length}
                     </span>
                     <button
                       type="button"
                       disabled={activeStage === operatorStages.length}
                       onClick={() => setActiveStage((prev) => Math.min(operatorStages.length, prev + 1))}
-                      className="px-4 py-1.5 rounded-xl border border-primary bg-primary text-primary-fg text-xs font-bold hover:opacity-90 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer flex items-center gap-1 shadow-xs"
+                      className="px-4 py-1.5 rounded-xl border border-primary bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer flex items-center gap-1 shadow-xs"
                     >
                       <span>Next Stage</span>
                       <ChevronRight size={14} />
@@ -1135,9 +1135,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             <div className="space-y-4">
               {operatorStages.map((stage, idx) => (
                 <div key={stage.step} className="space-y-2">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border border-border/80 bg-bg-subtle/50 gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border border-border bg-muted gap-3">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25 font-mono text-xs font-bold shrink-0">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-primary-border font-mono text-xs font-bold shrink-0">
                         {stage.step}
                       </span>
                       <div>
@@ -1149,15 +1149,15 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                             {stage.badge}
                           </span>
                         </div>
-                        <p className="text-xs text-foreground/80">{stage.whatHappens}</p>
+                        <p className="text-xs text-foreground">{stage.whatHappens}</p>
                       </div>
                     </div>
-                    <div className="font-mono text-xs px-3 py-1.5 rounded-xl border border-border/80 bg-card text-foreground shrink-0 shadow-2xs">
+                    <div className="font-mono text-xs px-3 py-1.5 rounded-xl border border-border bg-card text-foreground shrink-0 shadow-2xs">
                       {stage.snippet}
                     </div>
                   </div>
                   {idx < operatorStages.length - 1 && (
-                    <div className="flex justify-center text-muted-fg">
+                    <div className="flex justify-center text-muted-foreground">
                       <ArrowDown size={16} />
                     </div>
                   )}
@@ -1174,7 +1174,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       <section id="matrix" className="space-y-6 scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Layers size={14} />
               <span>04 / Architectural Comparison Matrix</span>
             </div>
@@ -1189,8 +1189,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setMatrixMode("cards")}
               className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${focusRing} ${
                 matrixMode === "cards"
-                  ? "bg-primary text-primary-fg font-bold shadow-xs"
-                  : "text-muted-fg hover:text-foreground"
+                  ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Interactive Tabs
@@ -1200,8 +1200,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setMatrixMode("table")}
               className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${focusRing} ${
                 matrixMode === "table"
-                  ? "bg-primary text-primary-fg font-bold shadow-xs"
-                  : "text-muted-fg hover:text-foreground"
+                  ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Full Matrix View
@@ -1221,7 +1221,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   className={`p-3 rounded-2xl border text-left text-xs transition-all cursor-pointer flex flex-col justify-between gap-2 ${focusRing} ${
                     activeDimension === idx
                       ? dim.activeTabClass
-                      : "border-border/80 bg-bg-subtle/50 text-muted-fg hover:text-foreground hover:bg-card"
+                      : "border-border bg-muted text-muted-foreground hover:text-foreground hover:bg-card"
                   }`}
                 >
                   <span className="font-bold leading-snug">{dim.title}</span>
@@ -1241,7 +1241,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 <div
                   className={`rounded-2xl border p-5 sm:p-7 space-y-5 ${current.colorBorder} ${current.colorBg}`}
                 >
-                  <div className="flex items-center gap-2 border-b border-border/50 pb-3">
+                  <div className="flex items-center gap-2 border-b border-border-subtle pb-3">
                     <span className={`h-3 w-3 rounded-full ${current.dotClass}`} />
                     <h3 className="text-base sm:text-lg font-bold text-foreground">
                       {current.question}
@@ -1249,30 +1249,30 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="rounded-xl border border-border/80 bg-card p-4 space-y-2 shadow-2xs">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-ctp-sapphire uppercase tracking-wider">
-                        <span className="h-2 w-2 rounded-full bg-ctp-sapphire" />
+                    <div className="rounded-xl border border-border bg-card p-4 space-y-2 shadow-2xs">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-primary-text uppercase tracking-wider">
+                        <span className="h-2 w-2 rounded-full bg-primary" />
                         Option A / Left Boundary
                       </div>
-                      <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                         {current.optionA}
                       </p>
                     </div>
 
-                    <div className="rounded-xl border border-border/80 bg-card p-4 space-y-2 shadow-2xs">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-ctp-mauve uppercase tracking-wider">
-                        <span className="h-2 w-2 rounded-full bg-ctp-mauve" />
+                    <div className="rounded-xl border border-border bg-card p-4 space-y-2 shadow-2xs">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-highlight-text uppercase tracking-wider">
+                        <span className="h-2 w-2 rounded-full bg-highlight" />
                         Option B / Right Boundary
                       </div>
-                      <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                         {current.optionB}
                       </p>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-border/60 bg-card/90 p-4 flex items-start gap-3 shadow-2xs">
-                    <Zap className="text-ctp-yellow shrink-0 mt-0.5" size={16} />
-                    <div className="text-xs sm:text-sm text-foreground/90 font-medium leading-relaxed">
+                  <div className="rounded-xl border border-border-subtle bg-card p-4 flex items-start gap-3 shadow-2xs">
+                    <Zap className="text-warning-text shrink-0 mt-0.5" size={16} />
+                    <div className="text-xs sm:text-sm text-foreground font-medium leading-relaxed">
                       <strong>Architectural Takeaway:</strong> {current.highlight}
                     </div>
                   </div>
@@ -1285,29 +1285,29 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           <div className="overflow-x-auto rounded-3xl border border-border bg-card p-6 shadow-xs">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
-                <tr className="border-b border-border text-muted-fg font-mono uppercase tracking-wider text-2xs">
+                <tr className="border-b border-border text-muted-foreground font-mono uppercase tracking-wider text-2xs">
                   <th className="pb-3 pr-4">Dimension</th>
                   <th className="pb-3 px-4">Option A / Pattern</th>
                   <th className="pb-3 px-4">Option B / Alternative</th>
                   <th className="pb-3 pl-4">Production Guidance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className="divide-y divide-border-subtle">
                 {matrixDimensions.map((dim, idx) => (
-                  <tr key={idx} className="hover:bg-bg-subtle/40 transition-colors">
+                  <tr key={idx} className="hover:bg-muted transition-colors">
                     <td className="py-4 pr-4 font-bold text-foreground whitespace-nowrap">
                       {dim.title}
-                      <span className="block text-3xs font-mono text-muted-fg font-normal mt-0.5">
+                      <span className="block text-3xs font-mono text-muted-foreground font-normal mt-0.5">
                         {dim.tag}
                       </span>
                     </td>
-                    <td className="py-4 px-4 text-foreground/80 leading-relaxed min-w-[200px]">
+                    <td className="py-4 px-4 text-foreground leading-relaxed min-w-[200px]">
                       {dim.optionA}
                     </td>
-                    <td className="py-4 px-4 text-foreground/80 leading-relaxed min-w-[200px]">
+                    <td className="py-4 px-4 text-foreground leading-relaxed min-w-[200px]">
                       {dim.optionB}
                     </td>
-                    <td className="py-4 pl-4 text-primary font-medium leading-relaxed min-w-[220px]">
+                    <td className="py-4 pl-4 text-primary-text font-medium leading-relaxed min-w-[220px]">
                       {dim.highlight}
                     </td>
                   </tr>
@@ -1325,7 +1325,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         <section id="syntax-reference" className="space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
                 <Code size={14} />
                 <span>05 / Syntax Reference</span>
               </div>
@@ -1339,7 +1339,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
-            <p className="text-sm text-muted-fg leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               Every operator syntax pattern in Python: true division vs floor division, augmented assignment, chained comparisons, short-circuit defaults, membership checks, and singleton identity:
             </p>
             <CodeCard
@@ -1358,7 +1358,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         <section id="examples" className="space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
                 <Terminal size={14} />
                 <span>06 / Hands-on Walkthroughs</span>
               </div>
@@ -1366,7 +1366,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 Multi-Tier Implementation Walkthroughs
               </h2>
             </div>
-            <span className="text-xs text-muted-fg font-mono">
+            <span className="text-xs text-muted-foreground font-mono">
               3 Progressive Engineering Levels
             </span>
           </div>
@@ -1379,16 +1379,16 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               return (
                 <div
                   key={idx}
-                  className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-5 shadow-xs hover:border-primary/30 transition-all"
+                  className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-5 shadow-xs hover:border-primary-border transition-all"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
                     <div className="flex flex-wrap items-center gap-2.5">
                       {parsed.tier ? (
                         <span className={parsed.tier.className}>
                           {parsed.tier.label}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary font-mono">
+                        <span className="inline-flex items-center rounded-full border border-primary-border bg-primary-subtle px-2.5 py-0.5 text-xs font-bold text-primary-text font-mono">
                           Level {idx + 1}
                         </span>
                       )}
@@ -1404,17 +1404,17 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   <div className="space-y-2">
-                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                       Engineering Problem:
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 font-medium leading-relaxed">
+                    <p className="text-xs sm:text-sm text-foreground font-medium leading-relaxed">
                       {ex.problem}
                     </p>
                   </div>
 
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-2xs font-mono font-bold uppercase tracking-wider text-muted-fg">
+                      <span className="text-2xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
                         Production Implementation:
                       </span>
                       <button
@@ -1422,8 +1422,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                         onClick={() => toggleSolution(idx)}
                         className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition-all cursor-pointer flex items-center gap-1.5 ${focusRing} ${
                           isRevealed
-                            ? "border-primary/40 bg-primary/10 text-primary"
-                            : "border-border bg-bg-subtle text-muted-fg hover:text-foreground"
+                            ? "border-primary-border bg-primary-subtle text-primary-text"
+                            : "border-border bg-muted text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         {isRevealed ? <EyeOff size={13} /> : <Eye size={13} />}
@@ -1440,22 +1440,22 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                         />
 
                         {ex.output && (
-                          <div className="rounded-xl border border-border/70 bg-bg-subtle/80 p-4 space-y-1.5">
-                            <span className="text-3xs font-mono uppercase tracking-wider text-muted-fg block">
+                          <div className="rounded-xl border border-border bg-muted p-4 space-y-1.5">
+                            <span className="text-3xs font-mono uppercase tracking-wider text-muted-foreground block">
                               Verified Terminal Output
                             </span>
-                            <pre className="font-mono text-xs text-foreground/90 whitespace-pre-wrap">
+                            <pre className="font-mono text-xs text-foreground whitespace-pre-wrap">
                               {ex.output}
                             </pre>
                           </div>
                         )}
 
                         {ex.explanation && (
-                          <div className="rounded-xl border border-border/60 bg-card p-4 space-y-1.5">
-                            <span className="text-2xs font-bold uppercase tracking-wider text-primary block">
+                          <div className="rounded-xl border border-border-subtle bg-card p-4 space-y-1.5">
+                            <span className="text-2xs font-bold uppercase tracking-wider text-primary-text block">
                               Technical Deep Dive:
                             </span>
-                            <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed">
+                            <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                               {renderCodePills(ex.explanation)}
                             </p>
                           </div>
@@ -1477,7 +1477,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         <section id="pitfalls" className="space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ctp-red">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-danger-text">
                 <Bug size={14} />
                 <span>07 / Common Anti-Patterns</span>
               </div>
@@ -1497,12 +1497,12 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               return (
                 <div
                   key={idx}
-                  className="rounded-3xl border border-ctp-red/25 bg-card p-5 sm:p-6 space-y-4 shadow-xs hover:border-ctp-red/40 transition-all flex flex-col justify-between"
+                  className="rounded-3xl border border-danger-border bg-card p-5 sm:p-6 space-y-4 shadow-xs hover:border-danger-border transition-all flex flex-col justify-between"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
+                    <div className="flex items-center justify-between border-b border-border-subtle pb-2.5">
                       <div className="flex items-center gap-2">
-                        <AlertTriangle size={15} className="text-ctp-red shrink-0" />
+                        <AlertTriangle size={15} className="text-danger-text shrink-0" />
                         <span className="text-xs font-bold text-foreground">
                           {cleanTitle}
                         </span>
@@ -1512,39 +1512,39 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                           {parsed.tier.label}
                         </span>
                       ) : (
-                        <span className="text-3xs font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-ctp-red/10 text-ctp-red border border-ctp-red/20">
+                        <span className="text-3xs font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-danger-subtle text-danger-text border border-danger-border">
                           Trap {idx + 1}
                         </span>
                       )}
                     </div>
 
                     <div className="space-y-2">
-                      <div className="rounded-xl border border-ctp-red/30 bg-ctp-red/5 p-3 space-y-1">
-                        <span className="text-3xs font-mono uppercase tracking-wider text-ctp-red block font-bold">
+                      <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 space-y-1">
+                        <span className="text-3xs font-mono uppercase tracking-wider text-danger-text block font-bold">
                           Anti-Pattern Code
                         </span>
-                        <pre className="font-mono text-xs text-ctp-red whitespace-pre-wrap">
+                        <pre className="font-mono text-xs text-danger-text whitespace-pre-wrap">
                           {pitfall.buggy_code}
                         </pre>
                       </div>
 
-                      <div className="rounded-xl border border-ctp-green/30 bg-ctp-green/5 p-3 space-y-1">
-                        <span className="text-3xs font-mono uppercase tracking-wider text-ctp-green block font-bold">
+                      <div className="rounded-xl border border-success-border bg-success-subtle p-3 space-y-1">
+                        <span className="text-3xs font-mono uppercase tracking-wider text-success-text block font-bold">
                           Clean Production Fix
                         </span>
-                        <pre className="font-mono text-xs text-ctp-green whitespace-pre-wrap">
+                        <pre className="font-mono text-xs text-success-text whitespace-pre-wrap">
                           {pitfall.how_to_fix}
                         </pre>
                       </div>
                     </div>
 
                     {pitfall.error_behavior && (
-                      <div className="text-xs text-ctp-red font-mono">
+                      <div className="text-xs text-danger-text font-mono">
                         Error: {pitfall.error_behavior}
                       </div>
                     )}
 
-                    <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                       {renderCodePills(pitfall.why_it_happens)}
                     </p>
                   </div>
@@ -1562,7 +1562,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         <section id="real-world" className="space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
                 <Globe size={14} />
                 <span>08 / Real-World Systems</span>
               </div>
@@ -1578,8 +1578,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setSystemFilter("all")}
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${focusRing} ${
                   systemFilter === "all"
-                    ? "bg-primary text-primary-fg font-bold shadow-xs"
-                    : "border border-border bg-card text-muted-fg hover:text-foreground"
+                    ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                    : "border border-border bg-card text-muted-foreground hover:text-foreground"
                 }`}
               >
                 All Industries
@@ -1591,8 +1591,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   onClick={() => setSystemFilter(idx)}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${focusRing} ${
                     systemFilter === idx
-                      ? "bg-primary text-primary-fg font-bold shadow-xs"
-                      : "border border-border bg-card text-muted-fg hover:text-foreground"
+                      ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                      : "border border-border bg-card text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {rw.industry}
@@ -1610,9 +1610,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 return (
                   <div
                     key={idx}
-                    className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-5 shadow-xs hover:border-primary/30 transition-all"
+                    className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-5 shadow-xs hover:border-primary-border transition-all"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-3">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           {parsed.tier ? (
@@ -1620,7 +1620,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                               {parsed.tier.label}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary font-mono">
+                            <span className="inline-flex items-center rounded-full border border-primary-border bg-primary-subtle px-2.5 py-0.5 text-xs font-bold text-primary-text font-mono">
                               System 0{idx + 1}
                             </span>
                           )}
@@ -1628,7 +1628,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                             {cleanTitle}
                           </h3>
                         </div>
-                        <p className="text-xs text-muted-fg">{rw.company_context}</p>
+                        <p className="text-xs text-muted-foreground">{rw.company_context}</p>
                       </div>
                       <Badge tone="primary" className="text-xs font-mono">
                         {rw.industry}
@@ -1643,17 +1643,17 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                     />
 
                     {rw.output && (
-                      <div className="rounded-xl border border-border/70 bg-bg-subtle/80 p-4 space-y-1.5">
-                        <span className="text-3xs font-mono uppercase tracking-wider text-muted-fg block">
+                      <div className="rounded-xl border border-border bg-muted p-4 space-y-1.5">
+                        <span className="text-3xs font-mono uppercase tracking-wider text-muted-foreground block">
                           Verified Execution Output
                         </span>
-                        <pre className="font-mono text-xs text-foreground/90 whitespace-pre-wrap">
+                        <pre className="font-mono text-xs text-foreground whitespace-pre-wrap">
                           {rw.output}
                         </pre>
                       </div>
                     )}
 
-                    <div className="rounded-xl border border-border/60 bg-bg-subtle/40 p-4 text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                    <div className="rounded-xl border border-border-subtle bg-muted p-4 text-xs sm:text-sm text-foreground leading-relaxed">
                       {renderCodePills(rw.explanation)}
                     </div>
                   </div>
@@ -1670,7 +1670,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         <section id="case-study" className="space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
                 <Cpu size={14} />
                 <span>09 / Industry Architecture Case Study</span>
               </div>
@@ -1684,32 +1684,32 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/25 font-bold">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-subtle text-primary-text border border-primary-border font-bold">
                   UB
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-bold text-foreground">
                     {caseStudy.company} Marketplace Infrastructure
                   </h3>
-                  <p className="text-xs text-muted-fg">{caseStudy.scale}</p>
+                  <p className="text-xs text-muted-foreground">{caseStudy.scale}</p>
                 </div>
               </div>
             </div>
 
             <div className="space-y-3">
-              <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">
+              <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                 The Scale &amp; Architectural Challenge:
               </span>
-              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium">
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed font-medium">
                 {caseStudy.how_they_use_it}
               </p>
             </div>
 
             {caseStudy.code_pattern && (
               <div className="space-y-2">
-                <span className="text-2xs font-mono font-bold uppercase tracking-wider text-muted-fg">
+                <span className="text-2xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
                   Uber H3 Candidate Dispatch Pattern:
                 </span>
                 <CodeCard
@@ -1721,21 +1721,21 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             )}
 
             {caseStudy.key_takeaways && caseStudy.key_takeaways.length > 0 && (
-              <div className="rounded-2xl border border-primary/25 bg-primary/[0.04] p-5 space-y-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-primary block">
+              <div className="rounded-2xl border border-primary-border bg-primary-subtle p-5 space-y-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-primary-text block">
                   Uber Engineering Principles:
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {caseStudy.key_takeaways.map((takeaway: string, tIdx: number) => (
                     <div
                       key={tIdx}
-                      className="rounded-xl border border-border/80 bg-card p-3 space-y-1 shadow-2xs"
+                      className="rounded-xl border border-border bg-card p-3 space-y-1 shadow-2xs"
                     >
-                      <div className="flex items-center gap-1.5 text-primary text-xs font-bold">
+                      <div className="flex items-center gap-1.5 text-primary-text text-xs font-bold">
                         <CheckCircle2 size={14} />
                         <span>Principle 0{tIdx + 1}</span>
                       </div>
-                      <p className="text-xs text-foreground/80 leading-relaxed">
+                      <p className="text-xs text-foreground leading-relaxed">
                         {renderCodePills(takeaway)}
                       </p>
                     </div>
@@ -1754,7 +1754,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         <section id="guided-exercises" className="space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
                 <Code size={14} />
                 <span>10 / Guided Coding Labs</span>
               </div>
@@ -1762,7 +1762,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 Interactive Coding Labs
               </h2>
             </div>
-            <span className="text-xs text-muted-fg font-mono">
+            <span className="text-xs text-muted-foreground font-mono">
               {guidedExercises.length} Hands-on Labs
             </span>
           </div>
@@ -1775,18 +1775,18 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               return (
                 <div
                   key={lIdx}
-                  className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-5 shadow-xs hover:border-primary/30 transition-all"
+                  className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-5 shadow-xs hover:border-primary-border transition-all"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25 text-xs font-bold">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-primary-border text-xs font-bold">
                         {lIdx + 1}
                       </span>
                       <div>
                         <h3 className="text-base sm:text-lg font-bold text-foreground">
                           {lab.title}
                         </h3>
-                        <span className="text-2xs text-muted-fg font-mono">
+                        <span className="text-2xs text-muted-foreground font-mono">
                           Type: {lab.type || "Code Completion"} · Difficulty: {lab.difficulty || "Beginner"}
                         </span>
                       </div>
@@ -1799,10 +1799,10 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   <div className="space-y-2">
-                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                       Lab Instructions:
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 font-medium leading-relaxed">
+                    <p className="text-xs sm:text-sm text-foreground font-medium leading-relaxed">
                       {lab.instructions}
                     </p>
                   </div>
@@ -1810,7 +1810,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   {/* Starter Code Block with Copy */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-2xs font-mono font-bold uppercase tracking-wider text-muted-fg">
+                      <span className="text-2xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
                         Starter Template:
                       </span>
                       <button
@@ -1818,8 +1818,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                         onClick={() => handleCopy(lab.starter_code, `lab-${lIdx}`)}
                         className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition-all cursor-pointer flex items-center gap-1.5 ${focusRing} ${
                           copiedSnippet === `lab-${lIdx}`
-                            ? "border-ctp-green bg-ctp-green/10 text-ctp-green"
-                            : "border-border bg-bg-subtle text-muted-fg hover:text-foreground"
+                            ? "border-success bg-success-subtle text-success-text"
+                            : "border-border bg-muted text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         {copiedSnippet === `lab-${lIdx}` ? <Check size={13} /> : <Copy size={13} />}
@@ -1827,7 +1827,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                       </button>
                     </div>
 
-                    <div className="rounded-2xl border border-border/80 bg-bg-subtle/90 p-4 font-mono text-xs text-foreground/90 overflow-x-auto">
+                    <div className="rounded-2xl border border-border bg-muted p-4 font-mono text-xs text-foreground overflow-x-auto">
                       <pre className="whitespace-pre-wrap">{lab.starter_code}</pre>
                     </div>
                   </div>
@@ -1840,19 +1840,19 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                         onClick={() => toggleHint(lIdx)}
                         className={`text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all cursor-pointer flex items-center gap-2 ${focusRing} ${
                           isHintRevealed
-                            ? "border-ctp-yellow/50 bg-ctp-yellow/10 text-ctp-yellow"
-                            : "border-border bg-card text-muted-fg hover:text-foreground"
+                            ? "border-warning-border bg-warning-subtle text-warning-text"
+                            : "border-border bg-card text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        <Lightbulb size={14} className={isHintRevealed ? "text-ctp-yellow" : ""} />
+                        <Lightbulb size={14} className={isHintRevealed ? "text-warning-text" : ""} />
                         <span>{isHintRevealed ? "Hide Hints" : `View Hints (${lab.hints.length})`}</span>
                       </button>
 
                       {isHintRevealed && (
-                        <div className="rounded-2xl border border-ctp-yellow/25 bg-ctp-yellow/[0.04] p-4 space-y-2 animate-in fade-in-50 duration-200">
+                        <div className="rounded-2xl border border-warning-border bg-warning-subtle p-4 space-y-2 animate-in fade-in-50 duration-200">
                           {lab.hints.map((hint: string, hIdx: number) => (
-                            <div key={hIdx} className="flex items-start gap-2 text-xs text-foreground/85">
-                              <span className="h-1.5 w-1.5 rounded-full bg-ctp-yellow mt-1.5 shrink-0" />
+                            <div key={hIdx} className="flex items-start gap-2 text-xs text-foreground">
+                              <span className="h-1.5 w-1.5 rounded-full bg-warning mt-1.5 shrink-0" />
                               <span>{renderCodePills(hint)}</span>
                             </div>
                           ))}
@@ -1863,26 +1863,26 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
 
                   {/* Test Cases / Validation Requirements */}
                   {lab.test_cases && (
-                    <div className="rounded-xl border border-border/60 bg-bg-subtle/50 p-3.5 space-y-1.5">
-                      <span className="text-3xs font-mono font-bold uppercase tracking-wider text-muted-fg block">
+                    <div className="rounded-xl border border-border-subtle bg-muted p-3.5 space-y-1.5">
+                      <span className="text-3xs font-mono font-bold uppercase tracking-wider text-muted-foreground block">
                         Automated Test Verifications:
                       </span>
-                      <pre className="font-mono text-2xs text-muted-fg whitespace-pre-wrap">
+                      <pre className="font-mono text-2xs text-muted-foreground whitespace-pre-wrap">
                         {lab.test_cases}
                       </pre>
                     </div>
                   )}
 
                   {/* Solution Reveal Toggle */}
-                  <div className="pt-2 border-t border-border/60 flex items-center justify-between">
-                    <span className="text-2xs text-muted-fg">Need help or want to verify your approach?</span>
+                  <div className="pt-2 border-t border-border-subtle flex items-center justify-between">
+                    <span className="text-2xs text-muted-foreground">Need help or want to verify your approach?</span>
                     <button
                       type="button"
                       onClick={() => toggleExerciseSolution(lIdx)}
                       className={`text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${focusRing} ${
                         isSolutionRevealed
-                          ? "border-primary/40 bg-primary/10 text-primary"
-                          : "border-border bg-card text-muted-fg hover:text-foreground"
+                          ? "border-primary-border bg-primary-subtle text-primary-text"
+                          : "border-border bg-card text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {isSolutionRevealed ? <EyeOff size={13} /> : <Eye size={13} />}
@@ -1899,11 +1899,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                         expectedOutput={lab.expected_output}
                       />
                       {lab.expected_output && (
-                        <div className="rounded-xl border border-border/70 bg-bg-subtle/80 p-3.5 space-y-1">
-                          <span className="text-3xs font-mono uppercase tracking-wider text-muted-fg block">
+                        <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
+                          <span className="text-3xs font-mono uppercase tracking-wider text-muted-foreground block">
                             Expected Output
                           </span>
-                          <pre className="font-mono text-xs text-foreground/90 whitespace-pre-wrap">
+                          <pre className="font-mono text-xs text-foreground whitespace-pre-wrap">
                             {lab.expected_output}
                           </pre>
                         </div>
@@ -1924,7 +1924,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         <section id="practice-tasks" className="space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
                 <ListChecks size={14} />
                 <span>11 / Open-Ended Practice Tasks</span>
               </div>
@@ -1932,7 +1932,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 Production-Grade Engineering Challenges
               </h2>
             </div>
-            <span className="text-xs text-muted-fg font-mono">
+            <span className="text-xs text-muted-foreground font-mono">
               Self-Directed Practice
             </span>
           </div>
@@ -1943,36 +1943,36 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               return (
                 <div
                   key={tIdx}
-                  className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-5 shadow-xs hover:border-primary/30 transition-all flex flex-col justify-between"
+                  className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-5 shadow-xs hover:border-primary-border transition-all flex flex-col justify-between"
                 >
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                    <div className="flex items-center justify-between border-b border-border-subtle pb-3">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary border border-primary/25 text-xs font-bold">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-subtle text-primary-text border border-primary-border text-xs font-bold">
                           {tIdx + 1}
                         </span>
                         <h3 className="text-base font-bold text-foreground">{task.title}</h3>
                       </div>
                       {task.estimated_time_minutes && (
-                        <span className="text-2xs font-mono text-muted-fg">
+                        <span className="text-2xs font-mono text-muted-foreground">
                           ~{task.estimated_time_minutes}m
                         </span>
                       )}
                     </div>
 
-                    <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                       {task.description}
                     </p>
 
                     {task.requirements && task.requirements.length > 0 && (
                       <div className="space-y-2">
-                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg block">
+                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
                           Technical Requirements:
                         </span>
                         <div className="space-y-1.5">
                           {task.requirements.map((req: string, rIdx: number) => (
-                            <div key={rIdx} className="flex items-start gap-2 text-xs text-foreground/80">
-                              <CheckCircle2 size={13} className="text-primary mt-0.5 shrink-0" />
+                            <div key={rIdx} className="flex items-start gap-2 text-xs text-foreground">
+                              <CheckCircle2 size={13} className="text-primary-text mt-0.5 shrink-0" />
                               <span>{renderCodePills(req)}</span>
                             </div>
                           ))}
@@ -1982,35 +1982,35 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
 
                     {task.starter_code && (
                       <div className="space-y-1.5">
-                        <span className="text-3xs font-mono uppercase tracking-wider text-muted-fg block">
+                        <span className="text-3xs font-mono uppercase tracking-wider text-muted-foreground block">
                           Starter Code
                         </span>
-                        <pre className="font-mono text-xs p-3 rounded-xl border border-border/70 bg-bg-subtle/80 text-foreground/90 overflow-x-auto whitespace-pre-wrap">
+                        <pre className="font-mono text-xs p-3 rounded-xl border border-border bg-muted text-foreground overflow-x-auto whitespace-pre-wrap">
                           {task.starter_code}
                         </pre>
                       </div>
                     )}
 
                     {task.test_cases && (
-                      <div className="rounded-xl border border-border/60 bg-bg-subtle/40 p-3 space-y-1">
-                        <span className="text-3xs font-mono uppercase tracking-wider text-muted-fg block">
+                      <div className="rounded-xl border border-border-subtle bg-muted p-3 space-y-1">
+                        <span className="text-3xs font-mono uppercase tracking-wider text-muted-foreground block">
                           Test Verification:
                         </span>
-                        <pre className="font-mono text-2xs text-muted-fg whitespace-pre-wrap">
+                        <pre className="font-mono text-2xs text-muted-foreground whitespace-pre-wrap">
                           {task.test_cases}
                         </pre>
                       </div>
                     )}
                   </div>
 
-                  <div className="pt-3 border-t border-border/60">
+                  <div className="pt-3 border-t border-border-subtle">
                     <button
                       type="button"
                       onClick={() => toggleSolution(100 + tIdx)}
                       className={`w-full py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 ${focusRing} ${
                         isSolutionRevealed
-                          ? "border-primary/40 bg-primary/10 text-primary"
-                          : "border-border bg-bg-subtle text-muted-fg hover:text-foreground"
+                          ? "border-primary-border bg-primary-subtle text-primary-text"
+                          : "border-border bg-muted text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {isSolutionRevealed ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -2038,7 +2038,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           12 / CORE ARCHITECTURE GLOSSARY & KEY TAKEAWAYS
       ------------------------------------------------------------- */}
       <section id="key-takeaways" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Sparkles size={14} />
           <span>12 / Key Takeaways &amp; Glossary</span>
         </div>
@@ -2047,57 +2047,57 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Core Architecture Glossary: Key Concepts Demystified
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Essential reference terminology defining Python&apos;s operator precedence, magic method protocols, and expression semantics:
           </p>
         </div>
 
         {/* Glossary Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-ctp-sapphire/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-primary-border bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-sapphire/10 text-ctp-sapphire font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-primary-text font-mono text-xs font-bold">
                 Dun
               </span>
               <h3 className="text-sm font-bold text-foreground">Dunder Dispatch</h3>
             </div>
-            <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Special method protocol (e.g. <code>__add__</code>, <code>__mul__</code>) delegating operations to object methods, with reflected fallback <code>__radd__</code> when types differ.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-ctp-mauve/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-highlight-border bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-mauve/10 text-ctp-mauve font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-highlight-subtle text-highlight-text font-mono text-xs font-bold">
                 Knu
               </span>
               <h3 className="text-sm font-bold text-foreground">Knuth Floored Division</h3>
             </div>
-            <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Floor division rounding towards $-\infty$, preserving <code>a == (a // b) * b + (a % b)</code> with remainders that match the divisor&apos;s sign.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-ctp-yellow/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-warning-border bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-yellow/10 text-ctp-yellow font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-warning-subtle text-warning-text font-mono text-xs font-bold">
                 Jmp
               </span>
               <h3 className="text-sm font-bold text-foreground">Short-Circuit Execution</h3>
             </div>
-            <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Bytecode-level jump mechanism for <code>and</code>/<code>or</code> that evaluates operands left-to-right, stopping as soon as the result is determined and returning that operand.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-ctp-green/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-success-border bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-green/10 text-ctp-green font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-success-subtle text-success-text font-mono text-xs font-bold">
                 Chn
               </span>
               <h3 className="text-sm font-bold text-foreground">Chained Comparisons</h3>
             </div>
-            <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Syntactic construct like <code>0 &lt;= x &lt;= 100</code> compiled into composite tests with a strict guarantee that the shared middle operand is evaluated only once.
             </p>
           </div>
@@ -2105,15 +2105,15 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
 
         {/* Key Takeaways */}
         {keyTakeaways.length > 0 ? (
-          <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6 sm:p-8 space-y-4 shadow-xs mt-6">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+          <div className="rounded-3xl border border-primary-border bg-primary-subtle p-6 sm:p-8 space-y-4 shadow-xs mt-6">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
               <Sparkles size={14} /> Architectural Review Points:
             </span>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
               {keyTakeaways.map((point: string, pIdx: number) => (
                 <li key={pIdx} className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
-                  <CheckCircle2 size={16} className="text-primary shrink-0 mt-0.5" />
-                  <span className="text-foreground/90 leading-relaxed font-medium">{renderCodePills(point)}</span>
+                  <CheckCircle2 size={16} className="text-primary-text shrink-0 mt-0.5" />
+                  <span className="text-foreground leading-relaxed font-medium">{renderCodePills(point)}</span>
                 </li>
               ))}
             </ul>
@@ -2123,8 +2123,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         {/* Cheat Sheet / Architecture Glossary Reference */}
         {enriched.cheat_sheet_reference && enriched.cheat_sheet_reference.length > 0 && (
           <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-primary">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-primary-text">
                 Quick Syntax Reference Table:
               </span>
               <Badge tone="primary" className="text-2xs font-mono">
@@ -2135,7 +2135,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               {enriched.cheat_sheet_reference.map((refItem: string, rIdx: number) => (
                 <div
                   key={rIdx}
-                  className="rounded-xl border border-border/70 bg-bg-subtle/50 p-3 font-mono text-xs text-foreground/90"
+                  className="rounded-xl border border-border bg-muted p-3 font-mono text-xs text-foreground"
                 >
                   {renderCodePills(refItem)}
                 </div>
@@ -2150,7 +2150,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {quizBooster.length > 0 ? (
         <section id="quiz-booster" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <HelpCircle size={14} />
             <span>13 / Knowledge Assessment Quiz Booster</span>
           </div>
@@ -2160,11 +2160,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Self-Check Concept Booster
               </h2>
-              <span className="text-xs font-mono px-3 py-1 rounded-full bg-primary/10 border border-primary/25 text-primary font-bold">
+              <span className="text-xs font-mono px-3 py-1 rounded-full bg-primary-subtle border border-primary-border text-primary-text font-bold">
                 {Object.keys(selectedQuizAnswers).length} / {quizBooster.length} Answered
               </span>
             </div>
-            <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Test your understanding with these practice questions before moving to the scored exam. Select an answer to reveal instant feedback and detailed explanations:
             </p>
           </div>
@@ -2198,19 +2198,19 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   onClick={() => setActiveQuizIndex(qIdx)}
                   className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${focusRing} ${
                     isActive
-                      ? "border-primary bg-primary text-primary-fg shadow-xs"
+                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
-                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
-                      : "border-border bg-card text-muted-fg hover:text-foreground"
+                        ? "border-success-border bg-success-subtle text-success-text"
+                        : "border-danger-border bg-danger-subtle text-danger-text"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <span>Q{qIdx + 1}</span>
                   {hasAnswered && (
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isCorrect ? "bg-ctp-green" : "bg-ctp-red"
+                        isCorrect ? "bg-success" : "bg-danger"
                       }`}
                       aria-hidden="true"
                     />
@@ -2237,26 +2237,26 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 id={`quiz-panel-${activeQuizIndex}`}
                 role="tabpanel"
                 aria-labelledby={`quiz-tab-${activeQuizIndex}`}
-                className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary/10 text-primary font-mono text-xs font-bold border border-primary/25">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary-subtle text-primary-text font-mono text-xs font-bold border border-primary-border">
                       {activeQuizIndex + 1}
                     </span>
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Question {activeQuizIndex + 1} of {quizBooster.length}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2">
                     {currentQ.difficulty && (
-                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-bg-subtle text-muted-fg border border-border capitalize">
+                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border capitalize">
                         {currentQ.difficulty}
                       </span>
                     )}
                     {currentQ.kind && (
-                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 capitalize">
+                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border capitalize">
                         {currentQ.kind.replace(/-/g, " ")}
                       </span>
                     )}
@@ -2268,7 +2268,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                     {promptText}
                   </h3>
                   {promptCode ? (
-                    <div className="rounded-xl border border-border bg-bg-subtle p-3.5 font-mono text-xs text-foreground overflow-x-auto leading-relaxed">
+                    <div className="rounded-xl border border-border bg-muted p-3.5 font-mono text-xs text-foreground overflow-x-auto leading-relaxed">
                       {promptCode}
                     </div>
                   ) : null}
@@ -2283,19 +2283,19 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                     const isSelected = selectedOpt === optIdx;
                     const isTargetCorrect = optIdx === currentQ.answer;
 
-                    let btnClass = "border-border bg-bg-subtle/50 hover:bg-card hover:border-primary/40 text-foreground";
-                    let badgeClass = "border-border bg-card text-muted-fg";
+                    let btnClass = "border-border bg-muted hover:bg-card hover:border-primary-border text-foreground";
+                    let badgeClass = "border-border bg-card text-muted-foreground";
 
                     if (hasAnswered) {
                       if (isTargetCorrect) {
-                        btnClass = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-semibold";
-                        badgeClass = "border-ctp-green/40 bg-ctp-green text-primary-fg font-bold";
+                        btnClass = "border-success-border bg-success-subtle text-success-text font-semibold";
+                        badgeClass = "border-success-border bg-success text-success-foreground font-bold";
                       } else if (isSelected) {
-                        btnClass = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red font-semibold";
-                        badgeClass = "border-ctp-red/40 bg-ctp-red text-primary-fg font-bold";
+                        btnClass = "border-danger-border bg-danger-subtle text-danger-text font-semibold";
+                        badgeClass = "border-danger-border bg-danger text-danger-foreground font-bold";
                       } else {
-                        btnClass = "border-border/60 bg-bg-subtle/30 opacity-60 text-muted-fg";
-                        badgeClass = "border-border/50 bg-card text-muted-fg/60";
+                        btnClass = "border-border-subtle bg-muted opacity-60 text-muted-foreground";
+                        badgeClass = "border-border-subtle bg-card text-muted-foreground";
                       }
                     }
 
@@ -2318,10 +2318,10 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                           {opt}
                         </span>
                         {hasAnswered && isTargetCorrect && (
-                          <CheckCircle2 size={18} className="text-ctp-green shrink-0" />
+                          <CheckCircle2 size={18} className="text-success-text shrink-0" />
                         )}
                         {hasAnswered && isSelected && !isTargetCorrect && (
-                          <XCircle size={18} className="text-ctp-red shrink-0" />
+                          <XCircle size={18} className="text-danger-text shrink-0" />
                         )}
                       </button>
                     );
@@ -2332,42 +2332,42 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   <div
                     className={`rounded-2xl border p-4 sm:p-5 space-y-2 animate-in fade-in duration-200 ${
                       isCorrect
-                        ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
-                        : "border-ctp-red/30 bg-ctp-red/5 text-ctp-red"
+                        ? "border-success-border bg-success-subtle text-success-text"
+                        : "border-danger-border bg-danger-subtle text-danger-text"
                     }`}
                   >
                     <div className="flex items-center gap-2 font-bold text-xs sm:text-sm">
                       {isCorrect ? (
                         <>
-                          <CheckCircle2 size={16} className="text-ctp-green shrink-0" />
+                          <CheckCircle2 size={16} className="text-success-text shrink-0" />
                           <span>Spot on! Excellent deduction.</span>
                         </>
                       ) : (
                         <>
-                          <XCircle size={16} className="text-ctp-red shrink-0" />
+                          <XCircle size={16} className="text-danger-text shrink-0" />
                           <span>Not quite. Let&apos;s review the core principle:</span>
                         </>
                       )}
                     </div>
                     {currentQ.explain && (
-                      <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed pl-6">
+                      <p className="text-xs sm:text-sm text-foreground leading-relaxed pl-6">
                         {renderCodePills(currentQ.explain)}
                       </p>
                     )}
                   </div>
                 )}
 
-                <div className="flex items-center justify-between pt-2 border-t border-border/60">
+                <div className="flex items-center justify-between pt-2 border-t border-border-subtle">
                   <button
                     type="button"
                     disabled={activeQuizIndex === 0}
                     onClick={() => setActiveQuizIndex((prev) => Math.max(0, prev - 1))}
-                    className="px-3.5 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-fg hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
                   >
                     ◀ Previous
                   </button>
 
-                  <div className="flex items-center gap-1.5 text-xs text-muted-fg font-mono">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
                     <span>{activeQuizIndex + 1}</span>
                     <span>/</span>
                     <span>{quizBooster.length}</span>
@@ -2377,7 +2377,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                     type="button"
                     disabled={activeQuizIndex === quizBooster.length - 1}
                     onClick={() => setActiveQuizIndex((prev) => Math.min(quizBooster.length - 1, prev + 1))}
-                    className="px-4 py-1.5 rounded-xl border border-primary bg-primary text-primary-fg text-xs font-bold hover:opacity-90 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer flex items-center gap-1 shadow-xs"
+                    className="px-4 py-1.5 rounded-xl border border-primary bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer flex items-center gap-1 shadow-xs"
                   >
                     <span>Next</span>
                     <ChevronRight size={14} />
@@ -2393,10 +2393,10 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           14 / STUDY GUIDE & FAQ
       ------------------------------------------------------------- */}
       {faqList.length > 0 ? (
-        <section id="study-guide" className="space-y-6 pt-8 border-t border-border/80 scroll-mt-28">
+        <section id="study-guide" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
                 <CheckCircle2 size={14} />
                 <span>14 / Study Guide &amp; FAQ</span>
               </div>
@@ -2409,12 +2409,12 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             </Badge>
           </div>
 
-          <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-            <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
-              <Lightbulb size={20} className="text-ctp-sky shrink-0" />
+          <div className="rounded-3xl border border-info-border bg-gradient-to-r from-info-subtle via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+            <div className="flex items-center gap-2.5 text-info-text font-bold text-sm sm:text-base">
+              <Lightbulb size={20} className="text-info-text shrink-0" />
               <span>Growth Mindset: Computational Intuition Forms in Loops</span>
             </div>
-            <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
+            <p className="text-sm sm:text-base text-foreground leading-relaxed">
               Every algorithmic calculation boils down to combining operators cleanly. <strong>Mastering Knuth floor division, short-circuit defaults, and chained comparisons ensures your code runs predictably under high-throughput edge cases!</strong>
             </p>
           </div>
@@ -2424,17 +2424,17 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             {faqList.map((item: any, fIdx: number) => (
               <div
                 key={fIdx}
-                className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between"
+                className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary-border transition-all flex flex-col justify-between"
               >
                 <div className="flex items-start gap-3">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25 mt-0.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-primary-border mt-0.5">
                     <HelpCircle size={15} />
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-foreground leading-snug">
                     {item.question}
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-muted-fg leading-relaxed pl-10">
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pl-10">
                   {renderCodePills(item.answer)}
                 </p>
               </div>
@@ -2442,15 +2442,15 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Curated Google Search Cards */}
-          <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <Search size={16} className="text-primary" />
+                <Search size={16} className="text-primary-text" />
                 <span>What Else You Can Search For &amp; Explore</span>
               </div>
-              <span className="text-xs text-muted-fg font-mono">Curated Deep-Dive Searches</span>
+              <span className="text-xs text-muted-foreground font-mono">Curated Deep-Dive Searches</span>
             </div>
-            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+            <p className="text-xs sm:text-sm text-foreground leading-relaxed">
               Curious to dive deeper into Python&apos;s operator mechanisms, dunder dispatch, and boolean short-circuiting? Here are high-yield search terms with clear, practical explanations:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -2485,21 +2485,21 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   href={`https://www.google.com/search?q=${encodeURIComponent(item.query)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/40 hover:border-primary/50 hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
+                  className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary group-hover:underline">
-                        <Globe size={13} className="text-primary/70 group-hover:text-primary shrink-0 transition-colors" />
+                      <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary-text group-hover:underline">
+                        <Globe size={13} className="text-primary-text group-hover:text-primary-text shrink-0 transition-colors" />
                         <span>&ldquo;{item.query}&rdquo;</span>
                       </div>
-                      <ExternalLink size={12} className="text-muted-fg group-hover:text-primary shrink-0 transition-colors" />
+                      <ExternalLink size={12} className="text-muted-foreground group-hover:text-primary-text shrink-0 transition-colors" />
                     </div>
-                    <p className="text-xs text-muted-fg leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
+                  <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
                     <span>Search on Google</span>
                     <ExternalLink size={11} className="transition-transform group-hover:translate-x-0.5" />
                   </div>
@@ -2509,15 +2509,15 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Built-in Reference Cards */}
-          <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <BookOpen size={16} className="text-primary" />
+                <BookOpen size={16} className="text-primary-text" />
                 <span>Related Built-in References Right Here</span>
               </div>
-              <span className="text-xs text-muted-fg font-mono">PyLabs Library Docs</span>
+              <span className="text-xs text-muted-foreground font-mono">PyLabs Library Docs</span>
             </div>
-            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+            <p className="text-xs sm:text-sm text-foreground leading-relaxed">
               Explore comprehensive syntax breakdowns, parameter tables, and runnable examples right inside this platform:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -2544,22 +2544,22 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 <Link
                   key={idx}
                   href={ref.href}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/30 hover:border-primary/50 hover:bg-card p-4 space-y-2 transition-all shadow-2xs"
+                  className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card p-4 space-y-2 transition-all shadow-2xs"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-sm font-bold text-primary group-hover:underline">
+                      <span className="font-mono text-sm font-bold text-primary-text group-hover:underline">
                         {ref.name}
                       </span>
                       <Badge tone="neutral" className="text-3xs font-mono">
                         {ref.badge}
                       </Badge>
                     </div>
-                    <p className="text-xs text-muted-fg leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       {ref.desc}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
+                  <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
                     <span>View reference</span>
                     <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
                   </div>
@@ -2569,34 +2569,34 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
 
             {/* External Authoritative Documentation Links */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Official External Guides:
               </span>
               <a
                 href="https://docs.python.org/3/reference/expressions.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+                className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
               >
                 <span>Python 3 Official Reference — Expressions &amp; Operators</span>
                 <ExternalLink size={12} />
               </a>
-              <span className="text-muted-fg/40 text-xs">·</span>
+              <span className="text-muted-foreground text-xs">·</span>
               <a
                 href="https://docs.python.org/3/library/operator.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+                className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
               >
                 <span>Python Library — operator Standard Module</span>
                 <ExternalLink size={12} />
               </a>
-              <span className="text-muted-fg/40 text-xs">·</span>
+              <span className="text-muted-foreground text-xs">·</span>
               <a
                 href="https://docs.python.org/3/reference/datamodel.html#special-method-names"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+                className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
               >
                 <span>Python Data Model — Special Method Names (Dunders)</span>
                 <ExternalLink size={12} />
@@ -2609,17 +2609,17 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       {/* -------------------------------------------------------------
           Ready for Action: Bridge to Practice & Quiz
       ------------------------------------------------------------- */}
-      <section className="rounded-3xl border border-primary/30 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
+      <section className="rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-6">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Sparkles size={14} />
               <span>Ready for Action</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               You&apos;ve Mastered Operators &amp; Expressions!
             </h2>
-            <p className="text-sm text-muted-fg leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               You understand dunder dispatch protocols, Knuth floor division invariants, chained comparison syntax, and short-circuit evaluation. Now test your skills in the interactive editor and quiz.
             </p>
           </div>
@@ -2638,7 +2638,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
               }
             }}
-            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-fg shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
+            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
           >
             <span>Start Practice &amp; Quiz</span>
             <ArrowRight size={16} />
@@ -2646,26 +2646,26 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <CheckCircle2 size={13} className="text-primary" />
+              <CheckCircle2 size={13} className="text-primary-text" />
               <span>Hands-on Code Challenge</span>
             </div>
-            <p className="text-xs text-muted-fg">Calculate exact cash denominations and validate temperature thresholds.</p>
+            <p className="text-xs text-muted-foreground">Calculate exact cash denominations and validate temperature thresholds.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-ctp-yellow" />
+              <Zap size={13} className="text-warning-text" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
-            <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
+            <p className="text-xs text-muted-foreground">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-ctp-green" />
+              <Clock size={13} className="text-success-text" />
               <span>~3 Minutes to Complete</span>
             </div>
-            <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>
+            <p className="text-xs text-muted-foreground">Bite-sized knowledge check with instant explanations for every question.</p>
           </div>
         </div>
       </section>

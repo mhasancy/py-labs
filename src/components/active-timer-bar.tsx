@@ -115,7 +115,7 @@ export function ActiveTimerBar() {
     >
       {/* Squircle / Smooth Rounded Rectangle Container */}
       <div
-        className="relative flex h-11 w-13 items-center justify-center rounded-xl border border-border/80 bg-card shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer select-none"
+        className="relative flex h-11 w-13 items-center justify-center rounded-xl border border-border bg-card shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer select-none"
       >
         {/* SVG Progress Border Trace: wraps smoothly around squircle */}
         <svg
@@ -133,7 +133,7 @@ export function ActiveTimerBar() {
             fill="none"
             stroke="currentColor"
             strokeWidth="4"
-            className="text-border dark:text-muted-fg/30"
+            className="text-border"
           />
           {/* Reducing outline progress along edge - vivid glowing progress */}
           <rect
@@ -146,7 +146,7 @@ export function ActiveTimerBar() {
             stroke="currentColor"
             strokeWidth="4"
             strokeLinecap="round"
-            className={timer.isPaused ? "text-warn" : "text-primary"}
+            className={timer.isPaused ? "text-warning-text" : "text-primary-text"}
             pathLength={100}
             strokeDasharray={100}
             strokeDashoffset={100 * (1 - fractionRemaining)}
@@ -158,7 +158,7 @@ export function ActiveTimerBar() {
         {/* Center Content: live digital time inside squircle */}
         <span
           className={`relative z-10 font-mono font-extrabold tracking-tight text-xs sm:text-code leading-none tabular-nums ${
-            timer.isPaused ? "text-warn animate-pulse" : "text-fg"
+            timer.isPaused ? "text-warning-text animate-pulse" : "text-foreground"
           }`}
         >
           {compactTime}
@@ -167,16 +167,16 @@ export function ActiveTimerBar() {
 
       {/* Floating Hover Details Pill */}
       <div
-        className="pointer-events-none absolute left-full ml-2.5 whitespace-nowrap rounded-xl border border-border/80 bg-card/95 px-3 py-1.5 text-xs shadow-xl backdrop-blur-md opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-200 flex items-center gap-2 z-50"
+        className="pointer-events-none absolute left-full ml-2.5 whitespace-nowrap rounded-xl border border-border bg-card px-3 py-1.5 text-xs shadow-xl backdrop-blur-md opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-200 flex items-center gap-2 z-50"
       >
-        <span className="font-semibold tabular-nums text-fg">
+        <span className="font-semibold tabular-nums text-foreground">
           {formattedTime}
         </span>
-        <span className="text-muted-fg/80 truncate max-w-[160px] font-normal border-l border-border/60 pl-2">
+        <span className="text-muted-foreground truncate max-w-[160px] font-normal border-l border-border-subtle pl-2">
           {timer.label}
         </span>
         {timer.isPaused && (
-          <span className="inline-flex items-center gap-0.5 rounded bg-warn/15 px-1.5 py-0.5 text-3xs font-semibold text-warn">
+          <span className="inline-flex items-center gap-0.5 rounded bg-warning-subtle px-1.5 py-0.5 text-3xs font-semibold text-warning-text">
             <Pause size={10} className="mr-0.5" /> Paused
           </span>
         )}

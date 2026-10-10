@@ -36,7 +36,7 @@ export function CreateIdBenefitsLink() {
       href="#why-sign-up"
       size="lg"
       variant="outline"
-      className="border-primary/40 bg-primary/5 text-primary hover:bg-primary/10"
+      className="border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle"
       onClick={revealBenefits}
       aria-controls="why-sign-up"
       data-testid="button-create-id"

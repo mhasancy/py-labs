@@ -75,20 +75,20 @@ function highlightPythonLine(line: string) {
 
   while (remaining.length > 0) {
     if (remaining.startsWith("#")) {
-      tokens.push({ text: remaining, color: "text-muted-fg italic" });
+      tokens.push({ text: remaining, color: "text-syn-comment italic" });
       break;
     }
 
     const strMatch = remaining.match(/^(?:f)?(["'])(?:(?=(\\?))\2.)*?\1/);
     if (strMatch) {
-      tokens.push({ text: strMatch[0], color: "text-ctp-yellow" });
+      tokens.push({ text: strMatch[0], color: "text-syn-string" });
       remaining = remaining.slice(strMatch[0].length);
       continue;
     }
 
     const numMatch = remaining.match(/^\b\d+(?:\.\d+)?\b/);
     if (numMatch) {
-      tokens.push({ text: numMatch[0], color: "text-ctp-mauve" });
+      tokens.push({ text: numMatch[0], color: "text-syn-number" });
       remaining = remaining.slice(numMatch[0].length);
       continue;
     }
@@ -97,11 +97,11 @@ function highlightPythonLine(line: string) {
     if (wordMatch) {
       const word = wordMatch[0];
       if (KEYWORDS.has(word)) {
-        tokens.push({ text: word, color: "text-ctp-red font-semibold" });
+        tokens.push({ text: word, color: "text-syn-keyword font-semibold" });
       } else if (BUILTINS.has(word)) {
-        tokens.push({ text: word, color: "text-ctp-sapphire font-medium" });
+        tokens.push({ text: word, color: "text-syn-builtin font-medium" });
       } else {
-        tokens.push({ text: word, color: "text-fg" });
+        tokens.push({ text: word, color: "text-syn-fg" });
       }
       remaining = remaining.slice(word.length);
       continue;
@@ -113,13 +113,13 @@ function highlightPythonLine(line: string) {
       const isOp = /^[=+\-*/%<>!&|^~:]+$/.test(char.trim());
       tokens.push({
         text: char,
-        color: isOp ? "text-ctp-red" : "text-fg",
+        color: isOp ? "text-syn-operator" : "text-syn-fg",
       });
       remaining = remaining.slice(char.length);
       continue;
     }
 
-    tokens.push({ text: remaining[0], color: "text-fg" });
+    tokens.push({ text: remaining[0], color: "text-syn-fg" });
     remaining = remaining.slice(1);
   }
 
@@ -204,34 +204,34 @@ export function TerminalTyping() {
 
   return (
     <div
-      className="terminal-window w-full h-full min-h-[260px] flex flex-col overflow-hidden rounded-2xl border border-border bg-terminal-bg text-left shadow-xl shadow-scrim/5 dark:shadow-2xl transition-all hover:border-primary/40 card-glow-top"
+      className="terminal-window w-full h-full min-h-[260px] flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-left shadow-xl shadow-scrim/5 dark:shadow-2xl transition-all hover:border-primary-border card-glow-top"
       aria-label="Interactive Python terminal simulation"
       role="presentation"
     >
       {/* Terminal Title Bar */}
-      <div className="terminal-titlebar flex shrink-0 items-center justify-between gap-3 border-b border-border bg-bg-subtle px-4 py-2.5 sm:px-5">
+      <div className="terminal-titlebar flex shrink-0 items-center justify-between gap-3 border-b border-border bg-muted px-4 py-2.5 sm:px-5">
         <div className="flex items-center gap-2 shrink-0">
-          <span className="h-3 w-3 rounded-full bg-ctp-red" />
-          <span className="h-3 w-3 rounded-full bg-ctp-yellow" />
-          <span className="h-3 w-3 rounded-full bg-ctp-green" />
-          <span className="ml-1.5 font-mono text-xs text-muted-fg tracking-tight font-medium whitespace-nowrap">
+          <span className="h-3 w-3 rounded-full bg-danger" />
+          <span className="h-3 w-3 rounded-full bg-warning" />
+          <span className="h-3 w-3 rounded-full bg-success" />
+          <span className="ml-1.5 font-mono text-xs text-muted-foreground tracking-tight font-medium whitespace-nowrap">
             python3.14 --interactive
           </span>
         </div>
         {currentSnippet.comment ? (
-          <span className="hidden sm:inline-block font-mono text-xs text-muted-fg whitespace-nowrap truncate max-w-[180px] lg:max-w-[240px]">
+          <span className="hidden sm:inline-block font-mono text-xs text-muted-foreground whitespace-nowrap truncate max-w-[180px] lg:max-w-[240px]">
             {currentSnippet.comment}
           </span>
         ) : null}
       </div>
 
       {/* Terminal Body */}
-      <div className="flex-1 p-5 sm:p-6 font-mono text-sm leading-relaxed bg-terminal-bg overflow-hidden flex flex-col justify-between">
+      <div className="flex-1 p-5 sm:p-6 font-mono text-sm leading-relaxed bg-popover overflow-hidden flex flex-col justify-between">
         <div className="space-y-1.5">
           {/* Completed lines */}
           {completedLines.map((line, i) => (
             <div key={i} className="flex items-start">
-              <span className="shrink-0 text-primary select-none font-bold mr-2.5">
+              <span className="shrink-0 text-primary-text select-none font-bold mr-2.5">
                 {i === 0 ? ">>>" : "..."}
               </span>
               <span className="break-all">{highlightPythonLine(line)}</span>
@@ -241,7 +241,7 @@ export function TerminalTyping() {
           {/* Currently typing line */}
           {output === null && (
             <div className="flex items-start">
-              <span className="shrink-0 text-primary select-none font-bold mr-2.5">
+              <span className="shrink-0 text-primary-text select-none font-bold mr-2.5">
                 {activeLineIndex === 0 ? ">>>" : "..."}
               </span>
               <span className="break-all">{highlightPythonLine(currentTypingLine)}</span>
@@ -252,14 +252,14 @@ export function TerminalTyping() {
 
         {/* Terminal Output or Status */}
         {output ? (
-          <div className="mt-3 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 font-mono text-xs text-primary shadow-inner">
+          <div className="mt-3 rounded-xl border border-primary-border bg-primary-subtle px-4 py-2.5 font-mono text-xs text-primary-text shadow-inner">
             <div className="flex items-center gap-2">
-              <span className="select-none text-muted-fg dark:text-muted-fg font-bold">⇒</span>
+              <span className="select-none text-muted-foreground font-bold">⇒</span>
               <span className="font-semibold">{output}</span>
             </div>
           </div>
         ) : (
-          <div className="mt-3 flex items-center justify-between text-2xs text-muted-fg dark:text-muted-fg select-none font-mono">
+          <div className="mt-3 flex items-center justify-between text-2xs text-muted-foreground select-none font-mono">
             <span># Instant CPython 3.14</span>
             <span>WebAssembly Engine</span>
           </div>

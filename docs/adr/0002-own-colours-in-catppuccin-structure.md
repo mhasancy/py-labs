@@ -1,6 +1,6 @@
 # ADR-0002: PyLabs colours in a Catppuccin-style token structure
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0003](0003-uniform-ui-tokens.md)
 **Date:** 2026-10-10
 **Feature:** catppuccin-theme
 **Decided by:** project owner, with Claude Code (Opus 5.5)

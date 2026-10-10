@@ -35,7 +35,7 @@ import lessonData from "../../../../content/lessons/iterators-generators.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 function renderCodePills(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`)/g);
@@ -45,7 +45,7 @@ function renderCodePills(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
+          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
         >
           {code}
         </code>
@@ -194,19 +194,19 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
       label: "iter(obj) -> __iter__",
       code: "stepper = StepRange(0, 10, 3)\n# for-loop calls iter(stepper) first\n# __iter__ returns self",
       desc: "Any iterable exposes __iter__(), which returns an iterator object — often itself if the class is also the iterator.",
-      cls: "border-primary/60 bg-primary/15 text-primary",
+      cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     next: {
       label: "next(it) -> __next__",
       code: "next(stepper)  # -> 0\nnext(stepper)  # -> 3",
       desc: "Each call to next() advances the iterator's internal state by one step and returns the current value.",
-      cls: "border-ctp-sapphire/60 bg-ctp-sapphire/15 text-ctp-sapphire",
+      cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     stop: {
       label: "Exhaustion -> StopIteration",
       code: "next(stepper)  # keeps going...\n# once current >= stop:\nraise StopIteration",
       desc: "When there are no more items, __next__ raises StopIteration — the for-loop catches this signal silently to end the loop.",
-      cls: "border-ctp-red/60 bg-ctp-red/15 text-ctp-red",
+      cls: "border-danger-border bg-danger-subtle text-danger-text",
     },
   };
 
@@ -214,7 +214,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
     iterable: {
       label: "Iterable contract",
       icon: Repeat,
-      color: "text-primary",
+      color: "text-primary-text",
       items: [
         { sig: "__iter__(self) -> iterator", desc: "Returns a fresh iterator object every time it's called — list, dict, str, set, and range all implement this." },
       ],
@@ -222,7 +222,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
     iterator: {
       label: "Iterator contract",
       icon: GitBranch,
-      color: "text-ctp-sapphire",
+      color: "text-primary-text",
       items: [
         { sig: "__next__(self) -> item", desc: "Maintains state, returns the next item, and raises StopIteration when exhausted." },
         { sig: "__iter__(self) -> self", desc: "An iterator must return itself here, so it can be used anywhere an iterable is expected." },
@@ -231,7 +231,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
     helpers: {
       label: "Built-in helpers",
       icon: Sliders,
-      color: "text-ctp-mauve",
+      color: "text-highlight-text",
       items: [
         { sig: "next(it, default)", desc: "Safe consumption pattern — returns default instead of raising StopIteration when exhausted." },
         { sig: "iter(callable, sentinel)", desc: "Two-argument sentinel form: calls callable() repeatedly until it returns sentinel." },
@@ -243,10 +243,10 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
   return (
     <div className="space-y-12 sm:space-y-14">
       {/* HERO */}
-      <header className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
+      <header className="relative overflow-hidden rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/15 px-3.5 py-1 text-xs font-bold text-primary">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3.5 py-1 text-xs font-bold text-primary-text">
               <BookOpen size={13} />
               MODULE 10 · LESSON 01
             </div>
@@ -257,14 +257,14 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             {lesson.title}
           </h1>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             {lesson.summary ||
               "Master the Iterator Protocol: implement __iter__ and __next__, consume streams safely with next() defaults, and traverse with sentinel forms and enumerate()."}
           </p>
         </div>
 
-        <div className="pt-2 border-t border-border/50">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg/80 block mb-2">
+        <div className="pt-2 border-t border-border-subtle">
+          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-2">
             Core Learning Milestones:
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -276,43 +276,43 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
             ].map((milestone, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5"
+                className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5"
               >
                 <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Check size={13} className="text-primary shrink-0" />
+                  <Check size={13} className="text-primary-text shrink-0" />
                   <span>{milestone.label}</span>
                 </div>
-                <div className="text-2xs text-muted-fg pl-4">{milestone.sub}</div>
+                <div className="text-2xs text-muted-foreground pl-4">{milestone.sub}</div>
               </div>
             ))}
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-primary-text text-xs font-semibold uppercase tracking-wider">
               <Clock size={14} /> Estimated Time
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.minutes} Minutes
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Comprehensive deep dive</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-success-text text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
-            <div className="text-xs text-muted-fg mt-0.5">Builds on Dunder Methods</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Builds on Dunder Methods</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-warning-text text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.quizCount} Questions
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">
+            <div className="text-xs text-muted-foreground mt-0.5">
               +{lesson.quizCount * 2 + 5} XP Potential
             </div>
           </div>
@@ -331,7 +331,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation left"
             onClick={() => scrollNav("left")}
-            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronLeft size={14} />
           </button>
@@ -340,7 +340,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
             ref={navScrollRef}
             role="tablist"
             aria-label="Lesson sections"
-            className="w-full rounded-2xl border border-border/80 bg-card/90 dark:bg-card/80 backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
+            className="w-full rounded-2xl border border-border bg-card backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
           >
             {quickNavItems.map((item) => {
               const isActive = activeSection === item.id;
@@ -358,8 +358,8 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
                   }}
                   className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap border ${focusRing} ${
                     isActive
-                      ? "bg-primary text-primary-fg border-primary shadow-xs font-semibold"
-                      : "border-border/60 bg-bg-subtle/50 text-muted-fg hover:text-foreground hover:bg-bg-subtle hover:border-border"
+                      ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
+                      : "border-border-subtle bg-muted text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border"
                   }`}
                 >
                   {item.label}
@@ -372,7 +372,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation right"
             onClick={() => scrollNav("right")}
-            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronRight size={14} />
           </button>
@@ -381,7 +381,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 01 / FOUNDATIONS */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Compass size={14} />
           <span>01 / Foundations</span>
         </div>
@@ -390,7 +390,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Loops Don&apos;t Use Indices — They Use the Iterator Protocol
           </h2>
-          <div className="text-sm sm:text-base text-foreground/85 leading-relaxed space-y-3">
+          <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
               A {renderCodePills("`for`")} loop never touches raw indices under the hood. It calls {renderCodePills("`iter(obj)`")} once to get an iterator, then calls {renderCodePills("`next(iterator)`")} repeatedly until it catches a {renderCodePills("`StopIteration`")} exception.
             </p>
@@ -398,21 +398,21 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
               Every iterator is an iterable, but not every iterable is an iterator — a {renderCodePills("`list`")} is iterable, but calling {renderCodePills("`iter(my_list)`")} produces a brand new list-iterator object holding a pointer to the current index.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
-              <div className="rounded-2xl border border-bad/25 bg-bad/[0.03] p-4 sm:p-5 space-y-2">
-                <span className="text-xs font-bold text-bad flex items-center gap-1.5">
+              <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
+                <span className="text-xs font-bold text-danger-text flex items-center gap-1.5">
                   <XCircle size={14} /> Manual index counters
                 </span>
-                <div className="rounded-lg border border-border/80 bg-card p-3 font-mono text-xs text-foreground/85">
+                <div className="rounded-lg border border-border bg-card p-3 font-mono text-xs text-foreground">
                   {"for i in range(len(items)):"}
                   <br />
                   {"    print(i, items[i])"}
                 </div>
               </div>
-              <div className="rounded-2xl border border-good/25 bg-good/[0.03] p-4 sm:p-5 space-y-2">
-                <span className="text-xs font-bold text-good flex items-center gap-1.5">
+              <div className="rounded-2xl border border-success-border bg-success-subtle p-4 sm:p-5 space-y-2">
+                <span className="text-xs font-bold text-success-text flex items-center gap-1.5">
                   <CheckCircle2 size={14} /> Idiomatic enumerate()
                 </span>
-                <div className="rounded-lg border border-border/80 bg-card p-3 font-mono text-xs text-foreground/85">
+                <div className="rounded-lg border border-border bg-card p-3 font-mono text-xs text-foreground">
                   {"for i, item in enumerate(items):"}
                   <br />
                   {"    print(i, item)"}
@@ -422,19 +422,19 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6 space-y-2">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm">
+        <div className="rounded-2xl border border-primary-border bg-primary-subtle p-5 sm:p-6 space-y-2">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm">
             <Zap size={16} /> Think of it like this:
           </div>
-          <p className="text-sm text-foreground/90 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             An iterator is like <strong>a bookmark in a book</strong>: it knows exactly which page is next, and advancing it gives you one sentence at a time. Once you&apos;ve turned past a page, there&apos;s no going back — iterators are forward-only.
           </p>
         </div>
 
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 Full Contract in Action
               </span>
               <h3 className="text-lg sm:text-xl font-bold text-foreground">
@@ -444,7 +444,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
               </h3>
             </div>
           </div>
-          <p className="text-sm text-muted-fg leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Run the snippet below to see a custom class implement the full iterator contract:
           </p>
           <CodeCard
@@ -456,44 +456,44 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           />
         </div>
 
-        <div className="rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/5 to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm tracking-wide uppercase">
+        <div className="rounded-2xl border border-primary-border bg-gradient-to-b from-primary-subtle to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm tracking-wide uppercase">
             <Zap size={16} /> Iterator Protocol Glossary: Core Concepts
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">__iter__</span>
+                <span className="font-bold text-sm text-foreground font-mono text-primary-text">__iter__</span>
                 <Badge tone="primary" className="text-3xs">Iterable</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Returns a fresh iterator object — required by every collection that supports for-loops.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">__next__</span>
+                <span className="font-bold text-sm text-foreground font-mono text-warning-text">__next__</span>
                 <Badge tone="warn" className="text-3xs">Iterator</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Advances state and returns the next value, or raises StopIteration when exhausted.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">StopIteration</span>
+                <span className="font-bold text-sm text-foreground font-mono text-highlight-text">StopIteration</span>
                 <Badge tone="neutral" className="text-3xs">Signal</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 The exception a for-loop silently catches to know an iterator has been fully consumed.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">enumerate()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-success-text">enumerate()</span>
                 <Badge tone="good" className="text-3xs">Helper</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Lazily yields (index, item) pairs, eliminating manual loop counters entirely.
               </p>
             </div>
@@ -503,7 +503,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 02 / PROTOCOL TRACER */}
       <section id="protocol-tracer" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Sliders size={14} />
           <span>02 / Protocol Dispatch Tracer</span>
         </div>
@@ -513,7 +513,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
             <h3 className="text-xl font-bold text-foreground">
               Trace Exactly What Happens Inside a for-loop
             </h3>
-            <p className="text-sm text-muted-fg">
+            <p className="text-sm text-muted-foreground">
               Click through each phase of iterator dispatch, from acquisition to exhaustion:
             </p>
           </div>
@@ -521,7 +521,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           <div
             role="group"
             aria-label="Protocol step: select one to inspect"
-            className="rounded-2xl border border-border bg-bg-subtle/80 p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm font-mono"
+            className="rounded-2xl border border-border bg-muted p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm font-mono"
           >
             {(["iter", "next", "stop"] as const).map((step) => (
               <button
@@ -531,8 +531,8 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setProtocolStep(step)}
                 className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer border ${focusRing} ${
                   protocolStep === step
-                    ? "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md font-bold border-primary"
-                    : "bg-card text-primary hover:bg-card/80 border-border"
+                    ? "bg-primary text-primary-foreground ring-4 ring-primary-border scale-105 shadow-md font-bold border-primary"
+                    : "bg-card text-primary-text hover:bg-card border-border"
                 }`}
               >
                 {protocolSteps[step].label}
@@ -545,10 +545,10 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
               <Terminal size={14} />
               <span>{protocolSteps[protocolStep].label}</span>
             </div>
-            <div className="rounded-xl border border-border/80 bg-card p-3 font-mono text-xs text-foreground/85 whitespace-pre-wrap">
+            <div className="rounded-xl border border-border bg-card p-3 font-mono text-xs text-foreground whitespace-pre-wrap">
               {protocolSteps[protocolStep].code}
             </div>
-            <p className="text-xs sm:text-sm leading-relaxed text-foreground/90">{protocolSteps[protocolStep].desc}</p>
+            <p className="text-xs sm:text-sm leading-relaxed text-foreground">{protocolSteps[protocolStep].desc}</p>
           </div>
         </div>
       </section>
@@ -556,19 +556,19 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 03 / PROTOCOL MATRIX */}
       <section id="protocol-matrix" className="space-y-6 scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <GitBranch size={14} />
             <span>03 / Iterable vs Iterator Reference</span>
           </div>
-          <div className="flex items-center gap-1.5 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs">
+          <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl border border-border text-xs">
             <button
               type="button"
               aria-pressed={matrixMode === "cards"}
               onClick={() => setMatrixMode("cards")}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 matrixMode === "cards"
-                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
               }`}
             >
               By Category
@@ -579,8 +579,8 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setMatrixMode("table")}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 matrixMode === "table"
-                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
               }`}
             >
               Full Table
@@ -592,7 +592,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Contracts, State, and Built-in Helpers
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             These three families cover nearly every iteration pattern you&apos;ll write in application code.
           </p>
         </div>
@@ -609,11 +609,11 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
                     {group.label}
                   </h4>
                   {group.items.map((item, idx) => (
-                    <div key={idx} className="rounded-2xl border border-border bg-bg-subtle/40 p-4 sm:p-5 space-y-1.5">
+                    <div key={idx} className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-1.5">
                       <code className={`font-mono text-sm font-bold whitespace-pre-wrap ${group.color}`}>
                         {item.sig}
                       </code>
-                      <p className="text-sm text-foreground/85 leading-relaxed">{item.desc}</p>
+                      <p className="text-sm text-foreground leading-relaxed">{item.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -622,14 +622,14 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
         ) : (
           <div className="relative rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
-            <div className="border-b border-border bg-bg-subtle/40 px-5 sm:px-6 py-4">
+            <div className="border-b border-border bg-muted px-5 sm:px-6 py-4">
               <h3 className="font-bold text-foreground text-base">Complete Iteration Reference</h3>
-              <p className="text-xs sm:text-sm text-muted-fg">Every contract and helper across all three categories</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">Every contract and helper across all three categories</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-bg-subtle/60 text-muted-fg text-xs uppercase font-mono">
+                  <tr className="border-b border-border bg-muted text-muted-foreground text-xs uppercase font-mono">
                     <th className="p-4">Category</th>
                     <th className="p-4">Signature</th>
                     <th className="p-4">Notes</th>
@@ -638,10 +638,10 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
                 <tbody className="divide-y divide-border">
                   {(Object.keys(protocolGroups) as Array<keyof typeof protocolGroups>).flatMap((key) =>
                     protocolGroups[key].items.map((item, idx) => (
-                      <tr key={`${key}-${idx}`} className="hover:bg-bg-subtle/30">
-                        <td className="p-4 text-muted-fg">{idx === 0 ? protocolGroups[key].label : ""}</td>
+                      <tr key={`${key}-${idx}`} className="hover:bg-muted">
+                        <td className="p-4 text-muted-foreground">{idx === 0 ? protocolGroups[key].label : ""}</td>
                         <td className={`p-4 font-mono font-bold whitespace-pre-wrap ${protocolGroups[key].color}`}>{item.sig}</td>
-                        <td className="p-4 text-muted-fg">{item.desc}</td>
+                        <td className="p-4 text-muted-foreground">{item.desc}</td>
                       </tr>
                     )),
                   )}
@@ -654,7 +654,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 04 / WORKED EXAMPLES */}
       <section id="examples" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <BookOpen size={14} />
           <span>04 / Hands-on Examples</span>
         </div>
@@ -663,7 +663,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Worked Hands-on Walkthroughs
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Progress step-by-step from a custom iterator through sentinel-driven streams to safe defensive consumption:
           </p>
         </div>
@@ -678,11 +678,11 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
             ][idx] || { label: `Walkthrough 0${idx + 1}`, sub: "Practice", tag: "Practice" };
 
             return (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary-border">
                         {meta.label} · {meta.sub}
                       </span>
                       {parsed.tier ? (
@@ -695,29 +695,29 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {ex.problem ? (
-                  <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                      <HelpCircle size={14} className="text-primary" /> Problem Scenario
+                  <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <HelpCircle size={14} className="text-primary-text" /> Problem Scenario
                     </span>
-                    <p className="text-sm text-foreground/90 leading-relaxed">{ex.problem}</p>
+                    <p className="text-sm text-foreground leading-relaxed">{ex.problem}</p>
                   </div>
                 ) : null}
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-muted-fg">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                      <Code2 size={14} className="text-good" /> Executable Solution
+                      <Code2 size={14} className="text-success-text" /> Executable Solution
                     </span>
                     <button
                       type="button"
                       aria-label="Copy code to clipboard"
                       aria-live="polite"
                       onClick={() => handleCopy(ex.solution || ex.code, `ex-${idx}`)}
-                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                     >
                       {copiedSnippet === `ex-${idx}` ? (
                         <>
-                          <Check size={12} className="text-good" />
+                          <Check size={12} className="text-success-text" />
                           <span>Copied!</span>
                         </>
                       ) : (
@@ -733,10 +733,10 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
 
                 {ex.explanation ? (
                   <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                      <Zap size={14} className="text-primary" /> Step-by-Step Explanation
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Zap size={14} className="text-primary-text" /> Step-by-Step Explanation
                     </span>
-                    <div className="text-sm text-foreground/90 leading-relaxed space-y-3">
+                    <div className="text-sm text-foreground leading-relaxed space-y-3">
                       {ex.explanation.split("\n\n").map((para: string, pIdx: number) => (
                         <p key={pIdx}>{renderCodePills(para)}</p>
                       ))}
@@ -751,7 +751,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 05 / PITFALLS */}
       <section id="pitfalls" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Bug size={14} />
           <span>05 / Traps to Avoid</span>
         </div>
@@ -760,7 +760,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Common Traps &amp; How to Avoid Them
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Study the mistakes and clean fixes below before writing your own iterators:
           </p>
         </div>
@@ -769,10 +769,10 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           {pitfalls.map((pit: any, idx: number) => {
             const parsed = parseTierHeading(pit.name);
             return (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-bad/10 text-bad text-xs font-bold font-mono">!</span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-subtle text-danger-text text-xs font-bold font-mono">!</span>
                     <span className="text-sm sm:text-base font-bold text-foreground">
                       Trap {idx + 1}: {parsed.cleanTitle}
                     </span>
@@ -781,35 +781,35 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="rounded-2xl border border-bad/25 bg-bad/[0.03] p-4 sm:p-5 space-y-3">
-                    <div className="flex items-center justify-between text-bad text-xs font-bold uppercase tracking-wider">
+                  <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-danger-text text-xs font-bold uppercase tracking-wider">
                       <span className="flex items-center gap-1.5"><XCircle size={14} /> The Bug (Avoid)</span>
                       <span className="text-2xs font-mono">Buggy Code</span>
                     </div>
-                    <div className="rounded-xl border border-bad/20 bg-card p-3 font-mono text-xs text-bad leading-relaxed overflow-x-auto min-h-[52px]">
+                    <div className="rounded-xl border border-danger-border bg-card p-3 font-mono text-xs text-danger-text leading-relaxed overflow-x-auto min-h-[52px]">
                       <code className="whitespace-pre-wrap break-words">{pit.buggy_code}</code>
                     </div>
                     {pit.error_behavior ? (
                       <div className="space-y-1">
-                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
-                        <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 font-mono text-xs text-foreground/85 leading-relaxed overflow-x-auto">
+                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">What Happens:</span>
+                        <div className="rounded-lg border border-border bg-muted px-3 py-2 font-mono text-xs text-foreground leading-relaxed overflow-x-auto">
                           <span className="break-words">{renderCodePills(pit.error_behavior)}</span>
                         </div>
                       </div>
                     ) : null}
                   </div>
 
-                  <div className="rounded-2xl border border-good/25 bg-good/[0.03] p-4 sm:p-5 space-y-3">
-                    <div className="flex items-center justify-between text-good text-xs font-bold uppercase tracking-wider">
+                  <div className="rounded-2xl border border-success-border bg-success-subtle p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-success-text text-xs font-bold uppercase tracking-wider">
                       <span className="flex items-center gap-1.5"><CheckCircle2 size={14} /> The Clean Fix</span>
                       <span className="text-2xs font-mono">Corrected Code</span>
                     </div>
-                    <div className="rounded-xl border border-good/20 bg-card p-3 font-mono text-xs text-good leading-relaxed overflow-x-auto min-h-[52px]">
+                    <div className="rounded-xl border border-success-border bg-card p-3 font-mono text-xs text-success-text leading-relaxed overflow-x-auto min-h-[52px]">
                       <code className="whitespace-pre-wrap break-words">{pit.how_to_fix}</code>
                     </div>
                     <div className="space-y-1">
-                      <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
-                      <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 text-xs text-foreground/85 leading-relaxed">
+                      <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Recommended Practice:</span>
+                      <div className="rounded-lg border border-border bg-muted px-3 py-2 text-xs text-foreground leading-relaxed">
                         <span>Prefer next(it, default) and enumerate() over manual bookkeeping around exhausted iterators.</span>
                       </div>
                     </div>
@@ -817,11 +817,11 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {pit.why_it_happens ? (
-                  <div className="rounded-2xl border border-border bg-bg-subtle/40 p-4 sm:p-5 space-y-1.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-1.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                       <Zap size={13} /> Why It Happens
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{renderCodePills(pit.why_it_happens)}</p>
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">{renderCodePills(pit.why_it_happens)}</p>
                   </div>
                 ) : null}
               </div>
@@ -832,7 +832,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 06 / REAL-WORLD */}
       <section id="real-world" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Server size={14} />
           <span>06 / Real-World Systems</span>
         </div>
@@ -841,7 +841,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Real-World Systems in Action
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             See how scripts, streaming services, and high-throughput pipelines all lean on the iterator protocol:
           </p>
         </div>
@@ -851,7 +851,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
             const parsed = parseTierHeading(rw.title);
             const cleanTitle = parsed.cleanTitle || rw.title;
             return (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -864,35 +864,35 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                      <Globe size={14} className="text-primary" /> Organization Context
+                  <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Globe size={14} className="text-primary-text" /> Organization Context
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{rw.company_context}</p>
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">{rw.company_context}</p>
                   </div>
-                  <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                       <Zap size={14} /> Why This Pattern Works Here
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{rw.explanation}</p>
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">{rw.explanation}</p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-muted-fg">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                      <Code2 size={14} className="text-good" /> Production Code Wrapper
+                      <Code2 size={14} className="text-success-text" /> Production Code Wrapper
                     </span>
                     <button
                       type="button"
                       aria-label="Copy code to clipboard"
                       aria-live="polite"
                       onClick={() => handleCopy(rw.code, `rw-${idx}`)}
-                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                     >
                       {copiedSnippet === `rw-${idx}` ? (
                         <>
-                          <Check size={12} className="text-good" />
+                          <Check size={12} className="text-success-text" />
                           <span>Copied!</span>
                         </>
                       ) : (
@@ -913,10 +913,10 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 07 / CASE STUDY (optional) */}
       {caseStudy ? (
-        <section id="case-study" className="rounded-3xl border border-border/80 bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
+        <section id="case-study" className="rounded-3xl border border-border bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
+              <div className="h-10 w-10 rounded-2xl bg-primary-subtle flex items-center justify-center text-primary-text font-bold text-lg">
                 {(caseStudy.company || "?").charAt(0)}
               </div>
               <div>
@@ -927,13 +927,13 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-border bg-bg-subtle/50 p-5 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">Operational Scale</span>
-              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium">{caseStudy.scale}</p>
+            <div className="rounded-2xl border border-border bg-muted p-5 space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Operational Scale</span>
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed font-medium">{caseStudy.scale}</p>
             </div>
-            <div className="rounded-2xl border border-border bg-bg-subtle/50 p-5 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">How They Use It</span>
-              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{caseStudy.how_they_use_it}</p>
+            <div className="rounded-2xl border border-border bg-muted p-5 space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">How They Use It</span>
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed">{caseStudy.how_they_use_it}</p>
             </div>
           </div>
         </section>
@@ -942,18 +942,18 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 08 / PRACTICE TASKS (optional) */}
       {practiceTasks.length > 0 ? (
         <section id="practice-tasks" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <Terminal size={14} />
             <span>Practice Tasks</span>
           </div>
           <div className="space-y-8">
             {practiceTasks.map((task: any, idx: number) => (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                   <h3 className="text-lg sm:text-xl font-bold text-foreground">{task.title}</h3>
                   <Badge tone="primary" className="text-xs font-mono">CHALLENGE #{idx + 1}</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">{task.description}</p>
+                <p className="text-sm text-foreground leading-relaxed">{task.description}</p>
                 <CodeCard code={task.starterCode} caption={`${(task.title || "task").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.py`} runnable={true} />
               </div>
             ))}
@@ -963,7 +963,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 09 / KEY TAKEAWAYS */}
       <section id="key-takeaways" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <CheckCircle2 size={14} />
           <span>Key Takeaways</span>
         </div>
@@ -972,12 +972,12 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
             Key Points &amp; Concept Review
           </h2>
         </div>
-        <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6 sm:p-8 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-primary-border bg-primary-subtle p-6 sm:p-8 space-y-4 shadow-xs">
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
             {keyTakeaways.map((point: string, pIdx: number) => (
               <li key={pIdx} className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
-                <CheckCircle2 size={16} className="text-primary shrink-0 mt-0.5" />
-                <span className="text-foreground/90 leading-relaxed font-medium">{renderCodePills(point)}</span>
+                <CheckCircle2 size={16} className="text-primary-text shrink-0 mt-0.5" />
+                <span className="text-foreground leading-relaxed font-medium">{renderCodePills(point)}</span>
               </li>
             ))}
           </ul>
@@ -987,7 +987,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 10 / QUIZ BOOSTER (optional) */}
       {quizBooster.length > 0 ? (
         <section id="quiz-booster" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <HelpCircle size={14} />
             <span>Interactive Knowledge Check</span>
           </div>
@@ -995,10 +995,10 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
       ) : null}
 
       {/* 11 / STUDY GUIDE & REFERENCES HUB */}
-      <section id="study-guide" className="space-y-6 pt-8 border-t border-border/80 scroll-mt-28">
+      <section id="study-guide" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Compass size={14} />
               <span>Study Guide &amp; References</span>
             </div>
@@ -1009,12 +1009,12 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
+        <div className="rounded-3xl border border-info-border bg-gradient-to-r from-info-subtle via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-info-text font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-info-text shrink-0" />
             <span>Growth Mindset: Iterators Click Once You Trace One By Hand</span>
           </div>
-          <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
+          <p className="text-sm sm:text-base text-foreground leading-relaxed">
             Manually calling {"next()"} a few times on your own custom iterator is <strong>the single fastest way to internalize the protocol</strong> — once you&apos;ve watched StopIteration fire yourself, every for-loop in Python becomes transparent.
           </p>
         </div>
@@ -1022,32 +1022,32 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
         {faqList.length > 0 ? (
           <div className="space-y-4">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base border-b border-border pb-3">
-              <HelpCircle size={16} className="text-primary" />
+              <HelpCircle size={16} className="text-primary-text" />
               <span>Frequently Asked Questions &amp; Expert Insights</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {faqList.map((item: any, fIdx: number) => (
-                <div key={fIdx} className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between">
+                <div key={fIdx} className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary-border transition-all flex flex-col justify-between">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25 mt-0.5">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-primary-border mt-0.5">
                       <HelpCircle size={15} />
                     </div>
                     <span className="text-xs sm:text-sm font-bold text-foreground leading-snug">{item.question}</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-muted-fg leading-relaxed pl-10">{renderCodePills(item.answer)}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pl-10">{renderCodePills(item.answer)}</p>
                 </div>
               ))}
             </div>
           </div>
         ) : null}
 
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <Search size={16} className="text-primary" />
+              <Search size={16} className="text-primary-text" />
               <span>What Else You Can Search For &amp; Explore</span>
             </div>
-            <span className="text-xs text-muted-fg font-mono">Curated Deep-Dive Searches</span>
+            <span className="text-xs text-muted-foreground font-mono">Curated Deep-Dive Searches</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {[
@@ -1063,19 +1063,19 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
                 href={`https://www.google.com/search?q=${encodeURIComponent(item.query)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/40 hover:border-primary/50 hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary group-hover:underline">
-                      <Globe size={13} className="text-primary/70 group-hover:text-primary shrink-0 transition-colors" />
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary-text group-hover:underline">
+                      <Globe size={13} className="text-primary-text group-hover:text-primary-text shrink-0 transition-colors" />
                       <span>&ldquo;{item.query}&rdquo;</span>
                     </div>
-                    <ExternalLink size={12} className="text-muted-fg group-hover:text-primary shrink-0 transition-colors" />
+                    <ExternalLink size={12} className="text-muted-foreground group-hover:text-primary-text shrink-0 transition-colors" />
                   </div>
-                  <p className="text-xs text-muted-fg leading-relaxed">{item.desc}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
-                <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
+                <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
                   <span>Search on Google</span>
                   <ExternalLink size={11} className="transition-transform group-hover:translate-x-0.5" />
                 </div>
@@ -1084,32 +1084,32 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <BookOpen size={16} className="text-primary" />
+              <BookOpen size={16} className="text-primary-text" />
               <span>Related Built-in References Right Here</span>
             </div>
-            <span className="text-xs text-muted-fg font-mono">PyLabs Library Docs</span>
+            <span className="text-xs text-muted-foreground font-mono">PyLabs Library Docs</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">Official External Guides:</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Official External Guides:</span>
             <a
               href="https://docs.python.org/3/library/functions.html#iter"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
             >
               <span>Python Docs — iter()</span>
               <ExternalLink size={12} />
             </a>
-            <span className="text-muted-fg/40 text-xs">·</span>
+            <span className="text-muted-foreground text-xs">·</span>
             <a
               href="https://docs.python.org/3/library/functions.html#enumerate"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
             >
               <span>Python Docs — enumerate()</span>
               <ExternalLink size={12} />
@@ -1119,17 +1119,17 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* READY FOR ACTION */}
-      <section className="rounded-3xl border border-primary/30 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
+      <section className="rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-6">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Sparkles size={14} />
               <span>Ready for Action</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               You&apos;ve Mastered the Iterator Protocol!
             </h2>
-            <p className="text-sm text-muted-fg leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               You understand iterables vs iterators, safe consumption, and sentinel-driven streams. Now lock in your knowledge with hands-on practice.
             </p>
           </div>
@@ -1147,7 +1147,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
                 window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
               }
             }}
-            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-fg shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
+            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
           >
             <span>Start Practice &amp; Quiz</span>
             <ArrowRight size={16} />
@@ -1155,26 +1155,26 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <CheckCircle2 size={13} className="text-primary" />
+              <CheckCircle2 size={13} className="text-primary-text" />
               <span>Hands-on Code Challenge</span>
             </div>
-            <p className="text-xs text-muted-fg">Implement a custom iterator with __iter__ and __next__.</p>
+            <p className="text-xs text-muted-foreground">Implement a custom iterator with __iter__ and __next__.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-ctp-yellow" />
+              <Zap size={13} className="text-warning-text" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
-            <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
+            <p className="text-xs text-muted-foreground">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-ctp-green" />
+              <Clock size={13} className="text-success-text" />
               <span>~3 Minutes to Complete</span>
             </div>
-            <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>
+            <p className="text-xs text-muted-foreground">Bite-sized knowledge check with instant explanations for every question.</p>
           </div>
         </div>
       </section>

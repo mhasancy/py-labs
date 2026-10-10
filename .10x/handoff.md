@@ -1,7 +1,7 @@
 # Handoff
 
 ## Current: architect/SDE to QA
-- Read `docs/adr/0002-own-colours-in-catppuccin-structure.md` and `docs/DESIGN_SYSTEM.md` (Rules for agents).
+- Read `docs/adr/0003-uniform-ui-tokens.md` (supersedes 0001 and 0002) and `docs/DESIGN_SYSTEM.md` (Rules for agents).
 - Review lesson views in both themes against the pre-change site (`main`): hues that shared a slot and 500/600 shade steps now render as one colour.
 - Run `pnpm test:a11y` and `pnpm test:visual`.
 

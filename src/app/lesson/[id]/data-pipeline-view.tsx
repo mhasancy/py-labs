@@ -37,7 +37,7 @@ import lessonData from "../../../../content/lessons/data-pipeline.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 function renderCodePills(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`)/g);
@@ -47,7 +47,7 @@ function renderCodePills(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
+          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
         >
           {code}
         </code>
@@ -258,10 +258,10 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
   return (
     <div className="space-y-12 sm:space-y-14">
       {/* HERO */}
-      <header className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
+      <header className="relative overflow-hidden rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/15 px-3.5 py-1 text-xs font-bold text-primary">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3.5 py-1 text-xs font-bold text-primary-text">
               <BookOpen size={13} />
               MODULE 07 · LESSON 06
             </div>
@@ -272,14 +272,14 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             {lesson.title}
           </h1>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             {lesson.summary ||
               "Architect fault-tolerant ETL pipelines: dead-letter quarantining, memory-bounded streaming, grouping and ranking with sum()/sorted(), and idempotent loading."}
           </p>
         </div>
 
-        <div className="pt-2 border-t border-border/50">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg/80 block mb-2">
+        <div className="pt-2 border-t border-border-subtle">
+          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-2">
             Core Learning Milestones:
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -291,43 +291,43 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             ].map((milestone, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5"
+                className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5"
               >
                 <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Check size={13} className="text-primary shrink-0" />
+                  <Check size={13} className="text-primary-text shrink-0" />
                   <span>{milestone.label}</span>
                 </div>
-                <div className="text-2xs text-muted-fg pl-4">{milestone.sub}</div>
+                <div className="text-2xs text-muted-foreground pl-4">{milestone.sub}</div>
               </div>
             ))}
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-primary-text text-xs font-semibold uppercase tracking-wider">
               <Clock size={14} /> Estimated Time
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.minutes} Minutes
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Comprehensive deep dive</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-success-text text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
-            <div className="text-xs text-muted-fg mt-0.5">Builds on csv-processing, json-handling, functions</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Builds on csv-processing, json-handling, functions</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-warning-text text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.quizCount} Questions
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">
+            <div className="text-xs text-muted-foreground mt-0.5">
               +{lesson.quizCount * 2 + 5} XP Potential
             </div>
           </div>
@@ -346,7 +346,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation left"
             onClick={() => scrollNav("left")}
-            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronLeft size={14} />
           </button>
@@ -355,7 +355,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             ref={navScrollRef}
             role="tablist"
             aria-label="Lesson sections"
-            className="w-full rounded-2xl border border-border/80 bg-card/90 dark:bg-card/80 backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
+            className="w-full rounded-2xl border border-border bg-card backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
           >
             {quickNavItems.map((item) => {
               const isActive = activeSection === item.id;
@@ -373,8 +373,8 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                   }}
                   className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap border ${focusRing} ${
                     isActive
-                      ? "bg-primary text-primary-fg border-primary shadow-xs font-semibold"
-                      : "border-border/60 bg-bg-subtle/50 text-muted-fg hover:text-foreground hover:bg-bg-subtle hover:border-border"
+                      ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
+                      : "border-border-subtle bg-muted text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border"
                   }`}
                 >
                   {item.label}
@@ -387,7 +387,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation right"
             onClick={() => scrollNav("right")}
-            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronRight size={14} />
           </button>
@@ -396,7 +396,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 01 / FOUNDATIONS */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Compass size={14} />
           <span>01 / Foundations</span>
         </div>
@@ -405,26 +405,26 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             The 5 Stages of Production Data Pipelines
           </h2>
-          <div className="text-sm sm:text-base text-foreground/85 leading-relaxed space-y-3">
+          <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
               Raw input data is almost universally imperfect: strings have trailing whitespace, numbers are missing, dates use inconsistent formats, and records arrive duplicated. A reliable <strong>ETL (Extract, Transform, Load)</strong> architecture decouples processing into five distinct, testable phases: <strong>Ingestion</strong>, <strong>Validation</strong>, <strong>Sanitization</strong>, <strong>Transformation</strong>, and <strong>Loading</strong>.
             </p>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6 space-y-2">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm">
+        <div className="rounded-2xl border border-primary-border bg-primary-subtle p-5 sm:p-6 space-y-2">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm">
             <Zap size={16} /> Think of it like this:
           </div>
-          <p className="text-sm text-foreground/90 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             An ETL pipeline is <strong>an industrial water purification plant</strong>: raw river water is pumped in (Extract), filtered and cleaned (Transform), and stored in reservoirs (Load) — no single grain of sand halts the whole plant.
           </p>
         </div>
 
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 Run It
               </span>
               <h3 className="text-lg sm:text-xl font-bold text-foreground">
@@ -441,44 +441,44 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           />
         </div>
 
-        <div className="rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/5 to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm tracking-wide uppercase">
+        <div className="rounded-2xl border border-primary-border bg-gradient-to-b from-primary-subtle to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm tracking-wide uppercase">
             <Zap size={16} /> Pipeline Glossary: Core Concepts
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">Extract</span>
+                <span className="font-bold text-sm text-foreground font-mono text-primary-text">Extract</span>
                 <Badge tone="primary" className="text-3xs">Stage 1</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Pulling raw records from disparate sources — CSV, JSON APIs, SQL/D1 databases, or object storage.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">Validate / DLQ</span>
+                <span className="font-bold text-sm text-foreground font-mono text-warning-text">Validate / DLQ</span>
                 <Badge tone="warn" className="text-3xs">Stage 2</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Checking required keys and types — non-conforming records get quarantined, not crashed on.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">Transform</span>
+                <span className="font-bold text-sm text-foreground font-mono text-highlight-text">Transform</span>
                 <Badge tone="neutral" className="text-3xs">Stage 3-4</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Sanitization, normalization, business logic, and aggregation via {renderCodePills("`sum()`")}/{renderCodePills("`sorted()`")}.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">Load</span>
+                <span className="font-bold text-sm text-foreground font-mono text-success-text">Load</span>
                 <Badge tone="good" className="text-3xs">Stage 5</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Persisting verified, transformed results — idempotently, so retries never duplicate records.
               </p>
             </div>
@@ -488,7 +488,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 02 / DLQ SIMULATOR WIDGET */}
       <section id="syntax-explorer" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Workflow size={14} />
           <span>02 / Dead-Letter Queue Simulator</span>
         </div>
@@ -498,7 +498,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             <h3 className="text-xl font-bold text-foreground">
               Interactive Simulator: Stream Events Through the Pipeline
             </h3>
-            <p className="text-sm text-muted-fg">
+            <p className="text-sm text-muted-foreground">
               Step through the raw event feed one record at a time. Watch valid metrics flow into the processed stream while corrupted or empty values are quarantined into the DLQ:
             </p>
           </div>
@@ -508,7 +508,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
               type="button"
               onClick={() => setDlqStep((s) => Math.min(rawEventFeed.length, s + 1))}
               disabled={dlqStep >= rawEventFeed.length}
-              className={`inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-fg shadow-xs hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
+              className={`inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-xs hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
             >
               <ArrowRight size={15} />
               <span>Ingest Next Event ({dlqStep}/{rawEventFeed.length})</span>
@@ -516,57 +516,57 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             <button
               type="button"
               onClick={() => setDlqStep(0)}
-              className={`inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-bg-subtle transition-all cursor-pointer ${focusRing}`}
+              className={`inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-all cursor-pointer ${focusRing}`}
             >
               Reset Stream
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-good/25 bg-good/[0.03] p-4 sm:p-5 space-y-2">
-              <div className="flex items-center justify-between text-good text-xs font-bold uppercase tracking-wider">
+            <div className="rounded-2xl border border-success-border bg-success-subtle p-4 sm:p-5 space-y-2">
+              <div className="flex items-center justify-between text-success-text text-xs font-bold uppercase tracking-wider">
                 <span className="flex items-center gap-1.5"><CheckCircle2 size={14} /> Processed Stream</span>
                 <span className="text-2xs font-mono">{dlqResult.processed.length} events</span>
               </div>
               {dlqResult.processed.length ? (
                 <div className="space-y-1.5">
                   {dlqResult.processed.map((p) => (
-                    <div key={p.id} className="flex items-center justify-between rounded-lg border border-good/20 bg-card px-3 py-1.5 font-mono text-xs">
+                    <div key={p.id} className="flex items-center justify-between rounded-lg border border-success-border bg-card px-3 py-1.5 font-mono text-xs">
                       <span className="text-foreground">{p.id}</span>
-                      <span className="text-good font-bold">{p.metric}</span>
+                      <span className="text-success-text font-bold">{p.metric}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted-fg">No events ingested yet.</p>
+                <p className="text-xs text-muted-foreground">No events ingested yet.</p>
               )}
             </div>
 
-            <div className="rounded-2xl border border-bad/25 bg-bad/[0.03] p-4 sm:p-5 space-y-2">
-              <div className="flex items-center justify-between text-bad text-xs font-bold uppercase tracking-wider">
+            <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
+              <div className="flex items-center justify-between text-danger-text text-xs font-bold uppercase tracking-wider">
                 <span className="flex items-center gap-1.5"><XCircle size={14} /> Dead-Letter Queue</span>
                 <span className="text-2xs font-mono">{dlqResult.quarantined.length} events</span>
               </div>
               {dlqResult.quarantined.length ? (
                 <div className="space-y-1.5">
                   {dlqResult.quarantined.map((q) => (
-                    <div key={q.id} className="rounded-lg border border-bad/20 bg-card px-3 py-1.5 space-y-0.5">
+                    <div key={q.id} className="rounded-lg border border-danger-border bg-card px-3 py-1.5 space-y-0.5">
                       <div className="flex items-center justify-between font-mono text-xs">
                         <span className="text-foreground">{q.id}</span>
-                        <span className="text-bad">quarantined</span>
+                        <span className="text-danger-text">quarantined</span>
                       </div>
-                      <div className="text-2xs text-muted-fg font-mono break-words">{q.error}</div>
+                      <div className="text-2xs text-muted-foreground font-mono break-words">{q.error}</div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted-fg">No events quarantined yet.</p>
+                <p className="text-xs text-muted-foreground">No events quarantined yet.</p>
               )}
             </div>
           </div>
 
           {dlqStep === rawEventFeed.length ? (
-            <div className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-sm text-foreground/90">
+            <div className="rounded-xl border border-primary-border bg-primary-subtle px-4 py-3 text-sm text-foreground">
               Stream complete: {dlqResult.processed.length} valid events processed, {dlqResult.quarantined.length} quarantined — the pipeline never crashed.
             </div>
           ) : null}
@@ -575,7 +575,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 03 / GROUP & SORT WIDGET */}
       <section id="architecture" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <ArrowUpDown size={14} />
           <span>03 / Group &amp; Sort</span>
         </div>
@@ -584,7 +584,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Aggregation &amp; Ranking Playground
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Transactions grouped by department using {renderCodePills("`dict.get()`")}, totaled with {renderCodePills("`sum()`")}, and ranked with {renderCodePills("`sorted()`")}:
           </p>
         </div>
@@ -592,13 +592,13 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
         <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-sm font-bold text-foreground">
-              Grand total expenditure: <span className="text-primary tabular-nums">${grandTotal.toLocaleString()}.00</span>
+              Grand total expenditure: <span className="text-primary-text tabular-nums">${grandTotal.toLocaleString()}.00</span>
             </span>
             <button
               type="button"
               aria-pressed={sortReverse}
               onClick={() => setSortReverse((s) => !s)}
-              className={`inline-flex items-center gap-2 rounded-xl border border-border bg-bg-subtle/60 px-3.5 py-1.5 text-xs font-bold text-foreground hover:bg-card transition-all cursor-pointer ${focusRing}`}
+              className={`inline-flex items-center gap-2 rounded-xl border border-border bg-muted px-3.5 py-1.5 text-xs font-bold text-foreground hover:bg-card transition-all cursor-pointer ${focusRing}`}
             >
               <ArrowUpDown size={13} />
               <span>Sort: {sortReverse ? "Descending (highest first)" : "Ascending (lowest first)"}</span>
@@ -609,15 +609,15 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             {groupedTotals.map(([dept, total], idx) => {
               const pct = Math.round((total / grandTotal) * 100);
               return (
-                <div key={dept} className="rounded-xl border border-border/80 bg-bg-subtle/40 p-3.5 space-y-1.5">
+                <div key={dept} className="rounded-xl border border-border bg-muted p-3.5 space-y-1.5">
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-bold text-foreground flex items-center gap-2">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-primary text-2xs font-bold">{idx + 1}</span>
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary-subtle text-primary-text text-2xs font-bold">{idx + 1}</span>
                       {dept}
                     </span>
-                    <span className="font-mono font-bold text-primary tabular-nums">${total.toLocaleString()}.00</span>
+                    <span className="font-mono font-bold text-primary-text tabular-nums">${total.toLocaleString()}.00</span>
                   </div>
-                  <div className="h-2 rounded-full bg-border/50 overflow-hidden">
+                  <div className="h-2 rounded-full bg-border overflow-hidden">
                     <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
@@ -629,7 +629,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 04 / WORKED EXAMPLES */}
       <section id="examples" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <BookOpen size={14} />
           <span>04 / Hands-on Examples</span>
         </div>
@@ -638,7 +638,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Worked Hands-on Walkthroughs
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Progress from a modular pipeline blueprint through dead-letter isolation to idempotent deduplication:
           </p>
         </div>
@@ -653,11 +653,11 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             ][idx] || { label: `Walkthrough 0${idx + 1}`, sub: "Practice", tag: "Practice" };
 
             return (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary-border">
                         {meta.label} · {meta.sub}
                       </span>
                       {parsed.tier ? (
@@ -670,29 +670,29 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {ex.problem ? (
-                  <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                      <HelpCircle size={14} className="text-primary" /> Problem Scenario
+                  <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <HelpCircle size={14} className="text-primary-text" /> Problem Scenario
                     </span>
-                    <p className="text-sm text-foreground/90 leading-relaxed">{ex.problem}</p>
+                    <p className="text-sm text-foreground leading-relaxed">{ex.problem}</p>
                   </div>
                 ) : null}
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-muted-fg">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                      <Code2 size={14} className="text-good" /> Executable Solution
+                      <Code2 size={14} className="text-success-text" /> Executable Solution
                     </span>
                     <button
                       type="button"
                       aria-label="Copy code to clipboard"
                       aria-live="polite"
                       onClick={() => handleCopy(ex.solution || ex.code, `ex-${idx}`)}
-                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                     >
                       {copiedSnippet === `ex-${idx}` ? (
                         <>
-                          <Check size={12} className="text-good" />
+                          <Check size={12} className="text-success-text" />
                           <span>Copied!</span>
                         </>
                       ) : (
@@ -708,10 +708,10 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
 
                 {ex.explanation ? (
                   <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                      <Zap size={14} className="text-primary" /> Step-by-Step Explanation
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Zap size={14} className="text-primary-text" /> Step-by-Step Explanation
                     </span>
-                    <div className="text-sm text-foreground/90 leading-relaxed space-y-3">
+                    <div className="text-sm text-foreground leading-relaxed space-y-3">
                       {ex.explanation.split("\n\n").map((para: string, pIdx: number) => (
                         <p key={pIdx}>{renderCodePills(para)}</p>
                       ))}
@@ -726,7 +726,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 05 / PITFALLS */}
       <section id="pitfalls" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Bug size={14} />
           <span>05 / Traps to Avoid</span>
         </div>
@@ -735,7 +735,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Common Traps &amp; How to Avoid Them
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Study the mistakes and clean fixes below before writing production ETL pipeline code:
           </p>
         </div>
@@ -744,10 +744,10 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           {pitfalls.map((pit: any, idx: number) => {
             const parsed = parseTierHeading(pit.name);
             return (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-bad/10 text-bad text-xs font-bold font-mono">!</span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-subtle text-danger-text text-xs font-bold font-mono">!</span>
                     <span className="text-sm sm:text-base font-bold text-foreground">
                       Trap {idx + 1}: {parsed.cleanTitle}
                     </span>
@@ -756,35 +756,35 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="rounded-2xl border border-bad/25 bg-bad/[0.03] p-4 sm:p-5 space-y-3">
-                    <div className="flex items-center justify-between text-bad text-xs font-bold uppercase tracking-wider">
+                  <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-danger-text text-xs font-bold uppercase tracking-wider">
                       <span className="flex items-center gap-1.5"><XCircle size={14} /> The Bug (Avoid)</span>
                       <span className="text-2xs font-mono">Buggy Code</span>
                     </div>
-                    <div className="rounded-xl border border-bad/20 bg-card p-3 font-mono text-xs text-bad leading-relaxed overflow-x-auto min-h-[52px]">
+                    <div className="rounded-xl border border-danger-border bg-card p-3 font-mono text-xs text-danger-text leading-relaxed overflow-x-auto min-h-[52px]">
                       <code className="whitespace-pre-wrap break-words">{pit.buggy_code}</code>
                     </div>
                     {pit.error_behavior ? (
                       <div className="space-y-1">
-                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
-                        <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 font-mono text-xs text-foreground/85 leading-relaxed overflow-x-auto">
+                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">What Happens:</span>
+                        <div className="rounded-lg border border-border bg-muted px-3 py-2 font-mono text-xs text-foreground leading-relaxed overflow-x-auto">
                           <span className="break-words">{renderCodePills(pit.error_behavior)}</span>
                         </div>
                       </div>
                     ) : null}
                   </div>
 
-                  <div className="rounded-2xl border border-good/25 bg-good/[0.03] p-4 sm:p-5 space-y-3">
-                    <div className="flex items-center justify-between text-good text-xs font-bold uppercase tracking-wider">
+                  <div className="rounded-2xl border border-success-border bg-success-subtle p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-success-text text-xs font-bold uppercase tracking-wider">
                       <span className="flex items-center gap-1.5"><CheckCircle2 size={14} /> The Clean Fix</span>
                       <span className="text-2xs font-mono">Corrected Code</span>
                     </div>
-                    <div className="rounded-xl border border-good/20 bg-card p-3 font-mono text-xs text-good leading-relaxed overflow-x-auto min-h-[52px]">
+                    <div className="rounded-xl border border-success-border bg-card p-3 font-mono text-xs text-success-text leading-relaxed overflow-x-auto min-h-[52px]">
                       <code className="whitespace-pre-wrap break-words">{pit.how_to_fix}</code>
                     </div>
                     <div className="space-y-1">
-                      <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
-                      <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 text-xs text-foreground/85 leading-relaxed">
+                      <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Recommended Practice:</span>
+                      <div className="rounded-lg border border-border bg-muted px-3 py-2 text-xs text-foreground leading-relaxed">
                         <span>Isolate failures per-record inside the loop so one bad row never halts the entire batch.</span>
                       </div>
                     </div>
@@ -792,11 +792,11 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {pit.why_it_happens ? (
-                  <div className="rounded-2xl border border-border bg-bg-subtle/40 p-4 sm:p-5 space-y-1.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-1.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                       <Zap size={13} /> Why It Happens
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{renderCodePills(pit.why_it_happens)}</p>
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">{renderCodePills(pit.why_it_happens)}</p>
                   </div>
                 ) : null}
               </div>
@@ -807,7 +807,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 06 / REAL-WORLD */}
       <section id="real-world" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Server size={14} />
           <span>06 / Real-World Systems</span>
         </div>
@@ -816,7 +816,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Real-World Systems in Action
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             See how local tooling, service integrations, and distributed data platforms apply ETL patterns in production:
           </p>
         </div>
@@ -826,7 +826,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             const parsed = parseTierHeading(rw.title);
             const cleanTitle = parsed.cleanTitle || rw.title;
             return (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -839,35 +839,35 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                      <Globe size={14} className="text-primary" /> Organization Context
+                  <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Globe size={14} className="text-primary-text" /> Organization Context
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{rw.company_context}</p>
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">{rw.company_context}</p>
                   </div>
-                  <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                       <Zap size={14} /> Why This Matters Here
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{rw.explanation}</p>
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">{rw.explanation}</p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-muted-fg">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                      <Code2 size={14} className="text-good" /> Production Code Wrapper
+                      <Code2 size={14} className="text-success-text" /> Production Code Wrapper
                     </span>
                     <button
                       type="button"
                       aria-label="Copy code to clipboard"
                       aria-live="polite"
                       onClick={() => handleCopy(rw.code, `rw-${idx}`)}
-                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                     >
                       {copiedSnippet === `rw-${idx}` ? (
                         <>
-                          <Check size={12} className="text-good" />
+                          <Check size={12} className="text-success-text" />
                           <span>Copied!</span>
                         </>
                       ) : (
@@ -888,10 +888,10 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 07 / CASE STUDY (optional) */}
       {caseStudy ? (
-        <section id="case-study" className="rounded-3xl border border-border/80 bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
+        <section id="case-study" className="rounded-3xl border border-border bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
+              <div className="h-10 w-10 rounded-2xl bg-primary-subtle flex items-center justify-center text-primary-text font-bold text-lg">
                 {(caseStudy.company || "?").charAt(0)}
               </div>
               <div>
@@ -902,13 +902,13 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-border bg-bg-subtle/50 p-5 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">Operational Scale</span>
-              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium">{caseStudy.scale}</p>
+            <div className="rounded-2xl border border-border bg-muted p-5 space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Operational Scale</span>
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed font-medium">{caseStudy.scale}</p>
             </div>
-            <div className="rounded-2xl border border-border bg-bg-subtle/50 p-5 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">How They Use It</span>
-              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{caseStudy.how_they_use_it}</p>
+            <div className="rounded-2xl border border-border bg-muted p-5 space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">How They Use It</span>
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed">{caseStudy.how_they_use_it}</p>
             </div>
           </div>
         </section>
@@ -917,7 +917,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
       {/* 08 / PRACTICE TASKS (optional) */}
       {practiceTasks.length > 0 ? (
         <section id="practice-tasks" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <Terminal size={14} />
             <span>Practice Tasks</span>
           </div>
@@ -925,17 +925,17 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             {practiceTasks.map((task: any, idx: number) => {
               const isSolutionRevealed = Boolean(revealedSolutions[idx]);
               return (
-                <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+                <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                     <h3 className="text-lg sm:text-xl font-bold text-foreground">{task.title}</h3>
                     <Badge tone="primary" className="text-xs font-mono">CHALLENGE #{idx + 1}</Badge>
                   </div>
-                  <p className="text-sm text-foreground/90 leading-relaxed">{task.description}</p>
+                  <p className="text-sm text-foreground leading-relaxed">{task.description}</p>
                   {task.requirements?.length ? (
-                    <ul className="space-y-2 text-xs sm:text-sm text-foreground/90">
+                    <ul className="space-y-2 text-xs sm:text-sm text-foreground">
                       {task.requirements.map((req: string, rIdx: number) => (
                         <li key={rIdx} className="flex items-start gap-2.5">
-                          <CheckCircle2 size={15} className="text-primary shrink-0 mt-0.5" />
+                          <CheckCircle2 size={15} className="text-primary-text shrink-0 mt-0.5" />
                           <span className="leading-relaxed">{renderCodePills(req)}</span>
                         </li>
                       ))}
@@ -943,21 +943,21 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                   ) : null}
                   <CodeCard code={task.starterCode} caption={`${(task.title || "task").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.py`} runnable={true} />
                   {task.modelCode ? (
-                    <div className="space-y-3 pt-1 border-t border-border/60">
+                    <div className="space-y-3 pt-1 border-t border-border-subtle">
                       <button
                         type="button"
                         aria-expanded={isSolutionRevealed}
                         onClick={() => toggleSolution(idx)}
-                        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-bg-subtle/80 hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
+                        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-muted hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
                       >
                         {isSolutionRevealed ? (
                           <>
-                            <EyeOff size={13} className="text-muted-fg" />
+                            <EyeOff size={13} className="text-muted-foreground" />
                             <span>Hide Model Solution</span>
                           </>
                         ) : (
                           <>
-                            <Eye size={13} className="text-primary" />
+                            <Eye size={13} className="text-primary-text" />
                             <span>Show Model Solution</span>
                           </>
                         )}
@@ -976,7 +976,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 09 / KEY TAKEAWAYS */}
       <section id="key-takeaways" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <CheckCircle2 size={14} />
           <span>Key Takeaways</span>
         </div>
@@ -985,12 +985,12 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             Key Points &amp; Concept Review
           </h2>
         </div>
-        <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6 sm:p-8 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-primary-border bg-primary-subtle p-6 sm:p-8 space-y-4 shadow-xs">
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
             {((lessonData as any).key_takeaways || (lessonData as any).enriched_content?.key_takeaways || []).map((point: string, pIdx: number) => (
               <li key={pIdx} className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
-                <CheckCircle2 size={16} className="text-primary shrink-0 mt-0.5" />
-                <span className="text-foreground/90 leading-relaxed font-medium">{renderCodePills(point)}</span>
+                <CheckCircle2 size={16} className="text-primary-text shrink-0 mt-0.5" />
+                <span className="text-foreground leading-relaxed font-medium">{renderCodePills(point)}</span>
               </li>
             ))}
           </ul>
@@ -1000,7 +1000,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
       {/* 10 / QUIZ BOOSTER (optional) */}
       {quizBooster.length > 0 ? (
         <section id="quiz-booster" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <HelpCircle size={14} />
             <span>Interactive Knowledge Check</span>
           </div>
@@ -1021,12 +1021,12 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                   onClick={() => setActiveQuizIndex(qIdx)}
                   className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${focusRing} ${
                     isActive
-                      ? "border-primary bg-primary text-primary-fg shadow-xs"
+                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
-                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
-                      : "border-border bg-card text-muted-fg hover:text-foreground"
+                        ? "border-success-border bg-success-subtle text-success-text"
+                        : "border-danger-border bg-danger-subtle text-danger-text"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <span>Q{qIdx + 1}</span>
@@ -1042,22 +1042,22 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             const hasAnswered = selectedOpt !== undefined;
             const isCorrect = hasAnswered && selectedOpt === currentQ.answer;
             return (
-              <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <h3 className="text-base sm:text-lg font-bold text-foreground leading-snug">{currentQ.q}</h3>
                 <div role="radiogroup" className="grid grid-cols-1 gap-2.5">
                   {currentQ.options.map((opt: string, optIdx: number) => {
                     const isSelected = selectedOpt === optIdx;
                     const isTargetCorrect = optIdx === currentQ.answer;
-                    let btnClass = "border-border bg-bg-subtle/50 hover:bg-card hover:border-primary/40 text-foreground";
+                    let btnClass = "border-border bg-muted hover:bg-card hover:border-primary-border text-foreground";
                     if (hasAnswered) {
                       if (isSelected) {
                         btnClass = isCorrect
-                          ? "border-ctp-green bg-ctp-green/10 text-ctp-green font-bold ring-2 ring-ctp-green/30"
-                          : "border-ctp-red bg-ctp-red/10 text-ctp-red font-bold ring-2 ring-ctp-red/30";
+                          ? "border-success bg-success-subtle text-success-text font-bold ring-2 ring-success-border"
+                          : "border-danger bg-danger-subtle text-danger-text font-bold ring-2 ring-danger-border";
                       } else if (isTargetCorrect) {
-                        btnClass = "border-ctp-green/70 bg-ctp-green/5 text-ctp-green font-semibold";
+                        btnClass = "border-success-border bg-success-subtle text-success-text font-semibold";
                       } else {
-                        btnClass = "border-border/50 bg-bg-subtle/20 text-muted-fg opacity-60";
+                        btnClass = "border-border-subtle bg-muted text-muted-foreground opacity-60";
                       }
                     }
                     return (
@@ -1069,7 +1069,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                         onClick={() => handleSelectQuizAnswer(activeQuizIndex, optIdx)}
                         className={`flex items-start gap-3 p-3.5 sm:p-4 rounded-2xl border text-left text-xs sm:text-sm transition-all cursor-pointer ${focusRing} ${btnClass}`}
                       >
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card font-mono text-xs font-bold">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-border bg-card font-mono text-xs font-bold">
                           {String.fromCharCode(65 + optIdx)}
                         </span>
                         <span className="pt-0.5 leading-relaxed flex-1">{renderCodePills(opt)}</span>
@@ -1078,11 +1078,11 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                   })}
                 </div>
                 {hasAnswered && (
-                  <div className={`rounded-2xl border p-4 sm:p-5 space-y-2 ${isCorrect ? "border-ctp-green/30 bg-ctp-green/5" : "border-primary/25 bg-primary/5"}`}>
+                  <div className={`rounded-2xl border p-4 sm:p-5 space-y-2 ${isCorrect ? "border-success-border bg-success-subtle" : "border-primary-border bg-primary-subtle"}`}>
                     <p className="text-xs sm:text-sm leading-relaxed">{renderCodePills(currentQ.explain)}</p>
                   </div>
                 )}
-                <div className="flex items-center justify-between border-t border-border/70 pt-4">
+                <div className="flex items-center justify-between border-t border-border pt-4">
                   <button
                     type="button"
                     disabled={activeQuizIndex === 0}
@@ -1095,7 +1095,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                     type="button"
                     disabled={activeQuizIndex === quizBooster.length - 1}
                     onClick={() => setActiveQuizIndex((prev) => Math.min(quizBooster.length - 1, prev + 1))}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-primary/30 bg-primary/10 text-xs font-bold text-primary hover:bg-primary/15 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-xs font-bold text-primary-text hover:bg-primary-subtle transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
                   >
                     Next Question →
                   </button>
@@ -1107,10 +1107,10 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
       ) : null}
 
       {/* 11 / STUDY GUIDE & REFERENCES HUB */}
-      <section id="study-guide" className="space-y-6 pt-8 border-t border-border/80 scroll-mt-28">
+      <section id="study-guide" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Compass size={14} />
               <span>Study Guide &amp; References</span>
             </div>
@@ -1121,12 +1121,12 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
+        <div className="rounded-3xl border border-info-border bg-gradient-to-r from-info-subtle via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-info-text font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-info-text shrink-0" />
             <span>Growth Mindset: Every Pipeline Starts Fragile</span>
           </div>
-          <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
+          <p className="text-sm sm:text-base text-foreground leading-relaxed">
             Every data engineer has had a batch job crash at 3 AM over one malformed row. <strong>No worries if dead-letter queues or idempotence feel abstract right now;</strong> it clicks the first time your pipeline survives a genuinely dirty dataset without falling over.
           </p>
         </div>
@@ -1134,32 +1134,32 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
         {faqList.length > 0 ? (
           <div className="space-y-4">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base border-b border-border pb-3">
-              <HelpCircle size={16} className="text-primary" />
+              <HelpCircle size={16} className="text-primary-text" />
               <span>Frequently Asked Questions &amp; Expert Insights</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {faqList.map((item: any, fIdx: number) => (
-                <div key={fIdx} className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between">
+                <div key={fIdx} className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary-border transition-all flex flex-col justify-between">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25 mt-0.5">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-primary-border mt-0.5">
                       <HelpCircle size={15} />
                     </div>
                     <span className="text-xs sm:text-sm font-bold text-foreground leading-snug">{item.question}</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-muted-fg leading-relaxed pl-10">{renderCodePills(item.answer)}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pl-10">{renderCodePills(item.answer)}</p>
                 </div>
               ))}
             </div>
           </div>
         ) : null}
 
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <Search size={16} className="text-primary" />
+              <Search size={16} className="text-primary-text" />
               <span>What Else You Can Search For &amp; Explore</span>
             </div>
-            <span className="text-xs text-muted-fg font-mono">Curated Deep-Dive Searches</span>
+            <span className="text-xs text-muted-foreground font-mono">Curated Deep-Dive Searches</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {[
@@ -1175,19 +1175,19 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                 href={`https://www.google.com/search?q=${encodeURIComponent(item.query)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/40 hover:border-primary/50 hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary group-hover:underline">
-                      <Globe size={13} className="text-primary/70 group-hover:text-primary shrink-0 transition-colors" />
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary-text group-hover:underline">
+                      <Globe size={13} className="text-primary-text group-hover:text-primary-text shrink-0 transition-colors" />
                       <span>&ldquo;{item.query}&rdquo;</span>
                     </div>
-                    <ExternalLink size={12} className="text-muted-fg group-hover:text-primary shrink-0 transition-colors" />
+                    <ExternalLink size={12} className="text-muted-foreground group-hover:text-primary-text shrink-0 transition-colors" />
                   </div>
-                  <p className="text-xs text-muted-fg leading-relaxed">{item.desc}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
-                <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
+                <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
                   <span>Search on Google</span>
                   <ExternalLink size={11} className="transition-transform group-hover:translate-x-0.5" />
                 </div>
@@ -1196,13 +1196,13 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <BookOpen size={16} className="text-primary" />
+              <BookOpen size={16} className="text-primary-text" />
               <span>Related Built-in References Right Here</span>
             </div>
-            <span className="text-xs text-muted-fg font-mono">PyLabs Library Docs</span>
+            <span className="text-xs text-muted-foreground font-mono">PyLabs Library Docs</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {[
@@ -1213,16 +1213,16 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
               <Link
                 key={idx}
                 href={ref.href}
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/30 hover:border-primary/50 hover:bg-card p-4 space-y-2 transition-all shadow-2xs"
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card p-4 space-y-2 transition-all shadow-2xs"
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-sm font-bold text-primary group-hover:underline">{ref.name}</span>
+                    <span className="font-mono text-sm font-bold text-primary-text group-hover:underline">{ref.name}</span>
                     <Badge tone="neutral" className="text-3xs font-mono">{ref.badge}</Badge>
                   </div>
-                  <p className="text-xs text-muted-fg leading-relaxed">{ref.desc}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{ref.desc}</p>
                 </div>
-                <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
+                <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
                   <span>View reference</span>
                   <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
                 </div>
@@ -1231,22 +1231,22 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">Official External Guides:</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Official External Guides:</span>
             <a
               href="https://docs.python.org/3/library/functions.html#sorted"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
             >
               <span>Python Documentation — sorted()</span>
               <ExternalLink size={12} />
             </a>
-            <span className="text-muted-fg/40 text-xs">·</span>
+            <span className="text-muted-foreground text-xs">·</span>
             <a
               href="https://docs.python.org/3/library/itertools.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
             >
               <span>Python Documentation — itertools</span>
               <ExternalLink size={12} />
@@ -1256,17 +1256,17 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* READY FOR ACTION */}
-      <section className="rounded-3xl border border-primary/30 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
+      <section className="rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-6">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Sparkles size={14} />
               <span>Ready for Action</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               You&apos;ve Mastered ETL Pipeline Architecture!
             </h2>
-            <p className="text-sm text-muted-fg leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               You understand the 5-stage ETL model, dead-letter quarantining, memory-bounded streaming, grouping/ranking, and idempotent loading. Now lock in your knowledge with hands-on practice.
             </p>
           </div>
@@ -1284,7 +1284,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                 window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
               }
             }}
-            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-fg shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
+            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
           >
             <span>Start Practice &amp; Quiz</span>
             <ArrowRight size={16} />
@@ -1292,26 +1292,26 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <CheckCircle2 size={13} className="text-primary" />
+              <CheckCircle2 size={13} className="text-primary-text" />
               <span>Hands-on Code Challenge</span>
             </div>
-            <p className="text-xs text-muted-fg">Filter, strip, and uppercase user records with a clean list comprehension pipeline.</p>
+            <p className="text-xs text-muted-foreground">Filter, strip, and uppercase user records with a clean list comprehension pipeline.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-ctp-yellow" />
+              <Zap size={13} className="text-warning-text" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
-            <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
+            <p className="text-xs text-muted-foreground">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-ctp-green" />
+              <Clock size={13} className="text-success-text" />
               <span>~3 Minutes to Complete</span>
             </div>
-            <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>
+            <p className="text-xs text-muted-foreground">Bite-sized knowledge check with instant explanations for every question.</p>
           </div>
         </div>
       </section>

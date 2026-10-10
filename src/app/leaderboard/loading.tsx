@@ -30,7 +30,7 @@ export default function LeaderboardLoading() {
               <Skeleton className="h-6 w-36" />
               <Skeleton className="h-3.5 w-44" />
             </div>
-            <div className="mt-4 pt-3 border-t border-border/50 flex items-center justify-between">
+            <div className="mt-4 pt-3 border-t border-border-subtle flex items-center justify-between">
               <Skeleton className="h-3.5 w-16" />
               <Skeleton className="h-6 w-20" />
             </div>
@@ -42,7 +42,7 @@ export default function LeaderboardLoading() {
       <div className="rounded-xl border border-border bg-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-left text-sm border-collapse">
-            <thead className="bg-bg-subtle text-xs text-muted-fg border-b border-border">
+            <thead className="bg-muted text-xs text-muted-foreground border-b border-border">
               <tr>
                 <th className="px-4 py-3 font-semibold w-16">Rank</th>
                 <th className="px-4 py-3 font-semibold">Name</th>
@@ -54,7 +54,7 @@ export default function LeaderboardLoading() {
                 <th className="px-4 py-3 font-semibold text-right">Platform XP</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60">
+            <tbody className="divide-y divide-border-subtle">
               {Array.from({ length: 12 }, (_, i) => (
                 <tr key={i}>
                   <td className="px-4 py-3.5">

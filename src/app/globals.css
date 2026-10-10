@@ -9,201 +9,165 @@
 @source not "../**/*.spec.{ts,tsx}";
 
 /*
- * Tailwind v4 theme: PyLabs colours in a Catppuccin-style token structure.
+ * Tailwind v4 theme. One set of colour tokens, shadcn naming, defined here and
+ * nowhere else (docs/DESIGN_SYSTEM.md, docs/adr/0003-uniform-ui-tokens.md).
  *
- *   1. Palette  --ctp-*   Named slots borrowed from the Catppuccin style guide
- *                         (base/mantle/crust, surface, overlay, subtext, text,
- *                         accents). The VALUES are PyLabs' own: slate + ocean
- *                         cyan in light, cyber-dark in dark. Editor colours
- *                         are --syn-*. Nothing else writes a colour value.
- *   2. Roles    --bg…     What a colour is for. Roles point at palette slots.
+ *   Families  primary success warning danger highlight info
+ *             X            solid fill
+ *             X-foreground text on the solid fill
+ *             X-text       coloured text on a page, card or tint (AA 4.5:1)
+ *             X-subtle     tint fill   (solid at 10%)
+ *             X-border     tint border (solid at 30%)
+ *   Neutrals  background muted card popover border border-subtle
+ *             foreground muted-foreground
+ *   Code      --syn-*  Catppuccin Latte (light) / Mocha (dark) text colours
  *
- * Components use role utilities (bg-card, text-muted-fg) or, for decorative
- * lesson hues, palette utilities (text-ctp-green, bg-ctp-yellow/10). Tailwind's
- * default palette is removed below, so bg-slate-100 and friends generate no CSS.
- * Opacity tints of a slot are fine; a new colour is a new slot in BOTH flavours.
- * When to use which: docs/DESIGN_SYSTEM.md.
- *
- * Text roles clear WCAG AA 4.5:1 on --bg and --bg-subtle in both flavours
- * (tests/accessibility-tokens.test.ts); check a new shade the same way.
+ * Components use these utilities only. Tailwind's default palette is removed,
+ * and opacity modifiers on colour tokens are not allowed (tests/theme-tokens):
+ * a new strength is a new named step, in BOTH themes.
  */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Light: slate + ocean cyan. Accents are Tailwind's 600 step. */
-  --ctp-red: #e11d48;
-  --ctp-peach: #ea580c;
-  --ctp-yellow: #d97706;
-  --ctp-green: #059669;
-  --ctp-teal: #0d9488;
-  --ctp-sky: #0284c7;
-  --ctp-sapphire: #0b6a83;
-  --ctp-blue: #2563eb;
-  --ctp-lavender: #4f46e5;
-  --ctp-mauve: #7c3aed;
-  --ctp-pink: #db2777;
-  --ctp-text: #0f172a;
-  --ctp-subtext1: #334155;
-  --ctp-subtext0: #526174;
-  --ctp-overlay2: #475569;
-  --ctp-overlay1: #526174;
-  --ctp-overlay0: #64748b;
-  --ctp-surface2: #94a3b8;
-  --ctp-surface1: #cbd5e1;
-  --ctp-surface0: #e2e8f0;
-  --ctp-base: #f8fafc;
-  --ctp-mantle: #f1f5f9;
-  --ctp-crust: #e2e8f0;
-  /* PyLabs additions: the raised surface, and AA-strength status colours. */
-  --ctp-paper: #ffffff;
-  --ctp-good: #05664a;
-  --ctp-warn: #964307;
-  --ctp-bad: #b3123a;
-  /* Editor: Python documentation Pygments palette (docs.python.org pygments.css). */
-  --syn-fg: #1a1a1a;
-  --syn-bg: #f8f8f8;
-  --syn-gutter: #f0f0f0;
-  --syn-gutter-border: #e2e8f0;
-  --syn-line-number: #475569;
-  --syn-selection: #fdfdc0;
-  --syn-bracket: #007800;
-  --syn-bracket-outline: #666666;
-  --syn-comment: #2e6161;
-  --syn-keyword: #007800;
-  --syn-number: #666666;
-  --syn-string: #ba2121;
-  --syn-operator: #666666;
-  --syn-def: #0000ff;
-  --syn-variable: #19177c;
-  --syn-builtin: #007800;
-  --syn-meta: #aa22ff;
-  --syn-qualifier: #555555;
-  --syn-tag: #007800;
-  /* Shadows/scrims are ink; sheen is the lightest tone of the flavour. */
-  --shadow-ink: var(--ctp-text);
-  --sheen: var(--ctp-paper);
+  --background: #f8fafc;
+  --muted: #f1f5f9;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --border: #e2e8f0;
+  --foreground: #0f172a;
+  --muted-foreground: #526174;
+
+  --primary: #0b6a83;
+  --primary-text: #0b6a83;
+  --success: #059669;
+  --success-text: #05664a;
+  --warning: #d97706;
+  --warning-text: #964307;
+  --danger: #e11d48;
+  --danger-text: #b3123a;
+  --highlight: #7c3aed;
+  --highlight-text: #7c3aed;
+  --info: #0284c7;
+  --info-text: #0369a1;
+  /* Text on any solid family fill. */
+  --on-solid: #ffffff;
+
+  /* Code text: Catppuccin Latte. Backgrounds stay the site's own. */
+  --syn-fg: #4c4f69;
+  --syn-keyword: #8839ef;
+  --syn-string: #40a02b;
+  --syn-number: #fe640b;
+  --syn-comment: #7c7f93;
+  --syn-operator: #04a5e5;
+  --syn-def: #1e66f5;
+  --syn-builtin: #d20f39;
+  --syn-meta: #df8e1d;
+  --syn-line-number: #8c8fa1;
+  --syn-cursor: #dc8a78;
+
+  /* Shadows and scrims are ink; sheen is the lightest tone of the theme. */
+  --shadow-ink: var(--foreground);
+  --sheen: #ffffff;
 }
 
 .dark {
-  /* Dark: cyber-dark + electric cyan. Accents are Tailwind's 400 step. */
-  --ctp-red: #fb7185;
-  --ctp-peach: #fb923c;
-  --ctp-yellow: #fbbf24;
-  --ctp-green: #34d399;
-  --ctp-teal: #2dd4bf;
-  --ctp-sky: #38bdf8;
-  --ctp-sapphire: #22d3ee;
-  --ctp-blue: #60a5fa;
-  --ctp-lavender: #818cf8;
-  --ctp-mauve: #a78bfa;
-  --ctp-pink: #f472b6;
-  --ctp-text: #f4f4f5;
-  --ctp-subtext1: #d4d4d8;
-  --ctp-subtext0: #a1a1aa;
-  --ctp-overlay2: #a1a1aa;
-  --ctp-overlay1: #a1a1aa;
-  --ctp-overlay0: #71717a;
-  --ctp-surface2: #52525b;
-  --ctp-surface1: #ffffff33;
-  --ctp-surface0: #ffffff24;
-  --ctp-base: #05050a;
-  --ctp-mantle: #0c0c16;
-  --ctp-crust: #07070f;
-  --ctp-paper: #12121cc7;
-  --ctp-good: #34d399;
-  --ctp-warn: #facc15;
-  --ctp-bad: #f87171;
-  /* Editor: the docs' dark Pygments palette (Monokai-based). */
-  --syn-fg: #f8f8f2;
-  --syn-bg: #272822;
-  --syn-gutter: #1f1e1b;
-  --syn-gutter-border: #3b3a33;
-  --syn-line-number: #a8a28e;
-  --syn-selection: #49483e;
-  --syn-bracket: #66d9ef;
-  --syn-bracket-outline: #959077;
-  --syn-comment: #c0bda8;
-  --syn-keyword: #66d9ef;
-  --syn-number: #b794ff;
-  --syn-string: #e6db74;
-  --syn-operator: #ff4689;
-  --syn-def: #a6e22e;
-  --syn-variable: #f8f8f2;
-  --syn-builtin: #a6e22e;
-  --syn-meta: #a6e22e;
-  --syn-qualifier: #959077;
-  --syn-tag: #ff4689;
-  --shadow-ink: var(--ctp-crust);
-  --sheen: var(--ctp-text);
+  --background: #05050a;
+  --muted: #0c0c16;
+  --card: #12121cc7;
+  --popover: #0d0d18;
+  --border: #ffffff24;
+  --foreground: #f4f4f5;
+  --muted-foreground: #a1a1aa;
+
+  --primary: #22d3ee;
+  --primary-text: #22d3ee;
+  --success: #34d399;
+  --success-text: #34d399;
+  --warning: #fbbf24;
+  --warning-text: #fbbf24;
+  --danger: #fb7185;
+  --danger-text: #fb7185;
+  --highlight: #a78bfa;
+  --highlight-text: #a78bfa;
+  --info: #38bdf8;
+  --info-text: #38bdf8;
+  --on-solid: #05050a;
+
+  /* Code text: Catppuccin Mocha. */
+  --syn-fg: #cdd6f4;
+  --syn-keyword: #cba6f7;
+  --syn-string: #a6e3a1;
+  --syn-number: #fab387;
+  --syn-comment: #9399b2;
+  --syn-operator: #89dceb;
+  --syn-def: #89b4fa;
+  --syn-builtin: #f38ba8;
+  --syn-meta: #f9e2af;
+  --syn-line-number: #7f849c;
+  --syn-cursor: #f5e0dc;
+
+  --shadow-ink: #000000;
+  --sheen: var(--foreground);
 }
 
-/* Roles. Declared on both selectors so they re-resolve wherever .dark sits. */
+/* Derived steps and aliases. Declared on both selectors so they re-resolve
+   wherever .dark sits. */
 :root,
 .dark {
-  --bg: var(--ctp-base);
-  --bg-subtle: var(--ctp-mantle);
-  --fg: var(--ctp-text);
-  --muted-fg: var(--ctp-subtext0);
-  --card: var(--ctp-paper);
-  --border: var(--ctp-surface0);
-  --primary: var(--ctp-sapphire);
-  --primary-hover: color-mix(in srgb, var(--ctp-sapphire) 85%, var(--ctp-text));
-  --primary-fg: var(--ctp-paper);
-  --accent: color-mix(in srgb, var(--ctp-sapphire) 10%, transparent);
-  --accent-violet: var(--ctp-mauve);
-  --ring: color-mix(in srgb, var(--ctp-sapphire) 32%, transparent);
-  --good: var(--ctp-good);
-  --warn: var(--ctp-warn);
-  --bad: var(--ctp-bad);
-  --code-bg: var(--ctp-mantle);
-  --input-bg: var(--ctp-paper);
-  --panel-bg: var(--ctp-paper);
-  --terminal-bg: var(--ctp-paper);
+  --border-subtle: color-mix(in srgb, var(--border) 60%, transparent);
+
+  --primary-foreground: var(--on-solid);
+  --primary-subtle: color-mix(in srgb, var(--primary) 10%, transparent);
+  --primary-border: color-mix(in srgb, var(--primary) 30%, transparent);
+  --success-foreground: var(--on-solid);
+  --success-subtle: color-mix(in srgb, var(--success) 10%, transparent);
+  --success-border: color-mix(in srgb, var(--success) 30%, transparent);
+  --warning-foreground: var(--on-solid);
+  --warning-subtle: color-mix(in srgb, var(--warning) 10%, transparent);
+  --warning-border: color-mix(in srgb, var(--warning) 30%, transparent);
+  --danger-foreground: var(--on-solid);
+  --danger-subtle: color-mix(in srgb, var(--danger) 10%, transparent);
+  --danger-border: color-mix(in srgb, var(--danger) 30%, transparent);
+  --highlight-foreground: var(--on-solid);
+  --highlight-subtle: color-mix(in srgb, var(--highlight) 10%, transparent);
+  --highlight-border: color-mix(in srgb, var(--highlight) 30%, transparent);
+  --info-foreground: var(--on-solid);
+  --info-subtle: color-mix(in srgb, var(--info) 10%, transparent);
+  --info-border: color-mix(in srgb, var(--info) 30%, transparent);
+
   --shadow-card:
     0 1px 3px color-mix(in srgb, var(--shadow-ink) 6%, transparent),
     0 10px 25px -8px color-mix(in srgb, var(--shadow-ink) 8%, transparent);
 
-  /* ---------------------------------------------------------------------
-   * shadcn/ui token contract.
-   * ------------------------------------------------------------------- */
-  --background: var(--bg);
-  --foreground: var(--fg);
-  --card-foreground: var(--fg);
-  --popover: var(--card);
-  --popover-foreground: var(--fg);
-  --primary-foreground: var(--primary-fg);
-  --secondary: var(--bg-subtle);
-  --secondary-foreground: var(--fg);
-  --muted: var(--bg-subtle);
-  --muted-foreground: var(--muted-fg);
-  --accent-foreground: var(--primary);
-  --destructive: var(--bad);
-  --destructive-foreground: var(--primary-fg);
+  /* shadcn/ui aliases, for its primitives only. App code uses the tokens above. */
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--primary-subtle);
+  --accent-foreground: var(--primary-text);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--danger-foreground);
   --input: var(--border);
+  --ring: var(--primary-border);
   --radius: 0.75rem;
   --sidebar: var(--card);
-  --sidebar-foreground: var(--fg);
+  --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-fg);
+  --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--primary);
+  --sidebar-accent-foreground: var(--primary-text);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   --chart-1: var(--primary);
-  --chart-2: var(--good);
-  --chart-3: var(--warn);
-  --chart-4: var(--bad);
-  --chart-5: var(--muted-fg);
+  --chart-2: var(--success);
+  --chart-3: var(--warning);
+  --chart-4: var(--danger);
+  --chart-5: var(--highlight);
 }
 
-/* Dark role overrides: where dark assigns a role to a different slot. */
 .dark {
-  --primary-fg: var(--ctp-base);
-  --input: var(--ctp-surface1);
-  --input-bg: var(--ctp-crust);
-  --panel-bg: var(--ctp-mantle);
-  --terminal-bg: var(--ctp-crust);
   --shadow-card:
     0 1px 2px color-mix(in srgb, var(--shadow-ink) 40%, transparent),
     0 12px 32px -16px color-mix(in srgb, var(--shadow-ink) 70%, transparent);
@@ -221,65 +185,69 @@
 }
 
 @theme inline {
-  /* No Tailwind default palette: only the theme colours below exist. */
+  /* No Tailwind default palette: only the tokens below exist. */
   --color-*: initial;
-  /* Modal dimmer / shadow tint. */
+
+  --color-background: var(--background);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-border: var(--primary-border);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-text: var(--success-text);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-text: var(--warning-text);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-border: var(--warning-border);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-text: var(--danger-text);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-danger-border: var(--danger-border);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-text: var(--highlight-text);
+  --color-highlight-subtle: var(--highlight-subtle);
+  --color-highlight-border: var(--highlight-border);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-text: var(--info-text);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-border: var(--info-border);
+
+  /* Dimmer behind dialogs; the one token that takes an opacity (bg-scrim/60). */
   --color-scrim: var(--shadow-ink);
 
-  /* Palette slots: text-ctp-peach, bg-ctp-green/10, … */
-  --color-ctp-pink: var(--ctp-pink);
-  --color-ctp-mauve: var(--ctp-mauve);
-  --color-ctp-red: var(--ctp-red);
-  --color-ctp-peach: var(--ctp-peach);
-  --color-ctp-yellow: var(--ctp-yellow);
-  --color-ctp-green: var(--ctp-green);
-  --color-ctp-teal: var(--ctp-teal);
-  --color-ctp-sky: var(--ctp-sky);
-  --color-ctp-sapphire: var(--ctp-sapphire);
-  --color-ctp-blue: var(--ctp-blue);
-  --color-ctp-lavender: var(--ctp-lavender);
-  --color-ctp-text: var(--ctp-text);
-  --color-ctp-subtext1: var(--ctp-subtext1);
-  --color-ctp-subtext0: var(--ctp-subtext0);
-  --color-ctp-overlay2: var(--ctp-overlay2);
-  --color-ctp-overlay1: var(--ctp-overlay1);
-  --color-ctp-overlay0: var(--ctp-overlay0);
-  --color-ctp-surface2: var(--ctp-surface2);
-  --color-ctp-surface1: var(--ctp-surface1);
-  --color-ctp-surface0: var(--ctp-surface0);
-  --color-ctp-base: var(--ctp-base);
-  --color-ctp-mantle: var(--ctp-mantle);
-  --color-ctp-crust: var(--ctp-crust);
+  /* Code text. */
+  --color-syn-fg: var(--syn-fg);
+  --color-syn-keyword: var(--syn-keyword);
+  --color-syn-string: var(--syn-string);
+  --color-syn-number: var(--syn-number);
+  --color-syn-comment: var(--syn-comment);
+  --color-syn-operator: var(--syn-operator);
+  --color-syn-def: var(--syn-def);
+  --color-syn-builtin: var(--syn-builtin);
+  --color-syn-meta: var(--syn-meta);
 
-  --color-bg: var(--bg);
-  --color-bg-subtle: var(--bg-subtle);
-  --color-fg: var(--fg);
-  --color-muted-fg: var(--muted-fg);
-  --color-card: var(--card);
-  --color-border: var(--border);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-fg: var(--primary-fg);
-  --color-accent: var(--accent);
-  --color-good: var(--good);
-  --color-warn: var(--warn);
-  --color-bad: var(--bad);
-  --color-code-bg: var(--code-bg);
-  --color-input-bg: var(--input-bg);
-  --color-panel-bg: var(--panel-bg);
-  --color-terminal-bg: var(--terminal-bg);
-
-  /* shadcn colour names, so its utility classes resolve. */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  /* shadcn aliases, for src/components/ui primitives. */
   --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-  --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -351,8 +319,8 @@
     font-size: calc(1rem / var(--font-scale, 1));
   }
   body {
-    background: var(--bg);
-    color: var(--fg);
+    background: var(--background);
+    color: var(--foreground);
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
@@ -407,8 +375,8 @@
   }
   ::selection {
     background: var(--primary);
-    color: var(--primary-fg);
-    -webkit-text-fill-color: var(--primary-fg);
+    color: var(--primary-foreground);
+    -webkit-text-fill-color: var(--primary-foreground);
   }
 }
 
@@ -433,7 +401,7 @@
     width: 100%;
   }
   .prose-lesson code {
-    background: var(--code-bg);
+    background: var(--muted);
     border: 1px solid var(--border);
     border-radius: 0.3rem;
     padding: 0.1rem 0.32rem;
@@ -463,26 +431,26 @@
     overflow: hidden;
   }
   .prose-lesson thead {
-    background: var(--bg-subtle);
+    background: var(--muted);
   }
   .prose-lesson th {
     border-bottom: 1px solid var(--border);
     padding: 0.65rem 0.85rem;
     text-align: left;
     font-weight: 600;
-    color: var(--fg);
+    color: var(--foreground);
   }
   .prose-lesson td {
     border-bottom: 1px solid var(--border);
     padding: 0.65rem 0.85rem;
     vertical-align: top;
-    color: var(--fg);
+    color: var(--foreground);
   }
   .prose-lesson tr:last-child td {
     border-bottom: none;
   }
   .prose-lesson tr:nth-child(even) td {
-    background: color-mix(in srgb, var(--ctp-overlay2) 5%, transparent);
+    background: color-mix(in srgb, var(--muted-foreground) 5%, transparent);
   }
   .prose-lesson blockquote {
     border-left: 3px solid var(--primary);
@@ -627,21 +595,21 @@
 
 .dot-grid-bg {
   background:
-    radial-gradient(ellipse 80% 50% at 20% -10%, color-mix(in srgb, var(--ctp-sapphire) 7%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 85% 15%, color-mix(in srgb, var(--ctp-mauve) 5%, transparent), transparent 65%),
-    radial-gradient(circle, color-mix(in srgb, var(--ctp-text) 6%, transparent) 1px, transparent 1px),
-    var(--bg);
+    radial-gradient(ellipse 80% 50% at 20% -10%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 15%, color-mix(in srgb, var(--highlight) 5%, transparent), transparent 65%),
+    radial-gradient(circle, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    var(--background);
   background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
   background-position: center top, center top, center center, center center;
 }
 
 .dark .dot-grid-bg {
   background:
-    radial-gradient(ellipse 80% 50% at 20% -10%, color-mix(in srgb, var(--ctp-sapphire) 12%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 85% 15%, color-mix(in srgb, var(--ctp-mauve) 10%, transparent), transparent 65%),
-    radial-gradient(ellipse 50% 35% at 50% 100%, color-mix(in srgb, var(--ctp-sapphire) 7%, transparent), transparent 60%),
-    radial-gradient(circle, color-mix(in srgb, var(--ctp-text) 4%, transparent) 1px, transparent 1px),
-    var(--bg);
+    radial-gradient(ellipse 80% 50% at 20% -10%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 15%, color-mix(in srgb, var(--highlight) 10%, transparent), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 50% 100%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 60%),
+    radial-gradient(circle, color-mix(in srgb, var(--foreground) 4%, transparent) 1px, transparent 1px),
+    var(--background);
   background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 100% 100%;
   background-position: center top, center top, center bottom, center center, center center;
 }
@@ -649,7 +617,7 @@
 /* ---- Gradient text ------------------------------------- */
 
 .gradient-heading {
-  background: linear-gradient(135deg, var(--ctp-text) 0%, var(--ctp-subtext1) 45%, var(--ctp-sapphire) 100%);
+  background: linear-gradient(135deg, var(--foreground) 0%, var(--muted-foreground) 45%, var(--primary) 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -699,7 +667,7 @@
 /* ---- Glass card (glassmorphism) ---------------------------------------- */
 
 .glass-card {
-  background: color-mix(in srgb, var(--ctp-paper) 88%, transparent);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border: 1px solid var(--border);
@@ -707,7 +675,7 @@
 }
 
 .dark .glass-card {
-  background: var(--ctp-paper);
+  background: var(--card);
   box-shadow: 0 4px 20px -4px color-mix(in srgb, var(--shadow-ink) 50%, transparent);
 }
 
@@ -759,7 +727,7 @@
 .orb-2 {
   width: 380px;
   height: 380px;
-  background: var(--ctp-mauve);
+  background: var(--highlight);
   bottom: -80px;
   right: -80px;
   animation-delay: -7s;
@@ -768,7 +736,7 @@
 .orb-3 {
   width: 260px;
   height: 260px;
-  background: var(--ctp-pink);
+  background: var(--highlight);
   top: 40%;
   left: 60%;
   opacity: 0.08;
@@ -784,7 +752,7 @@
 /* Dotted "index card" paper texture behind the flashcard face. */
 .flashcard-surface {
   background-image: radial-gradient(
-    color-mix(in oklab, var(--muted-fg) 16%, transparent) 1px,
+    color-mix(in oklab, var(--muted-foreground) 16%, transparent) 1px,
     transparent 1px
   );
   background-size: 22px 22px;
@@ -793,7 +761,7 @@
 
 .dark .flashcard-surface {
   background-image: radial-gradient(
-    color-mix(in oklab, var(--muted-fg) 22%, transparent) 1px,
+    color-mix(in oklab, var(--muted-foreground) 22%, transparent) 1px,
     transparent 1px
   );
 }
@@ -873,7 +841,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  color: var(--muted-fg);
+  color: var(--muted-foreground);
 }
 
 /* ---- Nav enhancements -------------------------------------------------- */
@@ -883,8 +851,8 @@
      show through, so the blur (not opacity) creates the effect. The blur value
      lives in a custom property so both prefixed and standard properties emit. */
   --nav-frost: blur(30px) saturate(1.8);
-  background: color-mix(in srgb, var(--ctp-base) 55%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ctp-surface0) 50%, transparent);
+  background: color-mix(in srgb, var(--background) 55%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--border) 50%, transparent);
   -webkit-backdrop-filter: var(--nav-frost);
   backdrop-filter: var(--nav-frost);
 }
@@ -893,7 +861,7 @@
    fall back to an opaque panel instead of a see-through navbar. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .nav-glass {
-    background: color-mix(in srgb, var(--ctp-base) 96%, transparent);
+    background: color-mix(in srgb, var(--background) 96%, transparent);
   }
 }
 
@@ -971,8 +939,8 @@
 /* ---- Earned badge glow ------------------------------------------------- */
 
 .earned-badge-glow {
-  box-shadow: 0 0 10px oklch(from var(--good) l c h / 20%);
-  border-color: oklch(from var(--good) l c h / 30%);
+  box-shadow: 0 0 10px oklch(from var(--success) l c h / 20%);
+  border-color: oklch(from var(--success) l c h / 30%);
 }
 
 /* ---- Slow spin (404 compass) ------------------------------------------- */
@@ -1198,7 +1166,7 @@
 /* ---- Quiz prompt code & whitespace visibility -------------------------- */
 
 .quiz-prompt pre {
-  background: var(--code-bg);
+  background: var(--muted);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
@@ -1215,7 +1183,7 @@
   font-size: 0.875em;
   border-radius: 0.25rem;
   padding: 0.15rem 0.35rem;
-  background: var(--bg-subtle);
+  background: var(--muted);
   border: 1px solid var(--border);
 }
 
@@ -1252,14 +1220,14 @@ body {
    scoped under .cm-s-PyLabs (the `theme` passed to CodeMirror in code.tsx and
    playground-client.tsx) wins.
 
-   Colours are the --syn-* tokens declared with the palette (Python docs
-   Pygments palette, light and dark), so one rule set serves both flavours.
+   Text colours are the --syn-* tokens (Catppuccin Latte in light, Mocha in
+   dark); backgrounds are the site's own --muted and --border.
    ------------------------------------------------------------------------- */
 .cm-s-PyLabs.CodeMirror {
   height: auto !important;
   min-height: 3.5rem;
   color: var(--syn-fg);
-  background-color: var(--syn-bg);
+  background-color: var(--muted);
   font-family: Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
   font-size: 0.875rem;
   line-height: 1.55;
@@ -1282,28 +1250,28 @@ body {
   border-radius: 0;
 }
 .cm-s-PyLabs .CodeMirror-gutters {
-  background-color: var(--syn-gutter);
-  border-right: 1px solid var(--syn-gutter-border);
+  background-color: var(--muted);
+  border-right: 1px solid var(--border);
 }
 .cm-s-PyLabs .CodeMirror-linenumber {
   color: var(--syn-line-number);
 }
 .cm-s-PyLabs .CodeMirror-cursor {
-  border-left-color: var(--syn-fg);
+  border-left-color: var(--syn-cursor);
 }
 .cm-s-PyLabs .CodeMirror-selected,
 .cm-s-PyLabs .CodeMirror-focused .CodeMirror-selected {
-  background: var(--syn-selection) !important;
+  background: color-mix(in srgb, var(--syn-comment) 25%, transparent) !important;
 }
 .cm-s-PyLabs .CodeMirror-activeline-background {
   background: color-mix(in srgb, var(--syn-fg) 5%, transparent);
 }
 .cm-s-PyLabs .CodeMirror-matchingbracket {
-  color: var(--syn-bracket) !important;
-  outline: 1px solid var(--syn-bracket-outline);
+  color: var(--syn-fg) !important;
+  outline: 1px solid var(--syn-line-number);
 }
 
-/* Token colours: one rule set, both flavours, via --syn-*. */
+/* Token colours: one rule set for both themes, via --syn-*. */
 .cm-s-PyLabs .cm-comment {
   color: var(--syn-comment);
   font-style: italic;
@@ -1330,7 +1298,7 @@ body {
 }
 /* Stored variables (pygments .nv) */
 .cm-s-PyLabs .cm-variable-2 {
-  color: var(--syn-variable);
+  color: var(--syn-fg);
 }
 /* Built-in names like print and len (pygments .nb) */
 .cm-s-PyLabs .cm-builtin {
@@ -1341,23 +1309,17 @@ body {
   color: var(--syn-meta);
 }
 .cm-s-PyLabs .cm-qualifier {
-  color: var(--syn-qualifier);
+  color: var(--syn-comment);
 }
 .cm-s-PyLabs .cm-tag {
-  color: var(--syn-tag);
+  color: var(--syn-keyword);
   font-weight: bold;
 }
 .cm-s-PyLabs .cm-error-line {
-  background: color-mix(in oklab, var(--bad) 16%, transparent);
-}
-/* The dark Pygments palette sets keywords and tags in regular weight. */
-.dark .cm-s-PyLabs .cm-keyword,
-.dark .cm-s-PyLabs .cm-atom,
-.dark .cm-s-PyLabs .cm-tag {
-  font-weight: normal;
+  background: color-mix(in oklab, var(--danger) 16%, transparent);
 }
 .dark .cm-s-PyLabs .cm-error-line {
-  background: color-mix(in oklab, var(--bad) 24%, transparent);
+  background: color-mix(in oklab, var(--danger) 24%, transparent);
 }
 /* Playground split: the editor pane's width is a draggable percentage,
    passed down as --pane from the client component. lg+ is side-by-side. */

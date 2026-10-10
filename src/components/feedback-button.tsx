@@ -105,7 +105,7 @@ export function FeedbackButton() {
             aria-expanded={open}
             aria-controls="feedback-panel"
             data-testid="button-feedback-collapsed"
-            className="size-8.5 rounded-full shadow-lg opacity-60 hover:opacity-80 hover:scale-105 active:scale-95 transition-all duration-200 ring-2 ring-primary/25 hover:ring-primary/50 flex items-center justify-center p-0 cursor-pointer"
+            className="size-8.5 rounded-full shadow-lg opacity-60 hover:opacity-80 hover:scale-105 active:scale-95 transition-all duration-200 ring-2 ring-primary-border hover:ring-primary-border flex items-center justify-center p-0 cursor-pointer"
           >
             <MessageSquarePlus size={15} />
           </Button>
@@ -115,7 +115,7 @@ export function FeedbackButton() {
           side="top"
           sideOffset={12}
           style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
-          className="w-80 max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-y-auto p-4 rounded-xl border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl z-50"
+          className="w-80 max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-y-auto p-4 rounded-xl border border-border bg-card backdrop-blur-xl shadow-xl z-50"
           // The portal mounts after `open` commits, so an effect cannot reach the
           // textarea yet. Replace Radix's default first-tabbable focus (the Close
           // button) so keyboard users can type straight away.
@@ -133,28 +133,28 @@ export function FeedbackButton() {
         >
           <section id="feedback-panel" role="region" aria-labelledby="feedback-title" data-testid="panel-feedback">
             <div
-              className="animate-dropdown-item flex items-center justify-between pb-2 mb-2 border-b border-border/70"
+              className="animate-dropdown-item flex items-center justify-between pb-2 mb-2 border-b border-border"
               style={{ animationDelay: "0ms" }}
             >
-              <h2 id="feedback-title" className="text-sm font-semibold text-fg">Send feedback</h2>
+              <h2 id="feedback-title" className="text-sm font-semibold text-foreground">Send feedback</h2>
               <Button variant="ghost" size="sm" onClick={close} aria-label="Close feedback" className="h-7 w-7 p-0 cursor-pointer"><X size={14} /></Button>
             </div>
             <p
               id="feedback-privacy"
-              className="animate-dropdown-item text-xs text-muted-fg leading-relaxed"
+              className="animate-dropdown-item text-xs text-muted-foreground leading-relaxed"
               style={{ animationDelay: "30ms" }}
             >
               Messages and optional screenshots are kept for 30 days with basic browser details. Remove passwords and personal information before sending.
             </p>
-            <p role="status" aria-live="polite" className="mt-2 text-sm text-good font-medium" data-testid="text-feedback-sent">{sent ? "Thanks for your feedback!" : processingImage ? "Preparing screenshot…" : ""}</p>
-            {error ? <p role="alert" className="mt-2 text-xs text-bad">{error}</p> : null}
+            <p role="status" aria-live="polite" className="mt-2 text-sm text-success-text font-medium" data-testid="text-feedback-sent">{sent ? "Thanks for your feedback!" : processingImage ? "Preparing screenshot…" : ""}</p>
+            {error ? <p role="alert" className="mt-2 text-xs text-danger-text">{error}</p> : null}
             {!sent ? (
               <>
                 <div
                   className="animate-dropdown-item mt-3"
                   style={{ animationDelay: "60ms" }}
                 >
-                  <label htmlFor="feedback-message" className="block text-xs font-medium text-fg">Your feedback</label>
+                  <label htmlFor="feedback-message" className="block text-xs font-medium text-foreground">Your feedback</label>
                   <textarea
                     ref={messageRef}
                     id="feedback-message"
@@ -167,7 +167,7 @@ export function FeedbackButton() {
                       if (file) { event.preventDefault(); void attach(file); }
                     }}
                     placeholder="What could be better?"
-                    className="mt-1 w-full resize-y rounded-lg border border-border bg-bg px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-primary transition-colors"
+                    className="mt-1 w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-primary transition-colors"
                     rows={3}
                     maxLength={2000}
                     data-testid="input-feedback"
@@ -186,13 +186,13 @@ export function FeedbackButton() {
                   style={{ animationDelay: "90ms" }}
                 >
                   {screenshot ? (
-                    <div className="relative rounded-lg border border-border p-1 bg-bg-subtle/50">
+                    <div className="relative rounded-lg border border-border p-1 bg-muted">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={screenshot} alt="Screenshot to be sent with feedback" className="max-h-28 w-full rounded object-contain" />
-                      <Button type="button" variant="ghost" size="sm" onClick={() => setScreenshot(null)} aria-label="Remove screenshot" className="absolute top-1 right-1 bg-card/90 shadow-sm cursor-pointer"><Trash2 size={14} /></Button>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => setScreenshot(null)} aria-label="Remove screenshot" className="absolute top-1 right-1 bg-card shadow-sm cursor-pointer"><Trash2 size={14} /></Button>
                     </div>
                   ) : (
-                    <Button variant="ghost" size="sm" type="button" disabled={processingImage || isPending} onClick={() => fileInputRef.current?.click()} className="cursor-pointer text-xs text-muted-fg hover:text-fg"><Camera size={13} className="mr-1" />Attach screenshot</Button>
+                    <Button variant="ghost" size="sm" type="button" disabled={processingImage || isPending} onClick={() => fileInputRef.current?.click()} className="cursor-pointer text-xs text-muted-foreground hover:text-foreground"><Camera size={13} className="mr-1" />Attach screenshot</Button>
                   )}
                 </div>
                 <div

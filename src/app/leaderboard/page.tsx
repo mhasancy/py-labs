@@ -57,7 +57,7 @@ export default async function LeaderboardPage() {
         title="Leaderboard"
         lead="Ranked by XP, then lessons completed and learner name."
       />
-      <p className="text-sm text-muted-fg" data-testid="leaderboard-refresh-note">
+      <p className="text-sm text-muted-foreground" data-testid="leaderboard-refresh-note">
         {refreshNote}
         {yourRank ? ` Your current rank: #${yourRank.toLocaleString()}.` : ""}
       </p>
@@ -69,16 +69,16 @@ export default async function LeaderboardPage() {
           const isSecond = row.position === 2;
 
           const podiumStyle = isFirst
-            ? "border-ctp-yellow/40 bg-gradient-to-b from-ctp-yellow/10 via-card to-card shadow-lg shadow-ctp-yellow/5"
+            ? "border-warning-border bg-gradient-to-b from-warning-subtle via-card to-card shadow-lg shadow-warning-border"
             : isSecond
-              ? "border-ctp-surface2/40 bg-gradient-to-b from-ctp-overlay0/15 via-card to-card"
-              : "border-ctp-peach/40 bg-gradient-to-b from-ctp-peach/10 via-card to-card";
+              ? "border-border-subtle bg-gradient-to-b from-muted via-card to-card"
+              : "border-warning-border bg-gradient-to-b from-warning-subtle via-card to-card";
 
           const iconColor = isFirst
-            ? "text-ctp-yellow"
+            ? "text-warning-text"
             : isSecond
-              ? "text-muted-fg"
-              : "text-ctp-peach";
+              ? "text-muted-foreground"
+              : "text-warning-text";
 
           return (
             <Card
@@ -89,35 +89,35 @@ export default async function LeaderboardPage() {
                 <span
                   className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                     isFirst
-                      ? "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/40"
+                      ? "bg-warning-subtle text-warning-text border border-warning-border"
                       : isSecond
-                        ? "bg-ctp-overlay0/25 text-fg border border-ctp-surface2/40"
-                        : "bg-ctp-peach/15 text-ctp-peach border border-ctp-peach/40"
+                        ? "bg-muted text-foreground border border-border-subtle"
+                        : "bg-warning-subtle text-warning-text border border-warning-border"
                   }`}
                 >
                   #{row.position} {isFirst ? "Champion" : isSecond ? "Runner-up" : "Third"}
                 </span>
-                <div className={`p-2 rounded-xl bg-card/80 border border-border/60 ${iconColor}`}>
+                <div className={`p-2 rounded-xl bg-card border border-border-subtle ${iconColor}`}>
                   <Icon size={20} />
                 </div>
               </div>
               <div className="mt-5">
-                <p className="truncate text-lg font-bold text-fg">
+                <p className="truncate text-lg font-bold text-foreground">
                   {row.name}
                   {row.isYou ? (
-                    <span className="ml-2 text-xs font-semibold text-primary rounded-md bg-primary/15 px-2 py-0.5">You</span>
+                    <span className="ml-2 text-xs font-semibold text-primary-text rounded-md bg-primary-subtle px-2 py-0.5">You</span>
                   ) : null}
                 </p>
-                <p className="mt-1 text-xs text-muted-fg font-medium">
+                <p className="mt-1 text-xs text-muted-foreground font-medium">
                   {plural(row.lessonsCompleted, "lesson")} ·{" "}
                   {plural(row.exercisesPassed, "exercise")}
                   {row.otherXp > 0 ? ` · ${row.otherXp.toLocaleString()} other` : ""}
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-border/50 flex items-center justify-between">
-                <span className="text-xs text-muted-fg font-medium">Total Score</span>
-                <span className="text-xl font-bold tabular-nums text-fg">
-                  {row.xp.toLocaleString()} <span className="text-xs text-primary font-semibold">XP</span>
+              <div className="mt-4 pt-3 border-t border-border-subtle flex items-center justify-between">
+                <span className="text-xs text-muted-foreground font-medium">Total Score</span>
+                <span className="text-xl font-bold tabular-nums text-foreground">
+                  {row.xp.toLocaleString()} <span className="text-xs text-primary-text font-semibold">XP</span>
                 </span>
               </div>
             </Card>
@@ -127,16 +127,16 @@ export default async function LeaderboardPage() {
       <Card className="overflow-hidden p-0">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-left text-sm border-collapse">
-            <thead className="bg-bg-subtle text-xs text-muted-fg">
+            <thead className="bg-muted text-xs text-muted-foreground">
               {/* Group header row */}
-              <tr className="border-b border-border/60">
+              <tr className="border-b border-border-subtle">
                 <th className="px-4 pt-3 pb-0 font-semibold" rowSpan={2}>Rank</th>
                 <th className="px-4 pt-3 pb-0 font-semibold" rowSpan={2}>Name</th>
                 <th className="px-4 pt-3 pb-0 font-semibold tabular-nums text-right" rowSpan={2}>Total XP</th>
                 {/* Activity group */}
                 <th
                   colSpan={3}
-                  className="px-4 pt-2 pb-0 text-center text-3xs font-bold uppercase tracking-wider text-muted-fg/60 border-b border-border/40"
+                  className="px-4 pt-2 pb-0 text-center text-3xs font-bold uppercase tracking-wider text-muted-foreground border-b border-border-subtle"
                 >
                   Activity
                 </th>
@@ -155,9 +155,9 @@ export default async function LeaderboardPage() {
                 <tr
                   key={row.userId}
                   data-testid={`row-leaderboard-${row.userId}`}
-                  className={`border-t border-border row-sweep ${row.isYou ? "bg-primary/10" : ""}`}
+                  className={`border-t border-border row-sweep ${row.isYou ? "bg-primary-subtle" : ""}`}
                 >
-                  <td className="px-4 py-3 font-medium tabular-nums text-muted-fg">
+                  <td className="px-4 py-3 font-medium tabular-nums text-muted-foreground">
                     #{row.position}
                   </td>
                   <td className="px-4 py-3 font-medium">
@@ -169,38 +169,38 @@ export default async function LeaderboardPage() {
                     ) : null}
                   </td>
                   {/* Total XP */}
-                  <td className="px-4 py-3 tabular-nums font-bold text-primary text-right whitespace-nowrap">
+                  <td className="px-4 py-3 tabular-nums font-bold text-primary-text text-right whitespace-nowrap">
                     {row.xp.toLocaleString()}
-                    <span className="ml-0.5 text-3xs font-semibold text-primary/70">XP</span>
+                    <span className="ml-0.5 text-3xs font-semibold text-primary-text">XP</span>
                   </td>
                   {/* Lessons */}
                   <td className="px-3 py-3 tabular-nums text-center">
                     {row.lessonsCompleted > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-bg-subtle px-2 py-0.5 text-xs font-semibold text-fg">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">
                         {row.lessonsCompleted}
                       </span>
                     ) : (
-                      <span className="text-muted-fg/40">—</span>
+                      <span className="text-muted-foreground">—</span>
                     )}
                   </td>
                   {/* Exercises */}
                   <td className="px-3 py-3 tabular-nums text-center">
                     {row.exercisesPassed > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-bg-subtle px-2 py-0.5 text-xs font-semibold text-fg">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">
                         {row.exercisesPassed}
                       </span>
                     ) : (
-                      <span className="text-muted-fg/40">—</span>
+                      <span className="text-muted-foreground">—</span>
                     )}
                   </td>
                   {/* Quizzes taken */}
                   <td className="px-3 py-3 tabular-nums text-center">
                     {row.quizzesTaken > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-bg-subtle px-2 py-0.5 text-xs font-semibold text-fg">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">
                         {row.quizzesTaken}
                       </span>
                     ) : (
-                      <span className="text-muted-fg/40">—</span>
+                      <span className="text-muted-foreground">—</span>
                     )}
                   </td>
                   {/* Accuracy */}
@@ -208,26 +208,26 @@ export default async function LeaderboardPage() {
                     {row.quizzesTaken > 0 ? (
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold tabular-nums ${
                         row.accuracy >= 80
-                          ? "bg-good/15 text-good"
+                          ? "bg-success-subtle text-success-text"
                           : row.accuracy >= 50
-                            ? "bg-warn/15 text-warn"
-                            : "bg-bg-subtle text-muted-fg"
+                            ? "bg-warning-subtle text-warning-text"
+                            : "bg-muted text-muted-foreground"
                       }`}>
                         {row.accuracy}%
                       </span>
                     ) : (
-                      <span className="text-muted-fg/40">—</span>
+                      <span className="text-muted-foreground">—</span>
                     )}
                   </td>
                   {/* Platform XP */}
                   <td className="px-4 py-3 tabular-nums text-right">
                     {row.otherXp > 0 ? (
-                      <span className="inline-flex items-center gap-0.5 rounded bg-bg-subtle px-2 py-0.5 text-xs font-medium text-muted-fg">
+                      <span className="inline-flex items-center gap-0.5 rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                         {row.otherXp.toLocaleString()}
                         <span className="text-3xs">XP</span>
                       </span>
                     ) : (
-                      <span className="text-muted-fg/40">—</span>
+                      <span className="text-muted-foreground">—</span>
                     )}
                   </td>
                 </tr>

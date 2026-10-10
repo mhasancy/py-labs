@@ -53,27 +53,27 @@ export default async function ReferenceGroupPage({
                 data-testid={`link-reference-${entry.id}`}
               >
                 <span className="min-w-0 flex-1">
-                  <code className="font-semibold text-primary">
+                  <code className="font-semibold text-primary-text">
                     {entry.name}
                   </code>
-                  <span className="mt-1 block overflow-x-auto font-mono text-xs text-muted-fg">
+                  <span className="mt-1 block overflow-x-auto font-mono text-xs text-muted-foreground">
                     {entry.signature}
                   </span>
-                  <span className="mt-1.5 block text-sm leading-relaxed text-muted-fg">
+                  <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">
                     {entry.summary}
                   </span>
                 </span>
-                <ArrowRight size={17} className="mt-1 shrink-0 text-muted-fg" />
+                <ArrowRight size={17} className="mt-1 shrink-0 text-muted-foreground" />
               </Link>
             </li>
           ))}
         </ul>
       </div>
       <Card className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-fg">Looking for something else?</p>
+        <p className="text-sm text-muted-foreground">Looking for something else?</p>
         <Link
           href="/reference"
-          className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-1 text-sm font-medium text-primary-text hover:underline"
         >
           All reference groups <ArrowRight size={15} />
         </Link>

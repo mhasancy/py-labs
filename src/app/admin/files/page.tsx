@@ -49,11 +49,11 @@ export default async function AdminFilesPage() {
     return (
       <div className="mx-auto max-w-xl">
         <Card className="p-6 text-center">
-          <ShieldAlert size={30} className="mx-auto text-warn" />
+          <ShieldAlert size={30} className="mx-auto text-warning-text" />
           <h1 className="mt-4 text-2xl font-semibold">
             You need an admin account
           </h1>
-          <p className="mt-2 text-sm text-muted-fg">
+          <p className="mt-2 text-sm text-muted-foreground">
             This console is only available to administrators.
           </p>
         </Card>
@@ -94,32 +94,32 @@ export default async function AdminFilesPage() {
 
       <div className="space-y-4">
         {/* Cloudflare Storage Shield — compact full-width bar */}
-        <Card className="border border-primary/20 bg-card/60 px-5 py-4" data-testid="card-storage-quota">
+        <Card className="border border-primary-border bg-card px-5 py-4" data-testid="card-storage-quota">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {/* Icon + title + backend */}
             <div className="flex items-center gap-3 shrink-0">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary-text">
                 <Cloud size={16} />
               </div>
               <div>
                 <h2 className="text-sm font-semibold leading-tight">Cloudflare Storage Shield</h2>
-                <p className="text-2xs text-muted-fg">
-                  Backend: <strong className="text-fg">{storageBackendLabel(globalStatus.backend)}</strong>
+                <p className="text-2xs text-muted-foreground">
+                  Backend: <strong className="text-foreground">{storageBackendLabel(globalStatus.backend)}</strong>
                   {process.env.R2_BUCKET_NAME ? ` · ${process.env.R2_BUCKET_NAME}` : ""}
                 </p>
                 <div className="mt-1">
                   {globalStatus.isExceeded ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-bad/30 bg-bad/10 px-2 py-0.5 text-3xs font-semibold text-bad">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-danger-border bg-danger-subtle px-2 py-0.5 text-3xs font-semibold text-danger-text">
                       <AlertTriangle size={10} />
                       {globalStatus.isEmergencyPaused ? "Locked" : "Paused"}
                     </span>
                   ) : globalStatus.percentUsed > 85 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-warn/30 bg-warn/10 px-2 py-0.5 text-3xs font-semibold text-warn">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-warning-border bg-warning-subtle px-2 py-0.5 text-3xs font-semibold text-warning-text">
                       <AlertTriangle size={10} />
                       Warning
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-good/30 bg-good/10 px-2 py-0.5 text-3xs font-semibold text-good">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-success-border bg-success-subtle px-2 py-0.5 text-3xs font-semibold text-success-text">
                       <CheckCircle2 size={10} />
                       Healthy
                     </span>
@@ -148,9 +148,9 @@ export default async function AdminFilesPage() {
           </div>
 
           {globalStatus.pauseReason ? (
-            <div className="mt-3 rounded-lg border border-bad/30 bg-bad/10 p-3 text-xs text-bad">
+            <div className="mt-3 rounded-lg border border-danger-border bg-danger-subtle p-3 text-xs text-danger-text">
               <p className="font-semibold">Upload Protection Active</p>
-              <p className="mt-0.5 leading-relaxed text-bad/90">{globalStatus.pauseReason}</p>
+              <p className="mt-0.5 leading-relaxed text-danger-text">{globalStatus.pauseReason}</p>
             </div>
           ) : null}
         </Card>
@@ -159,17 +159,17 @@ export default async function AdminFilesPage() {
         {files.length ? (
           <Card className="p-5 sm:p-6">
             <div className="flex items-center gap-2">
-              <HardDrive size={18} className="text-primary" />
+              <HardDrive size={18} className="text-primary-text" />
               <div>
                 <h2 className="text-xl font-semibold">Shared with admin</h2>
-                <p className="mt-1 text-sm text-muted-fg">
+                <p className="mt-1 text-sm text-muted-foreground">
                   Up to 200 recent files whose owners granted administrator access.
                 </p>
               </div>
             </div>
-            <div className="mt-5 overflow-x-auto rounded-xl border border-border/70">
+            <div className="mt-5 overflow-x-auto rounded-xl border border-border">
               <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="bg-bg-subtle/60 text-xs text-muted-fg">
+                <thead className="bg-muted text-xs text-muted-foreground">
                   <tr>
                     <th className="whitespace-nowrap px-3 py-2.5 font-medium">Owner</th>
                     <th className="whitespace-nowrap px-3 py-2.5 font-medium">File</th>
@@ -183,13 +183,13 @@ export default async function AdminFilesPage() {
                   {files.map((file) => (
                     <tr
                       key={file.id}
-                      className="border-t border-border transition-colors hover:bg-bg-subtle/40"
+                      className="border-t border-border transition-colors hover:bg-muted"
                       data-testid={`row-admin-file-${file.id}`}
                     >
                       <td className="px-3 py-3 align-middle">
                         <Link
                           href={`/admin/users/${file.userId}`}
-                          className="font-medium text-primary hover:underline"
+                          className="font-medium text-primary-text hover:underline"
                         >
                           {file.userName}
                         </Link>
@@ -205,10 +205,10 @@ export default async function AdminFilesPage() {
                       <td className="px-3 py-3 align-middle">
                         <Badge>{file.kind}</Badge>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3 align-middle tabular-nums text-muted-fg">
+                      <td className="whitespace-nowrap px-3 py-3 align-middle tabular-nums text-muted-foreground">
                         {formatBytes(file.size)}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3 align-middle text-muted-fg">
+                      <td className="whitespace-nowrap px-3 py-3 align-middle text-muted-foreground">
                         <span className="block tabular-nums">
                           {formatTimeOnly(file.createdAt)}
                         </span>
@@ -220,7 +220,7 @@ export default async function AdminFilesPage() {
                         <div className="flex items-center gap-3 whitespace-nowrap">
                           <a
                             href={`/api/files/${file.id}`}
-                            className="text-sm text-primary hover:underline"
+                            className="text-sm text-primary-text hover:underline"
                             data-testid={`link-admin-download-${file.id}`}
                           >
                             Download
@@ -255,15 +255,15 @@ function QuotaMetric({
   percent: number;
 }) {
   return (
-    <div className="rounded-lg border border-border/70 bg-bg-subtle/40 p-3">
+    <div className="rounded-lg border border-border bg-muted p-3">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold text-fg">{label}</span>
-        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-primary">
+        <span className="text-xs font-semibold text-foreground">{label}</span>
+        <span className="rounded bg-primary-subtle px-1.5 py-0.5 text-xs font-semibold tabular-nums text-primary-text">
           {percent.toFixed(1)}%
         </span>
       </div>
       <Progress className="mt-2" value={percent} label={`${label} used`} />
-      <p className="mt-1.5 inline-block rounded bg-primary/10 px-1.5 py-0.5 text-2xs tabular-nums text-primary/80">{value}</p>
+      <p className="mt-1.5 inline-block rounded bg-primary-subtle px-1.5 py-0.5 text-2xs tabular-nums text-primary-text">{value}</p>
     </div>
   );
 }

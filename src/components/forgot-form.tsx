@@ -70,7 +70,7 @@ export function ForgotForm() {
       <Card className="mx-auto w-full max-w-md space-y-5 p-6 sm:p-8">
         <header className="space-y-1.5">
           <h1 className="text-2xl font-semibold">Recover your ID</h1>
-          <p className="text-sm text-muted-fg">
+          <p className="text-sm text-muted-foreground">
             Enter your username first. You will choose from the recovery methods
             that are ready on that ID.
           </p>
@@ -101,9 +101,9 @@ export function ForgotForm() {
             Find recovery methods
           </Button>
         </form>
-        <p className="text-center text-sm text-muted-fg">
+        <p className="text-center text-sm text-muted-foreground">
           Remembered it?{" "}
-          <Link href="/signin" className="font-medium text-primary hover:underline">
+          <Link href="/signin" className="font-medium text-primary-text hover:underline">
             Sign in
           </Link>
         </p>
@@ -119,7 +119,7 @@ export function ForgotForm() {
         </Notice>
         <a
           href="/forgot"
-          className="block text-center text-sm font-medium text-primary hover:underline"
+          className="block text-center text-sm font-medium text-primary-text hover:underline"
         >
           Try another ID
         </a>
@@ -142,17 +142,17 @@ export function ForgotForm() {
         }
       >
         <div
-          className="rounded-lg border border-border bg-bg-subtle/60 p-3 text-sm"
+          className="rounded-lg border border-border bg-muted p-3 text-sm"
           data-testid="sample-sms"
         >
           <p className="flex items-center gap-1.5 font-medium">
-            <MessageSquareText size={14} className="text-primary" /> The message
+            <MessageSquareText size={14} className="text-primary-text" /> The message
             looks like:
           </p>
           <p className="mt-1 rounded bg-card px-2.5 py-1.5 font-mono text-xs">
             PyLabs code: 123456. It expires in 10 minutes.
           </p>
-          <p className="mt-1.5 flex items-center gap-1 text-xs text-warn">
+          <p className="mt-1.5 flex items-center gap-1 text-xs text-warning-text">
             <AlertTriangle size={12} /> 123456 is a sample, not your real code.
           </p>
         </div>
@@ -276,7 +276,7 @@ export function ForgotForm() {
     <Shell>
       <header className="space-y-1.5">
         <h1 className="text-2xl font-semibold">Choose how to recover</h1>
-        <p className="text-sm text-muted-fg inline-flex items-center gap-1.5">
+        <p className="text-sm text-muted-foreground inline-flex items-center gap-1.5">
           <span>Recovery methods ready for</span>
           <UserHandle username={start.username} size="sm" />
         </p>
@@ -326,7 +326,7 @@ export function ForgotForm() {
               </Button>
             </form>
             {phoneStart && !phoneStart.ok ? (
-              <p className="mt-2 text-sm font-medium text-bad" role="alert">
+              <p className="mt-2 text-sm font-medium text-danger-text" role="alert">
                 {phoneStart.message}
               </p>
             ) : null}
@@ -370,10 +370,10 @@ export function ForgotForm() {
 
       <div className="border-t border-border pt-5">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <HelpCircle size={16} className="text-primary" />
+          <HelpCircle size={16} className="text-primary-text" />
           Don’t remember or cannot use these methods?
         </h2>
-        <p className="mt-1 text-sm text-muted-fg">
+        <p className="mt-1 text-sm text-muted-foreground">
           Ask an administrator to approve a one-time reset in this browser.
           Approval does not reveal your files or profile secrets.
         </p>
@@ -408,7 +408,7 @@ export function ForgotForm() {
         ) : !approvedAdmin ? (
           <form action={requestSubmit} className="mt-3 space-y-3">
             {start.admin.status === "pending" ? (
-              <p className="text-sm text-muted-fg" data-testid="text-admin-recovery-pending-elsewhere">
+              <p className="text-sm text-muted-foreground" data-testid="text-admin-recovery-pending-elsewhere">
                 A request for this account is waiting from another browser. If
                 that was not you, send a new request from this browser. It
                 replaces the other one, and you will get a reference code to
@@ -433,8 +433,8 @@ export function ForgotForm() {
                 role={request.ok ? "status" : "alert"}
                 className={
                   request.ok
-                    ? "text-sm font-medium text-good"
-                    : "text-sm font-medium text-bad"
+                    ? "text-sm font-medium text-success-text"
+                    : "text-sm font-medium text-danger-text"
                 }
                 data-testid="text-admin-recovery-request"
               >
@@ -463,7 +463,7 @@ export function ForgotForm() {
 
       <a
         href="/forgot"
-        className="block text-center text-sm font-medium text-primary hover:underline"
+        className="block text-center text-sm font-medium text-primary-text hover:underline"
       >
         Start over with another ID
       </a>
@@ -566,8 +566,8 @@ function AdminCooldownRequest({
           role={state.ok ? "status" : "alert"}
           className={
             state.ok
-              ? "text-sm font-medium text-good"
-              : "text-sm font-medium text-bad"
+              ? "text-sm font-medium text-success-text"
+              : "text-sm font-medium text-danger-text"
           }
           data-testid="text-admin-recovery-request"
         >
@@ -582,7 +582,7 @@ function ActionError({ state }: { state: ActionResult | null }) {
   return state && !state.ok ? (
     <p
       role="alert"
-      className="rounded-lg border border-bad/35 bg-bad/10 px-3 py-2 text-sm text-bad"
+      className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
       data-testid="text-recovery-error"
     >
       {state.message}
@@ -616,11 +616,11 @@ function MethodCard({
 }) {
   return (
     <div
-      className="rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/35 hover:bg-accent/45"
+      className="rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary-border hover:bg-accent"
       role="listitem"
     >
       <h2 className="font-semibold">{title}</h2>
-      <p className="mt-1 mb-3 text-sm text-muted-fg">{detail}</p>
+      <p className="mt-1 mb-3 text-sm text-muted-foreground">{detail}</p>
       {children}
     </div>
   );
@@ -639,7 +639,7 @@ function ResetShell({
     <Card className="mx-auto w-full max-w-md space-y-5 p-6 sm:p-8">
       <header className="space-y-1.5">
         <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="text-sm text-muted-fg">{lead}</p>
+        <p className="text-sm text-muted-foreground">{lead}</p>
       </header>
       {children}
     </Card>
@@ -666,9 +666,9 @@ function Notice({
   children: React.ReactNode;
 }) {
   const styles = {
-    good: "border-good/35 bg-good/10 text-good",
-    warn: "border-warn/35 bg-warn/10 text-warn",
-    bad: "border-bad/35 bg-bad/10 text-bad",
+    good: "border-success-border bg-success-subtle text-success-text",
+    warn: "border-warning-border bg-warning-subtle text-warning-text",
+    bad: "border-danger-border bg-danger-subtle text-danger-text",
   }[tone];
   const Icon = icon === "warn" ? AlertTriangle : Info;
   return (

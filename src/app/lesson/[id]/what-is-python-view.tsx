@@ -133,7 +133,7 @@ const REAL_WORLD_DOMAINS: {
     icon: Sparkles,
     desc: (
       <>
-        Tools such as <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">TensorFlow</code> and <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">PyTorch</code> help people build programs that learn from examples.
+        Tools such as <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs">TensorFlow</code> and <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs">PyTorch</code> help people build programs that learn from examples.
       </>
     ),
   },
@@ -142,7 +142,7 @@ const REAL_WORLD_DOMAINS: {
     icon: Cpu,
     desc: (
       <>
-        Tools such as <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">NumPy</code> and <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">pandas</code> help people work with large amounts of data.
+        Tools such as <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs">NumPy</code> and <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs">pandas</code> help people work with large amounts of data.
       </>
     ),
   },
@@ -151,7 +151,7 @@ const REAL_WORLD_DOMAINS: {
     icon: Globe,
     desc: (
       <>
-        Tools such as <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">Django</code> and <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">Flask</code> help people build websites and web services.
+        Tools such as <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs">Django</code> and <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs">Flask</code> help people build websites and web services.
       </>
     ),
   },
@@ -165,7 +165,7 @@ const REAL_WORLD_DOMAINS: {
     icon: Gamepad2,
     desc: (
       <>
-        <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">Pygame</code> lets you build simple 2D games, a great first project.
+        <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs">Pygame</code> lets you build simple 2D games, a great first project.
       </>
     ),
   },
@@ -219,7 +219,7 @@ const DID_YOU_KNOW: {
     title: "A poem inside Python",
     desc: (
       <>
-        Type <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">import this</code> and Python prints &quot;The Zen of Python&quot;, a short list of ideas for writing good code.
+        Type <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">import this</code> and Python prints &quot;The Zen of Python&quot;, a short list of ideas for writing good code.
       </>
     ),
   },
@@ -227,7 +227,7 @@ const DID_YOU_KNOW: {
     title: "A hidden comic",
     desc: (
       <>
-        Type <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">import antigravity</code> and Python opens a comic from xkcd in your web browser.
+        Type <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">import antigravity</code> and Python opens a comic from xkcd in your web browser.
       </>
     ),
   },
@@ -239,7 +239,7 @@ const DID_YOU_KNOW: {
     title: "Errors are clues",
     desc: (
       <>
-        When something breaks, Python tells you the line and the kind of problem. Try the <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">Oops!</code> example above.
+        When something breaks, Python tells you the line and the kind of problem. Try the <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">Oops!</code> example above.
       </>
     ),
   },
@@ -265,7 +265,7 @@ const INSTINCT_QUESTIONS: {
     correctIdx: 0,
     explanation: (
       <>
-        No quotation marks means Python does the maths. With quotes it would print the text <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">2 + 3</code>.
+        No quotation marks means Python does the maths. With quotes it would print the text <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">2 + 3</code>.
       </>
     ),
   },
@@ -277,7 +277,7 @@ const INSTINCT_QUESTIONS: {
     correctIdx: 1,
     explanation: (
       <>
-        Multiplying text with <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">*</code> repeats it.
+        Multiplying text with <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">*</code> repeats it.
       </>
     ),
   },
@@ -289,7 +289,7 @@ const INSTINCT_QUESTIONS: {
     correctIdx: 1,
     explanation: (
       <>
-        The second line stores a new value in <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">x</code>, and <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">print</code> shows it.
+        The second line stores a new value in <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">x</code>, and <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">print</code> shows it.
       </>
     ),
   },
@@ -350,7 +350,7 @@ const KEY_TAKEAWAYS: React.ReactNode[] = [
   ),
   (
     <>
-      First released in 1991 by Guido van Rossum; guided by &apos;The Zen of Python&apos; (<code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">import this</code>): simple is better than complex.
+      First released in 1991 by Guido van Rossum; guided by &apos;The Zen of Python&apos; (<code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">import this</code>): simple is better than complex.
     </>
   ),
   (
@@ -365,7 +365,7 @@ const KEY_TAKEAWAYS: React.ReactNode[] = [
   ),
   (
     <>
-      Used for AI (<code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">PyTorch</code>), data science (<code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">Pandas</code>) and websites.
+      Used for AI (<code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">PyTorch</code>), data science (<code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">Pandas</code>) and websites.
     </>
   ),
 ];
@@ -410,11 +410,11 @@ const TOKEN_DETAILS: Record<string, {
     badge: "Built-in Command",
     desc: (
       <>
-        <code className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 font-mono text-primary text-xs font-semibold">print</code> is a built-in Python command. It tells the computer: show whatever is inside my brackets on the screen. Think of it as a megaphone.
+        <code className="px-1.5 py-0.5 rounded bg-primary-subtle border border-primary-border font-mono text-primary-text text-xs font-semibold">print</code> is a built-in Python command. It tells the computer: show whatever is inside my brackets on the screen. Think of it as a megaphone.
       </>
     ),
-    activeClass: "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md",
-    inactiveClass: "bg-primary/10 text-primary hover:bg-primary/20",
+    activeClass: "bg-primary text-primary-foreground ring-4 ring-primary-border scale-105 shadow-md",
+    inactiveClass: "bg-primary-subtle text-primary-text hover:bg-primary-subtle",
   },
   open: {
     label: "(",
@@ -422,11 +422,11 @@ const TOKEN_DETAILS: Record<string, {
     badge: "Opening Bracket",
     desc: (
       <>
-        Brackets hold the things you give to a command. They always come in pairs, one to open (<code className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 font-mono text-primary text-xs font-semibold">(</code>) and one to close (<code className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 font-mono text-primary text-xs font-semibold">)</code>).
+        Brackets hold the things you give to a command. They always come in pairs, one to open (<code className="px-1.5 py-0.5 rounded bg-primary-subtle border border-primary-border font-mono text-primary-text text-xs font-semibold">(</code>) and one to close (<code className="px-1.5 py-0.5 rounded bg-primary-subtle border border-primary-border font-mono text-primary-text text-xs font-semibold">)</code>).
       </>
     ),
-    activeClass: "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md",
-    inactiveClass: "bg-primary/10 text-primary hover:bg-primary/20",
+    activeClass: "bg-primary text-primary-foreground ring-4 ring-primary-border scale-105 shadow-md",
+    inactiveClass: "bg-primary-subtle text-primary-text hover:bg-primary-subtle",
   },
   str: {
     label: '"Welcome to Python!"',
@@ -434,19 +434,19 @@ const TOKEN_DETAILS: Record<string, {
     badge: "String Literal",
     desc: (
       <>
-        Words inside quote marks are called a <code className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 font-mono text-primary text-xs font-semibold">string</code>. The quotes tell Python where the text starts and ends. Without them, Python would look for a stored value with that name.
+        Words inside quote marks are called a <code className="px-1.5 py-0.5 rounded bg-primary-subtle border border-primary-border font-mono text-primary-text text-xs font-semibold">string</code>. The quotes tell Python where the text starts and ends. Without them, Python would look for a stored value with that name.
       </>
     ),
-    activeClass: "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md",
-    inactiveClass: "border border-primary/30 bg-card text-foreground hover:bg-primary/10",
+    activeClass: "bg-primary text-primary-foreground ring-4 ring-primary-border scale-105 shadow-md",
+    inactiveClass: "border border-primary-border bg-card text-foreground hover:bg-primary-subtle",
   },
   close: {
     label: ")",
     role: "The closing bracket",
     badge: "Closing Bracket",
     desc: "This closes the pair. If you forget it, Python tells you the bracket was never closed.",
-    activeClass: "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md",
-    inactiveClass: "bg-primary/10 text-primary hover:bg-primary/20",
+    activeClass: "bg-primary text-primary-foreground ring-4 ring-primary-border scale-105 shadow-md",
+    inactiveClass: "bg-primary-subtle text-primary-text hover:bg-primary-subtle",
   },
 };
 
@@ -626,11 +626,11 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
 
       // Colours come from the theme palette so the canvas follows Latte/Mocha.
       const palette = getComputedStyle(document.documentElement);
-      const ink = palette.getPropertyValue("--ctp-teal").trim();
+      const ink = palette.getPropertyValue("--success").trim();
 
       // Subtle background graph dots
       ctx.globalAlpha = 0.15;
-      ctx.fillStyle = palette.getPropertyValue("--ctp-overlay2").trim();
+      ctx.fillStyle = palette.getPropertyValue("--muted-foreground").trim();
       for (let gx = 25; gx < 260; gx += 30) {
         for (let gy = 25; gy < 260; gy += 30) {
           ctx.beginPath();
@@ -672,7 +672,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       // Draw the pen / turtle tip
       ctx.save();
       ctx.fillStyle = ink;
-      ctx.strokeStyle = palette.getPropertyValue("--ctp-base").trim();
+      ctx.strokeStyle = palette.getPropertyValue("--background").trim();
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(tipX, tipY, isFinished ? 4 : 5.5, 0, Math.PI * 2);
@@ -772,16 +772,16 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       {/* =========================================================================
           HERO & OVERVIEW SECTION (Matches PyLabs Platform Header Theme)
       ========================================================================= */}
-      <header className="rounded-3xl border border-primary/20 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-9 space-y-6 shadow-xs">
+      <header className="rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-9 space-y-6 shadow-xs">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/15 px-3.5 py-1 text-xs font-semibold text-primary font-mono">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3.5 py-1 text-xs font-semibold text-primary-text font-mono">
             <BookOpen size={13} />
             MODULE 01 · LESSON 01
           </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
             Introduction to Python
           </h1>
-          <p className="text-base text-muted-fg leading-relaxed max-w-3xl">
+          <p className="text-base text-muted-foreground leading-relaxed max-w-3xl">
             In about 15 minutes you will guide a robot, draw shapes, run code, and discover where Python is used. No experience needed, and mistakes are welcome!
           </p>
         </div>
@@ -798,13 +798,13 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             ].map((milestone, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl border border-border/80 bg-card p-3 sm:p-4 shadow-2xs hover:border-primary/40 transition-colors"
+                className="rounded-2xl border border-border bg-card p-3 sm:p-4 shadow-2xs hover:border-primary-border transition-colors"
               >
-                <div className="flex items-center gap-2 text-primary font-semibold text-sm">
-                  <Check size={16} className="text-primary shrink-0" />
+                <div className="flex items-center gap-2 text-primary-text font-semibold text-sm">
+                  <Check size={16} className="text-primary-text shrink-0" />
                   <span>{milestone.title}</span>
                 </div>
-                <p className="text-sm text-muted-fg mt-1 pl-6 leading-relaxed">
+                <p className="text-sm text-muted-foreground mt-1 pl-6 leading-relaxed">
                   {milestone.desc}
                 </p>
               </div>
@@ -812,14 +812,14 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           </div>
         </div>
 
-        <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-fg">
-          <span className="inline-flex items-center gap-1.5"><Clock size={14} className="text-primary" /> About 15 minutes</span>
+        <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5"><Clock size={14} className="text-primary-text" /> About 15 minutes</span>
           <span>Beginner friendly</span>
           <span>4 practice questions, then a short quiz</span>
         </p>
 
         {/* Navigation Jump Pills (From Screenshot) */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border-subtle">
           {[
             { label: "Meet Python", href: "#meet" },
             { label: "First line", href: "#first" },
@@ -833,7 +833,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             <a
               key={idx}
               href={pill.href}
-              className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-muted-fg hover:text-foreground hover:border-primary/50 hover:bg-bg-subtle transition-all shadow-2xs"
+              className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:border-primary-border hover:bg-muted transition-all shadow-2xs"
             >
               {pill.label}
             </a>
@@ -842,12 +842,12 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       </header>
 
       {/* Python's Golden Rule Banner */}
-      <div className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-foreground shadow-2xs">
-        <Sparkles size={16} className="text-primary shrink-0" />
+      <div className="flex items-center gap-3 rounded-xl border border-primary-border bg-primary-subtle px-4 py-3 text-sm text-foreground shadow-2xs">
+        <Sparkles size={16} className="text-primary-text shrink-0" />
         <p className="leading-relaxed">
           <strong className="text-foreground font-mono">Python&apos;s Golden Rule:</strong>{" "}
-          <span className="italic text-primary font-medium">&ldquo;Simple is better than complex. Readability counts.&rdquo;</span>{" "}
-          <span className="text-muted-fg">Code should read like plain English.</span>
+          <span className="italic text-primary-text font-medium">&ldquo;Simple is better than complex. Readability counts.&rdquo;</span>{" "}
+          <span className="text-muted-foreground">Code should read like plain English.</span>
         </p>
       </div>
 
@@ -859,29 +859,29 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
             Meet Python
           </h2>
-          <p className="text-base text-muted-fg mt-1.5 leading-relaxed max-w-3xl">
+          <p className="text-base text-muted-foreground mt-1.5 leading-relaxed max-w-3xl">
             A programming language is a way to give a computer instructions. Python is a friendly language that reads almost like plain English. It was designed so those instructions are easy to read and write. If you can read an English sentence, you can start reading Python.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary-border transition-colors">
             <h3 className="font-semibold text-foreground text-base">Easy to read</h3>
-            <p className="text-sm text-muted-fg mt-2 leading-relaxed">
+            <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
               Python code looks like short, clear instructions. You spend your time on ideas, not on strange symbols.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary-border transition-colors">
             <h3 className="font-semibold text-foreground text-base">Free and open source</h3>
-            <p className="text-sm text-muted-fg mt-2 leading-relaxed">
+            <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
               Anyone can download Python, read how it works, and help improve it. It runs on Windows, macOS, Linux and small boards like the Raspberry Pi.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary-border transition-colors">
             <h3 className="font-semibold text-foreground text-base">Named after comedy</h3>
-            <p className="text-sm text-muted-fg mt-2 leading-relaxed">
+            <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
               The name comes from the British comedy show Monty Python&apos;s Flying Circus, not from the snake. Coding should be fun.
             </p>
           </div>
@@ -889,17 +889,17 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
 
         {/* Technical Version Collapsible Card for Older Students */}
         <details className="group rounded-2xl border border-border bg-card p-5 shadow-2xs transition-colors">
-          <summary className="cursor-pointer font-semibold text-primary flex items-center justify-between text-sm select-none list-none">
+          <summary className="cursor-pointer font-semibold text-primary-text flex items-center justify-between text-sm select-none list-none">
             <span className="flex items-center gap-2">
-              <ChevronRight size={14} className="transition-transform group-open:rotate-90 text-primary shrink-0" />
+              <ChevronRight size={14} className="transition-transform group-open:rotate-90 text-primary-text shrink-0" />
               <span>Technical version (optional)</span>
             </span>
-            <span className="text-xs font-mono text-muted-fg bg-bg-subtle px-2 py-0.5 rounded border border-border">
+            <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-0.5 rounded border border-border">
               CPython &amp; Bytecode
             </span>
           </summary>
-          <p className="text-sm text-muted-fg mt-3.5 leading-relaxed pt-3 border-t border-border/60">
-            Python is a high-level, general-purpose language. The standard implementation, <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">CPython</code>, compiles your source code to <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">bytecode</code> and runs it on a virtual machine. It is dynamically typed, so types are checked while the program runs, and it manages memory for you. It also ships with a large standard library, which is why a short script can do a lot.
+          <p className="text-sm text-muted-foreground mt-3.5 leading-relaxed pt-3 border-t border-border-subtle">
+            Python is a high-level, general-purpose language. The standard implementation, <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">CPython</code>, compiles your source code to <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">bytecode</code> and runs it on a virtual machine. It is dynamically typed, so types are checked while the program runs, and it manages memory for you. It also ships with a large standard library, which is why a short script can do a lot.
           </p>
         </details>
       </section>
@@ -912,13 +912,13 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
             Your first line of Python
           </h2>
-          <p className="text-base text-muted-fg mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             Here is a complete Python program. Click each part to see what it does:
           </p>
         </div>
 
         {/* Visual Token Ribbon */}
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-lg sm:text-2xl font-mono shadow-xs">
+        <div className="rounded-2xl border border-primary-border bg-primary-subtle p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-lg sm:text-2xl font-mono shadow-xs">
           <button
             type="button"
             onClick={() => setActiveToken("func")}
@@ -963,14 +963,14 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         {/* Interactive Deep-Dive Card */}
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-2.5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-semibold text-primary">
+            <span className="text-xs font-mono font-semibold text-primary-text">
               {selectedTokenInfo.role}
             </span>
-            <span className="text-xs font-mono text-muted-fg bg-bg-subtle px-2 py-0.5 rounded border border-border">
+            <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-0.5 rounded border border-border">
               {selectedTokenInfo.badge}
             </span>
           </div>
-          <p className="text-sm text-foreground/90 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             {selectedTokenInfo.desc}
           </p>
         </div>
@@ -980,15 +980,15 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           SECTION 03: TRY YOUR FIRST PYTHON CODE (LIVE PLAYGROUND)
       ========================================================================= */}
       <section className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <Play className="h-5 w-5 text-primary" />
+              <Play className="h-5 w-5 text-primary-text" />
               <h2 className="text-2xl font-bold tracking-tight text-foreground">
                 Try your first Python code
               </h2>
             </div>
-            <p className="text-base text-muted-fg mt-1">
+            <p className="text-base text-muted-foreground mt-1">
               Pick an example, change the code if you like, then press Run.
             </p>
           </div>
@@ -996,8 +996,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Quick Tip Banner */}
-        <div className="rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm text-foreground/90 flex items-start gap-2.5">
-          <Lightbulb size={16} className="text-primary shrink-0 mt-0.5" />
+        <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 text-sm text-foreground flex items-start gap-2.5">
+          <Lightbulb size={16} className="text-primary-text shrink-0 mt-0.5" />
           <div>
             <strong>Quick tip:</strong> words need quotes. Without them, Python looks for a stored value with that name and reports an error if it cannot find one.
           </div>
@@ -1014,8 +1014,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setActivePreset(idx)}
                 className={`inline-flex items-center gap-1.5 cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all ${
                   activePreset === idx
-                    ? "bg-primary text-primary-fg shadow-xs font-semibold"
-                    : "bg-card border border-border text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                    ? "bg-primary text-primary-foreground shadow-xs font-semibold"
+                    : "bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
               >
                 <PresetIcon size={13} className="shrink-0" />
@@ -1025,8 +1025,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           })}
         </div>
 
-        <p className="text-sm text-muted-fg font-mono italic flex items-center gap-1.5">
-          <Info size={13} className="text-primary shrink-0" />
+        <p className="text-sm text-muted-foreground font-mono italic flex items-center gap-1.5">
+          <Info size={13} className="text-primary-text shrink-0" />
           <span>{selectedPreset.description}</span>
         </p>
 
@@ -1039,10 +1039,10 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             runnable={true}
           />
           {selectedPreset.id === "oops" && (
-            <p className="mt-3 flex items-start gap-2 rounded-2xl border border-primary/20 bg-primary/5 p-3 text-sm text-foreground/90">
-              <Lightbulb size={16} className="mt-0.5 shrink-0 text-primary" />
+            <p className="mt-3 flex items-start gap-2 rounded-2xl border border-primary-border bg-primary-subtle p-3 text-sm text-foreground">
+              <Lightbulb size={16} className="mt-0.5 shrink-0 text-primary-text" />
               <span>
-                Press Run, then read the <strong>last line</strong> of the red message. It names the problem (<code className="font-mono text-primary">NameError</code>) and often says &quot;Did you mean: print&quot;. Fix the capital P and run it again.
+                Press Run, then read the <strong>last line</strong> of the red message. It names the problem (<code className="font-mono text-primary-text">NameError</code>) and often says &quot;Did you mean: print&quot;. Fix the capital P and run it again.
               </span>
             </p>
           )}
@@ -1053,12 +1053,12 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           SECTION 04: THINK LIKE A COMPUTER (THE ROBOT GAME)
       ========================================================================= */}
       <section id="robot" className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-4">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
               Think like a computer: the robot game
             </h2>
-            <p className="text-base text-muted-fg mt-1">
+            <p className="text-base text-muted-foreground mt-1">
               Pi is a little robot. A computer never guesses. It follows your steps exactly, in order. Build a list of moves to help Pi reach the star.
             </p>
           </div>
@@ -1068,8 +1068,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => handleSetLevel(0)}
               className={`inline-flex min-h-11 sm:min-h-9 items-center px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                 botLevel === 0
-                  ? "bg-primary text-primary-fg border-primary shadow-xs"
-                  : "bg-card border-border text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                  ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                  : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
               Level 1
@@ -1079,8 +1079,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => handleSetLevel(1)}
               className={`inline-flex min-h-11 sm:min-h-9 items-center px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                 botLevel === 1
-                  ? "bg-primary text-primary-fg border-primary shadow-xs"
-                  : "bg-card border-border text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                  ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                  : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
               Level 2
@@ -1089,8 +1089,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Robot Movement Rules */}
-        <div className="rounded-xl border border-border bg-bg-subtle/70 px-4 py-2.5 text-sm text-muted-fg flex items-center gap-2">
-          <Pin size={14} className="text-primary shrink-0" />
+        <div className="rounded-xl border border-border bg-muted px-4 py-2.5 text-sm text-muted-foreground flex items-center gap-2">
+          <Pin size={14} className="text-primary-text shrink-0" />
           <span>
             <strong className="text-foreground">Rule:</strong> Pi starts at the top left, facing right. Pi turns on the spot, and walking into a wall stops the program.
           </span>
@@ -1099,7 +1099,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
           {/* 5x5 Board */}
           <div className="flex flex-col items-center space-y-3">
-            <div aria-hidden="true" className="grid grid-cols-5 gap-1.5 sm:gap-2 p-3 sm:p-4 rounded-2xl border border-border bg-bg-subtle/60 w-fit">
+            <div aria-hidden="true" className="grid grid-cols-5 gap-1.5 sm:gap-2 p-3 sm:p-4 rounded-2xl border border-border bg-muted w-fit">
               {Array.from({ length: 25 }, (_, i) => {
                 const x = i % 5;
                 const y = Math.floor(i / 5);
@@ -1111,24 +1111,24 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                     key={i}
                     className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl border text-base font-semibold transition-all ${
                       isRobot
-                        ? "border-primary bg-primary text-primary-fg shadow-md scale-105"
+                        ? "border-primary bg-primary text-primary-foreground shadow-md scale-105"
                         : isGoal
-                        ? "border-primary bg-primary/20 text-primary animate-pulse motion-reduce:animate-none"
-                        : "border-border/60 bg-card text-muted-fg/40"
+                        ? "border-primary bg-primary-subtle text-primary-text animate-pulse motion-reduce:animate-none"
+                        : "border-border-subtle bg-card text-muted-foreground"
                     }`}
                   >
                     {isRobot ? (
                       <span className="flex items-center justify-center">
                         <Bot
                           size={20}
-                          className="text-primary-fg shrink-0 transition-transform duration-200"
+                          className="text-primary-foreground shrink-0 transition-transform duration-200"
                           style={{ transform: `rotate(${botState.d * 90}deg)` }}
                         />
                       </span>
                     ) : isGoal ? (
-                      <Star size={18} className="text-primary fill-primary shrink-0" />
+                      <Star size={18} className="text-primary-text fill-primary-text shrink-0" />
                     ) : (
-                      <span className="text-xs text-muted-fg/20 font-mono">
+                      <span className="text-xs text-muted-foreground font-mono">
                         {x},{y}
                       </span>
                     )}
@@ -1137,22 +1137,22 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               })}
             </div>
 
-            <div className="flex items-center gap-4 text-xs text-muted-fg font-mono">
+            <div className="flex items-center gap-4 text-xs text-muted-foreground font-mono">
               <span role="status" aria-live="polite" className="flex items-center gap-1.5">
-                <Bot size={13} className="text-primary shrink-0" />
+                <Bot size={13} className="text-primary-text shrink-0" />
                 <span>Pi at ({botState.x}, {botState.y})</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <Star size={13} className="text-primary fill-primary shrink-0" />
+                <Star size={13} className="text-primary-text fill-primary-text shrink-0" />
                 <span>Target at ({currentGoal.x}, {currentGoal.y})</span>
               </span>
             </div>
           </div>
 
           {/* Controls & Command Builder */}
-          <div className="space-y-4 rounded-2xl border border-border bg-bg-subtle/40 p-5">
+          <div className="space-y-4 rounded-2xl border border-border bg-muted p-5">
             <div>
-              <span className="text-xs font-mono font-semibold text-primary">
+              <span className="text-xs font-mono font-semibold text-primary-text">
                 Step 1: Add Instructions
               </span>
               <div className="flex flex-wrap gap-2 mt-2">
@@ -1160,7 +1160,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                   type="button"
                   disabled={botRunning}
                   onClick={() => handleAddCommand("forward")}
-                  className="min-h-11 sm:min-h-9 px-3 py-1.5 rounded-lg border border-border bg-card text-sm font-semibold text-foreground hover:border-primary hover:bg-primary/5 transition-all cursor-pointer disabled:opacity-50"
+                  className="min-h-11 sm:min-h-9 px-3 py-1.5 rounded-lg border border-border bg-card text-sm font-semibold text-foreground hover:border-primary hover:bg-primary-subtle transition-all cursor-pointer disabled:opacity-50"
                 >
                   forward()
                 </button>
@@ -1168,7 +1168,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                   type="button"
                   disabled={botRunning}
                   onClick={() => handleAddCommand("left")}
-                  className="min-h-11 sm:min-h-9 px-3 py-1.5 rounded-lg border border-border bg-card text-sm font-semibold text-foreground hover:border-primary hover:bg-primary/5 transition-all cursor-pointer disabled:opacity-50"
+                  className="min-h-11 sm:min-h-9 px-3 py-1.5 rounded-lg border border-border bg-card text-sm font-semibold text-foreground hover:border-primary hover:bg-primary-subtle transition-all cursor-pointer disabled:opacity-50"
                 >
                   turn left()
                 </button>
@@ -1176,7 +1176,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                   type="button"
                   disabled={botRunning}
                   onClick={() => handleAddCommand("right")}
-                  className="min-h-11 sm:min-h-9 px-3 py-1.5 rounded-lg border border-border bg-card text-sm font-semibold text-foreground hover:border-primary hover:bg-primary/5 transition-all cursor-pointer disabled:opacity-50"
+                  className="min-h-11 sm:min-h-9 px-3 py-1.5 rounded-lg border border-border bg-card text-sm font-semibold text-foreground hover:border-primary hover:bg-primary-subtle transition-all cursor-pointer disabled:opacity-50"
                 >
                   turn right()
                 </button>
@@ -1185,13 +1185,13 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
 
             {/* Current Program Stack */}
             <div>
-              <div className="flex items-center justify-between text-xs font-mono text-muted-fg mb-1.5">
+              <div className="flex items-center justify-between text-xs font-mono text-muted-foreground mb-1.5">
                 <span>Your Program ({botProgram.length}/12 steps):</span>
                 {botProgram.length > 0 && !botRunning && (
                   <button
                     type="button"
                     onClick={handleResetRobot}
-                    className="text-ctp-red hover:underline cursor-pointer flex items-center gap-1"
+                    className="text-danger-text hover:underline cursor-pointer flex items-center gap-1"
                   >
                     <RotateCcw size={11} /> Clear
                   </button>
@@ -1199,12 +1199,12 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               </div>
               <div className="min-h-[46px] p-2.5 rounded-xl border border-border bg-card flex flex-wrap items-center gap-1.5 font-mono text-xs">
                 {botProgram.length === 0 ? (
-                  <span className="text-sm text-muted-fg italic">Click commands above to build instructions...</span>
+                  <span className="text-sm text-muted-foreground italic">Click commands above to build instructions...</span>
                 ) : (
                   botProgram.map((cmd, idx) => (
                     <span
                       key={idx}
-                      className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 text-sm"
+                      className="px-2 py-0.5 rounded bg-primary-subtle text-primary-text border border-primary-border text-sm"
                     >
                       {idx + 1}. {cmd}()
                     </span>
@@ -1214,12 +1214,12 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Action Bar */}
-            <div className="flex items-center gap-2 pt-2 border-t border-border/60">
+            <div className="flex items-center gap-2 pt-2 border-t border-border-subtle">
               <button
                 type="button"
                 disabled={botRunning || botProgram.length === 0}
                 onClick={handleRunRobot}
-                className="px-4 py-2 rounded-xl bg-primary text-primary-fg font-semibold text-sm flex items-center gap-1.5 shadow-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-40"
+                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center gap-1.5 shadow-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-40"
               >
                 <Play size={13} />
                 {botRunning ? "Running..." : "Run Program"}
@@ -1227,15 +1227,15 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               <button
                 type="button"
                 onClick={() => setShowBotHint(!showBotHint)}
-                className="px-3 py-2 rounded-xl border border-border bg-card text-sm font-semibold text-muted-fg hover:text-foreground transition-colors cursor-pointer"
+                className="px-3 py-2 rounded-xl border border-border bg-card text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
                 {showBotHint ? "Hide hint" : "Need a hint?"}
               </button>
             </div>
 
             {showBotHint && (
-              <p className="text-sm text-primary bg-primary/10 p-2.5 rounded-lg border border-primary/20 leading-relaxed flex items-start gap-1.5">
-                <Lightbulb size={14} className="text-primary shrink-0 mt-0.5" />
+              <p className="text-sm text-primary-text bg-primary-subtle p-2.5 rounded-lg border border-primary-border leading-relaxed flex items-start gap-1.5">
+                <Lightbulb size={14} className="text-primary-text shrink-0 mt-0.5" />
                 <span>{ROBOT_LEVELS[botLevel].hint}</span>
               </p>
             )}
@@ -1244,14 +1244,14 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               <div
                 className={`p-3 rounded-2xl border text-xs leading-relaxed flex items-start gap-2 ${
                   botMsg.ok
-                    ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green font-medium"
-                    : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
+                    ? "border-success-border bg-success-subtle text-success-text font-medium"
+                    : "border-danger-border bg-danger-subtle text-danger-text"
                 }`}
               >
                 {botMsg.ok ? (
-                  <CheckCircle2 size={15} className="text-ctp-green shrink-0 mt-0.5" />
+                  <CheckCircle2 size={15} className="text-success-text shrink-0 mt-0.5" />
                 ) : (
-                  <ShieldAlert size={15} className="text-ctp-red shrink-0 mt-0.5" />
+                  <ShieldAlert size={15} className="text-danger-text shrink-0 mt-0.5" />
                 )}
                 <span>{botMsg.text}</span>
               </div>
@@ -1264,13 +1264,13 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           SECTION 05: DRAW WITH CODE (PYTHON TURTLE)
       ========================================================================= */}
       <section id="draw" className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-4">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
               Draw with code (Python turtle)
             </h2>
-            <p className="text-base text-muted-fg mt-1">
-              Python comes with a drawing tool called <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">turtle</code>. Imagine a pen that walks across the screen. You tell it to move forward and turn, and it draws. Press a button to see the code draw a shape.
+            <p className="text-base text-muted-foreground mt-1">
+              Python comes with a drawing tool called <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">turtle</code>. Imagine a pen that walks across the screen. You tell it to move forward and turn, and it draws. Press a button to see the code draw a shape.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -1284,8 +1284,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 }}
                 className={`inline-flex min-h-11 sm:min-h-9 items-center px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                   activeTurtleShape === shapeKey
-                    ? "bg-primary text-primary-fg border-primary shadow-xs"
-                    : "bg-card border-border text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                    : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
               >
                 {TURTLE_SHAPES[shapeKey].label}
@@ -1296,44 +1296,44 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
           {/* Canvas Card */}
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-bg-subtle/50 p-4">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-muted p-4">
             <canvas
               ref={canvasRef}
               role="img"
               aria-label={`Drawing of a ${TURTLE_SHAPES[activeTurtleShape].label.toLowerCase()} made by the turtle code`}
               width={260}
               height={260}
-              className="rounded-xl border border-border/60 bg-card shadow-2xs"
+              className="rounded-xl border border-border-subtle bg-card shadow-2xs"
             />
             <div className="flex items-center gap-2 mt-3">
               <button
                 type="button"
                 onClick={() => setTurtleKey((k) => k + 1)}
-                className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 px-3 py-1 rounded-lg text-sm font-semibold border border-border bg-card text-muted-fg hover:text-foreground hover:border-primary/50 transition-all cursor-pointer shadow-2xs"
+                className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 px-3 py-1 rounded-lg text-sm font-semibold border border-border bg-card text-muted-foreground hover:text-foreground hover:border-primary-border transition-all cursor-pointer shadow-2xs"
               >
-                <RotateCcw size={12} className="text-primary" />
+                <RotateCcw size={12} className="text-primary-text" />
                 <span>Replay</span>
               </button>
-              <span className="text-xs text-muted-fg font-mono">
+              <span className="text-xs text-muted-foreground font-mono">
                 Drawing line by line
               </span>
             </div>
           </div>
 
           {/* Python Turtle Code */}
-          <div className="rounded-2xl border border-border bg-bg-subtle/80 p-5 space-y-3">
-            <div className="flex items-center justify-between border-b border-border/60 pb-2">
-              <span className="text-xs font-mono font-semibold text-primary">
+          <div className="rounded-2xl border border-border bg-muted p-5 space-y-3">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+              <span className="text-xs font-mono font-semibold text-primary-text">
                 Python Code: {TURTLE_SHAPES[activeTurtleShape].label}
               </span>
             </div>
             <pre className="font-mono text-sm text-foreground overflow-x-auto p-2 leading-relaxed">
               <code>{TURTLE_SHAPES[activeTurtleShape].code}</code>
             </pre>
-            <p className="text-sm text-muted-fg leading-relaxed pt-1 border-t border-border/60 flex items-start gap-1.5">
-              <Lightbulb size={14} className="text-primary shrink-0 mt-0.5" />
+            <p className="text-sm text-muted-foreground leading-relaxed pt-1 border-t border-border-subtle flex items-start gap-1.5">
+              <Lightbulb size={14} className="text-primary-text shrink-0 mt-0.5" />
               <span>
-                <strong className="text-foreground">How it works:</strong> The turtle holds a virtual pen. Every <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary text-xs">forward(pixels)</code> draws a line, and every <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary text-xs">right(degrees)</code> or <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary text-xs">left(degrees)</code> turns the pen!
+                <strong className="text-foreground">How it works:</strong> The turtle holds a virtual pen. Every <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary-text text-xs">forward(pixels)</code> draws a line, and every <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary-text text-xs">right(degrees)</code> or <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary-text text-xs">left(degrees)</code> turns the pen!
               </span>
             </p>
           </div>
@@ -1348,8 +1348,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
             Why Python feels easier
           </h2>
-          <p className="text-base text-muted-fg mt-1">
-            Here is the same job, printing a greeting, in <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">Python</code> and in other languages. Pick a tab to compare.
+          <p className="text-base text-muted-foreground mt-1">
+            Here is the same job, printing a greeting, in <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">Python</code> and in other languages. Pick a tab to compare.
           </p>
         </div>
 
@@ -1362,8 +1362,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveLang(langKey)}
               className={`inline-flex min-h-11 items-center cursor-pointer rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
                 activeLang === langKey
-                  ? "bg-primary text-primary-fg font-semibold shadow-xs"
-                  : "text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                  ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
               Python vs {LANGUAGE_COMPARISONS[langKey].name}
@@ -1374,37 +1374,37 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         {/* Side-by-Side Comparison Box */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Python Side */}
-          <div className="rounded-2xl border border-primary/40 bg-primary/5 p-4 space-y-2">
+          <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-primary text-sm flex items-center gap-1.5">
+              <span className="font-semibold text-primary-text text-sm flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4" /> Python 3
               </span>
-              <span className="text-xs font-mono bg-primary/10 text-primary px-2 py-0.5 rounded">
+              <span className="text-xs font-mono bg-primary-subtle text-primary-text px-2 py-0.5 rounded">
                 1 line
               </span>
             </div>
-            <pre className="overflow-x-auto rounded-lg bg-bg p-3 text-xs font-mono text-foreground border border-border">
+            <pre className="overflow-x-auto rounded-lg bg-background p-3 text-xs font-mono text-foreground border border-border">
               <code>{selectedLangComparison.pythonCode}</code>
             </pre>
-            <p className="text-sm text-muted-fg">
+            <p className="text-sm text-muted-foreground">
               Easy to read, with almost nothing to memorize before you see a result.
             </p>
           </div>
 
           {/* Other Language Side */}
-          <div className="rounded-2xl border border-border bg-bg-subtle p-4 space-y-2">
+          <div className="rounded-2xl border border-border bg-muted p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-muted-fg text-sm">
+              <span className="font-semibold text-muted-foreground text-sm">
                 {selectedLangComparison.name}
               </span>
-              <span className="text-xs font-mono text-muted-fg bg-bg px-2 py-0.5 rounded border border-border">
+              <span className="text-xs font-mono text-muted-foreground bg-background px-2 py-0.5 rounded border border-border">
                 {selectedLangComparison.badge}
               </span>
             </div>
-            <pre className="overflow-x-auto rounded-lg bg-bg p-3 text-xs font-mono text-foreground border border-border">
+            <pre className="overflow-x-auto rounded-lg bg-background p-3 text-xs font-mono text-foreground border border-border">
               <code>{selectedLangComparison.otherCode}</code>
             </pre>
-            <p className="text-sm text-muted-fg">
+            <p className="text-sm text-muted-foreground">
               {selectedLangComparison.explanation}
             </p>
           </div>
@@ -1419,7 +1419,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
             A short history of Python
           </h2>
-          <p className="text-base text-muted-fg mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             From a holiday coding project to one of the most popular programming languages:
           </p>
         </div>
@@ -1471,29 +1471,29 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           ].map((item, idx) => (
             <div
               key={idx}
-              className="relative rounded-2xl border border-border bg-card p-4 space-y-2 hover:border-primary/40 transition-colors shadow-2xs flex flex-col justify-between"
+              className="relative rounded-2xl border border-border bg-card p-4 space-y-2 hover:border-primary-border transition-colors shadow-2xs flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-semibold text-primary bg-primary/10 border border-primary/20">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-semibold text-primary-text bg-primary-subtle border border-primary-border">
                     
                     <span>{item.year}</span>
                   </span>
                   {!item.nextLabel && (
-                    <span className="text-xs font-mono text-primary font-semibold">
+                    <span className="text-xs font-mono text-primary-text font-semibold">
                       Now
                     </span>
                   )}
                 </div>
                 <h3 className="font-semibold text-sm text-foreground mt-2">{item.title}</h3>
-                <p className="text-sm text-muted-fg leading-relaxed mt-1">{item.desc}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed mt-1">{item.desc}</p>
               </div>
 
               {/* Visual right arrow connector between columns on desktop */}
               {idx % 2 === 0 && (
                 <div
                   aria-hidden="true"
-                  className="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-card border border-primary/40 text-primary items-center justify-center shadow-xs pointer-events-none"
+                  className="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-card border border-primary-border text-primary-text items-center justify-center shadow-xs pointer-events-none"
                 >
                   <ArrowRight size={12} />
                 </div>
@@ -1511,7 +1511,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
             Where Python is used
           </h2>
-          <p className="text-base text-muted-fg mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             The skills you learn here carry over to many fields.
           </p>
         </div>
@@ -1522,13 +1522,13 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-border bg-card p-4 space-y-2 hover:border-primary/40 transition-colors shadow-2xs"
+                className="rounded-2xl border border-border bg-card p-4 space-y-2 hover:border-primary-border transition-colors shadow-2xs"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-primary-border">
                   <Icon className="h-4 w-4" />
                 </div>
                 <h3 className="font-semibold text-sm text-foreground">{domain.title}</h3>
-                <p className="text-sm text-muted-fg leading-relaxed">{domain.desc}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{domain.desc}</p>
               </div>
             );
           })}
@@ -1543,7 +1543,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground mt-0.5">
             When to pick another tool
           </h2>
-          <p className="text-sm text-muted-fg mt-0.5">
+          <p className="text-sm text-muted-foreground mt-0.5">
             No tool is perfect for everything. Here is when people pick another language:
           </p>
         </div>
@@ -1554,18 +1554,18 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-border bg-bg-subtle/50 p-3.5 flex flex-col justify-between shadow-2xs"
+                className="rounded-2xl border border-border bg-muted p-3.5 flex flex-col justify-between shadow-2xs"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <Icon size={14} className="text-primary shrink-0" />
+                    <Icon size={14} className="text-primary-text shrink-0" />
                     <h3 className="font-semibold text-xs text-foreground truncate">{item.title}</h3>
                   </div>
-                  <p className="text-sm text-muted-fg leading-relaxed">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
                     {item.reason}
                   </p>
                 </div>
-                <div className="mt-3 pt-1.5 border-t border-border/60 text-xs font-mono text-primary font-semibold">
+                <div className="mt-3 pt-1.5 border-t border-border-subtle text-xs font-mono text-primary-text font-semibold">
                   → {item.alt}
                 </div>
               </div>
@@ -1582,7 +1582,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
             Did you know?
           </h2>
-          <p className="text-base text-muted-fg mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             Python hides a few surprises. When you install it on your computer, you can try these in the Python prompt.
           </p>
         </div>
@@ -1591,10 +1591,10 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           {DID_YOU_KNOW.map((fact, idx) => (
             <div
               key={idx}
-              className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-2xs hover:border-primary/40 transition-colors"
+              className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-2xs hover:border-primary-border transition-colors"
             >
               <h3 className="font-semibold text-base text-foreground">{fact.title}</h3>
-              <p className="text-sm text-muted-fg leading-relaxed">{fact.desc}</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">{fact.desc}</p>
             </div>
           ))}
         </div>
@@ -1608,7 +1608,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
             Check your instincts
           </h2>
-          <p className="text-base text-muted-fg mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             Guess first, then read the explanation. A wrong guess is not a failure. It is where the learning happens.
           </p>
         </div>
@@ -1621,7 +1621,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             return (
               <div
                 key={q.id}
-                className="rounded-2xl border border-border bg-bg-subtle/40 p-5 space-y-3 flex flex-col justify-between"
+                className="rounded-2xl border border-border bg-muted p-5 space-y-3 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <h3 className="text-sm sm:text-base font-semibold text-foreground">
@@ -1640,11 +1640,11 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                       const isSelected = selectedOpt === oIdx;
                       const isCorrect = oIdx === q.correctIdx;
 
-                      let btnStyle = "border-border bg-card hover:border-primary/50 text-foreground";
+                      let btnStyle = "border-border bg-card hover:border-primary-border text-foreground";
                       if (isSelected) {
                         btnStyle = isCorrect
-                          ? "border-ctp-green bg-ctp-green/15 text-ctp-green font-semibold"
-                          : "border-ctp-red bg-ctp-red/15 text-ctp-red font-semibold";
+                          ? "border-success bg-success-subtle text-success-text font-semibold"
+                          : "border-danger bg-danger-subtle text-danger-text font-semibold";
                       }
 
                       return (
@@ -1663,7 +1663,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
 
                 {/* Instant Explanation */}
                 {hasAnswered && (
-                  <p className="text-sm text-muted-fg pt-2 border-t border-border/60 leading-relaxed">
+                  <p className="text-sm text-muted-foreground pt-2 border-t border-border-subtle leading-relaxed">
                     {q.explanation}
                   </p>
                 )}
@@ -1673,7 +1673,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Footer Answered Count */}
-        <div className="pt-2 border-t border-border/60 text-xs font-mono font-semibold text-foreground">
+        <div className="pt-2 border-t border-border-subtle text-xs font-mono font-semibold text-foreground">
           {answeredCount} of 4 answered
         </div>
       </section>
@@ -1686,7 +1686,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
             Beginner myths, busted
           </h2>
-          <p className="text-base text-muted-fg mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             Worried about any of these? You do not need to be.
           </p>
         </div>
@@ -1697,12 +1697,12 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               key={`q${idx}`}
               className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-2xs"
             >
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-primary-text">
                 <Sparkles size={14} className="shrink-0" />
                 <span>Myth</span>
               </div>
               <h3 className="font-semibold text-base text-foreground">{myth.quote}</h3>
-              <p className="text-sm text-muted-fg leading-relaxed">{myth.reply}</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">{myth.reply}</p>
             </div>
           ))}
           {DETAILED_MYTHS.map((item, idx) => (
@@ -1710,12 +1710,12 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               key={`d${idx}`}
               className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-2xs"
             >
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-primary-text">
                 <ShieldAlert size={14} className="shrink-0" />
                 <span>Myth</span>
               </div>
               <h3 className="font-semibold text-base text-foreground">{item.question}</h3>
-              <p className="text-sm text-muted-fg leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 <strong className="text-foreground">Reality:</strong> {item.reality}
               </p>
             </div>
@@ -1731,21 +1731,21 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
             What to remember
           </h2>
-          <p className="text-base text-muted-fg mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             Five things to take with you:
           </p>
         </div>
 
         {/* Outer panel matching screenshot */}
-        <div className="rounded-3xl border border-primary/20 bg-primary/5 p-5 sm:p-7 shadow-xs">
+        <div className="rounded-3xl border border-primary-border bg-primary-subtle p-5 sm:p-7 shadow-xs">
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-3.5">
             {KEY_TAKEAWAYS.map((point, idx) => (
               <li
                 key={idx}
-                className="flex items-start gap-3 rounded-2xl border border-border/80 bg-card p-4 sm:p-4.5 shadow-2xs hover:border-primary/40 transition-colors"
+                className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 sm:p-4.5 shadow-2xs hover:border-primary-border transition-colors"
               >
-                <CheckCircle2 size={16} className="text-primary shrink-0 mt-0.5" />
-                <span className="text-foreground/90 leading-relaxed font-normal text-sm">
+                <CheckCircle2 size={16} className="text-primary-text shrink-0 mt-0.5" />
+                <span className="text-foreground leading-relaxed font-normal text-sm">
                   {point}
                 </span>
               </li>
@@ -1757,22 +1757,22 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       {/* Optional reference material, collapsed so the lesson ends on the next step */}
       <section id="study-guide" className="space-y-6">
         {/* Collapsible Card: How to Excel in This Lesson & Beyond (like the technical version) */}
-        <details className="group rounded-2xl border border-primary/20 bg-primary/5 p-5 shadow-xs transition-colors">
-          <summary className="cursor-pointer font-semibold text-primary flex items-center justify-between text-sm select-none list-none">
+        <details className="group rounded-2xl border border-primary-border bg-primary-subtle p-5 shadow-xs transition-colors">
+          <summary className="cursor-pointer font-semibold text-primary-text flex items-center justify-between text-sm select-none list-none">
             <span className="flex items-center gap-2">
-              <ChevronRight size={14} className="transition-transform group-open:rotate-90 text-primary shrink-0" />
+              <ChevronRight size={14} className="transition-transform group-open:rotate-90 text-primary-text shrink-0" />
               <span>Study tips (optional)</span>
             </span>
-            <span className="text-xs font-mono font-semibold text-primary bg-card px-2 py-0.5 rounded border border-primary/40">
+            <span className="text-xs font-mono font-semibold text-primary-text bg-card px-2 py-0.5 rounded border border-primary-border">
               Tips
             </span>
           </summary>
-          <div className="mt-4 pt-4 border-t border-border/60 space-y-4">
+          <div className="mt-4 pt-4 border-t border-border-subtle space-y-4">
             {/* Growth Mindset Callout */}
-            <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4 flex items-start gap-3">
-              <Lightbulb size={18} className="text-primary shrink-0 mt-0.5" />
-              <div className="text-sm text-foreground/90 leading-relaxed">
-                <strong className="text-foreground">You do not need to remember everything today.</strong> Every expert started with <code className="px-1.5 py-0.5 rounded bg-card text-primary font-mono text-xs font-semibold">print(&quot;Hello, World!&quot;)</code>. Run code, see what happens, and try changes. That teaches you more than reading alone.
+            <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 flex items-start gap-3">
+              <Lightbulb size={18} className="text-primary-text shrink-0 mt-0.5" />
+              <div className="text-sm text-foreground leading-relaxed">
+                <strong className="text-foreground">You do not need to remember everything today.</strong> Every expert started with <code className="px-1.5 py-0.5 rounded bg-card text-primary-text font-mono text-xs font-semibold">print(&quot;Hello, World!&quot;)</code>. Run code, see what happens, and try changes. That teaches you more than reading alone.
               </div>
             </div>
 
@@ -1780,21 +1780,21 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-2xl border border-border bg-card p-4 space-y-1.5">
                 <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <Terminal size={14} className="text-primary" />
+                  <Terminal size={14} className="text-primary-text" />
                   <span>Type and Run Code</span>
                 </div>
-                <p className="text-sm text-muted-fg leading-relaxed">
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   Try typing code yourself instead of copying it. You will get used to quotes and brackets much faster.
                 </p>
               </div>
 
               <div className="rounded-2xl border border-border bg-card p-4 space-y-1.5">
                 <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <Sparkles size={14} className="text-primary" />
+                  <Sparkles size={14} className="text-primary-text" />
                   <span>Look Things Up</span>
                 </div>
-                <p className="text-sm text-muted-fg leading-relaxed">
-                  Not sure what a command does? Type <code className="px-1 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">help(print)</code> in Python and it explains it for you.
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Not sure what a command does? Type <code className="px-1 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs">help(print)</code> in Python and it explains it for you.
                 </p>
               </div>
             </div>
@@ -1805,12 +1805,12 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         <div id="faq" className="space-y-4 pt-2">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2">
-              <HelpCircle size={18} className="text-primary" />
+              <HelpCircle size={18} className="text-primary-text" />
               <h3 className="font-semibold text-lg text-foreground">
                 Common questions
               </h3>
             </div>
-            <span className="text-xs font-mono text-muted-fg bg-bg-subtle px-2.5 py-0.5 rounded border border-border">
+            <span className="text-xs font-mono text-muted-foreground bg-muted px-2.5 py-0.5 rounded border border-border">
               4 Questions
             </span>
           </div>
@@ -1819,18 +1819,18 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             {FAQS.map((faq, idx) => (
               <details
                 key={idx}
-                className="group rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-2xs hover:border-primary/40 transition-colors"
+                className="group rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-2xs hover:border-primary-border transition-colors"
               >
                 <summary className="cursor-pointer select-none list-none flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
-                    <HelpCircle size={16} className="text-primary shrink-0 mt-0.5" />
-                    <h4 className="text-sm font-semibold text-foreground leading-snug group-hover:text-primary transition-colors">
+                    <HelpCircle size={16} className="text-primary-text shrink-0 mt-0.5" />
+                    <h4 className="text-sm font-semibold text-foreground leading-snug group-hover:text-primary-text transition-colors">
                       {faq.question}
                     </h4>
                   </div>
-                  <ChevronRight size={14} className="transition-transform group-open:rotate-90 text-primary shrink-0 mt-0.5" />
+                  <ChevronRight size={14} className="transition-transform group-open:rotate-90 text-primary-text shrink-0 mt-0.5" />
                 </summary>
-                <div className="mt-3 pt-3 border-t border-border/50 text-sm text-muted-fg leading-relaxed">
+                <div className="mt-3 pt-3 border-t border-border-subtle text-sm text-muted-foreground leading-relaxed">
                   {faq.answer}
                 </div>
               </details>
@@ -1843,16 +1843,16 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           SECTION 12: LEARNING PATH CHECKLIST — YOUR LEARNING PLAN
       ========================================================================= */}
       <section id="path" className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-3">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
               Lesson 1 checklist
             </h2>
-            <p className="text-base text-muted-fg mt-1">
+            <p className="text-base text-muted-foreground mt-1">
               Track what you have learned today. Click each item to mark it complete:
             </p>
           </div>
-          <span className="text-xs font-mono font-semibold text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-full self-start sm:self-auto">
+          <span className="text-xs font-mono font-semibold text-primary-text bg-primary-subtle border border-primary-border px-3 py-1 rounded-full self-start sm:self-auto">
             {completedSteps} / 6 Completed
           </span>
         </div>
@@ -1874,24 +1874,24 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => toggleChecklist(item.id)}
                 className={`flex items-start gap-3 p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                   isDone
-                    ? "border-primary/40 bg-primary/5 text-foreground"
-                    : "border-border bg-bg-subtle/40 hover:bg-bg-subtle text-muted-fg hover:text-foreground"
+                    ? "border-primary-border bg-primary-subtle text-foreground"
+                    : "border-border bg-muted hover:bg-muted text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <div
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border mt-0.5 transition-colors ${
                     isDone
-                      ? "border-primary bg-primary text-primary-fg"
+                      ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card"
                   }`}
                 >
                   {isDone && <Check size={13} className="stroke-[3]" />}
                 </div>
                 <div className="min-w-0">
-                  <h3 className={`text-xs font-semibold ${isDone ? "text-primary" : "text-foreground"}`}>
+                  <h3 className={`text-xs font-semibold ${isDone ? "text-primary-text" : "text-foreground"}`}>
                     {item.title}
                   </h3>
-                  <p className="text-sm text-muted-fg leading-relaxed mt-0.5">
+                  <p className="text-sm text-muted-foreground leading-relaxed mt-0.5">
                     {item.desc}
                   </p>
                 </div>
@@ -1919,27 +1919,27 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
             Ready for the next step?
           </h2>
-          <p className="text-base text-muted-fg mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             There are no coding exercises in this lesson. Take the quiz to check what you learned, then write your first program in the next lesson!
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Card 1: Practice Quiz */}
-          <div className="flex flex-col justify-between rounded-2xl border-2 border-primary/40 bg-card p-6 sm:p-7 shadow-sm hover:border-primary transition-all">
+          <div className="flex flex-col justify-between rounded-2xl border-2 border-primary-border bg-card p-6 sm:p-7 shadow-sm hover:border-primary transition-all">
             <div className="space-y-3">
-              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+              <div className="h-10 w-10 rounded-xl bg-primary-subtle flex items-center justify-center text-primary-text">
                 <ListChecks className="h-5 w-5" />
               </div>
               <div>
-                <span className="text-xs font-mono font-semibold text-primary">Next</span>
+                <span className="text-xs font-mono font-semibold text-primary-text">Next</span>
                 <h3 className="text-xl font-semibold text-foreground">Take the lesson quiz</h3>
               </div>
-              <p className="text-sm text-muted-fg leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 Take the 15-question lesson quiz on its own page, with an explanation after every answer.
               </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-border/80">
+            <div className="mt-6 pt-4 border-t border-border">
               <ButtonLink
                 href="/quiz/what-is-python"
                 className="w-full justify-center text-base py-2.5"
@@ -1950,20 +1950,20 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Card 2: Next Lesson */}
-          <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 sm:p-7 shadow-sm hover:border-border/80 transition-all">
+          <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 sm:p-7 shadow-sm hover:border-border transition-all">
             <div className="space-y-3">
-              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+              <div className="h-10 w-10 rounded-xl bg-primary-subtle flex items-center justify-center text-primary-text">
                 <Rocket className="h-5 w-5" />
               </div>
               <div>
-                <span className="text-xs font-mono font-semibold text-primary">Lesson 2</span>
+                <span className="text-xs font-mono font-semibold text-primary-text">Lesson 2</span>
                 <h3 className="text-xl font-semibold text-foreground">Write your first program</h3>
               </div>
-              <p className="text-sm text-muted-fg leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 Hands-on coding exercises start in Lesson 2: <strong>&ldquo;Your First Python Program&rdquo;</strong>.
               </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-border/80">
+            <div className="mt-6 pt-4 border-t border-border">
               <ButtonLink
                 href="/lesson/first-program"
                 variant="outline"

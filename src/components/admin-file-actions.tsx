@@ -44,7 +44,7 @@ export function AdminFileActions({ fileId, name }: AdminFileActionsProps) {
         Delete
       </Button>
       {message ? (
-        <span className="text-xs text-muted-fg" role="status">
+        <span className="text-xs text-muted-foreground" role="status">
           {message}
         </span>
       ) : null}
@@ -55,7 +55,7 @@ export function AdminFileActions({ fileId, name }: AdminFileActionsProps) {
         title="Delete file from storage?"
         description={
           <>
-            Delete <span className="font-semibold text-fg font-mono break-all">{name}</span> from storage? This cannot be undone.
+            Delete <span className="font-semibold text-foreground font-mono break-all">{name}</span> from storage? This cannot be undone.
           </>
         }
         confirmText="Delete"

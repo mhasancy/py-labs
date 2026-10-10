@@ -42,7 +42,7 @@ import lessonData from "../../../../content/lessons/file-handling.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 function renderCodePills(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`)/g);
@@ -52,7 +52,7 @@ function renderCodePills(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
+          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
         >
           {code}
         </code>
@@ -240,16 +240,16 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'open("demo.txt", "w", encoding="utf-8")',
       sampleOutput: "FD #3 allocated by OS kernel",
       snippet: "open() -> FD",
-      btnActive: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire",
-      btnInactive: "border-ctp-sapphire/25 bg-ctp-sapphire/[0.03] hover:bg-ctp-sapphire/10 hover:border-ctp-sapphire/50 text-foreground",
-      numActive: "bg-ctp-sapphire text-primary-fg font-bold",
-      numInactive: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/25 font-bold",
-      badgeClass: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/30",
-      cardStyle: "border-ctp-sapphire/30 border-l-4 border-l-ctp-sapphire bg-ctp-sapphire/[0.04]",
-      pillStyle: "border-ctp-sapphire/30 bg-card/90 text-ctp-sapphire",
-      dotStyle: "bg-ctp-sapphire",
-      accentText: "text-ctp-sapphire",
-      boxBg: "border-ctp-sapphire/20 bg-ctp-sapphire/5",
+      btnActive: "border-primary-border bg-primary-subtle ring-2 ring-primary-border shadow-xs text-primary-text",
+      btnInactive: "border-primary-border bg-primary-subtle hover:bg-primary-subtle hover:border-primary-border text-foreground",
+      numActive: "bg-primary text-primary-foreground font-bold",
+      numInactive: "bg-primary-subtle text-primary-text border border-primary-border font-bold",
+      badgeClass: "bg-primary-subtle text-primary-text border border-primary-border",
+      cardStyle: "border-primary-border border-l-4 border-l-primary bg-primary-subtle",
+      pillStyle: "border-primary-border bg-card text-primary-text",
+      dotStyle: "bg-primary",
+      accentText: "text-primary-text",
+      boxBg: "border-primary-border bg-primary-subtle",
     },
     {
       step: 2,
@@ -260,16 +260,16 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "with open(...) as f:",
       sampleOutput: "f.__enter__() -> live stream object",
       snippet: "__enter__()",
-      btnActive: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve",
-      btnInactive: "border-ctp-mauve/25 bg-ctp-mauve/[0.03] hover:bg-ctp-mauve/10 hover:border-ctp-mauve/50 text-foreground",
-      numActive: "bg-ctp-mauve text-primary-fg font-bold",
-      numInactive: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/25 font-bold",
-      badgeClass: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/30",
-      cardStyle: "border-ctp-mauve/30 border-l-4 border-l-ctp-mauve bg-ctp-mauve/[0.04]",
-      pillStyle: "border-ctp-mauve/30 bg-card/90 text-ctp-mauve",
-      dotStyle: "bg-ctp-mauve",
-      accentText: "text-ctp-mauve",
-      boxBg: "border-ctp-mauve/20 bg-ctp-mauve/5",
+      btnActive: "border-highlight-border bg-highlight-subtle ring-2 ring-highlight-border shadow-xs text-highlight-text",
+      btnInactive: "border-highlight-border bg-highlight-subtle hover:bg-highlight-subtle hover:border-highlight-border text-foreground",
+      numActive: "bg-highlight text-highlight-foreground font-bold",
+      numInactive: "bg-highlight-subtle text-highlight-text border border-highlight-border font-bold",
+      badgeClass: "bg-highlight-subtle text-highlight-text border border-highlight-border",
+      cardStyle: "border-highlight-border border-l-4 border-l-highlight bg-highlight-subtle",
+      pillStyle: "border-highlight-border bg-card text-highlight-text",
+      dotStyle: "bg-highlight",
+      accentText: "text-highlight-text",
+      boxBg: "border-highlight-border bg-highlight-subtle",
     },
     {
       step: 3,
@@ -280,16 +280,16 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'f.write("audit log\\n")',
       sampleOutput: "Bytes staged in OS write buffer",
       snippet: "write() / read()",
-      btnActive: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow",
-      btnInactive: "border-ctp-yellow/25 bg-ctp-yellow/[0.03] hover:bg-ctp-yellow/10 hover:border-ctp-yellow/50 text-foreground",
-      numActive: "bg-ctp-yellow text-primary-fg font-bold",
-      numInactive: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/25 font-bold",
-      badgeClass: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/30",
-      cardStyle: "border-ctp-yellow/30 border-l-4 border-l-ctp-yellow bg-ctp-yellow/[0.04]",
-      pillStyle: "border-ctp-yellow/30 bg-card/90 text-ctp-yellow",
-      dotStyle: "bg-ctp-yellow",
-      accentText: "text-ctp-yellow",
-      boxBg: "border-ctp-yellow/20 bg-ctp-yellow/5",
+      btnActive: "border-warning-border bg-warning-subtle ring-2 ring-warning-border shadow-xs text-warning-text",
+      btnInactive: "border-warning-border bg-warning-subtle hover:bg-warning-subtle hover:border-warning-border text-foreground",
+      numActive: "bg-warning text-warning-foreground font-bold",
+      numInactive: "bg-warning-subtle text-warning-text border border-warning-border font-bold",
+      badgeClass: "bg-warning-subtle text-warning-text border border-warning-border",
+      cardStyle: "border-warning-border border-l-4 border-l-warning bg-warning-subtle",
+      pillStyle: "border-warning-border bg-card text-warning-text",
+      dotStyle: "bg-warning",
+      accentText: "text-warning-text",
+      boxBg: "border-warning-border bg-warning-subtle",
     },
     {
       step: 4,
@@ -300,16 +300,16 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "Block exits (normal or exception)",
       sampleOutput: "f.closed == True, FD released",
       snippet: "__exit__() -> close()",
-      btnActive: "border-ctp-green/60 bg-ctp-green/15 ring-2 ring-ctp-green/25 shadow-xs text-ctp-green",
-      btnInactive: "border-ctp-green/25 bg-ctp-green/[0.03] hover:bg-ctp-green/10 hover:border-ctp-green/50 text-foreground",
-      numActive: "bg-ctp-green text-primary-fg font-bold",
-      numInactive: "bg-ctp-green/15 text-ctp-green border border-ctp-green/25 font-bold",
-      badgeClass: "bg-ctp-green/15 text-ctp-green border border-ctp-green/30",
-      cardStyle: "border-ctp-green/30 border-l-4 border-l-ctp-green bg-ctp-green/[0.04]",
-      pillStyle: "border-ctp-green/30 bg-card/90 text-ctp-green",
-      dotStyle: "bg-ctp-green",
-      accentText: "text-ctp-green",
-      boxBg: "border-ctp-green/20 bg-ctp-green/5",
+      btnActive: "border-success-border bg-success-subtle ring-2 ring-success-border shadow-xs text-success-text",
+      btnInactive: "border-success-border bg-success-subtle hover:bg-success-subtle hover:border-success-border text-foreground",
+      numActive: "bg-success text-success-foreground font-bold",
+      numInactive: "bg-success-subtle text-success-text border border-success-border font-bold",
+      badgeClass: "bg-success-subtle text-success-text border border-success-border",
+      cardStyle: "border-success-border border-l-4 border-l-success bg-success-subtle",
+      pillStyle: "border-success-border bg-card text-success-text",
+      dotStyle: "bg-success",
+      accentText: "text-success-text",
+      boxBg: "border-success-border bg-success-subtle",
     },
   ];
 
@@ -323,10 +323,10 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       example: "content = f.read()",
       tag: "Full Buffer",
       dotClass: "bg-primary",
-      activeTabClass: "border-primary bg-primary text-primary-fg shadow-xs font-bold",
-      pillClass: "border-primary/20 bg-primary/5 text-primary",
-      colorBorder: "border-primary/30",
-      colorBg: "bg-primary/5",
+      activeTabClass: "border-primary bg-primary text-primary-foreground shadow-xs font-bold",
+      pillClass: "border-primary-border bg-primary-subtle text-primary-text",
+      colorBorder: "border-primary-border",
+      colorBg: "bg-primary-subtle",
     },
     {
       title: "file.readline()",
@@ -335,11 +335,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       highlight: "Useful for reading headers or a fixed number of lines without loading the rest of the file.",
       example: "first_line = f.readline()",
       tag: "One Line",
-      dotClass: "bg-ctp-sapphire",
-      activeTabClass: "border-ctp-sapphire bg-ctp-sapphire text-primary-fg shadow-xs font-bold",
-      pillClass: "border-ctp-sapphire/20 bg-ctp-sapphire/10 text-ctp-sapphire",
-      colorBorder: "border-ctp-sapphire/30",
-      colorBg: "bg-ctp-sapphire/5",
+      dotClass: "bg-primary",
+      activeTabClass: "border-primary bg-primary text-primary-foreground shadow-xs font-bold",
+      pillClass: "border-primary-border bg-primary-subtle text-primary-text",
+      colorBorder: "border-primary-border",
+      colorBg: "bg-primary-subtle",
     },
     {
       title: "file.readlines()",
@@ -348,11 +348,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       highlight: "Convenient for small files where you need list operations like slicing or indexing by line number.",
       example: "lines = f.readlines()",
       tag: "List of Lines",
-      dotClass: "bg-ctp-mauve",
-      activeTabClass: "border-ctp-mauve bg-ctp-mauve text-primary-fg shadow-xs font-bold",
-      pillClass: "border-ctp-mauve/20 bg-ctp-mauve/10 text-ctp-mauve",
-      colorBorder: "border-ctp-mauve/30",
-      colorBg: "bg-ctp-mauve/5",
+      dotClass: "bg-highlight",
+      activeTabClass: "border-highlight bg-highlight text-highlight-foreground shadow-xs font-bold",
+      pillClass: "border-highlight-border bg-highlight-subtle text-highlight-text",
+      colorBorder: "border-highlight-border",
+      colorBg: "bg-highlight-subtle",
     },
     {
       title: "for line in file:",
@@ -361,11 +361,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       highlight: "O(1) constant auxiliary memory. The most Pythonic strategy for multi-gigabyte log analysis.",
       example: "for line in f:\n    process(line)",
       tag: "Streaming",
-      dotClass: "bg-ctp-yellow",
-      activeTabClass: "border-ctp-yellow bg-ctp-yellow text-primary-fg shadow-xs font-bold",
-      pillClass: "border-ctp-yellow/20 bg-ctp-yellow/10 text-ctp-yellow",
-      colorBorder: "border-ctp-yellow/30",
-      colorBg: "bg-ctp-yellow/5",
+      dotClass: "bg-warning",
+      activeTabClass: "border-warning bg-warning text-warning-foreground shadow-xs font-bold",
+      pillClass: "border-warning-border bg-warning-subtle text-warning-text",
+      colorBorder: "border-warning-border",
+      colorBg: "bg-warning-subtle",
     },
     {
       title: "seek() & tell()",
@@ -374,11 +374,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       highlight: "seek(0) rewinds to the start without reopening the file — useful for re-reading headers after a scan.",
       example: "f.seek(0)\npos = f.tell()",
       tag: "Cursor Control",
-      dotClass: "bg-ctp-green",
-      activeTabClass: "border-ctp-green bg-ctp-green text-primary-fg shadow-xs font-bold",
-      pillClass: "border-ctp-green/20 bg-ctp-green/10 text-ctp-green",
-      colorBorder: "border-ctp-green/30",
-      colorBg: "bg-ctp-green/5",
+      dotClass: "bg-success",
+      activeTabClass: "border-success bg-success text-success-foreground shadow-xs font-bold",
+      pillClass: "border-success-border bg-success-subtle text-success-text",
+      colorBorder: "border-success-border",
+      colorBg: "bg-success-subtle",
     },
   ];
 
@@ -387,10 +387,10 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       {/* -------------------------------------------------------------
           HERO & OVERVIEW SECTION
       ------------------------------------------------------------- */}
-      <header className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
+      <header className="relative overflow-hidden rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/15 px-3.5 py-1 text-xs font-bold text-primary">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3.5 py-1 text-xs font-bold text-primary-text">
               <BookOpen size={13} />
               MODULE 07 · LESSON 01
             </div>
@@ -401,15 +401,15 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             {lesson.title}
           </h1>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             {lesson.summary ||
               "Master file input/output mechanics and resource lifecycle management: OS file descriptors, access modes, the with statement, memory-efficient line streaming, cursor positioning, and cross-platform encoding safety."}
           </p>
         </div>
 
         {/* Core Learning Milestones Bar */}
-        <div className="pt-2 border-t border-border/50">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg/80 block mb-2">
+        <div className="pt-2 border-t border-border-subtle">
+          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-2">
             Core Learning Milestones:
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -421,13 +421,13 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             ].map((milestone, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5"
+                className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5"
               >
                 <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Check size={13} className="text-primary shrink-0" />
+                  <Check size={13} className="text-primary-text shrink-0" />
                   <span>{milestone.label}</span>
                 </div>
-                <div className="text-2xs text-muted-fg pl-4">{milestone.sub}</div>
+                <div className="text-2xs text-muted-foreground pl-4">{milestone.sub}</div>
               </div>
             ))}
           </div>
@@ -435,30 +435,30 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
 
         {/* 3-Stat Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-primary-text text-xs font-semibold uppercase tracking-wider">
               <Clock size={14} /> Estimated Time
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.minutes} Minutes
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Comprehensive deep dive</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-success-text text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
-            <div className="text-xs text-muted-fg mt-0.5">Builds on functions & I/O</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Builds on functions & I/O</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-warning-text text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.quizCount} Questions
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">
+            <div className="text-xs text-muted-foreground mt-0.5">
               +{lesson.quizCount * 2 + 5} XP Potential
             </div>
           </div>
@@ -479,7 +479,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation left"
             onClick={() => scrollNav("left")}
-            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronLeft size={14} />
           </button>
@@ -488,7 +488,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             ref={navScrollRef}
             role="tablist"
             aria-label="Lesson sections"
-            className="w-full rounded-2xl border border-border/80 bg-card/90 dark:bg-card/80 backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
+            className="w-full rounded-2xl border border-border bg-card backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
           >
             {quickNavItems.map((item) => {
               const isActive = activeSection === item.id;
@@ -506,8 +506,8 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   }}
                   className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap border ${focusRing} ${
                     isActive
-                      ? "bg-primary text-primary-fg border-primary shadow-xs font-semibold"
-                      : "border-border/60 bg-bg-subtle/50 text-muted-fg hover:text-foreground hover:bg-bg-subtle hover:border-border"
+                      ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
+                      : "border-border-subtle bg-muted text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border"
                   }`}
                 >
                   {item.label}
@@ -520,7 +520,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation right"
             onClick={() => scrollNav("right")}
-            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronRight size={14} />
           </button>
@@ -531,7 +531,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           01 / FOUNDATIONS: OS File Model & open()
       ------------------------------------------------------------- */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Compass size={14} />
           <span>01 / Foundations</span>
         </div>
@@ -540,7 +540,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             The Operating System File Model &amp; open()
           </h2>
-          <div className="text-sm sm:text-base text-foreground/85 leading-relaxed space-y-3">
+          <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
               Persistent storage is fundamentally managed by the <strong>operating system kernel</strong>. When a Python program requests access to a file via the built-in {renderCodePills("`open()`")} function, the OS allocates an integer <strong>file descriptor (FD)</strong> representing an open file table entry, tracking the file&apos;s inode, access permissions, and current byte position cursor.
             </p>
@@ -551,47 +551,47 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
               Python&apos;s {renderCodePills("`open()`")} returns different stream objects depending on the requested mode:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-primary/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-primary-border transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-primary flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-primary-text flex items-center gap-1.5">
                     <FileText size={14} />
                     1. Text Mode (&apos;t&apos;)
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                     TextIOWrapper
                   </span>
                 </div>
-                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                <p className="text-xs text-foreground leading-relaxed font-medium">
                   Default mode. Automatically decodes raw bytes into Unicode {renderCodePills("`str`")} objects and translates newlines.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-highlight-border transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-ctp-mauve flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-highlight-text flex items-center gap-1.5">
                     <Layers size={14} />
                     2. Binary Mode (&apos;b&apos;)
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-mauve/10 text-ctp-mauve border border-ctp-mauve/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-highlight-subtle text-highlight-text border border-highlight-border">
                     BufferedReader
                   </span>
                 </div>
-                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                <p className="text-xs text-foreground leading-relaxed font-medium">
                   Reads and writes raw {renderCodePills("`bytes`")} without decoding or modifying newline bytes.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-green/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-success-border transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-success-text flex items-center gap-1.5">
                     <Cpu size={14} />
                     3. File Descriptor
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-success-subtle text-success-text border border-success-border">
                     OS Handle
                   </span>
                 </div>
-                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                <p className="text-xs text-foreground leading-relaxed font-medium">
                   The kernel-assigned integer ({renderCodePills("`f.fileno()`")}) tracking the file&apos;s inode, mode, and cursor.
                 </p>
               </div>
@@ -600,20 +600,20 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Analogy Callout Card */}
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6 space-y-2">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm">
+        <div className="rounded-2xl border border-primary-border bg-primary-subtle p-5 sm:p-6 space-y-2">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm">
             <Zap size={16} /> Think of it like this:
           </div>
-          <p className="text-sm text-foreground/90 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             {renderCodePills("`open()`")} is like a <strong>revolving bank door with a security guard</strong>: it hands you a numbered ticket (the FD) on entry, and when wrapped in a {renderCodePills("`with`")} block, it guarantees the door locks behind you on exit, no matter what happens inside.
           </p>
         </div>
 
         {/* TextIOWrapper vs BufferedReader Inspection */}
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 Verifying Stream Types
               </span>
               <h3 className="text-lg sm:text-xl font-bold text-foreground">
@@ -622,7 +622,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
 
-          <p className="text-sm text-muted-fg leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Run the snippet below to confirm exactly which stream class Python constructs for text vs. binary modes:
           </p>
 
@@ -636,51 +636,51 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Glossary */}
-        <div className="rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/5 to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm tracking-wide uppercase">
+        <div className="rounded-2xl border border-primary-border bg-gradient-to-b from-primary-subtle to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm tracking-wide uppercase">
             <Zap size={16} /> File I/O Glossary: Core Concepts
           </div>
-          <p className="text-sm text-muted-fg leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Master the core vocabulary governing file streams, descriptors, and resource cleanup:
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">File Descriptor</span>
+                <span className="font-bold text-sm text-foreground font-mono text-primary-text">File Descriptor</span>
                 <Badge tone="primary" className="text-3xs">OS Handle</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 A kernel-assigned integer representing an open file table entry, tracking inode, permissions, and cursor position.
               </p>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">Context Manager</span>
+                <span className="font-bold text-sm text-foreground font-mono text-warning-text">Context Manager</span>
                 <Badge tone="warn" className="text-3xs">Protocol</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 An object implementing {renderCodePills("`__enter__`")} / {renderCodePills("`__exit__`")}, used by {renderCodePills("`with`")} to guarantee cleanup.
               </p>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">Stream Cursor</span>
+                <span className="font-bold text-sm text-foreground font-mono text-highlight-text">Stream Cursor</span>
                 <Badge tone="neutral" className="text-3xs">Byte Offset</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 The internal byte position tracked per stream, queried with {renderCodePills("`tell()`")} and moved with {renderCodePills("`seek()`")}.
               </p>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">Encoding</span>
+                <span className="font-bold text-sm text-foreground font-mono text-success-text">Encoding</span>
                 <Badge tone="good" className="text-3xs">UTF-8</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 The character set mapping bytes to Unicode text; always pass {renderCodePills("`encoding='utf-8'`")} explicitly.
               </p>
             </div>
@@ -692,7 +692,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           02 / INTERACTIVE FILE MODE EXPLORER
       ------------------------------------------------------------- */}
       <section id="syntax-explorer" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Sliders size={14} />
           <span>02 / File Access Modes</span>
         </div>
@@ -703,11 +703,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
               <h3 className="text-xl font-bold text-foreground">
                 Interactive Mode Inspector: open(path, mode)
               </h3>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                 Click any mode below to inspect!
               </span>
             </div>
-            <p className="text-sm text-muted-fg">
+            <p className="text-sm text-muted-foreground">
               Choosing the wrong mode can silently and irreversibly overwrite existing data. Click each mode to see its cursor behavior and what happens if the file exists or is missing:
             </p>
           </div>
@@ -715,7 +715,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <div
             role="group"
             aria-label="File access modes: select one to inspect"
-            className="rounded-2xl border border-border bg-bg-subtle/80 p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base font-mono"
+            className="rounded-2xl border border-border bg-muted p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base font-mono"
           >
             {[
               { id: "r", label: "'r'", color: "primary" },
@@ -732,8 +732,8 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setActiveToken(tok.id as any)}
                 className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                   activeToken === tok.id
-                    ? "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md font-bold"
-                    : "bg-card text-primary hover:bg-card/80 border border-border"
+                    ? "bg-primary text-primary-foreground ring-4 ring-primary-border scale-105 shadow-md font-bold"
+                    : "bg-card text-primary-text hover:bg-card border border-border"
                 }`}
               >
                 {tok.label}
@@ -742,7 +742,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Active Mode Deep-Dive Card */}
-          <div className="rounded-2xl border border-border bg-bg-subtle/40 p-5 sm:p-6 space-y-4">
+          <div className="rounded-2xl border border-border bg-muted p-5 sm:p-6 space-y-4">
             {(
               {
                 r: {
@@ -850,31 +850,31 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 )[activeToken];
                 return (
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm font-bold text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">{cur.label}</span>
+                        <span className="font-mono text-sm font-bold text-primary-text bg-primary-subtle px-2 py-0.5 rounded border border-primary-border">{cur.label}</span>
                         <span className="text-sm font-bold text-foreground">
-                          is <strong className="text-primary font-bold">{cur.name}</strong>
+                          is <strong className="text-primary-text font-bold">{cur.name}</strong>
                         </span>
                       </div>
                       <Badge tone="primary" className="text-xs font-mono">File Mode</Badge>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                      <div className="rounded-lg border border-border/80 bg-card p-3 space-y-1">
-                        <span className="font-bold uppercase tracking-wider text-muted-fg text-2xs">Cursor Position</span>
-                        <p className="text-foreground/90">{cur.cursor}</p>
+                      <div className="rounded-lg border border-border bg-card p-3 space-y-1">
+                        <span className="font-bold uppercase tracking-wider text-muted-foreground text-2xs">Cursor Position</span>
+                        <p className="text-foreground">{cur.cursor}</p>
                       </div>
-                      <div className="rounded-lg border border-border/80 bg-card p-3 space-y-1">
-                        <span className="font-bold uppercase tracking-wider text-muted-fg text-2xs">If File Exists</span>
-                        <p className="text-foreground/90">{cur.exists}</p>
+                      <div className="rounded-lg border border-border bg-card p-3 space-y-1">
+                        <span className="font-bold uppercase tracking-wider text-muted-foreground text-2xs">If File Exists</span>
+                        <p className="text-foreground">{cur.exists}</p>
                       </div>
-                      <div className="rounded-lg border border-border/80 bg-card p-3 space-y-1">
-                        <span className="font-bold uppercase tracking-wider text-muted-fg text-2xs">If File Missing</span>
-                        <p className="text-foreground/90">{cur.missing}</p>
+                      <div className="rounded-lg border border-border bg-card p-3 space-y-1">
+                        <span className="font-bold uppercase tracking-wider text-muted-foreground text-2xs">If File Missing</span>
+                        <p className="text-foreground">{cur.missing}</p>
                       </div>
                     </div>
-                    <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
-                      <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                    <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-foreground flex items-start gap-2">
+                      <AlertTriangle size={15} className="text-danger-text shrink-0 mt-0.5" />
                       <span>
                         <strong>Common Pitfall:</strong> {cur.pitfall}
                       </span>
@@ -887,12 +887,12 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           {/* Summary Chips */}
           <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 sm:gap-3">
             {[
-              { id: "r", label: "'r'", desc: "Read only", color: "text-primary border-primary bg-primary/10" },
-              { id: "w", label: "'w'", desc: "Write (truncates)", color: "text-ctp-yellow border-ctp-yellow bg-ctp-yellow/10" },
-              { id: "a", label: "'a'", desc: "Append", color: "text-ctp-green border-ctp-green bg-ctp-green/10" },
-              { id: "x", label: "'x'", desc: "Exclusive create", color: "text-ctp-sapphire border-ctp-sapphire bg-ctp-sapphire/10" },
-              { id: "rplus", label: "'r+'", desc: "Read & write", color: "text-ctp-mauve border-ctp-mauve bg-ctp-mauve/10" },
-              { id: "wplus", label: "'w+'", desc: "Write & read", color: "text-ctp-red border-ctp-red bg-ctp-red/10" },
+              { id: "r", label: "'r'", desc: "Read only", color: "text-primary-text border-primary bg-primary-subtle" },
+              { id: "w", label: "'w'", desc: "Write (truncates)", color: "text-warning-text border-warning bg-warning-subtle" },
+              { id: "a", label: "'a'", desc: "Append", color: "text-success-text border-success bg-success-subtle" },
+              { id: "x", label: "'x'", desc: "Exclusive create", color: "text-primary-text border-primary bg-primary-subtle" },
+              { id: "rplus", label: "'r+'", desc: "Read & write", color: "text-highlight-text border-highlight bg-highlight-subtle" },
+              { id: "wplus", label: "'w+'", desc: "Write & read", color: "text-danger-text border-danger bg-danger-subtle" },
             ].map((chip) => (
               <button
                 key={chip.id}
@@ -900,11 +900,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 aria-pressed={activeToken === chip.id}
                 onClick={() => setActiveToken(chip.id as any)}
                 className={`text-left rounded-xl p-2.5 sm:p-3 border transition-all cursor-pointer ${focusRing} ${
-                  activeToken === chip.id ? chip.color + " shadow-xs font-bold" : "border-border bg-card hover:bg-bg-subtle text-foreground"
+                  activeToken === chip.id ? chip.color + " shadow-xs font-bold" : "border-border bg-card hover:bg-muted text-foreground"
                 }`}
               >
                 <div className="text-xs font-mono font-bold truncate">{chip.label}</div>
-                <div className="text-2xs text-muted-fg mt-0.5 truncate">{chip.desc}</div>
+                <div className="text-2xs text-muted-foreground mt-0.5 truncate">{chip.desc}</div>
               </button>
             ))}
           </div>
@@ -915,7 +915,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           03 / EXECUTION ARCHITECTURE: The with-statement Lifecycle
       ------------------------------------------------------------- */}
       <section id="architecture" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Server size={14} />
           <span>03 / Resource Lifecycle</span>
         </div>
@@ -924,23 +924,23 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             How the with Statement Guarantees Cleanup
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Operating systems impose a strict limit on open file descriptors per process (typically 1024–4096). The {renderCodePills("`with`")} statement walks through a clean 4-stage lifecycle to prevent leaks:
           </p>
         </div>
 
-        <div className="rounded-2xl border border-ctp-sky/25 bg-ctp-sky/5 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
-          <Lightbulb className="text-ctp-sky shrink-0 mt-0.5" size={18} />
+        <div className="rounded-2xl border border-info-border bg-info-subtle p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+          <Lightbulb className="text-info-text shrink-0 mt-0.5" size={18} />
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-ctp-sky">
+              <span className="text-xs font-bold uppercase tracking-wider text-info-text">
                 Architecture Insight · Looking Ahead
               </span>
-              <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-ctp-sky/10 text-ctp-sky border border-ctp-sky/20">
+              <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-info-subtle text-info-text border border-info-border">
                 Under the Hood Mechanics
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+            <p className="text-xs sm:text-sm text-foreground leading-relaxed">
               <strong>No worries if you don&apos;t memorize this right now;</strong> you rarely call {renderCodePills("`__enter__`")}/{renderCodePills("`__exit__`")} directly. This breakdown explains why {renderCodePills("`with open(...) as f:`")} is always the right default.
             </p>
           </div>
@@ -950,38 +950,38 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex items-center gap-2">
               <span className="inline-flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg font-mono">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono">
                 Context Manager Lifecycle
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs font-mono bg-bg-subtle/80 px-3 py-1.5 rounded-xl border border-border overflow-x-auto">
-              <span className="text-ctp-sapphire font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-sapphire" /> open()
+            <div className="flex items-center gap-1.5 text-xs font-mono bg-muted px-3 py-1.5 rounded-xl border border-border overflow-x-auto">
+              <span className="text-primary-text font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" /> open()
               </span>
-              <span className="text-muted-fg font-bold">➔</span>
-              <span className="text-ctp-mauve font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-mauve" /> __enter__
+              <span className="text-muted-foreground font-bold">➔</span>
+              <span className="text-highlight-text font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-highlight" /> __enter__
               </span>
-              <span className="text-muted-fg font-bold">➔</span>
-              <span className="text-ctp-yellow font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-yellow" /> read/write
+              <span className="text-muted-foreground font-bold">➔</span>
+              <span className="text-warning-text font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-warning" /> read/write
               </span>
-              <span className="text-muted-fg font-bold">➔</span>
-              <span className="text-ctp-green font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green" /> __exit__
+              <span className="text-muted-foreground font-bold">➔</span>
+              <span className="text-success-text font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-success" /> __exit__
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs">
+            <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl border border-border text-xs">
               <button
                 type="button"
                 aria-pressed={lifecycleMode === "stepper"}
                 onClick={() => setLifecycleMode("stepper")}
                 className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                   lifecycleMode === "stepper"
-                    ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                    : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                    ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                    : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
                 }`}
               >
                 Interactive Stepper
@@ -992,8 +992,8 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setLifecycleMode("flow")}
                 className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                   lifecycleMode === "flow"
-                    ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                    : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                    ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                    : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
                 }`}
               >
                 Complete 4-Stage Flow
@@ -1029,7 +1029,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                         </span>
                       </div>
                       <div>
-                        <div className="text-2xs font-semibold uppercase tracking-wider text-muted-fg font-mono">
+                        <div className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground font-mono">
                           Stage {st.step}
                         </div>
                         <div className="mt-0.5 text-xs sm:text-sm font-bold text-foreground leading-snug line-clamp-2">
@@ -1045,7 +1045,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 const cur = withStatementStages[activeStage - 1];
                 return (
                   <div className={`rounded-2xl border ${cur.cardStyle} p-5 sm:p-6 space-y-4 shadow-xs`}>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-3">
                       <div className="flex items-start sm:items-center gap-3.5">
                         <span
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl font-mono font-bold text-base shadow-xs ${cur.numActive}`}
@@ -1061,7 +1061,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                               {cur.badge}
                             </span>
                           </div>
-                          <p className="text-xs sm:text-sm text-muted-fg mt-0.5">{cur.whatHappens}</p>
+                          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">{cur.whatHappens}</p>
                         </div>
                       </div>
 
@@ -1077,27 +1077,27 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <span className="text-xs font-bold uppercase tracking-wider text-foreground/80 flex items-center gap-1.5">
-                          <Cpu size={13} className="text-primary" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                          <Cpu size={13} className="text-primary-text" />
                           Internal Mechanism:
                         </span>
-                        <div className="rounded-xl border border-border/80 bg-card p-4 text-xs sm:text-sm text-foreground leading-relaxed font-medium shadow-2xs">
+                        <div className="rounded-xl border border-border bg-card p-4 text-xs sm:text-sm text-foreground leading-relaxed font-medium shadow-2xs">
                           {cur.internals}
                         </div>
                       </div>
 
                       <div className="space-y-1.5">
-                        <span className="text-xs font-bold uppercase tracking-wider text-foreground/80 flex items-center gap-1.5">
-                          <Code size={13} className="text-primary" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                          <Code size={13} className="text-primary-text" />
                           Data Transformation:
                         </span>
-                        <div className="rounded-xl border border-border/80 bg-bg-subtle/80 dark:bg-card p-4 font-mono text-xs space-y-2 overflow-x-auto shadow-2xs">
+                        <div className="rounded-xl border border-border bg-muted p-4 font-mono text-xs space-y-2 overflow-x-auto shadow-2xs">
                           <div className="flex items-center gap-2">
-                            <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg bg-border/60 px-1.5 py-0.5 rounded">Input</span>
-                            <span className="text-foreground/90 font-medium">{cur.sampleInput}</span>
+                            <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground bg-border px-1.5 py-0.5 rounded">Input</span>
+                            <span className="text-foreground font-medium">{cur.sampleInput}</span>
                           </div>
-                          <div className="flex items-center gap-2 border-t border-border/40 pt-1.5">
-                            <span className="text-2xs font-bold uppercase tracking-wider text-primary bg-primary/10 px-1.5 py-0.5 rounded">Output</span>
+                          <div className="flex items-center gap-2 border-t border-border-subtle pt-1.5">
+                            <span className="text-2xs font-bold uppercase tracking-wider text-primary-text bg-primary-subtle px-1.5 py-0.5 rounded">Output</span>
                             <span className="font-semibold text-foreground">{cur.sampleOutput}</span>
                           </div>
                         </div>
@@ -1126,10 +1126,10 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                               {st.badge}
                             </span>
                           </div>
-                          <p className="text-sm font-medium text-foreground/90 mt-1">
+                          <p className="text-sm font-medium text-foreground mt-1">
                             {st.whatHappens}
                           </p>
-                          <p className="text-xs sm:text-sm text-muted-fg mt-0.5">
+                          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                             {st.internals}
                           </p>
                         </div>
@@ -1154,20 +1154,20 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       <section id="matrix" className="space-y-6 scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <Layers size={14} />
             <span>04 / Reading Strategies</span>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs">
+          <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl border border-border text-xs">
             <button
               type="button"
               aria-pressed={matrixMode === "cards"}
               onClick={() => setMatrixMode("cards")}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 matrixMode === "cards"
-                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
               }`}
             >
               Interactive Focus
@@ -1178,8 +1178,8 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setMatrixMode("table")}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 matrixMode === "table"
-                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
               }`}
             >
               Full Comparison Table
@@ -1191,7 +1191,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Reading Strategies: 5 Key Approaches
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Each read strategy has distinct memory and performance characteristics. Explore the 5 essential techniques:
           </p>
         </div>
@@ -1208,7 +1208,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   className={`shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer border flex items-center gap-1.5 ${focusRing} ${
                     activeDimension === idx
                       ? dim.activeTabClass
-                      : "bg-bg-subtle text-muted-fg hover:text-foreground hover:bg-accent border-border"
+                      : "bg-muted text-muted-foreground hover:text-foreground hover:bg-accent border-border"
                   }`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${dim.dotClass}`} />
@@ -1224,7 +1224,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                     <span className={`h-2.5 w-2.5 rounded-full ${readingDimensions[activeDimension].dotClass}`} />
                     <span>{readingDimensions[activeDimension].title}</span>
                   </h3>
-                  <p className="text-xs text-muted-fg mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     {readingDimensions[activeDimension].question}
                   </p>
                 </div>
@@ -1234,35 +1234,35 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="rounded-2xl border border-border bg-bg-subtle/60 p-5 space-y-3 flex flex-col justify-between">
+                <div className="rounded-2xl border border-border bg-muted p-5 space-y-3 flex flex-col justify-between">
                   <div className="space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">Mechanism &amp; Behavior</span>
-                    <p className="text-sm text-foreground/90 leading-relaxed font-medium">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Mechanism &amp; Behavior</span>
+                    <p className="text-sm text-foreground leading-relaxed font-medium">
                       {readingDimensions[activeDimension].description}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-border bg-card p-3 font-mono text-xs text-foreground/90 whitespace-pre-wrap">
-                    <code className="text-primary font-bold">{readingDimensions[activeDimension].example}</code>
+                  <div className="rounded-xl border border-border bg-card p-3 font-mono text-xs text-foreground whitespace-pre-wrap">
+                    <code className="text-primary-text font-bold">{readingDimensions[activeDimension].example}</code>
                   </div>
                 </div>
 
                 <div className={`rounded-2xl border ${readingDimensions[activeDimension].colorBorder} ${readingDimensions[activeDimension].colorBg} p-5 space-y-3 flex flex-col justify-between`}>
                   <div className="space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-foreground">Why It Matters &amp; Best Practice</span>
-                    <p className="text-sm text-foreground/90 leading-relaxed font-medium">
+                    <p className="text-sm text-foreground leading-relaxed font-medium">
                       {readingDimensions[activeDimension].highlight}
                     </p>
                   </div>
-                  <div className="text-xs text-foreground/90 font-medium border-t border-border/60 pt-2.5 flex items-center gap-1.5">
-                    <CheckCircle2 size={13} className="shrink-0 text-primary" />
+                  <div className="text-xs text-foreground font-medium border-t border-border-subtle pt-2.5 flex items-center gap-1.5">
+                    <CheckCircle2 size={13} className="shrink-0 text-primary-text" />
                     <span>Standard practice for production-grade file processing</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-border bg-bg-subtle/40 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 px-6 sm:px-8 py-3.5 text-xs sm:text-sm text-foreground/85 leading-relaxed rounded-b-3xl flex items-center gap-2">
-              <Lightbulb className="text-ctp-sky shrink-0" size={16} />
+            <div className="border-t border-border bg-muted -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 px-6 sm:px-8 py-3.5 text-xs sm:text-sm text-foreground leading-relaxed rounded-b-3xl flex items-center gap-2">
+              <Lightbulb className="text-info-text shrink-0" size={16} />
               <span>
                 <strong>Key Takeaway:</strong> Default to {renderCodePills("`for line in file:`")} for large files; reach for {renderCodePills("`read()`")} only when you know the file is small.
               </span>
@@ -1270,14 +1270,14 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           </div>
         ) : (
           <div className="relative rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
-            <div className="border-b border-border bg-bg-subtle/40 px-5 sm:px-6 py-4">
+            <div className="border-b border-border bg-muted px-5 sm:px-6 py-4">
               <h3 className="font-bold text-foreground text-base">Comparison of File Reading Techniques</h3>
-              <p className="text-xs sm:text-sm text-muted-fg">Direct side-by-side memory and use-case trade-offs</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">Direct side-by-side memory and use-case trade-offs</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-bg-subtle/60 text-muted-fg text-xs uppercase font-mono">
+                  <tr className="border-b border-border bg-muted text-muted-foreground text-xs uppercase font-mono">
                     <th className="p-4">Technique</th>
                     <th className="p-4">Memory Footprint</th>
                     <th className="p-4">Return Type</th>
@@ -1285,35 +1285,35 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-primary">f.read()</td>
-                    <td className="p-4 text-bad font-medium">O(n) — entire file in RAM</td>
-                    <td className="p-4 text-muted-fg">str</td>
-                    <td className="p-4 text-muted-fg">Small config/text files</td>
+                  <tr className="hover:bg-muted">
+                    <td className="p-4 font-mono font-bold text-primary-text">f.read()</td>
+                    <td className="p-4 text-danger-text font-medium">O(n) — entire file in RAM</td>
+                    <td className="p-4 text-muted-foreground">str</td>
+                    <td className="p-4 text-muted-foreground">Small config/text files</td>
                   </tr>
-                  <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-ctp-sapphire">f.readline()</td>
-                    <td className="p-4 text-ctp-green font-medium">O(1) per call</td>
-                    <td className="p-4 text-muted-fg">str</td>
-                    <td className="p-4 text-muted-fg">Reading a header or fixed lines</td>
+                  <tr className="hover:bg-muted">
+                    <td className="p-4 font-mono font-bold text-primary-text">f.readline()</td>
+                    <td className="p-4 text-success-text font-medium">O(1) per call</td>
+                    <td className="p-4 text-muted-foreground">str</td>
+                    <td className="p-4 text-muted-foreground">Reading a header or fixed lines</td>
                   </tr>
-                  <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-ctp-mauve">f.readlines()</td>
-                    <td className="p-4 text-bad font-medium">O(n) — all lines in a list</td>
-                    <td className="p-4 text-muted-fg">list[str]</td>
-                    <td className="p-4 text-muted-fg">Small files needing indexing</td>
+                  <tr className="hover:bg-muted">
+                    <td className="p-4 font-mono font-bold text-highlight-text">f.readlines()</td>
+                    <td className="p-4 text-danger-text font-medium">O(n) — all lines in a list</td>
+                    <td className="p-4 text-muted-foreground">list[str]</td>
+                    <td className="p-4 text-muted-foreground">Small files needing indexing</td>
                   </tr>
-                  <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-ctp-yellow">for line in f:</td>
-                    <td className="p-4 text-ctp-green font-medium">O(1) constant, streamed</td>
-                    <td className="p-4 text-muted-fg">str (per iteration)</td>
-                    <td className="p-4 text-muted-fg">Multi-gigabyte log analysis</td>
+                  <tr className="hover:bg-muted">
+                    <td className="p-4 font-mono font-bold text-warning-text">for line in f:</td>
+                    <td className="p-4 text-success-text font-medium">O(1) constant, streamed</td>
+                    <td className="p-4 text-muted-foreground">str (per iteration)</td>
+                    <td className="p-4 text-muted-foreground">Multi-gigabyte log analysis</td>
                   </tr>
-                  <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-ctp-green">seek() / tell()</td>
-                    <td className="p-4 text-muted-fg">No extra allocation</td>
-                    <td className="p-4 text-muted-fg">int</td>
-                    <td className="p-4 text-muted-fg">Multi-pass or random access reads</td>
+                  <tr className="hover:bg-muted">
+                    <td className="p-4 font-mono font-bold text-success-text">seek() / tell()</td>
+                    <td className="p-4 text-muted-foreground">No extra allocation</td>
+                    <td className="p-4 text-muted-foreground">int</td>
+                    <td className="p-4 text-muted-foreground">Multi-pass or random access reads</td>
                   </tr>
                 </tbody>
               </table>
@@ -1326,7 +1326,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           05 / SYNTAX REFERENCE
       ------------------------------------------------------------- */}
       <section id="syntax-reference" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Terminal size={14} />
           <span>05 / Syntax Reference</span>
         </div>
@@ -1335,13 +1335,13 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Essential File I/O Recipes
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Production-ready recipes for exclusive creation, cursor control, and cross-platform encoding safety:
           </p>
         </div>
 
         <div className="space-y-6">
-          <div className="rounded-3xl border border-primary/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-primary-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
                 <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
@@ -1349,7 +1349,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
               </div>
               <Badge tone="primary" className="text-3xs font-mono">x Mode</Badge>
             </div>
-            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+            <p className="text-xs sm:text-sm text-foreground leading-relaxed">
               Guarantee atomic creation, raising {renderCodePills("`FileExistsError`")} instead of silently clobbering an existing lockfile or config:
             </p>
             <CodeCard
@@ -1360,15 +1360,15 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             />
           </div>
 
-          <div className="rounded-3xl border border-ctp-sapphire/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-primary-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <span className="h-2 w-2 rounded-full bg-ctp-sapphire shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
                 <span>2. Rewinding a Stream with seek(0)</span>
               </div>
               <Badge tone="primary" className="text-3xs font-mono">seek() / tell()</Badge>
             </div>
-            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+            <p className="text-xs sm:text-sm text-foreground leading-relaxed">
               Navigate byte offsets to re-read from the start without reopening the file:
             </p>
             <CodeCard
@@ -1379,15 +1379,15 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             />
           </div>
 
-          <div className="rounded-3xl border border-ctp-mauve/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-highlight-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <span className="h-2 w-2 rounded-full bg-ctp-mauve shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-highlight shrink-0" />
                 <span>3. Memory-Safe Line Streaming</span>
               </div>
               <Badge tone="neutral" className="text-3xs font-mono">for line in f</Badge>
             </div>
-            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+            <p className="text-xs sm:text-sm text-foreground leading-relaxed">
               Iterate directly over the file object to stream lines with zero RAM overhead:
             </p>
             <CodeCard
@@ -1398,15 +1398,15 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             />
           </div>
 
-          <div className="rounded-3xl border border-ctp-yellow/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-warning-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <span className="h-2 w-2 rounded-full bg-ctp-yellow shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-warning shrink-0" />
                 <span>4. Explicit UTF-8 Encoding</span>
               </div>
               <Badge tone="warn" className="text-3xs font-mono">encoding=&apos;utf-8&apos;</Badge>
             </div>
-            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+            <p className="text-xs sm:text-sm text-foreground leading-relaxed">
               Always pass {renderCodePills("`encoding='utf-8'`")} to avoid platform-dependent default encodings (cp1252 on Windows vs. utf-8 on Linux/macOS):
             </p>
             <CodeCard
@@ -1423,7 +1423,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           06 / WORKED EXAMPLES
       ------------------------------------------------------------- */}
       <section id="examples" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <BookOpen size={14} />
           <span>06 / Hands-on Examples</span>
         </div>
@@ -1432,7 +1432,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Worked Hands-on Walkthroughs
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Progress step-by-step through real file I/O implementations, from stream inspection to exclusive locking and Unicode safety:
           </p>
         </div>
@@ -1449,12 +1449,12 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             return (
               <div
                 key={idx}
-                className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary-border">
                         {meta.label} · {meta.sub}
                       </span>
                       {parsed.tier ? (
@@ -1471,31 +1471,31 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {ex.problem ? (
-                  <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                      <HelpCircle size={14} className="text-primary" /> Problem Scenario
+                  <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <HelpCircle size={14} className="text-primary-text" /> Problem Scenario
                     </span>
-                    <p className="text-sm text-foreground/90 leading-relaxed">
+                    <p className="text-sm text-foreground leading-relaxed">
                       {ex.problem}
                     </p>
                   </div>
                 ) : null}
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-muted-fg">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                      <Code2 size={14} className="text-good" /> Executable Solution
+                      <Code2 size={14} className="text-success-text" /> Executable Solution
                     </span>
                     <button
                       type="button"
                       aria-label="Copy code to clipboard"
                       aria-live="polite"
                       onClick={() => handleCopy(ex.solution || ex.code, `ex-${idx}`)}
-                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                     >
                       {copiedSnippet === `ex-${idx}` ? (
                         <>
-                          <Check size={12} className="text-good" />
+                          <Check size={12} className="text-success-text" />
                           <span>Copied!</span>
                         </>
                       ) : (
@@ -1516,10 +1516,10 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
 
                 {ex.explanation ? (
                   <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                      <Zap size={14} className="text-primary" /> Step-by-Step Explanation
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Zap size={14} className="text-primary-text" /> Step-by-Step Explanation
                     </span>
-                    <div className="text-sm text-foreground/90 leading-relaxed space-y-3">
+                    <div className="text-sm text-foreground leading-relaxed space-y-3">
                       {ex.explanation.split("\n\n").map((para: string, pIdx: number) => (
                         <p key={pIdx}>{renderCodePills(para)}</p>
                       ))}
@@ -1536,7 +1536,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           07 / TRAPS TO AVOID
       ------------------------------------------------------------- */}
       <section id="pitfalls" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Bug size={14} />
           <span>07 / Traps to Avoid</span>
         </div>
@@ -1545,7 +1545,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Common Traps &amp; How to Avoid Them
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Every developer encounters these exact file-handling pitfalls. Study the mistakes and clean fixes below:
           </p>
         </div>
@@ -1557,11 +1557,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             return (
               <div
                 key={idx}
-                className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-bad/10 text-bad text-xs font-bold font-mono">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-subtle text-danger-text text-xs font-bold font-mono">
                       !
                     </span>
                     <span className="text-sm sm:text-base font-bold text-foreground">
@@ -1576,35 +1576,35 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="rounded-2xl border border-bad/25 bg-bad/[0.03] p-4 sm:p-5 space-y-3">
-                    <div className="flex items-center justify-between text-bad text-xs font-bold uppercase tracking-wider">
+                  <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-danger-text text-xs font-bold uppercase tracking-wider">
                       <span className="flex items-center gap-1.5"><XCircle size={14} /> The Bug (Avoid)</span>
                       <span className="text-2xs font-mono">Buggy Code</span>
                     </div>
-                    <div className="rounded-xl border border-bad/20 bg-card p-3 font-mono text-xs text-bad leading-relaxed overflow-x-auto min-h-[52px]">
+                    <div className="rounded-xl border border-danger-border bg-card p-3 font-mono text-xs text-danger-text leading-relaxed overflow-x-auto min-h-[52px]">
                       <code className="whitespace-pre-wrap break-words">{pit.buggy_code}</code>
                     </div>
                     {pit.error_behavior ? (
                       <div className="space-y-1">
-                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
-                        <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 font-mono text-xs text-foreground/85 leading-relaxed overflow-x-auto">
+                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">What Happens:</span>
+                        <div className="rounded-lg border border-border bg-muted px-3 py-2 font-mono text-xs text-foreground leading-relaxed overflow-x-auto">
                           <span className="break-words">{renderCodePills(pit.error_behavior)}</span>
                         </div>
                       </div>
                     ) : null}
                   </div>
 
-                  <div className="rounded-2xl border border-good/25 bg-good/[0.03] p-4 sm:p-5 space-y-3">
-                    <div className="flex items-center justify-between text-good text-xs font-bold uppercase tracking-wider">
+                  <div className="rounded-2xl border border-success-border bg-success-subtle p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-success-text text-xs font-bold uppercase tracking-wider">
                       <span className="flex items-center gap-1.5"><CheckCircle2 size={14} /> The Clean Fix</span>
                       <span className="text-2xs font-mono">Corrected Code</span>
                     </div>
-                    <div className="rounded-xl border border-good/20 bg-card p-3 font-mono text-xs text-good leading-relaxed overflow-x-auto min-h-[52px]">
+                    <div className="rounded-xl border border-success-border bg-card p-3 font-mono text-xs text-success-text leading-relaxed overflow-x-auto min-h-[52px]">
                       <code className="whitespace-pre-wrap break-words">{pit.how_to_fix}</code>
                     </div>
                     <div className="space-y-1">
-                      <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
-                      <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 text-xs text-foreground/85 leading-relaxed">
+                      <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Recommended Practice:</span>
+                      <div className="rounded-lg border border-border bg-muted px-3 py-2 text-xs text-foreground leading-relaxed">
                         <span>Always wrap file I/O in a with block and specify encoding=&apos;utf-8&apos; explicitly.</span>
                       </div>
                     </div>
@@ -1612,11 +1612,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {pit.why_it_happens ? (
-                  <div className="rounded-2xl border border-border bg-bg-subtle/40 p-4 sm:p-5 space-y-1.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-1.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                       <Zap size={13} /> Why It Happens
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                       {renderCodePills(pit.why_it_happens)}
                     </p>
                   </div>
@@ -1632,20 +1632,20 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       <section id="real-world" className="space-y-6 scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <Server size={14} />
             <span>08 / Real-World Systems</span>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs overflow-x-auto">
+          <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl border border-border text-xs overflow-x-auto">
             <button
               type="button"
               aria-pressed={systemFilter === "all"}
               onClick={() => setSystemFilter("all")}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 systemFilter === "all"
-                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
               }`}
             >
               All Systems ({realWorld.length})
@@ -1661,8 +1661,8 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   onClick={() => setSystemFilter(idx)}
                   className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border whitespace-nowrap ${focusRing} ${
                     isSelected
-                      ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                      : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                      ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                      : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
                   }`}
                 >
                   {shortLabels[idx] || `System #${idx + 1}`}
@@ -1676,7 +1676,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Real-World Systems in Action
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             See how automation scripts, backend services, and distributed systems apply safe file-handling patterns in production:
           </p>
         </div>
@@ -1692,7 +1692,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
               return (
                 <div
                   key={actualIdx}
-                  className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                  className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                     <div className="space-y-1.5">
@@ -1716,40 +1716,40 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                        <Globe size={14} className="text-primary" /> Organization Context
+                    <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                        <Globe size={14} className="text-primary-text" /> Organization Context
                       </span>
-                      <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                         {rw.company_context}
                       </p>
                     </div>
 
-                    <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 space-y-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                    <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 sm:p-5 space-y-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                         <Zap size={14} /> Why Python Works Here
                       </span>
-                      <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                         {rw.explanation}
                       </p>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-muted-fg">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                        <Code2 size={14} className="text-good" /> Production Code Wrapper
+                        <Code2 size={14} className="text-success-text" /> Production Code Wrapper
                       </span>
                       <button
                         type="button"
                         aria-label="Copy code to clipboard"
                         aria-live="polite"
                         onClick={() => handleCopy(rw.code, `rw-${actualIdx}`)}
-                        className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                        className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                       >
                         {copiedSnippet === `rw-${actualIdx}` ? (
                           <>
-                            <Check size={12} className="text-good" />
+                            <Check size={12} className="text-success-text" />
                             <span>Copied!</span>
                           </>
                         ) : (
@@ -1777,10 +1777,10 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           09 / INDUSTRY CASE STUDY (optional)
       ------------------------------------------------------------- */}
       {caseStudy ? (
-        <section id="case-study" className="rounded-3xl border border-border/80 bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
+        <section id="case-study" className="rounded-3xl border border-border bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
+              <div className="h-10 w-10 rounded-2xl bg-primary-subtle flex items-center justify-center text-primary-text font-bold text-lg">
                 {(caseStudy.company || "?").charAt(0)}
               </div>
               <div>
@@ -1792,19 +1792,19 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-border bg-bg-subtle/50 p-5 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+            <div className="rounded-2xl border border-border bg-muted p-5 space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Operational Scale
               </span>
-              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium">
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed font-medium">
                 {caseStudy.scale}
               </p>
             </div>
-            <div className="rounded-2xl border border-border bg-bg-subtle/50 p-5 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+            <div className="rounded-2xl border border-border bg-muted p-5 space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 How They Use It
               </span>
-              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                 {caseStudy.how_they_use_it}
               </p>
             </div>
@@ -1818,7 +1818,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {caseStudy.key_takeaways.map((takeaway: string, idx: number) => (
                 <div key={idx} className="rounded-xl border border-border bg-card p-4 space-y-2 shadow-xs">
-                  <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">{takeaway}</p>
+                  <p className="text-xs sm:text-sm text-foreground leading-relaxed">{takeaway}</p>
                 </div>
               ))}
             </div>
@@ -1831,7 +1831,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {guidedExercises.length > 0 ? (
         <section id="guided-exercises" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <Code2 size={14} />
             <span>Guided Hands-on Labs</span>
           </div>
@@ -1842,9 +1842,9 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
               const areHintsRevealed = Boolean(revealedHints[idx]);
 
               return (
-                <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+                <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                   <h3 className="text-lg sm:text-xl font-bold text-foreground">{ex.title}</h3>
-                  <p className="text-sm text-foreground/90 leading-relaxed font-medium">{ex.instructions}</p>
+                  <p className="text-sm text-foreground leading-relaxed font-medium">{ex.instructions}</p>
 
                   {ex.hints?.length ? (
                     <div className="space-y-2">
@@ -1852,13 +1852,13 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                         type="button"
                         aria-expanded={areHintsRevealed}
                         onClick={() => toggleHint(idx)}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/10 text-xs font-semibold text-ctp-yellow hover:bg-ctp-yellow/15 transition-all cursor-pointer ${focusRing}`}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-warning-border bg-warning-subtle text-xs font-semibold text-warning-text hover:bg-warning-subtle transition-all cursor-pointer ${focusRing}`}
                       >
-                        <Lightbulb size={13} className="text-ctp-yellow" />
+                        <Lightbulb size={13} className="text-warning-text" />
                         <span>{areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hints.length} available)`}</span>
                       </button>
                       {areHintsRevealed && (
-                        <ul className="rounded-2xl border border-ctp-yellow/25 bg-ctp-yellow/5 p-4 space-y-1.5 list-disc pl-5 text-xs sm:text-sm text-foreground/85">
+                        <ul className="rounded-2xl border border-warning-border bg-warning-subtle p-4 space-y-1.5 list-disc pl-5 text-xs sm:text-sm text-foreground">
                           {ex.hints.map((hint: string, hIdx: number) => (
                             <li key={hIdx}>{renderCodePills(hint)}</li>
                           ))}
@@ -1870,21 +1870,21 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   <CodeCard code={ex.starter_code} caption={`${ex.title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.py`} runnable={true} />
 
                   {ex.solution ? (
-                    <div className="space-y-3 pt-1 border-t border-border/60">
+                    <div className="space-y-3 pt-1 border-t border-border-subtle">
                       <button
                         type="button"
                         aria-expanded={isSolutionRevealed}
                         onClick={() => toggleExerciseSolution(idx)}
-                        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-bg-subtle/80 hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
+                        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-muted hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
                       >
                         {isSolutionRevealed ? (
                           <>
-                            <EyeOff size={13} className="text-muted-fg" />
+                            <EyeOff size={13} className="text-muted-foreground" />
                             <span>Hide Reference Solution</span>
                           </>
                         ) : (
                           <>
-                            <Eye size={13} className="text-primary" />
+                            <Eye size={13} className="text-primary-text" />
                             <span>Reveal Reference Solution</span>
                           </>
                         )}
@@ -1905,7 +1905,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           11 / PRACTICE TASKS
       ------------------------------------------------------------- */}
       <section id="practice-tasks" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Terminal size={14} />
           <span>10 / Practice Tasks</span>
         </div>
@@ -1914,7 +1914,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Open-Ended Practice Tasks
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Apply what you&apos;ve learned with open-ended challenges. Write your solution in the browser editor, meet the specifications, and verify your output:
           </p>
         </div>
@@ -1924,15 +1924,15 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             const isSolutionRevealed = Boolean(revealedSolutions[idx]);
 
             return (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary-border">
                         Task 0{idx + 1} · Open-Ended Challenge
                       </span>
                       {task.time ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-bg-subtle text-muted-fg border border-border">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground border border-border">
                           <Clock size={12} /> ~{task.time} mins
                         </span>
                       ) : null}
@@ -1946,24 +1946,24 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   </Badge>
                 </div>
 
-                <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                    <HelpCircle size={14} className="text-primary" /> Challenge Scenario
+                <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <HelpCircle size={14} className="text-primary-text" /> Challenge Scenario
                   </span>
-                  <p className="text-sm text-foreground/90 leading-relaxed">
+                  <p className="text-sm text-foreground leading-relaxed">
                     {task.description}
                   </p>
                 </div>
 
                 {task.requirements?.length ? (
-                  <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5 space-y-2.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 sm:p-5 space-y-2.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                       <ListChecks size={14} /> Requirements
                     </span>
-                    <ul className="space-y-2 text-xs sm:text-sm text-foreground/90">
+                    <ul className="space-y-2 text-xs sm:text-sm text-foreground">
                       {task.requirements.map((req: string, rIdx: number) => (
                         <li key={rIdx} className="flex items-start gap-2.5">
-                          <CheckCircle2 size={15} className="text-primary shrink-0 mt-0.5" />
+                          <CheckCircle2 size={15} className="text-primary-text shrink-0 mt-0.5" />
                           <span className="leading-relaxed">{renderCodePills(req)}</span>
                         </li>
                       ))}
@@ -1972,11 +1972,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 ) : null}
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-muted-fg">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                      <Code2 size={14} className="text-good" /> Your Code Solution
+                      <Code2 size={14} className="text-success-text" /> Your Code Solution
                     </span>
-                    <span className="text-2xs text-muted-fg">Edit &amp; click &ldquo;Run Code&rdquo;</span>
+                    <span className="text-2xs text-muted-foreground">Edit &amp; click &ldquo;Run Code&rdquo;</span>
                   </div>
                   <CodeCard
                     code={task.starterCode}
@@ -1986,22 +1986,22 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {task.modelCode ? (
-                  <div className="space-y-3 pt-1 border-t border-border/60">
+                  <div className="space-y-3 pt-1 border-t border-border-subtle">
                     <div className="flex items-center justify-between">
                       <button
                         type="button"
                         aria-expanded={isSolutionRevealed}
                         onClick={() => toggleSolution(idx)}
-                        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-bg-subtle/80 hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
+                        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-muted hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
                       >
                         {isSolutionRevealed ? (
                           <>
-                            <EyeOff size={13} className="text-muted-fg" />
+                            <EyeOff size={13} className="text-muted-foreground" />
                             <span>Hide Model Solution</span>
                           </>
                         ) : (
                           <>
-                            <Eye size={13} className="text-primary" />
+                            <Eye size={13} className="text-primary-text" />
                             <span>Show Model Solution</span>
                           </>
                         )}
@@ -2027,7 +2027,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           11 / KEY TAKEAWAYS
       ------------------------------------------------------------- */}
       <section id="key-takeaways" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <CheckCircle2 size={14} />
           <span>11 / Key Takeaways</span>
         </div>
@@ -2036,17 +2036,17 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Key Points &amp; Concept Review
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Review these core principles before moving to the practice challenge:
           </p>
         </div>
 
-        <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6 sm:p-8 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-primary-border bg-primary-subtle p-6 sm:p-8 space-y-4 shadow-xs">
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
             {((lessonData as any).key_takeaways || (lessonData as any).enriched_content?.key_takeaways || []).map((point: string, pIdx: number) => (
               <li key={pIdx} className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
-                <CheckCircle2 size={16} className="text-primary shrink-0 mt-0.5" />
-                <span className="text-foreground/90 leading-relaxed font-medium">{renderCodePills(point)}</span>
+                <CheckCircle2 size={16} className="text-primary-text shrink-0 mt-0.5" />
+                <span className="text-foreground leading-relaxed font-medium">{renderCodePills(point)}</span>
               </li>
             ))}
           </ul>
@@ -2058,7 +2058,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {quizBooster.length > 0 ? (
         <section id="quiz-booster" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <HelpCircle size={14} />
             <span>Interactive Knowledge Check</span>
           </div>
@@ -2081,12 +2081,12 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   onClick={() => setActiveQuizIndex(qIdx)}
                   className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${focusRing} ${
                     isActive
-                      ? "border-primary bg-primary text-primary-fg shadow-xs"
+                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
-                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
-                      : "border-border bg-card text-muted-fg hover:text-foreground"
+                        ? "border-success-border bg-success-subtle text-success-text"
+                        : "border-danger-border bg-danger-subtle text-danger-text"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <span>Q{qIdx + 1}</span>
@@ -2103,23 +2103,23 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             const isCorrect = hasAnswered && selectedOpt === currentQ.answer;
 
             return (
-              <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <h3 className="text-base sm:text-lg font-bold text-foreground leading-snug">{currentQ.q}</h3>
 
                 <div role="radiogroup" className="grid grid-cols-1 gap-2.5">
                   {currentQ.options.map((opt: string, optIdx: number) => {
                     const isSelected = selectedOpt === optIdx;
                     const isTargetCorrect = optIdx === currentQ.answer;
-                    let btnClass = "border-border bg-bg-subtle/50 hover:bg-card hover:border-primary/40 text-foreground";
+                    let btnClass = "border-border bg-muted hover:bg-card hover:border-primary-border text-foreground";
                     if (hasAnswered) {
                       if (isSelected) {
                         btnClass = isCorrect
-                          ? "border-ctp-green bg-ctp-green/10 text-ctp-green font-bold ring-2 ring-ctp-green/30"
-                          : "border-ctp-red bg-ctp-red/10 text-ctp-red font-bold ring-2 ring-ctp-red/30";
+                          ? "border-success bg-success-subtle text-success-text font-bold ring-2 ring-success-border"
+                          : "border-danger bg-danger-subtle text-danger-text font-bold ring-2 ring-danger-border";
                       } else if (isTargetCorrect) {
-                        btnClass = "border-ctp-green/70 bg-ctp-green/5 text-ctp-green font-semibold";
+                        btnClass = "border-success-border bg-success-subtle text-success-text font-semibold";
                       } else {
-                        btnClass = "border-border/50 bg-bg-subtle/20 text-muted-fg opacity-60";
+                        btnClass = "border-border-subtle bg-muted text-muted-foreground opacity-60";
                       }
                     }
                     return (
@@ -2131,7 +2131,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                         onClick={() => handleSelectQuizAnswer(activeQuizIndex, optIdx)}
                         className={`flex items-start gap-3 p-3.5 sm:p-4 rounded-2xl border text-left text-xs sm:text-sm transition-all cursor-pointer ${focusRing} ${btnClass}`}
                       >
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card font-mono text-xs font-bold">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-border bg-card font-mono text-xs font-bold">
                           {String.fromCharCode(65 + optIdx)}
                         </span>
                         <span className="pt-0.5 leading-relaxed flex-1">{renderCodePills(opt)}</span>
@@ -2143,14 +2143,14 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 {hasAnswered && (
                   <div
                     className={`rounded-2xl border p-4 sm:p-5 space-y-2 ${
-                      isCorrect ? "border-ctp-green/30 bg-ctp-green/5" : "border-primary/25 bg-primary/5"
+                      isCorrect ? "border-success-border bg-success-subtle" : "border-primary-border bg-primary-subtle"
                     }`}
                   >
                     <p className="text-xs sm:text-sm leading-relaxed">{renderCodePills(currentQ.explain)}</p>
                   </div>
                 )}
 
-                <div className="flex items-center justify-between border-t border-border/70 pt-4">
+                <div className="flex items-center justify-between border-t border-border pt-4">
                   <button
                     type="button"
                     disabled={activeQuizIndex === 0}
@@ -2163,7 +2163,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                     type="button"
                     disabled={activeQuizIndex === quizBooster.length - 1}
                     onClick={() => setActiveQuizIndex((prev) => Math.min(quizBooster.length - 1, prev + 1))}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-primary/30 bg-primary/10 text-xs font-bold text-primary hover:bg-primary/15 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-xs font-bold text-primary-text hover:bg-primary-subtle transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
                   >
                     Next Question →
                   </button>
@@ -2177,10 +2177,10 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       {/* -------------------------------------------------------------
           14 / STUDY GUIDE & REFERENCES HUB
       ------------------------------------------------------------- */}
-      <section id="study-guide" className="space-y-6 pt-8 border-t border-border/80 scroll-mt-28">
+      <section id="study-guide" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Compass size={14} />
               <span>14 / Study Guide &amp; References</span>
             </div>
@@ -2193,12 +2193,12 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           </Badge>
         </div>
 
-        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
+        <div className="rounded-3xl border border-info-border bg-gradient-to-r from-info-subtle via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-info-text font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-info-text shrink-0" />
             <span>Growth Mindset: Resource Safety Builds in Layers</span>
           </div>
-          <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
+          <p className="text-sm sm:text-base text-foreground leading-relaxed">
             Every seasoned engineer began by typing {renderCodePills("`with open(...) as f:`")}. <strong>No worries if seek/tell feel abstract right now;</strong> you can revisit this lesson anytime as you practice. With each exercise, resource lifecycle management will feel completely natural!
           </p>
         </div>
@@ -2206,24 +2206,24 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
         {faqList.length > 0 ? (
           <div className="space-y-4">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base border-b border-border pb-3">
-              <HelpCircle size={16} className="text-primary" />
+              <HelpCircle size={16} className="text-primary-text" />
               <span>Frequently Asked Questions &amp; Expert Insights</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {faqList.map((item: any, fIdx: number) => (
                 <div
                   key={fIdx}
-                  className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between"
+                  className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary-border transition-all flex flex-col justify-between"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25 mt-0.5">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-primary-border mt-0.5">
                       <HelpCircle size={15} />
                     </div>
                     <span className="text-xs sm:text-sm font-bold text-foreground leading-snug">
                       {item.question}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-muted-fg leading-relaxed pl-10">
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pl-10">
                     {renderCodePills(item.answer)}
                   </p>
                 </div>
@@ -2232,15 +2232,15 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           </div>
         ) : null}
 
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <Search size={16} className="text-primary" />
+              <Search size={16} className="text-primary-text" />
               <span>What Else You Can Search For &amp; Explore</span>
             </div>
-            <span className="text-xs text-muted-fg font-mono">Curated Deep-Dive Searches</span>
+            <span className="text-xs text-muted-foreground font-mono">Curated Deep-Dive Searches</span>
           </div>
-          <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+          <p className="text-xs sm:text-sm text-foreground leading-relaxed">
             Curious to dive deeper into Python file I/O? Here are high-yield search terms with clear, practical explanations:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -2275,21 +2275,21 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 href={`https://www.google.com/search?q=${encodeURIComponent(item.query)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/40 hover:border-primary/50 hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary group-hover:underline">
-                      <Globe size={13} className="text-primary/70 group-hover:text-primary shrink-0 transition-colors" />
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary-text group-hover:underline">
+                      <Globe size={13} className="text-primary-text group-hover:text-primary-text shrink-0 transition-colors" />
                       <span>&ldquo;{item.query}&rdquo;</span>
                     </div>
-                    <ExternalLink size={12} className="text-muted-fg group-hover:text-primary shrink-0 transition-colors" />
+                    <ExternalLink size={12} className="text-muted-foreground group-hover:text-primary-text shrink-0 transition-colors" />
                   </div>
-                  <p className="text-xs text-muted-fg leading-relaxed">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     {item.desc}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
+                <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
                   <span>Search on Google</span>
                   <ExternalLink size={11} className="transition-transform group-hover:translate-x-0.5" />
                 </div>
@@ -2298,15 +2298,15 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <BookOpen size={16} className="text-primary" />
+              <BookOpen size={16} className="text-primary-text" />
               <span>Related Built-in References Right Here</span>
             </div>
-            <span className="text-xs text-muted-fg font-mono">PyLabs Library Docs</span>
+            <span className="text-xs text-muted-foreground font-mono">PyLabs Library Docs</span>
           </div>
-          <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+          <p className="text-xs sm:text-sm text-foreground leading-relaxed">
             Explore comprehensive syntax breakdowns, parameter tables, and runnable examples right inside this platform:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -2333,22 +2333,22 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
               <Link
                 key={idx}
                 href={ref.href}
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/30 hover:border-primary/50 hover:bg-card p-4 space-y-2 transition-all shadow-2xs"
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card p-4 space-y-2 transition-all shadow-2xs"
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-sm font-bold text-primary group-hover:underline">
+                    <span className="font-mono text-sm font-bold text-primary-text group-hover:underline">
                       {ref.name}
                     </span>
                     <Badge tone="neutral" className="text-3xs font-mono">
                       {ref.badge}
                     </Badge>
                   </div>
-                  <p className="text-xs text-muted-fg leading-relaxed">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     {ref.desc}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
+                <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
                   <span>View reference</span>
                   <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
                 </div>
@@ -2357,24 +2357,24 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Official External Guides:
             </span>
             <a
               href="https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
             >
               <span>Python 3 Official Tutorial — Reading and Writing Files</span>
               <ExternalLink size={12} />
             </a>
-            <span className="text-muted-fg/40 text-xs">·</span>
+            <span className="text-muted-foreground text-xs">·</span>
             <a
               href="https://docs.python.org/3/library/io.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
             >
               <span>Python Documentation — io module</span>
               <ExternalLink size={12} />
@@ -2386,17 +2386,17 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       {/* -------------------------------------------------------------
           READY FOR ACTION: Bridge to Practice & Quiz
       ------------------------------------------------------------- */}
-      <section className="rounded-3xl border border-primary/30 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
+      <section className="rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-6">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Sparkles size={14} />
               <span>Ready for Action</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               You&apos;ve Mastered File Handling!
             </h2>
-            <p className="text-sm text-muted-fg leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               You understand file descriptors, access modes, the with statement lifecycle, and safe cross-platform I/O. Now lock in your knowledge with hands-on practice.
             </p>
           </div>
@@ -2414,7 +2414,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
               }
             }}
-            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-fg shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
+            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
           >
             <span>Start Practice &amp; Quiz</span>
             <ArrowRight size={16} />
@@ -2422,26 +2422,26 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <CheckCircle2 size={13} className="text-primary" />
+              <CheckCircle2 size={13} className="text-primary-text" />
               <span>Hands-on Code Challenge</span>
             </div>
-            <p className="text-xs text-muted-fg">Write and read a file safely using the with statement.</p>
+            <p className="text-xs text-muted-foreground">Write and read a file safely using the with statement.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-ctp-yellow" />
+              <Zap size={13} className="text-warning-text" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
-            <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
+            <p className="text-xs text-muted-foreground">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-ctp-green" />
+              <Clock size={13} className="text-success-text" />
               <span>~3 Minutes to Complete</span>
             </div>
-            <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>
+            <p className="text-xs text-muted-foreground">Bite-sized knowledge check with instant explanations for every question.</p>
           </div>
         </div>
       </section>

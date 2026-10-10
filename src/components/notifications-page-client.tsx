@@ -105,27 +105,27 @@ export function NotificationsPageClient({
       case "update":
       case "feature":
         return {
-          icon: <Sparkles size={14} className="text-primary" />,
+          icon: <Sparkles size={14} className="text-primary-text" />,
           label: type === "feature" ? "New Feature" : "System Update",
-          badgeClass: "bg-primary/10 text-primary border-primary/25",
+          badgeClass: "bg-primary-subtle text-primary-text border-primary-border",
         };
       case "alert":
         return {
-          icon: <AlertTriangle size={14} className="text-warn" />,
+          icon: <AlertTriangle size={14} className="text-warning-text" />,
           label: "Notice",
-          badgeClass: "bg-warn/10 text-warn border-warn/25",
+          badgeClass: "bg-warning-subtle text-warning-text border-warning-border",
         };
       case "feedback_reply":
         return {
-          icon: <MessageSquare size={14} className="text-good" />,
+          icon: <MessageSquare size={14} className="text-success-text" />,
           label: "Feedback Solution",
-          badgeClass: "bg-good/10 text-good border-good/25",
+          badgeClass: "bg-success-subtle text-success-text border-success-border",
         };
       default:
         return {
-          icon: <Info size={14} className="text-muted-fg" />,
+          icon: <Info size={14} className="text-muted-foreground" />,
           label: "Announcement",
-          badgeClass: "bg-muted text-muted-fg border-border",
+          badgeClass: "bg-muted text-muted-foreground border-border",
         };
     }
   };
@@ -133,26 +133,26 @@ export function NotificationsPageClient({
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
       <p role="status" aria-live="polite" className="sr-only">{status}</p>
-      <p role="alert" className="mb-3 text-sm text-bad">{mutationError}</p>
+      <p role="alert" className="mb-3 text-sm text-danger-text">{mutationError}</p>
       {/* Back Link & Header */}
       <div className="mb-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-fg hover:text-fg transition-colors mb-3"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors mb-3"
         >
           <ArrowLeft size={14} />
           <span>Back to Home</span>
         </Link>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary mb-2">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3 py-1 text-xs font-bold text-primary-text mb-2">
               <Bell size={13} />
               <span>Notification Center</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-fg">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               All Notifications
             </h1>
-            <p className="mt-1 text-sm text-muted-fg">
+            <p className="mt-1 text-sm text-muted-foreground">
               Full log of updates, new features, system notices, and feedback solutions.
             </p>
           </div>
@@ -167,7 +167,7 @@ export function NotificationsPageClient({
                 disabled={isPending}
                 data-testid="button-mark-all-read-page"
               >
-                <CheckCheck size={14} className="text-primary" />
+                <CheckCheck size={14} className="text-primary-text" />
                 <span>Mark all as read</span>
               </Button>
             ) : null}
@@ -190,9 +190,9 @@ export function NotificationsPageClient({
 
       {/* Guest Banner */}
       {!isSignedIn ? (
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs text-muted-fg">
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-primary-border bg-primary-subtle p-4 text-xs text-muted-foreground">
           <div>
-            <span className="font-semibold text-fg">Browsing public announcements.</span>{" "}
+            <span className="font-semibold text-foreground">Browsing public announcements.</span>{" "}
             Sign in to receive personalized alerts and notifications about your feedback solutions.
           </div>
           <ButtonLink
@@ -207,7 +207,7 @@ export function NotificationsPageClient({
       ) : null}
 
       {/* Filter Tabs */}
-      <div className="mb-6 flex items-center justify-between border-b border-border/80 pb-3">
+      <div className="mb-6 flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center gap-2">
           <Button
             type="button"
@@ -215,15 +215,15 @@ export function NotificationsPageClient({
             onClick={() => setFilter("all")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
               filter === "all"
-                ? "border border-primary bg-primary text-primary-fg shadow-xs"
-                : "border border-border/80 bg-card text-muted-fg hover:border-primary/50 hover:bg-accent/50 hover:text-fg shadow-2xs"
+                ? "border border-primary bg-primary text-primary-foreground shadow-xs"
+                : "border border-border bg-card text-muted-foreground hover:border-primary-border hover:bg-accent hover:text-foreground shadow-2xs"
             }`}
             data-testid="tab-filter-all"
           >
             <span>All</span>
             <span
               className={`rounded-full px-1.5 text-3xs ${
-                filter === "all" ? "bg-primary-fg/20 text-primary-fg font-bold" : "bg-muted text-muted-fg"
+                filter === "all" ? "bg-primary-foreground text-primary-foreground font-bold" : "bg-muted text-muted-foreground"
               }`}
             >
               {notifications.length}
@@ -236,8 +236,8 @@ export function NotificationsPageClient({
             onClick={() => setFilter("unread")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
               filter === "unread"
-                ? "border border-primary bg-primary text-primary-fg shadow-xs"
-                : "border border-border/80 bg-card text-muted-fg hover:border-primary/50 hover:bg-accent/50 hover:text-fg shadow-2xs"
+                ? "border border-primary bg-primary text-primary-foreground shadow-xs"
+                : "border border-border bg-card text-muted-foreground hover:border-primary-border hover:bg-accent hover:text-foreground shadow-2xs"
             }`}
             data-testid="tab-filter-unread"
           >
@@ -245,7 +245,7 @@ export function NotificationsPageClient({
             {unreadCount > 0 ? (
               <span
                 className={`rounded-full px-1.5 text-3xs ${
-                  filter === "unread" ? "bg-primary-fg/20 text-primary-fg font-bold" : "bg-primary/20 text-primary"
+                  filter === "unread" ? "bg-primary-foreground text-primary-foreground font-bold" : "bg-primary-subtle text-primary-text"
                 }`}
               >
                 {unreadCount}
@@ -254,7 +254,7 @@ export function NotificationsPageClient({
           </Button>
         </div>
 
-        <div className="text-xs text-muted-fg">
+        <div className="text-xs text-muted-foreground">
           Showing {filteredNotifications.length} notification
           {filteredNotifications.length === 1 ? "" : "s"}
         </div>
@@ -275,15 +275,15 @@ export function NotificationsPageClient({
                 data-testid={`notification-card-${item.id}`}
                 className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 transition-all duration-200 ${
                   isHighlighted
-                    ? "border-primary bg-primary/5 ring-2 ring-primary/40 shadow-lg"
+                    ? "border-primary bg-primary-subtle ring-2 ring-primary-border shadow-lg"
                     : !item.isRead
-                    ? "border-border/90 bg-card shadow-sm hover:border-border"
-                    : "border-border/60 bg-card/60 opacity-90 hover:opacity-100 hover:border-border"
+                    ? "border-border bg-card shadow-sm hover:border-border"
+                    : "border-border-subtle bg-card opacity-90 hover:opacity-100 hover:border-border"
                 }`}
               >
                 {/* Highlight banner if opened via link */}
                 {isHighlighted ? (
-                  <div className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-primary/20 px-2.5 py-1 text-2xs font-bold text-primary">
+                  <div className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-primary-subtle px-2.5 py-1 text-2xs font-bold text-primary-text">
                     <Eye size={13} />
                     <span>Selected Notification</span>
                   </div>
@@ -300,13 +300,13 @@ export function NotificationsPageClient({
                     </span>
 
                     {item.version ? (
-                      <span className="rounded-md border border-border bg-bg-subtle px-2 py-0.5 text-2xs font-mono text-muted-fg">
+                      <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-2xs font-mono text-muted-foreground">
                         {item.version}
                       </span>
                     ) : null}
 
                     {!item.isRead ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-3xs font-bold text-primary">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2 py-0.5 text-3xs font-bold text-primary-text">
                         <span className="size-1.5 rounded-full bg-primary animate-pulse" />
                         Unread
                       </span>
@@ -315,22 +315,22 @@ export function NotificationsPageClient({
 
                   <ClientDate
                     stamp={item.createdAt}
-                    className="text-xs text-muted-fg tabular-nums"
+                    className="text-xs text-muted-foreground tabular-nums"
                   />
                 </div>
 
                 {/* Title */}
-                <h2 className="text-base sm:text-lg font-bold text-fg mb-2">
+                <h2 className="text-base sm:text-lg font-bold text-foreground mb-2">
                   {item.title}
                 </h2>
 
                 {/* Full Message Body */}
-                <div className="text-sm text-fg/90 leading-relaxed whitespace-pre-wrap break-words mb-4">
+                <div className="text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words mb-4">
                   {item.message}
                 </div>
 
                 {/* Card Footer Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/60">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-subtle">
                   <div className="flex items-center gap-2">
                     {item.link && !item.link.startsWith("/logs") ? (
                       <ButtonLink
@@ -384,15 +384,15 @@ export function NotificationsPageClient({
           })
         ) : (
           <div className="rounded-2xl border border-dashed border-border p-12 text-center">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-bg-subtle text-muted-fg">
+            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
               <Bell size={24} />
             </div>
-            <h3 className="mt-4 text-base font-semibold text-fg">
+            <h3 className="mt-4 text-base font-semibold text-foreground">
               {filter === "unread"
                 ? "No unread notifications"
                 : "No notifications found"}
             </h3>
-            <p className="mt-1 text-sm text-muted-fg">
+            <p className="mt-1 text-sm text-muted-foreground">
               {filter === "unread"
                 ? (unreadCount > 0 ? "Older unread notifications remain outside this page. Use Mark all as read to acknowledge them." : "You are caught up.")
                 : "You don't have any notifications at the moment."}

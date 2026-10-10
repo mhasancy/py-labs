@@ -61,25 +61,25 @@ export function ForcePasswordChangeModal() {
     >
       <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-5">
         <div className="flex items-start gap-3.5">
-          <span className="rounded-xl bg-warn/15 p-2.5 text-warn shrink-0">
+          <span className="rounded-xl bg-warning-subtle p-2.5 text-warning-text shrink-0">
             <ShieldAlert size={22} />
           </span>
           <div className="space-y-1">
-            <h2 id="password-upgrade-title" className="text-lg font-bold text-fg">
+            <h2 id="password-upgrade-title" className="text-lg font-bold text-foreground">
               Password Security Upgrade Required
             </h2>
-            <p className="text-xs text-muted-fg leading-relaxed">
+            <p className="text-xs text-muted-foreground leading-relaxed">
               Your account currently has a 6- or 7-character password. PyLabs now requires passwords to be at least 8 characters with a mix of uppercase, lowercase, numbers, and symbols. Please upgrade your password to continue.
             </p>
           </div>
         </div>
 
         {state.ok ? (
-          <div className="flex items-center gap-3 rounded-xl border border-good/40 bg-good/10 p-4 text-good">
+          <div className="flex items-center gap-3 rounded-xl border border-success-border bg-success-subtle p-4 text-success-text">
             <CheckCircle2 size={20} className="shrink-0" />
             <div>
               <p className="text-sm font-semibold">Password upgraded successfully!</p>
-              <p className="text-xs text-good/80">Redirecting to your account…</p>
+              <p className="text-xs text-success-text">Redirecting to your account…</p>
             </div>
           </div>
         ) : (
@@ -130,7 +130,7 @@ export function ForcePasswordChangeModal() {
 
             {state.message && (
               <p
-                className="rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-xs text-bad"
+                className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-xs text-danger-text"
                 role="alert"
               >
                 {state.message}

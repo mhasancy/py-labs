@@ -57,7 +57,7 @@ export default function DashboardLoading() {
       {/* 3-Column Section: Next Action, Daily Goal, Keep the momentum */}
       <div className="grid gap-6 xl:grid-cols-3">
         {/* Next Lesson / Continue learning */}
-        <div className="rounded-xl border border-primary/30 bg-primary/5 p-5 sm:p-6 space-y-4">
+        <div className="rounded-xl border border-primary-border bg-primary-subtle p-5 sm:p-6 space-y-4">
           <Skeleton className="h-5 w-28 rounded-full" />
           <Skeleton className="h-6 w-44" />
           <Skeleton className="h-4 w-full" />
@@ -88,7 +88,7 @@ export default function DashboardLoading() {
           </div>
           <div className="space-y-2.5">
             {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-0">
+              <div key={i} className="flex items-center justify-between py-1.5 border-b border-border-subtle last:border-0">
                 <Skeleton className="h-3.5 w-36" />
                 <Skeleton className="h-3 w-16" />
               </div>

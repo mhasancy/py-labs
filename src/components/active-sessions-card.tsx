@@ -49,15 +49,15 @@ export function ActiveSessionsCard({
   };
 
   return (
-    <Card id="sessions" className={`border-border/80 p-5 sm:p-6 space-y-4 ${className}`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3.5">
+    <Card id="sessions" className={`border-border p-5 sm:p-6 space-y-4 ${className}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="rounded-lg bg-primary/10 p-2 text-primary">
+          <div className="rounded-lg bg-primary-subtle p-2 text-primary-text">
             <Shield size={18} />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-fg">Active Logins & Sessions</h3>
-            <p className="text-xs text-muted-fg">
+            <h3 className="text-base font-semibold text-foreground">Active Logins & Sessions</h3>
+            <p className="text-xs text-muted-foreground">
               Manage devices signed into your PyLabs account. Logging out other devices resolves multi-device timer pauses.
             </p>
           </div>
@@ -72,8 +72,8 @@ export function ActiveSessionsCard({
           role="status"
           className={`flex items-center gap-2 rounded-lg p-3 text-xs ${
             message.type === "success"
-              ? "border border-good/30 bg-good/10 text-good font-medium"
-              : "border border-bad/30 bg-bad/10 text-bad font-medium"
+              ? "border border-success-border bg-success-subtle text-success-text font-medium"
+              : "border border-danger-border bg-danger-subtle text-danger-text font-medium"
           }`}
         >
           {message.type === "success" ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
@@ -88,21 +88,21 @@ export function ActiveSessionsCard({
             key={session.id || idx}
             className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-xs transition-colors ${
               session.isCurrent
-                ? "border-primary/40 bg-primary/5 dark:bg-primary/10"
-                : "border-border bg-bg-subtle/40"
+                ? "border-primary-border bg-primary-subtle"
+                : "border-border bg-muted"
             }`}
           >
             <div className="flex items-center gap-3">
               <div
                 className={`rounded-lg p-2 ${
-                  session.isCurrent ? "bg-primary/15 text-primary" : "bg-muted text-muted-fg"
+                  session.isCurrent ? "bg-primary-subtle text-primary-text" : "bg-muted text-muted-foreground"
                 }`}
               >
                 {session.isCurrent ? <Laptop size={16} /> : <Smartphone size={16} />}
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-fg">
+                  <span className="font-semibold text-foreground">
                     {session.isCurrent ? "This Device (Current Session)" : `Active Session #${idx + 1}`}
                   </span>
                   {session.isCurrent && (
@@ -111,14 +111,14 @@ export function ActiveSessionsCard({
                     </Badge>
                   )}
                 </div>
-                <p className="text-2xs text-muted-fg">
+                <p className="text-2xs text-muted-foreground">
                   Signed in <ClientDate stamp={session.createdAt} /> · Active{" "}
                   <time dateTime={new Date(session.lastSeenAt).toISOString()} suppressHydrationWarning>{formatTimeAgo(session.lastSeenAt)}</time>
                 </p>
               </div>
             </div>
 
-            <div className="text-right text-2xs text-muted-fg font-mono">
+            <div className="text-right text-2xs text-muted-foreground font-mono">
               Session ID: {session.id}…
             </div>
           </div>
@@ -126,14 +126,14 @@ export function ActiveSessionsCard({
       </div>
 
       {/* Two action options */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-border/60">
-        <div className="text-xs text-muted-fg">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-border-subtle">
+        <div className="text-xs text-muted-foreground">
           {otherSessions.length > 0 ? (
-            <span className="text-warn font-medium">
+            <span className="text-warning-text font-medium">
               ⚠️ {otherSessions.length} other {otherSessions.length === 1 ? "device is" : "devices are"} active. Timer is paused until other devices are logged out.
             </span>
           ) : (
-            <span className="text-good font-medium">
+            <span className="text-success-text font-medium">
               ✓ Only this device is active. Your learning timers can earn XP without restriction.
             </span>
           )}

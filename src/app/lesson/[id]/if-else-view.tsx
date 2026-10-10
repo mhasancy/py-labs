@@ -39,7 +39,7 @@ import lessonData from "../../../../content/lessons/if-else.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 function renderCodePills(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`)/g);
@@ -49,7 +49,7 @@ function renderCodePills(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
+          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
         >
           {code}
         </code>
@@ -329,13 +329,13 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
       <header className="space-y-6">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-primary/30 bg-primary/5 text-primary font-mono text-2xs font-semibold uppercase tracking-wider">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-primary-border bg-primary-subtle text-primary-text font-mono text-2xs font-semibold uppercase tracking-wider">
               Module 02 &bull; Lesson 04
             </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-border bg-bg-subtle text-foreground font-mono text-2xs">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-border bg-muted text-foreground font-mono text-2xs">
               Control Flow &amp; Branching
             </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-ctp-green/30 bg-ctp-green/5 text-ctp-green font-mono text-2xs">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-success-border bg-success-subtle text-success-text font-mono text-2xs">
               Guard Clauses &amp; Pattern Matching
             </span>
           </div>
@@ -344,7 +344,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
             {lesson.title}
           </h1>
 
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed max-w-3xl">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-3xl">
             {enriched.why_this_matters ||
               "Master Python's conditional decision structures, chained inequalities, ternary expressions, early-exit guard clauses, and structural pattern matching to construct resilient software architectures."}
           </p>
@@ -352,34 +352,34 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
 
         {/* 3-Stat Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border/80 transition-colors">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border transition-colors">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text">
               <Clock size={18} />
             </div>
             <div>
-              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-fg">Estimated Time</div>
+              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Estimated Time</div>
               <div className="text-sm font-bold text-foreground">
                 {enriched.time_estimate_minutes || lesson.minutes || 15} min read
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border/80 transition-colors">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ctp-yellow/10 text-ctp-yellow">
+          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border transition-colors">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-subtle text-warning-text">
               <Layers size={18} />
             </div>
             <div>
-              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-fg">Difficulty Level</div>
+              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Difficulty Level</div>
               <div className="text-sm font-bold text-foreground">Beginner Friendly</div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border/80 transition-colors">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ctp-green/10 text-ctp-green">
+          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border transition-colors">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-subtle text-success-text">
               <ListChecks size={18} />
             </div>
             <div>
-              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-fg">Knowledge Check</div>
+              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Knowledge Check</div>
               <div className="text-sm font-bold text-foreground">{lesson.quizCount} Questions</div>
             </div>
           </div>
@@ -390,21 +390,21 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <div className="flex items-center gap-2">
             <button
               onClick={() => scrollToSection("guided-exercises")}
-              className={`inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-fg shadow-xs hover:bg-primary/90 transition-all ${focusRing}`}
+              className={`inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary transition-all ${focusRing}`}
             >
               <Code size={14} />
               <span>Jump to Practice</span>
             </button>
             <button
               onClick={() => scrollToSection("quiz-booster")}
-              className={`inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-bg-subtle transition-all ${focusRing}`}
+              className={`inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-all ${focusRing}`}
             >
               <HelpCircle size={14} />
               <span>Test Knowledge</span>
             </button>
           </div>
-          <div className="flex items-center gap-2 text-2xs text-muted-fg font-mono">
-            <span className="inline-block h-2 w-2 rounded-full bg-ctp-green animate-pulse" />
+          <div className="flex items-center gap-2 text-2xs text-muted-foreground font-mono">
+            <span className="inline-block h-2 w-2 rounded-full bg-success animate-pulse" />
             <span>Interactive Code Runner Active</span>
           </div>
         </div>
@@ -413,12 +413,12 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
       {/* =========================================================================
           STICKY SUB-NAV COMPONENT (Standalone outside <header>)
       ========================================================================= */}
-      <div className="sticky top-16 z-30 -mx-4 px-4 py-2.5 bg-bg/95 backdrop-blur-md border-y border-border/80 shadow-2xs">
+      <div className="sticky top-16 z-30 -mx-4 px-4 py-2.5 bg-background backdrop-blur-md border-y border-border shadow-2xs">
         <div className="relative flex items-center max-w-[960px] mx-auto">
           <button
             onClick={() => handleNavScroll("left")}
             aria-label="Scroll navigation left"
-            className="absolute left-0 z-10 hidden sm:flex h-7 w-7 items-center justify-center rounded-lg bg-card/90 border border-border text-foreground shadow-xs hover:bg-bg-subtle transition-colors"
+            className="absolute left-0 z-10 hidden sm:flex h-7 w-7 items-center justify-center rounded-lg bg-card border border-border text-foreground shadow-xs hover:bg-muted transition-colors"
           >
             <ChevronLeft size={14} />
           </button>
@@ -435,8 +435,8 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                   onClick={() => scrollToSection(item.id)}
                   className={`shrink-0 px-3 py-1 rounded-lg font-mono text-2xs transition-all ${
                     isActive
-                      ? "bg-primary text-primary-fg font-semibold shadow-xs"
-                      : "text-muted-fg hover:text-foreground hover:bg-bg-subtle/80"
+                      ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   } ${focusRing}`}
                 >
                   {item.label}
@@ -448,7 +448,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <button
             onClick={() => handleNavScroll("right")}
             aria-label="Scroll navigation right"
-            className="absolute right-0 z-10 hidden sm:flex h-7 w-7 items-center justify-center rounded-lg bg-card/90 border border-border text-foreground shadow-xs hover:bg-bg-subtle transition-colors"
+            className="absolute right-0 z-10 hidden sm:flex h-7 w-7 items-center justify-center rounded-lg bg-card border border-border text-foreground shadow-xs hover:bg-muted transition-colors"
           >
             <ChevronRight size={14} />
           </button>
@@ -459,7 +459,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           SECTION 01: FOUNDATIONS (Narrative Origins, Analogy, Language Contrast, Glossary)
       ========================================================================= */}
       <section id="foundations" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
           <Compass size={14} />
           <span>01 / Foundations</span>
         </div>
@@ -468,7 +468,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             The Mechanics of Conditional Branching &amp; Virtual Machine Jumps
           </h2>
-          <div className="text-sm text-foreground/90 leading-relaxed space-y-3 font-normal">
+          <div className="text-sm text-foreground leading-relaxed space-y-3 font-normal">
             <p>
               In pure sequential execution, a CPU advances its instruction pointer linearly down a program text. Dynamic intelligence requires deviation: validating credentials before opening database connections, rejecting anomalous transactions before credit cards charge, or decelerating autonomous vehicles when radar spots obstacles.
             </p>
@@ -480,59 +480,59 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
 
         {/* 3 Architectural Pillars */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-2">
-          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-primary/40 transition-all">
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-primary-border transition-all">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-primary flex items-center gap-1.5">
+              <span className="text-xs font-bold text-primary-text flex items-center gap-1.5">
                 <Cpu size={14} />
                 1. Bytecode Jump Opcodes
               </span>
-              <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+              <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                 PVM Core
               </span>
             </div>
-            <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+            <p className="text-xs text-foreground leading-relaxed font-medium">
               CPython evaluates branch conditions using <code>POP_JUMP_IF_FALSE</code>. When a branch succeeds, an unconditional <code>JUMP_FORWARD</code> instruction guarantees that remaining <code>elif</code> or <code>else</code> blocks are completely bypassed.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-warning-border transition-all">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-ctp-yellow flex items-center gap-1.5">
+              <span className="text-xs font-bold text-warning-text flex items-center gap-1.5">
                 <Sliders size={14} />
                 2. Chained Comparison Optimization
               </span>
-              <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-yellow/10 text-ctp-yellow border border-ctp-yellow/20">
+              <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-warning-subtle text-warning-text border border-warning-border">
                 Syntax
               </span>
             </div>
-            <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+            <p className="text-xs text-foreground leading-relaxed font-medium">
               Expressions like <code>10 &lt;= x &lt;= 50</code> compile cleanly into <code>(10 &lt;= x) and (x &lt;= 50)</code>. Crucially, the middle operand <code>x</code> is evaluated <strong>exactly once</strong>, preventing redundant computation.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-green/40 transition-all">
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-success-border transition-all">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
+              <span className="text-xs font-bold text-success-text flex items-center gap-1.5">
                 <Zap size={14} />
                 3. Guard Clause Flattening
               </span>
-              <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
+              <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-success-subtle text-success-text border border-success-border">
                 Architecture
               </span>
             </div>
-            <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+            <p className="text-xs text-foreground leading-relaxed font-medium">
               Inverting conditions into early-return guard clauses eliminates the deeply nested &quot;Arrow Anti-Pattern&quot; (Pyramid of Doom), keeping the primary happy path flat at zero indentation.
             </p>
           </div>
         </div>
 
         {/* Real-World Analogy Callout Card */}
-        <div className="rounded-2xl border border-ctp-yellow/30 bg-ctp-yellow/5 p-4 sm:p-5 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-ctp-yellow">
+        <div className="rounded-2xl border border-warning-border bg-warning-subtle p-4 sm:p-5 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-warning-text">
             <Lightbulb size={15} />
             <span>Think of it like this: The Railway Switch Track &amp; Inspection Siding</span>
           </div>
-          <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+          <p className="text-xs sm:text-sm text-foreground leading-relaxed">
             Think of conditional branching like a railway switch yard. A locomotive speeds along the main line. At each switch (<strong>if / elif</strong>), a track sensor reads the signal. If the signal is green (<code>True</code>), the switch throws, sending the train into that specific route. Immediately after the train enters, the line merges past all remaining switches via an express bypass track (<code>JUMP_FORWARD</code>), preventing the train from ever hitting the other sidings. Guard clauses act like early safety derailers at the yard entrance—ejecting bad train cars immediately before they can enter and stall the primary rail yard!
           </p>
         </div>
@@ -541,35 +541,35 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
         <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <Globe size={15} className="text-primary" />
+              <Globe size={15} className="text-primary-text" />
               <span>Side-by-Side Contrast: C / Java / JS vs Python Branching Design</span>
             </div>
-            <span className="text-3xs font-mono text-muted-fg uppercase">Syntax &amp; Scope Philosophy</span>
+            <span className="text-3xs font-mono text-muted-foreground uppercase">Syntax &amp; Scope Philosophy</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/50 p-3.5 space-y-2">
+            <div className="rounded-xl border border-border bg-muted p-3.5 space-y-2">
               <div className="font-bold text-foreground flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-red" />
+                <span className="h-1.5 w-1.5 rounded-full bg-danger" />
                 <span>C / Java Curly Braces &amp; Assignment Traps</span>
               </div>
-              <p className="text-muted-fg leading-relaxed text-2xs">
+              <p className="text-muted-foreground leading-relaxed text-2xs">
                 In C, writing <code>if (x = 5)</code> accidentally assigns <code>5</code> to <code>x</code> and evaluates truthy, creating notorious bugs. Furthermore, single-line unbraced <code>if</code> statements suffer from the &quot;dangling else&quot; ambiguity (as seen in Apple&apos;s famous iOS <code>goto fail;</code> SSL bug).
               </p>
-              <div className="rounded-lg bg-card p-2 font-mono text-3xs text-foreground/90 border border-border">
+              <div className="rounded-lg bg-card p-2 font-mono text-3xs text-foreground border border-border">
                 {`// C/Java: Accidental assignment danger\nif (role = "admin") { // Bugs silently in C!\n    grantAccess();\n}`}
               </div>
             </div>
 
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/50 p-3.5 space-y-2">
+            <div className="rounded-xl border border-border bg-muted p-3.5 space-y-2">
               <div className="font-bold text-foreground flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green" />
+                <span className="h-1.5 w-1.5 rounded-full bg-success" />
                 <span>Python Significant Indentation &amp; Syntax Guarantees</span>
               </div>
-              <p className="text-muted-fg leading-relaxed text-2xs">
+              <p className="text-muted-foreground leading-relaxed text-2xs">
                 Python&apos;s parser explicitly forbids assignment <code>=</code> inside <code>if</code> conditions, converting typos into compile-time SyntaxErrors. Indentation is mandatory, completely eliminating dangling else bugs and missing-brace vulnerabilities.
               </p>
-              <div className="rounded-lg bg-card p-2 font-mono text-3xs text-foreground/90 border border-border">
+              <div className="rounded-lg bg-card p-2 font-mono text-3xs text-foreground border border-border">
                 {`# Python: Safe syntax and chained inequalities\nif 18 <= age <= 65 and is_verified:\n    grant_access()\n# if role = "admin": -> SyntaxError at compile time!`}
               </div>
             </div>
@@ -585,27 +585,27 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
 
         {/* 4-Card Domain Architecture Glossary Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-          <div className="rounded-xl border border-border/70 bg-card p-3.5 space-y-1.5 shadow-2xs">
+          <div className="rounded-xl border border-border bg-card p-3.5 space-y-1.5 shadow-2xs">
             <div className="text-xs font-bold text-foreground">POP_JUMP_IF_FALSE</div>
-            <p className="text-2xs text-muted-fg leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               Virtual machine opcode popping TOS truthiness and diverting instruction pointers to alternative branches on zero.
             </p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-card p-3.5 space-y-1.5 shadow-2xs">
+          <div className="rounded-xl border border-border bg-card p-3.5 space-y-1.5 shadow-2xs">
             <div className="text-xs font-bold text-foreground">The Off-Side Rule</div>
-            <p className="text-2xs text-muted-fg leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               Syntactic rule where lexical indentation depth establishes block boundaries via <code>INDENT</code> and <code>DEDENT</code> tokens.
             </p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-card p-3.5 space-y-1.5 shadow-2xs">
+          <div className="rounded-xl border border-border bg-card p-3.5 space-y-1.5 shadow-2xs">
             <div className="text-xs font-bold text-foreground">Chained Inequalities</div>
-            <p className="text-2xs text-muted-fg leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               <code>a &lt; b &lt; c</code> compiles into <code>(a &lt; b) and (b &lt; c)</code> with single evaluation of intermediate sub-expressions.
             </p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-card p-3.5 space-y-1.5 shadow-2xs">
+          <div className="rounded-xl border border-border bg-card p-3.5 space-y-1.5 shadow-2xs">
             <div className="text-xs font-bold text-foreground">match...case (PEP 634)</div>
-            <p className="text-2xs text-muted-fg leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               Structural pattern matching with destructuring, pattern guards, and <code>case _</code> wildcards introduced in Python 3.10.
             </p>
           </div>
@@ -616,7 +616,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           SECTION 02: SYNTAX ANATOMY (Interactive Token Ribbon, Pitfall, Action Chips)
       ========================================================================= */}
       <section id="syntax-anatomy" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
           <Terminal size={14} />
           <span>02 / Syntax Anatomy</span>
         </div>
@@ -625,14 +625,14 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Dissecting a Production Credit Authorization Statement
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Click each constituent token of this credit risk decision statement to inspect assignment scopes, relational comparisons, and bytecode branch jumps.
           </p>
         </div>
 
         {/* Interactive Expression Ribbon */}
         <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-5 shadow-xs">
-          <div className="flex flex-wrap items-center gap-1.5 p-3 rounded-xl bg-bg-subtle/80 border border-border/80 font-mono text-xs sm:text-sm overflow-x-auto">
+          <div className="flex flex-wrap items-center gap-1.5 p-3 rounded-xl bg-muted border border-border font-mono text-xs sm:text-sm overflow-x-auto">
             {anatomyTokens.map((token, idx) => {
               const isSelected = selectedTokenIdx === idx;
               return (
@@ -641,8 +641,8 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                   onClick={() => setSelectedTokenIdx(idx)}
                   className={`px-2.5 py-1.5 rounded-lg transition-all font-mono ${
                     isSelected
-                      ? "bg-primary text-primary-fg font-bold shadow-xs scale-105"
-                      : "text-foreground hover:bg-card border border-transparent hover:border-border/60"
+                      ? "bg-primary text-primary-foreground font-bold shadow-xs scale-105"
+                      : "text-foreground hover:bg-card border border-transparent hover:border-border-subtle"
                   } ${focusRing}`}
                 >
                   {token.token}
@@ -652,48 +652,48 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Selected Token Detail Card */}
-          <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5 space-y-4 shadow-2xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+          <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4 shadow-2xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
               <div>
-                <span className="text-2xs font-mono uppercase tracking-wider text-muted-fg">Token {selectedTokenIdx + 1} of 5</span>
+                <span className="text-2xs font-mono uppercase tracking-wider text-muted-foreground">Token {selectedTokenIdx + 1} of 5</span>
                 <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                  <span className="font-mono text-primary">{anatomyTokens[selectedTokenIdx].token}</span>
-                  <span className="text-xs font-normal text-muted-fg">&bull; {anatomyTokens[selectedTokenIdx].name}</span>
+                  <span className="font-mono text-primary-text">{anatomyTokens[selectedTokenIdx].token}</span>
+                  <span className="text-xs font-normal text-muted-foreground">&bull; {anatomyTokens[selectedTokenIdx].name}</span>
                 </h3>
               </div>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-primary/30 bg-primary/5 text-primary font-mono text-3xs font-semibold">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-primary-border bg-primary-subtle text-primary-text font-mono text-3xs font-semibold">
                 Control Flow Component
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
               <div className="space-y-1.5">
-                <span className="text-2xs font-semibold uppercase tracking-wider text-muted-fg">Syntactic Role</span>
-                <p className="text-foreground/90 leading-relaxed font-medium">
+                <span className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Syntactic Role</span>
+                <p className="text-foreground leading-relaxed font-medium">
                   {anatomyTokens[selectedTokenIdx].role}
                 </p>
               </div>
               <div className="space-y-1.5">
-                <span className="text-2xs font-semibold uppercase tracking-wider text-muted-fg">CPython Under the Hood</span>
-                <p className="text-foreground/90 leading-relaxed font-medium">
+                <span className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">CPython Under the Hood</span>
+                <p className="text-foreground leading-relaxed font-medium">
                   {anatomyTokens[selectedTokenIdx].underTheHood}
                 </p>
               </div>
             </div>
 
             <div className="space-y-1.5 pt-1">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-muted-fg">Evaluation Invariant</span>
-              <div className="rounded-lg bg-bg-subtle/70 p-2.5 font-mono text-2xs text-foreground/90 border border-border/60">
+              <span className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Evaluation Invariant</span>
+              <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground border border-border-subtle">
                 {anatomyTokens[selectedTokenIdx].rules}
               </div>
             </div>
 
             {/* MANDATORY AlertTriangle Common Pitfall Callout Box on Every Token */}
-            <div className="rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/10 p-3.5 flex items-start gap-3">
-              <AlertTriangle size={16} className="text-ctp-yellow shrink-0 mt-0.5" />
+            <div className="rounded-xl border border-warning-border bg-warning-subtle p-3.5 flex items-start gap-3">
+              <AlertTriangle size={16} className="text-warning-text shrink-0 mt-0.5" />
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-ctp-yellow">Common Production Trap</span>
-                <p className="text-foreground/90 leading-relaxed">
+                <span className="font-bold text-warning-text">Common Production Trap</span>
+                <p className="text-foreground leading-relaxed">
                   {anatomyTokens[selectedTokenIdx].pitfall}
                 </p>
               </div>
@@ -702,40 +702,40 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
 
           {/* 5 Summary Action Chips */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>if...elif...else</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">Mutually exclusive ladders</div>
+              <div className="text-2xs text-muted-foreground pl-4">Mutually exclusive ladders</div>
             </div>
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>Chained Inequalities</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">a &lt;= b &lt;= c single eval</div>
+              <div className="text-2xs text-muted-foreground pl-4">a &lt;= b &lt;= c single eval</div>
             </div>
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>Ternary x if C else y</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">Inline value selection</div>
+              <div className="text-2xs text-muted-foreground pl-4">Inline value selection</div>
             </div>
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>Early Guard Clauses</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">Flatten nested pyramids</div>
+              <div className="text-2xs text-muted-foreground pl-4">Flatten nested pyramids</div>
             </div>
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>match...case</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">PEP 634 pattern dispatch</div>
+              <div className="text-2xs text-muted-foreground pl-4">PEP 634 pattern dispatch</div>
             </div>
           </div>
         </div>
@@ -746,7 +746,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
       ========================================================================= */}
       <section id="execution-architecture" className="space-y-6 pt-6 border-t border-border">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
             <Cpu size={14} />
             <span>03 / Branch Pipeline</span>
           </div>
@@ -756,8 +756,8 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setPipelineMode("stepper")}
               className={`px-2.5 py-1 rounded-lg text-2xs font-mono transition-all ${
                 pipelineMode === "stepper"
-                  ? "bg-primary text-primary-fg font-semibold"
-                  : "text-muted-fg hover:text-foreground"
+                  ? "bg-primary text-primary-foreground font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Interactive Stepper
@@ -766,8 +766,8 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setPipelineMode("flow")}
               className={`px-2.5 py-1 rounded-lg text-2xs font-mono transition-all ${
                 pipelineMode === "flow"
-                  ? "bg-primary text-primary-fg font-semibold"
-                  : "text-muted-fg hover:text-foreground"
+                  ? "bg-primary text-primary-foreground font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Unified Architecture Flow
@@ -779,7 +779,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             The CPython Bytecode Jump &amp; Evaluation Lifecycle
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Follow how the Python Virtual Machine evaluates boolean truthiness, executes conditional jumps, and skips dormant blocks.
           </p>
         </div>
@@ -796,11 +796,11 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                     onClick={() => setActiveStage(idx)}
                     className={`p-3 rounded-xl border text-left transition-all ${
                       isActive
-                        ? "border-primary bg-primary/5 text-primary shadow-xs ring-1 ring-primary/30"
-                        : "border-border/80 bg-bg-subtle/50 text-foreground hover:bg-card hover:border-border"
+                        ? "border-primary bg-primary-subtle text-primary-text shadow-xs ring-1 ring-primary-border"
+                        : "border-border bg-muted text-foreground hover:bg-card hover:border-border"
                     } ${focusRing}`}
                   >
-                    <div className="text-3xs font-mono font-bold uppercase tracking-wider text-muted-fg">
+                    <div className="text-3xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
                       Stage {stg.number}
                     </div>
                     <div className="text-xs font-bold truncate mt-0.5">{stg.title.split("&")[0]}</div>
@@ -810,36 +810,36 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Active Stage Details */}
-            <div className="rounded-xl border border-border/80 bg-bg-subtle/40 p-4 sm:p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+            <div className="rounded-xl border border-border bg-muted p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary text-primary-fg font-mono text-xs font-bold">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary text-primary-foreground font-mono text-xs font-bold">
                     {architectureStages[activeStage].number}
                   </span>
                   <h3 className="text-sm font-bold text-foreground">
                     {architectureStages[activeStage].title}
                   </h3>
                 </div>
-                <span className="text-2xs font-mono text-muted-fg bg-card px-2.5 py-1 rounded-md border border-border">
+                <span className="text-2xs font-mono text-muted-foreground bg-card px-2.5 py-1 rounded-md border border-border">
                   {architectureStages[activeStage].actor}
                 </span>
               </div>
 
               <div className="space-y-2 text-xs">
-                <p className="text-foreground/90 leading-relaxed font-medium">
+                <p className="text-foreground leading-relaxed font-medium">
                   {architectureStages[activeStage].mechanism}
                 </p>
-                <p className="text-muted-fg leading-relaxed">
+                <p className="text-muted-foreground leading-relaxed">
                   {architectureStages[activeStage].details}
                 </p>
               </div>
 
               <div className="space-y-1.5 pt-1">
-                <div className="text-2xs font-mono uppercase tracking-wider text-muted-fg">Internal Representation / Bytecode Emitted</div>
+                <div className="text-2xs font-mono uppercase tracking-wider text-muted-foreground">Internal Representation / Bytecode Emitted</div>
                 <div className="rounded-lg bg-card p-3 font-mono text-2xs space-y-1 border border-border">
                   {architectureStages[activeStage].byteops.map((op, i) => (
-                    <div key={i} className="flex items-center gap-2 text-foreground/90">
-                      <ArrowRight size={11} className="text-primary shrink-0" />
+                    <div key={i} className="flex items-center gap-2 text-foreground">
+                      <ArrowRight size={11} className="text-primary-text shrink-0" />
                       <span>{op}</span>
                     </div>
                   ))}
@@ -851,17 +851,17 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <div className="space-y-3">
             {architectureStages.map((stg, idx) => (
               <div key={idx} className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3 shadow-xs">
-                <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
+                <div className="flex items-center justify-between border-b border-border-subtle pb-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary font-mono text-xs font-bold">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary-subtle text-primary-text font-mono text-xs font-bold">
                       {stg.number}
                     </span>
                     <h3 className="text-sm font-bold text-foreground">{stg.title}</h3>
                   </div>
-                  <span className="text-2xs font-mono text-muted-fg">{stg.actor}</span>
+                  <span className="text-2xs font-mono text-muted-foreground">{stg.actor}</span>
                 </div>
-                <p className="text-xs text-foreground/90 leading-relaxed">{stg.mechanism}</p>
-                <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-2xs text-muted-fg border border-border">
+                <p className="text-xs text-foreground leading-relaxed">{stg.mechanism}</p>
+                <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-muted-foreground border border-border">
                   {stg.details}
                 </div>
               </div>
@@ -875,7 +875,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
       ========================================================================= */}
       <section id="comparison-matrix" className="space-y-6 pt-6 border-t border-border">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
             <Sliders size={14} />
             <span>04 / Branching Matrix</span>
           </div>
@@ -885,8 +885,8 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setMatrixView("tabs")}
               className={`px-2.5 py-1 rounded-lg text-2xs font-mono transition-all ${
                 matrixView === "tabs"
-                  ? "bg-primary text-primary-fg font-semibold"
-                  : "text-muted-fg hover:text-foreground"
+                  ? "bg-primary text-primary-foreground font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Interactive Tabs
@@ -895,8 +895,8 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setMatrixView("table")}
               className={`px-2.5 py-1 rounded-lg text-2xs font-mono transition-all ${
                 matrixView === "table"
-                  ? "bg-primary text-primary-fg font-semibold"
-                  : "text-muted-fg hover:text-foreground"
+                  ? "bg-primary text-primary-foreground font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Full Reference Table
@@ -908,22 +908,22 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Architectural Trade-offs: Branching Patterns &amp; Clean Code
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Compare flat guard clauses against nested pyramids, mutally exclusive ladders against independent if blocks, and pattern matching against ladder chains.
           </p>
         </div>
 
         {matrixView === "tabs" ? (
           <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-5 shadow-xs">
-            <div className="flex flex-wrap items-center gap-2 border-b border-border/80 pb-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
               {matrixComparisons.map((item, idx) => (
                 <button
                   key={idx}
                   onClick={() => setActiveMatrixTab(idx)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     activeMatrixTab === idx
-                      ? "bg-primary text-primary-fg shadow-xs"
-                      : "text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                      ? "bg-primary text-primary-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   } ${focusRing}`}
                 >
                   {item.category.split(" ")[0]}
@@ -933,46 +933,46 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
 
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
-                <div className="rounded-xl border border-border/80 bg-bg-subtle/50 p-4 space-y-2">
+                <div className="rounded-xl border border-border bg-muted p-4 space-y-2">
                   <div className="font-bold text-foreground flex items-center gap-1.5">
-                    <CheckCircle2 size={14} className="text-primary" />
+                    <CheckCircle2 size={14} className="text-primary-text" />
                     <span>Idiomatic Clean Pattern</span>
                   </div>
-                  <pre className="font-mono text-2xs text-primary bg-card p-2 rounded-lg border border-border whitespace-pre-wrap">
+                  <pre className="font-mono text-2xs text-primary-text bg-card p-2 rounded-lg border border-border whitespace-pre-wrap">
                     {matrixComparisons[activeMatrixTab].pythonWay}
                   </pre>
                 </div>
 
-                <div className="rounded-xl border border-border/80 bg-bg-subtle/50 p-4 space-y-2">
+                <div className="rounded-xl border border-border bg-muted p-4 space-y-2">
                   <div className="font-bold text-foreground flex items-center gap-1.5">
-                    <Globe size={14} className="text-muted-fg" />
+                    <Globe size={14} className="text-muted-foreground" />
                     <span>Fragile or Anti-Pattern Variant</span>
                   </div>
-                  <pre className="font-mono text-2xs text-muted-fg bg-card p-2 rounded-lg border border-border whitespace-pre-wrap">
+                  <pre className="font-mono text-2xs text-muted-foreground bg-card p-2 rounded-lg border border-border whitespace-pre-wrap">
                     {matrixComparisons[activeMatrixTab].otherWay}
                   </pre>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/5 p-4 space-y-1.5 text-xs">
-                <div className="font-bold text-ctp-yellow flex items-center gap-1.5">
+              <div className="rounded-xl border border-warning-border bg-warning-subtle p-4 space-y-1.5 text-xs">
+                <div className="font-bold text-warning-text flex items-center gap-1.5">
                   <AlertTriangle size={14} />
                   <span>Subtle Production Hazard</span>
                 </div>
-                <p className="text-foreground/90 leading-relaxed">
+                <p className="text-foreground leading-relaxed">
                   {matrixComparisons[activeMatrixTab].pitfall}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-ctp-green/30 bg-ctp-green/5 p-4 space-y-1.5 text-xs">
-                <div className="font-bold text-ctp-green flex items-center gap-1.5">
+              <div className="rounded-xl border border-success-border bg-success-subtle p-4 space-y-1.5 text-xs">
+                <div className="font-bold text-success-text flex items-center gap-1.5">
                   <Check size={14} />
                   <span>Engineering Best Practice</span>
                 </div>
-                <p className="text-foreground/90 leading-relaxed">
+                <p className="text-foreground leading-relaxed">
                   {matrixComparisons[activeMatrixTab].verdict}
                 </p>
-                <div className="text-2xs font-mono text-muted-fg pt-1">
+                <div className="text-2xs font-mono text-muted-foreground pt-1">
                   CPython: {matrixComparisons[activeMatrixTab].cpythonDetail}
                 </div>
               </div>
@@ -983,7 +983,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-border bg-bg-subtle font-mono text-2xs text-muted-fg uppercase tracking-wider">
+                  <tr className="border-b border-border bg-muted font-mono text-2xs text-muted-foreground uppercase tracking-wider">
                     <th className="p-3.5">Category</th>
                     <th className="p-3.5">Python Rule</th>
                     <th className="p-3.5">Alternative</th>
@@ -991,14 +991,14 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                     <th className="p-3.5">Recommended Practice</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60">
+                <tbody className="divide-y divide-border-subtle">
                   {matrixComparisons.map((row, idx) => (
-                    <tr key={idx} className="hover:bg-bg-subtle/40 transition-colors">
+                    <tr key={idx} className="hover:bg-muted transition-colors">
                       <td className="p-3.5 font-bold text-foreground">{row.category}</td>
-                      <td className="p-3.5 font-mono text-2xs text-primary whitespace-pre-wrap">{row.pythonWay}</td>
-                      <td className="p-3.5 font-mono text-2xs text-muted-fg whitespace-pre-wrap">{row.otherWay}</td>
-                      <td className="p-3.5 text-ctp-yellow">{row.pitfall}</td>
-                      <td className="p-3.5 text-foreground/90">{row.verdict}</td>
+                      <td className="p-3.5 font-mono text-2xs text-primary-text whitespace-pre-wrap">{row.pythonWay}</td>
+                      <td className="p-3.5 font-mono text-2xs text-muted-foreground whitespace-pre-wrap">{row.otherWay}</td>
+                      <td className="p-3.5 text-warning-text">{row.pitfall}</td>
+                      <td className="p-3.5 text-foreground">{row.verdict}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1012,7 +1012,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           SECTION 05: SYNTAX REFERENCE & EXECUTABLE SANDBOX
       ========================================================================= */}
       <section id="syntax-reference" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
           <Code size={14} />
           <span>05 / Syntax Sandbox</span>
         </div>
@@ -1021,7 +1021,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Complete Conditional Branching Syntax Sandbox
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Execute these 15 real-world branching patterns in your browser, covering chained comparisons, truthiness checks, guard clauses, and match...case statements.
           </p>
         </div>
@@ -1038,7 +1038,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           SECTION 06: HANDS-ON WALKTHROUGHS (3 Progressive Engineering Tiers)
       ========================================================================= */}
       <section id="walkthroughs" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
           <Layers size={14} />
           <span>06 / Hands-on Walkthroughs</span>
         </div>
@@ -1047,7 +1047,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Progressive Code Walkthroughs: From Academic Honors to API Gateways
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Follow 3 industry architectures illustrating academic grading boundaries, e-commerce discount matrices, and edge API security gateway filters.
           </p>
         </div>
@@ -1061,23 +1061,23 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs transition-all hover:border-border/80"
+                className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs transition-all hover:border-border"
               >
                 <button
                   onClick={() => setExpandedTier(isExpanded ? null : idx)}
                   className={`w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left transition-colors ${
-                    isExpanded ? "bg-bg-subtle/60 border-b border-border/80" : "hover:bg-bg-subtle/30"
+                    isExpanded ? "bg-muted border-b border-border" : "hover:bg-muted"
                   } ${focusRing}`}
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-2xs font-bold uppercase tracking-wider text-primary">
+                      <span className="font-mono text-2xs font-bold uppercase tracking-wider text-primary-text">
                         Tier 0{idx + 1}
                       </span>
-                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                         {parsed.tier?.label || "Foundation"}
                       </span>
-                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full border border-border bg-bg-subtle text-muted-fg">
+                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full border border-border bg-muted text-muted-foreground">
                         {ex.difficulty || "Engineering"}
                       </span>
                     </div>
@@ -1085,7 +1085,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                       {parsed.cleanTitle || ex.title}
                     </h3>
                   </div>
-                  <div className="flex items-center gap-2 text-muted-fg">
+                  <div className="flex items-center gap-2 text-muted-foreground">
                     <span className="text-xs font-mono hidden sm:inline">
                       {isExpanded ? "Hide Details" : "View Architecture"}
                     </span>
@@ -1099,22 +1099,22 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                 {isExpanded && (
                   <div className="p-4 sm:p-6 space-y-5 bg-card">
                     <div className="space-y-2">
-                      <h4 className="text-xs font-mono uppercase tracking-wider text-muted-fg">
+                      <h4 className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                         Problem Scenario &amp; Constraints
                       </h4>
-                      <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium">
+                      <p className="text-xs sm:text-sm text-foreground leading-relaxed font-medium">
                         {ex.problem}
                       </p>
                     </div>
 
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono uppercase tracking-wider text-muted-fg">
+                        <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                           Production Implementation
                         </span>
                         <button
                           onClick={() => toggleTierSolution(idx)}
-                          className={`inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline ${focusRing}`}
+                          className={`inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text hover:underline ${focusRing}`}
                         >
                           {isSolutionOpen ? <EyeOff size={13} /> : <Eye size={13} />}
                           <span>{isSolutionOpen ? "Hide Solution Walkthrough" : "Reveal Solution Walkthrough"}</span>
@@ -1126,12 +1126,12 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                           <CodeCard code={stripCodeFences(ex.solution)} runnable={true} />
 
                           {ex.explanation && (
-                            <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-2">
-                              <div className="text-xs font-bold text-primary flex items-center gap-1.5">
+                            <div className="rounded-xl border border-primary-border bg-primary-subtle p-4 space-y-2">
+                              <div className="text-xs font-bold text-primary-text flex items-center gap-1.5">
                                 <Sparkles size={14} />
                                 <span>Architectural Analysis</span>
                               </div>
-                              <div className="text-xs text-foreground/90 leading-relaxed space-y-2">
+                              <div className="text-xs text-foreground leading-relaxed space-y-2">
                                 {renderCodePills(ex.explanation)}
                               </div>
                             </div>
@@ -1151,7 +1151,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           SECTION 07: COMMON ANTI-PATTERNS & PITFALLS (6 Traps)
       ========================================================================= */}
       <section id="anti-patterns" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-ctp-yellow uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-warning-text uppercase tracking-wider">
           <Bug size={14} />
           <span>07 / Common Anti-Patterns</span>
         </div>
@@ -1160,22 +1160,22 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Six Critical Conditional Branching Anti-Patterns
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Avoid assignment vs comparison bugs, redundant boolean checks, deeply nested arrow pyramids, and unidiomatic collection emptiness traps.
           </p>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-5 shadow-xs">
           {/* Trap Selector Buttons */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-border/80 pb-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
             {pitfalls.map((pit: any, idx: number) => (
               <button
                 key={idx}
                 onClick={() => setActiveTrap(idx)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTrap === idx
-                    ? "bg-ctp-yellow text-primary-fg font-bold shadow-xs"
-                    : "text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                    ? "bg-warning text-warning-foreground font-bold shadow-xs"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
                 } ${focusRing}`}
               >
                 Trap 0{idx + 1}: {pit.name.split(":")[1]?.trim() || pit.name}
@@ -1186,34 +1186,34 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           {pitfalls[activeTrap] && (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-ctp-yellow">
+                <span className="text-xs font-bold text-warning-text">
                   {pitfalls[activeTrap].name}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <div className="rounded-xl border border-ctp-red/30 bg-ctp-red/5 p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-ctp-red">
+                <div className="rounded-xl border border-danger-border bg-danger-subtle p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-danger-text">
                     <XCircle size={14} />
                     <span>Buggy Code (What Fails)</span>
                   </div>
-                  <pre className="p-3 rounded-lg bg-card font-mono text-2xs text-ctp-red border border-ctp-red/20 overflow-x-auto whitespace-pre-wrap">
+                  <pre className="p-3 rounded-lg bg-card font-mono text-2xs text-danger-text border border-danger-border overflow-x-auto whitespace-pre-wrap">
                     {pitfalls[activeTrap].buggy_code}
                   </pre>
-                  <p className="text-2xs text-muted-fg">
+                  <p className="text-2xs text-muted-foreground">
                     <strong>Error Behavior:</strong> {pitfalls[activeTrap].error_behavior}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-ctp-green/30 bg-ctp-green/5 p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-ctp-green">
+                <div className="rounded-xl border border-success-border bg-success-subtle p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-success-text">
                     <CheckCircle2 size={14} />
                     <span>Clean Fix (Production Standard)</span>
                   </div>
-                  <pre className="p-3 rounded-lg bg-card font-mono text-2xs text-ctp-green border border-ctp-green/20 overflow-x-auto whitespace-pre-wrap">
+                  <pre className="p-3 rounded-lg bg-card font-mono text-2xs text-success-text border border-success-border overflow-x-auto whitespace-pre-wrap">
                     {pitfalls[activeTrap].how_to_fix}
                   </pre>
-                  <p className="text-2xs text-muted-fg">
+                  <p className="text-2xs text-muted-foreground">
                     <strong>Architectural Invariant:</strong> {pitfalls[activeTrap].why_it_happens}
                   </p>
                 </div>
@@ -1228,7 +1228,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
       ========================================================================= */}
       <section id="real-world" className="space-y-6 pt-6 border-t border-border">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
             <Globe size={14} />
             <span>08 / Real-World Systems</span>
           </div>
@@ -1240,8 +1240,8 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setRealWorldFilter(tab)}
                 className={`px-2.5 py-1 rounded-lg text-2xs font-mono uppercase transition-all ${
                   realWorldFilter === tab
-                    ? "bg-primary text-primary-fg font-semibold"
-                    : "text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                    ? "bg-primary text-primary-foreground font-semibold"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
               >
                 {tab}
@@ -1254,7 +1254,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             How Industry Giants Structure Critical Decision Logic
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             From Stripe fraud classification to Kubernetes horizontal pod autoscalers, LiDAR obstacle collision avoidance, and hospital emergency triage.
           </p>
         </div>
@@ -1263,22 +1263,22 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           {filteredRealWorld.map((rw: any, idx: number) => (
             <div
               key={idx}
-              className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3.5 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between"
+              className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3.5 shadow-xs hover:border-primary-border transition-all flex flex-col justify-between"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-primary/30 bg-primary/5 text-primary font-mono text-3xs font-semibold">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-primary-border bg-primary-subtle text-primary-text font-mono text-3xs font-semibold">
                     {rw.industry}
                   </span>
-                  <span className="text-3xs text-muted-fg font-mono">Production Tested</span>
+                  <span className="text-3xs text-muted-foreground font-mono">Production Tested</span>
                 </div>
                 <h3 className="text-sm font-bold text-foreground">{rw.title}</h3>
-                <p className="text-2xs text-muted-fg leading-relaxed">{rw.company_context}</p>
+                <p className="text-2xs text-muted-foreground leading-relaxed">{rw.company_context}</p>
                 <div className="pt-1">
                   <CodeCard code={stripCodeFences(rw.code)} runnable={true} />
                 </div>
               </div>
-              <div className="rounded-lg bg-bg-subtle/80 p-2.5 text-2xs text-foreground/80 border border-border/60">
+              <div className="rounded-lg bg-muted p-2.5 text-2xs text-foreground border border-border-subtle">
                 <strong>Why it matters:</strong> {rw.explanation}
               </div>
             </div>
@@ -1291,19 +1291,19 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
       ========================================================================= */}
       {caseStudy && (
         <section id="case-study" className="space-y-6 pt-6 border-t border-border">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
             <Server size={14} />
             <span>09 / Stripe Radar Case Study</span>
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-7 space-y-6 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono font-bold text-primary uppercase tracking-wider">
+                  <span className="text-xs font-mono font-bold text-primary-text uppercase tracking-wider">
                     Fraud Detection Architecture
                   </span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-ctp-green/30 bg-ctp-green/5 text-ctp-green font-mono text-3xs font-semibold">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-success-border bg-success-subtle text-success-text font-mono text-3xs font-semibold">
                     Production Architecture
                   </span>
                 </div>
@@ -1311,13 +1311,13 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                   {caseStudy.company}: Fraud Screening Rule Evaluation Engine
                 </h2>
               </div>
-              <div className="rounded-xl border border-primary/20 bg-primary/5 px-3 py-1.5 text-right">
-                <div className="text-2xs font-mono text-muted-fg uppercase">Scale</div>
-                <div className="text-xs font-bold text-primary">{caseStudy.scale}</div>
+              <div className="rounded-xl border border-primary-border bg-primary-subtle px-3 py-1.5 text-right">
+                <div className="text-2xs font-mono text-muted-foreground uppercase">Scale</div>
+                <div className="text-xs font-bold text-primary-text">{caseStudy.scale}</div>
               </div>
             </div>
 
-            <div className="text-xs sm:text-sm text-foreground/90 leading-relaxed space-y-3 font-normal">
+            <div className="text-xs sm:text-sm text-foreground leading-relaxed space-y-3 font-normal">
               {caseStudy.how_they_use_it.split("\n\n").map((para: string, i: number) => (
                 <p key={i}>{para}</p>
               ))}
@@ -1325,7 +1325,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
 
             {caseStudy.code_pattern && (
               <div className="space-y-2 pt-2">
-                <div className="text-xs font-mono uppercase tracking-wider text-muted-fg">
+                <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                   Radar Short-Circuit Guard Clause Rule Pattern
                 </div>
                 <CodeCard code={stripCodeFences(caseStudy.code_pattern)} runnable={true} />
@@ -1334,17 +1334,17 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
 
             {caseStudy.key_takeaways && (
               <div className="space-y-2 pt-2">
-                <div className="text-xs font-mono uppercase tracking-wider text-muted-fg">
+                <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                   Key Engineering Principles
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {caseStudy.key_takeaways.map((takeaway: string, i: number) => (
-                    <div key={i} className="rounded-xl border border-border/80 bg-bg-subtle/50 p-3 text-xs space-y-1">
+                    <div key={i} className="rounded-xl border border-border bg-muted p-3 text-xs space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-foreground">
-                        <Check size={13} className="text-primary" />
+                        <Check size={13} className="text-primary-text" />
                         <span>Rule 0{i + 1}</span>
                       </div>
-                      <p className="text-2xs text-muted-fg leading-relaxed">{takeaway}</p>
+                      <p className="text-2xs text-muted-foreground leading-relaxed">{takeaway}</p>
                     </div>
                   ))}
                 </div>
@@ -1358,7 +1358,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           SECTION 10: GUIDED CODING LABS (3 Guided Exercises)
       ========================================================================= */}
       <section id="guided-exercises" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
           <Terminal size={14} />
           <span>10 / Guided Labs</span>
         </div>
@@ -1367,21 +1367,21 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Guided Branching Labs &amp; Interactive Debugging
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Classify number sign and parity, build mortgage pre-approval risk tier evaluators, and construct pattern-matched HTTP status code routers.
           </p>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-5 shadow-xs">
-          <div className="flex flex-wrap items-center gap-2 border-b border-border/80 pb-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
             {guidedExercises.map((ex: any, idx: number) => (
               <button
                 key={idx}
                 onClick={() => setActiveExerciseIdx(idx)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeExerciseIdx === idx
-                    ? "bg-primary text-primary-fg shadow-xs"
-                    : "text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   } ${focusRing}`}
               >
                 Lab 0{idx + 1}: {ex.title}
@@ -1394,10 +1394,10 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-primary/30 bg-primary/5 text-primary font-mono text-3xs font-semibold">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-primary-border bg-primary-subtle text-primary-text font-mono text-3xs font-semibold">
                       {guidedExercises[activeExerciseIdx].type || "Code Completion"}
                     </span>
-                    <span className="text-2xs text-ctp-yellow font-mono font-semibold">
+                    <span className="text-2xs text-warning-text font-mono font-semibold">
                       +{guidedExercises[activeExerciseIdx].xp_reward || 5} XP
                     </span>
                   </div>
@@ -1412,11 +1412,11 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                       `lab-${activeExerciseIdx}`
                     )
                   }
-                  className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-bg-subtle px-3 py-1 text-2xs font-semibold text-foreground hover:bg-card ${focusRing}`}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted px-3 py-1 text-2xs font-semibold text-foreground hover:bg-card ${focusRing}`}
                 >
                   {copiedCode === `lab-${activeExerciseIdx}` ? (
                     <>
-                      <Check size={12} className="text-ctp-green" />
+                      <Check size={12} className="text-success-text" />
                       <span>Copied Starter!</span>
                     </>
                   ) : (
@@ -1428,15 +1428,15 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                 </button>
               </div>
 
-              <div className="rounded-xl border border-border/80 bg-bg-subtle/50 p-4 space-y-2 text-xs">
+              <div className="rounded-xl border border-border bg-muted p-4 space-y-2 text-xs">
                 <span className="font-bold text-foreground">Instructions:</span>
-                <p className="text-foreground/90 leading-relaxed">
+                <p className="text-foreground leading-relaxed">
                   {guidedExercises[activeExerciseIdx].instructions}
                 </p>
               </div>
 
               <div className="space-y-2">
-                <span className="text-xs font-mono uppercase tracking-wider text-muted-fg">
+                <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                   Interactive Workspace
                 </span>
                 <CodeCard
@@ -1446,12 +1446,12 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
               </div>
 
               {guidedExercises[activeExerciseIdx].hints && (
-                <div className="rounded-xl border border-border/70 bg-card p-4 space-y-2 text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-primary">
+                <div className="rounded-xl border border-border bg-card p-4 space-y-2 text-xs">
+                  <div className="flex items-center gap-1.5 font-bold text-primary-text">
                     <Lightbulb size={14} />
                     <span>Hints &amp; Clues</span>
                   </div>
-                  <ul className="list-disc list-inside space-y-1 text-2xs text-muted-fg">
+                  <ul className="list-disc list-inside space-y-1 text-2xs text-muted-foreground">
                     {guidedExercises[activeExerciseIdx].hints.map((hint: string, hIdx: number) => (
                       <li key={hIdx}>{renderCodePills(hint)}</li>
                     ))}
@@ -1468,7 +1468,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                       [activeExerciseIdx]: !prev[activeExerciseIdx],
                     }))
                   }
-                  className={`inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline ${focusRing}`}
+                  className={`inline-flex items-center gap-2 text-xs font-bold text-primary-text hover:underline ${focusRing}`}
                 >
                   {showSolutionForExercise[activeExerciseIdx] ? <EyeOff size={14} /> : <Eye size={14} />}
                   <span>
@@ -1479,8 +1479,8 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                 </button>
 
                 {showSolutionForExercise[activeExerciseIdx] && (
-                  <div className="rounded-xl border border-ctp-green/30 bg-ctp-green/5 p-4 space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-bold text-ctp-green">
+                  <div className="rounded-xl border border-success-border bg-success-subtle p-4 space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-bold text-success-text">
                       <CheckCircle2 size={15} />
                       <span>Verified Reference Solution</span>
                     </div>
@@ -1500,7 +1500,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           SECTION 11: OPEN-ENDED PRACTICE TASKS (2 Engineering Challenges)
       ========================================================================= */}
       <section id="practice-tasks" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
           <Sparkles size={14} />
           <span>11 / Open-Ended Practice Tasks</span>
         </div>
@@ -1509,7 +1509,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Independent Engineering Challenges
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Construct warehouse logistics rating calculators and employee overtime payroll engines without starter scaffolding.
           </p>
         </div>
@@ -1522,20 +1522,20 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs hover:border-border/80 transition-all"
+                className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs hover:border-border transition-all"
               >
                 <button
                   onClick={() => setExpandedTaskIdx(isExpanded ? null : idx)}
                   className={`w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left transition-colors ${
-                    isExpanded ? "bg-bg-subtle/60 border-b border-border/80" : "hover:bg-bg-subtle/30"
+                    isExpanded ? "bg-muted border-b border-border" : "hover:bg-muted"
                   } ${focusRing}`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-primary/30 bg-primary/5 text-primary font-mono text-3xs font-semibold">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-primary-border bg-primary-subtle text-primary-text font-mono text-3xs font-semibold">
                         Challenge 0{idx + 1}
                       </span>
-                      <span className="text-2xs text-muted-fg font-mono">
+                      <span className="text-2xs text-muted-foreground font-mono">
                         ~{task.estimated_time_minutes || 15} mins
                       </span>
                     </div>
@@ -1545,22 +1545,22 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                   </div>
                   <ChevronRight
                     size={16}
-                    className={`text-muted-fg transition-transform duration-200 ${isExpanded ? "rotate-90" : ""}`}
+                    className={`text-muted-foreground transition-transform duration-200 ${isExpanded ? "rotate-90" : ""}`}
                   />
                 </button>
 
                 {isExpanded && (
                   <div className="p-4 sm:p-6 space-y-5 bg-card">
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium">
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed font-medium">
                       {task.description}
                     </p>
 
-                    <div className="rounded-xl border border-border/70 bg-bg-subtle/50 p-4 space-y-2 text-xs">
+                    <div className="rounded-xl border border-border bg-muted p-4 space-y-2 text-xs">
                       <span className="font-bold text-foreground">Requirements Checklist:</span>
-                      <ul className="space-y-1.5 text-2xs text-muted-fg">
+                      <ul className="space-y-1.5 text-2xs text-muted-foreground">
                         {task.requirements.map((req: string, rIdx: number) => (
                           <li key={rIdx} className="flex items-start gap-2">
-                            <Check size={12} className="text-primary shrink-0 mt-0.5" />
+                            <Check size={12} className="text-primary-text shrink-0 mt-0.5" />
                             <span>{renderCodePills(req)}</span>
                           </li>
                         ))}
@@ -1569,16 +1569,16 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
 
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono uppercase tracking-wider text-muted-fg">
+                        <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                           Starter Scaffolding
                         </span>
                         <button
                           onClick={() => handleCopyCode(task.starter_code, `task-${idx}`)}
-                          className={`inline-flex items-center gap-1.5 text-2xs font-semibold text-primary hover:underline ${focusRing}`}
+                          className={`inline-flex items-center gap-1.5 text-2xs font-semibold text-primary-text hover:underline ${focusRing}`}
                         >
                           {copiedCode === `task-${idx}` ? (
                             <>
-                              <Check size={12} className="text-ctp-green" />
+                              <Check size={12} className="text-success-text" />
                               <span>Copied!</span>
                             </>
                           ) : (
@@ -1600,15 +1600,15 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                             [idx]: !prev[idx],
                           }))
                         }
-                        className={`inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline ${focusRing}`}
+                        className={`inline-flex items-center gap-2 text-xs font-bold text-primary-text hover:underline ${focusRing}`}
                       >
                         {isSolRevealed ? <EyeOff size={14} /> : <Eye size={14} />}
                         <span>{isSolRevealed ? "Hide Model Solution" : "Reveal Model Solution"}</span>
                       </button>
 
                       {isSolRevealed && (
-                        <div className="rounded-xl border border-ctp-green/30 bg-ctp-green/5 p-4 space-y-3">
-                          <div className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
+                        <div className="rounded-xl border border-success-border bg-success-subtle p-4 space-y-3">
+                          <div className="text-xs font-bold text-success-text flex items-center gap-1.5">
                             <CheckCircle2 size={14} />
                             <span>Engineered Model Solution</span>
                           </div>
@@ -1628,7 +1628,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           SECTION 12: KEY TAKEAWAYS & GLOSSARY (Glossary Grid + Branch Reference Table)
       ========================================================================= */}
       <section id="takeaways-glossary" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
           <BookOpen size={14} />
           <span>12 / Key Takeaways &amp; Glossary</span>
         </div>
@@ -1637,49 +1637,49 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Conditional Branching Reference Summary
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Review foundational guidelines for structuring clean decision trees, implementing early exits, and avoiding branching traps.
           </p>
         </div>
 
         {/* 4-Card Glossary Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="rounded-2xl border border-border bg-card p-4 space-y-2 shadow-2xs hover:border-primary/40 transition-colors">
-            <div className="text-xs font-bold text-primary flex items-center gap-1.5">
+          <div className="rounded-2xl border border-border bg-card p-4 space-y-2 shadow-2xs hover:border-primary-border transition-colors">
+            <div className="text-xs font-bold text-primary-text flex items-center gap-1.5">
               <Cpu size={14} />
               <span>Guard Clauses</span>
             </div>
-            <p className="text-2xs text-muted-fg leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               Early-exit statements handling boundary checks and invalid parameters at the top of functions, keeping primary logic flat.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-4 space-y-2 shadow-2xs hover:border-ctp-yellow/40 transition-colors">
-            <div className="text-xs font-bold text-ctp-yellow flex items-center gap-1.5">
+          <div className="rounded-2xl border border-border bg-card p-4 space-y-2 shadow-2xs hover:border-warning-border transition-colors">
+            <div className="text-xs font-bold text-warning-text flex items-center gap-1.5">
               <Sliders size={14} />
               <span>Chained Checks</span>
             </div>
-            <p className="text-2xs text-muted-fg leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               <code>min &lt;= x &lt;= max</code> evaluates the middle expression exactly once, offering expressive mathematical interval verification.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-4 space-y-2 shadow-2xs hover:border-ctp-green/40 transition-colors">
-            <div className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
+          <div className="rounded-2xl border border-border bg-card p-4 space-y-2 shadow-2xs hover:border-success-border transition-colors">
+            <div className="text-xs font-bold text-success-text flex items-center gap-1.5">
               <Zap size={14} />
               <span>Ternary Assignments</span>
             </div>
-            <p className="text-2xs text-muted-fg leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               <code>a if condition else b</code> evaluates lazily, concisely selecting values without verbose multi-line statement blocks.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-4 space-y-2 shadow-2xs hover:border-ctp-mauve/40 transition-colors">
-            <div className="text-xs font-bold text-ctp-mauve flex items-center gap-1.5">
+          <div className="rounded-2xl border border-border bg-card p-4 space-y-2 shadow-2xs hover:border-highlight-border transition-colors">
+            <div className="text-xs font-bold text-highlight-text flex items-center gap-1.5">
               <Sparkles size={14} />
               <span>Pattern Matching</span>
             </div>
-            <p className="text-2xs text-muted-fg leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               <code>match...case</code> constructs (PEP 634) provide declarative value, sequence, and mapping dispatch with wildcard <code>case _</code> fallbacks.
             </p>
           </div>
@@ -1691,8 +1691,8 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             {((lessonData as any).key_takeaways || enriched.key_takeaways || []).map(
               (item: string, i: number) => (
-                <div key={i} className="flex items-start gap-2.5 text-foreground/90">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary font-mono text-3xs font-bold mt-0.5">
+                <div key={i} className="flex items-start gap-2.5 text-foreground">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-primary-subtle text-primary-text font-mono text-3xs font-bold mt-0.5">
                     {i + 1}
                   </span>
                   <span className="leading-relaxed">{renderCodePills(item)}</span>
@@ -1704,43 +1704,43 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
 
         {/* Quick Branching Architecture Table */}
         <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
-          <div className="p-3.5 bg-bg-subtle border-b border-border flex items-center justify-between">
+          <div className="p-3.5 bg-muted border-b border-border flex items-center justify-between">
             <span className="text-xs font-bold text-foreground">Decision Control Flow Constructs Summary</span>
-            <span className="text-3xs font-mono text-muted-fg">CPython Standards</span>
+            <span className="text-3xs font-mono text-muted-foreground">CPython Standards</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-border/80 font-mono text-2xs text-muted-fg bg-bg-subtle/40 uppercase">
+                <tr className="border-b border-border font-mono text-2xs text-muted-foreground bg-muted uppercase">
                   <th className="p-2.5 sm:p-3">Construct</th>
                   <th className="p-2.5 sm:p-3">Primary Purpose</th>
                   <th className="p-2.5 sm:p-3">Bytecode Mechanism</th>
                   <th className="p-2.5 sm:p-3">Best Practice Guideline</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 font-mono text-2xs">
+              <tbody className="divide-y divide-border-subtle font-mono text-2xs">
                 <tr>
-                  <td className="p-2.5 sm:p-3 font-bold text-primary">if statement</td>
+                  <td className="p-2.5 sm:p-3 font-bold text-primary-text">if statement</td>
                   <td className="p-2.5 sm:p-3 font-sans">Single conditional execution gate</td>
                   <td className="p-2.5 sm:p-3">POP_JUMP_IF_FALSE</td>
                   <td className="p-2.5 sm:p-3 font-sans">Use for early guard clauses and validation checks.</td>
                 </tr>
                 <tr>
-                  <td className="p-2.5 sm:p-3 font-bold text-ctp-yellow">if...elif...else</td>
+                  <td className="p-2.5 sm:p-3 font-bold text-warning-text">if...elif...else</td>
                   <td className="p-2.5 sm:p-3 font-sans">Mutually exclusive multi-range branching</td>
-                  <td className="p-2.5 sm:p-3 text-ctp-yellow">JUMP_FORWARD on match</td>
+                  <td className="p-2.5 sm:p-3 text-warning-text">JUMP_FORWARD on match</td>
                   <td className="p-2.5 sm:p-3 font-sans">Evaluate continuous numeric intervals in descending order.</td>
                 </tr>
                 <tr>
-                  <td className="p-2.5 sm:p-3 font-bold text-ctp-green">x if cond else y</td>
+                  <td className="p-2.5 sm:p-3 font-bold text-success-text">x if cond else y</td>
                   <td className="p-2.5 sm:p-3 font-sans">Ternary value selection expression</td>
-                  <td className="p-2.5 sm:p-3 text-ctp-green">Lazy branch jump</td>
+                  <td className="p-2.5 sm:p-3 text-success-text">Lazy branch jump</td>
                   <td className="p-2.5 sm:p-3 font-sans">Keep clean on a single line; avoid nested ternaries.</td>
                 </tr>
                 <tr>
-                  <td className="p-2.5 sm:p-3 font-bold text-ctp-mauve">match...case</td>
+                  <td className="p-2.5 sm:p-3 font-bold text-highlight-text">match...case</td>
                   <td className="p-2.5 sm:p-3 font-sans">Structural pattern matching &amp; enum routing</td>
-                  <td className="p-2.5 sm:p-3 text-ctp-mauve">MATCH_MAPPING / SEQUENCE</td>
+                  <td className="p-2.5 sm:p-3 text-highlight-text">MATCH_MAPPING / SEQUENCE</td>
                   <td className="p-2.5 sm:p-3 font-sans">Use for discrete literals and protocol token matching.</td>
                 </tr>
               </tbody>
@@ -1754,13 +1754,13 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
       ========================================================================= */}
       <section id="quiz-booster" className="space-y-6 pt-6 border-t border-border">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
             <HelpCircle size={14} />
             <span>13 / Knowledge Assessment Quiz Booster</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-primary/30 bg-primary/5 text-primary font-mono text-3xs font-semibold">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-primary-border bg-primary-subtle text-primary-text font-mono text-3xs font-semibold">
               Score: {calculateQuizScore()} / {additionalQuizzes.length || 7}
             </span>
           </div>
@@ -1770,14 +1770,14 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Test Your Mastery: Conditional Decision Structures
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Answer these 7 concept questions. Immediate feedback and architectural explanations are provided on selection.
           </p>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-6 shadow-xs">
           {/* Question Selector Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5 border-b border-border/80 pb-3">
+          <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3">
             {additionalQuizzes.map((_: any, qIdx: number) => {
               const isAnswered = revealedQuizAnswers[qIdx];
               const isCorrect = userQuizAnswers[qIdx] === additionalQuizzes[qIdx].answer;
@@ -1789,15 +1789,15 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                   onClick={() => setActiveQuizQuestion(qIdx)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
                     isActive
-                      ? "bg-primary text-primary-fg shadow-xs scale-105"
-                      : "text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                      ? "bg-primary text-primary-foreground shadow-xs scale-105"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   } ${focusRing}`}
                 >
                   <span>Q{qIdx + 1}</span>
                   {isAnswered && (
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isCorrect ? "bg-ctp-green" : "bg-ctp-red"
+                        isCorrect ? "bg-success" : "bg-danger"
                       }`}
                     />
                   )}
@@ -1810,9 +1810,9 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           {additionalQuizzes[activeQuizQuestion] && (
             <div className="space-y-5">
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-2xs font-mono text-muted-fg">
+                <div className="flex items-center justify-between text-2xs font-mono text-muted-foreground">
                   <span>Question {activeQuizQuestion + 1} of {additionalQuizzes.length}</span>
-                  <span className="text-3xs uppercase font-mono px-2 py-0.5 rounded-full border border-border bg-bg-subtle text-muted-fg">
+                  <span className="text-3xs uppercase font-mono px-2 py-0.5 rounded-full border border-border bg-muted text-muted-foreground">
                     {additionalQuizzes[activeQuizQuestion].difficulty || "Concept"}
                   </span>
                 </div>
@@ -1829,15 +1829,15 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                   const isCorrect = additionalQuizzes[activeQuizQuestion].answer === optIdx;
 
                   let optionStyle =
-                    "border-border/80 bg-bg-subtle/50 text-foreground hover:bg-card hover:border-border";
+                    "border-border bg-muted text-foreground hover:bg-card hover:border-border";
                   if (isRevealed) {
                     if (isCorrect) {
-                      optionStyle = "border-ctp-green bg-ctp-green/10 text-ctp-green font-medium";
+                      optionStyle = "border-success bg-success-subtle text-success-text font-medium";
                     } else if (isSelected && !isCorrect) {
-                      optionStyle = "border-ctp-red bg-ctp-red/10 text-ctp-red";
+                      optionStyle = "border-danger bg-danger-subtle text-danger-text";
                     }
                   } else if (isSelected) {
-                    optionStyle = "border-primary bg-primary/10 text-primary font-semibold";
+                    optionStyle = "border-primary bg-primary-subtle text-primary-text font-semibold";
                   }
 
                   return (
@@ -1847,7 +1847,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                       onClick={() => handleSelectQuizOption(activeQuizQuestion, optIdx)}
                       className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-sm flex items-start gap-3 transition-all ${optionStyle} ${focusRing}`}
                     >
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border/80 font-mono text-2xs font-bold mt-0.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border font-mono text-2xs font-bold mt-0.5">
                         {String.fromCharCode(65 + optIdx)}
                       </span>
                       <span className="leading-relaxed">{renderCodePills(opt)}</span>
@@ -1861,25 +1861,25 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                 <div
                   className={`rounded-xl border p-4 space-y-2 text-xs transition-all ${
                     userQuizAnswers[activeQuizQuestion] === additionalQuizzes[activeQuizQuestion].answer
-                      ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
-                      : "border-ctp-red/30 bg-ctp-red/5 text-ctp-red"
+                      ? "border-success-border bg-success-subtle text-success-text"
+                      : "border-danger-border bg-danger-subtle text-danger-text"
                   }`}
                 >
                   <div className="font-bold flex items-center gap-1.5">
                     {userQuizAnswers[activeQuizQuestion] ===
                     additionalQuizzes[activeQuizQuestion].answer ? (
                       <>
-                        <CheckCircle2 size={15} className="text-ctp-green" />
+                        <CheckCircle2 size={15} className="text-success-text" />
                         <span>Correct! Well reasoned.</span>
                       </>
                     ) : (
                       <>
-                        <XCircle size={15} className="text-ctp-red" />
+                        <XCircle size={15} className="text-danger-text" />
                         <span>Incorrect. Notice the control flow rule below:</span>
                       </>
                     )}
                   </div>
-                  <p className="text-foreground/90 leading-relaxed">
+                  <p className="text-foreground leading-relaxed">
                     {renderCodePills(additionalQuizzes[activeQuizQuestion].explain)}
                   </p>
                 </div>
@@ -1893,18 +1893,18 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           SECTION 14: STUDY GUIDE & FAQ (Growth Mindset, FAQ, 6 Google Searches, 3 Cards)
       ========================================================================= */}
       <section id="faq-reference" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
           <BookOpen size={14} />
           <span>14 / Study Guide &amp; FAQ</span>
         </div>
 
         {/* Growth Mindset Callout Banner */}
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-primary">
+        <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 sm:p-5 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-primary-text">
             <Sparkles size={15} />
             <span>Growth Mindset: Embrace Flat, Simple Logic</span>
           </div>
-          <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+          <p className="text-xs sm:text-sm text-foreground leading-relaxed">
             The hallmark of a senior software engineer is not complex, deeply nested logic—it is the discipline to write flat, transparent code that reads like clear English prose. By applying early-return guard clauses and concise chained comparisons, you make your software easy to debug, easy to test, and effortless to maintain.
           </p>
         </div>
@@ -1913,7 +1913,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Frequently Asked Questions
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Architectural insights into if-elif ladders, boolean equality pitfalls, guard clauses, and pattern matching.
           </p>
         </div>
@@ -1926,10 +1926,10 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
               className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs"
             >
               <h3 className="text-sm font-bold text-foreground flex items-start gap-2">
-                <span className="text-primary font-mono text-xs">Q{idx + 1}.</span>
+                <span className="text-primary-text font-mono text-xs">Q{idx + 1}.</span>
                 <span>{item.question}</span>
               </h3>
-              <p className="text-xs text-muted-fg leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {renderCodePills(item.answer)}
               </p>
             </div>
@@ -1939,7 +1939,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
         {/* 6 Curated Google Searches */}
         <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3 shadow-xs">
           <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-            <Search size={14} className="text-primary" />
+            <Search size={14} className="text-primary-text" />
             <span>Curated Deep-Dive Queries for Software Engineers</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
@@ -1956,10 +1956,10 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                 href={`https://www.google.com/search?q=${encodeURIComponent(query)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between p-2.5 rounded-xl border border-border/70 bg-bg-subtle/50 text-foreground hover:bg-card hover:border-primary/40 transition-colors group"
+                className="flex items-center justify-between p-2.5 rounded-xl border border-border bg-muted text-foreground hover:bg-card hover:border-primary-border transition-colors group"
               >
                 <span className="truncate pr-2 text-2xs font-mono">{query}</span>
-                <ExternalLink size={12} className="text-muted-fg group-hover:text-primary shrink-0" />
+                <ExternalLink size={12} className="text-muted-foreground group-hover:text-primary-text shrink-0" />
               </a>
             ))}
           </div>
@@ -1969,39 +1969,39 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Link
             href="/reference/builtins/bool"
-            className="rounded-2xl border border-border bg-card p-4 space-y-1.5 shadow-2xs hover:border-primary/40 transition-colors group"
+            className="rounded-2xl border border-border bg-card p-4 space-y-1.5 shadow-2xs hover:border-primary-border transition-colors group"
           >
-            <div className="text-xs font-bold text-foreground group-hover:text-primary flex items-center justify-between">
+            <div className="text-xs font-bold text-foreground group-hover:text-primary-text flex items-center justify-between">
               <span>bool()</span>
-              <ArrowRight size={13} className="text-muted-fg group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight size={13} className="text-muted-foreground group-hover:text-primary-text transition-transform group-hover:translate-x-0.5" />
             </div>
-            <p className="text-2xs text-muted-fg leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               Standard boolean constructor converting objects to True or False under PyObject_IsTrue.
             </p>
           </Link>
 
           <Link
             href="/reference/builtins/all"
-            className="rounded-2xl border border-border bg-card p-4 space-y-1.5 shadow-2xs hover:border-primary/40 transition-colors group"
+            className="rounded-2xl border border-border bg-card p-4 space-y-1.5 shadow-2xs hover:border-primary-border transition-colors group"
           >
-            <div className="text-xs font-bold text-foreground group-hover:text-primary flex items-center justify-between">
+            <div className="text-xs font-bold text-foreground group-hover:text-primary-text flex items-center justify-between">
               <span>all()</span>
-              <ArrowRight size={13} className="text-muted-fg group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight size={13} className="text-muted-foreground group-hover:text-primary-text transition-transform group-hover:translate-x-0.5" />
             </div>
-            <p className="text-2xs text-muted-fg leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               Short-circuit testing: returns True if every element in an iterable evaluates truthy.
             </p>
           </Link>
 
           <Link
             href="/reference/builtins/any"
-            className="rounded-2xl border border-border bg-card p-4 space-y-1.5 shadow-2xs hover:border-primary/40 transition-colors group"
+            className="rounded-2xl border border-border bg-card p-4 space-y-1.5 shadow-2xs hover:border-primary-border transition-colors group"
           >
-            <div className="text-xs font-bold text-foreground group-hover:text-primary flex items-center justify-between">
+            <div className="text-xs font-bold text-foreground group-hover:text-primary-text flex items-center justify-between">
               <span>any()</span>
-              <ArrowRight size={13} className="text-muted-fg group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight size={13} className="text-muted-foreground group-hover:text-primary-text transition-transform group-hover:translate-x-0.5" />
             </div>
-            <p className="text-2xs text-muted-fg leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               Short-circuit testing: returns True as soon as any element in an iterable evaluates truthy.
             </p>
           </Link>
@@ -2013,17 +2013,17 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
             href="https://docs.python.org/3/reference/compound_stmts.html#the-if-statement"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-primary-text hover:underline"
           >
             <span>Python 3 Compound Statements: The if Statement</span>
             <ExternalLink size={12} />
           </a>
-          <span className="text-muted-fg">&bull;</span>
+          <span className="text-muted-foreground">&bull;</span>
           <a
             href="https://peps.python.org/pep-0634/"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-primary-text hover:underline"
           >
             <span>PEP 634: Structural Pattern Matching Specification</span>
             <ExternalLink size={12} />
@@ -2034,15 +2034,15 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
       {/* =========================================================================
           READY FOR ACTION CONVERSION BANNER (Bottom conversion cards)
       ========================================================================= */}
-      <section className="rounded-3xl border border-primary/20 bg-linear-to-b from-primary/5 via-card to-card p-6 sm:p-8 space-y-6 text-center shadow-xs">
+      <section className="rounded-3xl border border-primary-border bg-linear-to-b from-primary-subtle via-card to-card p-6 sm:p-8 space-y-6 text-center shadow-xs">
         <div className="max-w-xl mx-auto space-y-2">
-          <span className="inline-block p-2 rounded-2xl bg-primary/10 text-primary mb-1">
+          <span className="inline-block p-2 rounded-2xl bg-primary-subtle text-primary-text mb-1">
             <Zap size={22} />
           </span>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
             Ready to Build Resilient Branching Logic?
           </h2>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Solve number sign and parity challenges, build mortgage loan pre-approval engines, and take the lesson quiz to verify your conditional branching mastery.
           </p>
         </div>
@@ -2050,14 +2050,14 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             onClick={() => scrollToSection("guided-exercises")}
-            className={`inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-primary-fg shadow-sm hover:bg-primary/90 transition-all ${focusRing}`}
+            className={`inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary transition-all ${focusRing}`}
           >
             <Code size={16} />
             <span>Launch Practice Labs</span>
           </button>
           <button
             onClick={() => scrollToSection("quiz-booster")}
-            className={`inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-xs sm:text-sm font-bold text-foreground hover:bg-bg-subtle transition-all ${focusRing}`}
+            className={`inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-xs sm:text-sm font-bold text-foreground hover:bg-muted transition-all ${focusRing}`}
           >
             <HelpCircle size={16} />
             <span>Attempt Quiz Booster</span>
@@ -2065,26 +2065,26 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-left max-w-2xl mx-auto">
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <CheckCircle2 size={13} className="text-primary" />
+              <CheckCircle2 size={13} className="text-primary-text" />
               <span>Flat Guard Clauses</span>
             </div>
-            <p className="text-xs text-muted-fg">Eliminate deeply nested arrow pyramids and structure clean early exits.</p>
+            <p className="text-xs text-muted-foreground">Eliminate deeply nested arrow pyramids and structure clean early exits.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-ctp-yellow" />
+              <Zap size={13} className="text-warning-text" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
-            <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
+            <p className="text-xs text-muted-foreground">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-ctp-green" />
+              <Clock size={13} className="text-success-text" />
               <span>~3 Minutes to Complete</span>
             </div>
-            <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>
+            <p className="text-xs text-muted-foreground">Bite-sized knowledge check with instant explanations for every question.</p>
           </div>
         </div>
       </section>

@@ -78,29 +78,29 @@ export default async function FilesPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] gap-6 items-stretch">
         <div className="h-full">
-          <Card className="h-full flex flex-col justify-between space-y-4 hover-lift p-6 border-border/80" data-testid="storage-meter">
+          <Card className="h-full flex flex-col justify-between space-y-4 hover-lift p-6 border-border" data-testid="storage-meter">
             <div className="space-y-4">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-subtle text-primary-text shrink-0">
                     <HardDrive size={18} />
                   </div>
-                  <h2 className="text-lg font-bold text-fg">Storage Quota</h2>
+                  <h2 className="text-lg font-bold text-foreground">Storage Quota</h2>
                 </div>
-                <p className="text-sm font-semibold tabular-nums text-muted-fg">
+                <p className="text-sm font-semibold tabular-nums text-muted-foreground">
                   {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
                 </p>
               </div>
               <Progress value={usedPercent} label="Storage used" className="progress-shimmer" />
               <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
               <div className="sm:justify-self-start text-left">
-                <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   Files
                 </dt>
                 <dd className="mt-1 font-medium tabular-nums">{files.length}</dd>
               </div>
               <div className="sm:justify-self-center text-left">
-                <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   Space left
                 </dt>
                 <dd className="mt-1 font-medium tabular-nums">
@@ -108,7 +108,7 @@ export default async function FilesPage() {
                 </dd>
               </div>
               <div className="sm:justify-self-end text-right">
-                <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   Per file
                 </dt>
                 <dd className="mt-1 font-medium tabular-nums">
@@ -118,7 +118,7 @@ export default async function FilesPage() {
             </dl>
           </div>
 
-          <div className="mt-auto pt-3 border-t border-border/60 text-2xs break-words leading-relaxed text-muted-fg">
+          <div className="mt-auto pt-3 border-t border-border-subtle text-2xs break-words leading-relaxed text-muted-foreground">
             Accepted file types: {ALLOWED_EXTENSIONS.join(" ")}
           </div>
           </Card>
@@ -137,7 +137,7 @@ export default async function FilesPage() {
 
       <section className="space-y-4">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <Files size={18} className="text-primary" /> Your files
+          <Files size={18} className="text-primary-text" /> Your files
         </h2>
         <FileList
           files={files}
@@ -148,9 +148,9 @@ export default async function FilesPage() {
       <section className="space-y-4" data-testid="shared-with-me">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Users size={18} className="text-primary" /> Shared with you
+            <Users size={18} className="text-primary-text" /> Shared with you
           </h2>
-          <p className="mt-1 text-sm text-muted-fg">
+          <p className="mt-1 text-sm text-muted-foreground">
             Files other learners have deliberately made available to your ID.
           </p>
         </div>

@@ -28,7 +28,7 @@ import lessonData from "../../../../content/lessons/lambda-builtins.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -221,7 +221,7 @@ export function LambdaBuiltinsView({ lesson }: { lesson: LessonSummary }) {
       {/* 00 / Sticky Horizontal Sub-Nav */}
       <nav
         aria-label="Lesson sections"
-        className="sticky top-16 z-30 -mx-4 border-b border-border/70 bg-bg/90 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6"
+        className="sticky top-16 z-30 -mx-4 border-b border-border bg-background px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6"
       >
         <div
           ref={navTrackRef}
@@ -233,8 +233,8 @@ export function LambdaBuiltinsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => scrollTo(item.id)}
               className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${focusRing} ${
                 activeTab === item.id
-                  ? "bg-primary text-primary-fg shadow-sm"
-                  : "text-muted-fg hover:bg-muted/60 hover:text-fg"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               {item.label}
@@ -247,55 +247,55 @@ export function LambdaBuiltinsView({ lesson }: { lesson: LessonSummary }) {
       <section id="foundations" className="space-y-6 pt-2">
         <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+            <span className="rounded-md bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
               Module 06 &bull; Lesson 01
             </span>
-            <span className="rounded-md bg-secondary/15 px-2.5 py-0.5 text-xs font-semibold text-secondary-fg">
+            <span className="rounded-md bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-fg">
               {(lessonData as any).difficulty || "Intermediate"}
             </span>
-            <span className="flex items-center gap-1 text-xs text-muted-fg">
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <Clock size={12} /> {lesson.minutes || 15} mins read
             </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             {lessonData.title || "Lambda Functions & Higher-Order Builtins"}
           </h1>
-          <p className="text-base text-muted-fg sm:text-lg">
+          <p className="text-base text-muted-foreground sm:text-lg">
             {lessonData.summary ||
               "Write inline anonymous expressions and combine them with map(), filter(), zip(), and sorted()."}
           </p>
         </header>
 
         {/* Mental Model Sticky Note */}
-        <div className="rounded-2xl border border-border/80 bg-muted/20 p-5 sm:p-6">
+        <div className="rounded-2xl border border-border bg-muted p-5 sm:p-6">
           <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
+            <div className="rounded-xl bg-primary-subtle p-2.5 text-primary-text">
               <Layers size={22} />
             </div>
             <div className="space-y-2">
-              <h2 className="text-lg font-semibold text-fg">
+              <h2 className="text-lg font-semibold text-foreground">
                 The Disposable Sticky Note Mental Model
               </h2>
-              <p className="text-sm leading-relaxed text-muted-fg">
+              <p className="text-sm leading-relaxed text-muted-foreground">
                 {lessonData.mental_model ||
                   "Think of a lambda expression as a disposable, pocket-sized calculation rule. While def establishes a full permanent workstation with a nameplate, docstrings, and multiple lines of instructions, a lambda is an index card carrying exactly one formula (input -> output). Lambdas shine brightest when passed directly into Python's built-in higher-order functions: acting as the steering wheel for sorted() to determine priority, the transformation recipe for map(), or the sieve criteria for filter()."}
               </p>
               <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-4">
-                <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-primary">sorted(..., key)</div>
-                  <div className="text-xs text-muted-fg">Priority steering wheel</div>
+                <div className="rounded-lg border border-primary-border bg-primary-subtle p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-primary-text">sorted(..., key)</div>
+                  <div className="text-xs text-muted-foreground">Priority steering wheel</div>
                 </div>
-                <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-ctp-green">map(fn, it)</div>
-                  <div className="text-xs text-muted-fg">Transformation stream</div>
+                <div className="rounded-lg border border-success-border bg-success-subtle p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-success-text">map(fn, it)</div>
+                  <div className="text-xs text-muted-foreground">Transformation stream</div>
                 </div>
-                <div className="rounded-lg border border-ctp-blue/20 bg-ctp-blue/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-ctp-blue">filter(fn, it)</div>
-                  <div className="text-xs text-muted-fg">Predicate sieve</div>
+                <div className="rounded-lg border border-info-border bg-info-subtle p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-info-text">filter(fn, it)</div>
+                  <div className="text-xs text-muted-foreground">Predicate sieve</div>
                 </div>
-                <div className="rounded-lg border border-ctp-mauve/20 bg-ctp-mauve/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-ctp-mauve">zip / any / all</div>
-                  <div className="text-xs text-muted-fg">Declarative orchestration</div>
+                <div className="rounded-lg border border-highlight-border bg-highlight-subtle p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-highlight-text">zip / any / all</div>
+                  <div className="text-xs text-muted-foreground">Declarative orchestration</div>
                 </div>
               </div>
             </div>
@@ -305,27 +305,27 @@ export function LambdaBuiltinsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 02 / Syntax Anatomy */}
       <section id="anatomy" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Terminal className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Terminal className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             02 / Lambda Expression Syntax Anatomy
           </h2>
         </div>
-        <p className="text-sm text-muted-fg">
+        <p className="text-sm text-muted-foreground">
           A lambda in Python consists strictly of the <code>lambda</code> keyword, an optional comma-separated parameter list, a colon <code>:</code>, and a single expression.
         </p>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-border/80 bg-muted/10 p-5">
+          <div className="rounded-xl border border-border bg-muted p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 Single Expression Grammar
               </span>
-              <span className="rounded bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+              <span className="rounded bg-primary-subtle px-2 py-0.5 text-3xs font-medium text-primary-text">
                 Expression Only
               </span>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-code-bg p-3 font-mono text-xs text-fg">
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs text-foreground">
               {`# Syntax: lambda [params]: expression
 double = lambda x: x * 2
 
@@ -333,28 +333,28 @@ double = lambda x: x * 2
 def double(x):
     return x * 2`}
             </pre>
-            <p className="mt-2 text-xs text-muted-fg">
+            <p className="mt-2 text-xs text-muted-foreground">
               The expression result is implicitly emitted as the return value. Statements (<code>return</code>, <code>pass</code>, <code>raise</code>, <code>=</code>) are syntactically illegal inside a lambda.
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-muted/10 p-5">
+          <div className="rounded-xl border border-border bg-muted p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
+              <span className="text-xs font-bold uppercase tracking-wider text-success-text">
                 Multiple Arguments &amp; Defaults
               </span>
-              <span className="rounded bg-ctp-green/10 px-2 py-0.5 text-[10px] font-medium text-ctp-green">
+              <span className="rounded bg-success-subtle px-2 py-0.5 text-3xs font-medium text-success-text">
                 Full Parameter Signature
               </span>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-code-bg p-3 font-mono text-xs text-fg">
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs text-foreground">
               {`# Multiple parameters and default arguments:
 calc_total = lambda price, tax=0.08: round(price * (1 + tax), 2)
 
 print(calc_total(100))        # 108.0
 print(calc_total(100, 0.15))   # 115.0`}
             </pre>
-            <p className="mt-2 text-xs text-muted-fg">
+            <p className="mt-2 text-xs text-muted-foreground">
               Lambdas support positional arguments, keyword arguments, <code>*args</code>, <code>**kwargs</code>, and parameter defaults just like standard functions.
             </p>
           </div>
@@ -363,39 +363,39 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 03 / CPython Bytecode Internals */}
       <section id="under-the-hood" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Cpu className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Cpu className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             03 / CPython Virtual Machine Bytecode &amp; TimSort Internals
           </h2>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-border/80 bg-muted/15 p-5">
-          <p className="text-sm leading-relaxed text-muted-fg">
+        <div className="space-y-4 rounded-xl border border-border bg-muted p-5">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Under the hood, lambdas and higher-order built-ins operate through optimized C execution paths:
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-primary">1. MAKE_FUNCTION Opcode</div>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-lg border border-border-subtle bg-background p-3.5 space-y-1.5">
+              <div className="text-xs font-semibold text-primary-text">1. MAKE_FUNCTION Opcode</div>
+              <p className="text-xs text-muted-foreground">
                 CPython compiles lambdas using the exact same <code>MAKE_FUNCTION</code> opcode as <code>def</code>. The resulting object is a genuine <code>FunctionType</code>, with <code>__name__</code> set to <code>&apos;&lt;lambda&gt;&apos;</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-ctp-blue">2. TimSort &amp; Schwartzian Transform</div>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-lg border border-border-subtle bg-background p-3.5 space-y-1.5">
+              <div className="text-xs font-semibold text-info-text">2. TimSort &amp; Schwartzian Transform</div>
+              <p className="text-xs text-muted-foreground">
                 <code>sorted(it, key=fn)</code> evaluates the key function exactly ONCE per item into an internal C array of <code>(key, item)</code> pairs. Pairwise comparisons run in native C without repeated Python call overhead.
               </p>
             </div>
-            <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-ctp-green">3. O(1) Memory Lazy Iterators</div>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-lg border border-border-subtle bg-background p-3.5 space-y-1.5">
+              <div className="text-xs font-semibold text-success-text">3. O(1) Memory Lazy Iterators</div>
+              <p className="text-xs text-muted-foreground">
                 <code>map()</code> and <code>filter()</code> return <code>PyMap_Type</code> and <code>PyFilter_Type</code> iterators. They allocate zero intermediate lists, yielding items on demand via <code>__next__()</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-ctp-mauve">4. Short-Circuiting Bytecode</div>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-lg border border-border-subtle bg-background p-3.5 space-y-1.5">
+              <div className="text-xs font-semibold text-highlight-text">4. Short-Circuiting Bytecode</div>
+              <p className="text-xs text-muted-foreground">
                 <code>all()</code> stops iterating immediately at the first falsy element; <code>any()</code> halts immediately at the first truthy element, preventing wasted downstream computations.
               </p>
             </div>
@@ -405,16 +405,16 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 04 / Comparison Matrix */}
       <section id="comparison-matrix" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Boxes className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Boxes className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             04 / Higher-Order Built-ins Technical Matrix
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-left text-xs">
-            <thead className="bg-muted/40 font-semibold uppercase tracking-wider text-muted-fg">
+            <thead className="bg-muted font-semibold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="p-3">Built-in</th>
                 <th className="p-3">Signature</th>
@@ -423,41 +423,41 @@ print(calc_total(100, 0.15))   # 115.0`}
                 <th className="p-3">Primary Role</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60 font-mono text-[11px]">
-              <tr className="hover:bg-muted/10">
-                <td className="p-3 font-sans font-medium text-fg">sorted()</td>
+            <tbody className="divide-y divide-border-subtle font-mono text-2xs">
+              <tr className="hover:bg-muted">
+                <td className="p-3 font-sans font-medium text-foreground">sorted()</td>
                 <td className="p-3">sorted(it, key=fn, reverse=bool)</td>
-                <td className="p-3 text-primary">Eager (new list)</td>
-                <td className="p-3 text-ctp-yellow">O(N) new list</td>
-                <td className="p-3 font-sans text-muted-fg">Stable TimSort with Schwartzian key transform</td>
+                <td className="p-3 text-primary-text">Eager (new list)</td>
+                <td className="p-3 text-warning-text">O(N) new list</td>
+                <td className="p-3 font-sans text-muted-foreground">Stable TimSort with Schwartzian key transform</td>
               </tr>
-              <tr className="hover:bg-muted/10">
-                <td className="p-3 font-sans font-medium text-fg">map()</td>
+              <tr className="hover:bg-muted">
+                <td className="p-3 font-sans font-medium text-foreground">map()</td>
                 <td className="p-3">map(fn, *iterables)</td>
-                <td className="p-3 text-ctp-green">Lazy (iterator)</td>
-                <td className="p-3 text-ctp-green font-bold">O(1) auxiliary</td>
-                <td className="p-3 font-sans text-muted-fg">Stream element transformation</td>
+                <td className="p-3 text-success-text">Lazy (iterator)</td>
+                <td className="p-3 text-success-text font-bold">O(1) auxiliary</td>
+                <td className="p-3 font-sans text-muted-foreground">Stream element transformation</td>
               </tr>
-              <tr className="hover:bg-muted/10">
-                <td className="p-3 font-sans font-medium text-fg">filter()</td>
+              <tr className="hover:bg-muted">
+                <td className="p-3 font-sans font-medium text-foreground">filter()</td>
                 <td className="p-3">filter(pred, iterable)</td>
-                <td className="p-3 text-ctp-green">Lazy (iterator)</td>
-                <td className="p-3 text-ctp-green font-bold">O(1) auxiliary</td>
-                <td className="p-3 font-sans text-muted-fg">Predicate screening (keeps truthy elements)</td>
+                <td className="p-3 text-success-text">Lazy (iterator)</td>
+                <td className="p-3 text-success-text font-bold">O(1) auxiliary</td>
+                <td className="p-3 font-sans text-muted-foreground">Predicate screening (keeps truthy elements)</td>
               </tr>
-              <tr className="hover:bg-muted/10">
-                <td className="p-3 font-sans font-medium text-fg">zip()</td>
+              <tr className="hover:bg-muted">
+                <td className="p-3 font-sans font-medium text-foreground">zip()</td>
                 <td className="p-3">zip(*iterables, strict=False)</td>
-                <td className="p-3 text-ctp-green">Lazy (iterator)</td>
-                <td className="p-3 text-ctp-green font-bold">O(1) auxiliary</td>
-                <td className="p-3 font-sans text-muted-fg">Parallel tuple pairing; strict length check</td>
+                <td className="p-3 text-success-text">Lazy (iterator)</td>
+                <td className="p-3 text-success-text font-bold">O(1) auxiliary</td>
+                <td className="p-3 font-sans text-muted-foreground">Parallel tuple pairing; strict length check</td>
               </tr>
-              <tr className="hover:bg-muted/10">
-                <td className="p-3 font-sans font-medium text-fg">all() / any()</td>
+              <tr className="hover:bg-muted">
+                <td className="p-3 font-sans font-medium text-foreground">all() / any()</td>
                 <td className="p-3">all(it) / any(it)</td>
-                <td className="p-3 text-ctp-blue">Eager / Short-circuit</td>
-                <td className="p-3 text-ctp-green font-bold">O(1)</td>
-                <td className="p-3 font-sans text-muted-fg">Universal truth / existential validation</td>
+                <td className="p-3 text-info-text">Eager / Short-circuit</td>
+                <td className="p-3 text-success-text font-bold">O(1)</td>
+                <td className="p-3 font-sans text-muted-foreground">Universal truth / existential validation</td>
               </tr>
             </tbody>
           </table>
@@ -466,9 +466,9 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 05 / Syntax Reference Table */}
       <section id="syntax-reference" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <FileText className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <FileText className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             05 / Official Syntax &amp; Machinery Reference
           </h2>
         </div>
@@ -477,21 +477,21 @@ print(calc_total(100, 0.15))   # 115.0`}
           {((lessonData as any).syntax_reference_table || []).map((row: any, idx: number) => (
             <div
               key={idx}
-              className="flex flex-col gap-2 rounded-xl border border-border/80 bg-muted/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-2 rounded-xl border border-border bg-muted p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-fg">{row.builtin_syntax}</span>
-                  <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary">
+                  <span className="font-semibold text-foreground">{row.builtin_syntax}</span>
+                  <span className="rounded bg-primary-subtle px-2 py-0.5 font-mono text-3xs text-primary-text">
                     {row.return_type}
                   </span>
                 </div>
-                <p className="text-xs text-muted-fg">{row.signature_pattern}</p>
-                <div className="text-[11px] text-muted-fg">
+                <p className="text-xs text-muted-foreground">{row.signature_pattern}</p>
+                <div className="text-2xs text-muted-foreground">
                   <strong>Evaluation: </strong> {row.evaluation}
                 </div>
               </div>
-              <div className="font-mono text-xs text-muted-fg bg-code-bg px-3 py-1.5 rounded-lg border border-border/50">
+              <div className="font-mono text-xs text-muted-foreground bg-muted px-3 py-1.5 rounded-lg border border-border-subtle">
                 <code>{row.example}</code>
               </div>
             </div>
@@ -501,9 +501,9 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 06 / Walkthroughs */}
       <section id="walkthroughs" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Sparkles className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Sparkles className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             06 / Tiered Code Walkthroughs &amp; Worked Examples
           </h2>
         </div>
@@ -515,7 +515,7 @@ print(calc_total(100, 0.15))   # 115.0`}
             return (
               <div
                 key={idx}
-                className="space-y-3 rounded-2xl border border-border/80 bg-muted/10 p-5 sm:p-6"
+                className="space-y-3 rounded-2xl border border-border bg-muted p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -524,13 +524,13 @@ print(calc_total(100, 0.15))   # 115.0`}
                         {tier.label}
                       </span>
                     )}
-                    <h3 className="text-base font-semibold text-fg">{cleanTitle}</h3>
+                    <h3 className="text-base font-semibold text-foreground">{cleanTitle}</h3>
                   </div>
-                  <span className="text-xs font-medium text-muted-fg">
+                  <span className="text-xs font-medium text-muted-foreground">
                     {example.difficulty || "Core"}
                   </span>
                 </div>
-                <p className="text-sm text-muted-fg">
+                <p className="text-sm text-muted-foreground">
                   {example.description || example.problem || example.explanation}
                 </p>
                 <CodeCard
@@ -549,20 +549,20 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 07 / Live Lambda Sandbox */}
       <section id="lambda-tester" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Terminal className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Terminal className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             07 / Live Lambda Expression Sandbox &amp; Inspector
           </h2>
         </div>
-        <p className="text-sm text-muted-fg">
+        <p className="text-sm text-muted-foreground">
           Test inline anonymous lambda rules. Adjust input arguments and inspect the evaluated result, internal <code>__name__</code>, and execution properties.
         </p>
 
-        <div className="rounded-2xl border border-border/80 bg-muted/15 p-5 sm:p-6 space-y-6">
+        <div className="rounded-2xl border border-border bg-muted p-5 sm:p-6 space-y-6">
           {/* Preset Buttons */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-fg">Select Preset:</span>
+            <span className="text-xs font-semibold text-foreground">Select Preset:</span>
             {[
               { id: "square", label: "Single Arg: lambda x: x**2" },
               { id: "hypot", label: "Multi Arg: lambda a, b: hypot" },
@@ -574,8 +574,8 @@ print(calc_total(100, 0.15))   # 115.0`}
                 onClick={() => setLambdaPreset(p.id as any)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
                   lambdaPreset === p.id
-                    ? "bg-primary text-primary-fg shadow"
-                    : "bg-muted/40 text-muted-fg hover:text-fg"
+                    ? "bg-primary text-primary-foreground shadow"
+                    : "bg-muted text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {p.label}
@@ -586,53 +586,53 @@ print(calc_total(100, 0.15))   # 115.0`}
           {/* Argument Inputs */}
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <label className="text-xs font-semibold text-fg block mb-1">
+              <label className="text-xs font-semibold text-foreground block mb-1">
                 {lambdaPreset === "upper" ? "String Input:" : "Argument 1 (a or x):"}
               </label>
               <input
                 type="text"
                 value={testArg1}
                 onChange={(e) => setTestArg1(e.target.value)}
-                className="rounded-lg border border-border bg-bg px-3 py-1.5 text-xs text-fg focus:ring-primary"
+                className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground focus:ring-primary"
               />
             </div>
 
             {(lambdaPreset === "hypot" || lambdaPreset === "score") && (
               <div>
-                <label className="text-xs font-semibold text-fg block mb-1">
+                <label className="text-xs font-semibold text-foreground block mb-1">
                   Argument 2 (b or assists):
                 </label>
                 <input
                   type="text"
                   value={testArg2}
                   onChange={(e) => setTestArg2(e.target.value)}
-                  className="rounded-lg border border-border bg-bg px-3 py-1.5 text-xs text-fg focus:ring-primary"
+                  className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground focus:ring-primary"
                 />
               </div>
             )}
           </div>
 
           {/* Telemetry Output Board */}
-          <div className="rounded-xl border border-border/70 bg-code-bg p-4 space-y-3 font-mono text-xs">
-            <div className="text-primary font-bold border-b border-border/50 pb-2">
+          <div className="rounded-xl border border-border bg-muted p-4 space-y-3 font-mono text-xs">
+            <div className="text-primary-text font-bold border-b border-border-subtle pb-2">
               Formula: {sandboxResult.expr}
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
-                <span className="text-muted-fg">Evaluation Input: </span>
-                <span className="text-fg">{sandboxResult.input}</span>
+                <span className="text-muted-foreground">Evaluation Input: </span>
+                <span className="text-foreground">{sandboxResult.input}</span>
               </div>
               <div>
-                <span className="text-muted-fg">Evaluated Output: </span>
-                <span className="text-ctp-green font-bold">{sandboxResult.result}</span>
+                <span className="text-muted-foreground">Evaluated Output: </span>
+                <span className="text-success-text font-bold">{sandboxResult.result}</span>
               </div>
               <div>
-                <span className="text-muted-fg">fn.__name__: </span>
-                <span className="text-ctp-yellow">{sandboxResult.fnName}</span>
+                <span className="text-muted-foreground">fn.__name__: </span>
+                <span className="text-warning-text">{sandboxResult.fnName}</span>
               </div>
               <div>
-                <span className="text-muted-fg">callable(fn): </span>
-                <span className="text-primary">{sandboxResult.isCallable}</span>
+                <span className="text-muted-foreground">callable(fn): </span>
+                <span className="text-primary-text">{sandboxResult.isCallable}</span>
               </div>
             </div>
           </div>
@@ -641,28 +641,28 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 08 / Pipeline Visualizer */}
       <section id="pipeline-visualizer" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Workflow className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Workflow className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             08 / Higher-Order Pipeline Visualizer
           </h2>
         </div>
-        <p className="text-sm text-muted-fg">
+        <p className="text-sm text-muted-foreground">
           Inspect how Python built-ins (<code>sorted</code>, <code>map</code>, <code>filter</code>, <code>zip</code>, <code>all</code>) process streams under the hood.
         </p>
 
-        <div className="rounded-2xl border border-border/80 bg-muted/15 p-5 sm:p-6 space-y-6">
+        <div className="rounded-2xl border border-border bg-muted p-5 sm:p-6 space-y-6">
           {/* Operation Selector */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-fg">Operation:</span>
+            <span className="text-xs font-semibold text-foreground">Operation:</span>
             {(["sorted", "map", "filter", "zip", "all"] as const).map((op) => (
               <button
                 key={op}
                 onClick={() => setPipelineOp(op)}
                 className={`rounded-lg px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-all ${
                   pipelineOp === op
-                    ? "bg-primary text-primary-fg shadow"
-                    : "bg-muted/40 text-muted-fg hover:text-fg"
+                    ? "bg-primary text-primary-foreground shadow"
+                    : "bg-muted text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {op}()
@@ -671,26 +671,26 @@ print(calc_total(100, 0.15))   # 115.0`}
           </div>
 
           {/* Pipeline Card */}
-          <div className="rounded-xl border border-border/70 bg-code-bg p-4 space-y-3 font-mono text-xs">
-            <div className="text-primary font-bold border-b border-border/50 pb-2">
+          <div className="rounded-xl border border-border bg-muted p-4 space-y-3 font-mono text-xs">
+            <div className="text-primary-text font-bold border-b border-border-subtle pb-2">
               {currentPipe.title}
             </div>
             <div className="space-y-2">
               <div>
-                <span className="text-muted-fg">Input Collection: </span>
-                <span className="text-fg">{currentPipe.input}</span>
+                <span className="text-muted-foreground">Input Collection: </span>
+                <span className="text-foreground">{currentPipe.input}</span>
               </div>
               <div>
-                <span className="text-muted-fg">Engine Mechanism: </span>
-                <span className="text-ctp-blue">{currentPipe.action}</span>
+                <span className="text-muted-foreground">Engine Mechanism: </span>
+                <span className="text-info-text">{currentPipe.action}</span>
               </div>
               <div>
-                <span className="text-muted-fg">Result: </span>
-                <span className="text-ctp-green font-bold">{currentPipe.output}</span>
+                <span className="text-muted-foreground">Result: </span>
+                <span className="text-success-text font-bold">{currentPipe.output}</span>
               </div>
               <div>
-                <span className="text-muted-fg">Mode: </span>
-                <span className="text-ctp-yellow">{currentPipe.type}</span>
+                <span className="text-muted-foreground">Mode: </span>
+                <span className="text-warning-text">{currentPipe.type}</span>
               </div>
             </div>
           </div>
@@ -699,9 +699,9 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 09 / Anti-Patterns */}
       <section id="anti-patterns" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <AlertTriangle className="text-ctp-yellow" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <AlertTriangle className="text-warning-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             09 / Common Anti-Patterns &amp; Pitfalls
           </h2>
         </div>
@@ -710,29 +710,29 @@ print(calc_total(100, 0.15))   # 115.0`}
           {pitfalls.map((pitfall: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-2xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-5"
+              className="space-y-3 rounded-2xl border border-warning-border bg-warning-subtle p-5"
             >
-              <div className="flex items-center gap-2 text-ctp-yellow font-semibold text-sm">
+              <div className="flex items-center gap-2 text-warning-text font-semibold text-sm">
                 <Bug size={16} />
                 <span>{pitfall.name || pitfall.title}</span>
               </div>
-              <p className="text-xs text-muted-fg leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {pitfall.explanation}
               </p>
               <div className="space-y-2">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-ctp-red">
+                  <span className="text-3xs font-bold uppercase tracking-wider text-danger-text">
                     Flawed Implementation
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-ctp-red">
+                  <pre className="mt-1 overflow-x-auto rounded-lg bg-muted p-2.5 font-mono text-2xs text-danger-text">
                     {pitfall.bad_code}
                   </pre>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-ctp-green">
+                  <span className="text-3xs font-bold uppercase tracking-wider text-success-text">
                     Correct Pattern
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-ctp-green">
+                  <pre className="mt-1 overflow-x-auto rounded-lg bg-muted p-2.5 font-mono text-2xs text-success-text">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -744,9 +744,9 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 10 / Edge Cases */}
       <section id="edge-cases" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <ShieldCheck className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <ShieldCheck className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             10 / Compiler Edge Cases &amp; Quirks
           </h2>
         </div>
@@ -755,15 +755,15 @@ print(calc_total(100, 0.15))   # 115.0`}
           {edgeCases.map((ec: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-2 rounded-xl border border-border/80 bg-muted/15 p-4"
+              className="space-y-2 rounded-xl border border-border bg-muted p-4"
             >
-              <div className="font-semibold text-sm text-fg">{ec.case}</div>
-              <p className="text-xs text-muted-fg leading-relaxed">{ec.behavior}</p>
-              <pre className="overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-fg">
+              <div className="font-semibold text-sm text-foreground">{ec.case}</div>
+              <p className="text-xs text-muted-foreground leading-relaxed">{ec.behavior}</p>
+              <pre className="overflow-x-auto rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground">
                 {ec.example}
               </pre>
               {ec.output && (
-                <div className="text-[11px] text-muted-fg font-mono bg-code-bg p-2 rounded">
+                <div className="text-2xs text-muted-foreground font-mono bg-muted p-2 rounded">
                   Output: {ec.output.trim()}
                 </div>
               )}
@@ -774,9 +774,9 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 11 / Memory & Performance Tradeoffs */}
       <section id="performance" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Zap className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Zap className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             11 / Execution Performance &amp; Memory Tradeoffs
           </h2>
         </div>
@@ -786,12 +786,12 @@ print(calc_total(100, 0.15))   # 115.0`}
             ([key, desc]: [string, any], idx: number) => (
               <div
                 key={idx}
-                className="space-y-1.5 rounded-xl border border-border/70 bg-muted/10 p-4"
+                className="space-y-1.5 rounded-xl border border-border bg-muted p-4"
               >
-                <div className="text-xs font-bold uppercase tracking-wider text-primary">
+                <div className="text-xs font-bold uppercase tracking-wider text-primary-text">
                   {key.replace(/_/g, " ")}
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">{desc}</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
               </div>
             ),
           )}
@@ -800,30 +800,30 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 12 / Production Workflow */}
       <section id="workflow" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Workflow className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Workflow className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             12 / Engineering Workflow: Lambdas vs. Comprehensions vs. Def
           </h2>
         </div>
 
-        <div className="space-y-3 rounded-2xl border border-border/80 bg-muted/15 p-5">
+        <div className="space-y-3 rounded-2xl border border-border bg-muted p-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-primary">Use Lambdas For Sort Keys</span>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-xl border border-border-subtle bg-background p-4 space-y-2">
+              <span className="text-xs font-bold text-primary-text">Use Lambdas For Sort Keys</span>
+              <p className="text-xs text-muted-foreground">
                 Use lambdas when passing inline transformation rules into higher-order functions like <code>sorted()</code>, <code>min()</code>, and <code>max()</code>.
               </p>
             </div>
-            <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-ctp-green">Comprehensions For Lists</span>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-xl border border-border-subtle bg-background p-4 space-y-2">
+              <span className="text-xs font-bold text-success-text">Comprehensions For Lists</span>
+              <p className="text-xs text-muted-foreground">
                 If the goal is to create a list, prefer <code>[f(x) for x in it]</code> over <code>list(map(f, it))</code>—it is 15% faster and more readable.
               </p>
             </div>
-            <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-ctp-blue">Use def For Complex Logic</span>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-xl border border-border-subtle bg-background p-4 space-y-2">
+              <span className="text-xs font-bold text-info-text">Use def For Complex Logic</span>
+              <p className="text-xs text-muted-foreground">
                 If the logic requires multiple statements, error handling, type annotations, or a docstring, write a standard <code>def</code> function instead.
               </p>
             </div>
@@ -833,9 +833,9 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 13 / Real-World Applications */}
       <section id="real-world" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Server className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Server className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             13 / Real-World Production Architecture
           </h2>
         </div>
@@ -844,13 +844,13 @@ print(calc_total(100, 0.15))   # 115.0`}
           {realWorld.map((app: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-2 rounded-xl border border-border/80 bg-muted/10 p-4"
+              className="space-y-2 rounded-xl border border-border bg-muted p-4"
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 {app.industry || "Data Streaming"}
               </span>
-              <h3 className="text-sm font-semibold text-fg">{app.title}</h3>
-              <p className="text-xs text-muted-fg leading-relaxed">
+              <h3 className="text-sm font-semibold text-foreground">{app.title}</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {app.description || app.company_context || app.explanation}
               </p>
             </div>
@@ -860,14 +860,14 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 14 / Self-Check Quiz Booster */}
       <section id="quiz-booster" className="space-y-6">
-        <div className="flex items-center justify-between border-b border-border/70 pb-3">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <ListChecks className="text-primary" size={20} />
-            <h2 className="text-xl font-bold tracking-tight text-fg">
+            <ListChecks className="text-primary-text" size={20} />
+            <h2 className="text-xl font-bold tracking-tight text-foreground">
               14 / Instant Self-Check Quiz Booster
             </h2>
           </div>
-          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+          <span className="rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
             {quizList.length} Questions
           </span>
         </div>
@@ -881,15 +881,15 @@ print(calc_total(100, 0.15))   # 115.0`}
             return (
               <div
                 key={qItem.id || idx}
-                className="space-y-3 rounded-2xl border border-border/80 bg-muted/10 p-5"
+                className="space-y-3 rounded-2xl border border-border bg-muted p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                    <span className="text-3xs font-bold uppercase tracking-wider text-primary-text">
                       Question {idx + 1} of {quizList.length} &bull; {qItem.difficulty || "Core"}
                     </span>
                     <div
-                      className="text-sm font-medium text-fg"
+                      className="text-sm font-medium text-foreground"
                       dangerouslySetInnerHTML={{ __html: qItem.q }}
                     />
                   </div>
@@ -897,8 +897,8 @@ print(calc_total(100, 0.15))   # 115.0`}
                     <span
                       className={`shrink-0 rounded px-2 py-0.5 text-xs font-semibold ${
                         isCorrect
-                          ? "bg-ctp-green/15 text-ctp-green"
-                          : "bg-ctp-red/15 text-ctp-red"
+                          ? "bg-success-subtle text-success-text"
+                          : "bg-danger-subtle text-danger-text"
                       }`}
                     >
                       {isCorrect ? "Correct" : "Try Again"}
@@ -911,11 +911,11 @@ print(calc_total(100, 0.15))   # 115.0`}
                   {qItem.options.map((opt: string, optIdx: number) => {
                     const isChosen = selected === optIdx;
                     let optStyle =
-                      "border-border/70 bg-bg text-muted-fg hover:border-primary/50 hover:text-fg";
+                      "border-border bg-background text-muted-foreground hover:border-primary-border hover:text-foreground";
                     if (isChosen) {
                       optStyle = isCorrect
-                        ? "border-ctp-green bg-ctp-green/15 text-ctp-green font-semibold"
-                        : "border-ctp-red bg-ctp-red/15 text-ctp-red font-semibold";
+                        ? "border-success bg-success-subtle text-success-text font-semibold"
+                        : "border-danger bg-danger-subtle text-danger-text font-semibold";
                     }
 
                     return (
@@ -933,7 +933,7 @@ print(calc_total(100, 0.15))   # 115.0`}
                         }}
                         className={`flex items-center gap-2 rounded-xl border p-3 text-left text-xs transition-all ${focusRing} ${optStyle}`}
                       >
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[10px]">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-3xs">
                           {String.fromCharCode(65 + optIdx)}
                         </span>
                         <span className="leading-snug">{opt}</span>
@@ -944,8 +944,8 @@ print(calc_total(100, 0.15))   # 115.0`}
 
                 {/* Explanation */}
                 {isRevealed && (
-                  <div className="rounded-xl border border-border/60 bg-code-bg p-3.5 text-xs text-muted-fg leading-relaxed">
-                    <span className="font-semibold text-fg">Explanation: </span>
+                  <div className="rounded-xl border border-border-subtle bg-muted p-3.5 text-xs text-muted-foreground leading-relaxed">
+                    <span className="font-semibold text-foreground">Explanation: </span>
                     {qItem.explain}
                   </div>
                 )}
@@ -957,9 +957,9 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 15 / Guided Practice Labs */}
       <section id="guided-exercises" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Lightbulb className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Lightbulb className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             15 / Guided Practice Labs &amp; Test Suites
           </h2>
         </div>
@@ -972,38 +972,38 @@ print(calc_total(100, 0.15))   # 115.0`}
             return (
               <div
                 key={ex.id || idx}
-                className="space-y-4 rounded-2xl border border-border/80 bg-muted/10 p-5 sm:p-6"
+                className="space-y-4 rounded-2xl border border-border bg-muted p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                    <span className="rounded bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary-text">
                       Lab {idx + 1}
                     </span>
-                    <h3 className="text-base font-semibold text-fg">{ex.title}</h3>
+                    <h3 className="text-base font-semibold text-foreground">{ex.title}</h3>
                   </div>
-                  <span className="text-xs font-medium text-muted-fg">
+                  <span className="text-xs font-medium text-muted-foreground">
                     Difficulty: {ex.difficulty}
                   </span>
                 </div>
 
-                <p className="text-sm text-muted-fg leading-relaxed">{ex.problem}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{ex.problem}</p>
 
                 {/* Starter Code */}
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Starter Code
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-xs text-fg">
+                  <pre className="mt-1 overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs text-foreground">
                     {ex.starter_code}
                   </pre>
                 </div>
 
                 {/* Verification Suite */}
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Automated Verification Assertions
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-xs text-ctp-green">
+                  <pre className="mt-1 overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs text-success-text">
                     {ex.tests}
                   </pre>
                 </div>
@@ -1018,7 +1018,7 @@ print(calc_total(100, 0.15))   # 115.0`}
                           [idx]: !prev[idx],
                         }))
                       }
-                      className="rounded-lg border border-border px-3 py-1 text-xs font-medium text-muted-fg hover:text-fg"
+                      className="rounded-lg border border-border px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                     >
                       {isHintRevealed ? "Hide Hint" : "Need a Hint?"}
                     </button>
@@ -1030,7 +1030,7 @@ print(calc_total(100, 0.15))   # 115.0`}
                         [idx]: !prev[idx],
                       }))
                     }
-                    className="flex items-center gap-1 rounded-lg bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/20"
+                    className="flex items-center gap-1 rounded-lg bg-primary-subtle px-3 py-1 text-xs font-medium text-primary-text hover:bg-primary-subtle"
                   >
                     {isSolRevealed ? (
                       <>
@@ -1045,18 +1045,18 @@ print(calc_total(100, 0.15))   # 115.0`}
                 </div>
 
                 {isHintRevealed && (
-                  <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/10 p-3 text-xs text-ctp-yellow">
+                  <div className="rounded-xl border border-warning-border bg-warning-subtle p-3 text-xs text-warning-text">
                     <strong>Hint: </strong>
                     {ex.hint}
                   </div>
                 )}
 
                 {isSolRevealed && (
-                  <div className="space-y-2 rounded-xl border border-ctp-green/30 bg-code-bg p-4">
-                    <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
+                  <div className="space-y-2 rounded-xl border border-success-border bg-muted p-4">
+                    <span className="text-xs font-bold uppercase tracking-wider text-success-text">
                       Official Reference Solution
                     </span>
-                    <pre className="overflow-x-auto font-mono text-xs text-ctp-green">
+                    <pre className="overflow-x-auto font-mono text-xs text-success-text">
                       {ex.solution_code}
                     </pre>
                   </div>
@@ -1069,9 +1069,9 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 16 / Debugging Lab */}
       <section id="debugging-lab" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Bug className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Bug className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             16 / Production Debugging Lab
           </h2>
         </div>
@@ -1080,20 +1080,20 @@ print(calc_total(100, 0.15))   # 115.0`}
           {((lessonData as any).debugging_scenarios || []).map((scenario: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-2 rounded-xl border border-border/80 bg-muted/15 p-4"
+              className="space-y-2 rounded-xl border border-border bg-muted p-4"
             >
-              <span className="text-xs font-bold text-ctp-red">
+              <span className="text-xs font-bold text-danger-text">
                 Issue: {scenario.scenario}
               </span>
-              <div className="text-xs text-muted-fg">
+              <div className="text-xs text-muted-foreground">
                 <strong>Symptom: </strong>
                 <code>{scenario.symptom}</code>
               </div>
-              <div className="text-xs text-muted-fg">
+              <div className="text-xs text-muted-foreground">
                 <strong>Root Cause: </strong>
                 {scenario.cause}
               </div>
-              <div className="rounded-lg bg-ctp-green/10 p-2.5 text-xs text-ctp-green">
+              <div className="rounded-lg bg-success-subtle p-2.5 text-xs text-success-text">
                 <strong>Resolution: </strong>
                 {scenario.resolution}
               </div>
@@ -1104,20 +1104,20 @@ print(calc_total(100, 0.15))   # 115.0`}
 
       {/* 17 / Cheatsheet & Key Takeaways */}
       <section id="takeaways-cheatsheet" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <CheckCircle2 className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <CheckCircle2 className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             17 / Key Takeaways &amp; Executive Summary
           </h2>
         </div>
 
-        <div className="space-y-4 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6">
-          <ul className="space-y-2 text-xs text-muted-fg sm:text-sm">
+        <div className="space-y-4 rounded-2xl border border-primary-border bg-primary-subtle p-5 sm:p-6">
+          <ul className="space-y-2 text-xs text-muted-foreground sm:text-sm">
             {((lessonData as any).key_takeaways || (lessonData as any).keyTakeaways || []).map(
               (point: string, idx: number) => (
                 <li key={idx} className="flex items-start gap-2">
                   <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  <span className="text-fg">{point}</span>
+                  <span className="text-foreground">{point}</span>
                 </li>
               ),
             )}

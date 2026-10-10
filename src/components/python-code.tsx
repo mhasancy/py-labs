@@ -146,7 +146,7 @@ export function PythonCode({
 }) {
   return (
     <pre
-      className={`cm-s-PyLabs overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-sm leading-relaxed text-fg ${className ?? ""}`}
+      className={`cm-s-PyLabs overflow-x-auto rounded-md bg-muted p-3 font-mono text-sm leading-relaxed text-syn-fg ${className ?? ""}`}
     >
       <code>{highlightPython(code)}</code>
     </pre>
@@ -240,7 +240,7 @@ function isCodeBlockLine(line: string): boolean {
 
 /** Shading shared by every inline Python token so it reads as code. */
 const INLINE_CODE_CLASS =
-  "mx-0.5 rounded-md border border-border/60 bg-bg-subtle/70 px-1 py-0.5 font-mono text-[0.9em] font-normal tracking-normal";
+  "mx-0.5 rounded-md border border-border-subtle bg-muted px-1 py-0.5 font-mono text-[0.9em] font-normal tracking-normal";
 
 /**
  * Python words worth shading inside prose. Ambiguous English keywords ("and",
@@ -320,17 +320,17 @@ export function QuizCodeBlock({ code }: { code: string }) {
   return (
     <div
       data-testid="quiz-code-block"
-      className="my-3 flex overflow-hidden rounded-lg border border-border/60 border-l-2 border-l-primary/50 bg-code-bg font-normal tracking-normal"
+      className="my-3 flex overflow-hidden rounded-lg border border-border-subtle border-l-2 border-l-primary-border bg-muted font-normal tracking-normal"
     >
       <div
         aria-hidden="true"
-        className="shrink-0 select-none border-r border-border/50 bg-bg-subtle/40 px-2 py-2 text-right font-mono text-sm leading-relaxed text-muted-fg"
+        className="shrink-0 select-none border-r border-border-subtle bg-muted px-2 py-2 text-right font-mono text-sm leading-relaxed text-muted-foreground"
       >
         {lines.map((_, index) => (
           <div key={index}>{index + 1}</div>
         ))}
       </div>
-      <pre className="cm-s-PyLabs min-w-0 flex-1 overflow-x-auto px-3 py-2 font-mono text-sm leading-relaxed text-fg">
+      <pre className="cm-s-PyLabs min-w-0 flex-1 overflow-x-auto px-3 py-2 font-mono text-sm leading-relaxed text-syn-fg">
         <code>{highlightPython(code)}</code>
       </pre>
     </div>

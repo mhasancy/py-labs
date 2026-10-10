@@ -38,11 +38,11 @@ export default async function AdminPage() {
     return (
       <div className="mx-auto max-w-xl">
         <Card className="p-6 text-center">
-          <ShieldAlert size={30} className="mx-auto text-warn" />
+          <ShieldAlert size={30} className="mx-auto text-warning-text" />
           <h1 className="mt-4 text-2xl font-semibold">
             You need an admin account
           </h1>
-          <p className="mt-2 text-sm text-muted-fg">
+          <p className="mt-2 text-sm text-muted-foreground">
             This console is only available to administrators.
           </p>
         </Card>
@@ -149,11 +149,11 @@ function DataList({
   return (
     <Card className="min-w-0 p-5 sm:p-6">
       <h2 className="text-xl font-semibold">{title}</h2>
-      <p className="mt-1 text-sm text-muted-fg">{lead}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{lead}</p>
       {rows.length ? (
         <div className="mt-4">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs text-muted-fg">
+            <thead className="text-xs text-muted-foreground">
               <tr>
                 {headers.map((header) => (
                   <th
@@ -182,7 +182,7 @@ function DataList({
           </table>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-muted-fg">{empty}</p>
+        <p className="mt-4 text-sm text-muted-foreground">{empty}</p>
       )}
     </Card>
   );

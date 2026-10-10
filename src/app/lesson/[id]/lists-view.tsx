@@ -36,7 +36,7 @@ import lessonData from "../../../../content/lessons/lists.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 function renderCodePills(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`)/g);
@@ -46,7 +46,7 @@ function renderCodePills(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
+          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
         >
           {code}
         </code>
@@ -172,20 +172,20 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
   return (
     <div className="space-y-12 pb-16">
       {/* 00: HEADER & METADATA BADGES */}
-      <header className="space-y-4 border-b border-border/80 pb-6">
+      <header className="space-y-4 border-b border-border pb-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary/10 px-2.5 py-1 font-mono text-xs font-semibold text-primary">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 font-mono text-xs font-semibold text-primary-text">
             <Boxes className="h-3.5 w-3.5" />
             MODULE 03 • DATA STRUCTURES
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-bg-subtle/70 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
             LESSON 01 OF 06
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-bg-subtle/70 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
             15 MIN READ
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-green/20 bg-ctp-green/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-green">
+          <span className="inline-flex items-center gap-1 rounded-md border border-success-border bg-success-subtle px-2.5 py-1 font-mono text-xs font-semibold text-success-text">
             <Sparkles className="h-3.5 w-3.5" />
             5-10 XP PER LAB
           </span>
@@ -204,7 +204,7 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
           <div className="flex items-center">
             <button
               onClick={() => handleNavScroll("left")}
-              className="mr-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-bg-subtle hover:text-foreground md:block"
+              className="mr-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground md:block"
               aria-label="Scroll subnav left"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -222,7 +222,7 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
                     className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs font-medium transition-all ${
                       isActive
                         ? "bg-primary text-primary-foreground shadow-xs"
-                        : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                        : "border border-border bg-muted text-muted-foreground hover:border-primary-border hover:text-foreground"
                     } ${focusRing}`}
                   >
                     {item.label}
@@ -232,7 +232,7 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
             </div>
             <button
               onClick={() => handleNavScroll("right")}
-              className="ml-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-bg-subtle hover:text-foreground md:block"
+              className="ml-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground md:block"
               aria-label="Scroll subnav right"
             >
               <ChevronRight className="h-4 w-4" />
@@ -243,17 +243,17 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 01: CONCEPT FOUNDATIONS */}
       <section id="foundations" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <BookOpen className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <BookOpen className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             01 / Concept Foundations: Dynamic Arrays & Pointer Memory
           </h2>
         </div>
 
         {/* Mental Model Callout */}
-        <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 shadow-xs">
+        <div className="rounded-xl border border-primary-border bg-primary-subtle p-5 shadow-xs">
           <div className="flex items-start gap-3">
-            <div className="rounded-lg bg-primary/10 p-2 text-primary">
+            <div className="rounded-lg bg-primary-subtle p-2 text-primary-text">
               <Lightbulb className="h-5 w-5" />
             </div>
             <div className="space-y-1">
@@ -273,14 +273,14 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
               In Python, a <strong className="text-foreground font-semibold">list</strong> is an ordered, mutable sequence of arbitrary object references. Unlike static primitive arrays in C or Java—which require a fixed capacity and homogeneous data types—Python lists can dynamically grow or shrink at runtime and hold any mix of data types: integers, strings, floats, booleans, and nested collections.
             </p>
             <p>
-              Under CPython, a list is represented by the C struct <code className="text-xs font-semibold bg-bg-subtle px-1 py-0.5 rounded text-foreground">PyListObject</code>:
+              Under CPython, a list is represented by the C struct <code className="text-xs font-semibold bg-muted px-1 py-0.5 rounded text-foreground">PyListObject</code>:
             </p>
             <ul className="list-disc space-y-1 pl-5">
               <li>
                 <strong className="text-foreground">ob_refcnt & ob_type:</strong> Standard PyObject header tracking reference count and Python type metadata.
               </li>
               <li>
-                <strong className="text-foreground">ob_size:</strong> Current logical item count accessible in O(1) time via <code className="text-xs font-semibold bg-bg-subtle px-1 py-0.5 rounded text-foreground">len(lst)</code>.
+                <strong className="text-foreground">ob_size:</strong> Current logical item count accessible in O(1) time via <code className="text-xs font-semibold bg-muted px-1 py-0.5 rounded text-foreground">len(lst)</code>.
               </li>
               <li>
                 <strong className="text-foreground">ob_item:</strong> Double pointer (<code className="text-xs font-mono text-foreground">PyObject**</code>) addressing a contiguous memory block of 64-bit pointers.
@@ -291,48 +291,48 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
             </ul>
           </div>
 
-          <div className="space-y-4 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-primary">
+          <div className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-xs">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-primary-text">
               Algorithmic Time Complexities
             </h4>
             <div className="overflow-x-auto">
               <table className="w-full text-left font-mono text-xs">
                 <thead>
-                  <tr className="border-b border-border/80 text-muted-foreground">
+                  <tr className="border-b border-border text-muted-foreground">
                     <th className="pb-2">Operation</th>
                     <th className="pb-2">CPython Time</th>
                     <th className="pb-2">Memory Impact</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60 text-foreground">
+                <tbody className="divide-y divide-border-subtle text-foreground">
                   <tr>
-                    <td className="py-1.5 font-semibold text-primary">lst[i] / lst[i] = x</td>
-                    <td className="py-1.5 text-ctp-green">O(1)</td>
+                    <td className="py-1.5 font-semibold text-primary-text">lst[i] / lst[i] = x</td>
+                    <td className="py-1.5 text-success-text">O(1)</td>
                     <td className="py-1.5 text-muted-foreground">Direct pointer dereference</td>
                   </tr>
                   <tr>
-                    <td className="py-1.5 font-semibold text-primary">lst.append(x)</td>
-                    <td className="py-1.5 text-ctp-green">Amortized O(1)</td>
+                    <td className="py-1.5 font-semibold text-primary-text">lst.append(x)</td>
+                    <td className="py-1.5 text-success-text">Amortized O(1)</td>
                     <td className="py-1.5 text-muted-foreground">Over-allocated growth formula</td>
                   </tr>
                   <tr>
-                    <td className="py-1.5 font-semibold text-primary">lst.pop()</td>
-                    <td className="py-1.5 text-ctp-green">O(1)</td>
+                    <td className="py-1.5 font-semibold text-primary-text">lst.pop()</td>
+                    <td className="py-1.5 text-success-text">O(1)</td>
                     <td className="py-1.5 text-muted-foreground">Decrements ob_size</td>
                   </tr>
                   <tr>
-                    <td className="py-1.5 font-semibold text-ctp-yellow">lst.pop(0) / del lst[0]</td>
-                    <td className="py-1.5 text-ctp-yellow">O(n)</td>
+                    <td className="py-1.5 font-semibold text-warning-text">lst.pop(0) / del lst[0]</td>
+                    <td className="py-1.5 text-warning-text">O(n)</td>
                     <td className="py-1.5 text-muted-foreground">Shifts trailing N-1 pointers via memmove</td>
                   </tr>
                   <tr>
-                    <td className="py-1.5 font-semibold text-ctp-yellow">lst.insert(0, x)</td>
-                    <td className="py-1.5 text-ctp-yellow">O(n)</td>
+                    <td className="py-1.5 font-semibold text-warning-text">lst.insert(0, x)</td>
+                    <td className="py-1.5 text-warning-text">O(n)</td>
                     <td className="py-1.5 text-muted-foreground">Shifts all N pointers rightward</td>
                   </tr>
                   <tr>
-                    <td className="py-1.5 font-semibold text-primary">x in lst / lst.index(x)</td>
-                    <td className="py-1.5 text-ctp-yellow">O(n)</td>
+                    <td className="py-1.5 font-semibold text-primary-text">x in lst / lst.index(x)</td>
+                    <td className="py-1.5 text-warning-text">O(n)</td>
                     <td className="py-1.5 text-muted-foreground">Linear pointer scan</td>
                   </tr>
                 </tbody>
@@ -347,22 +347,22 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
             Architecture Comparison: Fixed Homogeneous Array vs. Python Dynamic Pointer List
           </h4>
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-lg border border-border/80 bg-card p-3 shadow-2xs">
+            <div className="rounded-lg border border-border bg-card p-3 shadow-2xs">
               <span className="font-mono text-xs font-semibold text-muted-foreground">
                 C-Style Fixed Primitive Array (Homogeneous, Inlined)
               </span>
-              <pre className="mt-2 overflow-x-auto rounded bg-bg-subtle p-3 font-mono text-xs text-foreground">
+              <pre className="mt-2 overflow-x-auto rounded bg-muted p-3 font-mono text-xs text-foreground">
 {`// C: Contiguous inline integers (fixed 16 bytes total)
 int numbers[4] = {10, 20, 30, 40};
 // Indexing: address = base + (index * sizeof(int))
 // Cannot append; resizing requires malloc() + memcpy()`}
               </pre>
             </div>
-            <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 shadow-2xs">
-              <span className="font-mono text-xs font-semibold text-primary">
+            <div className="rounded-lg border border-primary-border bg-primary-subtle p-3 shadow-2xs">
+              <span className="font-mono text-xs font-semibold text-primary-text">
                 Python Dynamic List (Heterogeneous, 64-bit Pointer Array)
               </span>
-              <pre className="mt-2 overflow-x-auto rounded bg-bg-subtle p-3 font-mono text-xs text-foreground">
+              <pre className="mt-2 overflow-x-auto rounded bg-muted p-3 font-mono text-xs text-foreground">
 {`# Python: PyListObject containing contiguous PyObject* pointers
 items = [10, "hello", 3.14, True]
 # Indexing: *(ob_item + i) -> dereferences heap PyObject
@@ -375,8 +375,8 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
 
       {/* 02: SYNTAX ANATOMY */}
       <section id="syntax-anatomy" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Code className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Code className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             02 / Syntax Anatomy: Slice Assignment & In-Place Mutation
           </h2>
@@ -387,7 +387,7 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
         </p>
 
         {/* Interactive Code Anatomy Banner */}
-        <div className="rounded-xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+        <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-base sm:text-lg">
             {[
               { id: 0, text: "cart", label: "Target List Variable" },
@@ -402,7 +402,7 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
                 className={`rounded-lg px-3 py-1.5 transition-all ${
                   selectedToken === token.id
                     ? "bg-primary text-primary-foreground font-bold shadow-xs scale-105"
-                    : "bg-bg-subtle hover:bg-border/60 text-foreground font-medium"
+                    : "bg-muted hover:bg-border text-foreground font-medium"
                 } ${focusRing}`}
               >
                 {token.text}
@@ -410,10 +410,10 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
             ))}
           </div>
 
-          <div className="min-h-[72px] rounded-lg border border-border/70 bg-bg-subtle/60 p-4">
+          <div className="min-h-[72px] rounded-lg border border-border bg-muted p-4">
             {selectedToken === 0 && (
               <div className="space-y-1">
-                <span className="font-mono text-xs font-semibold uppercase text-primary">Token 1: Target List Reference (`cart`)</span>
+                <span className="font-mono text-xs font-semibold uppercase text-primary-text">Token 1: Target List Reference (`cart`)</span>
                 <p className="text-xs text-muted-foreground">
                   The identifier pointing to an existing <code className="text-foreground">PyListObject</code> on the heap. Because this is slice assignment (<code className="text-foreground">cart[1:4] = ...</code>), no new list object is created; mutations occur directly on the target&apos;s internal pointer array.
                 </p>
@@ -421,7 +421,7 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
             )}
             {selectedToken === 1 && (
               <div className="space-y-1">
-                <span className="font-mono text-xs font-semibold uppercase text-primary">Token 2: Slice Range (`[1:4]`)</span>
+                <span className="font-mono text-xs font-semibold uppercase text-primary-text">Token 2: Slice Range (`[1:4]`)</span>
                 <p className="text-xs text-muted-foreground">
                   Specifies the sequence window to be replaced. Index 1 is inclusive, index 4 is exclusive (slots 1, 2, 3). If the incoming replacement has a different length, Python automatically shifts trailing pointers left or right to accommodate the new size.
                 </p>
@@ -429,7 +429,7 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
             )}
             {selectedToken === 2 && (
               <div className="space-y-1">
-                <span className="font-mono text-xs font-semibold uppercase text-primary">Token 3: In-Place Assignment Operator (`=`)</span>
+                <span className="font-mono text-xs font-semibold uppercase text-primary-text">Token 3: In-Place Assignment Operator (`=`)</span>
                 <p className="text-xs text-muted-foreground">
                   When assigned to a slice target rather than a bare variable name, the assignment operator performs an in-place sequence replacement rather than re-binding the variable name to a new object.
                 </p>
@@ -437,7 +437,7 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
             )}
             {selectedToken === 3 && (
               <div className="space-y-1">
-                <span className="font-mono text-xs font-semibold uppercase text-primary">Token 4: Replacement Iterable (`[new_item.copy()]`)</span>
+                <span className="font-mono text-xs font-semibold uppercase text-primary-text">Token 4: Replacement Iterable (`[new_item.copy()]`)</span>
                 <p className="text-xs text-muted-foreground">
                   Must be an iterable collection. Its items replace the sliced segment. Notice the defensive <code className="text-foreground">.copy()</code> invocation to prevent reference aliasing across mutable child items.
                 </p>
@@ -445,7 +445,7 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
             )}
             {selectedToken === 4 && (
               <div className="space-y-1">
-                <span className="font-mono text-xs font-semibold uppercase text-primary">Token 5: Dynamic Sequence Resizing</span>
+                <span className="font-mono text-xs font-semibold uppercase text-primary-text">Token 5: Dynamic Sequence Resizing</span>
                 <p className="text-xs text-muted-foreground">
                   Replacing 3 elements with 1 element decreases the list&apos;s <code className="text-foreground">ob_size</code> by 2. CPython updates <code className="text-foreground">ob_size</code> and shifts trailing pointers leftward in memory using a fast C <code className="text-foreground">memmove</code> operation.
                 </p>
@@ -462,8 +462,8 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
 
       {/* 03: EXECUTION ARCHITECTURE & MEMORY ENGINE */}
       <section id="execution-architecture" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Cpu className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Cpu className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             03 / Execution Architecture: CPython Dynamic Over-Allocation Engine
           </h2>
@@ -474,7 +474,7 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
         </p>
 
         {/* Stepper Component */}
-        <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-5">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-5">
           <div className="grid grid-cols-4 gap-2">
             {[
               { step: 0, title: "1. Empty List", badge: "Allocated: 0" },
@@ -487,24 +487,24 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
                 onClick={() => setActiveStep(s.step)}
                 className={`flex flex-col items-center rounded-lg p-2.5 text-center transition-all ${
                   activeStep === s.step
-                    ? "border border-primary/40 bg-primary/10 text-primary font-bold shadow-2xs"
-                    : "border border-border/60 bg-bg-subtle/50 text-muted-foreground hover:text-foreground"
+                    ? "border border-primary-border bg-primary-subtle text-primary-text font-bold shadow-2xs"
+                    : "border border-border-subtle bg-muted text-muted-foreground hover:text-foreground"
                 } ${focusRing}`}
               >
                 <span className="font-mono text-xs">{s.title}</span>
-                <span className="mt-1 font-mono text-[10px] text-muted-foreground">{s.badge}</span>
+                <span className="mt-1 font-mono text-3xs text-muted-foreground">{s.badge}</span>
               </button>
             ))}
           </div>
 
-          <div className="rounded-lg border border-border/70 bg-bg-subtle/60 p-4 space-y-3 font-mono text-xs">
+          <div className="rounded-lg border border-border bg-muted p-4 space-y-3 font-mono text-xs">
             {activeStep === 0 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">Stage 1: Initialization (`lst = []`)</span>
+                <span className="font-bold text-primary-text uppercase">Stage 1: Initialization (`lst = []`)</span>
                 <p className="text-muted-foreground">
                   Logical size is 0 (<code className="text-foreground">ob_size = 0</code>), and physical capacity is 0 (<code className="text-foreground">allocated = 0</code>). The pointer <code className="text-foreground">ob_item</code> is NULL. No heap memory is reserved yet for pointer elements.
                 </p>
-                <pre className="rounded bg-card p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-card p-3 text-foreground border border-border overflow-x-auto">
 {`PyListObject (lst):
   ob_refcnt: 1
   ob_size:   0  (len = 0)
@@ -515,11 +515,11 @@ items.append(99) # Amortized O(1) over-allocation dynamic resize`}
             )}
             {activeStep === 1 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">Stage 2: First Append (`lst.append(10)`)</span>
+                <span className="font-bold text-primary-text uppercase">Stage 2: First Append (`lst.append(10)`)</span>
                 <p className="text-muted-foreground">
                   CPython evaluates its over-allocation growth formula: <code className="text-foreground">new_allocated = new_size + (new_size &gt;&gt; 3) + (new_size &lt; 9 ? 3 : 6)</code>. For size 1, this allocates 4 slots (32 bytes on 64-bit systems).
                 </p>
-                <pre className="rounded bg-card p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-card p-3 text-foreground border border-border overflow-x-auto">
 {`PyListObject (lst):
   ob_size:   1
   allocated: 4  [ Slot 0: -> 10 ] [ Slot 1: None ] [ Slot 2: None ] [ Slot 3: None ]
@@ -529,11 +529,11 @@ Slots 1, 2, and 3 are reserved for future appends without memory reallocations!`
             )}
             {activeStep === 2 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">Stage 3: Boundary Crossed (`lst.append(50)`)</span>
+                <span className="font-bold text-primary-text uppercase">Stage 3: Boundary Crossed (`lst.append(50)`)</span>
                 <p className="text-muted-foreground">
                   When the 5th item arrives, <code className="text-foreground">ob_size (4) == allocated (4)</code>. The buffer is full! CPython calls C <code className="text-foreground">realloc()</code> to expand the pointer buffer to 8 slots. Existing pointers are retained in place or copied to a larger contiguous memory segment.
                 </p>
-                <pre className="rounded bg-card p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-card p-3 text-foreground border border-border overflow-x-auto">
 {`Realloc Sequence: 0 -> 4 -> 8 -> 16 -> 24 -> 32 -> 40 -> 52 -> 64 -> 76 -> ...
 PyListObject now has 8 allocated 64-bit slots:
   ob_size:   5
@@ -543,11 +543,11 @@ PyListObject now has 8 allocated 64-bit slots:
             )}
             {activeStep === 3 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">Stage 4: Exponential Scaling & Amortized O(1) Proof</span>
+                <span className="font-bold text-primary-text uppercase">Stage 4: Exponential Scaling & Amortized O(1) Proof</span>
                 <p className="text-muted-foreground">
                   Because reallocations occur exponentially less frequently as the list expands, the cost of copying memory is spread over thousands of appends. Across N appends, the total reallocation operations sum to O(N), guaranteeing an amortized cost of O(1) per append.
                 </p>
-                <pre className="rounded bg-card p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-card p-3 text-foreground border border-border overflow-x-auto">
 {`Append Cost:
   Standard append:  O(1) (simply writes pointer to unused slot)
   Resize append:    O(n) (occurs rarely: ~12.5% expansion headroom)
@@ -561,8 +561,8 @@ PyListObject now has 8 allocated 64-bit slots:
 
       {/* 04: COMPARISON MATRIX */}
       <section id="comparison-matrix" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Sliders className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Sliders className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             04 / Sequence Comparison Matrix: Architecture & Trade-Offs
           </h2>
@@ -581,7 +581,7 @@ PyListObject now has 8 allocated 64-bit slots:
               className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold transition-all ${
                 matrixTab === tab.id
                   ? "bg-primary text-primary-foreground shadow-xs"
-                  : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:text-foreground"
+                  : "border border-border bg-muted text-muted-foreground hover:text-foreground"
               } ${focusRing}`}
             >
               {tab.label}
@@ -589,40 +589,40 @@ PyListObject now has 8 allocated 64-bit slots:
           ))}
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card p-4 shadow-xs">
           {matrixTab === "list-array" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Dimension</th>
-                  <th className="pb-2 text-primary">Python List</th>
+                  <th className="pb-2 text-primary-text">Python List</th>
                   <th className="pb-2 text-foreground">C / NumPy Array</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Element Types</td>
-                  <td className="py-2 text-primary">Heterogeneous (any Python objects)</td>
+                  <td className="py-2 text-primary-text">Heterogeneous (any Python objects)</td>
                   <td className="py-2">Strictly homogeneous (int32, float64, etc.)</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Memory Layout</td>
-                  <td className="py-2 text-primary">Contiguous array of 64-bit pointers</td>
+                  <td className="py-2 text-primary-text">Contiguous array of 64-bit pointers</td>
                   <td className="py-2">Contiguous raw binary bytes inline</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Resizing</td>
-                  <td className="py-2 text-primary">Dynamic, amortized O(1) append</td>
+                  <td className="py-2 text-primary-text">Dynamic, amortized O(1) append</td>
                   <td className="py-2">Fixed capacity (reallocation creates copy)</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Cache Locality</td>
-                  <td className="py-2 text-ctp-yellow">Pointer chasing can miss L1/L2 data cache</td>
-                  <td className="py-2 text-ctp-green">Maximum SIMD & CPU cache prefetch efficiency</td>
+                  <td className="py-2 text-warning-text">Pointer chasing can miss L1/L2 data cache</td>
+                  <td className="py-2 text-success-text">Maximum SIMD & CPU cache prefetch efficiency</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Best For</td>
-                  <td className="py-2 text-primary">General app state, queues, stacks, JSON models</td>
+                  <td className="py-2 text-primary-text">General app state, queues, stacks, JSON models</td>
                   <td className="py-2">High-throughput numerical matrix mathematics</td>
                 </tr>
               </tbody>
@@ -632,7 +632,7 @@ PyListObject now has 8 allocated 64-bit slots:
           {matrixTab === "copy-aliasing" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Technique</th>
                   <th className="pb-2">Syntax</th>
                   <th className="pb-2">Outer List Object</th>
@@ -640,27 +640,27 @@ PyListObject now has 8 allocated 64-bit slots:
                   <th className="pb-2">Isolation Level</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-ctp-red">Reference Alias</td>
+                  <td className="py-2 font-bold text-danger-text">Reference Alias</td>
                   <td className="py-2 font-semibold">b = a</td>
-                  <td className="py-2 text-ctp-red">Identical (`a is b`)</td>
-                  <td className="py-2 text-ctp-red">Shared pointers</td>
-                  <td className="py-2 text-ctp-red">Zero isolation (mutations mirror)</td>
+                  <td className="py-2 text-danger-text">Identical (`a is b`)</td>
+                  <td className="py-2 text-danger-text">Shared pointers</td>
+                  <td className="py-2 text-danger-text">Zero isolation (mutations mirror)</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-ctp-yellow">Shallow Copy</td>
+                  <td className="py-2 font-bold text-warning-text">Shallow Copy</td>
                   <td className="py-2 font-semibold">b = a.copy() or a[:]</td>
-                  <td className="py-2 text-ctp-green">New PyListObject</td>
-                  <td className="py-2 text-ctp-yellow">Shared child pointers</td>
-                  <td className="py-2 text-ctp-yellow">Outer isolated; nested shared</td>
+                  <td className="py-2 text-success-text">New PyListObject</td>
+                  <td className="py-2 text-warning-text">Shared child pointers</td>
+                  <td className="py-2 text-warning-text">Outer isolated; nested shared</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-ctp-green">Deep Copy</td>
+                  <td className="py-2 font-bold text-success-text">Deep Copy</td>
                   <td className="py-2 font-semibold">copy.deepcopy(a)</td>
-                  <td className="py-2 text-ctp-green">New PyListObject</td>
-                  <td className="py-2 text-ctp-green">Recursively duplicated</td>
-                  <td className="py-2 text-ctp-green">Complete 100% memory isolation</td>
+                  <td className="py-2 text-success-text">New PyListObject</td>
+                  <td className="py-2 text-success-text">Recursively duplicated</td>
+                  <td className="py-2 text-success-text">Complete 100% memory isolation</td>
                 </tr>
               </tbody>
             </table>
@@ -669,25 +669,25 @@ PyListObject now has 8 allocated 64-bit slots:
           {matrixTab === "append-extend" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Method</th>
                   <th className="pb-2">Argument</th>
                   <th className="pb-2">Action</th>
                   <th className="pb-2">Result on [1, 2] with [3, 4]</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-primary">lst.append(x)</td>
+                  <td className="py-2 font-bold text-primary-text">lst.append(x)</td>
                   <td className="py-2">Any single object x</td>
                   <td className="py-2">Appends x as a single element at index len</td>
-                  <td className="py-2 text-ctp-yellow">[1, 2, [3, 4]] (nested list)</td>
+                  <td className="py-2 text-warning-text">[1, 2, [3, 4]] (nested list)</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-ctp-green">lst.extend(iterable)</td>
+                  <td className="py-2 font-bold text-success-text">lst.extend(iterable)</td>
                   <td className="py-2">Any iterable (list, tuple, set)</td>
                   <td className="py-2">Iterates and appends each element individually</td>
-                  <td className="py-2 text-ctp-green">[1, 2, 3, 4] (flattened)</td>
+                  <td className="py-2 text-success-text">[1, 2, 3, 4] (flattened)</td>
                 </tr>
               </tbody>
             </table>
@@ -696,23 +696,23 @@ PyListObject now has 8 allocated 64-bit slots:
           {matrixTab === "pop-deque" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Container & Method</th>
                   <th className="pb-2">Time Complexity</th>
                   <th className="pb-2">Internal Mechanism</th>
                   <th className="pb-2">Recommended Domain</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-ctp-yellow">list.pop(0)</td>
-                  <td className="py-2 text-ctp-yellow">O(n) Linear</td>
+                  <td className="py-2 font-bold text-warning-text">list.pop(0)</td>
+                  <td className="py-2 text-warning-text">O(n) Linear</td>
                   <td className="py-2">Shifts all remaining N-1 pointers leftward</td>
                   <td className="py-2">Small lists (&lt; 100 items) or rare front evictions</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-ctp-green">collections.deque.popleft()</td>
-                  <td className="py-2 text-ctp-green">O(1) Constant</td>
+                  <td className="py-2 font-bold text-success-text">collections.deque.popleft()</td>
+                  <td className="py-2 text-success-text">O(1) Constant</td>
                   <td className="py-2">Doubly-linked block buffer; moves block pointer</td>
                   <td className="py-2">High-throughput FIFO queues, breadth-first search</td>
                 </tr>
@@ -724,8 +724,8 @@ PyListObject now has 8 allocated 64-bit slots:
 
       {/* 05: SYNTAX SANDBOX & CODE REFERENCE */}
       <section id="syntax-reference" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Terminal className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             05 / Syntax Sandbox & Sequence Snippets
           </h2>
@@ -761,7 +761,7 @@ PyListObject now has 8 allocated 64-bit slots:
                     className={`rounded-lg px-2.5 py-1.5 text-left font-mono text-xs transition-all truncate ${
                       sandboxCategory === idx
                         ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                        : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:text-foreground"
+                        : "border border-border bg-muted text-muted-foreground hover:text-foreground"
                     } ${focusRing}`}
                   >
                     {idx + 1}. {snip.title}
@@ -770,18 +770,18 @@ PyListObject now has 8 allocated 64-bit slots:
               </div>
 
               {snippetCards[sandboxCategory] && (
-                <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs space-y-3">
+                <div className="rounded-xl border border-border bg-card p-4 shadow-xs space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-primary uppercase">
+                    <span className="font-mono text-xs font-bold text-primary-text uppercase">
                       Pattern {sandboxCategory + 1}: {snippetCards[sandboxCategory].title}
                     </span>
                     <button
                       onClick={() => copyCode(snippetCards[sandboxCategory].code, sandboxCategory)}
-                      className={`inline-flex items-center gap-1 rounded-md border border-border/70 bg-bg-subtle px-2 py-1 font-mono text-xs text-muted-foreground hover:text-foreground ${focusRing}`}
+                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2 py-1 font-mono text-xs text-muted-foreground hover:text-foreground ${focusRing}`}
                     >
                       {copiedSnippetIndex === sandboxCategory ? (
                         <>
-                          <Check className="h-3 w-3 text-ctp-green" />
+                          <Check className="h-3 w-3 text-success-text" />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -792,7 +792,7 @@ PyListObject now has 8 allocated 64-bit slots:
                       )}
                     </button>
                   </div>
-                  <pre className="overflow-x-auto rounded-lg bg-bg-subtle/80 p-4 font-mono text-xs text-foreground border border-border/60">
+                  <pre className="overflow-x-auto rounded-lg bg-muted p-4 font-mono text-xs text-foreground border border-border-subtle">
                     {snippetCards[sandboxCategory].code}
                   </pre>
                 </div>
@@ -804,8 +804,8 @@ PyListObject now has 8 allocated 64-bit slots:
 
       {/* 06: TIERED WALKTHROUGHS */}
       <section id="walkthroughs" className="space-y-8 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Layers className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Layers className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             06 / Tiered Walkthrough Examples: Enterprise Production Logic
           </h2>
@@ -816,17 +816,17 @@ PyListObject now has 8 allocated 64-bit slots:
           return (
             <div
               key={idx}
-              className="rounded-xl border border-border/80 bg-card p-6 shadow-xs space-y-4"
+              className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <div className="flex items-center gap-2">
                   <span
                     className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
                       idx === 0
-                        ? "border border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
+                        ? "border border-success-border bg-success-subtle text-success-text"
                         : idx === 1
-                        ? "border border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
-                        : "border border-ctp-red/30 bg-ctp-red/10 text-ctp-red"
+                        ? "border border-warning-border bg-warning-subtle text-warning-text"
+                        : "border border-danger-border bg-danger-subtle text-danger-text"
                     }`}
                   >
                     {heading.tier?.label || ex.difficulty || `Tier ${idx + 1}`}
@@ -860,7 +860,7 @@ PyListObject now has 8 allocated 64-bit slots:
                 />
               </div>
 
-              <div className="rounded-lg border border-border/60 bg-bg-subtle/50 p-4 space-y-1">
+              <div className="rounded-lg border border-border-subtle bg-muted p-4 space-y-1">
                 <h4 className="text-xs font-bold text-foreground uppercase">
                   Engineering Deep Dive
                 </h4>
@@ -875,8 +875,8 @@ PyListObject now has 8 allocated 64-bit slots:
 
       {/* 07: COMMON ANTI-PATTERNS & PITFALLS */}
       <section id="anti-patterns" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-ctp-red" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Bug className="h-5 w-5 text-danger-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             07 / Anti-Patterns & Memory Pitfalls
           </h2>
@@ -890,10 +890,10 @@ PyListObject now has 8 allocated 64-bit slots:
           {pitfalls.map((pit: any, idx: number) => (
             <div
               key={idx}
-              className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+              className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
             >
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-ctp-red">
+                <div className="flex items-center gap-1.5 text-danger-text">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <h3 className="font-mono text-xs font-bold tracking-tight">
                     {pit.name}
@@ -906,8 +906,8 @@ PyListObject now has 8 allocated 64-bit slots:
               </div>
 
               <div className="space-y-2">
-                <div className="rounded-md border border-ctp-red/30 bg-ctp-red/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-red">
+                <div className="rounded-md border border-danger-border bg-danger-subtle p-2.5">
+                  <span className="font-mono text-3xs font-bold uppercase text-danger-text">
                     Buggy Code
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -915,8 +915,8 @@ PyListObject now has 8 allocated 64-bit slots:
                   </pre>
                 </div>
 
-                <div className="rounded-md border border-ctp-green/30 bg-ctp-green/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-green">
+                <div className="rounded-md border border-success-border bg-success-subtle p-2.5">
+                  <span className="font-mono text-3xs font-bold uppercase text-success-text">
                     Defensive Fix
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -925,7 +925,7 @@ PyListObject now has 8 allocated 64-bit slots:
                 </div>
               </div>
 
-              <p className="text-xs text-muted-foreground italic border-t border-border/60 pt-2">
+              <p className="text-xs text-muted-foreground italic border-t border-border-subtle pt-2">
                 <strong>Why it happens: </strong>
                 {pit.why_it_happens}
               </p>
@@ -936,8 +936,8 @@ PyListObject now has 8 allocated 64-bit slots:
 
       {/* 08: REAL-WORLD INDUSTRY SYSTEMS */}
       <section id="real-world" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Server className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Server className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             08 / Real-World Industry Systems
           </h2>
@@ -951,11 +951,11 @@ PyListObject now has 8 allocated 64-bit slots:
           {realWorld.map((rw: any, idx: number) => (
             <div
               key={idx}
-              className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+              className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-primary">
+                  <span className="rounded-md border border-primary-border bg-primary-subtle px-2 py-0.5 font-mono text-3xs font-bold uppercase text-primary-text">
                     {rw.industry}
                   </span>
                 </div>
@@ -968,18 +968,18 @@ PyListObject now has 8 allocated 64-bit slots:
               </div>
 
               <div className="space-y-2">
-                <pre className="overflow-x-auto rounded-lg bg-bg-subtle p-3 font-mono text-xs text-foreground border border-border/70">
+                <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs text-foreground border border-border">
                   {rw.code}
                 </pre>
                 {rw.output && (
-                  <div className="rounded-md bg-card/80 p-2 font-mono text-[11px] text-muted-foreground border border-border/60">
-                    <span className="font-semibold text-primary">Output: </span>
+                  <div className="rounded-md bg-card p-2 font-mono text-2xs text-muted-foreground border border-border-subtle">
+                    <span className="font-semibold text-primary-text">Output: </span>
                     {rw.output.trim()}
                   </div>
                 )}
               </div>
 
-              <p className="text-xs text-muted-foreground border-t border-border/60 pt-2">
+              <p className="text-xs text-muted-foreground border-t border-border-subtle pt-2">
                 {rw.explanation}
               </p>
             </div>
@@ -990,19 +990,19 @@ PyListObject now has 8 allocated 64-bit slots:
       {/* 09: INDUSTRY CASE STUDY */}
       {caseStudy && (
         <section id="case-study" className="space-y-6 pt-4">
-          <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-            <Globe className="h-5 w-5 text-primary" />
+          <div className="flex items-center gap-2 border-b border-border pb-2">
+            <Globe className="h-5 w-5 text-primary-text" />
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               09 / Deep Dive Case Study: {caseStudy.company}
             </h2>
           </div>
 
-          <div className="rounded-xl border border-primary/30 bg-primary/5 p-6 shadow-xs space-y-4">
+          <div className="rounded-xl border border-primary-border bg-primary-subtle p-6 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary-text">
                 High-Concurrency Architecture
               </span>
-              <span className="rounded-full bg-primary/15 px-3 py-1 font-mono text-xs text-primary font-semibold">
+              <span className="rounded-full bg-primary-subtle px-3 py-1 font-mono text-xs text-primary-text font-semibold">
                 {caseStudy.scale}
               </span>
             </div>
@@ -1012,22 +1012,22 @@ PyListObject now has 8 allocated 64-bit slots:
             </p>
 
             <div className="space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 Shelf Generation & Viewport Slicing Pattern
               </h4>
-              <pre className="overflow-x-auto rounded-lg bg-card p-4 font-mono text-xs text-foreground border border-border/80">
+              <pre className="overflow-x-auto rounded-lg bg-card p-4 font-mono text-xs text-foreground border border-border">
                 {caseStudy.code_pattern}
               </pre>
             </div>
 
-            <div className="space-y-2 border-t border-primary/20 pt-3">
+            <div className="space-y-2 border-t border-primary-border pt-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
                 Architectural Takeaways
               </h4>
               <ul className="space-y-1 text-xs text-muted-foreground">
                 {caseStudy.key_takeaways?.map((item: string, i: number) => (
                   <li key={i} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-primary-text shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -1039,8 +1039,8 @@ PyListObject now has 8 allocated 64-bit slots:
 
       {/* 10: GUIDED EXERCISES */}
       <section id="guided-exercises" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <ListChecks className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <ListChecks className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             10 / Guided Exercises
           </h2>
@@ -1054,11 +1054,11 @@ PyListObject now has 8 allocated 64-bit slots:
           {guidedExercises.map((ex: any, idx: number) => (
             <div
               key={idx}
-              className="rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+              className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary">
+                  <span className="rounded-md border border-primary-border bg-primary-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary-text">
                     Lab {idx + 1}
                   </span>
                   <h3 className="text-base font-bold text-foreground">
@@ -1069,7 +1069,7 @@ PyListObject now has 8 allocated 64-bit slots:
                   <span className="font-mono text-xs text-muted-foreground">
                     {ex.difficulty} • {ex.type}
                   </span>
-                  <span className="rounded-md bg-ctp-green/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-green">
+                  <span className="rounded-md bg-success-subtle px-2 py-0.5 font-mono text-xs font-semibold text-success-text">
                     +{ex.xp_reward || 5} XP
                   </span>
                 </div>
@@ -1084,15 +1084,15 @@ PyListObject now has 8 allocated 64-bit slots:
                   <span className="font-mono text-xs font-semibold text-muted-foreground">
                     Starter Code
                   </span>
-                  <pre className="overflow-x-auto rounded-lg bg-bg-subtle p-3 font-mono text-xs text-foreground border border-border/70">
+                  <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs text-foreground border border-border">
                     {ex.starter_code}
                   </pre>
                 </div>
               )}
 
               {ex.hints && ex.hints.length > 0 && (
-                <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 space-y-1">
-                  <span className="font-mono text-xs font-bold text-ctp-yellow uppercase">
+                <div className="rounded-lg border border-warning-border bg-warning-subtle p-3 space-y-1">
+                  <span className="font-mono text-xs font-bold text-warning-text uppercase">
                     Hints & Guardrails
                   </span>
                   <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
@@ -1103,7 +1103,7 @@ PyListObject now has 8 allocated 64-bit slots:
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-t border-border/70 pt-3">
+              <div className="flex items-center justify-between border-t border-border pt-3">
                 <button
                   onClick={() =>
                     setRevealedSolutions((prev) => ({
@@ -1111,7 +1111,7 @@ PyListObject now has 8 allocated 64-bit slots:
                       [idx]: !prev[idx],
                     }))
                   }
-                  className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-bg-subtle px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-border/60 ${focusRing}`}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-border ${focusRing}`}
                 >
                   {revealedSolutions[idx] ? (
                     <>
@@ -1132,19 +1132,19 @@ PyListObject now has 8 allocated 64-bit slots:
               </div>
 
               {revealedSolutions[idx] && (
-                <div className="space-y-3 rounded-lg border border-ctp-green/30 bg-ctp-green/5 p-4">
-                  <span className="font-mono text-xs font-bold text-ctp-green uppercase">
+                <div className="space-y-3 rounded-lg border border-success-border bg-success-subtle p-4">
+                  <span className="font-mono text-xs font-bold text-success-text uppercase">
                     Verified Reference Solution
                   </span>
-                  <pre className="overflow-x-auto rounded bg-card p-3 font-mono text-xs text-foreground border border-border/80">
+                  <pre className="overflow-x-auto rounded bg-card p-3 font-mono text-xs text-foreground border border-border">
                     {ex.solution}
                   </pre>
                   {ex.expected_output && (
                     <div className="space-y-1">
-                      <span className="font-mono text-[10px] font-semibold text-muted-foreground uppercase">
+                      <span className="font-mono text-3xs font-semibold text-muted-foreground uppercase">
                         Standard Output
                       </span>
-                      <pre className="overflow-x-auto rounded bg-bg-subtle p-2 font-mono text-[11px] text-muted-foreground border border-border/60">
+                      <pre className="overflow-x-auto rounded bg-muted p-2 font-mono text-2xs text-muted-foreground border border-border-subtle">
                         {ex.expected_output}
                       </pre>
                     </div>
@@ -1158,8 +1158,8 @@ PyListObject now has 8 allocated 64-bit slots:
 
       {/* 11: HANDS-ON PRACTICE TASKS */}
       <section id="practice-tasks" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Terminal className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             11 / Hands-On Practice Tasks
           </h2>
@@ -1173,11 +1173,11 @@ PyListObject now has 8 allocated 64-bit slots:
           {practiceTasks.map((task: any, idx: number) => (
             <div
               key={idx}
-              className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+              className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary">
+                  <span className="rounded-md border border-primary-border bg-primary-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary-text">
                     Project {idx + 1}
                   </span>
                   <span className="font-mono text-xs text-muted-foreground">
@@ -1210,7 +1210,7 @@ PyListObject now has 8 allocated 64-bit slots:
                   <span className="font-mono text-xs font-semibold text-muted-foreground">
                     Starter Code
                   </span>
-                  <pre className="overflow-x-auto rounded bg-bg-subtle p-2.5 font-mono text-xs text-foreground border border-border/70">
+                  <pre className="overflow-x-auto rounded bg-muted p-2.5 font-mono text-xs text-foreground border border-border">
                     {task.starter_code}
                   </pre>
                 </div>
@@ -1222,8 +1222,8 @@ PyListObject now has 8 allocated 64-bit slots:
 
       {/* 12: KEY TAKEAWAYS & ARCHITECTURAL MENTAL MODELS */}
       <section id="takeaways-glossary" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <CheckCircle2 className="h-5 w-5 text-ctp-green" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <CheckCircle2 className="h-5 w-5 text-success-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             12 / Key Takeaways & Core Invariants
           </h2>
@@ -1233,9 +1233,9 @@ PyListObject now has 8 allocated 64-bit slots:
           {(enriched.key_takeaways || []).map((point: string, idx: number) => (
             <div
               key={idx}
-              className="flex items-start gap-3 rounded-lg border border-border/80 bg-card p-4 shadow-2xs"
+              className="flex items-start gap-3 rounded-lg border border-border bg-card p-4 shadow-2xs"
             >
-              <div className="mt-0.5 rounded-full bg-ctp-green/10 p-1 text-ctp-green shrink-0">
+              <div className="mt-0.5 rounded-full bg-success-subtle p-1 text-success-text shrink-0">
                 <Check className="h-3.5 w-3.5" />
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -1246,7 +1246,7 @@ PyListObject now has 8 allocated 64-bit slots:
         </div>
 
         {enriched.summary_next_steps && (
-          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs leading-relaxed text-muted-foreground">
+          <div className="rounded-xl border border-primary-border bg-primary-subtle p-4 text-xs leading-relaxed text-muted-foreground">
             <span className="font-bold text-foreground">Summary & Forward Look: </span>
             {enriched.summary_next_steps}
           </div>
@@ -1255,8 +1255,8 @@ PyListObject now has 8 allocated 64-bit slots:
 
       {/* 13: KNOWLEDGE CHECK (INTERACTIVE QUIZ) */}
       <section id="quiz-booster" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Zap className="h-5 w-5 text-ctp-yellow" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Zap className="h-5 w-5 text-warning-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             13 / Knowledge Check: Quiz Booster
           </h2>
@@ -1276,16 +1276,16 @@ PyListObject now has 8 allocated 64-bit slots:
             return (
               <div
                 key={q.id || idx}
-                className="rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+                className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-primary uppercase">
+                  <span className="font-mono text-xs font-bold text-primary-text uppercase">
                     Question {idx + 1} • {q.kind || "concept"} ({q.difficulty || "medium"})
                   </span>
                   {isSubmitted && (
                     <span
                       className={`font-mono text-xs font-bold ${
-                        isCorrect ? "text-ctp-green" : "text-ctp-red"
+                        isCorrect ? "text-success-text" : "text-danger-text"
                       }`}
                     >
                       {isCorrect ? "✓ Correct (+10 XP)" : "✗ Incorrect"}
@@ -1297,7 +1297,7 @@ PyListObject now has 8 allocated 64-bit slots:
                   {/* Handle HTML tags like <pre> safely */}
                   <div
                     dangerouslySetInnerHTML={{
-                      __html: q.q.replace(/<pre>/g, "<pre class='mt-2 p-3 bg-bg-subtle rounded-md font-mono text-xs border border-border/80 overflow-x-auto text-foreground'>"),
+                      __html: q.q.replace(/<pre>/g, "<pre class='mt-2 p-3 bg-muted rounded-md font-mono text-xs border border-border overflow-x-auto text-foreground'>"),
                     }}
                   />
                 </div>
@@ -1306,16 +1306,16 @@ PyListObject now has 8 allocated 64-bit slots:
                   {q.options.map((opt: string, optIdx: number) => {
                     const isSelected = selectedIdx === optIdx;
                     let optStyle =
-                      "border-border/70 bg-bg-subtle/50 text-foreground hover:bg-border/60";
+                      "border-border bg-muted text-foreground hover:bg-border";
 
                     if (isSubmitted) {
                       if (optIdx === q.answer) {
-                        optStyle = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-bold";
+                        optStyle = "border-success-border bg-success-subtle text-success-text font-bold";
                       } else if (isSelected) {
-                        optStyle = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red";
+                        optStyle = "border-danger-border bg-danger-subtle text-danger-text";
                       }
                     } else if (isSelected) {
-                      optStyle = "border-primary bg-primary/10 text-primary font-semibold";
+                      optStyle = "border-primary bg-primary-subtle text-primary-text font-semibold";
                     }
 
                     return (
@@ -1326,7 +1326,7 @@ PyListObject now has 8 allocated 64-bit slots:
                         className={`w-full rounded-lg border p-3 text-left font-mono text-xs transition-all ${optStyle} ${focusRing}`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border/80 text-[10px]">
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border text-3xs">
                             {String.fromCharCode(65 + optIdx)}
                           </span>
                           <span>{opt}</span>
@@ -1336,12 +1336,12 @@ PyListObject now has 8 allocated 64-bit slots:
                   })}
                 </div>
 
-                <div className="flex items-center justify-between border-t border-border/70 pt-3">
+                <div className="flex items-center justify-between border-t border-border pt-3">
                   {!isSubmitted ? (
                     <button
                       onClick={() => handleQuizSubmit(q.id)}
                       disabled={!isAnswered}
-                      className={`rounded-lg bg-primary px-4 py-1.5 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 ${focusRing}`}
+                      className={`rounded-lg bg-primary px-4 py-1.5 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary disabled:opacity-50 ${focusRing}`}
                     >
                       Submit Answer
                     </button>
@@ -1360,8 +1360,8 @@ PyListObject now has 8 allocated 64-bit slots:
 
       {/* 14: RECOMMENDED SEARCHES & STUDY GUIDE */}
       <section id="faq-reference" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Search className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Search className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             14 / Recommended Searches, Cheat Sheet & FAQ
           </h2>
@@ -1369,7 +1369,7 @@ PyListObject now has 8 allocated 64-bit slots:
 
         {/* Recommended Google Searches */}
         <div className="space-y-3">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-primary">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-primary-text">
             Curated Google Searches & Deep Dive References
           </h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1404,13 +1404,13 @@ PyListObject now has 8 allocated 64-bit slots:
                 href={`https://www.google.com/search?q=${encodeURIComponent(item.q)}`}
                 target="_blank"
                 rel="noreferrer"
-                className={`rounded-lg border border-border/80 bg-card p-3 shadow-2xs transition-all hover:border-primary/40 hover:bg-bg-subtle/70 ${focusRing}`}
+                className={`rounded-lg border border-border bg-card p-3 shadow-2xs transition-all hover:border-primary-border hover:bg-muted ${focusRing}`}
               >
-                <div className="flex items-center gap-1.5 text-primary font-mono text-xs font-semibold">
+                <div className="flex items-center gap-1.5 text-primary-text font-mono text-xs font-semibold">
                   <Search className="h-3 w-3" />
                   <span className="truncate">{item.q}</span>
                 </div>
-                <p className="mt-1 text-[11px] text-muted-foreground leading-normal">
+                <p className="mt-1 text-2xs text-muted-foreground leading-normal">
                   {item.why}
                 </p>
               </a>
@@ -1443,12 +1443,12 @@ PyListObject now has 8 allocated 64-bit slots:
             ].map((card, idx) => (
               <div
                 key={idx}
-                className="rounded-lg border border-border/80 bg-card p-3 shadow-2xs space-y-1"
+                className="rounded-lg border border-border bg-card p-3 shadow-2xs space-y-1"
               >
-                <span className="font-mono text-xs font-bold text-primary">
+                <span className="font-mono text-xs font-bold text-primary-text">
                   {card.name}
                 </span>
-                <code className="block font-mono text-[10px] text-muted-foreground">
+                <code className="block font-mono text-3xs text-muted-foreground">
                   {card.syntax}
                 </code>
                 <p className="text-xs text-muted-foreground">{card.desc}</p>
@@ -1462,7 +1462,7 @@ PyListObject now has 8 allocated 64-bit slots:
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
             Frequently Asked Questions
           </h3>
-          <div className="divide-y divide-border/60 rounded-xl border border-border/80 bg-card shadow-xs">
+          <div className="divide-y divide-border-subtle rounded-xl border border-border bg-card shadow-xs">
             {(enriched.faq || []).map((faqItem: any, idx: number) => {
               const isOpen = openFaq[idx];
               return (
@@ -1489,17 +1489,17 @@ PyListObject now has 8 allocated 64-bit slots:
       </section>
 
       {/* FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-6">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
         <Link
           href="/lesson/while-break-continue"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
         >
           <ChevronLeft className="h-4 w-4" />
           <span>Previous: while, break & continue</span>
         </Link>
         <Link
           href="/lesson/list-algorithms"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
         >
           <span>Next: List Algorithms & Memory Models</span>
           <ArrowRight className="h-4 w-4" />

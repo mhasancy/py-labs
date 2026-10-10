@@ -28,8 +28,8 @@ export default async function FlashcardsPage() {
         title="Interactive Flashcards"
         lead="Choose a module or mix the whole course. Flip each card when you are ready to check your answer."
       />
-      <Card className="flex items-start gap-3 border-primary/30 bg-primary/5 p-4 text-sm text-muted-fg">
-        <Layers3 size={18} className="mt-0.5 shrink-0 text-primary" />
+      <Card className="flex items-start gap-3 border-primary-border bg-primary-subtle p-4 text-sm text-muted-foreground">
+        <Layers3 size={18} className="mt-0.5 shrink-0 text-primary-text" />
         <p>
           <Badge tone="primary" className="mr-2 align-middle">
             Keyboard ready

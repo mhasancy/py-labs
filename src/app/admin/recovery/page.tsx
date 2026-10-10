@@ -35,7 +35,7 @@ export default async function AdminRecoveryPage() {
     }
     return (
       <Card className="mx-auto max-w-xl p-6 text-center">
-        <ShieldAlert size={30} className="mx-auto text-warn" />
+        <ShieldAlert size={30} className="mx-auto text-warning-text" />
         <h1 className="mt-4 text-2xl font-semibold">You need an admin account</h1>
       </Card>
     );
@@ -72,7 +72,7 @@ export default async function AdminRecoveryPage() {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <KeyRound size={17} className="text-primary" />
+                    <KeyRound size={17} className="text-primary-text" />
                     <h2 className="font-semibold">{request.name}</h2>
                     <Badge tone={tone(request.status)}>{request.status}</Badge>
                     {!request.active ? <Badge tone="bad">banned</Badge> : null}
@@ -90,7 +90,7 @@ export default async function AdminRecoveryPage() {
               </div>
 
               {/* Dates — full card width */}
-              <dl className="mt-4 flex border-t border-border/60 pt-3 text-xs text-muted-fg">
+              <dl className="mt-4 flex border-t border-border-subtle pt-3 text-xs text-muted-foreground">
                 <div className="flex-1">
                   <dt className="font-medium uppercase">Requested</dt>
                   <dd className="mt-0.5 whitespace-nowrap">{dateTime(request.createdAt)}</dd>
@@ -109,9 +109,9 @@ export default async function AdminRecoveryPage() {
         </div>
       ) : (
         <Card className="border-dashed p-8 text-center">
-          <KeyRound size={28} className="mx-auto text-muted-fg" />
+          <KeyRound size={28} className="mx-auto text-muted-foreground" />
           <h2 className="mt-3 font-semibold">No recovery requests</h2>
-          <p className="mt-1 text-sm text-muted-fg">
+          <p className="mt-1 text-sm text-muted-foreground">
             Learners who cannot use another recovery method will appear here.
           </p>
         </Card>

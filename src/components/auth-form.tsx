@@ -168,13 +168,13 @@ export function AuthForm({
   }, [state]);
 
   return (
-    <Card className="mx-auto w-full max-w-md space-y-3 px-6 py-3 sm:px-8 sm:py-4 glass-card border border-primary/20">
+    <Card className="mx-auto w-full max-w-md space-y-3 px-6 py-3 sm:px-8 sm:py-4 glass-card border border-primary-border">
       <div className="space-y-1.5">
         <h1 className="text-2xl font-semibold">
           {isSignup ? "Create your ID" : "Welcome back"}
         </h1>
         {isSignup ? null : (
-          <p className="text-sm text-muted-fg">
+          <p className="text-sm text-muted-foreground">
             Sign in with your username or linked email to pick up where you left
             off.
           </p>
@@ -184,7 +184,7 @@ export function AuthForm({
       {error && ERRORS[error] ? (
         <p
           role="alert"
-          className="rounded-lg border border-bad/35 bg-bad/10 px-3 py-2 text-sm text-bad"
+          className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
           data-testid="text-oauth-error"
         >
           {ERRORS[error]}
@@ -208,11 +208,11 @@ export function AuthForm({
                 onChange={(event) => setUsername(event.target.value)}
                 data-testid="input-username"
               />
-              <p className="text-xs text-muted-fg">
+              <p className="text-xs text-muted-foreground">
                 Starts with a letter; 4–15 characters: a–z, 0–9, dot, hyphen,
                 underscore.
               </p>
-              <p className="flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+              <p className="flex items-center gap-1.5 rounded-md bg-primary-subtle px-2 py-0.5 text-xs font-medium text-primary-text">
                 <LogIn size={12} className="shrink-0" aria-hidden="true" />
                 This is your login name, used every time you sign in.
               </p>
@@ -304,7 +304,7 @@ export function AuthForm({
         {state && !state.ok ? (
           <p
             role="alert"
-            className="rounded-lg border border-bad/35 bg-bad/10 px-3 py-2 text-sm text-bad"
+            className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
             data-testid="text-auth-error"
           >
             {state.message}
@@ -315,7 +315,7 @@ export function AuthForm({
           <p
             role="status"
             aria-live="polite"
-            className="rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm text-good"
+            className="rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-sm text-success-text"
             data-testid="text-auth-success"
           >
             {isSignup
@@ -328,7 +328,7 @@ export function AuthForm({
         {turnstileSiteKey && checkError && !verified ? (
           <div
             role="alert"
-            className="space-y-2 rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-sm"
+            className="space-y-2 rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-sm"
             data-testid="turnstile-error"
           >
             <p>
@@ -337,7 +337,7 @@ export function AuthForm({
             </p>
             <button
               type="button"
-              className="font-semibold text-primary underline underline-offset-2"
+              className="font-semibold text-primary-text underline underline-offset-2"
               onClick={() => {
                 setCheckError(null);
                 if (widgetId.current) window.turnstile?.reset(widgetId.current);
@@ -371,7 +371,7 @@ export function AuthForm({
 
       {googleEnabled ? (
         <>
-          <div className="flex items-center gap-3 text-xs text-muted-fg">
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="h-px flex-1 bg-border" />
             or continue with
             <span className="h-px flex-1 bg-border" />
@@ -391,11 +391,11 @@ export function AuthForm({
       ) : null}
 
       {!isSignup ? (
-        <p className="text-center text-sm text-muted-fg">
+        <p className="text-center text-sm text-muted-foreground">
           Forgot your password?{" "}
           <Link
             href="/forgot"
-            className="font-medium text-primary hover:underline"
+            className="font-medium text-primary-text hover:underline"
             data-testid="link-forgot"
           >
             Recover your ID
@@ -403,11 +403,11 @@ export function AuthForm({
         </p>
       ) : null}
 
-      <p className="text-center text-sm text-muted-fg">
+      <p className="text-center text-sm text-muted-foreground">
         {isSignup ? "Already have an ID? " : "New here? "}
         <Link
           href={isSignup ? "/signin" : "/signup"}
-          className="font-medium text-primary hover:underline"
+          className="font-medium text-primary-text hover:underline"
         >
           {isSignup ? "Sign in" : "Create one free"}
         </Link>

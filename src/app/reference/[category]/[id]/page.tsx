@@ -62,10 +62,10 @@ export default async function ReferenceEntryPage({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <Badge tone="primary">{group.label}</Badge>
-            <h1 className="mt-3 font-mono text-3xl font-semibold text-primary">
+            <h1 className="mt-3 font-mono text-3xl font-semibold text-primary-text">
               {entry.name}
             </h1>
-            <p className="mt-2 text-lg leading-relaxed text-muted-fg">
+            <p className="mt-2 text-lg leading-relaxed text-muted-foreground">
               {entry.summary}
             </p>
           </div>
@@ -77,7 +77,7 @@ export default async function ReferenceEntryPage({
             />
           ) : null}
         </div>
-        <pre className="cm-s-PyLabs mt-5 overflow-x-auto rounded-lg border border-primary/30 bg-accent p-4 font-mono text-sm text-fg">
+        <pre className="cm-s-PyLabs mt-5 overflow-x-auto rounded-lg border border-primary-border bg-accent p-4 font-mono text-sm text-foreground">
           <code>{highlightPython(entry.signature)}</code>
         </pre>
       </header>
@@ -91,7 +91,7 @@ export default async function ReferenceEntryPage({
           <h2 className="text-xl font-semibold">Parameters</h2>
           <div className="mt-3 overflow-x-auto rounded-lg border border-border">
             <table className="min-w-full text-sm">
-              <thead className="bg-bg-subtle text-left text-muted-fg">
+              <thead className="bg-muted text-left text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2 font-medium">Name</th>
                   <th className="px-3 py-2 font-medium">Description</th>
@@ -100,7 +100,7 @@ export default async function ReferenceEntryPage({
               <tbody>
                 {entry.params.map((param) => (
                   <tr key={param.name} className="border-t border-border">
-                    <td className="whitespace-nowrap px-3 py-3 align-top font-mono text-primary">
+                    <td className="whitespace-nowrap px-3 py-3 align-top font-mono text-primary-text">
                       {param.name}
                     </td>
                     <td
@@ -135,9 +135,9 @@ export default async function ReferenceEntryPage({
       </section>
 
       {entry.notes?.length ? (
-        <section className="mt-8 rounded-xl border border-warn/30 bg-bg-subtle p-4">
+        <section className="mt-8 rounded-xl border border-warning-border bg-muted p-4">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Lightbulb size={17} className="text-warn" /> Worth knowing
+            <Lightbulb size={17} className="text-warning-text" /> Worth knowing
           </h2>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed">
             {entry.notes.map((note) => (

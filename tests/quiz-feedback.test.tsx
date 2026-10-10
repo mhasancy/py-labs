@@ -20,7 +20,7 @@ describe("quiz answer and XP presentation", () => {
     expect(unselected).toContain('aria-pressed="false"');
     expect(selected).toContain('aria-pressed="true"');
     expect(selected).toContain('data-answer-state="selected"');
-    expect(selected).toContain("bg-primary/20");
+    expect(selected).toContain("bg-primary-subtle");
     expect(selected).toContain("Selected");
     expect(selected).not.toMatch(/>Correct<|>Incorrect</);
     expect(unselected).not.toContain("Selected");
@@ -45,10 +45,10 @@ describe("quiz answer and XP presentation", () => {
   it("keeps green and red feedback with a text label and icon when answer controls lock", () => {
     const correct = renderToStaticMarkup(<QuizOptionButton option="Shows Hi" index={0} selected={false} state="correct" disabled onChoose={() => {}} />);
     const wrong = renderToStaticMarkup(<QuizOptionButton option="Stores Hi" index={1} selected state="incorrect" disabled onChoose={() => {}} />);
-    expect(correct).toContain("bg-good/10");
+    expect(correct).toContain("bg-success-subtle");
     expect(correct).toContain("Correct");
     expect(correct).toContain("lucide-circle-check");
-    expect(wrong).toContain("bg-bad/10");
+    expect(wrong).toContain("bg-danger-subtle");
     expect(wrong).toContain("Incorrect");
     expect(wrong).toContain("lucide-circle-x");
     expect(wrong).toContain('disabled=""');
@@ -62,9 +62,9 @@ describe("quiz answer and XP presentation", () => {
     const rows = html.match(/<li\b.*?<\/li>/g)!;
     expect(rows).toHaveLength(3);
     expect(rows[0]).toContain('data-answer-state="correct"');
-    expect(rows[0]).toContain("bg-good/10");
+    expect(rows[0]).toContain("bg-success-subtle");
     expect(rows[1]).toContain('data-answer-state="incorrect"');
-    expect(rows[1]).toContain("bg-bad/10");
+    expect(rows[1]).toContain("bg-danger-subtle");
     expect(rows[1]).toContain("Correct answer: ");
     expect(rows[1]).toContain(">42</span>");
     expect(rows[1]).toContain("You chose: ");

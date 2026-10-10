@@ -83,11 +83,11 @@ export default async function FinalExamPage() {
       <header className="mb-6 border-b border-border pb-6">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
+            <p className="text-xs font-semibold tracking-[0.14em] text-primary-text uppercase">
               Whole course · Capstone
             </p>
             <h1 className="mt-2 text-3xl font-semibold">Final exam</h1>
-            <p className="mt-2 text-sm text-muted-fg">
+            <p className="mt-2 text-sm text-muted-foreground">
               {questions.length} questions drawn from across the curriculum. Answers stay
               hidden until you finish. Score 80%+ to qualify for your course certificate.
             </p>
@@ -99,7 +99,7 @@ export default async function FinalExamPage() {
             className="sm:shrink-0"
             data-testid="button-final-exam-certificate"
           >
-            <Award size={14} className="text-primary" /> Certificate
+            <Award size={14} className="text-primary-text" /> Certificate
           </ButtonLink>
         </div>
       </header>

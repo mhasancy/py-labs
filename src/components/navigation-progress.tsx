@@ -125,7 +125,7 @@ function NavigationProgressInner() {
     >
       <div
         ref={barRef}
-        className="h-full w-0 bg-gradient-to-r from-primary via-ctp-sapphire to-primary shadow-[0_0_10px_var(--primary),0_0_4px_var(--primary)] opacity-0 transition-none"
+        className="h-full w-0 bg-gradient-to-r from-primary via-primary to-primary shadow-[0_0_10px_var(--primary),0_0_4px_var(--primary)] opacity-0 transition-none"
       />
     </div>
   );

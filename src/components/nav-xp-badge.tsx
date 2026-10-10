@@ -31,11 +31,11 @@ export function NavXpBadge({ initialXp }: { initialXp: number }) {
     <NavTooltip label={`${xp} total XP earned — View XP Tracker`}>
       <Link
         href="/xp"
-        className="hidden shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary transition hover:bg-primary/20 sm:flex"
+        className="hidden shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-primary-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text transition hover:bg-primary-subtle sm:flex"
         aria-label={`${xp} XP — View XP Tracker`}
         data-testid="link-xp"
       >
-        <Zap size={11} className="fill-primary text-primary" />
+        <Zap size={11} className="fill-primary-text text-primary-text" />
         <span>{xp}</span>
       </Link>
     </NavTooltip>

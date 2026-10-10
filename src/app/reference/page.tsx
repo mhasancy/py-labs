@@ -44,7 +44,7 @@ export default function ReferencePage() {
         <div className="relative min-w-0 flex-1">
           <Search
             size={16}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-fg"
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
           />
           <input
             id="reference-search"
@@ -62,7 +62,7 @@ export default function ReferencePage() {
 
       <section>
         <div className="mb-4 flex items-center gap-2">
-          <Library size={18} className="text-primary" />
+          <Library size={18} className="text-primary-text" />
           <h2 className="text-xl font-semibold">Browse by group</h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -72,15 +72,15 @@ export default function ReferencePage() {
               href={`/reference/${group.category}`}
               className="block"
             >
-              <Card className="h-full space-y-3 transition-colors hover:border-primary/45">
+              <Card className="h-full space-y-3 transition-colors hover:border-primary-border">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="font-semibold">{group.label}</h3>
                   <Badge tone="primary">{group.entries.length}</Badge>
                 </div>
-                <p className="text-sm leading-relaxed text-muted-fg">
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   {group.blurb}
                 </p>
-                <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
+                <span className="inline-flex items-center gap-1 text-sm font-medium text-primary-text">
                   Browse entries <ArrowRight size={15} />
                 </span>
               </Card>
@@ -92,7 +92,7 @@ export default function ReferencePage() {
       <section className="scroll-mt-20">
         <div className="mb-4">
           <h2 className="text-xl font-semibold">A–Z index</h2>
-          <p className="mt-1 text-sm text-muted-fg">
+          <p className="mt-1 text-sm text-muted-foreground">
             Every entry, grouped by the first character of its name.
           </p>
         </div>
@@ -104,7 +104,7 @@ export default function ReferencePage() {
             <a
               key={letter}
               href={`#letter-${letter}`}
-              className="rounded-md border border-border bg-card px-2.5 py-1 text-sm font-medium text-primary hover:bg-accent"
+              className="rounded-md border border-border bg-card px-2.5 py-1 text-sm font-medium text-primary-text hover:bg-accent"
             >
               {letter}
             </a>
@@ -135,10 +135,10 @@ export default function ReferencePage() {
                           href={`/reference/${group.category}/${entry.id}`}
                           className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm hover:bg-accent"
                         >
-                          <code className="truncate font-semibold text-primary">
+                          <code className="truncate font-semibold text-primary-text">
                             {entry.name}
                           </code>
-                          <span className="truncate text-xs text-muted-fg">
+                          <span className="truncate text-xs text-muted-foreground">
                             {group.label}
                           </span>
                         </Link>

@@ -55,14 +55,14 @@ export default async function QuizzesPage() {
         />
       </section>
 
-      <section className="rounded-xl border border-primary/30 bg-primary/5 p-5 sm:p-6 gradient-border-spin slide-up">
+      <section className="rounded-xl border border-primary-border bg-primary-subtle p-5 sm:p-6 gradient-border-spin slide-up">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="flex items-center gap-2 text-sm font-medium text-primary">
+            <p className="flex items-center gap-2 text-sm font-medium text-primary-text">
               <GraduationCap size={18} /> Whole course
             </p>
             <h2 className="mt-2 text-xl font-semibold">Final exam</h2>
-            <p className="mt-2 max-w-2xl text-sm text-muted-fg">
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
               {FINAL_EXAM_SIZE} questions drawn from the complete course.
               Answers stay hidden until the end.
             </p>
@@ -83,7 +83,7 @@ export default async function QuizzesPage() {
               </Badge>
             ) : null}
             <ButtonLink href="/certificate" variant="outline" data-testid="button-view-certificate">
-              <Award size={15} className="mr-1.5 text-primary" /> Certificate
+              <Award size={15} className="mr-1.5 text-primary-text" /> Certificate
             </ButtonLink>
             <ButtonLink
               href={!user ? "/signin?next=/exam/final" : "/exam/final"}
@@ -100,10 +100,10 @@ export default async function QuizzesPage() {
 
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <ClipboardCheck size={18} className="text-primary" />
+          <ClipboardCheck size={18} className="text-primary-text" />
           <div>
             <h2 className="text-xl font-semibold">Module exams</h2>
-            <p className="mt-0.5 text-sm text-muted-fg">
+            <p className="mt-0.5 text-sm text-muted-foreground">
               A shuffled exam for each module, with answers revealed only when you
               submit.
             </p>
@@ -119,15 +119,15 @@ export default async function QuizzesPage() {
             return (
               <Card
                 key={courseModule.id}
-                className="flex min-h-44 flex-col gap-3 p-5 transition-colors hover:border-primary/45 hover:bg-primary/5"
+                className="flex min-h-44 flex-col gap-3 p-5 transition-colors hover:border-primary-border hover:bg-primary-subtle"
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-semibold text-primary">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-semibold text-primary-text">
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate font-medium">{courseModule.title}</h3>
-                    <p className="mt-0.5 text-xs text-muted-fg">
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {Math.min(MODULE_EXAM_SIZE, questionCount)} of{" "}
                       {questionCount} questions, shuffled
                     </p>
@@ -156,7 +156,7 @@ export default async function QuizzesPage() {
                             <Lock size={11} /> Locked
                           </Badge>
                         ) : (
-                          <span className="text-xs text-muted-fg">Not attempted</span>
+                          <span className="text-xs text-muted-foreground">Not attempted</span>
                         )}
                         <ButtonLink
                           href={!user ? `/signin?next=${encodeURIComponent(`/exam/module/${courseModule.id}`)}` : `/exam/module/${courseModule.id}`}
@@ -179,10 +179,10 @@ export default async function QuizzesPage() {
 
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <ListChecks size={18} className="text-primary" />
+          <ListChecks size={18} className="text-primary-text" />
           <div>
             <h2 className="text-xl font-semibold">Lesson quizzes</h2>
-            <p className="mt-0.5 text-sm text-muted-fg">
+            <p className="mt-0.5 text-sm text-muted-foreground">
               Ten-question practice sets grouped by module.
             </p>
           </div>
@@ -197,7 +197,7 @@ export default async function QuizzesPage() {
                 id={`module-${courseModule.id}-quizzes`}
                 className="mb-3 flex items-center gap-2 text-lg font-semibold"
               >
-                <span className="rounded-md bg-primary/10 p-1.5 text-primary">
+                <span className="rounded-md bg-primary-subtle p-1.5 text-primary-text">
                   <BookOpen size={14} />
                 </span>
                 {courseModule.title}
@@ -209,17 +209,17 @@ export default async function QuizzesPage() {
                   return (
                     <Card
                       key={lesson.id}
-                      className="flex min-h-44 flex-col gap-3 p-5 transition-colors hover:border-primary/45 hover:bg-primary/5"
+                      className="flex min-h-44 flex-col gap-3 p-5 transition-colors hover:border-primary-border hover:bg-primary-subtle"
                     >
                       <div className="flex items-start gap-3">
-                        <span className="rounded-lg bg-accent p-2 text-primary">
+                        <span className="rounded-lg bg-accent p-2 text-primary-text">
                           <ListChecks size={15} />
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium">
                             {lesson.title}
                           </p>
-                          <p className="text-xs text-muted-fg">
+                          <p className="text-xs text-muted-foreground">
                             {lesson.quizCount}-question practice quiz
                           </p>
                         </div>
@@ -230,15 +230,15 @@ export default async function QuizzesPage() {
                             Completed ({best.best}/{best.total})
                           </Badge>
                         ) : !user ? (
-                          <span className="text-xs text-muted-fg flex items-center gap-1">
+                          <span className="text-xs text-muted-foreground flex items-center gap-1">
                             <Lock size={12} /> Sign-in required
                           </span>
                         ) : !isLessonComplete ? (
-                          <span className="text-xs text-muted-fg flex items-center gap-1">
+                          <span className="text-xs text-muted-foreground flex items-center gap-1">
                             <Lock size={12} /> Lesson incomplete
                           </span>
                         ) : (
-                          <span className="text-xs text-muted-fg">
+                          <span className="text-xs text-muted-foreground">
                             Not attempted
                           </span>
                         )}

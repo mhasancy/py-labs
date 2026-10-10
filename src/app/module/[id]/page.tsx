@@ -157,7 +157,7 @@ export default async function ModulePage({
         <Card className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="font-medium">Module progress</span>
-            <span className="tabular-nums text-muted-fg">
+            <span className="tabular-nums text-muted-foreground">
               {completed}/{courseModule.lessons.length} complete
             </span>
           </div>
@@ -166,7 +166,7 @@ export default async function ModulePage({
             label={`${courseModule.title} progress`}
           />
           {examBest ? (
-            <p className="text-xs text-muted-fg">
+            <p className="text-xs text-muted-foreground">
               Best module exam: {examBest.best}/{examBest.total}
             </p>
           ) : null}
@@ -181,8 +181,8 @@ export default async function ModulePage({
           return (
             <li key={lesson.id}>
               <Link href={`/lesson/${lesson.id}`} className="block h-full">
-                <Card className="flex h-full gap-3 transition-colors hover:border-primary/45 hover:bg-primary/5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-bg-subtle text-sm font-semibold text-muted-fg">
+                <Card className="flex h-full gap-3 transition-colors hover:border-primary-border hover:bg-primary-subtle">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-sm font-semibold text-muted-foreground">
                     {position + 1}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -191,7 +191,7 @@ export default async function ModulePage({
                       {lessonState?.completed ? (
                         <CheckCircle2
                           size={16}
-                          className="text-good"
+                          className="text-success-text"
                           aria-label="Completed"
                         />
                       ) : null}
@@ -206,10 +206,10 @@ export default async function ModulePage({
                         </Badge>
                       ) : null}
                     </span>
-                    <span className="mt-1 block text-sm leading-relaxed text-muted-fg">
+                    <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
                       {lesson.summary}
                     </span>
-                    <span className="mt-2 flex flex-wrap gap-3 text-xs text-muted-fg">
+                    <span className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <Clock3 size={13} /> {lesson.minutes} min
                       </span>
@@ -220,7 +220,7 @@ export default async function ModulePage({
                   </span>
                   <ArrowRight
                     size={17}
-                    className="mt-1 shrink-0 text-muted-fg"
+                    className="mt-1 shrink-0 text-muted-foreground"
                   />
                 </Card>
               </Link>
@@ -230,11 +230,11 @@ export default async function ModulePage({
       </ol>
 
       {courseModule.practice?.labs.length && user && practiceLock.locked ? (
-        <Card id="coding-practice" className="space-y-3 border-ctp-yellow/30 bg-ctp-yellow/5" data-testid="labs-locked">
+        <Card id="coding-practice" className="space-y-3 border-warning-border bg-warning-subtle" data-testid="labs-locked">
           <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <Lock size={18} className="text-ctp-yellow" aria-hidden="true" /> Coding practice locked
+            <Lock size={18} className="text-warning-text" aria-hidden="true" /> Coding practice locked
           </h2>
-          <p className="text-sm text-muted-fg">
+          <p className="text-sm text-muted-foreground">
             {LAB_LOCKED_MESSAGE} ({courseModule.lessons.length - practiceLock.incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - practiceLock.incompleteQuizzes.length}/{courseModule.lessons.length} quizzes complete)
           </p>
           <ButtonLink href={`/practice/${courseModule.id}`} variant="outline" size="sm">
