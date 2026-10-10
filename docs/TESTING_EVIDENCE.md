@@ -1,17 +1,17 @@
 # v1.9.0 verification evidence
 
-## Addendum — 2026-10-10 Catppuccin theme (Latte / Mocha)
+## Addendum — 2026-10-10 Token-only colour system (PyLabs colours, Catppuccin-style slots)
 
-Branch `feat/catppuccin-theme`, Windows, Node 24. Run by Claude Code (Opus 5.5).
+Branch `feat/catppuccin-theme`, Windows, Node 24. Run by Claude Code (Opus 5.5). Results are for the second pass (original colours restored, ADR 0002).
 
 | Check | Result |
 |---|---|
 | `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
-| `pnpm test` | 115/116 files, 968/973 tests. The 5 failures are all in `tests/security/release.test.ts`, which spawns `python3`; that command resolved to the Windows Store alias in this shell ("Python was not found"). Not re-run with a working `python3`. |
-| `tests/theme-tokens.test.ts`, `tests/accessibility-tokens.test.ts`, `tests/feedback-fixes.test.ts` | Pass (included above) |
-| Browser, `pnpm dev` on localhost:3000 | Home page and `/lesson/what-is-python` rendered in Mocha and Latte with no console errors |
+| `pnpm test` | 115/116 files, 971/976 tests. The 5 failures are all in `tests/security/release.test.ts`, which spawns `python3`; that command resolved to the Windows Store alias in this shell ("Python was not found"). Not re-run with a working `python3`. |
+| `tests/theme-tokens.test.ts`, `tests/accessibility-tokens.test.ts`, `tests/feedback-fixes.test.ts` | Pass (included above). Text roles and editor line numbers/comments measure at least 4.5:1 in both themes. |
+| Browser, `pnpm dev` on localhost:3000 | Home page and `/lesson/what-is-python` rendered in dark and light with the original colours and gradient background, no console errors |
 
-Not run: `pnpm test:a11y`, `pnpm test:runner`, `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm build:cf` and the Worker gates. Latte contrast is below WCAG AA for several text roles by decision (ADR 0001), so an axe run is expected to report colour-contrast findings. The other lesson views were not individually inspected.
+Not run: `pnpm test:a11y`, `pnpm test:visual`, `pnpm test:runner`, `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm build:cf` and the Worker gates. No before/after pixel comparison was made; the other lesson views were not individually inspected.
 
 ## Addendum — 2026-10-09 Static & Beginner-First What Is Python Lesson Refactor & Grade 6 Theme Alignment
 

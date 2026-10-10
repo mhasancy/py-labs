@@ -93,6 +93,13 @@ This is the operating manual for the hardened source release. The implementation
 - Use semantic controls, associated labels, bounded aria-live status, focus-visible styles and keyboard exit. Preserve drafts on Escape. Test browser and assistive-technology behavior without claiming unmeasured compliance.
 - Privacy/terms must match implemented retention and supported learner ages. Do not invent a verified guardian-consent flow, an institutional agreement, a mailbox or regulatory compliance. Preserve a published support channel that remains usable after account deletion.
 
+## UI and design tokens
+
+- Read docs/DESIGN_SYSTEM.md ("Rules for agents") before changing any UI. It says which colour role, palette slot, spacing step, radius and text size to use where.
+- Never write a colour value or a Tailwind default-palette class (bg-slate-100, text-emerald-600, bg-white) in a component. Use role utilities (bg-card, text-muted-fg, text-good) first, ctp-* palette slots for decorative lesson hues, and opacity for tints. No dark: colour pairs. tests/theme-tokens.test.ts fails the build otherwise.
+- Colour values exist only as --ctp-* and --syn-* tokens in src/app/globals.css. A new colour is a new slot in both :root and .dark and needs owner approval; do not edit slot values to restyle one screen.
+- Spacing, radius and type use the documented scales; no arbitrary values such as p-[13px] or text-[11px].
+
 ## Branches
 
 - Never commit to main. Work on a branch and merge through a PR with green CI; the e2e job runs only on PRs. script/git-hooks/pre-commit enforces this locally (install once per clone: `cp script/git-hooks/pre-commit .git/hooks/pre-commit`); graphify-out/-only commits are allowed. Do not bypass it with --no-verify.

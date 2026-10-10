@@ -12,42 +12,42 @@ function contrast(left: string, right: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-const block = (selector: string) => css.slice(css.indexOf(`${selector} {`)).split("}")[0];
-/** Role -> palette name, from the shared `:root, .dark` block. */
-const roles = new Map([...block(":root,\n.dark").matchAll(/--([a-z-]+):\s*var\(--ctp-([a-z0-9]+)\);/g)].map(match => [match[1], match[2]]));
-/** A flavour's palette, with roles resolved against it. */
-function theme(selector: string): Map<string, string> {
-  const palette = new Map([...block(selector).matchAll(/--ctp-([a-z0-9]+):\s*(#[a-f0-9]{6});/g)].map(match => [match[1], match[2]]));
-  return new Map([...roles].map(([role, name]) => [role, palette.get(name)!]));
+/** The declaration block that starts at the first `{` after `marker`. */
+const block = (marker: string) => css.slice(css.indexOf(marker)).split("}")[0];
+const pairs = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map(match => [match[1], match[2]] as const);
+const ROLE = /--([a-z-]+):\s*var\(--ctp-([a-z0-9]+)\);/g;
+const SLOT = /--ctp-([a-z0-9]+):\s*(#[a-f0-9]{6});/g;
+
+/** Role -> colour for one flavour: shared roles, dark overrides, then the flavour's palette. */
+function theme(selector: ":root" | ".dark"): Map<string, string> {
+  const roles = new Map(pairs(block(":root,\n.dark {"), ROLE));
+  if (selector === ".dark") for (const [role, slot] of pairs(block("/* Dark role overrides"), ROLE)) roles.set(role, slot);
+  const palette = new Map(pairs(block(`${selector} {`), SLOT));
+  return new Map([...roles].map(([role, slot]) => [role, palette.get(slot)!]));
 }
 
-/*
- * Roles follow the Catppuccin style guide literally (ADR 0001). That was chosen
- * over WCAG AA for Latte: Green, Yellow, Blue and Subtext 0 do not reach 4.5:1
- * on Latte backgrounds. The floors below are the measured Latte ratios, kept so
- * a palette or role change cannot make text any fainter without failing here.
- */
-const LATTE_FLOOR: Record<string, number> = { "muted-fg": 4.0, primary: 4.0, bad: 4.4, good: 2.7, warn: 2.1 };
-
-describe("theme token contrast", () => {
-  it("resolves every measured role to a palette colour in both flavours", () => {
-    for (const selector of [":root", ".dark"]) {
-      for (const role of ["bg", "bg-subtle", "fg", "muted-fg", "primary", "primary-fg", "good", "warn", "bad"]) {
-        expect(theme(selector).get(role), `${selector} ${role}`).toMatch(/^#[a-f0-9]{6}$/);
-      }
-    }
-  });
-  for (const selector of [":root", ".dark"]) {
+describe("WCAG normal-text theme token contrast", () => {
+  for (const selector of [":root", ".dark"] as const) {
     const tokens = theme(selector);
-    it(`${selector} primary button text meets the 3:1 UI component requirement`, () => {
-      expect(contrast(tokens.get("primary-fg")!, tokens.get("primary")!)).toBeGreaterThanOrEqual(3.0);
+    it(`${selector} resolves every measured role to a palette colour`, () => {
+      for (const role of ["bg", "bg-subtle", "fg", "muted-fg", "primary", "primary-fg", "good", "warn", "bad"]) {
+        expect(tokens.get(role), role).toMatch(/^#[a-f0-9]{6}$/);
+      }
     });
-    it(`${selector} semantic text keeps its documented contrast on page and subtle backgrounds`, () => {
+    it(`${selector} primary button text meets 4.5:1`, () => {
+      expect(contrast(tokens.get("primary-fg")!, tokens.get("primary")!)).toBeGreaterThanOrEqual(4.5);
+    });
+    it(`${selector} semantic text meets 4.5:1 on page and subtle backgrounds`, () => {
       for (const foreground of ["fg", "muted-fg", "primary", "good", "warn", "bad"]) {
         for (const background of ["bg", "bg-subtle"]) {
-          const minRatio = selector === ":root" ? LATTE_FLOOR[foreground] ?? 4.5 : 4.5;
-          expect(contrast(tokens.get(foreground)!, tokens.get(background)!), `${foreground} on ${background}`).toBeGreaterThanOrEqual(minRatio);
+          expect(contrast(tokens.get(foreground)!, tokens.get(background)!), `${foreground} on ${background}`).toBeGreaterThanOrEqual(4.5);
         }
+      }
+    });
+    it(`${selector} editor line numbers and comments meet 4.5:1 on the editor background`, () => {
+      const syn = new Map(pairs(block(`${selector} {`), /--syn-([a-z-]+):\s*(#[a-f0-9]{6});/g));
+      for (const token of ["line-number", "comment"]) {
+        expect(contrast(syn.get(token)!, syn.get("bg")!), token).toBeGreaterThanOrEqual(4.5);
       }
     });
   }
