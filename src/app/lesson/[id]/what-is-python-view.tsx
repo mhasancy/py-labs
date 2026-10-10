@@ -310,7 +310,7 @@ const INSTINCT_QUESTIONS: {
 const QUICK_MINDSET_MYTHS = [
   {
     quote: '"I\'m not a maths person."',
-    reply: "Python rewards careful, step-by-step thinking. You build that skill as you go.",
+    reply: "Most everyday programming uses basic arithmetic (+, -, *, /) and clear, step-by-step thinking. If you can follow a recipe, you can write Python.",
   },
   {
     quote: '"Coding is for experts."',
@@ -327,22 +327,6 @@ const DETAILED_MYTHS: {
   question: string;
   reality: React.ReactNode;
 }[] = [
-  {
-    title: "Myth: You must be a math genius",
-    question: "Do I need advanced calculus or trigonometry to learn Python?",
-    reality: (
-      <>
-        Most everyday programming uses basic arithmetic{" "}
-        <span className="inline-flex items-center gap-1 whitespace-nowrap">
-          (<code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">+</code>,{" "}
-          <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">-</code>,{" "}
-          <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">*</code>,{" "}
-          <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">/</code>)
-        </span>{" "}
-        and clear logical steps. If you can follow a recipe or sort books on a shelf, you can write wonderful Python code!
-      </>
-    ),
-  },
   {
     title: "Myth: Python is too slow for real companies",
     question: "Can Python handle big professional tech operations?",
@@ -401,36 +385,20 @@ const FAQS: Array<{
   answer: React.ReactNode;
 }> = [
   {
-    question: "Is Python interpreted or compiled?",
-    answer: (
-      <>
-        Python is both: it first compiles your code into bytecode (<code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">.pyc</code>), then executes it step-by-step on the virtual machine.
-      </>
-    ),
+    question: "Do I need to install anything to start?",
+    answer: <>No. The runner on this page works in your browser. Later you can download Python for free from python.org.</>,
   },
   {
-    question: "Why is Python so popular in AI and Machine Learning?",
-    answer: (
-      <>
-        Engineers write clean, readable Python while ultra-fast C++ engines (<code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">PyTorch</code>) handle heavy computation under the hood.
-      </>
-    ),
+    question: "Is Python hard to learn?",
+    answer: <>Python is one of the easiest first languages because it reads like plain English. You will make mistakes, and that is fine: every error message is a clue.</>,
+  },
+  {
+    question: "What can I make with Python?",
+    answer: <>Games, drawings, websites, tools that save you time, and even AI projects. You will build small versions of these in later lessons.</>,
   },
   {
     question: "What is the difference between Python 2 and Python 3?",
-    answer: (
-      <>
-        Python 3 is the modern standard with <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">print()</code> as a function and full Unicode support. Python 2 was retired in 2020.
-      </>
-    ),
-  },
-  {
-    question: "What is CPython vs PyPy or MicroPython?",
-    answer: (
-      <>
-        <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">CPython</code> is the standard official version. Specialized variants exist for speed (<code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">PyPy</code>) or circuits (<code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">MicroPython</code>).
-      </>
-    ),
+    answer: <>Always use Python 3. Python 2 is the old version and stopped being supported in 2020. Everything in this course uses Python 3.</>,
   },
 ];
 
@@ -464,11 +432,11 @@ const TOKEN_DETAILS: Record<string, {
     badge: "Opening Bracket",
     desc: (
       <>
-        Brackets hold the things you give to a command. They always come in pairs, one to open (<code className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 font-mono text-amber-600 dark:text-amber-400 text-xs font-bold">(</code>) and one to close (<code className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 font-mono text-amber-600 dark:text-amber-400 text-xs font-bold">)</code>).
+        Brackets hold the things you give to a command. They always come in pairs, one to open (<code className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 font-mono text-primary text-xs font-bold">(</code>) and one to close (<code className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 font-mono text-primary text-xs font-bold">)</code>).
       </>
     ),
-    activeClass: "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md",
-    inactiveClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20",
+    activeClass: "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md",
+    inactiveClass: "bg-primary/10 text-primary hover:bg-primary/20",
   },
   str: {
     label: '"Welcome to Python!"',
@@ -476,19 +444,19 @@ const TOKEN_DETAILS: Record<string, {
     badge: "String Literal",
     desc: (
       <>
-        Words inside quote marks are called a <code className="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 font-mono text-emerald-600 dark:text-emerald-400 text-xs font-semibold">string</code>. The quotes tell Python where the text starts and ends. Without them, Python would look for a stored value with that name.
+        Words inside quote marks are called a <code className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 font-mono text-primary text-xs font-semibold">string</code>. The quotes tell Python where the text starts and ends. Without them, Python would look for a stored value with that name.
       </>
     ),
-    activeClass: "bg-emerald-500 text-white ring-4 ring-emerald-500/20 scale-105 shadow-md",
-    inactiveClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20",
+    activeClass: "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md",
+    inactiveClass: "border border-primary/30 bg-card text-foreground hover:bg-primary/10",
   },
   close: {
     label: ")",
     role: "The closing bracket",
     badge: "Closing Bracket",
     desc: "This closes the pair. If you forget it, Python tells you the bracket was never closed.",
-    activeClass: "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md",
-    inactiveClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20",
+    activeClass: "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md",
+    inactiveClass: "bg-primary/10 text-primary hover:bg-primary/20",
   },
 };
 
@@ -817,7 +785,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             Introduction to Python
           </h1>
           <p className="text-sm sm:text-base text-muted-fg leading-relaxed max-w-3xl">
-            Python is an open-source, high-level, general-purpose programming language that reads almost like plain English. In about 15 minutes you will guide a robot, draw shapes, run code, and discover where Python is used. No experience needed, and mistakes are welcome!
+            In about 15 minutes you will guide a robot, draw shapes, run code, and discover where Python is used. No experience needed, and mistakes are welcome!
           </p>
         </div>
 
@@ -933,7 +901,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             Meet Python
           </h2>
           <p className="text-sm sm:text-base text-muted-fg mt-1.5 leading-relaxed max-w-3xl">
-            A programming language is a way to give a computer instructions. Python was designed so those instructions are easy to read and write. If you can read an English sentence, you can start reading Python.
+            A programming language is a way to give a computer instructions. Python is an open-source, high-level, general-purpose programming language that reads almost like plain English. It was designed so those instructions are easy to read and write. If you can read an English sentence, you can start reading Python.
           </p>
         </div>
 
@@ -994,11 +962,11 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Visual Token Ribbon */}
-        <div className="rounded-xl border border-border bg-bg-subtle/80 p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-lg sm:text-2xl font-mono">
+        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-lg sm:text-2xl font-mono shadow-xs">
           <button
             type="button"
             onClick={() => setActiveToken("func")}
-            className={`cursor-pointer rounded-lg px-3 py-1.5 font-bold transition-all ${
+            className={`cursor-pointer rounded-lg px-3 py-1.5 font-medium transition-all ${
               activeToken === "func" ? TOKEN_DETAILS.func.activeClass : TOKEN_DETAILS.func.inactiveClass
             }`}
           >
@@ -1008,7 +976,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <button
             type="button"
             onClick={() => setActiveToken("open")}
-            className={`cursor-pointer rounded-lg px-2.5 py-1.5 font-bold transition-all ${
+            className={`cursor-pointer rounded-lg px-2.5 py-1.5 font-medium transition-all ${
               activeToken === "open" ? TOKEN_DETAILS.open.activeClass : TOKEN_DETAILS.open.inactiveClass
             }`}
           >
@@ -1018,7 +986,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <button
             type="button"
             onClick={() => setActiveToken("str")}
-            className={`cursor-pointer rounded-lg px-3 py-1.5 font-bold transition-all ${
+            className={`cursor-pointer rounded-lg px-3 py-1.5 font-medium transition-all ${
               activeToken === "str" ? TOKEN_DETAILS.str.activeClass : TOKEN_DETAILS.str.inactiveClass
             }`}
           >
@@ -1028,7 +996,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <button
             type="button"
             onClick={() => setActiveToken("close")}
-            className={`cursor-pointer rounded-lg px-2.5 py-1.5 font-bold transition-all ${
+            className={`cursor-pointer rounded-lg px-2.5 py-1.5 font-medium transition-all ${
               activeToken === "close" ? TOKEN_DETAILS.close.activeClass : TOKEN_DETAILS.close.inactiveClass
             }`}
           >
@@ -1852,24 +1820,16 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* Optional reference material, collapsed so the lesson ends on the next step */}
-      <section id="study-guide" className="space-y-4 border-t border-border pt-6">
-        <details className="group rounded-2xl border border-border bg-card p-5 shadow-2xs">
-          <summary className="cursor-pointer select-none list-none flex items-center justify-between gap-3 text-sm font-semibold text-foreground">
-            <span className="flex items-center gap-2">
-              <ChevronRight size={14} className="transition-transform group-open:rotate-90 text-primary shrink-0" />
-              Extra help: study tips and common questions (optional)
-            </span>
-          </summary>
-          <div className="mt-5 space-y-6">
+      <section id="study-guide" className="space-y-6">
         {/* Collapsible Card: How to Excel in This Lesson & Beyond (like the technical version) */}
-        <details className="group rounded-2xl border border-border bg-card p-5 shadow-2xs transition-colors">
+        <details open className="group rounded-2xl border border-primary/20 bg-primary/5 p-5 shadow-xs transition-colors">
           <summary className="cursor-pointer font-semibold text-primary flex items-center justify-between text-sm select-none list-none">
             <span className="flex items-center gap-2">
               <ChevronRight size={14} className="transition-transform group-open:rotate-90 text-primary shrink-0" />
-              <span>How to Excel in This Lesson &amp; Beyond (optional guide)</span>
+              <span>Study tips (optional)</span>
             </span>
-            <span className="text-xs font-mono text-muted-fg bg-bg-subtle px-2 py-0.5 rounded border border-border">
-              Study Guide &amp; Best Practices
+            <span className="text-xs font-mono font-semibold text-primary bg-primary/15 px-2 py-0.5 rounded border border-primary/40">
+              Tips
             </span>
           </summary>
           <div className="mt-4 pt-4 border-t border-border/60 space-y-4">
@@ -1877,49 +1837,49 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-4 flex items-start gap-3">
               <Lightbulb size={18} className="text-sky-500 shrink-0 mt-0.5" />
               <div className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
-                <strong className="text-foreground">Intuition builds in layers:</strong> Every experienced software engineer started by typing <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">print(&quot;Hello, World!&quot;)</code>. You do not need to memorize everything on day one—running code, seeing what happens, and experimenting builds confidence faster than passive reading.
+                <strong className="text-foreground">You do not need to remember everything today.</strong> Every expert started with <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">print(&quot;Hello, World!&quot;)</code>. Run code, see what happens, and try changes. That teaches you more than reading alone.
               </div>
             </div>
 
             {/* Pro Tips Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-xl border border-border bg-bg-subtle/50 p-4 space-y-1.5">
+              <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-foreground">
                   <Terminal size={14} className="text-primary" />
                   <span>Type and Run Code</span>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
-                  Never just copy-paste. Typing statements yourself trains muscle memory for quotation marks, parentheses, and indentation.
+                  Try typing code yourself instead of copying it. You will get used to quotes and brackets much faster.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border bg-bg-subtle/50 p-4 space-y-1.5">
+              <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-foreground">
                   <Bug size={14} className="text-amber-500" />
                   <span>Read Error Messages</span>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
-                  Errors are not failures; they are clues. Read the last line of the message first. It names the kind of problem.
+                  An error is a clue, not a failure. Read the last line of the message first. It tells you what went wrong.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border bg-bg-subtle/50 p-4 space-y-1.5">
+              <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-foreground">
                   <Sparkles size={14} className="text-emerald-500" />
-                  <span>Ask Python for Help</span>
+                  <span>Look Things Up</span>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
-                  Use built-in functions like <code className="px-1 py-0.5 rounded bg-primary/10 text-primary font-mono text-3xs">help()</code> and <code className="px-1 py-0.5 rounded bg-primary/10 text-primary font-mono text-3xs">dir()</code> to learn what a command does, right inside Python.
+                  Not sure what a command does? Type <code className="px-1 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">help(print)</code> in Python and it explains it for you.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border bg-bg-subtle/50 p-4 space-y-1.5">
+              <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-foreground">
                   <BookOpen size={14} className="text-purple-500" />
-                  <span>The Zen of Python</span>
+                  <span>Keep It Simple</span>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
-                  Remember: <em className="text-foreground">&ldquo;Readability counts.&rdquo;</em> Clear, simple code is always preferred over clever, complicated tricks.
+                  Python&apos;s golden rule: <em className="text-foreground">&ldquo;Readability counts.&rdquo;</em> Short, clear code is better than clever tricks.
                 </p>
               </div>
             </div>
@@ -1962,8 +1922,6 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             ))}
           </div>
         </div>
-          </div>
-        </details>
       </section>
 
       {/* =========================================================================
