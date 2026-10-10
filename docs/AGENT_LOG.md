@@ -23,6 +23,66 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-10 — Section 09 Knowledge Check 2-column layout and Technical version label update
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Update Section 09 Knowledge Check instinct questions to display 2 cards per row using a responsive 2-column grid (`grid grid-cols-1 md:grid-cols-2 gap-4`) with equal-height flex cards (`flex flex-col justify-between`), and update the Section 01 collapsible card summary text to "Technical version (optional)".
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `docs/AGENT_LOG.md`.
+- **Rationale:** Native CSS grid (`grid-cols-2`) aligns with the user's reference mockup and pairs questions into 2 rows, while the simplified label reduces intimidation for beginners.
+- **Risks:** None. Pure presentation change.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/what-is-python-view.tsx`
+- **Evidence:** `pnpm exec eslint src/app/lesson/[id]/what-is-python-view.tsx --max-warnings=0` and `pnpm typecheck` passed cleanly.
+
+---
+
+## 2026-10-10 — Align Section 10 Common Doubts card hierarchy and design system
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Unify visual design hierarchy and alignment in Section 10 ("Common Doubts — Beginner Myths, Busted") between the 3 mindset cards and 2 detailed reality cards by standardizing card structure, icons, uppercase mono tags (`Mindset Shift #N` vs `Myth: ...`), matching typography (`font-bold text-base` titles and `text-sm leading-relaxed` descriptions), preventing awkward arithmetic operator line breaks via `whitespace-nowrap`, and adding anchor ID + navigation pill.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `docs/AGENT_LOG.md`.
+- **Rationale:** Aligns the two tiers of myth cards to the same design system language with native flex distribution and matching typography.
+- **Risks:** None. Pure UI alignment.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/what-is-python-view.tsx`
+- **Evidence:** `pnpm exec eslint src/app/lesson/[id]/what-is-python-view.tsx --max-warnings=0` and `pnpm typecheck` passed cleanly.
+
+---
+
+## 2026-10-10 — Align card footers in When NOT to Use Python section
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Fix vertical alignment in the "When NOT to Use Python" (Engineering Trade-Offs) section by structuring cards as flex columns (`flex flex-col justify-between`) so the divider lines and alternative recommendations (`→ Use ...`) pin to the exact same baseline across all cards regardless of description length.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `docs/AGENT_LOG.md`.
+- **Rationale:** Native CSS flexbox alignment (`flex flex-col justify-between`) on grid items pins footer elements to the bottom with zero custom CSS or hardcoded heights.
+- **Risks:** None. Pure UI alignment change.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/what-is-python-view.tsx`
+- **Evidence:** `pnpm exec eslint src/app/lesson/[id]/what-is-python-view.tsx --max-warnings=0` passed cleanly.
+
+---
+
+## 2026-10-10 — Refactor Introduction to Python lesson with beginner-friendly layout, content and URL routing
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Update Lesson 1 to "Introduction to Python" with `/lesson/introduction-to-python` URL aliasing to canonical `what-is-python`, change difficulty badge to "Beginner Friendly", update history timeline to 2 columns (3 rows each) with 2020 Python 2 sunset milestone, equal card heights, and progression arrows/step numbers, place Section 05 Origins immediately before Section 06 In the Real World for sequential numbering alignment, replace all emojis/symbols across presets, tips, and callouts with Lucide SVG icons, add SVG transform rotation to the robot icon, add inline code capsules for syntax and technical terms across all sections, replace layouts and text across all 10 sections to faithfully match user screenshots and copy instructions (Section 01 Meet Python with 3 cards + older students technical note, Section 02 Your first line of Python interactive breakdown, Section 03 practice runner with quick tip, Section 04 Pi robot with game rules, Section 05 turtle drawing with pen explanation, Section 06 Why Python feels easier comparisons, Section 07 Where Python is used 6-card grid with compact trade-offs, Section 08 Did you know surprises, Section 09 Check your instincts 4-question check with explanations, Section 10 Common Doubts & Myths Busted with mindset cards and reality checks), and remove advanced/redundant sections (built-in references, FAQ, complex study guide, and search prompts).
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `src/app/lesson/[id]/page.tsx`, `content/lessons/what-is-python.json`, `docs/AGENT_LOG.md`.
+- **Rationale:** Aligns Lesson 1 with modern beginner-friendly pedagogy while preserving DB/testing invariants for the `what-is-python` canonical identifier through route-level aliasing, and keeping the authentic PyLabs design tokens intact.
+- **Risks:** None. Full static generation and dynamic routes verified; unit tests and security boundary tests passing.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/what-is-python-view.tsx src/app/lesson/[id]/page.tsx content/lessons/what-is-python.json`
+- **Evidence:** `pnpm typecheck`, `pnpm exec eslint src/app/lesson/[id]/what-is-python-view.tsx --max-warnings=0`, and targeted Vitest suites all passed.
+
+---
+
+## 2026-10-10 — Update What is Python header info with screenshot specifications
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Update the overview information in `src/app/lesson/[id]/what-is-python-view.tsx` matching the user's reference screenshot: updated "WHAT YOU WILL LEARN" milestones (What Python is, Your first line, Think like a computer, Real-world uses), updated metadata cards (ESTIMATED TIME: 15 minutes / Self-paced, play as you read; DIFFICULTY: Grade 6+ friendly / Zero coding needed; KNOWLEDGE CHECK: 4 questions / Instant feedback, no marks lost), and added quick-jump navigation pills (Meet Python, First line, Robot, Drawing, Python vs Java, Uses, History, Surprises, Quiz, Learning path) with anchor targets while retaining the authentic PyLabs platform theme.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `docs/AGENT_LOG.md`.
+- **Rationale:** Aligns the lesson overview and quick navigation directly with the user's targeted design and learning structure, maintaining Grade 6 accessibility and PyLabs design system tokens.
+- **Risks:** None. Pure static UI component with zero server dependencies; full typecheck and ESLint clean.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/what-is-python-view.tsx`
+- **Evidence:** `pnpm typecheck` and `pnpm exec eslint src/app/lesson/[id]/what-is-python-view.tsx --max-warnings=0` clean.
+
+---
+
 ## 2026-10-09 — Make What Is Python lesson static, beginner-first and interactive
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu

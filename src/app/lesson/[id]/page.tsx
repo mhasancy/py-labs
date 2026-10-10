@@ -44,13 +44,19 @@ export function generateStaticParams() {
   return LESSONS.map((lesson) => ({ id: lesson.id }));
 }
 
+function resolveLessonId(id: string): string {
+  if (id === "introduction-to-python") return "what-is-python";
+  return id;
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const lesson = getLesson(id);
+  const canonicalId = resolveLessonId(id);
+  const lesson = getLesson(canonicalId);
   if (!lesson) return { title: "Lesson not found" };
   return {
     title: lesson.title,
@@ -61,6 +67,7 @@ export async function generateMetadata({
 /** Lessons with their own hand-built view; everything else uses the generic layout below. */
 const BESPOKE_VIEWS: Record<string, ComponentType<{ lesson: LessonSummary }>> = {
   "what-is-python": WhatIsPythonView,
+  "introduction-to-python": WhatIsPythonView,
   "first-program": FirstProgramView,
   "file-handling": FileHandlingView,
   "errors-exceptions": ErrorsExceptionsView,
@@ -129,8 +136,9 @@ export default async function LessonPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const canonicalId = resolveLessonId(id);
 
-  const lesson = await loadLesson(id);
+  const lesson = await loadLesson(canonicalId);
   const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
   if (!lesson || !courseModule) notFound();
 
