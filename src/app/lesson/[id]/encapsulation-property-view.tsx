@@ -200,19 +200,19 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
       label: "Protected: self._value",
       code: "self._value = 10\nvault._value  # convention only, still works",
       desc: "A single leading underscore is a community convention meaning 'internal, please don't touch' — Python does not enforce it at all.",
-      cls: "border-amber-500/60 bg-amber-500/15 text-amber-600 dark:text-amber-300",
+      cls: "border-ctp-yellow/60 bg-ctp-yellow/15 text-ctp-yellow",
     },
     private: {
       label: "Mangled: self.__value",
       code: "self.__secret = 10\nvault._SecureVault__secret  # actual name",
       desc: "A double leading underscore triggers name mangling to _ClassName__attr, preventing accidental collisions in subclasses — not real security.",
-      cls: "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-300",
+      cls: "border-ctp-red/60 bg-ctp-red/15 text-ctp-red",
     },
     property: {
       label: "@property: computed access",
       code: "@property\ndef celsius(self):\n  return self._celsius",
       desc: "Exposes attribute-style syntax (obj.celsius) while actually running a method underneath — perfect for validation or derived values.",
-      cls: "border-violet-500/60 bg-violet-500/15 text-violet-600 dark:text-violet-300",
+      cls: "border-ctp-mauve/60 bg-ctp-mauve/15 text-ctp-mauve",
     },
   };
 
@@ -229,7 +229,7 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
     validation: {
       label: "Getter / setter validation",
       icon: GitBranch,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "@celsius.setter\ndef celsius(self, value): ...", desc: "The setter runs on every assignment, letting you reject invalid values before they're stored." },
       ],
@@ -237,7 +237,7 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
     caching: {
       label: "Cached computation",
       icon: Sliders,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "@functools.cached_property", desc: "Memoizes an expensive read-only computed property on immutable objects, computing it only once." },
       ],
@@ -303,14 +303,14 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on Inheritance</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -469,34 +469,34 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">_attr</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">_attr</span>
                 <Badge tone="primary" className="text-3xs">Convention</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 A community signal meaning &quot;internal implementation detail&quot; — Python does not enforce it.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">__attr</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">__attr</span>
                 <Badge tone="warn" className="text-3xs">Mangled</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Rewritten to _ClassName__attr to avoid accidental subclass attribute collisions.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">@property</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">@property</span>
                 <Badge tone="neutral" className="text-3xs">Descriptor</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Lets attribute-style reads/writes actually run getter/setter methods underneath.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">cached_property</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">cached_property</span>
                 <Badge tone="good" className="text-3xs">Memoize</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1015,9 +1015,9 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Properties Click Once You Hit the Recursion Bug</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1170,14 +1170,14 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

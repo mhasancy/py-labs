@@ -240,16 +240,16 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'open("demo.txt", "w", encoding="utf-8")',
       sampleOutput: "FD #3 allocated by OS kernel",
       snippet: "open() -> FD",
-      btnActive: "border-cyan-500/60 bg-cyan-500/15 ring-2 ring-cyan-500/25 shadow-xs text-cyan-600 dark:text-cyan-300",
-      btnInactive: "border-cyan-500/25 bg-cyan-500/[0.03] hover:bg-cyan-500/10 hover:border-cyan-500/50 text-foreground",
-      numActive: "bg-cyan-500 text-white dark:bg-cyan-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/25 font-bold",
-      badgeClass: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30",
-      cardStyle: "border-cyan-500/30 border-l-4 border-l-cyan-400 bg-cyan-500/[0.04] dark:bg-cyan-500/[0.08]",
-      pillStyle: "border-cyan-500/30 bg-card/90 text-cyan-600 dark:text-cyan-300",
-      dotStyle: "bg-cyan-400",
-      accentText: "text-cyan-600 dark:text-cyan-300",
-      boxBg: "border-cyan-500/20 bg-cyan-500/5",
+      btnActive: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire",
+      btnInactive: "border-ctp-sapphire/25 bg-ctp-sapphire/[0.03] hover:bg-ctp-sapphire/10 hover:border-ctp-sapphire/50 text-foreground",
+      numActive: "bg-ctp-sapphire text-primary-fg font-bold",
+      numInactive: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/25 font-bold",
+      badgeClass: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/30",
+      cardStyle: "border-ctp-sapphire/30 border-l-4 border-l-ctp-sapphire bg-ctp-sapphire/[0.04]",
+      pillStyle: "border-ctp-sapphire/30 bg-card/90 text-ctp-sapphire",
+      dotStyle: "bg-ctp-sapphire",
+      accentText: "text-ctp-sapphire",
+      boxBg: "border-ctp-sapphire/20 bg-ctp-sapphire/5",
     },
     {
       step: 2,
@@ -260,16 +260,16 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "with open(...) as f:",
       sampleOutput: "f.__enter__() -> live stream object",
       snippet: "__enter__()",
-      btnActive: "border-violet-500/60 bg-violet-500/15 ring-2 ring-violet-500/25 shadow-xs text-violet-600 dark:text-violet-300",
-      btnInactive: "border-violet-500/25 bg-violet-500/[0.03] hover:bg-violet-500/10 hover:border-violet-500/50 text-foreground",
-      numActive: "bg-violet-600 text-white dark:bg-violet-500 dark:text-white font-bold",
-      numInactive: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/25 font-bold",
-      badgeClass: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30",
-      cardStyle: "border-violet-500/30 border-l-4 border-l-violet-500 bg-violet-500/[0.04] dark:bg-violet-500/[0.08]",
-      pillStyle: "border-violet-500/30 bg-card/90 text-violet-600 dark:text-violet-300",
-      dotStyle: "bg-violet-400",
-      accentText: "text-violet-600 dark:text-violet-300",
-      boxBg: "border-violet-500/20 bg-violet-500/5",
+      btnActive: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve",
+      btnInactive: "border-ctp-mauve/25 bg-ctp-mauve/[0.03] hover:bg-ctp-mauve/10 hover:border-ctp-mauve/50 text-foreground",
+      numActive: "bg-ctp-mauve text-primary-fg font-bold",
+      numInactive: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/25 font-bold",
+      badgeClass: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/30",
+      cardStyle: "border-ctp-mauve/30 border-l-4 border-l-ctp-mauve bg-ctp-mauve/[0.04]",
+      pillStyle: "border-ctp-mauve/30 bg-card/90 text-ctp-mauve",
+      dotStyle: "bg-ctp-mauve",
+      accentText: "text-ctp-mauve",
+      boxBg: "border-ctp-mauve/20 bg-ctp-mauve/5",
     },
     {
       step: 3,
@@ -280,16 +280,16 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'f.write("audit log\\n")',
       sampleOutput: "Bytes staged in OS write buffer",
       snippet: "write() / read()",
-      btnActive: "border-amber-500/60 bg-amber-500/15 ring-2 ring-amber-500/25 shadow-xs text-amber-600 dark:text-amber-300",
-      btnInactive: "border-amber-500/25 bg-amber-500/[0.03] hover:bg-amber-500/10 hover:border-amber-500/50 text-foreground",
-      numActive: "bg-amber-500 text-white dark:bg-amber-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/25 font-bold",
-      badgeClass: "bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30",
-      cardStyle: "border-amber-500/30 border-l-4 border-l-amber-500 bg-amber-500/[0.04] dark:bg-amber-500/[0.08]",
-      pillStyle: "border-amber-500/30 bg-card/90 text-amber-600 dark:text-amber-300",
-      dotStyle: "bg-amber-400",
-      accentText: "text-amber-600 dark:text-amber-300",
-      boxBg: "border-amber-500/20 bg-amber-500/5",
+      btnActive: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow",
+      btnInactive: "border-ctp-yellow/25 bg-ctp-yellow/[0.03] hover:bg-ctp-yellow/10 hover:border-ctp-yellow/50 text-foreground",
+      numActive: "bg-ctp-yellow text-primary-fg font-bold",
+      numInactive: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/25 font-bold",
+      badgeClass: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/30",
+      cardStyle: "border-ctp-yellow/30 border-l-4 border-l-ctp-yellow bg-ctp-yellow/[0.04]",
+      pillStyle: "border-ctp-yellow/30 bg-card/90 text-ctp-yellow",
+      dotStyle: "bg-ctp-yellow",
+      accentText: "text-ctp-yellow",
+      boxBg: "border-ctp-yellow/20 bg-ctp-yellow/5",
     },
     {
       step: 4,
@@ -300,16 +300,16 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "Block exits (normal or exception)",
       sampleOutput: "f.closed == True, FD released",
       snippet: "__exit__() -> close()",
-      btnActive: "border-emerald-500/60 bg-emerald-500/15 ring-2 ring-emerald-500/25 shadow-xs text-emerald-600 dark:text-emerald-300",
-      btnInactive: "border-emerald-500/25 bg-emerald-500/[0.03] hover:bg-emerald-500/10 hover:border-emerald-500/50 text-foreground",
-      numActive: "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-white font-bold",
-      numInactive: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25 font-bold",
-      badgeClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30",
-      cardStyle: "border-emerald-500/30 border-l-4 border-l-emerald-500 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.08]",
-      pillStyle: "border-emerald-500/30 bg-card/90 text-emerald-600 dark:text-emerald-300",
-      dotStyle: "bg-emerald-400",
-      accentText: "text-emerald-600 dark:text-emerald-300",
-      boxBg: "border-emerald-500/20 bg-emerald-500/5",
+      btnActive: "border-ctp-green/60 bg-ctp-green/15 ring-2 ring-ctp-green/25 shadow-xs text-ctp-green",
+      btnInactive: "border-ctp-green/25 bg-ctp-green/[0.03] hover:bg-ctp-green/10 hover:border-ctp-green/50 text-foreground",
+      numActive: "bg-ctp-green text-primary-fg font-bold",
+      numInactive: "bg-ctp-green/15 text-ctp-green border border-ctp-green/25 font-bold",
+      badgeClass: "bg-ctp-green/15 text-ctp-green border border-ctp-green/30",
+      cardStyle: "border-ctp-green/30 border-l-4 border-l-ctp-green bg-ctp-green/[0.04]",
+      pillStyle: "border-ctp-green/30 bg-card/90 text-ctp-green",
+      dotStyle: "bg-ctp-green",
+      accentText: "text-ctp-green",
+      boxBg: "border-ctp-green/20 bg-ctp-green/5",
     },
   ];
 
@@ -335,11 +335,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       highlight: "Useful for reading headers or a fixed number of lines without loading the rest of the file.",
       example: "first_line = f.readline()",
       tag: "One Line",
-      dotClass: "bg-cyan-500",
-      activeTabClass: "border-cyan-500 bg-cyan-600 text-white shadow-xs font-bold",
-      pillClass: "border-cyan-500/20 bg-cyan-500/10 text-cyan-600 dark:text-cyan-300",
-      colorBorder: "border-cyan-500/30",
-      colorBg: "bg-cyan-500/5",
+      dotClass: "bg-ctp-sapphire",
+      activeTabClass: "border-ctp-sapphire bg-ctp-sapphire text-primary-fg shadow-xs font-bold",
+      pillClass: "border-ctp-sapphire/20 bg-ctp-sapphire/10 text-ctp-sapphire",
+      colorBorder: "border-ctp-sapphire/30",
+      colorBg: "bg-ctp-sapphire/5",
     },
     {
       title: "file.readlines()",
@@ -348,11 +348,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       highlight: "Convenient for small files where you need list operations like slicing or indexing by line number.",
       example: "lines = f.readlines()",
       tag: "List of Lines",
-      dotClass: "bg-violet-500",
-      activeTabClass: "border-violet-500 bg-violet-600 text-white shadow-xs font-bold",
-      pillClass: "border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-300",
-      colorBorder: "border-violet-500/30",
-      colorBg: "bg-violet-500/5",
+      dotClass: "bg-ctp-mauve",
+      activeTabClass: "border-ctp-mauve bg-ctp-mauve text-primary-fg shadow-xs font-bold",
+      pillClass: "border-ctp-mauve/20 bg-ctp-mauve/10 text-ctp-mauve",
+      colorBorder: "border-ctp-mauve/30",
+      colorBg: "bg-ctp-mauve/5",
     },
     {
       title: "for line in file:",
@@ -361,11 +361,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       highlight: "O(1) constant auxiliary memory. The most Pythonic strategy for multi-gigabyte log analysis.",
       example: "for line in f:\n    process(line)",
       tag: "Streaming",
-      dotClass: "bg-amber-500",
-      activeTabClass: "border-amber-500 bg-amber-500 text-white shadow-xs font-bold",
-      pillClass: "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-300",
-      colorBorder: "border-amber-500/30",
-      colorBg: "bg-amber-500/5",
+      dotClass: "bg-ctp-yellow",
+      activeTabClass: "border-ctp-yellow bg-ctp-yellow text-primary-fg shadow-xs font-bold",
+      pillClass: "border-ctp-yellow/20 bg-ctp-yellow/10 text-ctp-yellow",
+      colorBorder: "border-ctp-yellow/30",
+      colorBg: "bg-ctp-yellow/5",
     },
     {
       title: "seek() & tell()",
@@ -374,11 +374,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       highlight: "seek(0) rewinds to the start without reopening the file — useful for re-reading headers after a scan.",
       example: "f.seek(0)\npos = f.tell()",
       tag: "Cursor Control",
-      dotClass: "bg-emerald-500",
-      activeTabClass: "border-emerald-500 bg-emerald-600 text-white shadow-xs font-bold",
-      pillClass: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-      colorBorder: "border-emerald-500/30",
-      colorBg: "bg-emerald-500/5",
+      dotClass: "bg-ctp-green",
+      activeTabClass: "border-ctp-green bg-ctp-green text-primary-fg shadow-xs font-bold",
+      pillClass: "border-ctp-green/20 bg-ctp-green/10 text-ctp-green",
+      colorBorder: "border-ctp-green/30",
+      colorBg: "bg-ctp-green/5",
     },
   ];
 
@@ -445,14 +445,14 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on functions & I/O</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -566,13 +566,13 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-violet-500/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-ctp-mauve flex items-center gap-1.5">
                     <Layers size={14} />
                     2. Binary Mode (&apos;b&apos;)
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-mauve/10 text-ctp-mauve border border-ctp-mauve/20">
                     BufferedReader
                   </span>
                 </div>
@@ -581,13 +581,13 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-emerald-500/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-green/40 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
                     <Cpu size={14} />
                     3. File Descriptor
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
                     OS Handle
                   </span>
                 </div>
@@ -647,7 +647,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">File Descriptor</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">File Descriptor</span>
                 <Badge tone="primary" className="text-3xs">OS Handle</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -655,9 +655,9 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
               </p>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">Context Manager</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">Context Manager</span>
                 <Badge tone="warn" className="text-3xs">Protocol</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -665,9 +665,9 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
               </p>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">Stream Cursor</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">Stream Cursor</span>
                 <Badge tone="neutral" className="text-3xs">Byte Offset</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -675,9 +675,9 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
               </p>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">Encoding</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">Encoding</span>
                 <Badge tone="good" className="text-3xs">UTF-8</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -888,11 +888,11 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 sm:gap-3">
             {[
               { id: "r", label: "'r'", desc: "Read only", color: "text-primary border-primary bg-primary/10" },
-              { id: "w", label: "'w'", desc: "Write (truncates)", color: "text-amber-500 border-amber-500 bg-amber-500/10" },
-              { id: "a", label: "'a'", desc: "Append", color: "text-emerald-600 dark:text-emerald-400 border-emerald-500 bg-emerald-500/10" },
-              { id: "x", label: "'x'", desc: "Exclusive create", color: "text-cyan-600 dark:text-cyan-400 border-cyan-500 bg-cyan-500/10" },
-              { id: "rplus", label: "'r+'", desc: "Read & write", color: "text-violet-600 dark:text-violet-400 border-violet-500 bg-violet-500/10" },
-              { id: "wplus", label: "'w+'", desc: "Write & read", color: "text-rose-600 dark:text-rose-400 border-rose-500 bg-rose-500/10" },
+              { id: "w", label: "'w'", desc: "Write (truncates)", color: "text-ctp-yellow border-ctp-yellow bg-ctp-yellow/10" },
+              { id: "a", label: "'a'", desc: "Append", color: "text-ctp-green border-ctp-green bg-ctp-green/10" },
+              { id: "x", label: "'x'", desc: "Exclusive create", color: "text-ctp-sapphire border-ctp-sapphire bg-ctp-sapphire/10" },
+              { id: "rplus", label: "'r+'", desc: "Read & write", color: "text-ctp-mauve border-ctp-mauve bg-ctp-mauve/10" },
+              { id: "wplus", label: "'w+'", desc: "Write & read", color: "text-ctp-red border-ctp-red bg-ctp-red/10" },
             ].map((chip) => (
               <button
                 key={chip.id}
@@ -929,14 +929,14 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-sky-500/25 bg-sky-500/5 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
-          <Lightbulb className="text-sky-500 shrink-0 mt-0.5" size={18} />
+        <div className="rounded-2xl border border-ctp-sky/25 bg-ctp-sky/5 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+          <Lightbulb className="text-ctp-sky shrink-0 mt-0.5" size={18} />
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-sky">
                 Architecture Insight · Looking Ahead
               </span>
-              <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
+              <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-ctp-sky/10 text-ctp-sky border border-ctp-sky/20">
                 Under the Hood Mechanics
               </span>
             </div>
@@ -956,20 +956,20 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div className="flex items-center gap-1.5 text-xs font-mono bg-bg-subtle/80 px-3 py-1.5 rounded-xl border border-border overflow-x-auto">
-              <span className="text-cyan-600 dark:text-cyan-300 font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" /> open()
+              <span className="text-ctp-sapphire font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-sapphire" /> open()
               </span>
               <span className="text-muted-fg font-bold">➔</span>
-              <span className="text-violet-600 dark:text-violet-300 font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-violet-400" /> __enter__
+              <span className="text-ctp-mauve font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-mauve" /> __enter__
               </span>
               <span className="text-muted-fg font-bold">➔</span>
-              <span className="text-amber-600 dark:text-amber-300 font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> read/write
+              <span className="text-ctp-yellow font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-yellow" /> read/write
               </span>
               <span className="text-muted-fg font-bold">➔</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> __exit__
+              <span className="text-ctp-green font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green" /> __exit__
               </span>
             </div>
 
@@ -1262,7 +1262,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div className="border-t border-border bg-bg-subtle/40 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 px-6 sm:px-8 py-3.5 text-xs sm:text-sm text-foreground/85 leading-relaxed rounded-b-3xl flex items-center gap-2">
-              <Lightbulb className="text-sky-500 shrink-0" size={16} />
+              <Lightbulb className="text-ctp-sky shrink-0" size={16} />
               <span>
                 <strong>Key Takeaway:</strong> Default to {renderCodePills("`for line in file:`")} for large files; reach for {renderCodePills("`read()`")} only when you know the file is small.
               </span>
@@ -1292,25 +1292,25 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                     <td className="p-4 text-muted-fg">Small config/text files</td>
                   </tr>
                   <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-cyan-600 dark:text-cyan-400">f.readline()</td>
-                    <td className="p-4 text-emerald-600 dark:text-emerald-400 font-medium">O(1) per call</td>
+                    <td className="p-4 font-mono font-bold text-ctp-sapphire">f.readline()</td>
+                    <td className="p-4 text-ctp-green font-medium">O(1) per call</td>
                     <td className="p-4 text-muted-fg">str</td>
                     <td className="p-4 text-muted-fg">Reading a header or fixed lines</td>
                   </tr>
                   <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-violet-600 dark:text-violet-400">f.readlines()</td>
+                    <td className="p-4 font-mono font-bold text-ctp-mauve">f.readlines()</td>
                     <td className="p-4 text-bad font-medium">O(n) — all lines in a list</td>
                     <td className="p-4 text-muted-fg">list[str]</td>
                     <td className="p-4 text-muted-fg">Small files needing indexing</td>
                   </tr>
                   <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-amber-600 dark:text-amber-400">for line in f:</td>
-                    <td className="p-4 text-emerald-600 dark:text-emerald-400 font-medium">O(1) constant, streamed</td>
+                    <td className="p-4 font-mono font-bold text-ctp-yellow">for line in f:</td>
+                    <td className="p-4 text-ctp-green font-medium">O(1) constant, streamed</td>
                     <td className="p-4 text-muted-fg">str (per iteration)</td>
                     <td className="p-4 text-muted-fg">Multi-gigabyte log analysis</td>
                   </tr>
                   <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">seek() / tell()</td>
+                    <td className="p-4 font-mono font-bold text-ctp-green">seek() / tell()</td>
                     <td className="p-4 text-muted-fg">No extra allocation</td>
                     <td className="p-4 text-muted-fg">int</td>
                     <td className="p-4 text-muted-fg">Multi-pass or random access reads</td>
@@ -1360,10 +1360,10 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             />
           </div>
 
-          <div className="rounded-3xl border border-cyan-500/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-ctp-sapphire/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <span className="h-2 w-2 rounded-full bg-cyan-400 shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-ctp-sapphire shrink-0" />
                 <span>2. Rewinding a Stream with seek(0)</span>
               </div>
               <Badge tone="primary" className="text-3xs font-mono">seek() / tell()</Badge>
@@ -1379,10 +1379,10 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             />
           </div>
 
-          <div className="rounded-3xl border border-violet-500/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-ctp-mauve/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <span className="h-2 w-2 rounded-full bg-violet-500 shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-ctp-mauve shrink-0" />
                 <span>3. Memory-Safe Line Streaming</span>
               </div>
               <Badge tone="neutral" className="text-3xs font-mono">for line in f</Badge>
@@ -1398,10 +1398,10 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
             />
           </div>
 
-          <div className="rounded-3xl border border-amber-500/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-ctp-yellow/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <span className="h-2 w-2 rounded-full bg-amber-400 shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-ctp-yellow shrink-0" />
                 <span>4. Explicit UTF-8 Encoding</span>
               </div>
               <Badge tone="warn" className="text-3xs font-mono">encoding=&apos;utf-8&apos;</Badge>
@@ -1852,13 +1852,13 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                         type="button"
                         aria-expanded={areHintsRevealed}
                         onClick={() => toggleHint(idx)}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 transition-all cursor-pointer ${focusRing}`}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/10 text-xs font-semibold text-ctp-yellow hover:bg-ctp-yellow/15 transition-all cursor-pointer ${focusRing}`}
                       >
-                        <Lightbulb size={13} className="text-amber-500" />
+                        <Lightbulb size={13} className="text-ctp-yellow" />
                         <span>{areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hints.length} available)`}</span>
                       </button>
                       {areHintsRevealed && (
-                        <ul className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 space-y-1.5 list-disc pl-5 text-xs sm:text-sm text-foreground/85">
+                        <ul className="rounded-2xl border border-ctp-yellow/25 bg-ctp-yellow/5 p-4 space-y-1.5 list-disc pl-5 text-xs sm:text-sm text-foreground/85">
                           {ex.hints.map((hint: string, hIdx: number) => (
                             <li key={hIdx}>{renderCodePills(hint)}</li>
                           ))}
@@ -2084,8 +2084,8 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                       ? "border-primary bg-primary text-primary-fg shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
                       : "border-border bg-card text-muted-fg hover:text-foreground"
                   }`}
                 >
@@ -2114,10 +2114,10 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                     if (hasAnswered) {
                       if (isSelected) {
                         btnClass = isCorrect
-                          ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold ring-2 ring-emerald-500/30"
-                          : "border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300 font-bold ring-2 ring-rose-500/30";
+                          ? "border-ctp-green bg-ctp-green/10 text-ctp-green font-bold ring-2 ring-ctp-green/30"
+                          : "border-ctp-red bg-ctp-red/10 text-ctp-red font-bold ring-2 ring-ctp-red/30";
                       } else if (isTargetCorrect) {
-                        btnClass = "border-emerald-500/70 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300 font-semibold";
+                        btnClass = "border-ctp-green/70 bg-ctp-green/5 text-ctp-green font-semibold";
                       } else {
                         btnClass = "border-border/50 bg-bg-subtle/20 text-muted-fg opacity-60";
                       }
@@ -2143,7 +2143,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 {hasAnswered && (
                   <div
                     className={`rounded-2xl border p-4 sm:p-5 space-y-2 ${
-                      isCorrect ? "border-emerald-500/30 bg-emerald-500/5" : "border-primary/25 bg-primary/5"
+                      isCorrect ? "border-ctp-green/30 bg-ctp-green/5" : "border-primary/25 bg-primary/5"
                     }`}
                   >
                     <p className="text-xs sm:text-sm leading-relaxed">{renderCodePills(currentQ.explain)}</p>
@@ -2193,9 +2193,9 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           </Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Resource Safety Builds in Layers</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -2431,14 +2431,14 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

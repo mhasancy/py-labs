@@ -263,7 +263,7 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
 
         <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            <CheckCircle2 className="h-4 w-4 text-ctp-green" />
             <span>
               Prerequisites: <strong>dictionaries</strong>,{" "}
               <strong>specialized-collections</strong>
@@ -399,8 +399,8 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
 
             {mentalModelTab === "matrix-alloc" && (
               <div className="space-y-3">
-                <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3">
-                  <span className="font-bold text-red-500">
+                <div className="rounded-lg border border-ctp-red/30 bg-ctp-red/10 p-3">
+                  <span className="font-bold text-ctp-red">
                     Flawed Matrix: [[0] * 3] * 3
                   </span>
                   <p className="mt-1 text-[11px] text-muted-foreground">
@@ -408,8 +408,8 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
                     list! Mutating row 0 mutates rows 1 and 2 simultaneously!
                   </p>
                 </div>
-                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
-                  <span className="font-bold text-emerald-500">
+                <div className="rounded-lg border border-ctp-green/30 bg-ctp-green/10 p-3">
+                  <span className="font-bold text-ctp-green">
                     Clean Matrix: [[0] * 3 for _ in range(3)]
                   </span>
                   <p className="mt-1 text-[11px] text-muted-foreground">
@@ -435,7 +435,7 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-3 rounded-xl border border-border/80 bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 font-mono text-xs font-bold text-amber-500">
+            <div className="flex items-center gap-2 font-mono text-xs font-bold text-ctp-yellow">
               <AlertTriangle className="h-4 w-4" />
               <span>Direct Subscript Navigation (Fragile)</span>
             </div>
@@ -452,7 +452,7 @@ city = payload['user']['address']['city']`}
           </div>
 
           <div className="space-y-3 rounded-xl border border-border/80 bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 font-mono text-xs font-bold text-emerald-500">
+            <div className="flex items-center gap-2 font-mono text-xs font-bold text-ctp-green">
               <ShieldCheck className="h-4 w-4" />
               <span>Idiomatic Defensive Chaining (Resilient)</span>
             </div>
@@ -661,8 +661,8 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
                   <td className="py-2.5 font-bold text-primary">
                     dict.copy() / list[:]
                   </td>
-                  <td className="py-2.5 text-emerald-500">Newly allocated</td>
-                  <td className="py-2.5 text-red-500">Shared references</td>
+                  <td className="py-2.5 text-ctp-green">Newly allocated</td>
+                  <td className="py-2.5 text-ctp-red">Shared references</td>
                   <td className="py-2.5">O(N) top-level keys</td>
                   <td className="py-2.5">Low (~hash table only)</td>
                 </tr>
@@ -670,8 +670,8 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
                   <td className="py-2.5 font-bold text-primary">
                     copy.deepcopy(x)
                   </td>
-                  <td className="py-2.5 text-emerald-500">Newly allocated</td>
-                  <td className="py-2.5 text-emerald-500">
+                  <td className="py-2.5 text-ctp-green">Newly allocated</td>
+                  <td className="py-2.5 text-ctp-green">
                     Completely duplicated
                   </td>
                   <td className="py-2.5">O(V + E) full graph</td>
@@ -694,31 +694,31 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-red-500">
+                  <td className="py-2.5 font-bold text-ctp-red">
                     d[&apos;a&apos;][&apos;b&apos;]
                   </td>
                   <td className="py-2.5">Raises KeyError</td>
                   <td className="py-2.5">Raises TypeError</td>
                   <td className="py-2.5">High</td>
-                  <td className="py-2.5 text-red-500">Unsafe without schema</td>
+                  <td className="py-2.5 text-ctp-red">Unsafe without schema</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-amber-500">
+                  <td className="py-2.5 font-bold text-ctp-yellow">
                     d.get(&apos;a&apos;, &#123;&#125;).get(&apos;b&apos;)
                   </td>
                   <td className="py-2.5">Returns None</td>
                   <td className="py-2.5">Raises AttributeError</td>
                   <td className="py-2.5">Medium</td>
-                  <td className="py-2.5 text-amber-500">Moderate</td>
+                  <td className="py-2.5 text-ctp-yellow">Moderate</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-emerald-500">
+                  <td className="py-2.5 font-bold text-ctp-green">
                     (d.get(&apos;a&apos;) or &#123;&#125;).get(&apos;b&apos;)
                   </td>
                   <td className="py-2.5">Returns None</td>
                   <td className="py-2.5">Returns None</td>
                   <td className="py-2.5">Medium</td>
-                  <td className="py-2.5 text-emerald-500">High resilience</td>
+                  <td className="py-2.5 text-ctp-green">High resilience</td>
                 </tr>
               </tbody>
             </table>
@@ -736,27 +736,27 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
                   <td className="py-2.5 font-bold text-primary">Tuple Support</td>
-                  <td className="py-2.5 text-emerald-500">Preserved as tuples</td>
-                  <td className="py-2.5 text-red-500">Coerced to lists</td>
+                  <td className="py-2.5 text-ctp-green">Preserved as tuples</td>
+                  <td className="py-2.5 text-ctp-red">Coerced to lists</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-primary">Key Types</td>
-                  <td className="py-2.5 text-emerald-500">Any hashable object</td>
-                  <td className="py-2.5 text-amber-500">
+                  <td className="py-2.5 text-ctp-green">Any hashable object</td>
+                  <td className="py-2.5 text-ctp-yellow">
                     Forced to strings (&quot;1&quot;)
                   </td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-primary">Sets &amp; Dates</td>
-                  <td className="py-2.5 text-emerald-500">Supported natively</td>
-                  <td className="py-2.5 text-red-500">Raises TypeError</td>
+                  <td className="py-2.5 text-ctp-green">Supported natively</td>
+                  <td className="py-2.5 text-ctp-red">Raises TypeError</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-primary">Circular References</td>
-                  <td className="py-2.5 text-emerald-500">
+                  <td className="py-2.5 text-ctp-green">
                     Handled safely via memo
                   </td>
-                  <td className="py-2.5 text-red-500">Raises ValueError</td>
+                  <td className="py-2.5 text-ctp-red">Raises ValueError</td>
                 </tr>
               </tbody>
             </table>
@@ -777,26 +777,26 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
                   <td className="py-2.5 font-bold text-primary">
                     List of Dicts (JSON)
                   </td>
-                  <td className="py-2.5 text-amber-500">High (64-bit per field)</td>
-                  <td className="py-2.5 text-amber-500">Poor (scattered heap)</td>
+                  <td className="py-2.5 text-ctp-yellow">High (64-bit per field)</td>
+                  <td className="py-2.5 text-ctp-yellow">Poor (scattered heap)</td>
                   <td className="py-2.5">Pydantic / Dataclasses / Slots</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-primary">
                     2D List of Ints
                   </td>
-                  <td className="py-2.5 text-red-500">
+                  <td className="py-2.5 text-ctp-red">
                     Very High (PyLong + pointer)
                   </td>
-                  <td className="py-2.5 text-red-500">Low cache hit rate</td>
+                  <td className="py-2.5 text-ctp-red">Low cache hit rate</td>
                   <td className="py-2.5">NumPy array or Python array.array</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-primary">
                     Flat Config Dict
                   </td>
-                  <td className="py-2.5 text-emerald-500">Minimal</td>
-                  <td className="py-2.5 text-emerald-500">Compact table</td>
+                  <td className="py-2.5 text-ctp-green">Minimal</td>
+                  <td className="py-2.5 text-ctp-green">Compact table</td>
                   <td className="py-2.5">Native dict with dot flattening</td>
                 </tr>
               </tbody>
@@ -832,7 +832,7 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
                     <td className="py-2.5 font-bold text-primary">
                       {row.operation}
                     </td>
-                    <td className="py-2.5 font-semibold text-emerald-500">
+                    <td className="py-2.5 font-semibold text-ctp-green">
                       {row.syntax}
                     </td>
                     <td className="py-2.5 text-muted-foreground">
@@ -970,7 +970,7 @@ Deep ports: [80, 443, 8080, 9000]`}
               className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
             >
               <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
                 <h3 className="text-sm font-bold text-foreground">
                   {pitfall.name || pitfall.title}
                 </h3>
@@ -982,10 +982,10 @@ Deep ports: [80, 443, 8080, 9000]`}
 
               {pitfall.bad_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-red-500">
+                  <span className="font-mono text-[11px] font-bold text-ctp-red">
                     ❌ Anti-Pattern:
                   </span>
-                  <pre className="rounded bg-red-500/10 p-2.5 font-mono text-[11px] text-foreground border border-red-500/30 overflow-x-auto">
+                  <pre className="rounded bg-ctp-red/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-red/30 overflow-x-auto">
                     {pitfall.bad_code}
                   </pre>
                 </div>
@@ -993,10 +993,10 @@ Deep ports: [80, 443, 8080, 9000]`}
 
               {pitfall.good_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-emerald-500">
+                  <span className="font-mono text-[11px] font-bold text-ctp-green">
                     ✅ Idiomatic Solution:
                   </span>
-                  <pre className="rounded bg-emerald-500/10 p-2.5 font-mono text-[11px] text-foreground border border-emerald-500/30 overflow-x-auto">
+                  <pre className="rounded bg-ctp-green/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-green/30 overflow-x-auto">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -1320,10 +1320,10 @@ isolated_user["roles"].append("auditor")`}
                     if (isAnswered) {
                       if (optIdx === quizItem.answer) {
                         optStyle =
-                          "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold";
+                          "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
                       } else if (optIdx === userChoice) {
                         optStyle =
-                          "border-red-500 bg-red-500/10 text-red-600 dark:text-red-400 font-semibold";
+                          "border-ctp-red bg-ctp-red/10 text-ctp-red font-semibold";
                       } else {
                         optStyle = "opacity-40 border-border/50";
                       }
@@ -1338,12 +1338,12 @@ isolated_user["roles"].append("auditor")`}
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quizItem.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
                         )}
                         {isAnswered &&
                           optIdx === userChoice &&
                           optIdx !== quizItem.answer && (
-                            <AlertTriangle className="h-4 w-4 shrink-0 text-red-500" />
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-ctp-red" />
                           )}
                       </button>
                     );
@@ -1354,8 +1354,8 @@ isolated_user["roles"].append("auditor")`}
                   <div
                     className={`mt-2 rounded-lg p-3 text-xs leading-relaxed border ${
                       isCorrect
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                        : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                        ? "border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
                     }`}
                   >
                     <strong>{isCorrect ? "Correct!" : "Explanation:"}</strong>{" "}
@@ -1405,7 +1405,7 @@ isolated_user["roles"].append("auditor")`}
 
                 {exercise.hint && (
                   <div className="flex items-start gap-2 rounded-lg bg-bg-subtle/80 p-3 text-xs text-muted-foreground border border-border/70">
-                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
                     <span>
                       <strong>Hint: </strong>
                       {exercise.hint}
@@ -1484,7 +1484,7 @@ isolated_user["roles"].append("auditor")`}
               className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-red-500/20 font-mono text-xs font-bold text-red-500">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ctp-red/20 font-mono text-xs font-bold text-ctp-red">
                   Case 0{idx + 1}
                 </span>
                 <h3 className="font-mono text-xs font-bold text-foreground">
@@ -1493,17 +1493,17 @@ isolated_user["roles"].append("auditor")`}
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-red-500">Symptom:</span>
+                <span className="font-bold text-ctp-red">Symptom:</span>
                 <p className="text-muted-foreground">{scenario.symptom}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-amber-500">Root Cause:</span>
+                <span className="font-bold text-ctp-yellow">Root Cause:</span>
                 <p className="text-muted-foreground">{scenario.cause}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-emerald-500">Resolution:</span>
+                <span className="font-bold text-ctp-green">Resolution:</span>
                 <p className="text-muted-foreground">{scenario.resolution}</p>
               </div>
             </div>
@@ -1528,7 +1528,7 @@ isolated_user["roles"].append("auditor")`}
           <div className="grid gap-2 sm:grid-cols-2">
             {bestPractices.map((bp: string, idx: number) => (
               <div key={idx} className="flex items-start gap-2 text-xs">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
                 <span className="text-muted-foreground">{bp}</span>
               </div>
             ))}

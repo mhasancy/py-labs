@@ -70,7 +70,7 @@ export function SearchTypewriter() {
       <div className="relative flex items-center">
         <Search
           size={14}
-          className="pointer-events-none absolute left-2.5 text-muted-fg/80 dark:text-zinc-300 transition-colors"
+          className="pointer-events-none absolute left-2.5 text-muted-fg/80 transition-colors"
         />
         <input
           ref={inputRef}
@@ -87,13 +87,13 @@ export function SearchTypewriter() {
             inputClass,
             "h-8.5 w-36 pl-8 pr-8 text-base md:text-xs rounded-xl lg:w-40 xl:w-48 2xl:w-56",
             "bg-bg-subtle/70 border-border/70 placeholder:text-muted-fg/75",
-            "dark:bg-white/[0.08] dark:hover:bg-white/[0.12] dark:border-white/20 dark:hover:border-white/35 dark:text-zinc-100 dark:placeholder:text-zinc-400",
-            "focus:bg-card dark:focus:bg-white/[0.12] focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all shadow-xs",
+            "",
+            "focus:bg-card focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all shadow-xs",
           )}
           data-testid="input-search"
         />
         <kbd
-          className="pointer-events-none absolute right-2.5 hidden xl:inline-flex items-center px-1.5 py-0.5 text-3xs font-mono font-medium text-muted-fg/80 dark:text-zinc-400 bg-black/5 dark:bg-white/10 rounded border border-border/80 dark:border-white/15"
+          className="pointer-events-none absolute right-2.5 hidden xl:inline-flex items-center px-1.5 py-0.5 text-3xs font-mono font-medium text-muted-fg/80 bg-code-bg rounded border border-border/80"
           aria-hidden="true"
         >
           /

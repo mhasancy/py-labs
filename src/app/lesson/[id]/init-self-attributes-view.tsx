@@ -200,13 +200,13 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
       label: "2. __init__ configures",
       code: "Entity.__init__(obj, name='goblin')\n# obj.name = 'goblin'",
       desc: "Python then calls __init__ on the freshly allocated object, passing it in as self. __init__ sets up attributes — it never creates the object itself.",
-      cls: "border-amber-500/60 bg-amber-500/15 text-amber-600 dark:text-amber-300",
+      cls: "border-ctp-yellow/60 bg-ctp-yellow/15 text-ctp-yellow",
     },
     return: {
       label: "3. __init__ must return None",
       code: "def __init__(self):\n  return 5  # TypeError!",
       desc: "__init__ is only allowed to return None. Returning anything else raises a TypeError immediately, because Python expects __init__ to configure, not produce, a value.",
-      cls: "border-violet-500/60 bg-violet-500/15 text-violet-600 dark:text-violet-300",
+      cls: "border-ctp-mauve/60 bg-ctp-mauve/15 text-ctp-mauve",
     },
   };
 
@@ -222,7 +222,7 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
     unbound: {
       label: "Unbound class calls",
       icon: GitBranch,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "Worker.execute(w, 'backup')", desc: "The exact same call, desugared — calling the method on the class requires passing the instance explicitly as the first argument." },
       ],
@@ -230,7 +230,7 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
     identity: {
       label: "Identity & typing",
       icon: Sliders,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "id(obj)", desc: "Returns the object's memory address in CPython — a stable identity for the lifetime of the object." },
         { sig: "type(self) / self.__class__", desc: "Both identify the actual runtime class of self, which matters for correct behavior in subclasses." },
@@ -297,14 +297,14 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Beginner</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on Classes &amp; Objects</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -459,34 +459,34 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">__new__</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">__new__</span>
                 <Badge tone="primary" className="text-3xs">Allocator</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Allocates memory and returns the raw instance. Rarely overridden except for immutable types or metaclasses.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">__init__</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">__init__</span>
                 <Badge tone="warn" className="text-3xs">Configurator</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Runs right after __new__, sets up instance attributes. Must always return None.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">self</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">self</span>
                 <Badge tone="neutral" className="text-3xs">Instance ref</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 The instance itself, passed automatically as the first argument to every bound method call.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">id(obj)</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">id(obj)</span>
                 <Badge tone="good" className="text-3xs">Identity</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1005,9 +1005,9 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: self Clicks Once You Desugar It Yourself</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1160,14 +1160,14 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

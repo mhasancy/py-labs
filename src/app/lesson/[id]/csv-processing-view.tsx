@@ -225,7 +225,7 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
     dict: {
       label: "Schema-Aware: DictReader / DictWriter",
       icon: BookMarked,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "csv.DictReader(f)", desc: "Reads the header row as keys; yields each record as a dict, immune to column reordering." },
         { sig: "csv.DictWriter(f, fieldnames=[...])", desc: "Writes dicts to CSV using an explicit, declared column order." },
@@ -294,14 +294,14 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on file-handling, dictionaries</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -431,34 +431,34 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">Dialect</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">Dialect</span>
                 <Badge tone="primary" className="text-3xs">csv.Dialect</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 A named bundle of formatting parameters (delimiter, quoting, line terminator) describing one CSV flavor.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">newline=&apos;&apos;</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">newline=&apos;&apos;</span>
                 <Badge tone="warn" className="text-3xs">open() flag</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Disables universal newline translation so the csv module alone controls line endings.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">QUOTE_MINIMAL</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">QUOTE_MINIMAL</span>
                 <Badge tone="neutral" className="text-3xs">Default</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Quotes only fields containing the delimiter, quote character, or a line terminator.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">restval / restkey</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">restval / restkey</span>
                 <Badge tone="good" className="text-3xs">DictReader</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -502,7 +502,7 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setSplitMode("naive")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer border ${focusRing} ${
                 splitMode === "naive"
-                  ? "bg-bad text-white ring-4 ring-bad/20 scale-105 shadow-md font-bold border-bad"
+                  ? "bg-bad text-primary-fg ring-4 ring-bad/20 scale-105 shadow-md font-bold border-bad"
                   : "bg-card text-bad hover:bg-card/80 border-border"
               }`}
             >
@@ -1062,8 +1062,8 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
                       ? "border-primary bg-primary text-primary-fg shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
                       : "border-border bg-card text-muted-fg hover:text-foreground"
                   }`}
                 >
@@ -1090,10 +1090,10 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
                     if (hasAnswered) {
                       if (isSelected) {
                         btnClass = isCorrect
-                          ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold ring-2 ring-emerald-500/30"
-                          : "border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300 font-bold ring-2 ring-rose-500/30";
+                          ? "border-ctp-green bg-ctp-green/10 text-ctp-green font-bold ring-2 ring-ctp-green/30"
+                          : "border-ctp-red bg-ctp-red/10 text-ctp-red font-bold ring-2 ring-ctp-red/30";
                       } else if (isTargetCorrect) {
-                        btnClass = "border-emerald-500/70 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300 font-semibold";
+                        btnClass = "border-ctp-green/70 bg-ctp-green/5 text-ctp-green font-semibold";
                       } else {
                         btnClass = "border-border/50 bg-bg-subtle/20 text-muted-fg opacity-60";
                       }
@@ -1116,7 +1116,7 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
                   })}
                 </div>
                 {hasAnswered && (
-                  <div className={`rounded-2xl border p-4 sm:p-5 space-y-2 ${isCorrect ? "border-emerald-500/30 bg-emerald-500/5" : "border-primary/25 bg-primary/5"}`}>
+                  <div className={`rounded-2xl border p-4 sm:p-5 space-y-2 ${isCorrect ? "border-ctp-green/30 bg-ctp-green/5" : "border-primary/25 bg-primary/5"}`}>
                     <p className="text-xs sm:text-sm leading-relaxed">{renderCodePills(currentQ.explain)}</p>
                   </div>
                 )}
@@ -1159,9 +1159,9 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: CSV Fluency Builds Fast</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1339,14 +1339,14 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

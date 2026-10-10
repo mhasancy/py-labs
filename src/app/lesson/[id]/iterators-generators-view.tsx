@@ -200,13 +200,13 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
       label: "next(it) -> __next__",
       code: "next(stepper)  # -> 0\nnext(stepper)  # -> 3",
       desc: "Each call to next() advances the iterator's internal state by one step and returns the current value.",
-      cls: "border-cyan-500/60 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300",
+      cls: "border-ctp-sapphire/60 bg-ctp-sapphire/15 text-ctp-sapphire",
     },
     stop: {
       label: "Exhaustion -> StopIteration",
       code: "next(stepper)  # keeps going...\n# once current >= stop:\nraise StopIteration",
       desc: "When there are no more items, __next__ raises StopIteration — the for-loop catches this signal silently to end the loop.",
-      cls: "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-300",
+      cls: "border-ctp-red/60 bg-ctp-red/15 text-ctp-red",
     },
   };
 
@@ -222,7 +222,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
     iterator: {
       label: "Iterator contract",
       icon: GitBranch,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "__next__(self) -> item", desc: "Maintains state, returns the next item, and raises StopIteration when exhausted." },
         { sig: "__iter__(self) -> self", desc: "An iterator must return itself here, so it can be used anywhere an iterable is expected." },
@@ -231,7 +231,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
     helpers: {
       label: "Built-in helpers",
       icon: Sliders,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "next(it, default)", desc: "Safe consumption pattern — returns default instead of raising StopIteration when exhausted." },
         { sig: "iter(callable, sentinel)", desc: "Two-argument sentinel form: calls callable() repeatedly until it returns sentinel." },
@@ -299,14 +299,14 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on Dunder Methods</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -463,34 +463,34 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">__iter__</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">__iter__</span>
                 <Badge tone="primary" className="text-3xs">Iterable</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Returns a fresh iterator object — required by every collection that supports for-loops.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">__next__</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">__next__</span>
                 <Badge tone="warn" className="text-3xs">Iterator</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Advances state and returns the next value, or raises StopIteration when exhausted.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">StopIteration</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">StopIteration</span>
                 <Badge tone="neutral" className="text-3xs">Signal</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 The exception a for-loop silently catches to know an iterator has been fully consumed.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">enumerate()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">enumerate()</span>
                 <Badge tone="good" className="text-3xs">Helper</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1009,9 +1009,9 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Iterators Click Once You Trace One By Hand</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1164,14 +1164,14 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

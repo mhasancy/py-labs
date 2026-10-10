@@ -198,7 +198,7 @@ export function QuizRunner({
 
     return (
       <Card className="space-y-3 p-6 text-center" data-testid="quiz-locked">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ctp-yellow/10 text-ctp-yellow">
           <Lock className="h-6 w-6" />
         </div>
         <h2 className="text-xl font-semibold">{title}</h2>

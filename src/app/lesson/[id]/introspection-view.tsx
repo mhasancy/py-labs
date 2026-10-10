@@ -268,16 +268,16 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
                   <div className="text-xs font-semibold uppercase text-primary">__name__</div>
                   <div className="text-xs text-muted-fg">Birth Certificate</div>
                 </div>
-                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-emerald-400">__doc__</div>
+                <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-ctp-green">__doc__</div>
                   <div className="text-xs text-muted-fg">Instruction Manual</div>
                 </div>
-                <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-blue-400">__annotations__</div>
+                <div className="rounded-lg border border-ctp-blue/20 bg-ctp-blue/5 p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-ctp-blue">__annotations__</div>
                   <div className="text-xs text-muted-fg">Type Schema Blueprint</div>
                 </div>
-                <div className="rounded-lg border border-purple-500/20 bg-purple-500/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-purple-400">__code__</div>
+                <div className="rounded-lg border border-ctp-mauve/20 bg-ctp-mauve/5 p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-ctp-mauve">__code__</div>
                   <div className="text-xs text-muted-fg">Compiled Bytecode</div>
                 </div>
               </div>
@@ -306,13 +306,13 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
           <div className="rounded-xl border border-border/80 bg-muted/10 p-4 space-y-2">
-            <span className="font-mono text-xs font-bold text-emerald-400">callable(obj)</span>
+            <span className="font-mono text-xs font-bold text-ctp-green">callable(obj)</span>
             <p className="text-xs text-muted-fg leading-relaxed">
               Tests if an object implements <code>__call__</code>. Returns <code>True</code> for functions, methods, classes, and instances with a call method.
             </p>
           </div>
           <div className="rounded-xl border border-border/80 bg-muted/10 p-4 space-y-2">
-            <span className="font-mono text-xs font-bold text-blue-400">getattr(obj, name, default)</span>
+            <span className="font-mono text-xs font-bold text-ctp-blue">getattr(obj, name, default)</span>
             <p className="text-xs text-muted-fg leading-relaxed">
               Dynamically retrieves attribute value by string name with safe fallback default, preventing unhandled <code>AttributeError</code> exceptions.
             </p>
@@ -341,19 +341,19 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
               </p>
             </div>
             <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-blue-400">2. MRO Traversal (isinstance)</div>
+              <div className="text-xs font-semibold text-ctp-blue">2. MRO Traversal (isinstance)</div>
               <p className="text-xs text-muted-fg">
                 <code>isinstance(obj, Class)</code> scans the object&apos;s class tuple in <code>__mro__</code> (Method Resolution Order). If <code>Class</code> appears anywhere in the hierarchy, it returns <code>True</code>.
               </p>
             </div>
             <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-amber-400">3. PyObject_GetAttr Pipeline</div>
+              <div className="text-xs font-semibold text-ctp-yellow">3. PyObject_GetAttr Pipeline</div>
               <p className="text-xs text-muted-fg">
                 <code>getattr()</code> invokes <code>PyObject_GetAttr</code>: checks class descriptors, checks instance <code>__dict__</code>, falls back to <code>__getattr__</code>, and returns fallback default on <code>AttributeError</code>.
               </p>
             </div>
             <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-purple-400">4. Zero-Cost Runtime Annotations</div>
+              <div className="text-xs font-semibold text-ctp-mauve">4. Zero-Cost Runtime Annotations</div>
               <p className="text-xs text-muted-fg">
                 Function annotations are evaluated at compile time and stored in <code>__annotations__</code>. CPython performs zero runtime type enforcement, incurring 0ns CPU overhead during execution.
               </p>
@@ -394,29 +394,29 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
                 <td className="p-3 font-sans font-medium text-fg">isinstance()</td>
                 <td className="p-3">isinstance(x, (A, B))</td>
                 <td className="p-3 font-sans text-muted-fg">Inheritance &amp; subclass validation</td>
-                <td className="p-3 text-emerald-400">bool</td>
+                <td className="p-3 text-ctp-green">bool</td>
                 <td className="p-3 text-muted-fg">Returns False</td>
               </tr>
               <tr className="hover:bg-muted/10">
                 <td className="p-3 font-sans font-medium text-fg">callable()</td>
                 <td className="p-3">callable(obj)</td>
                 <td className="p-3 font-sans text-muted-fg">Invocation capability check</td>
-                <td className="p-3 text-emerald-400">bool</td>
+                <td className="p-3 text-ctp-green">bool</td>
                 <td className="p-3 text-muted-fg">Returns False</td>
               </tr>
               <tr className="hover:bg-muted/10">
                 <td className="p-3 font-sans font-medium text-fg">hasattr()</td>
                 <td className="p-3">hasattr(obj, &apos;attr&apos;)</td>
                 <td className="p-3 font-sans text-muted-fg">Attribute existence query</td>
-                <td className="p-3 text-emerald-400">bool</td>
+                <td className="p-3 text-ctp-green">bool</td>
                 <td className="p-3 text-muted-fg">Catches AttributeError &rarr; False</td>
               </tr>
               <tr className="hover:bg-muted/10">
                 <td className="p-3 font-sans font-medium text-fg">getattr()</td>
                 <td className="p-3">getattr(obj, &apos;attr&apos;, default)</td>
                 <td className="p-3 font-sans text-muted-fg">Dynamic attribute retrieval</td>
-                <td className="p-3 text-blue-400">Any</td>
-                <td className="p-3 text-amber-400">Returns default (or raises)</td>
+                <td className="p-3 text-ctp-blue">Any</td>
+                <td className="p-3 text-ctp-yellow">Returns default (or raises)</td>
               </tr>
             </tbody>
           </table>
@@ -450,7 +450,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
                   <strong>Notes: </strong> {row.fallback}
                 </div>
               </div>
-              <div className="font-mono text-xs text-muted-fg bg-black/30 px-3 py-1.5 rounded-lg border border-border/50">
+              <div className="font-mono text-xs text-muted-fg bg-code-bg px-3 py-1.5 rounded-lg border border-border/50">
                 <code>Return: {row.return_type}</code>
               </div>
             </div>
@@ -538,7 +538,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Introspection Telemetry Board */}
-          <div className="rounded-xl border border-border/70 bg-black/40 p-4 space-y-4 font-mono text-xs">
+          <div className="rounded-xl border border-border/70 bg-code-bg p-4 space-y-4 font-mono text-xs">
             <div className="text-primary font-bold border-b border-border/50 pb-2">
               TARGET: {currentSpec.label}
             </div>
@@ -546,7 +546,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <div>
                 <span className="text-muted-fg">type(target): </span>
-                <span className="text-emerald-400">{currentSpec.type}</span>
+                <span className="text-ctp-green">{currentSpec.type}</span>
               </div>
               <div>
                 <span className="text-muted-fg">callable(target): </span>
@@ -562,11 +562,11 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
               </div>
               <div>
                 <span className="text-muted-fg">target.__doc__: </span>
-                <span className="text-amber-300">&quot;{currentSpec.docstring}&quot;</span>
+                <span className="text-ctp-yellow">&quot;{currentSpec.docstring}&quot;</span>
               </div>
               <div>
                 <span className="text-muted-fg">hasattr(target, &apos;__code__&apos;): </span>
-                <span className="text-purple-400">{currentSpec.has_code}</span>
+                <span className="text-ctp-mauve">{currentSpec.has_code}</span>
               </div>
             </div>
 
@@ -574,7 +574,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
               <div className="border-t border-border/50 pt-3 space-y-1">
                 <div>
                   <span className="text-muted-fg">target.__annotations__: </span>
-                  <span className="text-blue-300">{currentSpec.annotations}</span>
+                  <span className="text-ctp-blue">{currentSpec.annotations}</span>
                 </div>
                 <div>
                   <span className="text-muted-fg">__code__.co_varnames: </span>
@@ -635,7 +635,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Dispatch Log Terminal */}
-          <div className="rounded-xl border border-border/70 bg-black/40 p-4 space-y-2 font-mono text-xs">
+          <div className="rounded-xl border border-border/70 bg-code-bg p-4 space-y-2 font-mono text-xs">
             <div className="text-muted-fg text-[11px] uppercase tracking-wider border-b border-border/50 pb-1">
               Dispatch Telemetry Log
             </div>
@@ -649,8 +649,8 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
                   key={idx}
                   className={`p-2 rounded text-xs ${
                     log.includes("SUCCESS")
-                      ? "bg-emerald-500/10 text-emerald-300"
-                      : "bg-red-500/10 text-red-300"
+                      ? "bg-ctp-green/10 text-ctp-green"
+                      : "bg-ctp-red/10 text-ctp-red"
                   }`}
                 >
                   {log}
@@ -664,7 +664,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
       {/* 09 / Anti-Patterns */}
       <section id="anti-patterns" className="space-y-6">
         <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <AlertTriangle className="text-amber-400" size={20} />
+          <AlertTriangle className="text-ctp-yellow" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-fg">
             09 / Common Anti-Patterns &amp; Pitfalls
           </h2>
@@ -674,9 +674,9 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
           {pitfalls.map((pitfall: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5"
+              className="space-y-3 rounded-2xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-5"
             >
-              <div className="flex items-center gap-2 text-amber-400 font-semibold text-sm">
+              <div className="flex items-center gap-2 text-ctp-yellow font-semibold text-sm">
                 <Bug size={16} />
                 <span>{pitfall.name || pitfall.title}</span>
               </div>
@@ -685,18 +685,18 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
               </p>
               <div className="space-y-2">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-red-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-ctp-red">
                     Flawed Implementation
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-lg bg-black/40 p-2.5 font-mono text-[11px] text-red-300">
+                  <pre className="mt-1 overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-ctp-red">
                     {pitfall.bad_code}
                   </pre>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-ctp-green">
                     Correct Pattern
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-lg bg-black/40 p-2.5 font-mono text-[11px] text-emerald-300">
+                  <pre className="mt-1 overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-ctp-green">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -723,11 +723,11 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
             >
               <div className="font-semibold text-sm text-fg">{ec.case}</div>
               <p className="text-xs text-muted-fg leading-relaxed">{ec.behavior}</p>
-              <pre className="overflow-x-auto rounded-lg bg-black/40 p-2.5 font-mono text-[11px] text-fg">
+              <pre className="overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-fg">
                 {ec.example}
               </pre>
               {ec.output && (
-                <div className="text-[11px] text-muted-fg font-mono bg-black/20 p-2 rounded">
+                <div className="text-[11px] text-muted-fg font-mono bg-code-bg p-2 rounded">
                   Output: {ec.output.trim()}
                 </div>
               )}
@@ -780,13 +780,13 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
               </p>
             </div>
             <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-emerald-400">Rule 2: Cache Signatures</span>
+              <span className="text-xs font-bold text-ctp-green">Rule 2: Cache Signatures</span>
               <p className="text-xs text-muted-fg">
                 <code>inspect.signature()</code> is computationally expensive. Cache parsed parameter signatures on startup if building an API router or dependency injector.
               </p>
             </div>
             <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-blue-400">Rule 3: Trust Type Checkers</span>
+              <span className="text-xs font-bold text-ctp-blue">Rule 3: Trust Type Checkers</span>
               <p className="text-xs text-muted-fg">
                 Use type hints for static analysis with <code>mypy</code> and IDE autocompletion rather than writing manual runtime <code>isinstance()</code> checks on every argument.
               </p>
@@ -861,8 +861,8 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
                     <span
                       className={`shrink-0 rounded px-2 py-0.5 text-xs font-semibold ${
                         isCorrect
-                          ? "bg-emerald-500/15 text-emerald-400"
-                          : "bg-red-500/15 text-red-400"
+                          ? "bg-ctp-green/15 text-ctp-green"
+                          : "bg-ctp-red/15 text-ctp-red"
                       }`}
                     >
                       {isCorrect ? "Correct" : "Try Again"}
@@ -878,8 +878,8 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
                       "border-border/70 bg-bg text-muted-fg hover:border-primary/50 hover:text-fg";
                     if (isChosen) {
                       optStyle = isCorrect
-                        ? "border-emerald-500 bg-emerald-500/15 text-emerald-300 font-semibold"
-                        : "border-red-500 bg-red-500/15 text-red-300 font-semibold";
+                        ? "border-ctp-green bg-ctp-green/15 text-ctp-green font-semibold"
+                        : "border-ctp-red bg-ctp-red/15 text-ctp-red font-semibold";
                     }
 
                     return (
@@ -908,7 +908,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
 
                 {/* Explanation */}
                 {isRevealed && (
-                  <div className="rounded-xl border border-border/60 bg-black/30 p-3.5 text-xs text-muted-fg leading-relaxed">
+                  <div className="rounded-xl border border-border/60 bg-code-bg p-3.5 text-xs text-muted-fg leading-relaxed">
                     <span className="font-semibold text-fg">Explanation: </span>
                     {qItem.explain}
                   </div>
@@ -957,7 +957,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
                     Starter Code
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-xl bg-black/40 p-3 font-mono text-xs text-fg">
+                  <pre className="mt-1 overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-xs text-fg">
                     {ex.starter_code}
                   </pre>
                 </div>
@@ -967,7 +967,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
                     Automated Verification Assertions
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-xl bg-black/40 p-3 font-mono text-xs text-emerald-400">
+                  <pre className="mt-1 overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-xs text-ctp-green">
                     {ex.tests}
                   </pre>
                 </div>
@@ -1009,18 +1009,18 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {isHintRevealed && (
-                  <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-300">
+                  <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/10 p-3 text-xs text-ctp-yellow">
                     <strong>Hint: </strong>
                     {ex.hint}
                   </div>
                 )}
 
                 {isSolRevealed && (
-                  <div className="space-y-2 rounded-xl border border-emerald-500/30 bg-black/40 p-4">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                  <div className="space-y-2 rounded-xl border border-ctp-green/30 bg-code-bg p-4">
+                    <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
                       Official Reference Solution
                     </span>
-                    <pre className="overflow-x-auto font-mono text-xs text-emerald-300">
+                    <pre className="overflow-x-auto font-mono text-xs text-ctp-green">
                       {ex.solution_code}
                     </pre>
                   </div>
@@ -1046,7 +1046,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
               key={idx}
               className="space-y-2 rounded-xl border border-border/80 bg-muted/15 p-4"
             >
-              <span className="text-xs font-bold text-red-400">
+              <span className="text-xs font-bold text-ctp-red">
                 Issue: {scenario.scenario}
               </span>
               <div className="text-xs text-muted-fg">
@@ -1057,7 +1057,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
                 <strong>Root Cause: </strong>
                 {scenario.cause}
               </div>
-              <div className="rounded-lg bg-emerald-500/10 p-2.5 text-xs text-emerald-300">
+              <div className="rounded-lg bg-ctp-green/10 p-2.5 text-xs text-ctp-green">
                 <strong>Resolution: </strong>
                 {scenario.resolution}
               </div>
@@ -1089,10 +1089,10 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Capstone Milestone Banner */}
-        <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-primary/10 to-transparent p-6 sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border border-ctp-yellow/30 bg-gradient-to-r from-ctp-yellow/10 via-primary/10 to-transparent p-6 sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-amber-400 font-bold text-sm uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-ctp-yellow font-bold text-sm uppercase tracking-wider">
                 <Trophy size={18} />
                 <span>Module 05 Milestone Achieved</span>
               </div>

@@ -250,13 +250,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "total = price + tax",
       sampleOutput: "AST: BinOp(left=Name(id='price'), op=Add(), right=Name(id='tax'))",
       snippet: "total = price + tax (BinOp)",
-      btnActive: "border-cyan-500/60 bg-cyan-500/15 ring-2 ring-cyan-500/25 shadow-xs text-cyan-600 dark:text-cyan-300",
-      btnInactive: "border-cyan-500/25 bg-cyan-500/[0.03] hover:bg-cyan-500/10 hover:border-cyan-500/50 text-foreground",
-      numActive: "bg-cyan-500 text-white dark:bg-cyan-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/25 font-bold",
-      badgeClass: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30",
-      cardStyle: "border-cyan-500/30 border-l-4 border-l-cyan-400 bg-cyan-500/[0.04] dark:bg-cyan-500/[0.08]",
-      pillStyle: "border-cyan-500/30 bg-card/90 text-cyan-600 dark:text-cyan-300",
+      btnActive: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire",
+      btnInactive: "border-ctp-sapphire/25 bg-ctp-sapphire/[0.03] hover:bg-ctp-sapphire/10 hover:border-ctp-sapphire/50 text-foreground",
+      numActive: "bg-ctp-sapphire text-primary-fg font-bold",
+      numInactive: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/25 font-bold",
+      badgeClass: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/30",
+      cardStyle: "border-ctp-sapphire/30 border-l-4 border-l-ctp-sapphire bg-ctp-sapphire/[0.04]",
+      pillStyle: "border-ctp-sapphire/30 bg-card/90 text-ctp-sapphire",
     },
     {
       step: 2,
@@ -267,13 +267,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "type(price).__add__(price, tax)",
       sampleOutput: "Result: 161.95 (Dispatched via PyFloatObject.nb_add)",
       snippet: "type(a).__add__(a, b) -> Result",
-      btnActive: "border-violet-500/60 bg-violet-500/15 ring-2 ring-violet-500/25 shadow-xs text-violet-600 dark:text-violet-300",
-      btnInactive: "border-violet-500/25 bg-violet-500/[0.03] hover:bg-violet-500/10 hover:border-violet-500/50 text-foreground",
-      numActive: "bg-violet-500 text-white dark:bg-violet-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/25 font-bold",
-      badgeClass: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30",
-      cardStyle: "border-violet-500/30 border-l-4 border-l-violet-400 bg-violet-500/[0.04] dark:bg-violet-500/[0.08]",
-      pillStyle: "border-violet-500/30 bg-card/90 text-violet-600 dark:text-violet-300",
+      btnActive: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve",
+      btnInactive: "border-ctp-mauve/25 bg-ctp-mauve/[0.03] hover:bg-ctp-mauve/10 hover:border-ctp-mauve/50 text-foreground",
+      numActive: "bg-ctp-mauve text-primary-fg font-bold",
+      numInactive: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/25 font-bold",
+      badgeClass: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/30",
+      cardStyle: "border-ctp-mauve/30 border-l-4 border-l-ctp-mauve bg-ctp-mauve/[0.04]",
+      pillStyle: "border-ctp-mauve/30 bg-card/90 text-ctp-mauve",
     },
     {
       step: 3,
@@ -284,13 +284,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "type(b).__radd__(b, a)",
       sampleOutput: "Reflected call succeeds or raises TypeError: unsupported operand type(s)",
       snippet: "type(b).__radd__(b, a) -> Fallback",
-      btnActive: "border-amber-500/60 bg-amber-500/15 ring-2 ring-amber-500/25 shadow-xs text-amber-700 dark:text-amber-300",
-      btnInactive: "border-amber-500/25 bg-amber-500/[0.03] hover:bg-amber-500/10 hover:border-amber-500/50 text-foreground",
-      numActive: "bg-amber-500 text-white dark:bg-amber-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 font-bold",
-      badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30",
-      cardStyle: "border-amber-500/30 border-l-4 border-l-amber-400 bg-amber-500/[0.04] dark:bg-amber-500/[0.08]",
-      pillStyle: "border-amber-500/30 bg-card/90 text-amber-700 dark:text-amber-300",
+      btnActive: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow",
+      btnInactive: "border-ctp-yellow/25 bg-ctp-yellow/[0.03] hover:bg-ctp-yellow/10 hover:border-ctp-yellow/50 text-foreground",
+      numActive: "bg-ctp-yellow text-primary-fg font-bold",
+      numInactive: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/25 font-bold",
+      badgeClass: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/30",
+      cardStyle: "border-ctp-yellow/30 border-l-4 border-l-ctp-yellow bg-ctp-yellow/[0.04]",
+      pillStyle: "border-ctp-yellow/30 bg-card/90 text-ctp-yellow",
     },
     {
       step: 4,
@@ -301,13 +301,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'user = cached_user or fetch_db()',
       sampleOutput: "CPython skips fetch_db() completely if cached_user is truthy!",
       snippet: "JUMP_IF_TRUE_OR_POP -> Return 'a'",
-      btnActive: "border-emerald-500/60 bg-emerald-500/15 ring-2 ring-emerald-500/25 shadow-xs text-emerald-600 dark:text-emerald-300",
-      btnInactive: "border-emerald-500/25 bg-emerald-500/[0.03] hover:bg-emerald-500/10 hover:border-emerald-500/50 text-foreground",
-      numActive: "bg-emerald-500 text-white dark:bg-emerald-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25 font-bold",
-      badgeClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30",
-      cardStyle: "border-emerald-500/30 border-l-4 border-l-emerald-400 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.08]",
-      pillStyle: "border-emerald-500/30 bg-card/90 text-emerald-600 dark:text-emerald-300",
+      btnActive: "border-ctp-green/60 bg-ctp-green/15 ring-2 ring-ctp-green/25 shadow-xs text-ctp-green",
+      btnInactive: "border-ctp-green/25 bg-ctp-green/[0.03] hover:bg-ctp-green/10 hover:border-ctp-green/50 text-foreground",
+      numActive: "bg-ctp-green text-primary-fg font-bold",
+      numInactive: "bg-ctp-green/15 text-ctp-green border border-ctp-green/25 font-bold",
+      badgeClass: "bg-ctp-green/15 text-ctp-green border border-ctp-green/30",
+      cardStyle: "border-ctp-green/30 border-l-4 border-l-ctp-green bg-ctp-green/[0.04]",
+      pillStyle: "border-ctp-green/30 bg-card/90 text-ctp-green",
     },
   ];
 
@@ -320,11 +320,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Floor Division (//): Truncates fractional parts towards negative infinity (-inf), returning int for integer inputs (e.g. 10 // 2 produces 5, but -7 // 2 produces -4).",
       highlight: "In Python, floor division rounds down towards -inf, NOT towards zero as in C or Java. Use int(a / b) if truncation towards zero is desired.",
       tag: "Division Semantics",
-      dotClass: "bg-cyan-500",
-      activeTabClass: "border-cyan-500/60 bg-cyan-500/15 ring-2 ring-cyan-500/25 shadow-xs text-cyan-600 dark:text-cyan-300 font-bold",
-      pillClass: "border-cyan-500/20 bg-cyan-500/5 text-cyan-600 dark:text-cyan-300",
-      colorBorder: "border-cyan-500/30",
-      colorBg: "bg-cyan-500/5",
+      dotClass: "bg-ctp-sapphire",
+      activeTabClass: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire font-bold",
+      pillClass: "border-ctp-sapphire/20 bg-ctp-sapphire/5 text-ctp-sapphire",
+      colorBorder: "border-ctp-sapphire/30",
+      colorBg: "bg-ctp-sapphire/5",
     },
     {
       title: "Value Equality (==) vs Object Identity (is)",
@@ -333,11 +333,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Identity (is): Checks whether two variables point to the exact same physical memory address in RAM (id(a) == id(b)). Use exclusively for singletons like None.",
       highlight: "Never use 'is' to compare numbers or strings. While small integers (-5 to 256) share cached addresses, numbers outside this range fail identity tests.",
       tag: "Comparison Precision",
-      dotClass: "bg-violet-500",
-      activeTabClass: "border-violet-500/60 bg-violet-500/15 ring-2 ring-violet-500/25 shadow-xs text-violet-600 dark:text-violet-300 font-bold",
-      pillClass: "border-violet-500/20 bg-violet-500/5 text-violet-600 dark:text-violet-300",
-      colorBorder: "border-violet-500/30",
-      colorBg: "bg-violet-500/5",
+      dotClass: "bg-ctp-mauve",
+      activeTabClass: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve font-bold",
+      pillClass: "border-ctp-mauve/20 bg-ctp-mauve/5 text-ctp-mauve",
+      colorBorder: "border-ctp-mauve/30",
+      colorBg: "bg-ctp-mauve/5",
     },
     {
       title: "Logical Operators (and/or) vs Bitwise (&/|)",
@@ -346,11 +346,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Bitwise (&, |): Perform low-level bit-by-bit manipulation on binary integer representations, always evaluating both sides without short-circuiting.",
       highlight: "Using & or | in conditional statements disables short-circuit evaluation, risking AttributeError or ZeroDivisionError if the right side is guarded.",
       tag: "Boolean vs Binary",
-      dotClass: "bg-amber-500",
-      activeTabClass: "border-amber-500/60 bg-amber-500/15 ring-2 ring-amber-500/25 shadow-xs text-amber-700 dark:text-amber-300 font-bold",
-      pillClass: "border-amber-500/20 bg-amber-500/5 text-amber-700 dark:text-amber-300",
-      colorBorder: "border-amber-500/30",
-      colorBg: "bg-amber-500/5",
+      dotClass: "bg-ctp-yellow",
+      activeTabClass: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow font-bold",
+      pillClass: "border-ctp-yellow/20 bg-ctp-yellow/5 text-ctp-yellow",
+      colorBorder: "border-ctp-yellow/30",
+      colorBg: "bg-ctp-yellow/5",
     },
     {
       title: "Membership (in) on Lists vs Sets/Dicts",
@@ -359,11 +359,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Hash-Table (in set/dict): Executes instantaneous O(1) hash lookup. Checking membership on 1,000,000 items takes constant time under 50 nanoseconds.",
       highlight: "Convert high-frequency lookup lists to sets (allowed_roles = set(roles)) to prevent severe O(n) algorithmic bottlenecks in API filters.",
       tag: "Complexity Scaling",
-      dotClass: "bg-emerald-500",
-      activeTabClass: "border-emerald-500/60 bg-emerald-500/15 ring-2 ring-emerald-500/25 shadow-xs text-emerald-600 dark:text-emerald-300 font-bold",
-      pillClass: "border-emerald-500/20 bg-emerald-500/5 text-emerald-600 dark:text-emerald-300",
-      colorBorder: "border-emerald-500/30",
-      colorBg: "bg-emerald-500/5",
+      dotClass: "bg-ctp-green",
+      activeTabClass: "border-ctp-green/60 bg-ctp-green/15 ring-2 ring-ctp-green/25 shadow-xs text-ctp-green font-bold",
+      pillClass: "border-ctp-green/20 bg-ctp-green/5 text-ctp-green",
+      colorBorder: "border-ctp-green/30",
+      colorBg: "bg-ctp-green/5",
     },
   ];
 
@@ -441,14 +441,14 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Beginner Friendly</div>
             <div className="text-xs text-muted-fg mt-0.5">Step-by-step guidance</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -562,13 +562,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-violet-500/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-ctp-mauve flex items-center gap-1.5">
                     <Sliders size={14} />
                     2. Knuth&apos;s Floor Invariant
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-mauve/10 text-ctp-mauve border border-ctp-mauve/20">
                     Floor &amp; Modulo
                   </span>
                 </div>
@@ -577,13 +577,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-emerald-500/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-green/40 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
                     <Zap size={14} />
                     3. Short-Circuit Bytecode
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
                     Jump Optimizations
                   </span>
                 </div>
@@ -619,7 +619,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 Integer Division &amp; Chained Comparisons: C/Java vs. Python
               </h3>
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-ctp-green/30 bg-ctp-green/10 px-3 py-1.5 text-xs text-ctp-green font-semibold">
               <Zap size={13} />
               <span>Mathematical Invariance</span>
             </div>
@@ -639,8 +639,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 </div>
                 <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-fg leading-relaxed overflow-x-auto">
                   <div className="text-muted-fg/60">{"// Truncates toward zero: -7 / 2 is -3"}</div>
-                  <div><span className="text-violet-500 font-semibold">int</span> q = -7 / 2; <span className="text-bad font-semibold">{"// -3"}</span></div>
-                  <div><span className="text-violet-500 font-semibold">int</span> r = -7 % 2; <span className="text-bad font-semibold">{"// -1 (Negative remainder!)"}</span></div>
+                  <div><span className="text-ctp-mauve font-semibold">int</span> q = -7 / 2; <span className="text-bad font-semibold">{"// -3"}</span></div>
+                  <div><span className="text-ctp-mauve font-semibold">int</span> r = -7 % 2; <span className="text-bad font-semibold">{"// -1 (Negative remainder!)"}</span></div>
                   <div className="text-muted-fg/60 mt-1">{"// Verbose range check:"}</div>
                   <div>if (age &gt;= 18 &amp;&amp; age &lt;= 65) ...</div>
                 </div>
@@ -651,17 +651,17 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* The Python Way */}
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-3 flex flex-col justify-between">
+            <div className="rounded-2xl border border-ctp-green/30 bg-ctp-green/5 p-5 space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-emerald-600 dark:text-emerald-400">The Python Way</span>
-                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">Knuth Floor &amp; Chained Syntax</span>
+                  <span className="text-ctp-green">The Python Way</span>
+                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-ctp-green/10 border border-ctp-green/25 text-ctp-green">Knuth Floor &amp; Chained Syntax</span>
                 </div>
-                <div className="rounded-xl border border-emerald-500/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
-                  <div className="text-emerald-600 dark:text-emerald-400">{"# Floor division rounds toward -inf"}</div>
+                <div className="rounded-xl border border-ctp-green/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
+                  <div className="text-ctp-green">{"# Floor division rounds toward -inf"}</div>
                   <div>q = -7 // 2 <span className="text-primary font-bold">{"# -4"}</span></div>
-                  <div>r = -7 % 2  <span className="text-emerald-600 font-bold">{"# 1 (Always positive modulo!)"}</span></div>
-                  <div className="text-emerald-600 dark:text-emerald-400 mt-1">{"# Clean chained comparison:"}</div>
+                  <div>r = -7 % 2  <span className="text-ctp-green font-bold">{"# 1 (Always positive modulo!)"}</span></div>
+                  <div className="text-ctp-green mt-1">{"# Clean chained comparison:"}</div>
                   <div className="text-primary font-bold">if 18 &lt;= age &lt;= 65:</div>
                 </div>
               </div>
@@ -693,7 +693,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             {/* Dunder Protocol */}
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">Dunder Protocol</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">Dunder Protocol</span>
                 <Badge tone="primary" className="text-3xs">__add__ / __radd__</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -702,9 +702,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Knuth's Floor Rule */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">Knuth&apos;s Floor Rule</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">Knuth&apos;s Floor Rule</span>
                 <Badge tone="warn" className="text-3xs">Floor Division</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -713,9 +713,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Short-Circuiting */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">Short-Circuiting</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">Short-Circuiting</span>
                 <Badge tone="neutral" className="text-3xs">Jump Bytecode</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -724,9 +724,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Chained Comparisons */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">Chained Comparisons</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">Chained Comparisons</span>
                 <Badge tone="good" className="text-3xs">Single Eval</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -786,8 +786,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("chained")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "chained"
-                  ? "bg-cyan-600 text-white ring-4 ring-cyan-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-cyan-600 dark:text-cyan-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-sapphire text-primary-fg ring-4 ring-ctp-sapphire/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-sapphire hover:bg-card/80 border border-border"
               }`}
             >
               18 &lt;= age &lt;= 65
@@ -799,8 +799,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("conjunction")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "conjunction"
-                  ? "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-amber-500 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-yellow text-primary-fg ring-4 ring-ctp-yellow/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-yellow hover:bg-card/80 border border-border"
               }`}
             >
               and
@@ -812,8 +812,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("relational")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "relational"
-                  ? "bg-violet-600 text-white ring-4 ring-violet-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-violet-600 dark:text-violet-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-mauve text-primary-fg ring-4 ring-ctp-mauve/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-mauve hover:bg-card/80 border border-border"
               }`}
             >
               balance &gt;= 500
@@ -825,8 +825,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("membership")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "membership"
-                  ? "bg-emerald-600 text-white ring-4 ring-emerald-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-emerald-600 dark:text-emerald-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-green text-primary-fg ring-4 ring-ctp-green/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-green hover:bg-card/80 border border-border"
               }`}
             >
               role in ROLES
@@ -862,9 +862,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">18 &lt;= age &lt;= 65</span>
+                    <span className="font-mono text-sm font-bold text-ctp-sapphire bg-ctp-sapphire/10 px-2 py-0.5 rounded border border-ctp-sapphire/20">18 &lt;= age &lt;= 65</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-cyan-600 dark:text-cyan-400 font-bold">chained relational comparison</strong> (Single-Eval Range)
+                      is the <strong className="text-ctp-sapphire font-bold">chained relational comparison</strong> (Single-Eval Range)
                     </span>
                   </div>
                   <Badge tone="good" className="text-xs font-mono">Range Contract</Badge>
@@ -885,9 +885,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">and</span>
+                    <span className="font-mono text-sm font-bold text-ctp-yellow bg-ctp-yellow/10 px-2 py-0.5 rounded border border-ctp-yellow/20">and</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-amber-500 font-bold">short-circuit logical conjunction</strong> (Jump Gate)
+                      is the <strong className="text-ctp-yellow font-bold">short-circuit logical conjunction</strong> (Jump Gate)
                     </span>
                   </div>
                   <Badge tone="warn" className="text-xs font-mono">Short-Circuit</Badge>
@@ -908,9 +908,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-violet-600 dark:text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded border border-violet-500/20">balance &gt;= 500</span>
+                    <span className="font-mono text-sm font-bold text-ctp-mauve bg-ctp-mauve/10 px-2 py-0.5 rounded border border-ctp-mauve/20">balance &gt;= 500</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-violet-600 dark:text-violet-400 font-bold">relational boundary test</strong> (Numerical Threshold)
+                      is the <strong className="text-ctp-mauve font-bold">relational boundary test</strong> (Numerical Threshold)
                     </span>
                   </div>
                   <Badge tone="neutral" className="text-xs font-mono">Dunder __ge__</Badge>
@@ -931,9 +931,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">role in ROLES</span>
+                    <span className="font-mono text-sm font-bold text-ctp-green bg-ctp-green/10 px-2 py-0.5 rounded border border-ctp-green/20">role in ROLES</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-emerald-600 dark:text-emerald-400 font-bold">container membership query</strong> (Dunder __contains__)
+                      is the <strong className="text-ctp-green font-bold">container membership query</strong> (Dunder __contains__)
                     </span>
                   </div>
                   <Badge tone="good" className="text-xs font-mono">Dunder __contains__</Badge>
@@ -955,10 +955,10 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
             {[
               { id: "target", label: "is_eligible", desc: "Result variable", color: "text-primary border-primary bg-primary/10" },
-              { id: "chained", label: "18 <= age <= 65", desc: "Chained range", color: "text-cyan-600 dark:text-cyan-400 border-cyan-500 bg-cyan-500/10" },
-              { id: "conjunction", label: "and", desc: "Short-circuit gate", color: "text-amber-500 border-amber-500 bg-amber-500/10" },
-              { id: "relational", label: "balance >= 500", desc: "Boundary check", color: "text-violet-600 dark:text-violet-400 border-violet-500 bg-violet-500/10" },
-              { id: "membership", label: "role in ROLES", desc: "Container query", color: "text-emerald-600 dark:text-emerald-400 border-emerald-500 bg-emerald-500/10" },
+              { id: "chained", label: "18 <= age <= 65", desc: "Chained range", color: "text-ctp-sapphire border-ctp-sapphire bg-ctp-sapphire/10" },
+              { id: "conjunction", label: "and", desc: "Short-circuit gate", color: "text-ctp-yellow border-ctp-yellow bg-ctp-yellow/10" },
+              { id: "relational", label: "balance >= 500", desc: "Boundary check", color: "text-ctp-mauve border-ctp-mauve bg-ctp-mauve/10" },
+              { id: "membership", label: "role in ROLES", desc: "Container query", color: "text-ctp-green border-ctp-green bg-ctp-green/10" },
             ].map((chip) => (
               <button
                 key={chip.id}
@@ -1063,7 +1063,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-3">
                     <div className="flex items-center gap-2">
-                      <span className={`h-3 w-3 rounded-full ${current.btnActive.includes("cyan") ? "bg-cyan-500" : current.btnActive.includes("violet") ? "bg-violet-500" : current.btnActive.includes("amber") ? "bg-amber-500" : "bg-emerald-500"}`} />
+                      <span className={`h-3 w-3 rounded-full ${current.btnActive.includes("cyan") ? "bg-ctp-sapphire" : current.btnActive.includes("violet") ? "bg-ctp-mauve" : current.btnActive.includes("amber") ? "bg-ctp-yellow" : "bg-ctp-green"}`} />
                       <h3 className="text-base sm:text-lg font-bold text-foreground">
                         Stage {current.step}: {current.title}
                       </h3>
@@ -1250,8 +1250,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="rounded-xl border border-border/80 bg-card p-4 space-y-2 shadow-2xs">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">
-                        <span className="h-2 w-2 rounded-full bg-cyan-400" />
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-ctp-sapphire uppercase tracking-wider">
+                        <span className="h-2 w-2 rounded-full bg-ctp-sapphire" />
                         Option A / Left Boundary
                       </div>
                       <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
@@ -1260,8 +1260,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                     </div>
 
                     <div className="rounded-xl border border-border/80 bg-card p-4 space-y-2 shadow-2xs">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
-                        <span className="h-2 w-2 rounded-full bg-violet-400" />
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-ctp-mauve uppercase tracking-wider">
+                        <span className="h-2 w-2 rounded-full bg-ctp-mauve" />
                         Option B / Right Boundary
                       </div>
                       <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
@@ -1271,7 +1271,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   <div className="rounded-xl border border-border/60 bg-card/90 p-4 flex items-start gap-3 shadow-2xs">
-                    <Zap className="text-amber-500 shrink-0 mt-0.5" size={16} />
+                    <Zap className="text-ctp-yellow shrink-0 mt-0.5" size={16} />
                     <div className="text-xs sm:text-sm text-foreground/90 font-medium leading-relaxed">
                       <strong>Architectural Takeaway:</strong> {current.highlight}
                     </div>
@@ -1477,7 +1477,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         <section id="pitfalls" className="space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-rose-500">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ctp-red">
                 <Bug size={14} />
                 <span>07 / Common Anti-Patterns</span>
               </div>
@@ -1497,12 +1497,12 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               return (
                 <div
                   key={idx}
-                  className="rounded-3xl border border-rose-500/25 bg-card p-5 sm:p-6 space-y-4 shadow-xs hover:border-rose-500/40 transition-all flex flex-col justify-between"
+                  className="rounded-3xl border border-ctp-red/25 bg-card p-5 sm:p-6 space-y-4 shadow-xs hover:border-ctp-red/40 transition-all flex flex-col justify-between"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
                       <div className="flex items-center gap-2">
-                        <AlertTriangle size={15} className="text-rose-500 shrink-0" />
+                        <AlertTriangle size={15} className="text-ctp-red shrink-0" />
                         <span className="text-xs font-bold text-foreground">
                           {cleanTitle}
                         </span>
@@ -1512,34 +1512,34 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                           {parsed.tier.label}
                         </span>
                       ) : (
-                        <span className="text-3xs font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20">
+                        <span className="text-3xs font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-ctp-red/10 text-ctp-red border border-ctp-red/20">
                           Trap {idx + 1}
                         </span>
                       )}
                     </div>
 
                     <div className="space-y-2">
-                      <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-3 space-y-1">
-                        <span className="text-3xs font-mono uppercase tracking-wider text-rose-500 block font-bold">
+                      <div className="rounded-xl border border-ctp-red/30 bg-ctp-red/5 p-3 space-y-1">
+                        <span className="text-3xs font-mono uppercase tracking-wider text-ctp-red block font-bold">
                           Anti-Pattern Code
                         </span>
-                        <pre className="font-mono text-xs text-rose-600 dark:text-rose-300 whitespace-pre-wrap">
+                        <pre className="font-mono text-xs text-ctp-red whitespace-pre-wrap">
                           {pitfall.buggy_code}
                         </pre>
                       </div>
 
-                      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-1">
-                        <span className="text-3xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block font-bold">
+                      <div className="rounded-xl border border-ctp-green/30 bg-ctp-green/5 p-3 space-y-1">
+                        <span className="text-3xs font-mono uppercase tracking-wider text-ctp-green block font-bold">
                           Clean Production Fix
                         </span>
-                        <pre className="font-mono text-xs text-emerald-700 dark:text-emerald-300 whitespace-pre-wrap">
+                        <pre className="font-mono text-xs text-ctp-green whitespace-pre-wrap">
                           {pitfall.how_to_fix}
                         </pre>
                       </div>
                     </div>
 
                     {pitfall.error_behavior && (
-                      <div className="text-xs text-rose-500 font-mono">
+                      <div className="text-xs text-ctp-red font-mono">
                         Error: {pitfall.error_behavior}
                       </div>
                     )}
@@ -1818,7 +1818,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                         onClick={() => handleCopy(lab.starter_code, `lab-${lIdx}`)}
                         className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition-all cursor-pointer flex items-center gap-1.5 ${focusRing} ${
                           copiedSnippet === `lab-${lIdx}`
-                            ? "border-emerald-500 bg-emerald-500/10 text-emerald-600"
+                            ? "border-ctp-green bg-ctp-green/10 text-ctp-green"
                             : "border-border bg-bg-subtle text-muted-fg hover:text-foreground"
                         }`}
                       >
@@ -1840,19 +1840,19 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                         onClick={() => toggleHint(lIdx)}
                         className={`text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all cursor-pointer flex items-center gap-2 ${focusRing} ${
                           isHintRevealed
-                            ? "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                            ? "border-ctp-yellow/50 bg-ctp-yellow/10 text-ctp-yellow"
                             : "border-border bg-card text-muted-fg hover:text-foreground"
                         }`}
                       >
-                        <Lightbulb size={14} className={isHintRevealed ? "text-amber-500" : ""} />
+                        <Lightbulb size={14} className={isHintRevealed ? "text-ctp-yellow" : ""} />
                         <span>{isHintRevealed ? "Hide Hints" : `View Hints (${lab.hints.length})`}</span>
                       </button>
 
                       {isHintRevealed && (
-                        <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.04] p-4 space-y-2 animate-in fade-in-50 duration-200">
+                        <div className="rounded-2xl border border-ctp-yellow/25 bg-ctp-yellow/[0.04] p-4 space-y-2 animate-in fade-in-50 duration-200">
                           {lab.hints.map((hint: string, hIdx: number) => (
                             <div key={hIdx} className="flex items-start gap-2 text-xs text-foreground/85">
-                              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-ctp-yellow mt-1.5 shrink-0" />
                               <span>{renderCodePills(hint)}</span>
                             </div>
                           ))}
@@ -2054,9 +2054,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
 
         {/* Glossary Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-cyan-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-sapphire/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-sapphire/10 text-ctp-sapphire font-mono text-xs font-bold">
                 Dun
               </span>
               <h3 className="text-sm font-bold text-foreground">Dunder Dispatch</h3>
@@ -2066,9 +2066,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-violet-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-mauve/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-300 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-mauve/10 text-ctp-mauve font-mono text-xs font-bold">
                 Knu
               </span>
               <h3 className="text-sm font-bold text-foreground">Knuth Floored Division</h3>
@@ -2078,9 +2078,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-amber-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-yellow/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-yellow/10 text-ctp-yellow font-mono text-xs font-bold">
                 Jmp
               </span>
               <h3 className="text-sm font-bold text-foreground">Short-Circuit Execution</h3>
@@ -2090,9 +2090,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-emerald-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-green/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-green/10 text-ctp-green font-mono text-xs font-bold">
                 Chn
               </span>
               <h3 className="text-sm font-bold text-foreground">Chained Comparisons</h3>
@@ -2201,8 +2201,8 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                       ? "border-primary bg-primary text-primary-fg shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
                       : "border-border bg-card text-muted-fg hover:text-foreground"
                   }`}
                 >
@@ -2210,7 +2210,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   {hasAnswered && (
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isCorrect ? "bg-emerald-500" : "bg-rose-500"
+                        isCorrect ? "bg-ctp-green" : "bg-ctp-red"
                       }`}
                       aria-hidden="true"
                     />
@@ -2288,11 +2288,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
 
                     if (hasAnswered) {
                       if (isTargetCorrect) {
-                        btnClass = "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold";
-                        badgeClass = "border-emerald-500/40 bg-emerald-500 text-white font-bold";
+                        btnClass = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-semibold";
+                        badgeClass = "border-ctp-green/40 bg-ctp-green text-primary-fg font-bold";
                       } else if (isSelected) {
-                        btnClass = "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-300 font-semibold";
-                        badgeClass = "border-rose-500/40 bg-rose-500 text-white font-bold";
+                        btnClass = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red font-semibold";
+                        badgeClass = "border-ctp-red/40 bg-ctp-red text-primary-fg font-bold";
                       } else {
                         btnClass = "border-border/60 bg-bg-subtle/30 opacity-60 text-muted-fg";
                         badgeClass = "border-border/50 bg-card text-muted-fg/60";
@@ -2318,10 +2318,10 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                           {opt}
                         </span>
                         {hasAnswered && isTargetCorrect && (
-                          <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
+                          <CheckCircle2 size={18} className="text-ctp-green shrink-0" />
                         )}
                         {hasAnswered && isSelected && !isTargetCorrect && (
-                          <XCircle size={18} className="text-rose-500 shrink-0" />
+                          <XCircle size={18} className="text-ctp-red shrink-0" />
                         )}
                       </button>
                     );
@@ -2332,19 +2332,19 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   <div
                     className={`rounded-2xl border p-4 sm:p-5 space-y-2 animate-in fade-in duration-200 ${
                       isCorrect
-                        ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-900 dark:text-emerald-200"
-                        : "border-rose-500/30 bg-rose-500/5 text-rose-900 dark:text-rose-200"
+                        ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
+                        : "border-ctp-red/30 bg-ctp-red/5 text-ctp-red"
                     }`}
                   >
                     <div className="flex items-center gap-2 font-bold text-xs sm:text-sm">
                       {isCorrect ? (
                         <>
-                          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+                          <CheckCircle2 size={16} className="text-ctp-green shrink-0" />
                           <span>Spot on! Excellent deduction.</span>
                         </>
                       ) : (
                         <>
-                          <XCircle size={16} className="text-rose-500 shrink-0" />
+                          <XCircle size={16} className="text-ctp-red shrink-0" />
                           <span>Not quite. Let&apos;s review the core principle:</span>
                         </>
                       )}
@@ -2409,9 +2409,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             </Badge>
           </div>
 
-          <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-            <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-              <Lightbulb size={20} className="text-sky-500 shrink-0" />
+          <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+            <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+              <Lightbulb size={20} className="text-ctp-sky shrink-0" />
               <span>Growth Mindset: Computational Intuition Forms in Loops</span>
             </div>
             <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -2655,14 +2655,14 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

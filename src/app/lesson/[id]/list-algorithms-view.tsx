@@ -185,7 +185,7 @@ export function ListAlgorithmsView({ lesson }: { lesson: LessonSummary }) {
             <Clock className="h-3.5 w-3.5" />
             15 MIN READ
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-green/20 bg-ctp-green/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-green">
             <Sparkles className="h-3.5 w-3.5" />
             5-10 XP PER LAB
           </span>
@@ -308,7 +308,7 @@ export function ListAlgorithmsView({ lesson }: { lesson: LessonSummary }) {
                 <tbody className="divide-y divide-border/60 text-foreground">
                   <tr>
                     <td className="py-2 font-semibold text-primary">Best Case Time</td>
-                    <td className="py-2 text-emerald-600 dark:text-emerald-400">O(n)</td>
+                    <td className="py-2 text-ctp-green">O(n)</td>
                     <td className="py-2 text-muted-foreground">Natural run detection (already sorted)</td>
                   </tr>
                   <tr>
@@ -318,17 +318,17 @@ export function ListAlgorithmsView({ lesson }: { lesson: LessonSummary }) {
                   </tr>
                   <tr>
                     <td className="py-2 font-semibold text-primary">Space Complexity</td>
-                    <td className="py-2 text-amber-600 dark:text-amber-400">O(n)</td>
+                    <td className="py-2 text-ctp-yellow">O(n)</td>
                     <td className="py-2 text-muted-foreground">Temporary buffer for merge passes</td>
                   </tr>
                   <tr>
-                    <td className="py-2 font-semibold text-emerald-600 dark:text-emerald-400">Stability</td>
-                    <td className="py-2 text-emerald-600 dark:text-emerald-400">Guaranteed</td>
+                    <td className="py-2 font-semibold text-ctp-green">Stability</td>
+                    <td className="py-2 text-ctp-green">Guaranteed</td>
                     <td className="py-2 text-muted-foreground">Equal keys preserve original order</td>
                   </tr>
                   <tr>
                     <td className="py-2 font-semibold text-primary">Binary Search (bisect)</td>
-                    <td className="py-2 text-emerald-600 dark:text-emerald-400">O(log n)</td>
+                    <td className="py-2 text-ctp-green">O(log n)</td>
                     <td className="py-2 text-muted-foreground">Logarithmic interval halving</td>
                   </tr>
                 </tbody>
@@ -609,18 +609,18 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Return Value</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400 font-bold">None (mutates in place)</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400 font-bold">Brand-new sorted list</td>
+                  <td className="py-2 text-ctp-yellow font-bold">None (mutates in place)</td>
+                  <td className="py-2 text-ctp-green font-bold">Brand-new sorted list</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Original Data</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400">Permanently reordered</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Preserved completely untouched</td>
+                  <td className="py-2 text-ctp-red">Permanently reordered</td>
+                  <td className="py-2 text-ctp-green">Preserved completely untouched</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Memory Overhead</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Minimal (in-place pointer swaps)</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400">O(n) new list container allocation</td>
+                  <td className="py-2 text-ctp-green">Minimal (in-place pointer swaps)</td>
+                  <td className="py-2 text-ctp-yellow">O(n) new list container allocation</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Primary Use Case</td>
@@ -643,15 +643,15 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-amber-600 dark:text-amber-400">Linear Search (`in` / `.index()`)</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400">O(n) Linear</td>
+                  <td className="py-2 font-bold text-ctp-yellow">Linear Search (`in` / `.index()`)</td>
+                  <td className="py-2 text-ctp-yellow">O(n) Linear</td>
                   <td className="py-2">None (works on unsorted lists)</td>
                   <td className="py-2 text-muted-foreground">`in` returns False; `.index()` raises ValueError</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-emerald-600 dark:text-emerald-400">Binary Search (`bisect.bisect_left`)</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">O(log n) Logarithmic</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400 font-bold">List MUST be pre-sorted!</td>
+                  <td className="py-2 font-bold text-ctp-green">Binary Search (`bisect.bisect_left`)</td>
+                  <td className="py-2 text-ctp-green">O(log n) Logarithmic</td>
+                  <td className="py-2 text-ctp-red font-bold">List MUST be pre-sorted!</td>
                   <td className="py-2 text-muted-foreground">Returns valid insertion boundary index</td>
                 </tr>
               </tbody>
@@ -678,7 +678,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
                 <tr>
                   <td className="py-2 font-bold text-primary">Composite Tuple</td>
                   <td className="py-2 font-mono text-primary">key=lambda x: (x.dept, -x.salary)</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Lexicographical evaluation across infinite tiers</td>
+                  <td className="py-2 text-ctp-green">Lexicographical evaluation across infinite tiers</td>
                   <td className="py-2 font-mono">Negate numbers (-score) for mixed directions</td>
                 </tr>
               </tbody>
@@ -698,18 +698,18 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-amber-600 dark:text-amber-400">Shallow Copy</td>
+                  <td className="py-2 font-bold text-ctp-yellow">Shallow Copy</td>
                   <td className="py-2 font-semibold">a.copy() / list(a) / a[:]</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">New PyListObject allocated</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400">Pointers shared with original</td>
+                  <td className="py-2 text-ctp-green">New PyListObject allocated</td>
+                  <td className="py-2 text-ctp-yellow">Pointers shared with original</td>
                   <td className="py-2 text-muted-foreground">N/A (flat pointer copy)</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-emerald-600 dark:text-emerald-400">Deep Copy</td>
+                  <td className="py-2 font-bold text-ctp-green">Deep Copy</td>
                   <td className="py-2 font-semibold">copy.deepcopy(a)</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">New PyListObject allocated</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Recursively duplicated down to leaves</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Handled via internal memoization table</td>
+                  <td className="py-2 text-ctp-green">New PyListObject allocated</td>
+                  <td className="py-2 text-ctp-green">Recursively duplicated down to leaves</td>
+                  <td className="py-2 text-ctp-green">Handled via internal memoization table</td>
                 </tr>
               </tbody>
             </table>
@@ -776,7 +776,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
                     >
                       {copiedSnippetIndex === sandboxCategory ? (
                         <>
-                          <Check className="h-3 w-3 text-emerald-500" />
+                          <Check className="h-3 w-3 text-ctp-green" />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -818,10 +818,10 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
                   <span
                     className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
                       idx === 0
-                        ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        ? "border border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
                         : idx === 1
-                        ? "border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                        : "border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
+                        : "border border-ctp-red/30 bg-ctp-red/10 text-ctp-red"
                     }`}
                   >
                     {heading.tier?.label || ex.difficulty || `Tier ${idx + 1}`}
@@ -871,7 +871,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
       {/* 07: COMMON ANTI-PATTERNS & PITFALLS */}
       <section id="anti-patterns" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-rose-500" />
+          <Bug className="h-5 w-5 text-ctp-red" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             07 / Anti-Patterns & Algorithmic Pitfalls
           </h2>
@@ -888,7 +888,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
               className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
             >
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
+                <div className="flex items-center gap-1.5 text-ctp-red">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <h3 className="font-mono text-xs font-bold tracking-tight">
                     {pit.name}
@@ -901,8 +901,8 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
               </div>
 
               <div className="space-y-2">
-                <div className="rounded-md border border-rose-500/30 bg-rose-500/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400">
+                <div className="rounded-md border border-ctp-red/30 bg-ctp-red/5 p-2.5">
+                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-red">
                     Buggy Code
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -910,8 +910,8 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
                   </pre>
                 </div>
 
-                <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                <div className="rounded-md border border-ctp-green/30 bg-ctp-green/5 p-2.5">
+                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-green">
                     Defensive Fix
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -1064,7 +1064,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
                   <span className="font-mono text-xs text-muted-foreground">
                     {ex.difficulty} • {ex.type}
                   </span>
-                  <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="rounded-md bg-ctp-green/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-green">
                     +{ex.xp_reward || 5} XP
                   </span>
                 </div>
@@ -1086,8 +1086,8 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
               )}
 
               {ex.hints && ex.hints.length > 0 && (
-                <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-1">
-                  <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">
+                <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 space-y-1">
+                  <span className="font-mono text-xs font-bold text-ctp-yellow uppercase">
                     Hints & Guardrails
                   </span>
                   <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
@@ -1127,8 +1127,8 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
               </div>
 
               {revealedSolutions[idx] && (
-                <div className="space-y-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
-                  <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">
+                <div className="space-y-3 rounded-lg border border-ctp-green/30 bg-ctp-green/5 p-4">
+                  <span className="font-mono text-xs font-bold text-ctp-green uppercase">
                     Verified Reference Solution
                   </span>
                   <pre className="overflow-x-auto rounded bg-card p-3 font-mono text-xs text-foreground border border-border/80">
@@ -1218,7 +1218,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
       {/* 12: KEY TAKEAWAYS & ARCHITECTURAL MENTAL MODELS */}
       <section id="takeaways-glossary" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+          <CheckCircle2 className="h-5 w-5 text-ctp-green" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             12 / Key Takeaways & Core Invariants
           </h2>
@@ -1230,7 +1230,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
               key={idx}
               className="flex items-start gap-3 rounded-lg border border-border/80 bg-card p-4 shadow-2xs"
             >
-              <div className="mt-0.5 rounded-full bg-emerald-500/10 p-1 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <div className="mt-0.5 rounded-full bg-ctp-green/10 p-1 text-ctp-green shrink-0">
                 <Check className="h-3.5 w-3.5" />
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -1251,7 +1251,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
       {/* 13: KNOWLEDGE CHECK (INTERACTIVE QUIZ) */}
       <section id="quiz-booster" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Zap className="h-5 w-5 text-amber-500" />
+          <Zap className="h-5 w-5 text-ctp-yellow" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             13 / Knowledge Check: Quiz Booster
           </h2>
@@ -1280,7 +1280,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
                   {isSubmitted && (
                     <span
                       className={`font-mono text-xs font-bold ${
-                        isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+                        isCorrect ? "text-ctp-green" : "text-ctp-red"
                       }`}
                     >
                       {isCorrect ? "✓ Correct (+10 XP)" : "✗ Incorrect"}
@@ -1304,9 +1304,9 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
 
                     if (isSubmitted) {
                       if (optIdx === q.answer) {
-                        optStyle = "border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold";
+                        optStyle = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-bold";
                       } else if (isSelected) {
-                        optStyle = "border-rose-500/50 bg-rose-500/10 text-rose-600 dark:text-rose-400";
+                        optStyle = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red";
                       }
                     } else if (isSelected) {
                       optStyle = "border-primary bg-primary/10 text-primary font-semibold";

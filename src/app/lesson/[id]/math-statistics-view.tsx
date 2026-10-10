@@ -200,13 +200,13 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
       label: "decimal.Decimal — Exact Financial Arithmetic",
       code: 'item_price = Decimal("19.99")   # from string!\ntax = item_price * Decimal("0.0825")\ntax.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)',
       desc: "Decimal constructed from a string guarantees exact base-10 values. Passing a raw float copies its binary rounding error directly into the Decimal.",
-      cls: "border-cyan-500/60 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300",
+      cls: "border-ctp-sapphire/60 bg-ctp-sapphire/15 text-ctp-sapphire",
     },
     statistics: {
       label: "statistics — Central Tendency & Dispersion",
       code: 'statistics.mean(latencies)     # skewed by outliers\nstatistics.median(latencies)   # resilient to outliers\nstatistics.stdev(latencies)    # sample spread',
       desc: "mean() is skewed by outliers; median() is resilient to them. stdev() quantifies the spread of a dataset around its mean.",
-      cls: "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-300",
+      cls: "border-ctp-red/60 bg-ctp-red/15 text-ctp-red",
     },
   };
 
@@ -224,7 +224,7 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
     primitives: {
       label: "math module primitives",
       icon: GitBranch,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "math.floor(x) / math.ceil(x)", desc: "Round down toward -inf / up toward +inf." },
         { sig: "math.trunc(x)", desc: "Discards the fractional part, rounding toward zero." },
@@ -235,7 +235,7 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
     statistics: {
       label: "statistics module",
       icon: Sliders,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "statistics.mean(data) / fmean(data)", desc: "Arithmetic mean; fmean() is a faster floating-point variant." },
         { sig: "statistics.median(data) / mode(data)", desc: "Middle value; most frequently occurring value." },
@@ -304,14 +304,14 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on Functions &amp; Data Types</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -464,34 +464,34 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">math.isclose()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">math.isclose()</span>
                 <Badge tone="primary" className="text-3xs">Precision</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Safely compares two floats within a relative or absolute tolerance margin.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">decimal.Decimal</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">decimal.Decimal</span>
                 <Badge tone="warn" className="text-3xs">Exactness</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Fixed-point base-10 arithmetic for audit-grade financial calculations.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">math.floor / ceil / trunc</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">math.floor / ceil / trunc</span>
                 <Badge tone="neutral" className="text-3xs">Rounding</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Three distinct rounding directions: toward -inf, toward +inf, and toward zero.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">statistics.median()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">statistics.median()</span>
                 <Badge tone="good" className="text-3xs">Robustness</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1010,9 +1010,9 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Let the Question Choose the Tool</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1155,14 +1155,14 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

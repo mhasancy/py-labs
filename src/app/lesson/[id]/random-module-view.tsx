@@ -200,13 +200,13 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
       label: "choices() / sample() / shuffle() — Selection Protocols",
       code: 'random.choices(items, weights=[80, 18, 2], k=5)  # with replacement\nrandom.sample(pool, k=6)                          # without replacement\nrandom.shuffle(deck)                              # in-place',
       desc: "choices() allows duplicates and weighting; sample() guarantees unique picks; shuffle() reorders a list in place using Fisher-Yates.",
-      cls: "border-cyan-500/60 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300",
+      cls: "border-ctp-sapphire/60 bg-ctp-sapphire/15 text-ctp-sapphire",
     },
     secrets: {
       label: "secrets — CSPRNG Tokens & Constant-Time Comparison",
       code: 'token = secrets.token_urlsafe(32)\nsecrets.compare_digest(stored_token, submitted_token)',
       desc: "secrets draws entropy from the OS CSPRNG and cannot be seeded. compare_digest() defeats timing attacks by comparing in constant time.",
-      cls: "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-300",
+      cls: "border-ctp-red/60 bg-ctp-red/15 text-ctp-red",
     },
   };
 
@@ -225,7 +225,7 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
     sampling: {
       label: "Sampling & shuffling",
       icon: GitBranch,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "random.choice(seq)", desc: "Returns a single random element from a non-empty sequence." },
         { sig: "random.choices(pop, weights=None, k=n)", desc: "Samples k elements with replacement; supports relative weights." },
@@ -236,7 +236,7 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
     secrets: {
       label: "secrets — CSPRNG (tokens, passwords, keys)",
       icon: Sliders,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "secrets.token_hex(nbytes)", desc: "Cryptographically secure hex-string token, 2×nbytes characters." },
         { sig: "secrets.token_urlsafe(nbytes)", desc: "Cryptographically secure URL-safe Base64 token." },
@@ -304,14 +304,14 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on Functions</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -464,34 +464,34 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">random.seed()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">random.seed()</span>
                 <Badge tone="primary" className="text-3xs">Reproducibility</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Initializes the PRNG deterministically for reproducible tests and simulations.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">choices() / sample()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">choices() / sample()</span>
                 <Badge tone="warn" className="text-3xs">Sampling</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Select with replacement and weights, or without replacement for guaranteed-unique picks.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">secrets.token_urlsafe()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">secrets.token_urlsafe()</span>
                 <Badge tone="neutral" className="text-3xs">Security</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Generates a cryptographically unguessable, URL-safe Base64 token from OS entropy.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">compare_digest()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">compare_digest()</span>
                 <Badge tone="good" className="text-3xs">Defense</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1010,9 +1010,9 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: When in Doubt About Security, Reach for secrets</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1155,14 +1155,14 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

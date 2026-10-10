@@ -194,13 +194,13 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
   const pathSteps: Record<"success" | "failure", { step: string; desc: string; cls: string }[]> = {
     success: [
       { step: "try", desc: "Runs first. No exception is raised in this path.", cls: "border-primary/60 bg-primary/15 text-primary" },
-      { step: "else", desc: "Runs because try completed with no exception.", cls: "border-emerald-500/60 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" },
-      { step: "finally", desc: "Always runs last, success or failure.", cls: "border-amber-500/60 bg-amber-500/15 text-amber-600 dark:text-amber-300" },
+      { step: "else", desc: "Runs because try completed with no exception.", cls: "border-ctp-green/60 bg-ctp-green/15 text-ctp-green" },
+      { step: "finally", desc: "Always runs last, success or failure.", cls: "border-ctp-yellow/60 bg-ctp-yellow/15 text-ctp-yellow" },
     ],
     failure: [
       { step: "try", desc: "Runs first, then raises an exception partway through.", cls: "border-primary/60 bg-primary/15 text-primary" },
-      { step: "except", desc: "Runs because a matching exception type was raised. else is skipped entirely.", cls: "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-300" },
-      { step: "finally", desc: "Always runs last, success or failure.", cls: "border-amber-500/60 bg-amber-500/15 text-amber-600 dark:text-amber-300" },
+      { step: "except", desc: "Runs because a matching exception type was raised. else is skipped entirely.", cls: "border-ctp-red/60 bg-ctp-red/15 text-ctp-red" },
+      { step: "finally", desc: "Always runs last, success or failure.", cls: "border-ctp-yellow/60 bg-ctp-yellow/15 text-ctp-yellow" },
     ],
   };
 
@@ -208,7 +208,7 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
     correct: {
       label: "Correct Ordering",
       icon: CheckCircle2,
-      color: "text-emerald-600 dark:text-emerald-400",
+      color: "text-ctp-green",
       items: [
         { sig: "except ValueError:", desc: "Most specific — a value that's the wrong content." },
         { sig: "except ArithmeticError:", desc: "More general — parent of ZeroDivisionError, OverflowError." },
@@ -227,7 +227,7 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
     multi: {
       label: "Multi-Type Catch",
       icon: Code2,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "except (ValueError, TypeError) as err:", desc: "One handler for either of two unrelated exception types." },
         { sig: "except (KeyError, IndexError):", desc: "Both subclass LookupError but this form works even for unrelated types." },
@@ -294,14 +294,14 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on errors-exceptions</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -458,34 +458,34 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">Narrow try Scope</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">Narrow try Scope</span>
                 <Badge tone="primary" className="text-3xs">Best Practice</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Wrap only the statement that can actually raise, not the whole function body.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">Bare raise</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">Bare raise</span>
                 <Badge tone="warn" className="text-3xs">Re-raise</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 {renderCodePills("`raise`")} with no argument inside an {renderCodePills("`except`")} block re-raises the current exception with its original traceback intact.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">Tuple Catch</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">Tuple Catch</span>
                 <Badge tone="neutral" className="text-3xs">Multi-Type</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 {renderCodePills("`except (ValueError, TypeError) as err:`")} handles either type with one shared handler.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">finally Guarantee</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">finally Guarantee</span>
                 <Badge tone="good" className="text-3xs">Cleanup</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1030,9 +1030,9 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Clause Order Clicks with Practice</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1208,14 +1208,14 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

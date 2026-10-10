@@ -200,13 +200,13 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
       label: "fromisoformat() — Fast ISO Parsing",
       code: 'datetime.fromisoformat("2026-09-17T14:30:00Z")\n# 2026-09-17 14:30:00+00:00 (tz: UTC)',
       desc: "Writing manual %Y-%m-%dT%H:%M:%S%z directives is tedious. fromisoformat() parses standard ISO 8601 strings in compiled C code, with no format string needed.",
-      cls: "border-cyan-500/60 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300",
+      cls: "border-ctp-sapphire/60 bg-ctp-sapphire/15 text-ctp-sapphire",
     },
     defensive: {
       label: "try/except ValueError — Fault Tolerance",
       code: 'try:\n    return datetime.strptime(cleaned, fmt).date()\nexcept ValueError:\n    continue  # try next candidate format',
       desc: "strptime() raises ValueError on any mismatch. Production pipelines wrap parsing in fallback try/except chains across multiple candidate formats.",
-      cls: "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-300",
+      cls: "border-ctp-red/60 bg-ctp-red/15 text-ctp-red",
     },
   };
 
@@ -224,7 +224,7 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
     directives: {
       label: "Format directives",
       icon: GitBranch,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "%Y vs %y", desc: "4-digit year (2026) vs 2-digit zero-padded year (26)." },
         { sig: "%B / %b", desc: "Full month name (September) vs abbreviated (Sep)." },
@@ -235,7 +235,7 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
     resilience: {
       label: "Defensive parsing",
       icon: Sliders,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "except ValueError", desc: "The exception strptime raises on any format mismatch." },
         { sig: "fallback format list", desc: "Try multiple candidate formats in sequence before failing." },
@@ -302,14 +302,14 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on Dates &amp; Strings</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -462,34 +462,34 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">strftime()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">strftime()</span>
                 <Badge tone="primary" className="text-3xs">Formatting</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Converts a datetime object into a human-readable formatted string.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">strptime()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">strptime()</span>
                 <Badge tone="warn" className="text-3xs">Parsing</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Parses a raw text string into a structured datetime object using a matching format.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">fromisoformat()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">fromisoformat()</span>
                 <Badge tone="neutral" className="text-3xs">Performance</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Parses standard ISO 8601 strings rapidly in compiled C code, no directives required.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">ValueError</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">ValueError</span>
                 <Badge tone="good" className="text-3xs">Defense</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1008,9 +1008,9 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Prefer fromisoformat() Before Reaching for strptime()</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1153,14 +1153,14 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

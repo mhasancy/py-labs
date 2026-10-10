@@ -262,7 +262,7 @@ export function VariableArgumentsView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            <CheckCircle2 className="h-4 w-4 text-ctp-green" />
             <span>
               Prerequisites: <strong>function-arguments</strong>
             </span>
@@ -609,16 +609,16 @@ PyDict_SetItem(fastlocals[kwargs_idx], kw_name, kw_val);`}
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
                   <td className="py-2.5 font-bold text-primary">*args</td>
-                  <td className="py-2.5 text-emerald-500">tuple</td>
-                  <td className="py-2.5 text-amber-500">Immutable</td>
+                  <td className="py-2.5 text-ctp-green">tuple</td>
+                  <td className="py-2.5 text-ctp-yellow">Immutable</td>
                   <td className="py-2.5">Precedes keyword-only &amp; **kwargs</td>
                   <td className="py-2.5 font-mono">()</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-primary">**kwargs</td>
-                  <td className="py-2.5 text-emerald-500">dict</td>
-                  <td className="py-2.5 text-emerald-500">Mutable</td>
-                  <td className="py-2.5 text-red-500">Must be absolute last</td>
+                  <td className="py-2.5 text-ctp-green">dict</td>
+                  <td className="py-2.5 text-ctp-green">Mutable</td>
+                  <td className="py-2.5 text-ctp-red">Must be absolute last</td>
                   <td className="py-2.5 font-mono">&#123;&#125;</td>
                 </tr>
               </tbody>
@@ -638,20 +638,20 @@ PyDict_SetItem(fastlocals[kwargs_idx], kw_name, kw_val);`}
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-amber-500">*dict</td>
+                  <td className="py-2.5 font-bold text-ctp-yellow">*dict</td>
                   <td className="py-2.5">Mapping (dict)</td>
-                  <td className="py-2.5 text-red-500">Keys ONLY</td>
+                  <td className="py-2.5 text-ctp-red">Keys ONLY</td>
                   <td className="py-2.5">Positional arguments</td>
-                  <td className="py-2.5 text-red-500">
+                  <td className="py-2.5 text-ctp-red">
                     Passes strings like &apos;host&apos; instead of values!
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-emerald-500">**dict</td>
+                  <td className="py-2.5 font-bold text-ctp-green">**dict</td>
                   <td className="py-2.5">Mapping (dict)</td>
-                  <td className="py-2.5 text-emerald-500">Key-Value pairs</td>
+                  <td className="py-2.5 text-ctp-green">Key-Value pairs</td>
                   <td className="py-2.5">Named keyword arguments</td>
-                  <td className="py-2.5 text-amber-500">
+                  <td className="py-2.5 text-ctp-yellow">
                     Raises TypeError if keys are not strings
                   </td>
                 </tr>
@@ -673,14 +673,14 @@ PyDict_SetItem(fastlocals[kwargs_idx], kw_name, kw_val);`}
                 <tr>
                   <td className="py-2.5 font-bold text-primary">Bare *</td>
                   <td className="py-2.5 text-muted-foreground">None (delimiter only)</td>
-                  <td className="py-2.5 text-red-500">Rejects extra positionals</td>
-                  <td className="py-2.5 text-emerald-500">Must be keyword-only</td>
+                  <td className="py-2.5 text-ctp-red">Rejects extra positionals</td>
+                  <td className="py-2.5 text-ctp-green">Must be keyword-only</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-primary">*args</td>
-                  <td className="py-2.5 text-emerald-500">args (tuple)</td>
-                  <td className="py-2.5 text-emerald-500">Collects all surplus</td>
-                  <td className="py-2.5 text-emerald-500">Must be keyword-only</td>
+                  <td className="py-2.5 text-ctp-green">args (tuple)</td>
+                  <td className="py-2.5 text-ctp-green">Collects all surplus</td>
+                  <td className="py-2.5 text-ctp-green">Must be keyword-only</td>
                 </tr>
               </tbody>
             </table>
@@ -707,7 +707,7 @@ PyDict_SetItem(fastlocals[kwargs_idx], kw_name, kw_val);`}
                   <td className="py-2.5 font-bold text-primary">**mapping</td>
                   <td className="py-2.5">dict, collections.UserDict</td>
                   <td className="py-2.5">Insertion order (Python 3.7+)</td>
-                  <td className="py-2.5 text-emerald-500">
+                  <td className="py-2.5 text-ctp-green">
                     Later dictionary overrides earlier dictionary
                   </td>
                 </tr>
@@ -744,7 +744,7 @@ PyDict_SetItem(fastlocals[kwargs_idx], kw_name, kw_val);`}
                     <td className="py-2.5 font-bold text-primary">
                       {row.syntax_form}
                     </td>
-                    <td className="py-2.5 font-semibold text-emerald-500">
+                    <td className="py-2.5 font-semibold text-ctp-green">
                       {row.context}
                     </td>
                     <td className="py-2.5 text-muted-foreground">
@@ -884,7 +884,7 @@ Final Bill: 99.0`}
               className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
             >
               <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
                 <h3 className="text-sm font-bold text-foreground">
                   {pitfall.name || pitfall.title}
                 </h3>
@@ -896,10 +896,10 @@ Final Bill: 99.0`}
 
               {pitfall.bad_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-red-500">
+                  <span className="font-mono text-[11px] font-bold text-ctp-red">
                     ❌ Anti-Pattern:
                   </span>
-                  <pre className="rounded bg-red-500/10 p-2.5 font-mono text-[11px] text-foreground border border-red-500/30 overflow-x-auto">
+                  <pre className="rounded bg-ctp-red/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-red/30 overflow-x-auto">
                     {pitfall.bad_code}
                   </pre>
                 </div>
@@ -907,10 +907,10 @@ Final Bill: 99.0`}
 
               {pitfall.good_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-emerald-500">
+                  <span className="font-mono text-[11px] font-bold text-ctp-green">
                     ✅ Idiomatic Solution:
                   </span>
-                  <pre className="rounded bg-emerald-500/10 p-2.5 font-mono text-[11px] text-foreground border border-emerald-500/30 overflow-x-auto">
+                  <pre className="rounded bg-ctp-green/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-green/30 overflow-x-auto">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -1226,10 +1226,10 @@ Final Bill: 99.0`}
                     if (isAnswered) {
                       if (optIdx === quizItem.answer) {
                         optStyle =
-                          "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold";
+                          "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
                       } else if (optIdx === userChoice) {
                         optStyle =
-                          "border-red-500 bg-red-500/10 text-red-600 dark:text-red-400 font-semibold";
+                          "border-ctp-red bg-ctp-red/10 text-ctp-red font-semibold";
                       } else {
                         optStyle = "opacity-40 border-border/50";
                       }
@@ -1244,12 +1244,12 @@ Final Bill: 99.0`}
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quizItem.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
                         )}
                         {isAnswered &&
                           optIdx === userChoice &&
                           optIdx !== quizItem.answer && (
-                            <AlertTriangle className="h-4 w-4 shrink-0 text-red-500" />
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-ctp-red" />
                           )}
                       </button>
                     );
@@ -1260,8 +1260,8 @@ Final Bill: 99.0`}
                   <div
                     className={`mt-2 rounded-lg p-3 text-xs leading-relaxed border ${
                       isCorrect
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                        : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                        ? "border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
                     }`}
                   >
                     <strong>{isCorrect ? "Correct!" : "Explanation:"}</strong>{" "}
@@ -1311,7 +1311,7 @@ Final Bill: 99.0`}
 
                 {exercise.hint && (
                   <div className="flex items-start gap-2 rounded-lg bg-bg-subtle/80 p-3 text-xs text-muted-foreground border border-border/70">
-                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
                     <span>
                       <strong>Hint: </strong>
                       {exercise.hint}
@@ -1390,7 +1390,7 @@ Final Bill: 99.0`}
               className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-red-500/20 font-mono text-xs font-bold text-red-500">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ctp-red/20 font-mono text-xs font-bold text-ctp-red">
                   Case 0{idx + 1}
                 </span>
                 <h3 className="font-mono text-xs font-bold text-foreground">
@@ -1399,17 +1399,17 @@ Final Bill: 99.0`}
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-red-500">Symptom:</span>
+                <span className="font-bold text-ctp-red">Symptom:</span>
                 <p className="text-muted-foreground">{scenario.symptom}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-amber-500">Root Cause:</span>
+                <span className="font-bold text-ctp-yellow">Root Cause:</span>
                 <p className="text-muted-foreground">{scenario.cause}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-emerald-500">Resolution:</span>
+                <span className="font-bold text-ctp-green">Resolution:</span>
                 <p className="text-muted-foreground">{scenario.resolution}</p>
               </div>
             </div>
@@ -1434,7 +1434,7 @@ Final Bill: 99.0`}
           <div className="grid gap-2 sm:grid-cols-2">
             {bestPractices.map((bp: string, idx: number) => (
               <div key={idx} className="flex items-start gap-2 text-xs">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
                 <span className="text-muted-foreground">{bp}</span>
               </div>
             ))}

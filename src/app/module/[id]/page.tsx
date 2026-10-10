@@ -230,9 +230,9 @@ export default async function ModulePage({
       </ol>
 
       {courseModule.practice?.labs.length && user && practiceLock.locked ? (
-        <Card id="coding-practice" className="space-y-3 border-amber-500/30 bg-amber-500/5" data-testid="labs-locked">
+        <Card id="coding-practice" className="space-y-3 border-ctp-yellow/30 bg-ctp-yellow/5" data-testid="labs-locked">
           <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <Lock size={18} className="text-amber-500" aria-hidden="true" /> Coding practice locked
+            <Lock size={18} className="text-ctp-yellow" aria-hidden="true" /> Coding practice locked
           </h2>
           <p className="text-sm text-muted-fg">
             {LAB_LOCKED_MESSAGE} ({courseModule.lessons.length - practiceLock.incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - practiceLock.incompleteQuizzes.length}/{courseModule.lessons.length} quizzes complete)

@@ -69,16 +69,16 @@ export default async function LeaderboardPage() {
           const isSecond = row.position === 2;
 
           const podiumStyle = isFirst
-            ? "border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-card to-card shadow-lg shadow-amber-500/5"
+            ? "border-ctp-yellow/40 bg-gradient-to-b from-ctp-yellow/10 via-card to-card shadow-lg shadow-ctp-yellow/5"
             : isSecond
-              ? "border-zinc-400/40 bg-gradient-to-b from-zinc-400/15 via-card to-card"
-              : "border-orange-500/40 bg-gradient-to-b from-orange-500/10 via-card to-card";
+              ? "border-ctp-surface2/40 bg-gradient-to-b from-ctp-overlay0/15 via-card to-card"
+              : "border-ctp-peach/40 bg-gradient-to-b from-ctp-peach/10 via-card to-card";
 
           const iconColor = isFirst
-            ? "text-amber-700 dark:text-amber-400"
+            ? "text-ctp-yellow"
             : isSecond
-              ? "text-zinc-600 dark:text-zinc-300"
-              : "text-orange-700 dark:text-orange-400";
+              ? "text-muted-fg"
+              : "text-ctp-peach";
 
           return (
             <Card
@@ -89,10 +89,10 @@ export default async function LeaderboardPage() {
                 <span
                   className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                     isFirst
-                      ? "bg-amber-500/15 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-500/40"
+                      ? "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/40"
                       : isSecond
-                        ? "bg-zinc-400/25 dark:bg-zinc-400/20 text-zinc-900 dark:text-zinc-200 border border-zinc-500/40"
-                        : "bg-orange-500/15 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-500/40"
+                        ? "bg-ctp-overlay0/25 text-fg border border-ctp-surface2/40"
+                        : "bg-ctp-peach/15 text-ctp-peach border border-ctp-peach/40"
                   }`}
                 >
                   #{row.position} {isFirst ? "Champion" : isSecond ? "Runner-up" : "Third"}

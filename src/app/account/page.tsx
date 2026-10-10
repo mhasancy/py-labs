@@ -444,7 +444,7 @@ export default async function AccountPage({
               <div className="rounded-xl border border-border bg-bg-subtle/50 p-3 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="flex items-center gap-2 text-sm font-semibold text-fg">
-                    <span className="flex items-center justify-center rounded-lg border border-border bg-white p-1.5">
+                    <span className="flex items-center justify-center rounded-lg border border-border bg-card p-1.5">
                       <GoogleMark size={15} />
                     </span>
                     Google Linking

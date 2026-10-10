@@ -12,7 +12,7 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground shadow-sm hover:bg-primary/95 hover:shadow-md hover:shadow-primary/25",
         destructive:
-          "bg-destructive text-white shadow-sm hover:bg-destructive/90 hover:shadow-md hover:shadow-destructive/25 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
+          "bg-destructive text-primary-fg shadow-sm hover:bg-destructive/90 hover:shadow-md hover:shadow-destructive/25 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
         outline:
           "border border-primary/50 bg-primary/10 text-primary shadow-xs hover:border-primary hover:bg-primary hover:text-primary-fg dark:border-primary/50 dark:bg-primary/10 dark:hover:bg-primary dark:hover:text-primary-fg",
         secondary:
@@ -20,7 +20,7 @@ const buttonVariants = cva(
         warn:
           "border border-warn/40 bg-warn/10 text-warn shadow-xs hover:border-warn/60 hover:bg-warn/20",
         "danger-outline":
-          "border border-bad/50 bg-bad/10 text-bad shadow-xs hover:border-bad hover:bg-bad hover:text-white dark:hover:text-white",
+          "border border-bad/50 bg-bad/10 text-bad shadow-xs hover:border-bad hover:bg-bad hover:text-primary-fg",
         ghost:
           "hover:bg-accent hover:text-accent-foreground hover:shadow-xs dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline hover:translate-y-0",

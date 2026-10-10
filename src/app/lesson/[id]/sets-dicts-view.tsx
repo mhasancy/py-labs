@@ -146,7 +146,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
             <Layers className="h-3.5 w-3.5" />
             Lesson 1 of 6
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-green/20 bg-ctp-green/10 px-2.5 py-1 text-xs font-medium text-ctp-green">
             <Sliders className="h-3.5 w-3.5" />
             Intermediate
           </span>
@@ -219,7 +219,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Learning Ladder Banner */}
-        <div className="rounded-xl border border-border/80 bg-gradient-to-r from-emerald-500/10 via-amber-500/10 to-rose-500/10 p-4">
+        <div className="rounded-xl border border-border/80 bg-gradient-to-r from-ctp-green/10 via-ctp-yellow/10 to-ctp-red/10 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
@@ -228,15 +228,15 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+              <span className="rounded-md border border-ctp-green/30 bg-ctp-green/10 px-2 py-0.5 text-ctp-green font-semibold">
                 🟢 Level 1: Set Algebra &amp; RBAC
               </span>
               <span className="text-muted-foreground">→</span>
-              <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-amber-600 dark:text-amber-400 font-semibold">
+              <span className="rounded-md border border-ctp-yellow/30 bg-ctp-yellow/10 px-2 py-0.5 text-ctp-yellow font-semibold">
                 🟡 Level 2: Tag Pipelines &amp; Safe .get()
               </span>
               <span className="text-muted-foreground">→</span>
-              <span className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-rose-600 dark:text-rose-400 font-semibold">
+              <span className="rounded-md border border-ctp-red/30 bg-ctp-red/10 px-2 py-0.5 text-ctp-red font-semibold">
                 🔴 Level 3: Crawler Deduplication Gateway
               </span>
             </div>
@@ -276,7 +276,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-emerald-500">
+            <div className="flex items-center gap-2.5 text-ctp-green">
               <ShieldCheck className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 2. The Hashable Protocol
@@ -291,7 +291,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-amber-500">
+            <div className="flex items-center gap-2.5 text-ctp-yellow">
               <Layers className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 3. Mathematical Set Algebra
@@ -305,7 +305,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-rose-500">
+            <div className="flex items-center gap-2.5 text-ctp-red">
               <Database className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 4. Safe Retrieval &amp; Fallbacks
@@ -335,7 +335,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
               "Implement high-performance data processing patterns: membership testing and relational filtering.",
             ]).map((obj: string, i: number) => (
               <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
                 <span>{obj}</span>
               </li>
             ))}
@@ -355,8 +355,8 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* The {} Trap Callout Box */}
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-5 space-y-3">
-          <div className="flex items-center gap-2 font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
+        <div className="rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/5 p-4 sm:p-5 space-y-3">
+          <div className="flex items-center gap-2 font-mono text-xs font-bold text-ctp-yellow">
             <AlertTriangle className="h-4 w-4" />
             <span>Python Syntax Trap: Empty Dictionary vs. Empty Set</span>
           </div>
@@ -365,15 +365,15 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
             2.3, the empty curly braces <code>&#123;&#125;</code> were already reserved for dictionaries!
           </p>
           <div className="grid gap-3 sm:grid-cols-2 font-mono text-xs">
-            <div className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-3">
-              <span className="text-rose-500 font-bold">d = &#123;&#125;</span>
+            <div className="rounded-lg border border-ctp-red/20 bg-ctp-red/5 p-3">
+              <span className="text-ctp-red font-bold">d = &#123;&#125;</span>
               <p className="mt-1 text-muted-foreground text-[11px]">
                 Creates an empty <strong>dict</strong>! Calling <code>d.add(1)</code> triggers{" "}
-                <code className="text-rose-500">AttributeError: &apos;dict&apos; object has no attribute &apos;add&apos;</code>.
+                <code className="text-ctp-red">AttributeError: &apos;dict&apos; object has no attribute &apos;add&apos;</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
-              <span className="text-emerald-500 font-bold">s = set()</span>
+            <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3">
+              <span className="text-ctp-green font-bold">s = set()</span>
               <p className="mt-1 text-muted-foreground text-[11px]">
                 Creates an empty <strong>set</strong>! Calling <code>s.add(1)</code> succeeds and
                 stores <code>&#123;1&#125;</code>.
@@ -408,10 +408,10 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
           {/* Card 2: Safe Dict Access */}
           <div className="rounded-xl border border-border/80 bg-card p-4">
             <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-emerald-500">
+              <span className="font-mono text-xs font-bold text-ctp-green">
                 d.get(key, fallback)
               </span>
-              <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-500">
+              <span className="rounded bg-ctp-green/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-green">
                 Crash-Proof
               </span>
             </div>
@@ -419,10 +419,10 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
               <p>Safe value extraction with optional default fallback:</p>
               <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
                 <div>user = &#123;&quot;role&quot;: &quot;admin&quot;&#125;</div>
-                <div className="text-emerald-600 dark:text-emerald-400">
+                <div className="text-ctp-green">
                   user.get(&quot;email&quot;, &quot;none&quot;) → &apos;none&apos;
                 </div>
-                <div className="mt-1 text-rose-500">
+                <div className="mt-1 text-ctp-red">
                   user[&quot;email&quot;] → Raises KeyError!
                 </div>
               </div>
@@ -432,10 +432,10 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
           {/* Card 3: remove vs discard */}
           <div className="rounded-xl border border-border/80 bg-card p-4">
             <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-amber-500">
+              <span className="font-mono text-xs font-bold text-ctp-yellow">
                 s.discard(x) vs. s.remove(x)
               </span>
-              <span className="rounded bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-500">
+              <span className="rounded bg-ctp-yellow/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-yellow">
                 Idempotency
               </span>
             </div>
@@ -443,7 +443,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
               <p>Deleting items from a set:</p>
               <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground space-y-1">
                 <div>s.discard(&quot;missing&quot;) → Safe! Does nothing.</div>
-                <div className="text-rose-500">
+                <div className="text-ctp-red">
                   s.remove(&quot;missing&quot;) → Raises KeyError!
                 </div>
               </div>
@@ -453,10 +453,10 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
           {/* Card 4: frozenset */}
           <div className="rounded-xl border border-border/80 bg-card p-4">
             <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-rose-500">
+              <span className="font-mono text-xs font-bold text-ctp-red">
                 frozenset([items])
               </span>
-              <span className="rounded bg-rose-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-500">
+              <span className="rounded bg-ctp-red/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-red">
                 Immutable Set
               </span>
             </div>
@@ -464,7 +464,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
               <p>An immutable, hashable set suitable as a dictionary key:</p>
               <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
                 <div>fs = frozenset([&quot;read&quot;, &quot;write&quot;])</div>
-                <div className="text-emerald-600 dark:text-emerald-400">
+                <div className="text-ctp-green">
                   cache = &#123;fs: &quot;token_abc&quot;&#125;  {"//"} Valid key!
                 </div>
               </div>
@@ -521,7 +521,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
 
         {/* The Golden Rule of Hashability */}
         <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5 space-y-3">
-          <div className="flex items-center gap-2 text-emerald-500">
+          <div className="flex items-center gap-2 text-ctp-green">
             <ShieldCheck className="h-4 w-4" />
             <h3 className="font-mono text-sm font-bold text-foreground">
               The Golden Rule of Hashability: Why Mutable Lists Crash As Keys
@@ -532,7 +532,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
             <code>__hash__()</code> and <code>__eq__()</code>. The hash must remain <strong>constant</strong>{" "}
             for the object&apos;s entire lifetime. If Python permitted mutable lists as keys:
           </p>
-          <div className="rounded-lg bg-bg-subtle p-3 font-mono text-xs text-rose-500">
+          <div className="rounded-lg bg-bg-subtle p-3 font-mono text-xs text-ctp-red">
             k = [1, 2]<br />
             d[k] = &quot;data&quot;   {"//"} Placed in bucket #3 based on hash([1, 2])<br />
             k.append(3)    {"//"} MUTATION! Hash changes, but item remains in bucket #3!<br />
@@ -573,47 +573,47 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
               <tr className="hover:bg-bg-subtle/40">
                 <td className="p-3 font-semibold text-foreground">List (list)</td>
                 <td className="p-3">[1, 2, 3]</td>
-                <td className="p-3 text-rose-500 font-bold">O(N) search</td>
-                <td className="p-3 text-emerald-500 font-bold">Yes</td>
-                <td className="p-3 text-emerald-500 font-bold">Allowed</td>
+                <td className="p-3 text-ctp-red font-bold">O(N) search</td>
+                <td className="p-3 text-ctp-green font-bold">Yes</td>
+                <td className="p-3 text-ctp-green font-bold">Allowed</td>
                 <td className="p-3">Insertion Index (0..N-1)</td>
-                <td className="p-3 text-rose-500 font-bold">No</td>
+                <td className="p-3 text-ctp-red font-bold">No</td>
               </tr>
               <tr className="hover:bg-bg-subtle/40">
                 <td className="p-3 font-semibold text-foreground">Tuple (tuple)</td>
                 <td className="p-3">(1, 2, 3)</td>
-                <td className="p-3 text-rose-500 font-bold">O(N) search</td>
-                <td className="p-3 text-rose-500 font-bold">No</td>
-                <td className="p-3 text-emerald-500 font-bold">Allowed</td>
+                <td className="p-3 text-ctp-red font-bold">O(N) search</td>
+                <td className="p-3 text-ctp-red font-bold">No</td>
+                <td className="p-3 text-ctp-green font-bold">Allowed</td>
                 <td className="p-3">Insertion Index (0..N-1)</td>
-                <td className="p-3 text-emerald-500 font-bold">Yes (if contents are)</td>
+                <td className="p-3 text-ctp-green font-bold">Yes (if contents are)</td>
               </tr>
               <tr className="hover:bg-bg-subtle/40">
                 <td className="p-3 font-semibold text-foreground">Set (set)</td>
                 <td className="p-3">&#123;1, 2, 3&#125;</td>
-                <td className="p-3 text-emerald-500 font-bold">O(1) average</td>
-                <td className="p-3 text-emerald-500 font-bold">Yes</td>
-                <td className="p-3 text-rose-500 font-bold">Deduplicated</td>
+                <td className="p-3 text-ctp-green font-bold">O(1) average</td>
+                <td className="p-3 text-ctp-green font-bold">Yes</td>
+                <td className="p-3 text-ctp-red font-bold">Deduplicated</td>
                 <td className="p-3">Unordered</td>
-                <td className="p-3 text-rose-500 font-bold">No</td>
+                <td className="p-3 text-ctp-red font-bold">No</td>
               </tr>
               <tr className="hover:bg-bg-subtle/40">
                 <td className="p-3 font-semibold text-foreground">Dict (dict)</td>
                 <td className="p-3">&#123;&quot;k&quot;: &quot;v&quot;&#125;</td>
-                <td className="p-3 text-emerald-500 font-bold">O(1) average</td>
-                <td className="p-3 text-emerald-500 font-bold">Yes</td>
-                <td className="p-3 text-rose-500 font-bold">Unique Keys</td>
+                <td className="p-3 text-ctp-green font-bold">O(1) average</td>
+                <td className="p-3 text-ctp-green font-bold">Yes</td>
+                <td className="p-3 text-ctp-red font-bold">Unique Keys</td>
                 <td className="p-3">Insertion Order (3.7+)</td>
-                <td className="p-3 text-rose-500 font-bold">No</td>
+                <td className="p-3 text-ctp-red font-bold">No</td>
               </tr>
               <tr className="hover:bg-bg-subtle/40">
                 <td className="p-3 font-semibold text-foreground">FrozenSet (frozenset)</td>
                 <td className="p-3">frozenset([1, 2])</td>
-                <td className="p-3 text-emerald-500 font-bold">O(1) average</td>
-                <td className="p-3 text-rose-500 font-bold">No</td>
-                <td className="p-3 text-rose-500 font-bold">Deduplicated</td>
+                <td className="p-3 text-ctp-green font-bold">O(1) average</td>
+                <td className="p-3 text-ctp-red font-bold">No</td>
+                <td className="p-3 text-ctp-red font-bold">Deduplicated</td>
                 <td className="p-3">Unordered</td>
-                <td className="p-3 text-emerald-500 font-bold">Yes</td>
+                <td className="p-3 text-ctp-green font-bold">Yes</td>
               </tr>
             </tbody>
           </table>
@@ -872,17 +872,17 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
             return (
               <div
                 key={idx}
-                className="overflow-hidden rounded-xl border border-rose-500/20 bg-card transition-all"
+                className="overflow-hidden rounded-xl border border-ctp-red/20 bg-card transition-all"
               >
                 <div
-                  className="flex cursor-pointer items-center justify-between border-b border-rose-500/20 bg-rose-500/5 px-4 py-3 sm:px-5"
+                  className="flex cursor-pointer items-center justify-between border-b border-ctp-red/20 bg-ctp-red/5 px-4 py-3 sm:px-5"
                   onClick={() =>
                     setExpandedPitfall((prev) => ({ ...prev, [idx]: !isExpanded }))
                   }
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-rose-500" />
-                    <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
+                    <AlertTriangle className="h-4 w-4 text-ctp-red" />
+                    <span className="font-mono text-xs font-bold text-ctp-red">
                       {heading.tier ? `[${heading.tier.label}] ` : ""}
                       {heading.cleanTitle}
                     </span>
@@ -904,24 +904,24 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
                   <div className="space-y-4 p-4 sm:p-5">
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-rose-500">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-ctp-red">
                           <Bug className="h-3.5 w-3.5" />
                           <span>Defective Implementation</span>
                         </div>
-                        <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-3 font-mono text-xs text-foreground">
+                        <div className="rounded-lg border border-ctp-red/30 bg-ctp-red/5 p-3 font-mono text-xs text-foreground">
                           <pre className="whitespace-pre-wrap">{pit.buggy_code}</pre>
                         </div>
-                        <div className="text-[11px] text-rose-600 dark:text-rose-400">
+                        <div className="text-[11px] text-ctp-red">
                           <strong>Failure Symptom:</strong> {pit.error_behavior}
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-emerald-500">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-ctp-green">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           <span>Production-Safe Solution</span>
                         </div>
-                        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 font-mono text-xs text-foreground">
+                        <div className="rounded-lg border border-ctp-green/30 bg-ctp-green/5 p-3 font-mono text-xs text-foreground">
                           <pre className="whitespace-pre-wrap">{pit.how_to_fix}</pre>
                         </div>
                       </div>
@@ -1005,7 +1005,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
                 Security Architecture: Zero-Loop Token Scope Authorization
               </span>
             </div>
-            <span className="rounded bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="rounded bg-ctp-green/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-green">
               Sub-Microsecond Evaluation
             </span>
           </div>
@@ -1057,7 +1057,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                     </span>
                     <h3 className="font-mono text-sm font-bold text-foreground">{ex.title}</h3>
                   </div>
-                  <span className="rounded bg-amber-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-amber-600 dark:text-amber-400">
+                  <span className="rounded bg-ctp-yellow/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-yellow">
                     {ex.difficulty || "Medium"}
                   </span>
                 </div>
@@ -1081,7 +1081,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                     onClick={() => setShowHint((prev) => ({ ...prev, [idx]: !hasHint }))}
                     className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
                   >
-                    <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                    <Lightbulb className="h-3.5 w-3.5 text-ctp-yellow" />
                     <span>{hasHint ? "Hide Hints" : "View Hints"}</span>
                   </button>
 
@@ -1096,8 +1096,8 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                 </div>
 
                 {hasHint && ex.hints && (
-                  <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-xs space-y-1.5 text-muted-foreground">
-                    <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+                  <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 text-xs space-y-1.5 text-muted-foreground">
+                    <span className="font-mono font-bold text-ctp-yellow">
                       Implementation Clues:
                     </span>
                     <ul className="list-inside list-disc space-y-1">
@@ -1110,7 +1110,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
 
                 {hasSolution && (
                   <div className="space-y-3 pt-2">
-                    <div className="flex items-center gap-2 font-mono text-xs font-bold text-emerald-500">
+                    <div className="flex items-center gap-2 font-mono text-xs font-bold text-ctp-green">
                       <CheckCircle2 className="h-4 w-4" />
                       <span>Verified Model Solution:</span>
                     </div>
@@ -1142,8 +1142,8 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-emerald-500">Task 1</span>
-              <span className="rounded bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-500">
+              <span className="font-mono text-xs font-bold text-ctp-green">Task 1</span>
+              <span className="rounded bg-ctp-green/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-green">
                 Beginner
               </span>
             </div>
@@ -1158,8 +1158,8 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
 
           <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-amber-500">Task 2</span>
-              <span className="rounded bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-500">
+              <span className="font-mono text-xs font-bold text-ctp-yellow">Task 2</span>
+              <span className="rounded bg-ctp-yellow/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-yellow">
                 Intermediate
               </span>
             </div>
@@ -1174,8 +1174,8 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
 
           <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-rose-500">Task 3</span>
-              <span className="rounded bg-rose-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-500">
+              <span className="font-mono text-xs font-bold text-ctp-red">Task 3</span>
+              <span className="rounded bg-ctp-red/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-red">
                 Advanced
               </span>
             </div>
@@ -1204,7 +1204,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-border/80 bg-card p-5 space-y-3">
             <h3 className="flex items-center gap-2 font-mono text-sm font-bold text-foreground">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-ctp-green" />
               Core Invariants
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
@@ -1291,8 +1291,8 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                     <span
                       className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold ${
                         isCorrect
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                          : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                          ? "bg-ctp-green/10 text-ctp-green"
+                          : "bg-ctp-red/10 text-ctp-red"
                       }`}
                     >
                       {isCorrect ? "Correct" : "Incorrect"}
@@ -1313,10 +1313,10 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                     if (isAnswered) {
                       if (optIdx === quiz.answer) {
                         optStyle =
-                          "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold";
+                          "border-ctp-green/40 bg-ctp-green/10 text-ctp-green font-semibold";
                       } else if (optIdx === selectedOpt) {
                         optStyle =
-                          "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400";
+                          "border-ctp-red/40 bg-ctp-red/10 text-ctp-red";
                       }
                     }
 
@@ -1330,7 +1330,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quiz.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
                         )}
                       </button>
                     );

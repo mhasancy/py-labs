@@ -229,7 +229,7 @@ export function AdminUserActions({
       <User size={14} />
       <span>Edit Name</span>
       {activeForceName ? (
-        <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Force name change active" />
+        <span className="w-2 h-2 rounded-full bg-ctp-yellow shrink-0" title="Force name change active" />
       ) : null}
     </Button>
   );

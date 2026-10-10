@@ -262,7 +262,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            <CheckCircle2 className="h-4 w-4 text-ctp-green" />
             <span>
               Prerequisites: <strong>variables-constants</strong>,{" "}
               <strong>if-else</strong>, <strong>for-loop</strong>
@@ -398,8 +398,8 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
 
             {mentalModelTab === "first-class-object" && (
               <div className="space-y-3">
-                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
-                  <span className="font-bold text-emerald-500">
+                <div className="rounded-lg border border-ctp-green/30 bg-ctp-green/10 p-3">
+                  <span className="font-bold text-ctp-green">
                     Living First-Class Object Properties:
                   </span>
                   <ul className="mt-2 list-disc pl-4 space-y-1 text-[11px] text-muted-foreground">
@@ -677,19 +677,19 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
                   <td className="py-2.5 font-bold text-primary">Purpose</td>
-                  <td className="py-2.5 text-emerald-500">
+                  <td className="py-2.5 text-ctp-green">
                     Sends computation result back to caller
                   </td>
-                  <td className="py-2.5 text-amber-500">
+                  <td className="py-2.5 text-ctp-yellow">
                     Outputs text to terminal/stdout stream
                   </td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-primary">Evaluation Value</td>
-                  <td className="py-2.5 text-emerald-500">
+                  <td className="py-2.5 text-ctp-green">
                     The specified PyObject
                   </td>
-                  <td className="py-2.5 text-red-500">
+                  <td className="py-2.5 text-ctp-red">
                     Evaluates to None
                   </td>
                 </tr>
@@ -704,11 +704,11 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-primary">Composability</td>
-                  <td className="py-2.5 text-emerald-500">
+                  <td className="py-2.5 text-ctp-green">
                     Fully composable:{" "}
                     <code className="text-foreground">fn() * 2</code>
                   </td>
-                  <td className="py-2.5 text-red-500">
+                  <td className="py-2.5 text-ctp-red">
                     Non-composable: raises TypeError with NoneType
                   </td>
                 </tr>
@@ -773,24 +773,24 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-emerald-500">
+                  <td className="py-2.5 font-bold text-ctp-green">
                     Local Variable
                   </td>
                   <td className="py-2.5 font-semibold">LOAD_FAST</td>
                   <td className="py-2.5">
                     Direct index into C pointer array (fastlocals)
                   </td>
-                  <td className="py-2.5 text-emerald-500">O(1) nanosecond</td>
+                  <td className="py-2.5 text-ctp-green">O(1) nanosecond</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-amber-500">
+                  <td className="py-2.5 font-bold text-ctp-yellow">
                     Global Variable
                   </td>
                   <td className="py-2.5 font-semibold">LOAD_GLOBAL</td>
                   <td className="py-2.5">
                     Hash table lookup in module __dict__ dictionary
                   </td>
-                  <td className="py-2.5 text-amber-500">O(1) with hash overhead</td>
+                  <td className="py-2.5 text-ctp-yellow">O(1) with hash overhead</td>
                 </tr>
               </tbody>
             </table>
@@ -808,13 +808,13 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-emerald-500">
+                  <td className="py-2.5 font-bold text-ctp-green">
                     Pure Function
                   </td>
                   <td className="py-2.5">
                     Same inputs always return same output; no state mutated
                   </td>
-                  <td className="py-2.5 text-emerald-500">
+                  <td className="py-2.5 text-ctp-green">
                     Trivial (unit test assertions)
                   </td>
                   <td className="py-2.5">
@@ -822,13 +822,13 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-amber-500">
+                  <td className="py-2.5 font-bold text-ctp-yellow">
                     Side-Effect Function
                   </td>
                   <td className="py-2.5">
                     Mutates external arguments, writes to disk, or talks to network
                   </td>
-                  <td className="py-2.5 text-amber-500">
+                  <td className="py-2.5 text-ctp-yellow">
                     Requires mocks &amp; fixtures
                   </td>
                   <td className="py-2.5">
@@ -1001,7 +1001,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
               className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
             >
               <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
                 <h3 className="text-sm font-bold text-foreground">
                   {pitfall.name || pitfall.title}
                 </h3>
@@ -1013,10 +1013,10 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
               {pitfall.bad_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-red-500">
+                  <span className="font-mono text-[11px] font-bold text-ctp-red">
                     ❌ Anti-Pattern:
                   </span>
-                  <pre className="rounded bg-red-500/10 p-2.5 font-mono text-[11px] text-foreground border border-red-500/30 overflow-x-auto">
+                  <pre className="rounded bg-ctp-red/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-red/30 overflow-x-auto">
                     {pitfall.bad_code}
                   </pre>
                 </div>
@@ -1024,10 +1024,10 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
               {pitfall.good_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-emerald-500">
+                  <span className="font-mono text-[11px] font-bold text-ctp-green">
                     ✅ Idiomatic Solution:
                   </span>
-                  <pre className="rounded bg-emerald-500/10 p-2.5 font-mono text-[11px] text-foreground border border-emerald-500/30 overflow-x-auto">
+                  <pre className="rounded bg-ctp-green/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-green/30 overflow-x-auto">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -1341,10 +1341,10 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                     if (isAnswered) {
                       if (optIdx === quizItem.answer) {
                         optStyle =
-                          "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold";
+                          "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
                       } else if (optIdx === userChoice) {
                         optStyle =
-                          "border-red-500 bg-red-500/10 text-red-600 dark:text-red-400 font-semibold";
+                          "border-ctp-red bg-ctp-red/10 text-ctp-red font-semibold";
                       } else {
                         optStyle = "opacity-40 border-border/50";
                       }
@@ -1359,12 +1359,12 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quizItem.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
                         )}
                         {isAnswered &&
                           optIdx === userChoice &&
                           optIdx !== quizItem.answer && (
-                            <AlertTriangle className="h-4 w-4 shrink-0 text-red-500" />
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-ctp-red" />
                           )}
                       </button>
                     );
@@ -1375,8 +1375,8 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                   <div
                     className={`mt-2 rounded-lg p-3 text-xs leading-relaxed border ${
                       isCorrect
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                        : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                        ? "border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
                     }`}
                   >
                     <strong>{isCorrect ? "Correct!" : "Explanation:"}</strong>{" "}
@@ -1426,7 +1426,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
 
                 {exercise.hint && (
                   <div className="flex items-start gap-2 rounded-lg bg-bg-subtle/80 p-3 text-xs text-muted-foreground border border-border/70">
-                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
                     <span>
                       <strong>Hint: </strong>
                       {exercise.hint}
@@ -1505,7 +1505,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
               className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-red-500/20 font-mono text-xs font-bold text-red-500">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ctp-red/20 font-mono text-xs font-bold text-ctp-red">
                   Case 0{idx + 1}
                 </span>
                 <h3 className="font-mono text-xs font-bold text-foreground">
@@ -1514,17 +1514,17 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-red-500">Symptom:</span>
+                <span className="font-bold text-ctp-red">Symptom:</span>
                 <p className="text-muted-foreground">{scenario.symptom}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-amber-500">Root Cause:</span>
+                <span className="font-bold text-ctp-yellow">Root Cause:</span>
                 <p className="text-muted-foreground">{scenario.cause}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-emerald-500">Resolution:</span>
+                <span className="font-bold text-ctp-green">Resolution:</span>
                 <p className="text-muted-foreground">{scenario.resolution}</p>
               </div>
             </div>
@@ -1549,7 +1549,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
           <div className="grid gap-2 sm:grid-cols-2">
             {bestPractices.map((bp: string, idx: number) => (
               <div key={idx} className="flex items-start gap-2 text-xs">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
                 <span className="text-muted-foreground">{bp}</span>
               </div>
             ))}
