@@ -23,6 +23,18 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-10 — Move Python definition sentence from lesson header to Meet Python section
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Move the sentence defining Python as an open-source, high-level, general-purpose programming language from the lesson header overview paragraph to the Section 01 Foundations "Meet Python" paragraph, smoothly merging it with the existing instruction explanation.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `docs/AGENT_LOG.md`.
+- **Rationale:** Keeps the hero header tightly focused on the practical 15-minute learning hook and relocates the formal definition of Python into the Foundations section where programming concepts are explained.
+- **Risks:** None. Pure copy refinement in a presentational lesson component.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/what-is-python-view.tsx`
+- **Evidence:** `pnpm exec eslint src/app/lesson/[id]/what-is-python-view.tsx --max-warnings=0` and `pnpm typecheck` passed with 0 errors.
+
+---
+
 ## 2026-10-10 — What-is-Python lesson: content accuracy, numbering, a11y pass
 
 - **Agent:** Claude Code (Sonnet 5.5, Impeccable critique follow-up), branch perf/free-plan-cpu
