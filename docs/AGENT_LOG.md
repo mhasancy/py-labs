@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-14 — Full-width Turnstile widget; log why Turnstile rejects a token
+
+- **Agent:** Claude Code (Sonnet 5.5), branch fix/turnstile-redirect
+- **Goal:** Sign-in kept answering "Please complete the verification check" while the widget showed Success; make the widget full width.
+- **Files changed:** `src/components/auth-form.tsx` (`size: "flexible"`, `w-full` on the widget box); `src/lib/turnstile.ts` (on a rejected token, log `turnstile_rejected` with Cloudflare's `error-codes`, filtered to short lowercase words; no token, secret or IP).
+- **Rationale:** `wrangler tail pylabs` on mahadi.net showed `turnstile_verify_failed` (the catch branch, not a Cloudflare rejection) on every sign-in. `verifyTurnstile` passed `redirect: "error"` to fetch, which workerd does not support, so the call threw every time. It now uses `redirect: "manual"`; a 3xx still fails through `response.ok`. The `turnstile_rejected` error-codes log covers genuine rejections. Cloudflare's minimum visible widget height is 65px, so height was left as is.
+- **Risks:** The workerd behaviour of `redirect: "error"` was inferred from the live logs and recalled runtime behaviour; it was not reproduced locally (Miniflare 5 alpha script failed to start). Confirm after deploy that sign-in succeeds.
+- **Rollback:** `git checkout HEAD -- src/components/auth-form.tsx src/lib/turnstile.ts tests/turnstile.test.ts`.
+- **Evidence:** Not added to TESTING_EVIDENCE.md; `tests/turnstile.test.ts` and `pnpm typecheck` were run locally and passed.
+
 ## 2026-10-10 — Move Python definition sentence from lesson header to Meet Python section
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
