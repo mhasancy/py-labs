@@ -23,6 +23,46 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-14 — Full-width Turnstile widget; log why Turnstile rejects a token
+
+- **Agent:** Claude Code (Sonnet 5.5), branch feat/catppuccin-theme
+- **Goal:** Sign-in kept answering "Please complete the verification check" while the widget showed Success; make the widget full width.
+- **Files changed:** `src/components/auth-form.tsx` (`size: "flexible"`, `w-full` on the widget box); `src/lib/turnstile.ts` (on a rejected token, log `turnstile_rejected` with Cloudflare's `error-codes`, filtered to short lowercase words; no token, secret or IP).
+- **Rationale:** `wrangler tail pylabs` on mahadi.net showed `turnstile_verify_failed` (the catch branch, not a Cloudflare rejection) on every sign-in. `verifyTurnstile` passed `redirect: "error"` to fetch, which workerd does not support, so the call threw every time. It now uses `redirect: "manual"`; a 3xx still fails through `response.ok`. The `turnstile_rejected` error-codes log covers genuine rejections. Cloudflare's minimum visible widget height is 65px, so height was left as is.
+- **Risks:** The workerd behaviour of `redirect: "error"` was inferred from the live logs and recalled runtime behaviour; it was not reproduced locally (Miniflare 5 alpha script failed to start). Confirm after deploy that sign-in succeeds.
+- **Rollback:** `git checkout HEAD -- src/components/auth-form.tsx src/lib/turnstile.ts tests/turnstile.test.ts`.
+- **Evidence:** Not added to TESTING_EVIDENCE.md; `tests/turnstile.test.ts` and `pnpm typecheck` were run locally and passed.
+
+## 2026-10-11 — All lessons on the Introduction to Python frame
+
+- **Agent:** Claude Code (Opus 5.5), branch feat/catppuccin-theme
+- **Goal:** Give the other 71 lessons the header, sticky section bar and ending of the what-is-python lesson: no section numbers or kicker labels, no study guides, and every lesson closes with "What else you can search for and explore", "References", then quiz / lab / next-lesson cards.
+- **Files changed:** New `src/components/lesson-frame.tsx` (`LessonHeader`, `LessonJumpNav`, `scrollToSection`; the jump nav moved here from `what-is-python-view.tsx`, which now imports it) and `src/components/lesson-outro.tsx` (server component). The 60 other `src/app/lesson/[id]/*-view.tsx` files and `src/components/enriched-lesson-view.tsx` (which renders the 11 lessons with no bespoke view) were rewritten by a one-off TypeScript-AST script: own hero and nav replaced by `<LessonHeader>`, nav state and scroll effects removed, kicker rows and heading numbers removed, "Ready for Action" banners, milestone banners, in-view previous/next footers, growth-mindset tips, inline search lists, inline doc links and hand-written `/reference/builtins/...` grids removed, "Study Guide" sections renamed to "Common questions". Body sections and interactive widgets were not touched. New `content/lesson-extras.json` (per lesson: 4 "what you will learn" titles, explore searches, official doc links), read by `script/content.mjs` into each lesson body as `extras`; `LessonExtras` type in `src/content/index.ts`; `LessonSummary` gained optional `learn`, `moduleNumber`, `lessonNumber`. `src/app/lesson/[id]/page.tsx` renders `LessonOutro` after `LessonClient` in the three non-reference branches.
+- **Rationale:** One shared frame instead of 61 copies, which ADR 0003 had deferred. Searches and doc links already written inside 41 views were moved to the data file unchanged; the rest were written for this change. The inline exercise, quiz and completion panel stay on the page because lesson completion (and so lab unlocking) depends on them. Rejected: one generic view for every lesson, which would have dropped each lesson's interactive widgets.
+- **Risks:** Body copy in the 71 lessons still uses its original advanced wording; only the frame changed. The script removed blocks by pattern across 61 files and nine pages were checked in a browser, not all 71. Section bars carry up to 17 pills. The quiz card links to `/quiz/<id>` while the same quiz is still inline above it. Doc URLs returned 200 on 2026-10-11; their `#anchors` were not checked. The reference lesson page still renders no completion panel (unchanged here).
+- **Rollback:** `git checkout HEAD -- "src/app/lesson/[id]" src/components/enriched-lesson-view.tsx src/lib/assessment-contract.ts src/content/index.ts script/content.mjs`, delete the two new components and `content/lesson-extras.json`, then `pnpm content`. Note this also drops the uncommitted jump-bar work in `what-is-python-view.tsx`; restore that file selectively if it is wanted.
+- **Evidence:** [TESTING_EVIDENCE.md, addendum 2026-10-11 Shared lesson frame](TESTING_EVIDENCE.md).
+
+## 2026-10-10 — Lesson section jump bar (sticky, scroll arrows only on overflow)
+
+- **Agent:** Claude Code (Sonnet 5.5), branch feat/catppuccin-theme
+- **Goal:** Give the what-is-python lesson the same sticky section bar as first-program-view: pills in a rounded track, active pill filled, arrows only when the pills overflow.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx` only. `JumpNav` (end of file) copies first-program's behaviour: `sticky top-14`, `top-0` when the site header hides (`data-nav-hidden`), scroll-spy, header-aware smooth scroll. It is a sibling right after the header card (a sticky element cannot leave its parent): the card drops its bottom border/radius and the nav supplies them, so at rest the pills read as the card's bottom. Once stuck, the nav's fill and border go transparent and only the pills float. Tokens only.
+- **Rationale:** Same pattern as the existing page, no new dependency. Arrows render only for the side that has more pills to reveal (scroll + ResizeObserver).
+- **Risks:** The card and nav are two elements styled as one; changing the card's padding, radius or border needs the nav kept in step. Browser pane blocks `requestAnimationFrame`, so scroll-spy and header-hide sliding were not observed live.
+- **Rollback:** Revert the file.
+- **Evidence:** not run beyond typecheck and `tests/theme-tokens.test.ts`; manual browser check in the preview pane only.
+
+## 2026-10-10 — Equal spacing above and below the lesson meta row
+
+- **Agent:** Claude Code (Haiku 5.5), branch feat/catppuccin-theme
+- **Goal:** Make the space above and below the "About 15 minutes / Beginner friendly / practice questions" row equal, so the text sits centred between its two rules.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx` only. The meta row now uses `border-y` (top and bottom rule on the row itself), and the jump-pill row below no longer draws its own top rule or extra top padding.
+- **Rationale:** The old layout put a top border on the row and a second border on the next block. The header's `space-y-6` added 24px above the next block, so the bottom gap was about 36px against 12px at the top. Moving the bottom rule onto the row makes both gaps the same `py-3`. Rejected: negative margins to fight `space-y-6`, which depends on Tailwind's selector details.
+- **Risks:** The jump pills now sit 24px below the rule, not 12px. Not rendered in a browser this session, so the visual result is unverified. Other lesson views with the same pattern were not touched.
+- **Rollback:** Restore `border-t border-border-subtle` on the meta row and `pt-3 border-t border-border-subtle` on the pills row in `what-is-python-view.tsx`.
+- **Evidence:** not run. No test covers this class string.
+
 ## 2026-10-10 — Uniform UI tokens (38 shadcn-style colour tokens, Catppuccin code text) and agent UI rules
 
 - **Agent:** Claude Code (Opus 5.5), branch feat/catppuccin-theme

@@ -1,10 +1,8 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   Layers,
   CheckCircle2,
@@ -14,14 +12,10 @@ import {
   Bug,
   Lightbulb,
   Sliders,
-  Sparkles,
   ListChecks,
   Eye,
   EyeOff,
-  ChevronLeft,
-  ChevronRight,
   Cpu,
-  ArrowRight,
   Boxes,
   FileText,
   ShieldCheck,
@@ -33,25 +27,26 @@ import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/dictionaries.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "syntax-anatomy", label: "02 / Syntax Anatomy" },
-  { id: "execution-architecture", label: "03 / Compact Hash Table" },
-  { id: "comparison-matrix", label: "04 / Collection Matrix" },
-  { id: "syntax-reference", label: "05 / Syntax Sandbox" },
-  { id: "walkthroughs", label: "06 / Walkthroughs" },
-  { id: "anti-patterns", label: "07 / Anti-Patterns" },
-  { id: "real-world", label: "08 / Production Systems" },
-  { id: "case-study", label: "09 / In-Memory Cache" },
-  { id: "guided-exercises", label: "10 / Guided Labs" },
-  { id: "practice-tasks", label: "11 / Practice Tasks" },
-  { id: "takeaways-glossary", label: "12 / Key Takeaways" },
-  { id: "quiz-booster", label: "13 / Quiz Booster" },
-  { id: "faq-reference", label: "14 / Study Guide" },
+  { id: "foundations", label: "Foundations" },
+  { id: "syntax-anatomy", label: "Syntax Anatomy" },
+  { id: "execution-architecture", label: "Compact Hash Table" },
+  { id: "comparison-matrix", label: "Collection Matrix" },
+  { id: "syntax-reference", label: "Syntax Sandbox" },
+  { id: "walkthroughs", label: "Walkthroughs" },
+  { id: "anti-patterns", label: "Anti-Patterns" },
+  { id: "real-world", label: "Production Systems" },
+  { id: "case-study", label: "In-Memory Cache" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "practice-tasks", label: "Practice Tasks" },
+  { id: "takeaways-glossary", label: "Key Takeaways" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "faq-reference", label: "Questions" },
 ];
 
 export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
@@ -61,48 +56,6 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
   const realWorld = (lessonData as any).real_world_examples || enriched.real_world_examples || [];
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.quiz_questions || [];
-
-  // SubNav Active Spy
-  const [activeSection, setActiveSection] = useState("foundations");
-  const navContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 110;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
-  }, []);
-
-  const handleNavScroll = (direction: "left" | "right") => {
-    if (navContainerRef.current) {
-      const scrollAmount = 260;
-      navContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-120px 0px -70% 0px" }
-    );
-
-    NAV_ITEMS.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   // Syntax sandbox tab state
   const [syntaxTab, setSyntaxTab] = useState<"construction" | "retrieval" | "mutation" | "views" | "algebra">("construction");
@@ -141,147 +94,14 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <div className="space-y-12 pb-16">
-      {/* 1. Header Hero with Stats */}
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card via-card to-warning-subtle p-6 sm:p-8 lg:p-10 shadow-sm">
-        <div className="relative z-10 space-y-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-warning-border bg-warning-subtle px-3 py-1 text-xs font-semibold text-warning-text">
-              <Key className="h-3.5 w-3.5" />
-              Module 04 &bull; Lesson 02
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text">
-              <Zap className="h-3.5 w-3.5" />
-              PEP 468 Compact Hash Tables
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-subtle px-3 py-1 text-xs font-semibold text-success-text">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              Python 3.7+ Guaranteed Order
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground">
-              Dictionaries &amp; Hash Maps
-            </h1>
-            <p className="max-w-3xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-              Master the foundational data structure of Python. From CPython&apos;s PEP 468 compact hash table architecture
-              and $O(1)$ amortized lookups to dynamic dictionary views, LIFO eviction with <code>popitem()</code>,
-              and enterprise in-memory cache patterns.
-            </p>
-          </div>
-
-          {/* Quick Stats Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
-            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Clock className="h-4 w-4 text-primary-text" />
-                Est. Duration
-              </div>
-              <p className="mt-2 text-2xl font-bold text-foreground">
-                {enriched.time_estimate_minutes || lesson.minutes || 15} mins
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">Deep architectural dive</p>
-            </div>
-
-            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Key className="h-4 w-4 text-warning-text" />
-                Key Invariant
-              </div>
-              <p className="mt-2 text-2xl font-bold text-foreground">Hashable</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Immutable keys only</p>
-            </div>
-
-            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Cpu className="h-4 w-4 text-success-text" />
-                Lookup Cost
-              </div>
-              <p className="mt-2 text-2xl font-bold text-foreground">O(1)</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Hash table direct index</p>
-            </div>
-
-            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <ListChecks className="h-4 w-4 text-info-text" />
-                Challenges
-              </div>
-              <p className="mt-2 text-2xl font-bold text-foreground">
-                {additionalQuizzes.length || 17} Checks
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">Interactive assessment</p>
-            </div>
-          </div>
-
-          {/* Learning Objectives */}
-          {enriched.learning_objectives && enriched.learning_objectives.length > 0 && (
-            <div className="rounded-2xl border border-border bg-background p-5 mt-4">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2 mb-3">
-                <Sparkles className="h-4 w-4 text-warning-text" />
-                What You Will Master
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                {enriched.learning_objectives.map((obj: string, i: number) => (
-                  <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary-text shrink-0 mt-0.5" />
-                    <span>{obj}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 2. Sticky Sub-Nav with Scrollspy & Chevrons */}
-      <div className="sticky top-16 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-background backdrop-blur-md border-y border-border-subtle py-2.5">
-        <div className="relative flex items-center max-w-7xl mx-auto">
-          <button
-            onClick={() => handleNavScroll("left")}
-            aria-label="Scroll left"
-            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border-subtle bg-card hover:bg-accent text-muted-foreground hover:text-foreground mr-2 shrink-0 ${focusRing}`}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-
-          <div
-            ref={navContainerRef}
-            className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-0.5 px-0.5 text-xs"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`px-3 py-1.5 rounded-full font-medium whitespace-nowrap transition-colors shrink-0 ${focusRing} ${
-                    isActive
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground hover:bg-accent"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            onClick={() => handleNavScroll("right")}
-            aria-label="Scroll right"
-            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border-subtle bg-card hover:bg-accent text-muted-foreground hover:text-foreground ml-2 shrink-0 ${focusRing}`}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 3. Section 01: Deep Foundations */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Layers className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            01 / Deep Architectural Foundations
+            Deep Architectural Foundations
           </h2>
         </div>
 
@@ -343,7 +163,7 @@ export function DictionariesView({ lesson }: { lesson: LessonSummary }) {
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Terminal className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            02 / Syntax Anatomy &amp; Construction Paradigms
+            Syntax Anatomy &amp; Construction Paradigms
           </h2>
         </div>
 
@@ -396,7 +216,7 @@ squares = {x: x**2 for x in range(6) if x % 2 == 0}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Cpu className="h-6 w-6 text-success-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            03 / CPython Architecture: The PEP 468 Compact Hash Table
+            CPython Architecture: The PEP 468 Compact Hash Table
           </h2>
         </div>
 
@@ -473,7 +293,7 @@ Result: 20-25% RAM savings + Strict Insertion Order!`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Boxes className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            04 / Collection Matrix: When to Use Dict vs Others
+            Collection Matrix: When to Use Dict vs Others
           </h2>
         </div>
 
@@ -530,7 +350,7 @@ Result: 20-25% RAM savings + Strict Insertion Order!`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Sliders className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            05 / Interactive Syntax Reference Sandbox
+            Interactive Syntax Reference Sandbox
           </h2>
         </div>
 
@@ -727,7 +547,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Zap className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            06 / Tiered Walkthroughs: From Foundation to Mastery
+            Tiered Walkthroughs: From Foundation to Mastery
           </h2>
         </div>
 
@@ -789,7 +609,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Bug className="h-6 w-6 text-danger-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            07 / Anti-Patterns &amp; Production Pitfalls
+            Anti-Patterns &amp; Production Pitfalls
           </h2>
         </div>
 
@@ -854,7 +674,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Server className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            08 / Production Systems &amp; Industry Architecture
+            Production Systems &amp; Industry Architecture
           </h2>
         </div>
 
@@ -892,7 +712,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Database className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            09 / Engineering Case Study: High-Throughput In-Memory Key-Value Caching
+            Engineering Case Study: High-Throughput In-Memory Key-Value Caching
           </h2>
         </div>
 
@@ -940,7 +760,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Terminal className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            10 / Guided Labs: Hands-On Implementation
+            Guided Labs: Hands-On Implementation
           </h2>
         </div>
 
@@ -1058,7 +878,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <ListChecks className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            11 / Independent Practice Tasks
+            Independent Practice Tasks
           </h2>
         </div>
 
@@ -1119,7 +939,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <FileText className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            12 / Key Takeaways &amp; Quick Cheat Sheet
+            Key Takeaways &amp; Quick Cheat Sheet
           </h2>
         </div>
 
@@ -1161,7 +981,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
           <div className="flex items-center gap-2.5">
             <ListChecks className="h-6 w-6 text-info-text" />
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
-              13 / Interactive Quiz Assessment ({additionalQuizzes.length} Questions)
+              Interactive Quiz Assessment ({additionalQuizzes.length} Questions)
             </h2>
           </div>
           <div className="text-xs text-muted-foreground font-mono">
@@ -1293,7 +1113,7 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Lightbulb className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            14 / Study Guide &amp; Technical FAQ
+            Common questions
           </h2>
         </div>
 
@@ -1315,26 +1135,6 @@ print("Divergent Keys:  ", sorted(divergent_keys))`}
         </div>
       </section>
 
-      {/* 17. Lesson Completion & Navigation Footer */}
-      <section className="pt-8 border-t border-border">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Link
-            href="/lesson/sets-dicts"
-            className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl border border-border bg-card hover:bg-accent text-sm font-semibold text-foreground transition-all shadow-sm ${focusRing}`}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Previous: Sets &amp; Venn Algebra
-          </Link>
-
-          <Link
-            href="/lesson/dict-methods"
-            className={`inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-semibold text-sm transition-all shadow-md hover:opacity-90 ${focusRing}`}
-          >
-            Next: Dictionary Methods &amp; Merging
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
     </div>
   );
 }

@@ -1,9 +1,8 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   Layers,
   CheckCircle2,
@@ -27,28 +26,29 @@ import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/scope-recursion.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "syntax-anatomy", label: "02 / LEGB Anatomy" },
-  { id: "under-the-hood", label: "03 / CPython Internals" },
-  { id: "comparison-matrix", label: "04 / Scope Matrix" },
-  { id: "syntax-reference", label: "05 / Syntax Reference" },
-  { id: "walkthroughs", label: "06 / Walkthroughs" },
-  { id: "interactive-legb", label: "07 / LEGB Visualizer" },
-  { id: "interactive-recursion", label: "08 / Call Stack Lab" },
-  { id: "anti-patterns", label: "09 / Anti-Patterns" },
-  { id: "edge-cases", label: "10 / Edge Cases" },
-  { id: "performance", label: "11 / Performance" },
-  { id: "workflow", label: "12 / Workflow" },
-  { id: "real-world", label: "13 / Real-World" },
-  { id: "quiz-booster", label: "14 / Quiz Booster" },
-  { id: "guided-exercises", label: "15 / Guided Labs" },
-  { id: "debugging-lab", label: "16 / Debugging Lab" },
-  { id: "takeaways-cheatsheet", label: "17 / Cheatsheet & FAQ" },
+  { id: "foundations", label: "Foundations" },
+  { id: "syntax-anatomy", label: "LEGB Anatomy" },
+  { id: "under-the-hood", label: "CPython Internals" },
+  { id: "comparison-matrix", label: "Scope Matrix" },
+  { id: "syntax-reference", label: "Syntax Reference" },
+  { id: "walkthroughs", label: "Walkthroughs" },
+  { id: "interactive-legb", label: "LEGB Visualizer" },
+  { id: "interactive-recursion", label: "Call Stack Lab" },
+  { id: "anti-patterns", label: "Anti-Patterns" },
+  { id: "edge-cases", label: "Edge Cases" },
+  { id: "performance", label: "Performance" },
+  { id: "workflow", label: "Workflow" },
+  { id: "real-world", label: "Real-World" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "debugging-lab", label: "Debugging Lab" },
+  { id: "takeaways-cheatsheet", label: "Cheatsheet & FAQ" },
 ];
 
 export function ScopeRecursionView({ lesson }: { lesson: LessonSummary }) {
@@ -62,10 +62,6 @@ export function ScopeRecursionView({ lesson }: { lesson: LessonSummary }) {
     (lessonData as any).real_world_applications ||
     enriched.real_world_examples ||
     [];
-
-  // Navigation state
-  const [activeTab, setActiveTab] = useState<string>("foundations");
-  const navTrackRef = useRef<HTMLDivElement>(null);
 
   // Section 07 LEGB Visualizer state
   const [hasLocal, setHasLocal] = useState<boolean>(true);
@@ -93,37 +89,6 @@ export function ScopeRecursionView({ lesson }: { lesson: LessonSummary }) {
   const [revealedHints, setRevealedHints] = useState<Record<number, boolean>>(
     {},
   );
-
-  // Scrollspy
-  const scrollTo = useCallback((id: string) => {
-    setActiveTab(id);
-    const el = document.getElementById(id);
-    if (el) {
-      const topOffset = 80;
-      const elementPosition = el.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - topOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 120;
-      for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
-        const item = NAV_ITEMS[i];
-        const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= scrollPosition) {
-          setActiveTab(item.id);
-          break;
-        }
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   // Compute LEGB Resolution
   const resolveLEGB = () => {
@@ -240,53 +205,10 @@ export function ScopeRecursionView({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <article className="mx-auto max-w-[960px] space-y-12">
-      {/* 00 / Sticky Horizontal Sub-Nav */}
-      <nav
-        aria-label="Lesson sections"
-        className="sticky top-16 z-30 -mx-4 border-b border-border bg-background px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6"
-      >
-        <div
-          ref={navTrackRef}
-          className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => scrollTo(item.id)}
-              className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${focusRing} ${
-                activeTab === item.id
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 01 / Foundations: Architectural Overview & Mental Model */}
       <section id="foundations" className="space-y-6 pt-2">
-        <header className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
-              Module 05 &bull; Lesson 04
-            </span>
-            <span className="rounded-md bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-fg">
-              {(lessonData as any).difficulty || "Intermediate"}
-            </span>
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Clock size={12} /> {lesson.minutes || 15} mins read
-            </span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {lessonData.title || "Variable Scope & the LEGB Rule"}
-          </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            {lessonData.summary ||
-              "Navigate Local, Enclosing, Global, and Built-in namespaces, closures, and the nonlocal keyword."}
-          </p>
-        </header>
 
         {/* Mental Model Glass Domes */}
         <div className="rounded-2xl border border-border bg-muted p-5 sm:p-6">
@@ -330,7 +252,7 @@ export function ScopeRecursionView({ lesson }: { lesson: LessonSummary }) {
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Terminal className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            02 / Scope Directives &amp; Syntax Anatomy
+            Scope Directives &amp; Syntax Anatomy
           </h2>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -389,7 +311,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Cpu className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            03 / CPython Virtual Machine Internals &amp; Frame Stacks
+            CPython Virtual Machine Internals &amp; Frame Stacks
           </h2>
         </div>
 
@@ -431,7 +353,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Boxes className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            04 / Scope Layer Comparison Matrix
+            Scope Layer Comparison Matrix
           </h2>
         </div>
 
@@ -485,7 +407,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <FileText className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            05 / Official Syntax Reference
+            Official Syntax Reference
           </h2>
         </div>
 
@@ -517,7 +439,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Sparkles className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            06 / Tiered Code Walkthroughs &amp; Worked Examples
+            Tiered Code Walkthroughs &amp; Worked Examples
           </h2>
         </div>
 
@@ -565,7 +487,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Sliders className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            07 / Interactive LEGB Scope Resolution Simulator
+            Interactive LEGB Scope Resolution Simulator
           </h2>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -754,7 +676,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Workflow className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            08 / Interactive Recursion &amp; Call Stack Unwinding Lab
+            Interactive Recursion &amp; Call Stack Unwinding Lab
           </h2>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -852,7 +774,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <AlertTriangle className="text-warning-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            09 / Common Anti-Patterns &amp; Pitfalls
+            Common Anti-Patterns &amp; Pitfalls
           </h2>
         </div>
 
@@ -897,7 +819,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <ShieldCheck className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            10 / Compiler Edge Cases &amp; Quirks
+            Compiler Edge Cases &amp; Quirks
           </h2>
         </div>
 
@@ -927,7 +849,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Zap className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            11 / Execution Performance &amp; Memory Tradeoffs
+            Execution Performance &amp; Memory Tradeoffs
           </h2>
         </div>
 
@@ -953,7 +875,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Workflow className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            12 / Engineering Workflow: Choosing Scope Patterns
+            Engineering Workflow: Choosing Scope Patterns
           </h2>
         </div>
 
@@ -986,7 +908,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Server className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            13 / Real-World Production Architecture
+            Real-World Production Architecture
           </h2>
         </div>
 
@@ -1014,7 +936,7 @@ def handle_request():
           <div className="flex items-center gap-2">
             <ListChecks className="text-primary-text" size={20} />
             <h2 className="text-xl font-bold tracking-tight text-foreground">
-              14 / Instant Self-Check Quiz Booster
+              Instant Self-Check Quiz Booster
             </h2>
           </div>
           <span className="rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
@@ -1110,7 +1032,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Lightbulb className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            15 / Guided Practice Labs &amp; Test Suites
+            Guided Practice Labs &amp; Test Suites
           </h2>
         </div>
 
@@ -1222,7 +1144,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Bug className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            16 / Production Debugging Lab
+            Production Debugging Lab
           </h2>
         </div>
 
@@ -1257,7 +1179,7 @@ def handle_request():
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <CheckCircle2 className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            17 / Key Takeaways &amp; Executive Summary
+            Key Takeaways &amp; Executive Summary
           </h2>
         </div>
 

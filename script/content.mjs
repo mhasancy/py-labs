@@ -77,6 +77,8 @@ const practicePacks = Object.assign(
 // Module-level coding labs: write-and-run exercises shared by module pages and
 // the dedicated Practice area.
 const modulePractice = readOptional("coding-practice.json");
+// Lesson header "what you will learn" titles, explore searches and official docs links.
+const lessonExtras = readOptional("lesson-extras.json") ?? {};
 // Related reading is resolved from PyLabs's own reference library. The map
 // stores entry ids rather than duplicate labels/descriptions, so a reference
 // edit is reflected everywhere it appears.
@@ -207,7 +209,7 @@ for (const moduleFile of moduleFiles) {
         })),
       };
     }
-    return { ...lesson, quiz: bank.questions, enriched };
+    return { ...lesson, quiz: bank.questions, enriched, extras: lessonExtras[lesson.id] };
   });
   modules.push({
     ...doc.module,
@@ -277,8 +279,8 @@ const indexModules = modules.map((module) => ({
   ...module,
   lessons: module.lessons.map((lesson) => {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(lesson.id)) throw new Error(`Unsafe lesson id for a file name: ${lesson.id}`);
-    const { blocks, keyPoints, quiz, exercise, practice, enriched, ...meta } = lesson;
-    writeFileSync(join(lessonsDir, `${lesson.id}.json`), `${JSON.stringify({ blocks, keyPoints, quiz, exercise, practice, enriched })}\n`);
+    const { blocks, keyPoints, quiz, exercise, practice, enriched, extras, ...meta } = lesson;
+    writeFileSync(join(lessonsDir, `${lesson.id}.json`), `${JSON.stringify({ blocks, keyPoints, quiz, exercise, practice, enriched, extras })}\n`);
     loaders.push(`  "${lesson.id}": () => import("./lessons/${lesson.id}.json").then((m) => m.default as unknown as LessonBody),`);
     // Same text the in-memory search used to build from the full lesson.
     searchLessons.push({

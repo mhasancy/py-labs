@@ -1,10 +1,8 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   Layers,
   CheckCircle2,
@@ -18,44 +16,39 @@ import {
   ListChecks,
   Eye,
   EyeOff,
-  ChevronLeft,
-  ChevronRight,
   Cpu,
-  ArrowRight,
-  Boxes,
   FileText,
   ShieldCheck,
   Database,
-  Award,
   GitFork,
   Workflow,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/nested-data-structures.json";
-import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "syntax-anatomy", label: "02 / Syntax Anatomy" },
-  { id: "under-the-hood", label: "03 / CPython Pointers" },
-  { id: "comparison-matrix", label: "04 / Copying Matrix" },
-  { id: "syntax-reference", label: "05 / Syntax Reference" },
-  { id: "walkthroughs", label: "06 / Walkthroughs" },
-  { id: "playground", label: "07 / Playground" },
-  { id: "anti-patterns", label: "08 / Anti-Patterns" },
-  { id: "edge-cases", label: "09 / Edge Cases" },
-  { id: "performance", label: "10 / Performance" },
-  { id: "workflow", label: "11 / Workflow" },
-  { id: "real-world", label: "12 / Real-World" },
-  { id: "quiz-booster", label: "13 / Quiz Booster" },
-  { id: "guided-exercises", label: "14 / Guided Labs" },
-  { id: "debugging-lab", label: "15 / Debugging Lab" },
-  { id: "takeaways-cheatsheet", label: "16 / Cheatsheet & FAQ" },
-  { id: "milestone-banner", label: "17 / Milestone Banner" },
+  { id: "foundations", label: "Foundations" },
+  { id: "syntax-anatomy", label: "Syntax Anatomy" },
+  { id: "under-the-hood", label: "CPython Pointers" },
+  { id: "comparison-matrix", label: "Copying Matrix" },
+  { id: "syntax-reference", label: "Syntax Reference" },
+  { id: "walkthroughs", label: "Walkthroughs" },
+  { id: "playground", label: "Playground" },
+  { id: "anti-patterns", label: "Anti-Patterns" },
+  { id: "edge-cases", label: "Edge Cases" },
+  { id: "performance", label: "Performance" },
+  { id: "workflow", label: "Workflow" },
+  { id: "real-world", label: "Real-World" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "debugging-lab", label: "Debugging Lab" },
+  { id: "takeaways-cheatsheet", label: "Cheatsheet & FAQ" },
+
 ];
 
 export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) {
@@ -77,48 +70,6 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
   const keyTakeaways =
     (lessonData as any).key_takeaways || enriched.key_takeaways || [];
   const debugScenarios = (lessonData as any).debugging_scenarios || [];
-
-  // SubNav Active Spy
-  const [activeSection, setActiveSection] = useState("foundations");
-  const navContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 110;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
-  }, []);
-
-  const handleNavScroll = (direction: "left" | "right") => {
-    if (navContainerRef.current) {
-      const scrollAmount = 260;
-      navContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-120px 0px -70% 0px" }
-    );
-
-    NAV_ITEMS.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   // Section 01 Mental Model Tab
   const [mentalModelTab, setMentalModelTab] = useState<
@@ -176,112 +127,16 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
     setOpenFaq((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const parsedHeader = parseTierHeading(
-    lesson.title || "Nested Data Structures"
-  );
-
   return (
     <div className="space-y-12">
-      {/* STICKY SUB-NAVIGATION */}
-      <nav
-        aria-label="Lesson Sub-navigation"
-        className="sticky top-16 z-30 -mx-4 border-b border-border bg-background px-4 py-2 backdrop-blur-md supports-backdrop-filter:bg-background sm:-mx-6 sm:px-6"
-      >
-        <div className="relative flex items-center">
-          <button
-            type="button"
-            onClick={() => handleNavScroll("left")}
-            aria-label="Scroll navigation left"
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:flex ${focusRing}`}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-
-          <div
-            ref={navContainerRef}
-            className="flex flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-1 py-1"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
-                    isActive
-                      ? "bg-primary text-primary-foreground shadow-xs"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  } ${focusRing}`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleNavScroll("right")}
-            aria-label="Scroll navigation right"
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:flex ${focusRing}`}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </nav>
-
-      {/* HEADER SECTION */}
-      <header className="space-y-4 border-b border-border pb-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 font-mono text-xs font-bold text-primary-text">
-            Module 04 / Lesson 06 (Capstone)
-          </span>
-          <span className="rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
-            {(lessonData as any).difficulty || "Intermediate"}
-          </span>
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <Clock className="h-3.5 w-3.5" />
-            <span>{lesson.minutes || 25} min read</span>
-          </span>
-          {parsedHeader.tier && (
-            <span
-              className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${parsedHeader.tier.className}`}
-            >
-              {parsedHeader.tier.label}
-            </span>
-          )}
-        </div>
-
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          {parsedHeader.cleanTitle || "Nested Data Structures & JSON Modeling"}
-        </h1>
-
-        <p className="text-base text-muted-foreground sm:text-lg">
-          {lesson.summary ||
-            "Navigate, transform, and construct multi-layered JSON trees, nested lists, and deep copying workflows."}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-muted-foreground">
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-success-text" />
-            <span>
-              Prerequisites: <strong>dictionaries</strong>,{" "}
-              <strong>specialized-collections</strong>
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Boxes className="h-4 w-4 text-primary-text" />
-            <span>Architecture: Pointer Graphs &amp; JSON Serialization</span>
-          </div>
-        </div>
-      </header>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 01: FOUNDATIONS & MENTAL MODEL */}
       <section id="foundations" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Layers className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            01 / Mental Model: Hierarchical Object Trees &amp; Pointer Chains
+            Mental Model: Hierarchical Object Trees &amp; Pointer Chains
           </h2>
         </div>
 
@@ -429,7 +284,7 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Workflow className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            02 / Syntax Anatomy: Direct Subscripting vs. Defensive Chaining
+            Syntax Anatomy: Direct Subscripting vs. Defensive Chaining
           </h2>
         </div>
 
@@ -477,7 +332,7 @@ city = address.get('city', 'Unknown')`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Cpu className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            03 / Under the Hood: CPython Internals &amp; Deep Copy Memoization
+            Under the Hood: CPython Internals &amp; Deep Copy Memoization
           </h2>
         </div>
 
@@ -619,7 +474,7 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Sliders className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            04 / Comparison Matrix: Copying Strategies &amp; Access Paradigms
+            Comparison Matrix: Copying Strategies &amp; Access Paradigms
           </h2>
         </div>
 
@@ -810,7 +665,7 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <FileText className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            05 / Syntax Reference: Navigation &amp; JSON APIs
+            Syntax Reference: Navigation &amp; JSON APIs
           </h2>
         </div>
 
@@ -855,7 +710,7 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            06 / Core Code Walkthroughs: 7 Deep Industry Patterns
+            Core Code Walkthroughs: 7 Deep Industry Patterns
           </h2>
         </div>
 
@@ -911,7 +766,7 @@ Python set    -> TypeError: Object of type set is not JSON serializable`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Zap className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            07 / Interactive Playground: Tree Traversal &amp; Deep Copying
+            Interactive Playground: Tree Traversal &amp; Deep Copying
           </h2>
         </div>
 
@@ -959,7 +814,7 @@ Deep ports: [80, 443, 8080, 9000]`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Bug className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            08 / Common Pitfalls &amp; Anti-Patterns
+            Common Pitfalls &amp; Anti-Patterns
           </h2>
         </div>
 
@@ -1011,7 +866,7 @@ Deep ports: [80, 443, 8080, 9000]`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <ShieldCheck className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            09 / Edge Cases: Cycles, Tuples, Key Types &amp; Empty Leaves
+            Edge Cases: Cycles, Tuples, Key Types &amp; Empty Leaves
           </h2>
         </div>
 
@@ -1054,7 +909,7 @@ Deep ports: [80, 443, 8080, 9000]`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Server className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            10 / Memory &amp; Performance Trade-Offs
+            Memory &amp; Performance Trade-Offs
           </h2>
         </div>
 
@@ -1120,7 +975,7 @@ Deep ports: [80, 443, 8080, 9000]`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <GitFork className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            11 / Step-by-Step Problem Solving: Handling Nested API Payloads
+            Step-by-Step Problem Solving: Handling Nested API Payloads
           </h2>
         </div>
 
@@ -1235,7 +1090,7 @@ isolated_user["roles"].append("auditor")`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Database className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            12 / Real-World Applications &amp; Production Architecture
+            Real-World Applications &amp; Production Architecture
           </h2>
         </div>
 
@@ -1267,7 +1122,7 @@ isolated_user["roles"].append("auditor")`}
           <div className="flex items-center gap-2">
             <ListChecks className="h-5 w-5 text-primary-text" />
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              13 / Interactive Quiz Booster ({additionalQuizzes.length} Questions)
+              Interactive Quiz Booster ({additionalQuizzes.length} Questions)
             </h2>
           </div>
           <div className="flex items-center gap-3">
@@ -1373,7 +1228,7 @@ isolated_user["roles"].append("auditor")`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Sparkles className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            14 / Guided Practice Labs &amp; Test Suites
+            Guided Practice Labs &amp; Test Suites
           </h2>
         </div>
 
@@ -1473,7 +1328,7 @@ isolated_user["roles"].append("auditor")`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Bug className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            15 / Debugging Scenarios: Production Post-Mortems
+            Debugging Scenarios: Production Post-Mortems
           </h2>
         </div>
 
@@ -1516,7 +1371,7 @@ isolated_user["roles"].append("auditor")`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <ListChecks className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            16 / Best Practices, Key Takeaways &amp; Quick Cheatsheet
+            Best Practices, Key Takeaways &amp; Quick Cheatsheet
           </h2>
         </div>
 
@@ -1645,59 +1500,6 @@ isolated_user["roles"].append("auditor")`}
         </div>
       </section>
 
-      {/* 17: MILESTONE ACHIEVEMENT BANNER (MODULE 04 COMPLETED) */}
-      <section
-        id="milestone-banner"
-        className="relative overflow-hidden rounded-2xl border border-primary-border bg-gradient-to-br from-primary-subtle via-card to-background p-6 text-center sm:p-8"
-      >
-        <div className="mx-auto max-w-xl space-y-4">
-          <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-subtle text-primary-text shadow-sm">
-            <Award className="h-7 w-7" />
-          </div>
-          <div className="space-y-2">
-            <span className="rounded-full border border-primary-border bg-primary-subtle px-3 py-1 font-mono text-xs font-bold text-primary-text">
-              Milestone Achieved
-            </span>
-            <h3 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-              Module 04 (Dictionaries &amp; Sets) Completed!
-            </h3>
-            <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              You have mastered key-value mappings in Python: hash tables,
-              collision resolution, dictionary manipulation methods, set theory
-              operations, specialized collections (
-              <code>defaultdict</code>, <code>Counter</code>, <code>OrderedDict</code>
-              ), and complex nested JSON trees with deep copying.
-            </p>
-          </div>
-          <div className="pt-2">
-            <Link
-              href="/module/functions"
-              className={`inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-mono text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary ${focusRing}`}
-            >
-              <span>Advance to Module 05: Functions &amp; Scopes</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
-        <Link
-          href="/lesson/specialized-collections"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
-        >
-          <ChevronLeft className="h-4 w-4" />
-          <span>Previous: Specialized Collections</span>
-        </Link>
-        <Link
-          href="/module/functions"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
-        >
-          <span>Module 05: Functions &amp; Scopes</span>
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </footer>
     </div>
   );
 }

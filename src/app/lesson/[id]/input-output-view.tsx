@@ -1,23 +1,13 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useState } from "react";
 import {
-  Clock,
-  Terminal,
-  Layers,
   CheckCircle2,
   AlertTriangle,
   Zap,
   Globe,
-  Server,
   HelpCircle,
-  Bug,
-  Compass,
-  BookOpen,
-  Search,
-  ExternalLink,
   Lightbulb,
   ArrowRight,
   Copy,
@@ -25,18 +15,16 @@ import {
   Sliders,
   XCircle,
   Sparkles,
-  ListChecks,
   Eye,
   EyeOff,
-  ChevronLeft,
   ChevronRight,
   Cpu,
-  Code,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/input-output.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
@@ -70,20 +58,20 @@ function stripCodeFences(code?: string): string {
 }
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "syntax-anatomy", label: "02 / Syntax Anatomy" },
-  { id: "execution-architecture", label: "03 / I/O Pipeline" },
-  { id: "comparison-matrix", label: "04 / Formatting Matrix" },
-  { id: "syntax-reference", label: "05 / Syntax Sandbox" },
-  { id: "walkthroughs", label: "06 / Walkthroughs" },
-  { id: "anti-patterns", label: "07 / Anti-Patterns" },
-  { id: "real-world", label: "08 / Real-World Systems" },
-  { id: "case-study", label: "09 / Bloomberg Case Study" },
-  { id: "guided-exercises", label: "10 / Guided Labs" },
-  { id: "practice-tasks", label: "11 / Practice Tasks" },
-  { id: "takeaways-glossary", label: "12 / Key Takeaways" },
-  { id: "quiz-booster", label: "13 / Quiz Booster" },
-  { id: "faq-reference", label: "14 / Study Guide" },
+  { id: "foundations", label: "Foundations" },
+  { id: "syntax-anatomy", label: "Syntax Anatomy" },
+  { id: "execution-architecture", label: "I/O Pipeline" },
+  { id: "comparison-matrix", label: "Formatting Matrix" },
+  { id: "syntax-reference", label: "Syntax Sandbox" },
+  { id: "walkthroughs", label: "Walkthroughs" },
+  { id: "anti-patterns", label: "Anti-Patterns" },
+  { id: "real-world", label: "Real-World Systems" },
+  { id: "case-study", label: "Bloomberg Case Study" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "practice-tasks", label: "Practice Tasks" },
+  { id: "takeaways-glossary", label: "Key Takeaways" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "faq-reference", label: "Questions" },
 ];
 
 export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
@@ -95,48 +83,6 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
   const caseStudy = enriched.industry_case_study;
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.additional_quiz_questions || [];
-
-  // SubNav Active Spy
-  const [activeSection, setActiveSection] = useState("foundations");
-  const navContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 110;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
-  }, []);
-
-  const handleNavScroll = (direction: "left" | "right") => {
-    if (navContainerRef.current) {
-      const scrollAmount = 260;
-      navContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-120px 0px -60% 0px", threshold: 0.1 }
-    );
-
-    NAV_ITEMS.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   // Section 02 - Syntax Anatomy State
   const [selectedTokenIdx, setSelectedTokenIdx] = useState(0);
@@ -323,146 +269,12 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <div className="space-y-12">
-      {/* =========================================================================
-          PAGE HEADER: Title, Badges, 3-Stat Metric Cards, & Quick Action Buttons
-      ========================================================================= */}
-      <header className="space-y-6">
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-primary-border bg-primary-subtle text-primary-text font-mono text-2xs font-semibold uppercase tracking-wider">
-              Module 02 &bull; Lesson 03
-            </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-border bg-muted text-foreground font-mono text-2xs">
-              Standard I/O &amp; f-strings
-            </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-success-border bg-success-subtle text-success-text font-mono text-2xs">
-              Format Mini-Language
-            </span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-foreground">
-            {lesson.title}
-          </h1>
-
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-3xl">
-            {enriched.why_this_matters ||
-              "Master Python's standard I/O streams, print buffering controls, input casting guards, and modern f-string format specifiers for high-performance CLI dashboards and financial reports."}
-          </p>
-        </div>
-
-        {/* 3-Stat Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border transition-colors">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text">
-              <Clock size={18} />
-            </div>
-            <div>
-              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Estimated Time</div>
-              <div className="text-sm font-bold text-foreground">
-                {enriched.time_estimate_minutes || lesson.minutes || 15} min read
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border transition-colors">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-subtle text-warning-text">
-              <Layers size={18} />
-            </div>
-            <div>
-              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Difficulty Level</div>
-              <div className="text-sm font-bold text-foreground">Beginner Friendly</div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border transition-colors">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-subtle text-success-text">
-              <ListChecks size={18} />
-            </div>
-            <div>
-              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Knowledge Check</div>
-              <div className="text-sm font-bold text-foreground">{lesson.quizCount} Questions</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Action Navigation Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-b border-border pb-4">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => scrollToSection("guided-exercises")}
-              className={`inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary transition-all ${focusRing}`}
-            >
-              <Code size={14} />
-              <span>Jump to Practice</span>
-            </button>
-            <button
-              onClick={() => scrollToSection("quiz-booster")}
-              className={`inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-all ${focusRing}`}
-            >
-              <HelpCircle size={14} />
-              <span>Test Knowledge</span>
-            </button>
-          </div>
-          <div className="flex items-center gap-2 text-2xs text-muted-foreground font-mono">
-            <span className="inline-block h-2 w-2 rounded-full bg-success animate-pulse" />
-            <span>Interactive Code Runner Active</span>
-          </div>
-        </div>
-      </header>
-
-      {/* =========================================================================
-          STICKY SUB-NAV COMPONENT (Standalone outside <header>)
-      ========================================================================= */}
-      <div className="sticky top-16 z-30 -mx-4 px-4 py-2.5 bg-background backdrop-blur-md border-y border-border shadow-2xs">
-        <div className="relative flex items-center max-w-[960px] mx-auto">
-          <button
-            onClick={() => handleNavScroll("left")}
-            aria-label="Scroll navigation left"
-            className="absolute left-0 z-10 hidden sm:flex h-7 w-7 items-center justify-center rounded-lg bg-card border border-border text-foreground shadow-xs hover:bg-muted transition-colors"
-          >
-            <ChevronLeft size={14} />
-          </button>
-
-          <div
-            ref={navContainerRef}
-            className="flex items-center gap-1.5 overflow-x-auto scroll-smooth px-1 sm:px-8 py-0.5 text-xs [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`shrink-0 px-3 py-1 rounded-lg font-mono text-2xs transition-all ${
-                    isActive
-                      ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  } ${focusRing}`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            onClick={() => handleNavScroll("right")}
-            aria-label="Scroll navigation right"
-            className="absolute right-0 z-10 hidden sm:flex h-7 w-7 items-center justify-center rounded-lg bg-card border border-border text-foreground shadow-xs hover:bg-muted transition-colors"
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
-      </div>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* =========================================================================
           SECTION 01: FOUNDATIONS (Narrative Origins, Analogy, Language Contrast, Glossary)
       ========================================================================= */}
       <section id="foundations" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
-          <Compass size={14} />
-          <span>01 / Foundations</span>
-        </div>
 
         <div className="space-y-4">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -616,10 +428,6 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
           SECTION 02: SYNTAX ANATOMY (Interactive Token Ribbon, Pitfall, Action Chips)
       ========================================================================= */}
       <section id="syntax-anatomy" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
-          <Terminal size={14} />
-          <span>02 / Syntax Anatomy</span>
-        </div>
 
         <div className="space-y-2">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1012,10 +820,6 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
           SECTION 05: SYNTAX REFERENCE & EXECUTABLE SANDBOX
       ========================================================================= */}
       <section id="syntax-reference" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
-          <Code size={14} />
-          <span>05 / Syntax Sandbox</span>
-        </div>
 
         <div className="space-y-2">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1038,10 +842,6 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
           SECTION 06: HANDS-ON WALKTHROUGHS (3 Progressive Engineering Tiers)
       ========================================================================= */}
       <section id="walkthroughs" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
-          <Layers size={14} />
-          <span>06 / Hands-on Walkthroughs</span>
-        </div>
 
         <div className="space-y-2">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1151,10 +951,6 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
           SECTION 07: COMMON ANTI-PATTERNS & PITFALLS (6 Traps)
       ========================================================================= */}
       <section id="anti-patterns" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-warning-text uppercase tracking-wider">
-          <Bug size={14} />
-          <span>07 / Common Anti-Patterns</span>
-        </div>
 
         <div className="space-y-2">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1291,10 +1087,6 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
       ========================================================================= */}
       {caseStudy && (
         <section id="case-study" className="space-y-6 pt-6 border-t border-border">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
-            <Server size={14} />
-            <span>09 / Bloomberg Case Study</span>
-          </div>
 
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-7 space-y-6 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -1358,10 +1150,6 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
           SECTION 10: GUIDED CODING LABS (3 Guided Exercises)
       ========================================================================= */}
       <section id="guided-exercises" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
-          <Terminal size={14} />
-          <span>10 / Guided Labs</span>
-        </div>
 
         <div className="space-y-2">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1500,10 +1288,6 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
           SECTION 11: OPEN-ENDED PRACTICE TASKS (2 Engineering Challenges)
       ========================================================================= */}
       <section id="practice-tasks" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
-          <Sparkles size={14} />
-          <span>11 / Open-Ended Practice Tasks</span>
-        </div>
 
         <div className="space-y-2">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1628,10 +1412,6 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
           SECTION 12: KEY TAKEAWAYS & GLOSSARY (Glossary Grid + Format Spec Table)
       ========================================================================= */}
       <section id="takeaways-glossary" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
-          <BookOpen size={14} />
-          <span>12 / Key Takeaways &amp; Glossary</span>
-        </div>
 
         <div className="space-y-2">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1917,25 +1697,10 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
           SECTION 14: STUDY GUIDE & FAQ (Growth Mindset, FAQ, 6 Google Searches, 3 Cards)
       ========================================================================= */}
       <section id="faq-reference" className="space-y-6 pt-6 border-t border-border">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
-          <BookOpen size={14} />
-          <span>14 / Study Guide &amp; FAQ</span>
-        </div>
-
-        {/* Growth Mindset Callout Banner */}
-        <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 sm:p-5 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-primary-text">
-            <Sparkles size={15} />
-            <span>Growth Mindset: Clear Interfaces Start at the Command Line</span>
-          </div>
-          <p className="text-xs sm:text-sm text-foreground leading-relaxed">
-            Every great software engineering system—from git and docker to cloud orchestration CLIs—delivers an impeccable command-line experience. Mastering standard input/output formatting, clean tabular alignment, and robust type casting is the foundational craft of professional backend engineers.
-          </p>
-        </div>
 
         <div className="space-y-2">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            Frequently Asked Questions
+            Common questions
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Architectural insights into input type safety, f-string compiler optimization, stream flushing, and curly brace escaping.
@@ -1960,158 +1725,8 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
           ))}
         </div>
 
-        {/* 6 Curated Google Searches */}
-        <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3 shadow-xs">
-          <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-            <Search size={14} className="text-primary-text" />
-            <span>Curated Deep-Dive Queries for Software Engineers</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-            {[
-              "Python format specification mini language official documentation",
-              "PEP 498 Formatted String Literals f strings internals",
-              "CPython sys stdin sys stdout stream buffer flushing",
-              "Python f string performance comparison str format printf",
-              "Python terminal ANSI alignment monospace fixed width",
-              "Python input type casting ValueError exception handling",
-            ].map((query, i) => (
-              <a
-                key={i}
-                href={`https://www.google.com/search?q=${encodeURIComponent(query)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-between p-2.5 rounded-xl border border-border bg-muted text-foreground hover:bg-card hover:border-primary-border transition-colors group"
-              >
-                <span className="truncate pr-2 text-2xs font-mono">{query}</span>
-                <ExternalLink size={12} className="text-muted-foreground group-hover:text-primary-text shrink-0" />
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* 3 Built-in Reference Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Link
-            href="/reference/builtins/print"
-            className="rounded-2xl border border-border bg-card p-4 space-y-1.5 shadow-2xs hover:border-primary-border transition-colors group"
-          >
-            <div className="text-xs font-bold text-foreground group-hover:text-primary-text flex items-center justify-between">
-              <span>print()</span>
-              <ArrowRight size={13} className="text-muted-foreground group-hover:text-primary-text transition-transform group-hover:translate-x-0.5" />
-            </div>
-            <p className="text-2xs text-muted-foreground leading-relaxed">
-              Standard output function with configurable separator, line ending, and stream flush controls.
-            </p>
-          </Link>
-
-          <Link
-            href="/reference/builtins/input"
-            className="rounded-2xl border border-border bg-card p-4 space-y-1.5 shadow-2xs hover:border-primary-border transition-colors group"
-          >
-            <div className="text-xs font-bold text-foreground group-hover:text-primary-text flex items-center justify-between">
-              <span>input()</span>
-              <ArrowRight size={13} className="text-muted-foreground group-hover:text-primary-text transition-transform group-hover:translate-x-0.5" />
-            </div>
-            <p className="text-2xs text-muted-foreground leading-relaxed">
-              Captures interactive text lines from standard input with prompt display and newline stripping.
-            </p>
-          </Link>
-
-          <Link
-            href="/reference/builtins/format"
-            className="rounded-2xl border border-border bg-card p-4 space-y-1.5 shadow-2xs hover:border-primary-border transition-colors group"
-          >
-            <div className="text-xs font-bold text-foreground group-hover:text-primary-text flex items-center justify-between">
-              <span>format()</span>
-              <ArrowRight size={13} className="text-muted-foreground group-hover:text-primary-text transition-transform group-hover:translate-x-0.5" />
-            </div>
-            <p className="text-2xs text-muted-foreground leading-relaxed">
-              Evaluates arbitrary Python values against the format specification mini-language.
-            </p>
-          </Link>
-        </div>
-
-        {/* Authoritative Documentation Links */}
-        <div className="flex flex-wrap items-center gap-3 pt-2 text-xs font-mono">
-          <a
-            href="https://docs.python.org/3/library/string.html#format-specification-mini-language"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-primary-text hover:underline"
-          >
-            <span>Python 3 Format Specification Mini-Language Spec</span>
-            <ExternalLink size={12} />
-          </a>
-          <span className="text-muted-foreground">&bull;</span>
-          <a
-            href="https://peps.python.org/pep-0498/"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-primary-text hover:underline"
-          >
-            <span>PEP 498: Literal String Interpolation (f-strings)</span>
-            <ExternalLink size={12} />
-          </a>
-        </div>
       </section>
 
-      {/* =========================================================================
-          READY FOR ACTION CONVERSION BANNER (Bottom conversion cards)
-      ========================================================================= */}
-      <section className="rounded-3xl border border-primary-border bg-linear-to-b from-primary-subtle via-card to-card p-6 sm:p-8 space-y-6 text-center shadow-xs">
-        <div className="max-w-xl mx-auto space-y-2">
-          <span className="inline-block p-2 rounded-2xl bg-primary-subtle text-primary-text mb-1">
-            <Zap size={22} />
-          </span>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
-            Ready to Build Production I/O Dashboards?
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Format dining receipts, build zero-padded bank account reporters, and take the lesson quiz to verify your standard I/O mastery.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button
-            onClick={() => scrollToSection("guided-exercises")}
-            className={`inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary transition-all ${focusRing}`}
-          >
-            <Code size={16} />
-            <span>Launch Practice Labs</span>
-          </button>
-          <button
-            onClick={() => scrollToSection("quiz-booster")}
-            className={`inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-xs sm:text-sm font-bold text-foreground hover:bg-muted transition-all ${focusRing}`}
-          >
-            <HelpCircle size={16} />
-            <span>Attempt Quiz Booster</span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-left max-w-2xl mx-auto">
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <CheckCircle2 size={13} className="text-primary-text" />
-              <span>Pixel-Perfect Tables</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Monospace width and precision alignment ensure clean monospace columns.</p>
-          </div>
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-warning-text" />
-              <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Earn experience points toward your developer rank as soon as you pass.</p>
-          </div>
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-success-text" />
-              <span>~3 Minutes to Complete</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Bite-sized knowledge check with instant explanations for every question.</p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

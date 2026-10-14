@@ -1,8 +1,7 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Clock,
   Terminal,
@@ -14,13 +13,7 @@ import {
   Server,
   Code2,
   HelpCircle,
-  Bug,
-  Compass,
-  BookOpen,
-  Search,
-  ExternalLink,
   Lightbulb,
-  ArrowRight,
   Copy,
   Check,
   Sliders,
@@ -30,8 +23,6 @@ import {
   ListChecks,
   Eye,
   EyeOff,
-  ChevronLeft,
-  ChevronRight,
   Cpu,
   Code,
 } from "lucide-react";
@@ -40,6 +31,7 @@ import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/syntax-comments.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
@@ -73,8 +65,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
   const quizBooster = (lessonData as any).additional_quiz_questions || enriched.additional_quiz_questions || [];
   const faqList = (lessonData as any).faq || enriched.faq || [];
 
-  // --- Interactive UX State ---
-  const [activeSection, setActiveSection] = useState<string>("foundations");
   const [activeToken, setActiveToken] = useState<"comment" | "header" | "indent" | "body" | "docstring">("comment");
   const [activeStage, setActiveStage] = useState<number>(1);
   const [cpythonMode, setCpythonMode] = useState<"stepper" | "flow">("stepper");
@@ -87,7 +77,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
   const [selectedQuizAnswers, setSelectedQuizAnswers] = useState<Record<number, number>>({});
   const [activeQuizIndex, setActiveQuizIndex] = useState<number>(0);
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
-  const [isNavHidden, setIsNavHidden] = useState<boolean>(false);
 
   const toggleSolution = (idx: number) => {
     setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
@@ -112,63 +101,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
     };
   }, []);
 
-  // Active Section ScrollSpy & Site Navbar Hide Tracking
-  useEffect(() => {
-    const sections = [
-      "foundations",
-      "syntax-explorer",
-      "architecture",
-      "matrix",
-      "syntax-reference",
-      "examples",
-      "pitfalls",
-      "real-world",
-      "case-study",
-      ...(guidedExercises.length ? ["guided-exercises"] : []),
-      "practice-tasks",
-      "key-takeaways",
-      ...(quizBooster.length ? ["quiz-booster"] : []),
-      "study-guide",
-    ];
-
-    const header = document.getElementById("navigation");
-    const checkNavHidden = () => {
-      if (header) {
-        setIsNavHidden(header.getAttribute("data-nav-hidden") === "true");
-      }
-    };
-
-    let observer: MutationObserver | null = null;
-    if (header && typeof MutationObserver !== "undefined") {
-      observer = new MutationObserver(() => checkNavHidden());
-      observer.observe(header, { attributes: true, attributeFilter: ["data-nav-hidden"] });
-    }
-
-    let raf = 0;
-    const handleScroll = () => {
-      if (raf) return;
-      raf = window.requestAnimationFrame(() => {
-        raf = 0;
-        checkNavHidden();
-        const scrollPos = window.scrollY + 120;
-        for (let i = sections.length - 1; i >= 0; i--) {
-          const el = document.getElementById(sections[i]);
-          if (el && el.offsetTop <= scrollPos) {
-            setActiveSection(sections[i]);
-            break;
-          }
-        }
-      });
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", handleScroll);
-      observer?.disconnect();
-    };
-  }, [guidedExercises.length, quizBooster.length]);
-
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard
       .writeText(text)
@@ -182,35 +114,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
       })
       .catch(() => {});
   };
-
-  const scrollToSection = useCallback(
-    (sectionId: string) => {
-      const el = document.getElementById(sectionId);
-      if (!el) return;
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const offset = isNavHidden ? 60 : 110;
-      const y = el.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
-    },
-    [isNavHidden],
-  );
-
-  const navScrollRef = useRef<HTMLDivElement | null>(null);
-
-  const scrollNav = (direction: "left" | "right") => {
-    if (navScrollRef.current) {
-      const scrollAmount = direction === "left" ? -240 : 240;
-      navScrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
-    }
-  };
-
-  useEffect(() => {
-    if (!activeSection) return;
-    const activeBtn = document.getElementById(`nav-tab-${activeSection}`);
-    if (activeBtn) {
-      activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    }
-  }, [activeSection]);
 
   const quickNavItems = [
     { id: "foundations", label: "Foundations" },
@@ -226,7 +129,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
     { id: "practice-tasks", label: "Tasks" },
     { id: "key-takeaways", label: "Takeaways" },
     ...(quizBooster.length ? [{ id: "quiz-booster", label: "Self-Check" }] : []),
-    { id: "study-guide", label: "Guide" },
+    { id: "faq", label: "Questions" },
   ];
 
   // 4 Stages for CPython Indentation & Token Parsing Under the Hood
@@ -384,160 +287,12 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <div className="space-y-12 sm:space-y-14">
-      {/* -------------------------------------------------------------
-          HERO & OVERVIEW SECTION
-      ------------------------------------------------------------- */}
-      <header className="relative overflow-hidden rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3.5 py-1 text-xs font-bold text-primary-text">
-              <BookOpen size={13} />
-              MODULE 01 · LESSON 03
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            {lesson.title}
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            {lesson.summary ||
-              "Master Python's indentation rules, PEP 8 code structure standards, purposeful comments, runtime docstrings (__doc__), and the under-the-hood CPython indentation stack."}
-          </p>
-        </div>
-
-        {/* Core Learning Milestones Bar */}
-        <div className="pt-2 border-t border-border-subtle">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-2">
-            Core Learning Milestones:
-          </span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {[
-              { label: "4-Space Indentation", sub: "PEP 8 block structure" },
-              { label: "INDENT / DEDENT", sub: "Tokenizer stack" },
-              { label: "Comments (#)", sub: "Explaining the 'why'" },
-              { label: "Docstrings & __doc__", sub: "PEP 257 metadata" },
-            ].map((milestone, idx) => (
-              <div
-                key={idx}
-                className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5"
-              >
-                <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Check size={13} className="text-primary-text shrink-0" />
-                  <span>{milestone.label}</span>
-                </div>
-                <div className="text-2xs text-muted-foreground pl-4">{milestone.sub}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 3-Stat Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-primary-text text-xs font-semibold uppercase tracking-wider">
-              <Clock size={14} /> Estimated Time
-            </div>
-            <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
-              {lesson.minutes} Minutes
-            </div>
-            <div className="text-xs text-muted-foreground mt-0.5">Comprehensive deep dive</div>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-success-text text-xs font-semibold uppercase tracking-wider">
-              <CheckCircle2 size={14} /> Difficulty Level
-            </div>
-            <div className="mt-1.5 text-xl font-bold text-foreground">Beginner Friendly</div>
-            <div className="text-xs text-muted-foreground mt-0.5">Step-by-step guidance</div>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-warning-text text-xs font-semibold uppercase tracking-wider">
-              <Zap size={14} /> Knowledge Check
-            </div>
-            <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
-              {lesson.quizCount} Questions
-            </div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              +{lesson.quizCount * 2 + 5} XP Potential
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* -------------------------------------------------------------
-          STICKY SUB-NAV BAR (Clean Pill Buttons, Matched Shell Border, Smooth Scroll)
-      ------------------------------------------------------------- */}
-      <nav
-        aria-label="Lesson Sections Navigation"
-        className={`sticky z-30 py-2 pointer-events-none transition-[top] duration-300 ${
-          isNavHidden ? "top-0" : "top-14"
-        }`}
-      >
-        <div className="relative flex items-center group pointer-events-auto">
-          {/* Scroll Left Button */}
-          <button
-            type="button"
-            aria-label="Scroll navigation left"
-            onClick={() => scrollNav("left")}
-            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
-          >
-            <ChevronLeft size={14} />
-          </button>
-
-          {/* Scrollable Nav Track */}
-          <div
-            ref={navScrollRef}
-            role="tablist"
-            aria-label="Lesson sections"
-            className="w-full rounded-2xl border border-border bg-card backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
-          >
-            {quickNavItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  id={`nav-tab-${item.id}`}
-                  aria-controls={item.id}
-                  aria-selected={isActive}
-                  onClick={() => {
-                    setActiveSection(item.id);
-                    scrollToSection(item.id);
-                  }}
-                  className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap border ${focusRing} ${
-                    isActive
-                      ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
-                      : "border-border-subtle bg-muted text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Scroll Right Button */}
-          <button
-            type="button"
-            aria-label="Scroll navigation right"
-            onClick={() => scrollNav("right")}
-            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
-      </nav>
+      <LessonHeader lesson={lesson} sections={quickNavItems} />
 
       {/* -------------------------------------------------------------
           01 / FOUNDATIONS: Philosophy & Origins of Indentation
       ------------------------------------------------------------- */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <Compass size={14} />
-          <span>01 / Foundations</span>
-        </div>
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -992,10 +747,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
           03 / EXECUTION ARCHITECTURE: The Indentation Stack
       ------------------------------------------------------------- */}
       <section id="architecture" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <Server size={14} />
-          <span>03 / Indentation Stack Architecture</span>
-        </div>
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1425,10 +1176,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
           05 / SYNTAX REFERENCE: Essential Formatting Recipes
       ------------------------------------------------------------- */}
       <section id="syntax-reference" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <Terminal size={14} />
-          <span>05 / Syntax Reference</span>
-        </div>
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1566,10 +1313,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
           06 / WORKED EXAMPLES: 3 Sequential Walkthroughs
       ------------------------------------------------------------- */}
       <section id="examples" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <BookOpen size={14} />
-          <span>06 / Hands-on Examples</span>
-        </div>
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1679,10 +1422,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
           07 / TRAPS TO AVOID: 6 Common Pitfalls
       ------------------------------------------------------------- */}
       <section id="pitfalls" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <Bug size={14} />
-          <span>07 / Traps to Avoid</span>
-        </div>
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -2028,10 +1767,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {guidedExercises.length > 0 ? (
         <section id="guided-exercises" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-            <Code2 size={14} />
-            <span>Guided Hands-on Labs</span>
-          </div>
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2239,10 +1974,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
           11 / PRACTICE TASKS: 2 Open-Ended Challenges
       ------------------------------------------------------------- */}
       <section id="practice-tasks" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <Terminal size={14} />
-          <span>10 / Practice Tasks</span>
-        </div>
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -2396,10 +2127,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
           11 / KEY TAKEAWAYS: Concept Review Checklist
       ------------------------------------------------------------- */}
       <section id="key-takeaways" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <CheckCircle2 size={14} />
-          <span>11 / Key Takeaways</span>
-        </div>
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -2427,10 +2154,6 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {quizBooster.length > 0 ? (
         <section id="quiz-booster" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-            <HelpCircle size={14} />
-            <span>Interactive Knowledge Check</span>
-          </div>
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2660,40 +2383,18 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
       {/* -------------------------------------------------------------
           14 / STUDY GUIDE & REFERENCES HUB
       ------------------------------------------------------------- */}
-      <section id="study-guide" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
+      <section id="faq" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-              <Compass size={14} />
-              <span>14 / Study Guide &amp; References</span>
-            </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              Frequently Asked Questions &amp; Reference Hub
+              Common questions
             </h2>
           </div>
-          <Badge tone="primary" className="text-xs font-mono">
-            FAQ &amp; References
-          </Badge>
-        </div>
-
-        {/* Growth Mindset Banner */}
-        <div className="rounded-3xl border border-info-border bg-gradient-to-r from-info-subtle via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-info-text font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-info-text shrink-0" />
-            <span>Growth Mindset: Intuition Builds in Layers</span>
-          </div>
-          <p className="text-sm sm:text-base text-foreground leading-relaxed">
-            Every seasoned engineer once encountered an unexpected {renderCodePills("`IndentationError`")}. <strong>No worries if you don&apos;t memorize every formatting nuance today;</strong> modern IDEs format automatically as you code. With each script you write, clean indentation will become second nature!
-          </p>
         </div>
 
         {/* Topic-Specific Frequently Asked Questions (FAQ) */}
         {faqList.length > 0 ? (
           <div className="space-y-4">
-            <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base border-b border-border pb-3">
-              <HelpCircle size={16} className="text-primary-text" />
-              <span>Frequently Asked Questions &amp; Expert Insights</span>
-            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {faqList.map((item: any, fIdx: number) => (
                 <div
@@ -2717,233 +2418,8 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
           </div>
         ) : null}
 
-        {/* Curated Google Search Cards */}
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-            <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <Search size={16} className="text-primary-text" />
-              <span>What Else You Can Search For &amp; Explore</span>
-            </div>
-            <span className="text-xs text-muted-foreground font-mono">Curated Deep-Dive Searches</span>
-          </div>
-          <p className="text-xs sm:text-sm text-foreground leading-relaxed">
-            Curious to dive deeper into Python style rules and compiler tokens? Here are high-yield search terms with clear, practical explanations:
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {[
-              {
-                query: "PEP 8 Style Guide for Python Code official summary",
-                desc: "Explore the founding style document written by Guido van Rossum on indentation, whitespace, and variable naming.",
-              },
-              {
-                query: "PEP 257 Docstring Conventions tutorial",
-                desc: "Learn how professional software teams write structured multi-line docstrings for classes, modules, and functions.",
-              },
-              {
-                query: "Python indentation stack PyTokenizer explained",
-                desc: "An accessible deep dive into how CPython calculates column offsets and emits INDENT/DEDENT tokens.",
-              },
-              {
-                query: "Python implicit line continuation inside parentheses",
-                desc: "Why parentheses are safer and more maintainable than backslashes for multi-line expressions.",
-              },
-              {
-                query: "Flake8 and Black Python automated formatters guide",
-                desc: "Discover how continuous integration pipelines automate PEP 8 compliance across large engineering teams.",
-              },
-              {
-                query: "Why Python uses indentation instead of curly braces",
-                desc: "The history of the 'dangling else' problem and why significant whitespace eliminates entire categories of syntax bugs.",
-              },
-            ].map((item, idx) => (
-              <a
-                key={idx}
-                href={`https://www.google.com/search?q=${encodeURIComponent(item.query)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary-text group-hover:underline">
-                      <Globe size={13} className="text-primary-text group-hover:text-primary-text shrink-0 transition-colors" />
-                      <span>&ldquo;{item.query}&rdquo;</span>
-                    </div>
-                    <ExternalLink size={12} className="text-muted-foreground group-hover:text-primary-text shrink-0 transition-colors" />
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
-                  <span>Search on Google</span>
-                  <ExternalLink size={11} className="transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* Built-in Reference Cards */}
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-            <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <BookOpen size={16} className="text-primary-text" />
-              <span>Related Built-in References Right Here</span>
-            </div>
-            <span className="text-xs text-muted-foreground font-mono">PyLabs Library Docs</span>
-          </div>
-          <p className="text-xs sm:text-sm text-foreground leading-relaxed">
-            Explore syntax references and runnable examples right inside this platform:
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {[
-              {
-                name: "help()",
-                href: "/reference/builtin/builtin-help",
-                badge: "Inspection",
-                desc: "Invoke interactive documentation and display any object's __doc__ string.",
-              },
-              {
-                name: "dir()",
-                href: "/reference/builtin/builtin-dir",
-                badge: "Reflection",
-                desc: "List all attributes, methods, and dunder properties (like __doc__) on any object.",
-              },
-              {
-                name: "print()",
-                href: "/reference/builtin/builtin-print",
-                badge: "I/O Stream",
-                desc: "Output text, format multi-line expressions, and inspect statements in the terminal.",
-              },
-            ].map((ref, idx) => (
-              <Link
-                key={idx}
-                href={ref.href}
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card p-4 space-y-2 transition-all shadow-2xs"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-sm font-bold text-primary-text group-hover:underline">
-                      {ref.name}
-                    </span>
-                    <Badge tone="neutral" className="text-3xs font-mono">
-                      {ref.badge}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {ref.desc}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
-                  <span>View reference</span>
-                  <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {/* External Authoritative Documentation Links */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Official External Guides:
-            </span>
-            <a
-              href="https://peps.python.org/pep-0008/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
-            >
-              <span>PEP 8 — Style Guide for Python Code</span>
-              <ExternalLink size={12} />
-            </a>
-            <span className="text-muted-foreground text-xs">·</span>
-            <a
-              href="https://peps.python.org/pep-0257/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
-            >
-              <span>PEP 257 — Docstring Conventions</span>
-              <ExternalLink size={12} />
-            </a>
-            <span className="text-muted-foreground text-xs">·</span>
-            <a
-              href="https://docs.python.org/3/reference/lexical_analysis.html#indentation"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
-            >
-              <span>Python Lexical Analysis — Indentation Reference</span>
-              <ExternalLink size={12} />
-            </a>
-          </div>
-        </div>
       </section>
 
-      {/* -------------------------------------------------------------
-          13 / READY FOR ACTION: Bridge to Practice & Quiz
-      ------------------------------------------------------------- */}
-      <section className="rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-6">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-              <Sparkles size={14} />
-              <span>Ready for Action</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              You&apos;ve Mastered Python Syntax &amp; Comments!
-            </h2>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              You understand significant whitespace, the CPython indentation stack, and how to write clean, PEP 8 compliant code. Now test your skills with hands-on practice.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              const el =
-                document.getElementById("practice-section") ||
-                document.getElementById("exercise") ||
-                document.getElementById("quiz") ||
-                document.querySelector("aside");
-              if (el) {
-                el.scrollIntoView({ behavior: "smooth" });
-              } else {
-                window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-              }
-            }}
-            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
-          >
-            <span>Start Practice &amp; Quiz</span>
-            <ArrowRight size={16} />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <CheckCircle2 size={13} className="text-primary-text" />
-              <span>Hands-on Code Challenge</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Fix broken indentation blocks and format multi-line parenthetical calculations.</p>
-          </div>
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-warning-text" />
-              <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Earn experience points toward your developer rank as soon as you pass.</p>
-          </div>
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-success-text" />
-              <span>~3 Minutes to Complete</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Bite-sized knowledge check with instant explanations for every question.</p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

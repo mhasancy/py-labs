@@ -1,10 +1,8 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   Layers,
   CheckCircle2,
@@ -14,14 +12,10 @@ import {
   Bug,
   Lightbulb,
   Sliders,
-  Sparkles,
   ListChecks,
   Eye,
   EyeOff,
-  ChevronLeft,
-  ChevronRight,
   Cpu,
-  ArrowRight,
   Boxes,
   FileText,
   ShieldCheck,
@@ -33,25 +27,26 @@ import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/specialized-collections.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "syntax-anatomy", label: "02 / Syntax Anatomy" },
-  { id: "execution-architecture", label: "03 / C-Extension Engine" },
-  { id: "comparison-matrix", label: "04 / Container Matrix" },
-  { id: "syntax-reference", label: "05 / Syntax Sandbox" },
-  { id: "walkthroughs", label: "06 / Walkthroughs" },
-  { id: "anti-patterns", label: "07 / Anti-Patterns" },
-  { id: "real-world", label: "08 / Production Systems" },
-  { id: "case-study", label: "09 / Rate Limiting" },
-  { id: "guided-exercises", label: "10 / Guided Labs" },
-  { id: "practice-tasks", label: "11 / Practice Tasks" },
-  { id: "takeaways-glossary", label: "12 / Key Takeaways" },
-  { id: "quiz-booster", label: "13 / Quiz Booster" },
-  { id: "faq-reference", label: "14 / Study Guide" },
+  { id: "foundations", label: "Foundations" },
+  { id: "syntax-anatomy", label: "Syntax Anatomy" },
+  { id: "execution-architecture", label: "C-Extension Engine" },
+  { id: "comparison-matrix", label: "Container Matrix" },
+  { id: "syntax-reference", label: "Syntax Sandbox" },
+  { id: "walkthroughs", label: "Walkthroughs" },
+  { id: "anti-patterns", label: "Anti-Patterns" },
+  { id: "real-world", label: "Production Systems" },
+  { id: "case-study", label: "Rate Limiting" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "practice-tasks", label: "Practice Tasks" },
+  { id: "takeaways-glossary", label: "Key Takeaways" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "faq-reference", label: "Questions" },
 ];
 
 export function SpecializedCollectionsView({ lesson }: { lesson: LessonSummary }) {
@@ -61,48 +56,6 @@ export function SpecializedCollectionsView({ lesson }: { lesson: LessonSummary }
   const realWorld = (lessonData as any).real_world_examples || (lessonData as any).real_world_applications || [];
   const guidedExercises = (lessonData as any).practice_exercises || enriched.exercises || [];
   const additionalQuizzes = (lessonData as any).interactive_quiz || enriched.quiz_questions || [];
-
-  // SubNav Active Spy
-  const [activeSection, setActiveSection] = useState("foundations");
-  const navContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 110;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
-  }, []);
-
-  const handleNavScroll = (direction: "left" | "right") => {
-    if (navContainerRef.current) {
-      const scrollAmount = 260;
-      navContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-120px 0px -70% 0px" }
-    );
-
-    NAV_ITEMS.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   // Syntax sandbox tab state
   const [syntaxTab, setSyntaxTab] = useState<"counter" | "defaultdict" | "deque" | "namedtuple" | "chainmap">("counter");
@@ -141,153 +94,14 @@ export function SpecializedCollectionsView({ lesson }: { lesson: LessonSummary }
 
   return (
     <div className="space-y-12 pb-16">
-      {/* 1. Header Hero with Stats */}
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card via-card to-highlight-subtle p-6 sm:p-8 lg:p-10 shadow-sm">
-        <div className="relative z-10 space-y-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-highlight-border bg-highlight-subtle px-3 py-1 text-xs font-semibold text-highlight-text">
-              <Package className="h-3.5 w-3.5" />
-              Module 04 &bull; Lesson 05
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text">
-              <Zap className="h-3.5 w-3.5" />
-              CPython C-Extension Primitives
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-subtle px-3 py-1 text-xs font-semibold text-success-text">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              High-Performance Data Structures
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground">
-              Collections Module Tools
-            </h1>
-            <p className="max-w-3xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-              Supercharge your Python data pipelines with purpose-built standard library containers. Master
-              <code>Counter</code> frequency analysis, zero-boilerplate grouping with <code>defaultdict</code>,
-              $O(1)$ ring buffers with <code>deque</code>, immutable zero-overhead records with <code>namedtuple</code>,
-              and layered configs with <code>ChainMap</code>.
-            </p>
-          </div>
-
-          {/* Quick Stats Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
-            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Clock className="h-4 w-4 text-primary-text" />
-                Est. Duration
-              </div>
-              <p className="mt-2 text-2xl font-bold text-foreground">
-                {(lessonData as any).estimatedMinutes || lesson.minutes || 25} mins
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">Toolbox deep dive</p>
-            </div>
-
-            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-highlight-text">
-                <Package className="h-4 w-4" />
-                Key Primitives
-              </div>
-              <p className="mt-2 text-2xl font-bold text-foreground">6 Types</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Counter, deque, etc.</p>
-            </div>
-
-            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-success-text">
-                <Cpu className="h-4 w-4" />
-                deque Pop Left
-              </div>
-              <p className="mt-2 text-2xl font-bold text-foreground">O(1)</p>
-              <p className="text-xs text-muted-foreground mt-0.5">vs O(N) list.pop(0)</p>
-            </div>
-
-            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-warning-text">
-                <ListChecks className="h-4 w-4" />
-                Challenges
-              </div>
-              <p className="mt-2 text-2xl font-bold text-foreground">
-                {additionalQuizzes.length || 17} Checks
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">Interactive assessment</p>
-            </div>
-          </div>
-
-          {/* Learning Objectives */}
-          <div className="rounded-2xl border border-border bg-background p-5 mt-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2 mb-3">
-              <Sparkles className="h-4 w-4 text-highlight-text" />
-              What You Will Master
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {[
-                "Deploy Counter for frequency histograms, multiset algebra, and heap-accelerated most_common(k) rankings.",
-                "Utilize defaultdict with callable factories (list, int, set) to eliminate missing-key defensive boilerplate.",
-                "Implement O(1) double-ended queues and fixed-capacity sliding window buffers using deque(maxlen=N).",
-                "Construct lightweight, immutable domain models with namedtuple, benefiting from __slots__ zero-__dict__ overhead.",
-                "Manage cascading layered configuration hierarchies (CLI -> Environment -> Defaults) using collections.ChainMap.",
-                "Apply collections.OrderedDict with move_to_end() to construct Least-Recently-Used (LRU) cache stores."
-              ].map((obj: string, i: number) => (
-                <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-muted-foreground">
-                  <CheckCircle2 className="h-4 w-4 text-primary-text shrink-0 mt-0.5" />
-                  <span>{obj}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Sticky Sub-Nav with Scrollspy & Chevrons */}
-      <div className="sticky top-16 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-background backdrop-blur-md border-y border-border-subtle py-2.5">
-        <div className="relative flex items-center max-w-7xl mx-auto">
-          <button
-            onClick={() => handleNavScroll("left")}
-            aria-label="Scroll left"
-            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border-subtle bg-card hover:bg-accent text-muted-foreground hover:text-foreground mr-2 shrink-0 ${focusRing}`}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-
-          <div
-            ref={navContainerRef}
-            className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-0.5 px-0.5 text-xs"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`px-3 py-1.5 rounded-full font-medium whitespace-nowrap transition-colors shrink-0 ${focusRing} ${
-                    isActive
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground hover:bg-accent"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            onClick={() => handleNavScroll("right")}
-            aria-label="Scroll right"
-            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border-subtle bg-card hover:bg-accent text-muted-foreground hover:text-foreground ml-2 shrink-0 ${focusRing}`}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 3. Section 01: Deep Foundations */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Layers className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            01 / Deep Architectural Foundations
+            Deep Architectural Foundations
           </h2>
         </div>
 
@@ -349,7 +163,7 @@ export function SpecializedCollectionsView({ lesson }: { lesson: LessonSummary }
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Terminal className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            02 / Syntax Anatomy &amp; Import Paradigms
+            Syntax Anatomy &amp; Import Paradigms
           </h2>
         </div>
 
@@ -404,7 +218,7 @@ p = Point(10, 20)  # Dot access: p.x, p.y`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Cpu className="h-6 w-6 text-success-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            03 / CPython Engine: The Memory &amp; Complexity Architecture
+            CPython Engine: The Memory &amp; Complexity Architecture
           </h2>
         </div>
 
@@ -471,7 +285,7 @@ Latency: Strict O(1) constant time!`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Boxes className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            04 / Container Matrix: Choosing the Right Data Structure
+            Container Matrix: Choosing the Right Data Structure
           </h2>
         </div>
 
@@ -532,7 +346,7 @@ Latency: Strict O(1) constant time!`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Sliders className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            05 / Interactive Syntax Reference Sandbox
+            Interactive Syntax Reference Sandbox
           </h2>
         </div>
 
@@ -728,7 +542,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Zap className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            06 / Tiered Walkthroughs: From Foundation to Mastery
+            Tiered Walkthroughs: From Foundation to Mastery
           </h2>
         </div>
 
@@ -790,7 +604,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Bug className="h-6 w-6 text-danger-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            07 / Anti-Patterns &amp; Production Pitfalls
+            Anti-Patterns &amp; Production Pitfalls
           </h2>
         </div>
 
@@ -852,7 +666,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Server className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            08 / Production Systems &amp; Industry Architecture
+            Production Systems &amp; Industry Architecture
           </h2>
         </div>
 
@@ -894,7 +708,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Database className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            09 / Engineering Case Study: High-Throughput API Gateway Sliding Rate Limiter
+            Engineering Case Study: High-Throughput API Gateway Sliding Rate Limiter
           </h2>
         </div>
 
@@ -942,7 +756,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Terminal className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            10 / Guided Labs: Hands-On Implementation
+            Guided Labs: Hands-On Implementation
           </h2>
         </div>
 
@@ -1048,7 +862,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <ListChecks className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            11 / Independent Practice Tasks
+            Independent Practice Tasks
           </h2>
         </div>
 
@@ -1108,7 +922,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <FileText className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            12 / Key Takeaways &amp; Quick Cheat Sheet
+            Key Takeaways &amp; Quick Cheat Sheet
           </h2>
         </div>
 
@@ -1158,7 +972,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
           <div className="flex items-center gap-2.5">
             <ListChecks className="h-6 w-6 text-info-text" />
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
-              13 / Interactive Quiz Assessment ({additionalQuizzes.length} Questions)
+              Interactive Quiz Assessment ({additionalQuizzes.length} Questions)
             </h2>
           </div>
           <div className="text-xs text-muted-foreground font-mono">
@@ -1290,7 +1104,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
         <div className="flex items-center gap-2.5 border-b border-border pb-3">
           <Lightbulb className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            14 / Study Guide &amp; Technical FAQ
+            Common questions
           </h2>
         </div>
 
@@ -1329,26 +1143,6 @@ print("SSL (from File):        ", cfg["ssl"])`}
         </div>
       </section>
 
-      {/* 17. Lesson Completion & Navigation Footer */}
-      <section className="pt-8 border-t border-border">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Link
-            href="/lesson/sets"
-            className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl border border-border bg-card hover:bg-accent text-sm font-semibold text-foreground transition-all shadow-sm ${focusRing}`}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Previous: Set Creation &amp; Deduplication
-          </Link>
-
-          <Link
-            href="/lesson/nested-data-structures"
-            className={`inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-semibold text-sm transition-all shadow-md hover:opacity-90 ${focusRing}`}
-          >
-            Next: Nested Data Structures
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
     </div>
   );
 }

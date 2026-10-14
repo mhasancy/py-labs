@@ -35,8 +35,15 @@ export const optionId = (questionId: string, index: number) => `${questionId}:${
  * answer keys and exercise solutions, which must never be serialized to the
  * browser, so client views receive this projection instead.
  */
-export type LessonSummary = Pick<Lesson, "id" | "title" | "summary" | "minutes"> & { quizCount: number };
-export function lessonSummary(lesson: Lesson): LessonSummary {
+export type LessonSummary = Pick<Lesson, "id" | "title" | "summary" | "minutes"> & {
+  quizCount: number;
+  /** Short "what you will learn" titles for the lesson header. */
+  learn?: string[];
+  /** 1-based position in the course, for the header's module and lesson label. */
+  moduleNumber?: number;
+  lessonNumber?: number;
+};
+export function lessonSummary(lesson: Lesson, position?: { moduleNumber: number; lessonNumber: number }): LessonSummary {
   const { id, title, summary, minutes } = lesson;
-  return { id, title, summary, minutes, quizCount: lesson.quiz.length };
+  return { id, title, summary, minutes, quizCount: lesson.quiz.length, learn: lesson.extras?.learn, ...position };
 }

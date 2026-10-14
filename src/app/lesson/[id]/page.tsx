@@ -18,6 +18,7 @@ import { NoteEditor } from "@/components/note-editor";
 import { PracticeSection } from "@/components/practice";
 import { SaveButton } from "@/components/save-button";
 import { EnrichedLessonView } from "@/components/enriched-lesson-view";
+import { LessonOutro } from "@/components/lesson-outro";
 import { Badge, ButtonLink } from "@/components/ui";
 import {
   LESSONS,
@@ -154,6 +155,26 @@ export default async function LessonPage({
   const prev = previousLesson(lesson.id);
   const next = nextLesson(lesson.id);
 
+  const moduleNumber = MODULES.findIndex((m) => m.id === courseModule.id) + 1;
+  const lessonNumber = courseModule.lessons.findIndex((l) => l.id === lesson.id) + 1;
+  const summary = lessonSummary(lesson, { moduleNumber, lessonNumber });
+  const nextModule = next ? moduleForLesson(next.id) : undefined;
+  // Explore searches, references and the quiz / lab / next-lesson cards that close every lesson.
+  const outro = (
+    <LessonOutro
+      lessonId={lesson.id}
+      moduleId={courseModule.id}
+      quizCount={lesson.quiz.length}
+      extras={lesson.extras}
+      references={lesson.practice?.references ?? []}
+      next={
+        next && nextModule
+          ? { id: next.id, title: next.title, number: nextModule.lessons.findIndex((l) => l.id === next.id) + 1 }
+          : undefined
+      }
+    />
+  );
+
   const BespokeView = BESPOKE_VIEWS[lesson.id];
   if (BespokeView) {
     if (lesson.id === "what-is-python") {
@@ -171,7 +192,7 @@ export default async function LessonPage({
           />
 
           <div className="mt-6">
-            <BespokeView lesson={lessonSummary(lesson)} />
+            <BespokeView lesson={summary} />
           </div>
 
           <nav className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
@@ -225,7 +246,7 @@ export default async function LessonPage({
         ) : null}
 
         <div className="mt-6">
-          <BespokeView lesson={lessonSummary(lesson)} />
+          <BespokeView lesson={summary} />
         </div>
 
         {lesson.practice ? (
@@ -264,7 +285,9 @@ export default async function LessonPage({
           ).length}
         />
 
-        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+        {outro}
+
+        <nav className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           {prev ? (
             <ButtonLink
               href={`/lesson/${prev.id}`}
@@ -296,11 +319,6 @@ export default async function LessonPage({
   }
 
   if (lesson.enriched) {
-    const moduleIdx = MODULES.findIndex((m) => m.id === courseModule.id);
-    const moduleNumber = moduleIdx >= 0 ? moduleIdx + 1 : 1;
-    const lessonIndex = courseModule.lessons.findIndex((l) => l.id === lesson.id);
-    const lessonNumber = (lessonIndex >= 0 ? lessonIndex : 0) + 1;
-
     return (
       <article className="mx-auto max-w-[960px]">
         <Crumbs
@@ -316,10 +334,8 @@ export default async function LessonPage({
 
         <div className="mt-6">
           <EnrichedLessonView
-            lesson={lessonSummary(lesson)}
+            lesson={summary}
             enriched={lesson.enriched}
-            moduleNumber={moduleNumber}
-            lessonNumber={lessonNumber}
           />
         </div>
 
@@ -359,7 +375,9 @@ export default async function LessonPage({
           ).length}
         />
 
-        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+        {outro}
+
+        <nav className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           {prev ? (
             <ButtonLink
               href={`/lesson/${prev.id}`}
@@ -458,7 +476,7 @@ export default async function LessonPage({
       ) : null}
 
       {lesson.practice ? (
-        <PracticeSection practice={lesson.practice} lessonId={lesson.id} />
+        <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
       ) : null}
 
       <NoteEditor
@@ -491,7 +509,9 @@ export default async function LessonPage({
         ).length}
       />
 
-      <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+      {outro}
+
+      <nav className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
         {prev ? (
           <ButtonLink
             href={`/lesson/${prev.id}`}

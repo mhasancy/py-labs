@@ -2,16 +2,14 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Link from "next/link";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   CheckCircle2,
   AlertTriangle,
   Server,
   Bug,
   Lightbulb,
-  Sparkles,
   ListChecks,
   Eye,
   EyeOff,
@@ -19,35 +17,35 @@ import {
   FileText,
   Workflow,
   ArrowRight,
-  Sparkle,
   Sliders,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/decorators.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "core-concept", label: "02 / Closure & @ Sugar" },
-  { id: "generic-wrappers", label: "03 / *args & **kwargs" },
-  { id: "metadata-wraps", label: "04 / functools.wraps" },
-  { id: "decorator-stacking", label: "05 / Stacking Order" },
-  { id: "stack-visualizer", label: "06 / Stack Visualizer" },
-  { id: "decorator-factories", label: "07 / 3-Tier Factories" },
-  { id: "factory-sandbox", label: "08 / Factory Sandbox" },
-  { id: "class-decorators", label: "09 / Class Decorators" },
-  { id: "callable-builtin", label: "10 / callable() Check" },
-  { id: "code-walkthroughs", label: "11 / Tiered Walkthroughs" },
-  { id: "pitfalls-antipatterns", label: "12 / Common Pitfalls" },
-  { id: "real-world", label: "13 / Production Patterns" },
-  { id: "quiz-booster", label: "14 / Quiz Booster" },
-  { id: "guided-exercises", label: "15 / Guided Labs" },
-  { id: "performance-memory", label: "16 / Performance & Overhead" },
-  { id: "takeaways-cheatsheet", label: "17 / Cheatsheet & Next" },
+
+  { id: "core-concept", label: "Closure & @ Sugar" },
+  { id: "generic-wrappers", label: "*args & **kwargs" },
+  { id: "metadata-wraps", label: "functools.wraps" },
+  { id: "decorator-stacking", label: "Stacking Order" },
+  { id: "stack-visualizer", label: "Stack Visualizer" },
+  { id: "decorator-factories", label: "3-Tier Factories" },
+  { id: "factory-sandbox", label: "Factory Sandbox" },
+  { id: "class-decorators", label: "Class Decorators" },
+  { id: "callable-builtin", label: "callable() Check" },
+  { id: "code-walkthroughs", label: "Tiered Walkthroughs" },
+  { id: "pitfalls-antipatterns", label: "Common Pitfalls" },
+  { id: "real-world", label: "Production Patterns" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "performance-memory", label: "Performance & Overhead" },
+  { id: "takeaways-cheatsheet", label: "Cheatsheet" },
 ];
 
 export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
@@ -58,10 +56,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
     (lessonData as any).common_pitfalls || enriched.common_pitfalls || [];
   const realWorld =
     (lessonData as any).real_world_examples || enriched.real_world_examples || [];
-
-  // Navigation scrollspy
-  const [activeTab, setActiveTab] = useState<string>("foundations");
-  const navTrackRef = useRef<HTMLDivElement>(null);
 
   // Section 06 Stacking Visualizer state
   const [enableLogger, setEnableLogger] = useState<boolean>(true);
@@ -88,149 +82,13 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
     {},
   );
 
-  const scrollTo = useCallback((id: string) => {
-    setActiveTab(id);
-    const el = document.getElementById(id);
-    if (el) {
-      const topOffset = 80;
-      const elementPosition = el.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - topOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 120;
-      for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
-        const item = NAV_ITEMS[i];
-        const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= scrollPosition) {
-          setActiveTab(item.id);
-          break;
-        }
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
     <div className="space-y-12">
-      {/* 01. HERO & METADATA */}
-      <section
-        id="foundations"
-        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card p-6 md:p-8 shadow-sm"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-6">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="rounded-md bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text">
-                Module 06 — Functional Python
-              </span>
-              <span className="rounded-md bg-success-subtle px-2.5 py-1 text-xs font-semibold text-success-text">
-                Lesson 04
-              </span>
-              <span className="rounded-md bg-highlight-subtle px-2.5 py-1 text-xs font-semibold text-highlight-text">
-                {(lessonData as any).difficulty || "Intermediate / Advanced"}
-              </span>
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-              {lessonData.title}
-            </h1>
-          </div>
-          <div className="flex items-center gap-3 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <Clock className="size-4 text-primary-text" />
-              {lesson.minutes || lessonData.readingTime} min study
-            </span>
-            <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <Sparkle className="size-4 text-success-text" />
-              17 Deep Sections
-            </span>
-          </div>
-        </div>
-
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-          {lessonData.description}
-        </p>
-
-        {/* PREREQUISITES & OBJECTIVES */}
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-border bg-background p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-text">
-              <Sparkles className="size-4" /> Prerequisites &amp; Prior Knowledge
-            </h2>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {lessonData.prerequisites.map((prereq) => (
-                <span
-                  key={prereq}
-                  className="rounded-md border border-border-subtle bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
-                >
-                  `{prereq}`
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-border bg-background p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-success-text">
-              <CheckCircle2 className="size-4" /> Core Mastery Goals
-            </h2>
-            <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-              {lessonData.learningObjectives.slice(0, 3).map((obj, i) => (
-                <li key={i} className="flex items-start gap-1.5">
-                  <span className="text-success-text font-bold">•</span>
-                  <span>{obj}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* STICKY QUICK-JUMP NAVIGATION */}
-      <nav
-        aria-label="Lesson sections"
-        className="sticky top-16 z-30 -mx-2 rounded-xl border border-border bg-card px-3 py-2.5 backdrop-blur-md shadow-xs md:mx-0"
-      >
-        <div
-          ref={navTrackRef}
-          className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => scrollTo(item.id)}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                } ${focusRing}`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 02. CLOSURES & THE @ SYNTAX DESUGARING */}
       <section id="core-concept" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 02
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Foundations</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             First-Class Functions, Closures, and the @ Syntax Desugaring
           </h2>
@@ -275,13 +133,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 03. GENERIC WRAPPERS WITH *ARGS & **KWARGS */}
       <section id="generic-wrappers" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 03
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Universal Signatures</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Signature-Agnostic Wrappers with *args and **kwargs
           </h2>
@@ -321,13 +172,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 04. METADATA PRESERVATION WITH FUNCTOOLS.WRAPS */}
       <section id="metadata-wraps" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 04
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Introspection Safety</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Preserving Function Identity with functools.wraps
           </h2>
@@ -365,13 +209,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 05. DECORATOR STACKING ORDER */}
       <section id="decorator-stacking" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 05
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Pipeline Execution</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Decorator Stacking: Definition-Time vs Call-Time Order
           </h2>
@@ -420,13 +257,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-primary-border bg-primary-subtle p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 06
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Interactive Simulator</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <Workflow className="size-6 text-primary-text" />
             Interactive Decorator Stacking Call-Stack Visualizer
@@ -537,13 +367,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 07. PARAMETERIZED DECORATOR FACTORIES */}
       <section id="decorator-factories" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 07
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Advanced Pattern</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Parameterized Decorators (The 3-Tier Factory Architecture)
           </h2>
@@ -595,13 +418,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 08
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Interactive Sandbox</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <Sliders className="size-6 text-primary-text" />
             Configurable Decorator Factory Sandbox
@@ -659,13 +475,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 09. CLASS-BASED DECORATORS */}
       <section id="class-decorators" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 09
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Stateful Wrapping</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Class-Based Decorators &amp; State Management
           </h2>
@@ -692,13 +501,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 10. CALLABLE BUILT-IN & PROTOCOL */}
       <section id="callable-builtin" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 10
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Callable Protocol</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             The callable() Built-In &amp; Type Verification
           </h2>
@@ -724,13 +526,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 11. TIERED CODE WALKTHROUGHS */}
       <section id="code-walkthroughs" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 11
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Graduated Examples</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Tiered Code Walkthroughs
           </h2>
@@ -779,13 +574,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 12. PITFALLS & DEFENSIVE ENGINEERING */}
       <section id="pitfalls-antipatterns" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 12
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Defensive Architecture</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Common Traps &amp; Decorator Anti-Patterns
           </h2>
@@ -843,13 +631,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 13. REAL-WORLD PRODUCTION PATTERNS */}
       <section id="real-world" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 13
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Industry Implementations</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Real-World Architecture &amp; Scale
           </h2>
@@ -888,13 +669,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 14
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Knowledge Verification</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <ListChecks className="size-6 text-primary-text" />
             Comprehensive Self-Check Quiz Booster
@@ -980,13 +754,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 15. GUIDED EXERCISES & LABS */}
       <section id="guided-exercises" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 15
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Hands-On Practice</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Guided Practice Challenge
           </h2>
@@ -1077,13 +844,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
       {/* 16. PERFORMANCE BENCHMARKS & CALL OVERHEAD */}
       <section id="performance-memory" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 16
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Complexity Engineering</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <Cpu className="size-6 text-primary-text" />
             Decorator Overhead &amp; Stack Depth
@@ -1127,13 +887,6 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card p-6 md:p-8 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 17
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Summary &amp; Forward Path</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <FileText className="size-6 text-primary-text" />
             Key Takeaways &amp; Architectural Cheatsheet

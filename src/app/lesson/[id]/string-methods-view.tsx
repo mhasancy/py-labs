@@ -1,10 +1,8 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   Layers,
   CheckCircle2,
@@ -13,18 +11,13 @@ import {
   Globe,
   Server,
   Bug,
-  BookOpen,
   Lightbulb,
-  Sliders,
   Sparkles,
   ListChecks,
   Eye,
   EyeOff,
-  ChevronLeft,
   ChevronRight,
   Cpu,
-  ArrowRight,
-  Boxes,
   FileText,
   ShieldCheck,
 } from "lucide-react";
@@ -32,25 +25,26 @@ import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/string-methods.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "syntax-anatomy", label: "02 / Method Taxonomy" },
-  { id: "execution-architecture", label: "03 / Partition vs Split" },
-  { id: "comparison-matrix", label: "04 / Inspection Matrix" },
-  { id: "syntax-reference", label: "05 / Syntax Sandbox" },
-  { id: "walkthroughs", label: "06 / Walkthroughs" },
-  { id: "anti-patterns", label: "07 / Anti-Patterns" },
-  { id: "real-world", label: "08 / Production Systems" },
-  { id: "case-study", label: "09 / FastAPIText Case Study" },
-  { id: "guided-exercises", label: "10 / Guided Labs" },
-  { id: "practice-tasks", label: "11 / Practice Tasks" },
-  { id: "takeaways-glossary", label: "12 / Key Takeaways" },
-  { id: "quiz-booster", label: "13 / Quiz Booster" },
-  { id: "faq-reference", label: "14 / Study Guide" },
+  { id: "foundations", label: "Foundations" },
+  { id: "syntax-anatomy", label: "Method Taxonomy" },
+  { id: "execution-architecture", label: "Partition vs Split" },
+  { id: "comparison-matrix", label: "Inspection Matrix" },
+  { id: "syntax-reference", label: "Syntax Sandbox" },
+  { id: "walkthroughs", label: "Walkthroughs" },
+  { id: "anti-patterns", label: "Anti-Patterns" },
+  { id: "real-world", label: "Production Systems" },
+  { id: "case-study", label: "FastAPIText Case Study" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "practice-tasks", label: "Practice Tasks" },
+  { id: "takeaways-glossary", label: "Key Takeaways" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "faq-reference", label: "Questions" },
 ];
 
 export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
@@ -60,48 +54,6 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
   const realWorld = (lessonData as any).real_world_examples || enriched.real_world_examples || [];
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.quiz_questions || [];
-
-  // SubNav Active Spy
-  const [activeSection, setActiveSection] = useState("foundations");
-  const navContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 110;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
-  }, []);
-
-  const handleNavScroll = (direction: "left" | "right") => {
-    if (navContainerRef.current) {
-      const scrollAmount = 260;
-      navContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-120px 0px -70% 0px" }
-    );
-
-    NAV_ITEMS.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   // Sandbox State
   const [activeCategory, setActiveCategory] = useState<
@@ -135,84 +87,11 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <div className="space-y-12 pb-16">
-      {/* 1. HEADER & HERO */}
-      <header className="space-y-4 border-b border-border pb-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text">
-            <Boxes className="h-3.5 w-3.5" />
-            Module 03 / Data Structures
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            <BookOpen className="h-3.5 w-3.5" />
-            Lesson 5 of 6
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-success-border bg-success-subtle px-2.5 py-1 text-xs font-medium text-success-text">
-            <Sliders className="h-3.5 w-3.5" />
-            Intermediate
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            <Clock className="h-3.5 w-3.5" />
-            15 min read
-          </span>
-        </div>
-
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          {lesson.title || "String Methods & Text Sanitization"}
-        </h1>
-        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Deconstruct the CPython string method suite: classification predicates,
-          Unicode-aware casefolding, zero-overhead partitioning, whitespace traps,
-          and high-performance compiled translation tables.
-        </p>
-      </header>
-
-      {/* 2. STICKY SUB-NAV */}
-      <div className="sticky top-16 z-30 -mx-4 border-y border-border bg-background px-4 py-2.5 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border">
-        <div className="relative flex items-center">
-          <button
-            type="button"
-            onClick={() => handleNavScroll("left")}
-            aria-label="Scroll sub-navigation left"
-            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:bg-muted sm:flex"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <div
-            ref={navContainerRef}
-            className="flex items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => scrollToSection(item.id)}
-                className={`whitespace-nowrap rounded-md px-3 py-1 font-mono text-xs font-semibold transition-colors ${
-                  activeSection === item.id
-                    ? "bg-primary text-primary-foreground shadow-2xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                } ${focusRing}`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => handleNavScroll("right")}
-            aria-label="Scroll sub-navigation right"
-            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:bg-muted sm:flex"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 3. SECTION 1: FOUNDATIONS */}
       <section id="foundations" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            01
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Foundations & Core Architecture
           </h2>
@@ -346,9 +225,6 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
       {/* 4. SECTION 2: SYNTAX ANATOMY */}
       <section id="syntax-anatomy" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            02
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Method Taxonomy & Behavioral Anatomy
           </h2>
@@ -467,9 +343,6 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
       {/* 5. SECTION 3: EXECUTION ARCHITECTURE & MEMORY MODEL */}
       <section id="execution-architecture" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            03
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Execution Architecture: Partition vs. Split & C Translations
           </h2>
@@ -539,9 +412,6 @@ a, b = line.split(": ", 1)
       {/* 6. SECTION 4: COMPARISON MATRIX */}
       <section id="comparison-matrix" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            04
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Inspection & Deconstruction Matrix
           </h2>
@@ -664,9 +534,6 @@ a, b = line.split(": ", 1)
       {/* 7. SECTION 5: SYNTAX REFERENCE & SANDBOX */}
       <section id="syntax-reference" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            05
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Interactive Syntax Reference & Sandbox
           </h2>
@@ -806,9 +673,6 @@ a, b = line.split(": ", 1)
       {/* 8. SECTION 6: TIERED CODE WALKTHROUGHS */}
       <section id="walkthroughs" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            06
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Tiered Code Walkthroughs (Worked Examples)
           </h2>
@@ -895,9 +759,6 @@ a, b = line.split(": ", 1)
       {/* 9. SECTION 7: ANTI-PATTERNS & PITFALLS */}
       <section id="anti-patterns" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            07
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Anti-Patterns & Critical Pitfalls
           </h2>
@@ -989,9 +850,6 @@ a, b = line.split(": ", 1)
       {/* 10. SECTION 8: REAL-WORLD SYSTEMS */}
       <section id="real-world" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            08
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Real-World Production Architectures
           </h2>
@@ -1037,9 +895,6 @@ a, b = line.split(": ", 1)
       {/* 11. SECTION 9: INDUSTRY CASE STUDY */}
       <section id="case-study" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            09
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Production Case Study: The High-Throughput Webhook Sanitizer
           </h2>
@@ -1106,9 +961,6 @@ def clean_header(h: str) -> str:
       {/* 12. SECTION 10: GUIDED EXERCISES */}
       <section id="guided-exercises" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            10
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Guided Practice Labs
           </h2>
@@ -1206,9 +1058,6 @@ def clean_header(h: str) -> str:
       {/* 13. SECTION 11: PRACTICE TASKS */}
       <section id="practice-tasks" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            11
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Independent Practice Tasks
           </h2>
@@ -1268,9 +1117,6 @@ def clean_header(h: str) -> str:
       {/* 14. SECTION 12: KEY TAKEAWAYS & CHEAT SHEET */}
       <section id="takeaways-glossary" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            12
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Key Takeaways & Cheat Sheet
           </h2>
@@ -1332,9 +1178,6 @@ def clean_header(h: str) -> str:
       {/* 15. SECTION 13: QUIZ BOOSTER */}
       <section id="quiz-booster" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            13
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Interactive Knowledge Booster ({additionalQuizzes.length} Questions)
           </h2>
@@ -1430,11 +1273,8 @@ def clean_header(h: str) -> str:
       {/* 16. SECTION 14: FAQ & STUDY GUIDE */}
       <section id="faq-reference" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
-            14
-          </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            Frequently Asked Questions & Study Guide
+            Common questions
           </h2>
         </div>
 
@@ -1475,23 +1315,6 @@ def clean_header(h: str) -> str:
         </div>
       </section>
 
-      {/* 17. FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
-        <Link
-          href="/lesson/strings"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
-        >
-          <ChevronLeft className="h-4 w-4" />
-          <span>Previous: Strings & Text Representation</span>
-        </Link>
-        <Link
-          href="/lesson/comprehensions"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
-        >
-          <span>Next: List Comprehensions</span>
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </footer>
     </div>
   );
 }
