@@ -1,10 +1,8 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   Layers,
   CheckCircle2,
@@ -19,21 +17,17 @@ import {
   Copy,
   Check,
   Sliders,
-  Sparkles,
   ListChecks,
   Eye,
   EyeOff,
-  ChevronLeft,
-  ChevronRight,
   Cpu,
   Code,
-  ArrowRight,
-  Boxes,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/list-algorithms.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
@@ -57,20 +51,20 @@ function renderCodePills(text: string): React.ReactNode {
 }
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "syntax-anatomy", label: "02 / Syntax Anatomy" },
-  { id: "execution-architecture", label: "03 / Timsort Engine" },
-  { id: "comparison-matrix", label: "04 / Algorithm Matrix" },
-  { id: "syntax-reference", label: "05 / Syntax Sandbox" },
-  { id: "walkthroughs", label: "06 / Walkthroughs" },
-  { id: "anti-patterns", label: "07 / Anti-Patterns" },
-  { id: "real-world", label: "08 / Real-World Systems" },
-  { id: "case-study", label: "09 / Spotify Case Study" },
-  { id: "guided-exercises", label: "10 / Guided Labs" },
-  { id: "practice-tasks", label: "11 / Practice Tasks" },
-  { id: "takeaways-glossary", label: "12 / Key Takeaways" },
-  { id: "quiz-booster", label: "13 / Quiz Booster" },
-  { id: "faq-reference", label: "14 / Study Guide" },
+  { id: "foundations", label: "Foundations" },
+  { id: "syntax-anatomy", label: "Syntax Anatomy" },
+  { id: "execution-architecture", label: "Timsort Engine" },
+  { id: "comparison-matrix", label: "Algorithm Matrix" },
+  { id: "syntax-reference", label: "Syntax Sandbox" },
+  { id: "walkthroughs", label: "Walkthroughs" },
+  { id: "anti-patterns", label: "Anti-Patterns" },
+  { id: "real-world", label: "Real-World Systems" },
+  { id: "case-study", label: "Spotify Case Study" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "practice-tasks", label: "Practice Tasks" },
+  { id: "takeaways-glossary", label: "Key Takeaways" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "faq-reference", label: "Questions" },
 ];
 
 export function ListAlgorithmsView({ lesson }: { lesson: LessonSummary }) {
@@ -82,48 +76,6 @@ export function ListAlgorithmsView({ lesson }: { lesson: LessonSummary }) {
   const caseStudy = enriched.industry_case_study;
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.additional_quiz_questions || [];
-
-  // SubNav Active Spy
-  const [activeSection, setActiveSection] = useState("foundations");
-  const navContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 110;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
-  }, []);
-
-  const handleNavScroll = (direction: "left" | "right") => {
-    if (navContainerRef.current) {
-      const scrollAmount = 260;
-      navContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-120px 0px -60% 0px", threshold: 0.1 }
-    );
-
-    NAV_ITEMS.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   // Section 02 Anatomy Token Toggle
   const [selectedToken, setSelectedToken] = useState<number | null>(null);
@@ -171,82 +123,14 @@ export function ListAlgorithmsView({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <div className="space-y-12 pb-16">
-      {/* 00: HEADER & METADATA BADGES */}
-      <header className="space-y-4 border-b border-border pb-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 font-mono text-xs font-semibold text-primary-text">
-            <Boxes className="h-3.5 w-3.5" />
-            MODULE 03 • DATA STRUCTURES
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
-            LESSON 02 OF 06
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
-            <Clock className="h-3.5 w-3.5" />
-            15 MIN READ
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-success-border bg-success-subtle px-2.5 py-1 font-mono text-xs font-semibold text-success-text">
-            <Sparkles className="h-3.5 w-3.5" />
-            5-10 XP PER LAB
-          </span>
-        </div>
-
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          List Algorithms & Memory Models
-        </h1>
-
-        <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Master in-place vs. functional sorting, CPython&apos;s adaptive Timsort engine, composite tuple comparison keys, logarithmic binary search with bisect, and deep memory graph isolation.
-        </p>
-
-        {/* SUBNAV / HORIZONTAL SPY */}
-        <div className="relative pt-2">
-          <div className="flex items-center">
-            <button
-              onClick={() => handleNavScroll("left")}
-              className="mr-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground md:block"
-              aria-label="Scroll subnav left"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div
-              ref={navContainerRef}
-              className="flex items-center gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeSection === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => scrollToSection(item.id)}
-                    className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs font-medium transition-all ${
-                      isActive
-                        ? "bg-primary text-primary-foreground shadow-xs"
-                        : "border border-border bg-muted text-muted-foreground hover:border-primary-border hover:text-foreground"
-                    } ${focusRing}`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              onClick={() => handleNavScroll("right")}
-              className="ml-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground md:block"
-              aria-label="Scroll subnav right"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </header>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 01: CONCEPT FOUNDATIONS */}
       <section id="foundations" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <BookOpen className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            01 / Concept Foundations: Timsort, Search Engines & Memory Graphs
+            Concept Foundations: Timsort, Search Engines & Memory Graphs
           </h2>
         </div>
 
@@ -374,7 +258,7 @@ ordered = sorted(coords)  # Returns new list: [4, 10, 18]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Code className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            02 / Syntax Anatomy: Composite Tuple Comparison Keys
+            Syntax Anatomy: Composite Tuple Comparison Keys
           </h2>
         </div>
 
@@ -461,7 +345,7 @@ ordered = sorted(coords)  # Returns new list: [4, 10, 18]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Cpu className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            03 / Execution Architecture: The 4-Stage Timsort Engine
+            Execution Architecture: The 4-Stage Timsort Engine
           </h2>
         </div>
 
@@ -566,7 +450,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Sliders className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            04 / Sequence Comparison Matrix: Architecture & Trade-Offs
+            Sequence Comparison Matrix: Architecture & Trade-Offs
           </h2>
         </div>
 
@@ -722,7 +606,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            05 / Syntax Sandbox & Algorithm Snippets
+            Syntax Sandbox & Algorithm Snippets
           </h2>
         </div>
 
@@ -802,7 +686,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Layers className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            06 / Tiered Walkthrough Examples: Production Algorithms
+            Tiered Walkthrough Examples: Production Algorithms
           </h2>
         </div>
 
@@ -873,7 +757,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Bug className="h-5 w-5 text-danger-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            07 / Anti-Patterns & Algorithmic Pitfalls
+            Anti-Patterns & Algorithmic Pitfalls
           </h2>
         </div>
 
@@ -934,7 +818,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Server className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            08 / Real-World Industry Systems
+            Real-World Industry Systems
           </h2>
         </div>
 
@@ -988,7 +872,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
           <div className="flex items-center gap-2 border-b border-border pb-2">
             <Globe className="h-5 w-5 text-primary-text" />
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              09 / Deep Dive Case Study: {caseStudy.company}
+              Deep Dive Case Study: {caseStudy.company}
             </h2>
           </div>
 
@@ -1037,7 +921,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <ListChecks className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            10 / Guided Exercises
+            Guided Exercises
           </h2>
         </div>
 
@@ -1156,7 +1040,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            11 / Hands-On Practice Tasks
+            Hands-On Practice Tasks
           </h2>
         </div>
 
@@ -1220,7 +1104,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <CheckCircle2 className="h-5 w-5 text-success-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            12 / Key Takeaways & Core Invariants
+            Key Takeaways & Core Invariants
           </h2>
         </div>
 
@@ -1253,7 +1137,7 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Zap className="h-5 w-5 text-warning-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            13 / Knowledge Check: Quiz Booster
+            Knowledge Check: Quiz Booster
           </h2>
         </div>
 
@@ -1357,59 +1241,8 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Search className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            14 / Recommended Searches, Cheat Sheet & FAQ
+            Quick reference and common questions
           </h2>
-        </div>
-
-        {/* Recommended Google Searches */}
-        <div className="space-y-3">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-primary-text">
-            Curated Google Searches & Deep Dive References
-          </h3>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                q: "CPython Timsort implementation galloping mode minrun",
-                why: "Study Tim Peters' original C implementation comments in objects/listobject.c.",
-              },
-              {
-                q: "Python Schwartzian transform key function caching",
-                why: "Understand how Python 3 decorates and sorts items with O(1) key evaluation.",
-              },
-              {
-                q: "bisect bisect_left vs bisect_right binary search Python",
-                why: "Visual diagrams of lower vs upper bound insertion positions in sorted sequences.",
-              },
-              {
-                q: "Python sorting stability why stable sorting matters in databases",
-                why: "Analyze why preserving secondary ordering is crucial in multi-pass report tables.",
-              },
-              {
-                q: "copy.deepcopy memo table cycle detection Python",
-                why: "Learn how deepcopy handles self-referential graph cycles without stack overflows.",
-              },
-              {
-                q: "Python tuple comparison lexicographical order tie breaking",
-                why: "Explore how composite tuples simplify multi-criterion ordering logic in Python.",
-              },
-            ].map((item, i) => (
-              <a
-                key={i}
-                href={`https://www.google.com/search?q=${encodeURIComponent(item.q)}`}
-                target="_blank"
-                rel="noreferrer"
-                className={`rounded-lg border border-border bg-card p-3 shadow-2xs transition-all hover:border-primary-border hover:bg-muted ${focusRing}`}
-              >
-                <div className="flex items-center gap-1.5 text-primary-text font-mono text-xs font-semibold">
-                  <Search className="h-3 w-3" />
-                  <span className="truncate">{item.q}</span>
-                </div>
-                <p className="mt-1 text-2xs text-muted-foreground leading-normal">
-                  {item.why}
-                </p>
-              </a>
-            ))}
-          </div>
         </div>
 
         {/* Standard Library Reference Cards */}
@@ -1482,23 +1315,6 @@ Invariant Check: A(48) > B(24) + C(16) [48 > 40: OK]
         </div>
       </section>
 
-      {/* FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
-        <Link
-          href="/lesson/lists"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
-        >
-          <ChevronLeft className="h-4 w-4" />
-          <span>Previous: Lists & Indexing Operations</span>
-        </Link>
-        <Link
-          href="/lesson/tuples"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
-        >
-          <span>Next: Tuples & Sequence Unpacking</span>
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </footer>
     </div>
   );
 }

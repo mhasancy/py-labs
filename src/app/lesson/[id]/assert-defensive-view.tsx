@@ -1,30 +1,18 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  Clock,
   Terminal,
   CheckCircle2,
   Zap,
   Globe,
-  Server,
   Code2,
   HelpCircle,
-  Bug,
-  Compass,
-  BookOpen,
-  Search,
-  ExternalLink,
-  Lightbulb,
-  ArrowRight,
   Copy,
   Check,
   Sliders,
   XCircle,
-  Sparkles,
-  ChevronLeft,
-  ChevronRight,
   GitBranch,
   ShieldAlert,
 } from "lucide-react";
@@ -33,6 +21,7 @@ import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/assert-defensive.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
@@ -62,15 +51,12 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
   const realWorld = (lessonData as any).real_world_examples || enriched.real_world_examples || [];
   const practiceTasks = (lessonData as any).practice_tasks || enriched.practice_tasks || [];
   const caseStudy = enriched.industry_case_study;
-  const quizBooster = (lessonData as any).additional_quiz_questions || enriched.additional_quiz_questions || [];
   const faqList = (lessonData as any).faq || enriched.faq || [];
   const keyTakeaways = (lessonData as any).key_takeaways || enriched.key_takeaways || [];
 
-  const [activeSection, setActiveSection] = useState<string>("foundations");
   const [debugMode, setDebugMode] = useState<"normal" | "optimized">("normal");
   const [matrixMode, setMatrixMode] = useState<"cards" | "table">("cards");
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
-  const [isNavHidden, setIsNavHidden] = useState<boolean>(false);
 
   const copyTimerRef = useRef<number | null>(null);
   useEffect(() => {
@@ -78,59 +64,6 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    const sections = [
-      "foundations",
-      "optimization-toggle",
-      "contract-matrix",
-      "examples",
-      "pitfalls",
-      "real-world",
-      ...(caseStudy ? ["case-study"] : []),
-      ...(practiceTasks.length ? ["practice-tasks"] : []),
-      "key-takeaways",
-      ...(quizBooster.length ? ["quiz-booster"] : []),
-      "study-guide",
-    ];
-
-    const header = document.getElementById("navigation");
-    const checkNavHidden = () => {
-      if (header) {
-        setIsNavHidden(header.getAttribute("data-nav-hidden") === "true");
-      }
-    };
-
-    let observer: MutationObserver | null = null;
-    if (header && typeof MutationObserver !== "undefined") {
-      observer = new MutationObserver(() => checkNavHidden());
-      observer.observe(header, { attributes: true, attributeFilter: ["data-nav-hidden"] });
-    }
-
-    let raf = 0;
-    const handleScroll = () => {
-      if (raf) return;
-      raf = window.requestAnimationFrame(() => {
-        raf = 0;
-        checkNavHidden();
-        const scrollPos = window.scrollY + 120;
-        for (let i = sections.length - 1; i >= 0; i--) {
-          const el = document.getElementById(sections[i]);
-          if (el && el.offsetTop <= scrollPos) {
-            setActiveSection(sections[i]);
-            break;
-          }
-        }
-      });
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", handleScroll);
-      observer?.disconnect();
-    };
-  }, [caseStudy, quizBooster.length, practiceTasks.length]);
 
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard
@@ -146,35 +79,6 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
       .catch(() => {});
   };
 
-  const scrollToSection = useCallback(
-    (sectionId: string) => {
-      const el = document.getElementById(sectionId);
-      if (!el) return;
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const offset = isNavHidden ? 60 : 110;
-      const y = el.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
-    },
-    [isNavHidden],
-  );
-
-  const navScrollRef = useRef<HTMLDivElement | null>(null);
-
-  const scrollNav = (direction: "left" | "right") => {
-    if (navScrollRef.current) {
-      const scrollAmount = direction === "left" ? -240 : 240;
-      navScrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
-    }
-  };
-
-  useEffect(() => {
-    if (!activeSection) return;
-    const activeBtn = document.getElementById(`nav-tab-${activeSection}`);
-    if (activeBtn) {
-      activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    }
-  }, [activeSection]);
-
   const quickNavItems = [
     { id: "foundations", label: "Foundations" },
     { id: "optimization-toggle", label: "-O Flag" },
@@ -185,8 +89,8 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
     ...(caseStudy ? [{ id: "case-study", label: "Case Study" }] : []),
     ...(practiceTasks.length ? [{ id: "practice-tasks", label: "Tasks" }] : []),
     { id: "key-takeaways", label: "Takeaways" },
-    ...(quizBooster.length ? [{ id: "quiz-booster", label: "Self-Check" }] : []),
-    { id: "study-guide", label: "Guide" },
+
+    { id: "faq", label: "Questions" },
   ];
 
   const debugStates: Record<"normal" | "optimized", { flag: string; desc: string; bytecode: string; cls: string; result: string }> = {
@@ -237,149 +141,10 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <div className="space-y-12 sm:space-y-14">
-      {/* HERO */}
-      <header className="relative overflow-hidden rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3.5 py-1 text-xs font-bold text-primary-text">
-              <BookOpen size={13} />
-              MODULE 08 · LESSON 04
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            {lesson.title}
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            {lesson.summary ||
-              "Use assert to catch developer bugs during development, understand why -O strips every assertion from production bytecode, and apply Design by Contract with preconditions, postconditions, and invariants."}
-          </p>
-        </div>
-
-        <div className="pt-2 border-t border-border-subtle">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-2">
-            Core Learning Milestones:
-          </span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {[
-              { label: "assert Mechanics", sub: "__debug__ and bytecode" },
-              { label: "-O Bypass Risk", sub: "Never gate security on assert" },
-              { label: "Tuple Trap", sub: "assert (cond, msg) always passes" },
-              { label: "Design by Contract", sub: "Pre / post / invariant" },
-            ].map((milestone, idx) => (
-              <div
-                key={idx}
-                className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5"
-              >
-                <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Check size={13} className="text-primary-text shrink-0" />
-                  <span>{milestone.label}</span>
-                </div>
-                <div className="text-2xs text-muted-foreground pl-4">{milestone.sub}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-primary-text text-xs font-semibold uppercase tracking-wider">
-              <Clock size={14} /> Estimated Time
-            </div>
-            <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
-              {lesson.minutes} Minutes
-            </div>
-            <div className="text-xs text-muted-foreground mt-0.5">Comprehensive deep dive</div>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-success-text text-xs font-semibold uppercase tracking-wider">
-              <CheckCircle2 size={14} /> Difficulty Level
-            </div>
-            <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
-            <div className="text-xs text-muted-foreground mt-0.5">Builds on custom exceptions</div>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-warning-text text-xs font-semibold uppercase tracking-wider">
-              <Zap size={14} /> Knowledge Check
-            </div>
-            <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
-              {lesson.quizCount} Questions
-            </div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              +{lesson.quizCount * 2 + 5} XP Potential
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* STICKY SUB-NAV */}
-      <nav
-        aria-label="Lesson Sections Navigation"
-        className={`sticky z-30 py-2 pointer-events-none transition-[top] duration-300 ${
-          isNavHidden ? "top-0" : "top-14"
-        }`}
-      >
-        <div className="relative flex items-center group pointer-events-auto">
-          <button
-            type="button"
-            aria-label="Scroll navigation left"
-            onClick={() => scrollNav("left")}
-            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
-          >
-            <ChevronLeft size={14} />
-          </button>
-
-          <div
-            ref={navScrollRef}
-            role="tablist"
-            aria-label="Lesson sections"
-            className="w-full rounded-2xl border border-border bg-card backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
-          >
-            {quickNavItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  id={`nav-tab-${item.id}`}
-                  aria-controls={item.id}
-                  aria-selected={isActive}
-                  onClick={() => {
-                    setActiveSection(item.id);
-                    scrollToSection(item.id);
-                  }}
-                  className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap border ${focusRing} ${
-                    isActive
-                      ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
-                      : "border-border-subtle bg-muted text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            aria-label="Scroll navigation right"
-            onClick={() => scrollNav("right")}
-            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
-      </nav>
+      <LessonHeader lesson={lesson} sections={quickNavItems} />
 
       {/* 01 / FOUNDATIONS */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <Compass size={14} />
-          <span>01 / Foundations</span>
-        </div>
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -666,10 +431,6 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 04 / WORKED EXAMPLES */}
       <section id="examples" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <BookOpen size={14} />
-          <span>04 / Hands-on Examples</span>
-        </div>
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -763,10 +524,6 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 05 / PITFALLS */}
       <section id="pitfalls" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <Bug size={14} />
-          <span>05 / Traps to Avoid</span>
-        </div>
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -844,10 +601,6 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 06 / REAL-WORLD */}
       <section id="real-world" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <Server size={14} />
-          <span>06 / Real-World Systems</span>
-        </div>
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -975,10 +728,6 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 09 / KEY TAKEAWAYS */}
       <section id="key-takeaways" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-          <CheckCircle2 size={14} />
-          <span>Key Takeaways</span>
-        </div>
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Key Points &amp; Concept Review
@@ -996,47 +745,18 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
         </div>
       </section>
 
-      {/* 10 / QUIZ BOOSTER (optional) */}
-      {quizBooster.length > 0 ? (
-        <section id="quiz-booster" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-            <HelpCircle size={14} />
-            <span>Interactive Knowledge Check</span>
-          </div>
-        </section>
-      ) : null}
-
       {/* 11 / STUDY GUIDE & REFERENCES HUB */}
-      <section id="study-guide" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
+      <section id="faq" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-              <Compass size={14} />
-              <span>Study Guide &amp; References</span>
-            </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              Frequently Asked Questions &amp; Reference Hub
+              Common questions
             </h2>
           </div>
-          <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
-        </div>
-
-        <div className="rounded-3xl border border-info-border bg-gradient-to-r from-info-subtle via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-info-text font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-info-text shrink-0" />
-            <span>Growth Mindset: The -O Distinction Clicks with One Bug</span>
-          </div>
-          <p className="text-sm sm:text-base text-foreground leading-relaxed">
-            Most developers only truly internalize <em>&ldquo;assert is not for security&rdquo;</em> after seeing a real {renderCodePills("`-O`")}-stripped check once. <strong>No worries if this distinction feels subtle right now;</strong> it becomes automatic the first time you write an explicit {renderCodePills("`raise`")} instead.
-          </p>
         </div>
 
         {faqList.length > 0 ? (
           <div className="space-y-4">
-            <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base border-b border-border pb-3">
-              <HelpCircle size={16} className="text-primary-text" />
-              <span>Frequently Asked Questions &amp; Expert Insights</span>
-            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {faqList.map((item: any, fIdx: number) => (
                 <div key={fIdx} className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary-border transition-all flex flex-col justify-between">
@@ -1053,143 +773,8 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
           </div>
         ) : null}
 
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-            <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <Search size={16} className="text-primary-text" />
-              <span>What Else You Can Search For &amp; Explore</span>
-            </div>
-            <span className="text-xs text-muted-foreground font-mono">Curated Deep-Dive Searches</span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {[
-              { query: "Python assert statement __debug__ bytecode explained", desc: "See exactly how CPython compiles assert with __debug__." },
-              { query: "Python -O -OO flag disables assert security risk", desc: "Understand why assert must never gate a security decision." },
-              { query: "Python assert tuple always true bug pitfall", desc: "Learn how assert (condition, message) silently never fails." },
-              { query: "Design by Contract precondition postcondition invariant", desc: "Study the classic Design by Contract methodology in depth." },
-              { query: "Python unittest assertRaises vs bare assert", desc: "Compare test-framework assertions to the assert statement." },
-              { query: "NASA JPL Python coding standards assertions safety-critical", desc: "See how safety-critical software uses assertions for invariants." },
-            ].map((item, idx) => (
-              <a
-                key={idx}
-                href={`https://www.google.com/search?q=${encodeURIComponent(item.query)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary-text group-hover:underline">
-                      <Globe size={13} className="text-primary-text group-hover:text-primary-text shrink-0 transition-colors" />
-                      <span>&ldquo;{item.query}&rdquo;</span>
-                    </div>
-                    <ExternalLink size={12} className="text-muted-foreground group-hover:text-primary-text shrink-0 transition-colors" />
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
-                </div>
-                <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
-                  <span>Search on Google</span>
-                  <ExternalLink size={11} className="transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-            <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <BookOpen size={16} className="text-primary-text" />
-              <span>Related Built-in References Right Here</span>
-            </div>
-            <span className="text-xs text-muted-foreground font-mono">PyLabs Library Docs</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Official External Guides:</span>
-            <a
-              href="https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
-            >
-              <span>Python Language Reference — The assert statement</span>
-              <ExternalLink size={12} />
-            </a>
-            <span className="text-muted-foreground text-xs">·</span>
-            <a
-              href="https://docs.python.org/3/using/cmdline.html#cmdoption-O"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
-            >
-              <span>Python Docs — Command line -O / -OO options</span>
-              <ExternalLink size={12} />
-            </a>
-          </div>
-        </div>
       </section>
 
-      {/* READY FOR ACTION */}
-      <section className="rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-6">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-              <Sparkles size={14} />
-              <span>Ready for Action</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              You&apos;ve Mastered Defensive Assertions!
-            </h2>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              You understand assert&apos;s compile-time mechanics, why -O strips it entirely, and how to structure preconditions, postconditions, and invariants. Now lock in your knowledge with hands-on practice.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              const el =
-                document.getElementById("practice-section") ||
-                document.getElementById("exercise") ||
-                document.getElementById("quiz") ||
-                document.querySelector("aside");
-              if (el) {
-                el.scrollIntoView({ behavior: "smooth" });
-              } else {
-                window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-              }
-            }}
-            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
-          >
-            <span>Start Practice &amp; Quiz</span>
-            <ArrowRight size={16} />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <CheckCircle2 size={13} className="text-primary-text" />
-              <span>Hands-on Code Challenge</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Write a function guarded by precondition and postcondition assertions.</p>
-          </div>
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-warning-text" />
-              <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Earn experience points toward your developer rank as soon as you pass.</p>
-          </div>
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-success-text" />
-              <span>~3 Minutes to Complete</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Bite-sized knowledge check with instant explanations for every question.</p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

@@ -1,9 +1,8 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   Layers,
   CheckCircle2,
@@ -26,28 +25,29 @@ import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/lambda-builtins.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "anatomy", label: "02 / Lambda Anatomy" },
-  { id: "under-the-hood", label: "03 / CPython Bytecode" },
-  { id: "comparison-matrix", label: "04 / Built-ins Matrix" },
-  { id: "syntax-reference", label: "05 / Syntax Reference" },
-  { id: "walkthroughs", label: "06 / Walkthroughs" },
-  { id: "lambda-tester", label: "07 / Lambda Sandbox" },
-  { id: "pipeline-visualizer", label: "08 / Pipeline Visualizer" },
-  { id: "anti-patterns", label: "09 / Anti-Patterns" },
-  { id: "edge-cases", label: "10 / Edge Cases" },
-  { id: "performance", label: "11 / Performance" },
-  { id: "workflow", label: "12 / Workflow" },
-  { id: "real-world", label: "13 / Real-World" },
-  { id: "quiz-booster", label: "14 / Quiz Booster" },
-  { id: "guided-exercises", label: "15 / Guided Labs" },
-  { id: "debugging-lab", label: "16 / Debugging Lab" },
-  { id: "takeaways-cheatsheet", label: "17 / Cheatsheet & FAQ" },
+  { id: "foundations", label: "Foundations" },
+  { id: "anatomy", label: "Lambda Anatomy" },
+  { id: "under-the-hood", label: "CPython Bytecode" },
+  { id: "comparison-matrix", label: "Built-ins Matrix" },
+  { id: "syntax-reference", label: "Syntax Reference" },
+  { id: "walkthroughs", label: "Walkthroughs" },
+  { id: "lambda-tester", label: "Lambda Sandbox" },
+  { id: "pipeline-visualizer", label: "Pipeline Visualizer" },
+  { id: "anti-patterns", label: "Anti-Patterns" },
+  { id: "edge-cases", label: "Edge Cases" },
+  { id: "performance", label: "Performance" },
+  { id: "workflow", label: "Workflow" },
+  { id: "real-world", label: "Real-World" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "debugging-lab", label: "Debugging Lab" },
+  { id: "takeaways-cheatsheet", label: "Cheatsheet & FAQ" },
 ];
 
 export function LambdaBuiltinsView({ lesson }: { lesson: LessonSummary }) {
@@ -61,10 +61,6 @@ export function LambdaBuiltinsView({ lesson }: { lesson: LessonSummary }) {
     (lessonData as any).real_world_applications ||
     enriched.real_world_examples ||
     [];
-
-  // Navigation scrollspy
-  const [activeTab, setActiveTab] = useState<string>("foundations");
-  const navTrackRef = useRef<HTMLDivElement>(null);
 
   // Section 07 Lambda Sandbox state
   const [lambdaPreset, setLambdaPreset] = useState<"square" | "hypot" | "upper" | "score">("square");
@@ -88,36 +84,6 @@ export function LambdaBuiltinsView({ lesson }: { lesson: LessonSummary }) {
   const [revealedHints, setRevealedHints] = useState<Record<number, boolean>>(
     {},
   );
-
-  const scrollTo = useCallback((id: string) => {
-    setActiveTab(id);
-    const el = document.getElementById(id);
-    if (el) {
-      const topOffset = 80;
-      const elementPosition = el.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - topOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 120;
-      for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
-        const item = NAV_ITEMS[i];
-        const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= scrollPosition) {
-          setActiveTab(item.id);
-          break;
-        }
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   // Compute lambda sandbox execution
   const evaluateSandboxLambda = () => {
@@ -218,53 +184,10 @@ export function LambdaBuiltinsView({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <article className="mx-auto max-w-[960px] space-y-12">
-      {/* 00 / Sticky Horizontal Sub-Nav */}
-      <nav
-        aria-label="Lesson sections"
-        className="sticky top-16 z-30 -mx-4 border-b border-border bg-background px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6"
-      >
-        <div
-          ref={navTrackRef}
-          className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => scrollTo(item.id)}
-              className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${focusRing} ${
-                activeTab === item.id
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 01 / Foundations: Architectural Overview & Mental Model */}
       <section id="foundations" className="space-y-6 pt-2">
-        <header className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
-              Module 06 &bull; Lesson 01
-            </span>
-            <span className="rounded-md bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-fg">
-              {(lessonData as any).difficulty || "Intermediate"}
-            </span>
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Clock size={12} /> {lesson.minutes || 15} mins read
-            </span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {lessonData.title || "Lambda Functions & Higher-Order Builtins"}
-          </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            {lessonData.summary ||
-              "Write inline anonymous expressions and combine them with map(), filter(), zip(), and sorted()."}
-          </p>
-        </header>
 
         {/* Mental Model Sticky Note */}
         <div className="rounded-2xl border border-border bg-muted p-5 sm:p-6">
@@ -308,7 +231,7 @@ export function LambdaBuiltinsView({ lesson }: { lesson: LessonSummary }) {
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Terminal className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            02 / Lambda Expression Syntax Anatomy
+            Lambda Expression Syntax Anatomy
           </h2>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -366,7 +289,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Cpu className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            03 / CPython Virtual Machine Bytecode &amp; TimSort Internals
+            CPython Virtual Machine Bytecode &amp; TimSort Internals
           </h2>
         </div>
 
@@ -408,7 +331,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Boxes className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            04 / Higher-Order Built-ins Technical Matrix
+            Higher-Order Built-ins Technical Matrix
           </h2>
         </div>
 
@@ -469,7 +392,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <FileText className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            05 / Official Syntax &amp; Machinery Reference
+            Official Syntax &amp; Machinery Reference
           </h2>
         </div>
 
@@ -504,7 +427,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Sparkles className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            06 / Tiered Code Walkthroughs &amp; Worked Examples
+            Tiered Code Walkthroughs &amp; Worked Examples
           </h2>
         </div>
 
@@ -552,7 +475,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Terminal className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            07 / Live Lambda Expression Sandbox &amp; Inspector
+            Live Lambda Expression Sandbox &amp; Inspector
           </h2>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -644,7 +567,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Workflow className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            08 / Higher-Order Pipeline Visualizer
+            Higher-Order Pipeline Visualizer
           </h2>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -702,7 +625,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <AlertTriangle className="text-warning-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            09 / Common Anti-Patterns &amp; Pitfalls
+            Common Anti-Patterns &amp; Pitfalls
           </h2>
         </div>
 
@@ -747,7 +670,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <ShieldCheck className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            10 / Compiler Edge Cases &amp; Quirks
+            Compiler Edge Cases &amp; Quirks
           </h2>
         </div>
 
@@ -777,7 +700,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Zap className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            11 / Execution Performance &amp; Memory Tradeoffs
+            Execution Performance &amp; Memory Tradeoffs
           </h2>
         </div>
 
@@ -803,7 +726,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Workflow className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            12 / Engineering Workflow: Lambdas vs. Comprehensions vs. Def
+            Engineering Workflow: Lambdas vs. Comprehensions vs. Def
           </h2>
         </div>
 
@@ -836,7 +759,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Server className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            13 / Real-World Production Architecture
+            Real-World Production Architecture
           </h2>
         </div>
 
@@ -864,7 +787,7 @@ print(calc_total(100, 0.15))   # 115.0`}
           <div className="flex items-center gap-2">
             <ListChecks className="text-primary-text" size={20} />
             <h2 className="text-xl font-bold tracking-tight text-foreground">
-              14 / Instant Self-Check Quiz Booster
+              Instant Self-Check Quiz Booster
             </h2>
           </div>
           <span className="rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
@@ -960,7 +883,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Lightbulb className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            15 / Guided Practice Labs &amp; Test Suites
+            Guided Practice Labs &amp; Test Suites
           </h2>
         </div>
 
@@ -1072,7 +995,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Bug className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            16 / Production Debugging Lab
+            Production Debugging Lab
           </h2>
         </div>
 
@@ -1107,7 +1030,7 @@ print(calc_total(100, 0.15))   # 115.0`}
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <CheckCircle2 className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            17 / Key Takeaways &amp; Executive Summary
+            Key Takeaways &amp; Executive Summary
           </h2>
         </div>
 

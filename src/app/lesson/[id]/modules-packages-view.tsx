@@ -2,16 +2,14 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Link from "next/link";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   CheckCircle2,
   AlertTriangle,
   Server,
   Bug,
   Lightbulb,
-  Sparkles,
   ListChecks,
   Eye,
   EyeOff,
@@ -28,28 +26,29 @@ import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/modules-packages.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "import-machinery", label: "02 / Import Machinery" },
-  { id: "import-varieties", label: "03 / Import Styles" },
-  { id: "introspection", label: "04 / dir(), vars(), help()" },
-  { id: "stdlib-tour", label: "05 / math & random" },
-  { id: "import-lab", label: "06 / Namespace Lab" },
-  { id: "package-tree", label: "07 / Package Hierarchy" },
-  { id: "export-control", label: "08 / __all__ API Control" },
-  { id: "name-main-guard", label: "09 / __name__ == '__main__'" },
-  { id: "circular-imports", label: "10 / Circular Imports" },
-  { id: "code-walkthroughs", label: "11 / Tiered Walkthroughs" },
-  { id: "pitfalls-antipatterns", label: "12 / Common Pitfalls" },
-  { id: "enterprise-packaging", label: "13 / Production Architecture" },
-  { id: "real-world", label: "14 / Real-World Patterns" },
-  { id: "quiz-booster", label: "15 / Quiz Booster" },
-  { id: "guided-exercises", label: "16 / Guided Labs" },
-  { id: "takeaways-cheatsheet", label: "17 / Cheatsheet & Next" },
+
+  { id: "import-machinery", label: "Import Machinery" },
+  { id: "import-varieties", label: "Import Styles" },
+  { id: "introspection", label: "dir(), vars(), help()" },
+  { id: "stdlib-tour", label: "math & random" },
+  { id: "import-lab", label: "Namespace Lab" },
+  { id: "package-tree", label: "Package Hierarchy" },
+  { id: "export-control", label: "__all__ API Control" },
+  { id: "name-main-guard", label: "__name__ == '__main__'" },
+  { id: "circular-imports", label: "Circular Imports" },
+  { id: "code-walkthroughs", label: "Tiered Walkthroughs" },
+  { id: "pitfalls-antipatterns", label: "Common Pitfalls" },
+  { id: "enterprise-packaging", label: "Production Architecture" },
+  { id: "real-world", label: "Real-World Patterns" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "takeaways-cheatsheet", label: "Cheatsheet" },
 ];
 
 export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
@@ -60,10 +59,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
     (lessonData as any).common_pitfalls || enriched.common_pitfalls || [];
   const realWorld =
     (lessonData as any).real_world_examples || enriched.real_world_examples || [];
-
-  // Navigation scrollspy
-  const [activeTab, setActiveTab] = useState<string>("foundations");
-  const navTrackRef = useRef<HTMLDivElement>(null);
 
   // Section 06 Namespace Lab state
   const [importStyle, setImportStyle] = useState<"direct" | "specific" | "alias" | "wildcard">("direct");
@@ -89,149 +84,13 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
     {},
   );
 
-  const scrollTo = useCallback((id: string) => {
-    setActiveTab(id);
-    const el = document.getElementById(id);
-    if (el) {
-      const topOffset = 80;
-      const elementPosition = el.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - topOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 120;
-      for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
-        const item = NAV_ITEMS[i];
-        const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= scrollPosition) {
-          setActiveTab(item.id);
-          break;
-        }
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
     <div className="space-y-12">
-      {/* 01. HERO & METADATA */}
-      <section
-        id="foundations"
-        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card p-6 md:p-8 shadow-sm"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-6">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="rounded-md bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text">
-                Module 06 — Functional Python
-              </span>
-              <span className="rounded-md bg-success-subtle px-2.5 py-1 text-xs font-semibold text-success-text">
-                Lesson 03
-              </span>
-              <span className="rounded-md bg-highlight-subtle px-2.5 py-1 text-xs font-semibold text-highlight-text">
-                {(lessonData as any).difficulty || "Intermediate"}
-              </span>
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-              {lessonData.title}
-            </h1>
-          </div>
-          <div className="flex items-center gap-3 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <Clock className="size-4 text-primary-text" />
-              {lesson.minutes || lessonData.readingTime} min study
-            </span>
-            <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <FolderTree className="size-4 text-success-text" />
-              17 Deep Sections
-            </span>
-          </div>
-        </div>
-
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-          {lessonData.description}
-        </p>
-
-        {/* PREREQUISITES & OBJECTIVES */}
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-border bg-background p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-text">
-              <Sparkles className="size-4" /> Prerequisites &amp; Prior Knowledge
-            </h2>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {lessonData.prerequisites.map((prereq) => (
-                <span
-                  key={prereq}
-                  className="rounded-md border border-border-subtle bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
-                >
-                  `{prereq}`
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-border bg-background p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-success-text">
-              <CheckCircle2 className="size-4" /> Core Mastery Goals
-            </h2>
-            <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-              {lessonData.learningObjectives.slice(0, 3).map((obj, i) => (
-                <li key={i} className="flex items-start gap-1.5">
-                  <span className="text-success-text font-bold">•</span>
-                  <span>{obj}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* STICKY QUICK-JUMP NAVIGATION */}
-      <nav
-        aria-label="Lesson sections"
-        className="sticky top-16 z-30 -mx-2 rounded-xl border border-border bg-card px-3 py-2.5 backdrop-blur-md shadow-xs md:mx-0"
-      >
-        <div
-          ref={navTrackRef}
-          className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => scrollTo(item.id)}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                } ${focusRing}`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 02. IMPORT MACHINERY & SYS.MODULES */}
       <section id="import-machinery" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 02
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Runtime Mechanics</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Module Architecture &amp; The Python Import Machinery
           </h2>
@@ -302,13 +161,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 03. IMPORT STYLES & NAMESPACE HYGIENE */}
       <section id="import-varieties" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 03
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Syntax &amp; Scope</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Import Syntax Variations &amp; Namespace Hygiene
           </h2>
@@ -366,13 +218,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 04. MODULE INTROSPECTION */}
       <section id="introspection" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 04
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Reflection Tools</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Inspecting Modules: dir(), help(), and vars()
           </h2>
@@ -420,13 +265,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 05. STANDARD LIBRARY NUMERICAL TOUR */}
       <section id="stdlib-tour" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 05
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Batteries Included</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Essential Standard Library: math &amp; random with seed()
           </h2>
@@ -462,13 +300,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-primary-border bg-primary-subtle p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 06
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Interactive Simulator</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <Workflow className="size-6 text-primary-text" />
             Interactive Import &amp; Namespace Visualizer
@@ -583,13 +414,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 07
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Filesystem Architecture</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <FolderTree className="size-6 text-primary-text" />
             Structuring Hierarchical Packages with __init__.py
@@ -693,13 +517,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 08. CONTROLLING EXPORTS WITH __ALL__ */}
       <section id="export-control" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 08
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">API Contracts</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Controlling Public API Surfaces with __all__
           </h2>
@@ -729,13 +546,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 09
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">CLI vs Library Pattern</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <Terminal className="size-6 text-primary-text" />
             The if __name__ == &apos;__main__&apos; Execution Guard
@@ -818,13 +628,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 10. CIRCULAR IMPORTS & SOLUTIONS */}
       <section id="circular-imports" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 10
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Architectural Deadlocks</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Circular Imports &amp; 3 Architectural Remedies
           </h2>
@@ -884,13 +687,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 11. TIERED CODE WALKTHROUGHS */}
       <section id="code-walkthroughs" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 11
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Hands-On Code</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Tiered Code Walkthroughs
           </h2>
@@ -939,13 +735,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 12. PITFALLS & DEFENSIVE ENGINEERING */}
       <section id="pitfalls-antipatterns" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 12
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Defensive Architecture</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Common Traps &amp; Import Anti-Patterns
           </h2>
@@ -1003,13 +792,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 13. ENTERPRISE PACKAGING ARCHITECTURE */}
       <section id="enterprise-packaging" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 13
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">System Design</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Enterprise Scale: Microservice Package Boundaries
           </h2>
@@ -1043,13 +825,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 14. REAL-WORLD PRODUCTION EXAMPLES */}
       <section id="real-world" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 14
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Industry Implementations</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Real-World Architecture &amp; Scale
           </h2>
@@ -1088,13 +863,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 15
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Knowledge Verification</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <ListChecks className="size-6 text-primary-text" />
             Comprehensive Self-Check Quiz Booster
@@ -1180,13 +948,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 16. GUIDED EXERCISES & LABS */}
       <section id="guided-exercises" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 16
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Hands-On Practice</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Guided Practice Challenge
           </h2>
@@ -1280,13 +1041,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card p-6 md:p-8 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 17
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Summary &amp; Forward Path</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <FileText className="size-6 text-primary-text" />
             Key Takeaways &amp; Architectural Cheatsheet

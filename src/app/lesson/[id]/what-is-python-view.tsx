@@ -30,6 +30,7 @@ import {
 
 import { Badge, ButtonLink } from "@/components/ui";
 import { CodeCard } from "@/components/code";
+import { LessonJumpNav } from "@/components/lesson-frame";
 import type { LessonSummary } from "@/lib/assessment-contract";
 
 // =========================================================================
@@ -772,7 +773,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       {/* =========================================================================
           HERO & OVERVIEW SECTION (Matches PyLabs Platform Header Theme)
       ========================================================================= */}
-      <header className="rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-9 space-y-6 shadow-xs">
+      <header className="rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 pb-4 sm:p-9 sm:pb-4 space-y-6 shadow-xs rounded-b-none border-b-0 mb-0">
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3.5 py-1 text-xs font-semibold text-primary-text font-mono">
             <BookOpen size={13} />
@@ -791,10 +792,10 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-sm font-semibold text-foreground">What you will learn</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
             {[
-              { title: "What Python is", desc: "A readable, free language" },
-              { title: "Your first line", desc: "print() and a live runner" },
-              { title: "Think like a computer", desc: "Exact steps, in order" },
-              { title: "Real-world uses", desc: "And when to pick another tool" },
+              { title: "What Python is", desc: "" },
+              { title: "Your first line", desc: "" },
+              { title: "Think like a computer", desc: "" },
+              { title: "Real-world uses", desc: "" },
             ].map((milestone, idx) => (
               <div
                 key={idx}
@@ -812,44 +813,16 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           </div>
         </div>
 
-        <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground">
+        <p className="flex flex-wrap items-center justify-between gap-y-1 text-sm text-muted-foreground border-y border-border-subtle py-3">
           <span className="inline-flex items-center gap-1.5"><Clock size={14} className="text-primary-text" /> About 15 minutes</span>
-          <span>Beginner friendly</span>
-          <span>4 practice questions, then a short quiz</span>
+          <span className="inline-flex items-center gap-1.5"><Sparkles size={14} className="text-primary-text" /> Beginner friendly</span>
+          <span className="inline-flex items-center gap-1.5"><ListChecks size={14} className="text-primary-text" /> 4 practice questions, then a short quiz</span>
         </p>
 
-        {/* Navigation Jump Pills (From Screenshot) */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border-subtle">
-          {[
-            { label: "Meet Python", href: "#meet" },
-            { label: "First line", href: "#first" },
-            { label: "Robot", href: "#robot" },
-            { label: "Drawing", href: "#draw" },
-            { label: "Python vs Java", href: "#compare" },
-            { label: "Uses", href: "#uses" },
-            { label: "Quiz", href: "#quiz" },
-            { label: "Takeaways", href: "#takeaways" },
-          ].map((pill, idx) => (
-            <a
-              key={idx}
-              href={pill.href}
-              className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:border-primary-border hover:bg-muted transition-all shadow-2xs"
-            >
-              {pill.label}
-            </a>
-          ))}
-        </div>
       </header>
 
-      {/* Python's Golden Rule Banner */}
-      <div className="flex items-center gap-3 rounded-xl border border-primary-border bg-primary-subtle px-4 py-3 text-sm text-foreground shadow-2xs">
-        <Sparkles size={16} className="text-primary-text shrink-0" />
-        <p className="leading-relaxed">
-          <strong className="text-foreground font-mono">Python&apos;s Golden Rule:</strong>{" "}
-          <span className="italic text-primary-text font-medium">&ldquo;Simple is better than complex. Readability counts.&rdquo;</span>{" "}
-          <span className="text-muted-foreground">Code should read like plain English.</span>
-        </p>
-      </div>
+      <LessonJumpNav sections={JUMP_SECTIONS} />
+
 
       {/* =========================================================================
           SECTION 01: FOUNDATIONS — MEET PYTHON (From Screenshot 01)
@@ -902,6 +875,16 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             Python is a high-level, general-purpose language. The standard implementation, <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">CPython</code>, compiles your source code to <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">bytecode</code> and runs it on a virtual machine. It is dynamically typed, so types are checked while the program runs, and it manages memory for you. It also ships with a large standard library, which is why a short script can do a lot.
           </p>
         </details>
+
+        {/* Python's Golden Rule Banner */}
+        <div className="flex items-center gap-3 rounded-xl border border-primary-border bg-primary-subtle px-4 py-3 text-sm text-foreground shadow-2xs">
+          <Sparkles size={16} className="text-primary-text shrink-0" />
+          <p className="leading-relaxed">
+            <strong className="text-foreground font-mono">Python&apos;s Golden Rule:</strong>{" "}
+            <span className="italic text-primary-text font-medium">&ldquo;Simple is better than complex. Readability counts.&rdquo;</span>{" "}
+            <span className="text-muted-foreground">Code should read like plain English.</span>
+          </p>
+        </div>
       </section>
 
       {/* =========================================================================
@@ -1978,3 +1961,17 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
     </div>
   );
 }
+
+// =========================================================================
+// Sections listed in the shared jump bar
+// =========================================================================
+const JUMP_SECTIONS = [
+  { label: "Meet Python", id: "meet" },
+  { label: "First line", id: "first" },
+  { label: "Robot", id: "robot" },
+  { label: "Drawing", id: "draw" },
+  { label: "Python vs Java", id: "compare" },
+  { label: "Uses", id: "uses" },
+  { label: "Quiz", id: "quiz" },
+  { label: "Takeaways", id: "takeaways" },
+];

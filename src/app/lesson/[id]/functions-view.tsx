@@ -1,10 +1,8 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   Layers,
   CheckCircle2,
@@ -18,11 +16,7 @@ import {
   ListChecks,
   Eye,
   EyeOff,
-  ChevronLeft,
-  ChevronRight,
   Cpu,
-  ArrowRight,
-  Boxes,
   FileText,
   ShieldCheck,
   Database,
@@ -33,28 +27,28 @@ import {
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/functions.json";
-import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "syntax-anatomy", label: "02 / Syntax Anatomy" },
-  { id: "under-the-hood", label: "03 / CPython Stack Frames" },
-  { id: "comparison-matrix", label: "04 / Paradigm Matrix" },
-  { id: "syntax-reference", label: "05 / Syntax Reference" },
-  { id: "walkthroughs", label: "06 / Walkthroughs" },
-  { id: "playground", label: "07 / Playground" },
-  { id: "anti-patterns", label: "08 / Anti-Patterns" },
-  { id: "edge-cases", label: "09 / Edge Cases" },
-  { id: "performance", label: "10 / Performance" },
-  { id: "workflow", label: "11 / Workflow" },
-  { id: "real-world", label: "12 / Real-World" },
-  { id: "quiz-booster", label: "13 / Quiz Booster" },
-  { id: "guided-exercises", label: "14 / Guided Labs" },
-  { id: "debugging-lab", label: "15 / Debugging Lab" },
-  { id: "takeaways-cheatsheet", label: "16 / Cheatsheet & FAQ" },
+  { id: "foundations", label: "Foundations" },
+  { id: "syntax-anatomy", label: "Syntax Anatomy" },
+  { id: "under-the-hood", label: "CPython Stack Frames" },
+  { id: "comparison-matrix", label: "Paradigm Matrix" },
+  { id: "syntax-reference", label: "Syntax Reference" },
+  { id: "walkthroughs", label: "Walkthroughs" },
+  { id: "playground", label: "Playground" },
+  { id: "anti-patterns", label: "Anti-Patterns" },
+  { id: "edge-cases", label: "Edge Cases" },
+  { id: "performance", label: "Performance" },
+  { id: "workflow", label: "Workflow" },
+  { id: "real-world", label: "Real-World" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "debugging-lab", label: "Debugging Lab" },
+  { id: "takeaways-cheatsheet", label: "Cheatsheet & FAQ" },
 ];
 
 export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
@@ -76,48 +70,6 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
   const keyTakeaways =
     (lessonData as any).key_takeaways || enriched.key_takeaways || [];
   const debugScenarios = (lessonData as any).debugging_scenarios || [];
-
-  // SubNav Active Spy
-  const [activeSection, setActiveSection] = useState("foundations");
-  const navContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 110;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
-  }, []);
-
-  const handleNavScroll = (direction: "left" | "right") => {
-    if (navContainerRef.current) {
-      const scrollAmount = 260;
-      navContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-120px 0px -70% 0px" }
-    );
-
-    NAV_ITEMS.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   // Section 01 Mental Model Tab
   const [mentalModelTab, setMentalModelTab] = useState<
@@ -175,112 +127,16 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
     setOpenFaq((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const parsedHeader = parseTierHeading(
-    lesson.title || "Functions & Modular Code"
-  );
-
   return (
     <div className="space-y-12">
-      {/* STICKY SUB-NAVIGATION */}
-      <nav
-        aria-label="Lesson Sub-navigation"
-        className="sticky top-16 z-30 -mx-4 border-b border-border bg-background px-4 py-2 backdrop-blur-md supports-backdrop-filter:bg-background sm:-mx-6 sm:px-6"
-      >
-        <div className="relative flex items-center">
-          <button
-            type="button"
-            onClick={() => handleNavScroll("left")}
-            aria-label="Scroll navigation left"
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:flex ${focusRing}`}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-
-          <div
-            ref={navContainerRef}
-            className="flex flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-1 py-1"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
-                    isActive
-                      ? "bg-primary text-primary-foreground shadow-xs"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  } ${focusRing}`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleNavScroll("right")}
-            aria-label="Scroll navigation right"
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:flex ${focusRing}`}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </nav>
-
-      {/* HEADER SECTION */}
-      <header className="space-y-4 border-b border-border pb-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 font-mono text-xs font-bold text-primary-text">
-            Module 05 / Lesson 01
-          </span>
-          <span className="rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
-            {(lessonData as any).difficulty || "Beginner"}
-          </span>
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <Clock className="h-3.5 w-3.5" />
-            <span>{lesson.minutes || 15} min read</span>
-          </span>
-          {parsedHeader.tier && (
-            <span
-              className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${parsedHeader.tier.className}`}
-            >
-              {parsedHeader.tier.label}
-            </span>
-          )}
-        </div>
-
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          {parsedHeader.cleanTitle || "Functions & Modular Code"}
-        </h1>
-
-        <p className="text-base text-muted-foreground sm:text-lg">
-          {lesson.summary ||
-            "Package reusable logic with def, pass parameters, return values, and document with docstrings."}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-muted-foreground">
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-success-text" />
-            <span>
-              Prerequisites: <strong>variables-constants</strong>,{" "}
-              <strong>if-else</strong>, <strong>for-loop</strong>
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Boxes className="h-4 w-4 text-primary-text" />
-            <span>Core Concept: First-Class Objects &amp; Call Stacks</span>
-          </div>
-        </div>
-      </header>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 01: FOUNDATIONS & MENTAL MODEL */}
       <section id="foundations" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Layers className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            01 / Mental Model: Computational Engines &amp; First-Class Objects
+            Mental Model: Computational Engines &amp; First-Class Objects
           </h2>
         </div>
 
@@ -431,7 +287,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Workflow className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            02 / Syntax Anatomy: Declaration, Parameters, Return &amp; Docstring
+            Syntax Anatomy: Declaration, Parameters, Return &amp; Docstring
           </h2>
         </div>
 
@@ -510,7 +366,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Cpu className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            03 / Under the Hood: CPython Bytecode &amp; Stack Frame Allocation
+            Under the Hood: CPython Bytecode &amp; Stack Frame Allocation
           </h2>
         </div>
 
@@ -639,7 +495,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Sliders className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            04 / Paradigm Matrix: Return vs. Print &amp; Functional Boundaries
+            Paradigm Matrix: Return vs. Print &amp; Functional Boundaries
           </h2>
         </div>
 
@@ -846,7 +702,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <FileText className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            05 / Syntax Reference: Declaration, Returns &amp; Introspection
+            Syntax Reference: Declaration, Returns &amp; Introspection
           </h2>
         </div>
 
@@ -889,7 +745,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            06 / Core Code Walkthroughs: 7 Modular Code Patterns
+            Core Code Walkthroughs: 7 Modular Code Patterns
           </h2>
         </div>
 
@@ -945,7 +801,7 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Zap className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            07 / Interactive Playground: Return Values &amp; Dispatch Tables
+            Interactive Playground: Return Values &amp; Dispatch Tables
           </h2>
         </div>
 
@@ -990,7 +846,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Bug className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            08 / Common Pitfalls &amp; Anti-Patterns
+            Common Pitfalls &amp; Anti-Patterns
           </h2>
         </div>
 
@@ -1042,7 +898,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <ShieldCheck className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            09 / Edge Cases: Trailing Commas, In-Place Mutations &amp; Stubs
+            Edge Cases: Trailing Commas, In-Place Mutations &amp; Stubs
           </h2>
         </div>
 
@@ -1085,7 +941,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Server className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            10 / Memory &amp; Performance Trade-Offs
+            Memory &amp; Performance Trade-Offs
           </h2>
         </div>
 
@@ -1151,7 +1007,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <GitFork className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            11 / Step-by-Step Problem Solving: Designing Robust Production Functions
+            Step-by-Step Problem Solving: Designing Robust Production Functions
           </h2>
         </div>
 
@@ -1256,7 +1112,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Database className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            12 / Real-World Applications &amp; Production Architecture
+            Real-World Applications &amp; Production Architecture
           </h2>
         </div>
 
@@ -1288,7 +1144,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
           <div className="flex items-center gap-2">
             <ListChecks className="h-5 w-5 text-primary-text" />
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              13 / Interactive Quiz Booster ({additionalQuizzes.length} Questions)
+              Interactive Quiz Booster ({additionalQuizzes.length} Questions)
             </h2>
           </div>
           <div className="flex items-center gap-3">
@@ -1394,7 +1250,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Sparkles className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            14 / Guided Practice Labs &amp; Test Suites
+            Guided Practice Labs &amp; Test Suites
           </h2>
         </div>
 
@@ -1494,7 +1350,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Bug className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            15 / Debugging Scenarios: Production Post-Mortems
+            Debugging Scenarios: Production Post-Mortems
           </h2>
         </div>
 
@@ -1537,7 +1393,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <ListChecks className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            16 / Best Practices, Key Takeaways &amp; Quick Cheatsheet
+            Best Practices, Key Takeaways &amp; Quick Cheatsheet
           </h2>
         </div>
 
@@ -1667,23 +1523,6 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
         </div>
       </section>
 
-      {/* FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
-        <Link
-          href="/lesson/nested-data-structures"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
-        >
-          <ChevronLeft className="h-4 w-4" />
-          <span>Previous: Nested Data Structures</span>
-        </Link>
-        <Link
-          href="/lesson/function-arguments"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
-        >
-          <span>Next: Positional &amp; Keyword Arguments</span>
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </footer>
     </div>
   );
 }

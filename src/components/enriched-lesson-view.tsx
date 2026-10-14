@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Clock,
   Terminal,
@@ -20,7 +20,6 @@ import {
   Sparkles,
   Eye,
   EyeOff,
-  ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 import { Badge } from "@/components/ui";
@@ -28,6 +27,7 @@ import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import type { EnrichedContent } from "@/content";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
@@ -63,13 +63,9 @@ function stripCodeFences(code?: string): string {
 export function EnrichedLessonView({
   lesson,
   enriched,
-  moduleNumber = 1,
-  lessonNumber = 1,
 }: {
   lesson: LessonSummary;
   enriched: EnrichedContent;
-  moduleNumber?: number;
-  lessonNumber?: number;
 }) {
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
@@ -81,8 +77,6 @@ export function EnrichedLessonView({
   const guidedExercises = enriched.guided_exercises || [];
   const quizBooster = enriched.additional_quiz_questions || [];
 
-  // Interactive UI state matching Lesson 1
-  const [activeSection, setActiveSection] = useState<string>("foundations");
   const [conceptMode, setConceptMode] = useState<"stepper" | "reading">("stepper");
   const [activeStage, setActiveStage] = useState<number>(0);
   const [systemFilter, setSystemFilter] = useState<number | "all">("all");
@@ -92,7 +86,6 @@ export function EnrichedLessonView({
   const [selectedQuizAnswers, setSelectedQuizAnswers] = useState<Record<number, number>>({});
   const [activeQuizIndex, setActiveQuizIndex] = useState<number>(0);
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
-  const [isNavHidden, setIsNavHidden] = useState<boolean>(false);
 
   const toggleSolution = (idx: number) => {
     setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
@@ -131,88 +124,6 @@ export function EnrichedLessonView({
       .catch(() => {});
   };
 
-  useEffect(() => {
-    const sections = [
-      "foundations",
-      ...(enriched.syntax_reference ? ["syntax-reference"] : []),
-      ...(workedExamples.length ? ["examples"] : []),
-      ...(pitfalls.length ? ["pitfalls"] : []),
-      ...(realWorld.length ? ["real-world"] : []),
-      ...(caseStudy ? ["case-study"] : []),
-      ...(guidedExercises.length ? ["guided-exercises"] : []),
-      ...(practiceTasks.length ? ["practice-tasks"] : []),
-      ...(quizBooster.length ? ["quiz-booster"] : []),
-      ...(keyTakeaways.length ? ["key-takeaways"] : []),
-      ...(faq.length ? ["study-guide"] : []),
-    ];
-
-    const header = document.getElementById("navigation");
-    const checkNavHidden = () => {
-      if (header) {
-        setIsNavHidden(header.getAttribute("data-nav-hidden") === "true");
-      }
-    };
-
-    let observer: MutationObserver | null = null;
-    if (header && typeof MutationObserver !== "undefined") {
-      observer = new MutationObserver(() => checkNavHidden());
-      observer.observe(header, { attributes: true, attributeFilter: ["data-nav-hidden"] });
-    }
-
-    let raf = 0;
-    const handleScroll = () => {
-      if (raf) return;
-      raf = window.requestAnimationFrame(() => {
-        raf = 0;
-        checkNavHidden();
-        const scrollPos = window.scrollY + 120;
-        for (let i = sections.length - 1; i >= 0; i--) {
-          const el = document.getElementById(sections[i]);
-          if (el && el.offsetTop <= scrollPos) {
-            setActiveSection(sections[i]);
-            break;
-          }
-        }
-      });
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", handleScroll);
-      observer?.disconnect();
-    };
-  }, [enriched.syntax_reference, workedExamples.length, pitfalls.length, realWorld.length, caseStudy, guidedExercises.length, practiceTasks.length, quizBooster.length, keyTakeaways.length, faq.length]);
-
-  const scrollToSection = useCallback(
-    (sectionId: string) => {
-      const el = document.getElementById(sectionId);
-      if (!el) return;
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const offset = isNavHidden ? 60 : 110;
-      const y = el.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
-    },
-    [isNavHidden],
-  );
-
-  const navScrollRef = useRef<HTMLDivElement | null>(null);
-
-  const scrollNav = (direction: "left" | "right") => {
-    if (navScrollRef.current) {
-      const scrollAmount = direction === "left" ? -240 : 240;
-      navScrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
-    }
-  };
-
-  useEffect(() => {
-    if (!activeSection) return;
-    const activeBtn = document.getElementById(`nav-tab-${activeSection}`);
-    if (activeBtn) {
-      activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    }
-  }, [activeSection]);
-
   const quickNavItems = [
     { id: "foundations", label: "Foundations" },
     ...(enriched.syntax_reference ? [{ id: "syntax-reference", label: "Syntax" }] : []),
@@ -224,19 +135,10 @@ export function EnrichedLessonView({
     ...(practiceTasks.length ? [{ id: "practice-tasks", label: "Tasks" }] : []),
     ...(quizBooster.length ? [{ id: "quiz-booster", label: "Quiz Booster" }] : []),
     ...(keyTakeaways.length ? [{ id: "key-takeaways", label: "Takeaways" }] : []),
-    ...(faq.length ? [{ id: "study-guide", label: "Guide & FAQ" }] : []),
+    ...(faq.length ? [{ id: "faq", label: "Questions" }] : []),
   ];
 
   // Core Learning Milestones from key takeaways
-  const milestones = keyTakeaways.slice(0, 4).map((item, idx) => {
-    const clean = item.replace(/^[0-9.]+\s*/, "").replace(/[`*]/g, "").trim();
-    const parts = clean.split(/[:-]/);
-    const label = parts[0]?.trim() || `Milestone 0${idx + 1}`;
-    const sub = parts[1]?.trim() || "Core concept";
-    return { label: label.length > 28 ? label.slice(0, 25) + "..." : label, sub: sub.length > 32 ? sub.slice(0, 29) + "..." : sub };
-  });
-
-  const modulePillText = `MODULE ${String(moduleNumber).padStart(2, "0")} · LESSON ${String(lessonNumber).padStart(2, "0")}`;
 
   // Interactive Stage Stepper configurations for Foundations
   const conceptStages = [
@@ -277,144 +179,7 @@ export function EnrichedLessonView({
 
   return (
     <div className="space-y-12 sm:space-y-14">
-      {/* -------------------------------------------------------------
-          HERO & OVERVIEW SECTION (Card wrapped with Primary Gradient)
-      ------------------------------------------------------------- */}
-      <header className="relative overflow-hidden rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3.5 py-1 text-xs font-bold text-primary-text">
-              <BookOpen size={13} />
-              {modulePillText}
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            {lesson.title}
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            {lesson.summary}
-          </p>
-        </div>
-
-        {/* Core Learning Milestones Bar */}
-        {milestones.length > 0 && (
-          <div className="pt-2 border-t border-border-subtle">
-            <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-2">
-              Core Learning Milestones:
-            </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {milestones.map((milestone, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5"
-                >
-                  <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                    <Check size={13} className="text-primary-text shrink-0" />
-                    <span className="truncate">{milestone.label}</span>
-                  </div>
-                  <div className="text-2xs text-muted-foreground pl-4 truncate">{milestone.sub}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 3-Stat Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-primary-text text-xs font-semibold uppercase tracking-wider">
-              <Clock size={14} /> Estimated Time
-            </div>
-            <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
-              {lesson.minutes} Minutes
-            </div>
-            <div className="text-xs text-muted-foreground mt-0.5">Comprehensive deep dive</div>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-success-text text-xs font-semibold uppercase tracking-wider">
-              <CheckCircle2 size={14} /> Difficulty Level
-            </div>
-            <div className="mt-1.5 text-xl font-bold text-foreground">Beginner Friendly</div>
-            <div className="text-xs text-muted-foreground mt-0.5">Step-by-step guidance</div>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-warning-text text-xs font-semibold uppercase tracking-wider">
-              <Zap size={14} /> Knowledge Check
-            </div>
-            <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
-              {lesson.quizCount} Questions
-            </div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              +{lesson.quizCount * 2 + 5} XP Potential
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* -------------------------------------------------------------
-          STICKY SUB-NAV BAR (ScrollSpy)
-      ------------------------------------------------------------- */}
-      <nav
-        aria-label="Lesson Sections Navigation"
-        className={`sticky z-30 py-2 pointer-events-none transition-[top] duration-300 ${
-          isNavHidden ? "top-0" : "top-14"
-        }`}
-      >
-        <div className="relative flex items-center group pointer-events-auto">
-          <button
-            type="button"
-            aria-label="Scroll navigation left"
-            onClick={() => scrollNav("left")}
-            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
-          >
-            <ChevronLeft size={14} />
-          </button>
-
-          <div
-            ref={navScrollRef}
-            role="tablist"
-            aria-label="Lesson sections"
-            className="w-full rounded-2xl border border-border bg-card backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
-          >
-            {quickNavItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  id={`nav-tab-${item.id}`}
-                  aria-controls={item.id}
-                  aria-selected={isActive}
-                  onClick={() => {
-                    setActiveSection(item.id);
-                    scrollToSection(item.id);
-                  }}
-                  className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap border ${focusRing} ${
-                    isActive
-                      ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
-                      : "border-border-subtle bg-muted text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            aria-label="Scroll navigation right"
-            onClick={() => scrollNav("right")}
-            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
-      </nav>
+      <LessonHeader lesson={lesson} sections={quickNavItems} />
 
       {/* -------------------------------------------------------------
           01 / FOUNDATIONS: Concept Explanation & Stepper
@@ -627,10 +392,6 @@ export function EnrichedLessonView({
       ------------------------------------------------------------- */}
       {enriched.syntax_reference ? (
         <section id="syntax-reference" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-            <Terminal size={14} />
-            <span>02 / Syntax Reference</span>
-          </div>
 
           <div className="space-y-3">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -663,10 +424,6 @@ export function EnrichedLessonView({
       ------------------------------------------------------------- */}
       {workedExamples.length > 0 ? (
         <section id="examples" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-            <BookOpen size={14} />
-            <span>03 / Worked Examples</span>
-          </div>
 
           <div className="space-y-3">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -782,10 +539,6 @@ export function EnrichedLessonView({
       ------------------------------------------------------------- */}
       {pitfalls.length > 0 ? (
         <section id="pitfalls" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-danger-text">
-            <Bug size={14} />
-            <span>04 / Common Traps to Avoid</span>
-          </div>
 
           <div className="space-y-3">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1048,9 +801,6 @@ export function EnrichedLessonView({
         <section id="case-study" className="rounded-3xl border border-border bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-highlight-text">
-                Industry Architecture Deep Dive
-              </span>
               <h2 className="text-xl sm:text-2xl font-bold text-foreground">
                 Case Study: {caseStudy.company || "Enterprise Scale"}
               </h2>
@@ -1091,10 +841,6 @@ export function EnrichedLessonView({
       ------------------------------------------------------------- */}
       {guidedExercises.length > 0 ? (
         <section id="guided-exercises" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-            <Sparkles size={14} />
-            <span>Guided Hands-on Labs</span>
-          </div>
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1313,10 +1059,6 @@ export function EnrichedLessonView({
       ------------------------------------------------------------- */}
       {practiceTasks.length > 0 ? (
         <section id="practice-tasks" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-            <Terminal size={14} />
-            <span>Practice Tasks</span>
-          </div>
 
           <div className="space-y-3">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1478,10 +1220,6 @@ export function EnrichedLessonView({
       ------------------------------------------------------------- */}
       {quizBooster.length > 0 ? (
         <section id="quiz-booster" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-            <HelpCircle size={14} />
-            <span>Interactive Knowledge Check</span>
-          </div>
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1728,10 +1466,6 @@ export function EnrichedLessonView({
       ------------------------------------------------------------- */}
       {keyTakeaways.length > 0 ? (
         <section id="key-takeaways" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-            <Sparkles size={14} />
-            <span>Key Takeaways</span>
-          </div>
 
           <div className="space-y-3">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -1759,31 +1493,13 @@ export function EnrichedLessonView({
           09 / STUDY GUIDE & FAQ
       ------------------------------------------------------------- */}
       {faq.length > 0 ? (
-        <section id="study-guide" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
+        <section id="faq" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
-                <HelpCircle size={14} />
-                <span>Study Guide &amp; FAQ</span>
-              </div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                Frequently Asked Questions &amp; Pro Tips
+                Common questions
               </h2>
             </div>
-            <Badge tone="primary" className="text-xs font-mono">
-              FAQ &amp; References
-            </Badge>
-          </div>
-
-          {/* Growth mindset note */}
-          <div className="rounded-3xl border border-info-border bg-gradient-to-r from-info-subtle via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-            <div className="flex items-center gap-2.5 text-info-text font-bold text-sm sm:text-base">
-              <Lightbulb size={20} className="text-info-text shrink-0" />
-              <span>Growth Mindset: Intuition Solidifies with Hands-on Execution</span>
-            </div>
-            <p className="text-sm sm:text-base text-foreground leading-relaxed">
-              Mastery develops through iterative experimentation. Every software engineer refines their mental models by testing code, observing outputs, and troubleshooting errors. <strong>Return to these references anytime as you build your own projects.</strong>
-            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

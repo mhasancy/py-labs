@@ -178,6 +178,16 @@ export type LessonMeta = {
   quizRevision: string;
 };
 
+/** Per-lesson header and end-of-lesson data, authored in content/lesson-extras.json. */
+export type LessonExtras = {
+  /** Short "what you will learn" titles shown in the lesson header. */
+  learn?: string[];
+  /** Web searches to explore after the lesson. */
+  explore?: { query: string; desc: string }[];
+  /** Official documentation pages for the lesson's topic. */
+  docs?: { label: string; url: string }[];
+};
+
 export type LessonBody = {
   blocks: Block[];
   keyPoints?: string[];
@@ -185,6 +195,7 @@ export type LessonBody = {
   exercise?: Exercise;
   practice?: PracticeSet;
   enriched?: EnrichedContent;
+  extras?: LessonExtras;
 };
 
 export type Lesson = LessonMeta & LessonBody;

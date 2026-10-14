@@ -1,10 +1,8 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   Layers,
   CheckCircle2,
@@ -19,21 +17,17 @@ import {
   Copy,
   Check,
   Sliders,
-  Sparkles,
   ListChecks,
   Eye,
   EyeOff,
-  ChevronLeft,
-  ChevronRight,
   Cpu,
   Code,
-  ArrowRight,
-  Boxes,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/strings.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
@@ -57,20 +51,20 @@ function renderCodePills(text: string): React.ReactNode {
 }
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "syntax-anatomy", label: "02 / Syntax Anatomy" },
-  { id: "execution-architecture", label: "03 / PEP 393 Engine" },
-  { id: "comparison-matrix", label: "04 / Text Matrix" },
-  { id: "syntax-reference", label: "05 / Syntax Sandbox" },
-  { id: "walkthroughs", label: "06 / Walkthroughs" },
-  { id: "anti-patterns", label: "07 / Anti-Patterns" },
-  { id: "real-world", label: "08 / Real-World Systems" },
-  { id: "case-study", label: "09 / GitHub Case Study" },
-  { id: "guided-exercises", label: "10 / Guided Labs" },
-  { id: "practice-tasks", label: "11 / Practice Tasks" },
-  { id: "takeaways-glossary", label: "12 / Key Takeaways" },
-  { id: "quiz-booster", label: "13 / Quiz Booster" },
-  { id: "faq-reference", label: "14 / Study Guide" },
+  { id: "foundations", label: "Foundations" },
+  { id: "syntax-anatomy", label: "Syntax Anatomy" },
+  { id: "execution-architecture", label: "PEP 393 Engine" },
+  { id: "comparison-matrix", label: "Text Matrix" },
+  { id: "syntax-reference", label: "Syntax Sandbox" },
+  { id: "walkthroughs", label: "Walkthroughs" },
+  { id: "anti-patterns", label: "Anti-Patterns" },
+  { id: "real-world", label: "Real-World Systems" },
+  { id: "case-study", label: "GitHub Case Study" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "practice-tasks", label: "Practice Tasks" },
+  { id: "takeaways-glossary", label: "Key Takeaways" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "faq-reference", label: "Questions" },
 ];
 
 export function StringsView({ lesson }: { lesson: LessonSummary }) {
@@ -82,48 +76,6 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
   const caseStudy = enriched.industry_case_study;
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.additional_quiz_questions || [];
-
-  // SubNav Active Spy
-  const [activeSection, setActiveSection] = useState("foundations");
-  const navContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 110;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
-  }, []);
-
-  const handleNavScroll = (direction: "left" | "right") => {
-    if (navContainerRef.current) {
-      const scrollAmount = 260;
-      navContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-120px 0px -60% 0px", threshold: 0.1 }
-    );
-
-    NAV_ITEMS.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   // Section 02 Anatomy Token Toggle
   const [selectedToken, setSelectedToken] = useState<number | null>(null);
@@ -171,82 +123,14 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <div className="space-y-12 pb-16">
-      {/* 00: HEADER & METADATA BADGES */}
-      <header className="space-y-4 border-b border-border pb-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 font-mono text-xs font-semibold text-primary-text">
-            <Boxes className="h-3.5 w-3.5" />
-            MODULE 03 • DATA STRUCTURES
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
-            LESSON 04 OF 06
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
-            <Clock className="h-3.5 w-3.5" />
-            15 MIN READ
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-success-border bg-success-subtle px-2.5 py-1 font-mono text-xs font-semibold text-success-text">
-            <Sparkles className="h-3.5 w-3.5" />
-            5-10 XP PER LAB
-          </span>
-        </div>
-
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          Strings & Text Representation
-        </h1>
-
-        <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Master Python text sequences: Unicode code points, CPython PEP 393 flexible string representations, string interning, preventing quadratic string concatenation traps, sanitization APIs, and slicing.
-        </p>
-
-        {/* SUBNAV / HORIZONTAL SPY */}
-        <div className="relative pt-2">
-          <div className="flex items-center">
-            <button
-              onClick={() => handleNavScroll("left")}
-              className="mr-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground md:block"
-              aria-label="Scroll subnav left"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div
-              ref={navContainerRef}
-              className="flex items-center gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeSection === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => scrollToSection(item.id)}
-                    className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs font-medium transition-all ${
-                      isActive
-                        ? "bg-primary text-primary-foreground shadow-xs"
-                        : "border border-border bg-muted text-muted-foreground hover:border-primary-border hover:text-foreground"
-                    } ${focusRing}`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              onClick={() => handleNavScroll("right")}
-              className="ml-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground md:block"
-              aria-label="Scroll subnav right"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </header>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 01: CONCEPT FOUNDATIONS */}
       <section id="foundations" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <BookOpen className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            01 / Concept Foundations: Unicode Sequences, PEP 393 & Immutability
+            Concept Foundations: Unicode Sequences, PEP 393 & Immutability
           </h2>
         </div>
 
@@ -371,7 +255,7 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Code className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            02 / Syntax Anatomy: Fluent Text Sanitization Pipelines
+            Syntax Anatomy: Fluent Text Sanitization Pipelines
           </h2>
         </div>
 
@@ -458,7 +342,7 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Cpu className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            03 / Execution Architecture: PEP 393 Memory Engine
+            Execution Architecture: PEP 393 Memory Engine
           </h2>
         </div>
 
@@ -554,7 +438,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Sliders className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            04 / Sequence Comparison Matrix: Architecture & Trade-Offs
+            Sequence Comparison Matrix: Architecture & Trade-Offs
           </h2>
         </div>
 
@@ -708,7 +592,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            05 / Syntax Sandbox & Text Snippets
+            Syntax Sandbox & Text Snippets
           </h2>
         </div>
 
@@ -788,7 +672,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Layers className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            06 / Tiered Walkthrough Examples: Production Text Engines
+            Tiered Walkthrough Examples: Production Text Engines
           </h2>
         </div>
 
@@ -859,7 +743,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Bug className="h-5 w-5 text-danger-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            07 / Anti-Patterns & String Pitfalls
+            Anti-Patterns & String Pitfalls
           </h2>
         </div>
 
@@ -920,7 +804,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Server className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            08 / Real-World Industry Systems
+            Real-World Industry Systems
           </h2>
         </div>
 
@@ -974,7 +858,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
           <div className="flex items-center gap-2 border-b border-border pb-2">
             <Globe className="h-5 w-5 text-primary-text" />
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              09 / Deep Dive Case Study: {caseStudy.company}
+              Deep Dive Case Study: {caseStudy.company}
             </h2>
           </div>
 
@@ -1023,7 +907,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <ListChecks className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            10 / Guided Exercises
+            Guided Exercises
           </h2>
         </div>
 
@@ -1142,7 +1026,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            11 / Hands-On Practice Tasks
+            Hands-On Practice Tasks
           </h2>
         </div>
 
@@ -1206,7 +1090,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <CheckCircle2 className="h-5 w-5 text-success-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            12 / Key Takeaways & Core Invariants
+            Key Takeaways & Core Invariants
           </h2>
         </div>
 
@@ -1239,7 +1123,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Zap className="h-5 w-5 text-warning-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            13 / Knowledge Check: Quiz Booster
+            Knowledge Check: Quiz Booster
           </h2>
         </div>
 
@@ -1343,59 +1227,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Search className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            14 / Recommended Searches, Cheat Sheet & FAQ
+            Quick reference and common questions
           </h2>
-        </div>
-
-        {/* Recommended Google Searches */}
-        <div className="space-y-3">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-primary-text">
-            Curated Google Searches & Deep Dive References
-          </h3>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                q: "PEP 393 Flexible String Representation Python 3 CPython",
-                why: "Read the official Python PEP detailing 1-byte, 2-byte, and 4-byte string internal memory.",
-              },
-              {
-                q: "Python string interning sys intern memory optimization",
-                why: "Study how CPython interns string literals and when to use sys.intern() explicitly.",
-              },
-              {
-                q: "Python string concatenation += quadratic complexity benchmark",
-                why: "Empirical CPU benchmarks demonstrating O(N^2) memory reallocation in naive loops.",
-              },
-              {
-                q: "str.split vs str.splitlines unicode line breaks Python",
-                why: "Understand how splitlines() handles carriage returns and universal newlines safely.",
-              },
-              {
-                q: "Python str find vs index method difference ValueError",
-                why: "Review error handling strategies when querying substrings in user input text.",
-              },
-              {
-                q: "Unicode code points surrogate pairs UTF-8 vs UTF-16 Python",
-                why: "Deep dive into Unicode character mapping and internationalization standards.",
-              },
-            ].map((item, i) => (
-              <a
-                key={i}
-                href={`https://www.google.com/search?q=${encodeURIComponent(item.q)}`}
-                target="_blank"
-                rel="noreferrer"
-                className={`rounded-lg border border-border bg-card p-3 shadow-2xs transition-all hover:border-primary-border hover:bg-muted ${focusRing}`}
-              >
-                <div className="flex items-center gap-1.5 text-primary-text font-mono text-xs font-semibold">
-                  <Search className="h-3 w-3" />
-                  <span className="truncate">{item.q}</span>
-                </div>
-                <p className="mt-1 text-2xs text-muted-foreground leading-normal">
-                  {item.why}
-                </p>
-              </a>
-            ))}
-          </div>
         </div>
 
         {/* Standard Library Reference Cards */}
@@ -1468,23 +1301,6 @@ Zero memory wasted on unused Unicode bitplanes.`}
         </div>
       </section>
 
-      {/* FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
-        <Link
-          href="/lesson/tuples"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
-        >
-          <ChevronLeft className="h-4 w-4" />
-          <span>Previous: Tuples & Sequence Unpacking</span>
-        </Link>
-        <Link
-          href="/lesson/string-methods"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
-        >
-          <span>Next: String Methods & Text Sanitization</span>
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </footer>
     </div>
   );
 }

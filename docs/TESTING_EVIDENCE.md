@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-10-11 Shared lesson frame
+
+Branch `feat/catppuccin-theme`, Windows, Node 24. Run by Claude Code (Opus 5.5) on the working tree.
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit -p tsconfig.json` | Pass. `tsconfig.worker.json` was not run. |
+| `eslint` on `src/app/lesson/[id]`, `enriched-lesson-view.tsx`, `lesson-frame.tsx`, `lesson-outro.tsx`, `script/content.mjs` | Pass, no warnings. Full-repo lint was not run. |
+| `vitest run` | 115/116 files, 970/975 tests. The 5 failures are all in `tests/security/release.test.ts`, which needs Python; it is not installed in this shell. Same result as the 2026-10-10 addendum. |
+| `pnpm content` | 12 modules, 72 lessons, 1080 quiz questions. `bundle.json` unchanged, so quiz revisions are unchanged. |
+| Documentation links in `content/lesson-extras.json` | 108 URLs returned HTTP 200 via curl. Anchors not checked. |
+| Browser, existing dev server on localhost:3000 | `/lesson/lists` rendered with no console errors (header, section bar, outro seen). Server HTML for `decorators`, `recursion`, `assert-defensive`, `functions`, `generator-expressions`, `project-todo-list`, `math-statistics`, `if-else` and `what-is-python` checked for header, pills, explore, references and quiz/lab links. Scroll-spy and the sticky state were not observed live; light theme and mobile width were not checked. |
+
+Not run: `test:security`, `test:integration`, coverage, a11y, e2e, `build:cf`, worker tests.
+
 ## Addendum — 2026-10-10 Uniform UI tokens
 
 Branch `feat/catppuccin-theme`, Windows, Node 24. Run by Claude Code (Opus 5.5). Results are for the final state of the branch (ADR 0003).

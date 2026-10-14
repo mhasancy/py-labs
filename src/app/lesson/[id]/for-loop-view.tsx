@@ -1,9 +1,8 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   Layers,
   CheckCircle2,
@@ -15,17 +14,14 @@ import {
   Bug,
   Compass,
   BookOpen,
-  Search,
   Lightbulb,
   Copy,
   Check,
   Sliders,
   XCircle,
   Sparkles,
-  ListChecks,
   Eye,
   EyeOff,
-  ChevronLeft,
   ChevronRight,
   Cpu,
   Code,
@@ -35,6 +31,7 @@ import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/for-loop.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
@@ -58,20 +55,20 @@ function renderCodePills(text: string): React.ReactNode {
 }
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "syntax-anatomy", label: "02 / Syntax Anatomy" },
-  { id: "execution-architecture", label: "03 / Iteration Engine" },
-  { id: "comparison-matrix", label: "04 / Looping Matrix" },
-  { id: "syntax-reference", label: "05 / Syntax Sandbox" },
-  { id: "walkthroughs", label: "06 / Walkthroughs" },
-  { id: "anti-patterns", label: "07 / Anti-Patterns" },
-  { id: "real-world", label: "08 / Real-World Systems" },
-  { id: "case-study", label: "09 / NASA JPL Case Study" },
-  { id: "guided-exercises", label: "10 / Guided Labs" },
-  { id: "practice-tasks", label: "11 / Practice Tasks" },
-  { id: "takeaways-glossary", label: "12 / Key Takeaways" },
-  { id: "quiz-booster", label: "13 / Quiz Booster" },
-  { id: "faq-reference", label: "14 / Study Guide" },
+  { id: "foundations", label: "Foundations" },
+  { id: "syntax-anatomy", label: "Syntax Anatomy" },
+  { id: "execution-architecture", label: "Iteration Engine" },
+  { id: "comparison-matrix", label: "Looping Matrix" },
+  { id: "syntax-reference", label: "Syntax Sandbox" },
+  { id: "walkthroughs", label: "Walkthroughs" },
+  { id: "anti-patterns", label: "Anti-Patterns" },
+  { id: "real-world", label: "Real-World Systems" },
+  { id: "case-study", label: "NASA JPL Case Study" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "practice-tasks", label: "Practice Tasks" },
+  { id: "takeaways-glossary", label: "Key Takeaways" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "faq-reference", label: "Questions" },
 ];
 
 export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
@@ -83,48 +80,6 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
   const caseStudy = enriched.industry_case_study;
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.additional_quiz_questions || [];
-
-  // SubNav Active Spy
-  const [activeSection, setActiveSection] = useState("foundations");
-  const navContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 110;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
-  }, []);
-
-  const handleNavScroll = (direction: "left" | "right") => {
-    if (navContainerRef.current) {
-      const scrollAmount = 260;
-      navContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-120px 0px -60% 0px", threshold: 0.1 }
-    );
-
-    NAV_ITEMS.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   // Section 02 - Syntax Anatomy State
   const [selectedTokenIdx, setSelectedTokenIdx] = useState(0);
@@ -428,137 +383,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <div className="space-y-12">
-      {/* =========================================================================
-          PAGE HEADER: Title, Badges, 3-Stat Metric Cards, & Quick Action Buttons
-      ========================================================================= */}
-      <header className="space-y-6">
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-primary-border bg-primary-subtle text-primary-text font-mono text-2xs font-semibold uppercase tracking-wider">
-              Module 02 &bull; Lesson 05
-            </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-border bg-muted text-foreground font-mono text-2xs">
-              Definite Iteration &amp; Loops
-            </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-success-border bg-success-subtle text-success-text font-mono text-2xs">
-              Iterator Protocol &amp; Sequences
-            </span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-foreground">
-            {lesson.title}
-          </h1>
-
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-3xl">
-            {enriched.why_this_matters ||
-              "Master definite iteration using Python's for...in syntax across sequences, understand CPython's Iterator Protocol (GET_ITER and FOR_ITER), leverage 48-byte range() objects, coordinate parallel iteration with zip() and enumerate(), and eliminate off-by-one errors."}
-          </p>
-        </div>
-
-        {/* 3-Stat Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border transition-colors">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text">
-              <Clock size={18} />
-            </div>
-            <div>
-              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Estimated Time</div>
-              <div className="text-sm font-bold text-foreground">
-                {enriched.time_estimate_minutes || lesson.minutes || 15} min read
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border transition-colors">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-subtle text-warning-text">
-              <Layers size={18} />
-            </div>
-            <div>
-              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Difficulty Level</div>
-              <div className="text-sm font-bold text-foreground">Beginner to Intermediate</div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border transition-colors">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-subtle text-success-text">
-              <ListChecks size={18} />
-            </div>
-            <div>
-              <div className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Knowledge Check</div>
-              <div className="text-sm font-bold text-foreground">{lesson.quizCount} Questions</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Action Navigation Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-b border-border pb-4">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => scrollToSection("guided-exercises")}
-              className={`inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary transition-all ${focusRing}`}
-            >
-              <Code size={14} />
-              <span>Jump to Practice</span>
-            </button>
-            <button
-              onClick={() => scrollToSection("quiz-booster")}
-              className={`inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-all ${focusRing}`}
-            >
-              <HelpCircle size={14} />
-              <span>Test Knowledge</span>
-            </button>
-          </div>
-          <div className="flex items-center gap-2 text-2xs text-muted-foreground font-mono">
-            <span className="inline-block h-2 w-2 rounded-full bg-success animate-pulse" />
-            <span>Interactive Code Runner Active</span>
-          </div>
-        </div>
-      </header>
-
-      {/* =========================================================================
-          STICKY SUB-NAV COMPONENT (Standalone outside <header>)
-      ========================================================================= */}
-      <div className="sticky top-16 z-30 -mx-4 px-4 py-2.5 bg-background backdrop-blur-md border-y border-border shadow-2xs">
-        <div className="relative flex items-center max-w-[960px] mx-auto">
-          <button
-            onClick={() => handleNavScroll("left")}
-            aria-label="Scroll navigation left"
-            className="absolute left-0 z-10 hidden sm:flex h-7 w-7 items-center justify-center rounded-lg bg-card border border-border text-foreground shadow-xs hover:bg-muted transition-colors"
-          >
-            <ChevronLeft size={14} />
-          </button>
-
-          <div
-            ref={navContainerRef}
-            className="flex items-center gap-1.5 overflow-x-auto scroll-smooth px-1 sm:px-8 py-0.5 text-xs [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`shrink-0 px-3 py-1 rounded-lg font-mono text-2xs transition-all ${
-                    isActive
-                      ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  } ${focusRing}`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            onClick={() => handleNavScroll("right")}
-            aria-label="Scroll navigation right"
-            className="absolute right-0 z-10 hidden sm:flex h-7 w-7 items-center justify-center rounded-lg bg-card border border-border text-foreground shadow-xs hover:bg-muted transition-colors"
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
-      </div>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* =========================================================================
           SECTION 01: FOUNDATIONS & MENTAL MODELS
@@ -569,7 +394,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
             <BookOpen size={16} />
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">01 / Foundations of Definite Iteration</h2>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">Foundations of Definite Iteration</h2>
             <p className="text-xs text-muted-foreground">The Iterator Protocol, 48-byte range() structs, and sequence traversal mechanics.</p>
           </div>
         </div>
@@ -661,7 +486,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
             <Sliders size={16} />
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">02 / Interactive Syntax Anatomy</h2>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">Interactive Syntax Anatomy</h2>
             <p className="text-xs text-muted-foreground">Click each syntactic token to inspect its role, grammar, bytecode, and error pitfalls.</p>
           </div>
         </div>
@@ -740,7 +565,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
               <Cpu size={16} />
             </div>
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-foreground">03 / CPython Iteration Engine &amp; Lifecycle</h2>
+              <h2 className="text-lg font-bold tracking-tight text-foreground">CPython Iteration Engine &amp; Lifecycle</h2>
               <p className="text-xs text-muted-foreground">The 4-stage internal execution pipeline of Python definite loops.</p>
             </div>
           </div>
@@ -853,7 +678,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
               <Layers size={16} />
             </div>
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-foreground">04 / Looping Comparison Matrix</h2>
+              <h2 className="text-lg font-bold tracking-tight text-foreground">Looping Comparison Matrix</h2>
               <p className="text-xs text-muted-foreground">4 crucial architectural decisions when engineering Python loops.</p>
             </div>
           </div>
@@ -968,7 +793,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
               <Terminal size={16} />
             </div>
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-foreground">05 / Syntax Sandbox &amp; Interactive Reference</h2>
+              <h2 className="text-lg font-bold tracking-tight text-foreground">Syntax Sandbox &amp; Interactive Reference</h2>
               <p className="text-xs text-muted-foreground">Explore 15 battle-tested Python loop syntax variations with instant outputs.</p>
             </div>
           </div>
@@ -1039,7 +864,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
             <Sparkles size={16} />
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">06 / Hands-on Tiered Walkthroughs</h2>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">Hands-on Tiered Walkthroughs</h2>
             <p className="text-xs text-muted-foreground">Progression from basic aggregation to warehouse audit and 2D matrix convolution.</p>
           </div>
         </div>
@@ -1127,7 +952,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
             <Bug size={16} />
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">07 / Anti-Patterns &amp; Production Pitfalls</h2>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">Anti-Patterns &amp; Production Pitfalls</h2>
             <p className="text-xs text-muted-foreground">6 common looping traps that lead to memory leaks, silent truncation, and O(N&sup2;) lockups.</p>
           </div>
         </div>
@@ -1201,7 +1026,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
               <Server size={16} />
             </div>
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-foreground">08 / Production Real-World Systems</h2>
+              <h2 className="text-lg font-bold tracking-tight text-foreground">Production Real-World Systems</h2>
               <p className="text-xs text-muted-foreground">How media streaming, fleet logistics, cybersecurity, and quantitative finance run loops.</p>
             </div>
           </div>
@@ -1277,7 +1102,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
               <Globe size={16} />
             </div>
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-foreground">09 / NASA Jet Propulsion Laboratory (JPL) Case Study</h2>
+              <h2 className="text-lg font-bold tracking-tight text-foreground">NASA Jet Propulsion Laboratory (JPL) Case Study</h2>
               <p className="text-xs text-muted-foreground">Ingesting deep space telemetry from the Perseverance Mars Rover across 100+ million miles.</p>
             </div>
           </div>
@@ -1326,7 +1151,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
             <Code size={16} />
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">10 / Guided Exercises &amp; Hands-on Labs</h2>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">Guided Exercises &amp; Hands-on Labs</h2>
             <p className="text-xs text-muted-foreground">Solve 3 practical coding problems with live tests and interactive code runners.</p>
           </div>
         </div>
@@ -1443,7 +1268,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
             <CheckCircle2 size={16} />
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">11 / Practice Tasks &amp; Project Challenges</h2>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">Practice Tasks &amp; Project Challenges</h2>
             <p className="text-xs text-muted-foreground">Apply accumulator patterns and running balance calculations to complex workflows.</p>
           </div>
         </div>
@@ -1531,7 +1356,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
             <Compass size={16} />
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">12 / Key Takeaways &amp; Core Glossary</h2>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">Key Takeaways &amp; Core Glossary</h2>
             <p className="text-xs text-muted-foreground">The fundamental rules and mental models to carry forward into your engineering career.</p>
           </div>
         </div>
@@ -1580,7 +1405,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
               <HelpCircle size={16} />
             </div>
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-foreground">13 / Knowledge Check &amp; Quiz Booster</h2>
+              <h2 className="text-lg font-bold tracking-tight text-foreground">Knowledge Check &amp; Quiz Booster</h2>
               <p className="text-xs text-muted-foreground">7 exam-level questions testing iteration boundaries, range footprints, and zip behavior.</p>
             </div>
           </div>
@@ -1680,37 +1505,8 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
             <BookOpen size={16} />
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">14 / Study Guide &amp; Official References</h2>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">Common questions</h2>
             <p className="text-xs text-muted-foreground">Search queries, reference quick cards, and frequently asked developer questions.</p>
-          </div>
-        </div>
-
-        {/* 6 Curated Google Searches */}
-        <div className="space-y-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Targeted Search Queries for Mastery</div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {[
-              { query: "python iterator protocol GET_ITER FOR_ITER ceval.c", intent: "Bytecode Architecture" },
-              { query: "python range memory 48 bytes c struct start stop step", intent: "Memory Profiling" },
-              { query: "python zip strict=True PEP 618 length mismatch", intent: "Defensive Coding" },
-              { query: "python enumerate start=1 index tuple unpacking", intent: "Idiomatic Patterns" },
-              { query: "python modify list during iteration silent bug", intent: "Debugging Pitfalls" },
-              { query: "python loop else clause break search algorithm", intent: "Control Flow Mechanics" },
-            ].map((s, idx) => (
-              <a
-                key={idx}
-                href={`https://www.google.com/search?q=${encodeURIComponent(s.query)}`}
-                target="_blank"
-                rel="noreferrer"
-                className={`rounded-xl border border-border bg-card p-3 flex items-center justify-between gap-2 hover:border-primary-border hover:bg-muted transition-all ${focusRing}`}
-              >
-                <div className="space-y-0.5">
-                  <div className="font-mono text-xs font-semibold text-foreground">{s.query}</div>
-                  <div className="text-2xs text-muted-foreground">{s.intent}</div>
-                </div>
-                <Search size={14} className="text-muted-foreground shrink-0" />
-              </a>
-            ))}
           </div>
         </div>
 
@@ -1749,7 +1545,6 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
 
         {/* FAQ Accordion */}
         <div className="space-y-2 pt-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Frequently Asked Questions</div>
           <div className="space-y-2">
             {(enriched.faq || []).map((faqItem: any, idx: number) => (
               <div key={idx} className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-2xs">
@@ -1764,65 +1559,6 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
         </div>
       </section>
 
-      {/* =========================================================================
-          PAGE FOOTER: Next Steps & Quick Launch Actions
-      ========================================================================= */}
-      <section className="rounded-2xl border border-primary-border bg-card p-6 sm:p-8 text-center space-y-5 shadow-sm">
-        <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-subtle text-primary-text">
-          <Repeat size={24} />
-        </div>
-
-        <div className="space-y-2 max-w-lg mx-auto">
-          <h3 className="text-xl sm:text-2xl font-black text-foreground">
-            Definite Iteration Mastered!
-          </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            {enriched.summary_next_steps ||
-              "Next, proceed to Lesson 6: while Loops, break, and continue, where you will explore condition-driven indefinite loops, sentinel polling, loop control statements, and loop termination safety."}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button
-            onClick={() => scrollToSection("guided-exercises")}
-            className={`inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary transition-all ${focusRing}`}
-          >
-            <Code size={16} />
-            <span>Launch Practice Labs</span>
-          </button>
-          <button
-            onClick={() => scrollToSection("quiz-booster")}
-            className={`inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-xs sm:text-sm font-bold text-foreground hover:bg-muted transition-all ${focusRing}`}
-          >
-            <HelpCircle size={16} />
-            <span>Attempt Quiz Booster</span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-left max-w-2xl mx-auto">
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <CheckCircle2 size={13} className="text-primary-text" />
-              <span>48-Byte Memory Efficiency</span>
-            </div>
-            <p className="text-xs text-muted-foreground">range() objects generate values on-the-fly without allocating gigabytes in RAM.</p>
-          </div>
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-warning-text" />
-              <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Earn experience points toward your developer rank as soon as you pass.</p>
-          </div>
-          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-success-text" />
-              <span>~3 Minutes to Complete</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Bite-sized knowledge check with instant explanations for every question.</p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

@@ -6,6 +6,7 @@ All content lives in `/home/user/workspace/pylabs-app/content/`.
 - `cheatsheets.json` — per-module cheat sheets (existing).
 - `quizzes/<lessonId>.json` — NEW expanded quiz banks, one file per lesson.
 - `reference/<category>.json` — NEW Python reference library.
+- `lesson-extras.json` — per lesson id: `learn` (4 short header titles), `explore` (`{ query, desc }` web searches) and `docs` (`{ label, url }` official documentation). Shown by the shared lesson header and end-of-lesson block.
 
 Audience: absolute beginners. Tone: plain, warm, concrete. British/American neutral English.
 Lesson and module further-reading links are curated in `related-references.json`. Each value

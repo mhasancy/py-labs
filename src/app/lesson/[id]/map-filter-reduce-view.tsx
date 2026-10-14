@@ -2,9 +2,8 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Link from "next/link";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
-  Clock,
   Terminal,
   CheckCircle2,
   AlertTriangle,
@@ -12,12 +11,10 @@ import {
   Server,
   Bug,
   Lightbulb,
-  Sparkles,
   ListChecks,
   Eye,
   EyeOff,
   Cpu,
-  Boxes,
   FileText,
   ShieldCheck,
   Workflow,
@@ -32,28 +29,29 @@ import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../../../content/lessons/map-filter-reduce.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { LessonHeader } from "@/components/lesson-frame";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
-  { id: "foundations", label: "01 / Foundations" },
-  { id: "pure-functions", label: "02 / Pure Functions" },
-  { id: "map-deep-dive", label: "03 / Lazy map()" },
-  { id: "filter-deep-dive", label: "04 / Predicate filter()" },
-  { id: "reduce-deep-dive", label: "05 / functools.reduce()" },
-  { id: "pipeline-simulator", label: "06 / Pipeline Simulator" },
-  { id: "iterator-exhaustion-lab", label: "07 / Exhaustion Lab" },
-  { id: "comprehension-matrix", label: "08 / vs Comprehensions" },
-  { id: "operator-module", label: "09 / operator Module" },
-  { id: "code-walkthroughs", label: "10 / Tiered Walkthroughs" },
-  { id: "pitfalls-antipatterns", label: "11 / Pitfalls & Traps" },
-  { id: "production-etl", label: "12 / Production ETL" },
-  { id: "real-world", label: "13 / Real-World Patterns" },
-  { id: "quiz-booster", label: "14 / Quiz Booster" },
-  { id: "guided-exercises", label: "15 / Guided Labs" },
-  { id: "performance-memory", label: "16 / Performance & Big-O" },
-  { id: "takeaways-cheatsheet", label: "17 / Cheatsheet & Next" },
+
+  { id: "pure-functions", label: "Pure Functions" },
+  { id: "map-deep-dive", label: "Lazy map()" },
+  { id: "filter-deep-dive", label: "Predicate filter()" },
+  { id: "reduce-deep-dive", label: "functools.reduce()" },
+  { id: "pipeline-simulator", label: "Pipeline Simulator" },
+  { id: "iterator-exhaustion-lab", label: "Exhaustion Lab" },
+  { id: "comprehension-matrix", label: "vs Comprehensions" },
+  { id: "operator-module", label: "operator Module" },
+  { id: "code-walkthroughs", label: "Tiered Walkthroughs" },
+  { id: "pitfalls-antipatterns", label: "Pitfalls & Traps" },
+  { id: "production-etl", label: "Production ETL" },
+  { id: "real-world", label: "Real-World Patterns" },
+  { id: "quiz-booster", label: "Quiz Booster" },
+  { id: "guided-exercises", label: "Guided Labs" },
+  { id: "performance-memory", label: "Performance & Big-O" },
+  { id: "takeaways-cheatsheet", label: "Cheatsheet" },
 ];
 
 export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
@@ -64,10 +62,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
     (lessonData as any).common_pitfalls || enriched.common_pitfalls || [];
   const realWorld =
     (lessonData as any).real_world_examples || enriched.real_world_examples || [];
-
-  // Navigation scrollspy
-  const [activeTab, setActiveTab] = useState<string>("foundations");
-  const navTrackRef = useRef<HTMLDivElement>(null);
 
   // Section 06 Pipeline Simulator state
   const [inputDataset, setInputDataset] = useState<string>("15, -4, 28, 0, -9, 42, 10, -3");
@@ -94,36 +88,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
   const [revealedHints, setRevealedHints] = useState<Record<number, boolean>>(
     {},
   );
-
-  const scrollTo = useCallback((id: string) => {
-    setActiveTab(id);
-    const el = document.getElementById(id);
-    if (el) {
-      const topOffset = 80;
-      const elementPosition = el.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - topOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 120;
-      for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
-        const item = NAV_ITEMS[i];
-        const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= scrollPosition) {
-          setActiveTab(item.id);
-          break;
-        }
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   // Compute pipeline stages
   const parsedInputs: number[] = inputDataset
@@ -160,117 +124,11 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <div className="space-y-12">
-      {/* 01. HERO / HEADER & META */}
-      <section
-        id="foundations"
-        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card p-6 md:p-8 shadow-sm"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-6">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="rounded-md bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text">
-                Module 06 — Functional Python
-              </span>
-              <span className="rounded-md bg-success-subtle px-2.5 py-1 text-xs font-semibold text-success-text">
-                Lesson 02
-              </span>
-              <span className="rounded-md bg-highlight-subtle px-2.5 py-1 text-xs font-semibold text-highlight-text">
-                {(lessonData as any).difficulty || "Intermediate"}
-              </span>
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-              {lessonData.title}
-            </h1>
-          </div>
-          <div className="flex items-center gap-3 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <Clock className="size-4 text-primary-text" />
-              {lesson.minutes || lessonData.readingTime} min study
-            </span>
-            <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <Boxes className="size-4 text-success-text" />
-              17 Deep Sections
-            </span>
-          </div>
-        </div>
-
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-          {lessonData.description}
-        </p>
-
-        {/* PREREQUISITES & OBJECTIVES PILLS */}
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-border bg-background p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-text">
-              <Sparkles className="size-4" /> Prerequisites &amp; Prior Knowledge
-            </h2>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {lessonData.prerequisites.map((prereq) => (
-                <span
-                  key={prereq}
-                  className="rounded-md border border-border-subtle bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
-                >
-                  `{prereq}`
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-border bg-background p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-success-text">
-              <CheckCircle2 className="size-4" /> Core Mastery Goals
-            </h2>
-            <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-              {lessonData.learningObjectives.slice(0, 3).map((obj, i) => (
-                <li key={i} className="flex items-start gap-1.5">
-                  <span className="text-success-text font-bold">•</span>
-                  <span>{obj}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* STICKY QUICK-JUMP NAVIGATION */}
-      <nav
-        aria-label="Lesson sections"
-        className="sticky top-16 z-30 -mx-2 rounded-xl border border-border bg-card px-3 py-2.5 backdrop-blur-md shadow-xs md:mx-0"
-      >
-        <div
-          ref={navTrackRef}
-          className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => scrollTo(item.id)}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                } ${focusRing}`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      <LessonHeader lesson={lesson} sections={NAV_ITEMS} />
 
       {/* 02. PURE FUNCTIONS & HIGHER-ORDER CONCEPTS */}
       <section id="pure-functions" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 02
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Foundations</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             The Functional Paradigm &amp; Higher-Order Functions
           </h2>
@@ -328,13 +186,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 03. LAZY DATA TRANSFORMATION WITH MAP() */}
       <section id="map-deep-dive" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 03
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Core Primitive</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Lazy Stream Transformation with map()
           </h2>
@@ -396,13 +247,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 04. SELECTIVE STREAM FILTERING WITH FILTER() */}
       <section id="filter-deep-dive" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 04
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Predicate Mechanics</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Selective Stream Filtering with filter()
           </h2>
@@ -459,13 +303,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 05. CUMULATIVE FOLDING WITH FUNCTOOLS.REDUCE() */}
       <section id="reduce-deep-dive" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 05
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Stream Folding</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Cumulative Folding with functools.reduce()
           </h2>
@@ -508,13 +345,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-primary-border bg-primary-subtle p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 06
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Interactive Lab</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <Workflow className="size-6 text-primary-text" />
             Interactive Functional Pipeline Simulator
@@ -697,13 +527,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 07
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Runtime Trap</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <RotateCcw className="size-6 text-warning-text" />
             Lazy Iterator Exhaustion Lab
@@ -822,13 +645,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 08. ARCHITECTURAL COMPARISON: MAP/FILTER VS COMPREHENSIONS */}
       <section id="comprehension-matrix" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 08
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Architectural Matrix</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Architectural Comparison: map()/filter() vs Comprehensions
           </h2>
@@ -892,13 +708,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 09. OPERATOR MODULE OPTIMIZATION */}
       <section id="operator-module" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 09
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">C-Level Speed</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             The operator Module: Eliminating Lambda Overhead
           </h2>
@@ -947,13 +756,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 10. TIERED CODE WALKTHROUGHS */}
       <section id="code-walkthroughs" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 10
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Graduated Mastery</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Tiered Code Walkthroughs
           </h2>
@@ -1002,13 +804,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 11. PITFALLS & ANTI-PATTERNS */}
       <section id="pitfalls-antipatterns" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 11
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Defensive Engineering</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Common Traps &amp; Anti-Patterns
           </h2>
@@ -1066,13 +861,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 12. PRODUCTION TRANSACTION ETL PIPELINE */}
       <section id="production-etl" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 12
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Industrial Case Study</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Production ETL Pipeline: E-Commerce Revenue Stream
           </h2>
@@ -1100,13 +888,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 13. REAL-WORLD PRODUCTION EXAMPLES */}
       <section id="real-world" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 13
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Industry Implementations</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Real-World Architecture &amp; Scale
           </h2>
@@ -1145,13 +926,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 14
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Knowledge Verification</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <ListChecks className="size-6 text-primary-text" />
             Comprehensive Self-Check Quiz Booster
@@ -1237,13 +1011,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 15. GUIDED EXERCISES & LABS */}
       <section id="guided-exercises" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 15
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Hands-On Practice</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Guided Practice Challenge
           </h2>
@@ -1334,13 +1101,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
       {/* 16. PERFORMANCE BENCHMARKS & BIG-O COMPLEXITY */}
       <section id="performance-memory" className="space-y-6">
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 16
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Complexity Engineering</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <Cpu className="size-6 text-primary-text" />
             Performance &amp; Big-O Complexity
@@ -1384,13 +1144,6 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
         className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card p-6 md:p-8 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
-              Section 17
-            </span>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-xs text-muted-foreground">Summary &amp; Forward Path</span>
-          </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <FileText className="size-6 text-primary-text" />
             Key Takeaways &amp; Architectural Cheatsheet
