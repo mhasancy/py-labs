@@ -48,7 +48,8 @@ describe("Turnstile gate", () => {
     expect(await verifyTurnstile("good", "203.0.113.9")).toBe(true);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
-    expect(init.redirect).toBe("error");
+    // workerd rejects redirect:"error" (every call throws); "manual" is supported and a 3xx is refused by response.ok.
+    expect(init.redirect).toBe("manual");
     const body = init.body as URLSearchParams;
     expect(body.get("secret")).toBe("secret");
     expect(body.get("response")).toBe("good");

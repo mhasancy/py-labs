@@ -86,6 +86,8 @@ export function AuthForm({
       if (cancelled || !widgetBox.current || !window.turnstile || widgetId.current) return;
       widgetId.current = window.turnstile.render(widgetBox.current, {
         sitekey: turnstileSiteKey,
+        // Full form width; 65px is Cloudflare's smallest visible widget height.
+        size: "flexible",
         callback: () => {
           setVerified(true);
           setCheckError(null);
@@ -324,7 +326,7 @@ export function AuthForm({
           </p>
         ) : null}
 
-        {turnstileSiteKey ? <div ref={widgetBox} data-testid="turnstile-widget" className="min-h-[65px]" /> : null}
+        {turnstileSiteKey ? <div ref={widgetBox} data-testid="turnstile-widget" className="min-h-[65px] w-full" /> : null}
         {turnstileSiteKey && checkError && !verified ? (
           <div
             role="alert"
