@@ -25,6 +25,51 @@ Template:
 
 ---
 
+## 2026-10-14 — SwiftVoice: local offline Windows voice typing app (new `swiftvoice/` crate)
+
+- **Agent:** Claude Code, branch `claude/swiftvoice-windows-app-5doxsx`
+- **Goal:** Build SwiftVoice, a Rust tray app that transcribes speech locally (Parakeet TDT via ONNX Runtime, whisper.cpp fallback) and inserts the text at the cursor in any Windows app, with benchmarks and docs.
+- **Tasks:**
+  - [x] Verify engine, model files, hashes, licences and crate APIs (crate sources read from static.crates.io; Hugging Face, docs.rs and cdn.pyke.io are blocked in the sandbox)
+  - [x] Scaffold `swiftvoice/` (Cargo.toml, build.rs, .cargo/config.toml)
+  - [x] config, paths, logging
+  - [x] CLI
+  - [x] audio: ring buffer, resampler, gain/denoise, VAD (Silero + energy), segmenter
+  - [x] asr: NeMo mel front end, Parakeet TDT, NeMo CTC, whisper.cpp, worker, model catalog and downloader
+  - [x] postprocess: clean, vocabulary and voice commands, smart (loopback-only local LLM)
+  - [x] insertion orchestration (clipboard snapshot/restore, fallbacks), tested with fakes
+  - [x] insertion Windows backend (clipboard formats, SendInput, target window checks)
+  - [x] Verify front end against NeMo preprocessor (onnx-asr nemo128/nemo80 export) and transcripts against sherpa-onnx on real Parakeet v3 / 110M models
+  - [x] hotkeys, tray, overlay, hotkey capture dialog, autostart, single instance, power events
+  - [x] controller state machine (push-to-talk, toggle, endpointing, speculative reuse)
+  - [x] Windows-target `cargo check` and clippy clean (cross-checked from Linux)
+  - [x] benchmark mode (RTF, WER, peak RAM, pipelined latency) run on the real models
+  - [x] Found and fixed: push-to-talk simulation released the key early (JFK clip); recogniser returns empty text for clips that start mid-word (also in sherpa-onnx) -> pause-anchored context; ONNX Runtime 1.31 Linux 1DS telemetry uploader -> `ORT_DISABLE_TELEMETRY=1` at startup; freed model memory not returned -> trim after unload; low-memory session option
+  - [x] `swiftvoice.com` console launcher, so terminal commands wait and return exit codes; hotkey change checks conflicts before saving; window joiner keeps late punctuation
+  - [x] scripts (build-windows.ps1, benchmark.ps1), tools/model-export, samples, models/README
+  - [x] docs (README, ARCHITECTURE, BENCHMARKS, CONFIGURATION, TROUBLESHOOTING, tests/MANUAL_TESTS.md)
+  - [x] Windows CI workflow for `swiftvoice/**` (`.github/workflows/swiftvoice.yml`)
+  - [x] TESTING_EVIDENCE addendum, secret scan, repo.zip
+  - [ ] commit, push, draft PR, CI green on Windows
+- **Files changed:** `swiftvoice/**` (new: crate, scripts, docs, tools, samples), `.github/workflows/swiftvoice.yml` (new), `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`. Nothing in the Next.js app changed.
+- **Rationale:**
+  - **Rust plus ONNX Runtime** (dynamically loaded, Microsoft's official 1.31.0 build) runs the NVIDIA Parakeet TDT models in a single native Win32 process, with no browser runtime or Python.
+  - **sherpa-onnx int8 exports** were chosen because they are pinned, verifiable and testable here. The NeMo log-mel front end is reimplemented and proven against NeMo's own preprocessor.
+  - **Latency** comes from speculative transcription at pauses, commits at pauses, and a split at the last pause on release. The worker drops superseded snapshots.
+  - **Pause-anchored context** is used because the exports can return empty text for clips that start mid-sentence, as reproduced with sherpa-onnx.
+  - **whisper.cpp** (whisper-rs) is the fallback for languages outside Parakeet's 25, such as Bengali.
+  - **Rejected:** Electron/WebView UI (size, memory), a Python runtime (spec), a streaming model for now (the chosen Parakeet models are offline; streaming FastConformer is on the roadmap), and cloud APIs (privacy).
+- **Risks:**
+  - **Windows behaviour is unverified by hand:** hotkeys, tray, overlay, insertion, WASAPI capture and power events were only compile-checked and unit-tested through fakes. Manual list: `swiftvoice/tests/MANUAL_TESTS.md`.
+  - **Whisper is untested at inference time:** its models could not be downloaded here.
+  - **Memory is above target:** the 0.6B models use about 0.85-1.1 GB while loaded, above the 150 MB idle target unless `unload_after_idle_secs` is set.
+  - **Latency can exceed 300 ms** when a dictation ends in a long phrase; 501 ms was measured on the VM.
+  - **Newer toolchains may break CI:** a newer Rust stable in CI could add clippy lints.
+- **Rollback:** `git revert` the commits; the crate is self-contained under `swiftvoice/` and does not touch the Next.js app.
+- **Evidence:** [TESTING_EVIDENCE.md, addendum 2026-10-15 SwiftVoice](TESTING_EVIDENCE.md#addendum--2026-10-15-swiftvoice-new-swiftvoice-rust-crate); benchmark tables in `swiftvoice/docs/BENCHMARKS.md`; the `SwiftVoice` workflow run on the PR.
+
+---
+
 ## 2026-10-06 — Clear new audit advisories (proxy-addr, source-map-js, sharp)
 
 - **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture, PR 19 Auto-fix
