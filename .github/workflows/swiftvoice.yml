@@ -26,22 +26,24 @@ defaults:
     working-directory: swiftvoice
 
 # Third-party actions are pinned to full commit SHAs (tag in the comment), as in ci.yml.
-# The Rust toolchain comes from the runner's preinstalled rustup, not a third-party action.
+# The Rust toolchain comes from the runner's preinstalled rustup, not a third-party action,
+# at the version pinned in swiftvoice/rust-toolchain.toml.
 jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Rust toolchain
+      - name: Rust toolchain (pinned in swiftvoice/rust-toolchain.toml)
         shell: pwsh
         run: |
-          rustup update stable --no-self-update
-          rustup default stable
-          rustup component add clippy rustfmt
+          $channel = (Select-String -Path rust-toolchain.toml -Pattern '^channel = "(.+)"').Matches[0].Groups[1].Value
+          rustup toolchain install $channel --profile minimal -c clippy -c rustfmt
           rustc --version
           cargo --version
           cmake --version
+          # whisper-rs-sys runs bindgen, which needs libclang (LLVM).
+          if (Test-Path "$env:ProgramFiles\LLVM\bin\libclang.dll") { "libclang: $env:ProgramFiles\LLVM\bin" } else { Write-Warning 'libclang.dll not found under Program Files\LLVM' }
       - name: Format
         run: cargo fmt --check
       - name: Clippy (with whisper.cpp)
@@ -78,12 +80,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Rust toolchain
+      - name: Rust toolchain (pinned in swiftvoice/rust-toolchain.toml)
         run: |
-          rustup update stable --no-self-update
-          rustup default stable
-          rustup component add clippy rustfmt
-          rustup target add x86_64-pc-windows-msvc
+          channel="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal -c clippy -c rustfmt -t x86_64-pc-windows-msvc
+          rustc --version
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked --no-default-features -- -D warnings
       - run: cargo test --locked --no-default-features
