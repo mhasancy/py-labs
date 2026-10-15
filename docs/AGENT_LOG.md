@@ -25,6 +25,18 @@ Template:
 
 ---
 
+## 2026-10-15 — Housekeeping: patch Next image-optimization SSRF advisory, remove stale branch
+
+- **Agent:** Claude Code (Sonnet 5.5), branch agent/youthful-archimedes-gn8pwi
+- **Tasks:** [x] bump `next` and `eslint-config-next` to 16.3.8 (GHSA-cjq9-62q9-8jv4); [x] local `pnpm audit:deps` and `pnpm typecheck`; [x] delete stale `claude/swiftvoice-windows-app-5doxsx` branch (PR 20 closed); [ ] Worker name mismatch (needs dashboard change, see below); [ ] owner reviews and merges.
+- **Files changed:** `package.json`, `pnpm-lock.yaml`.
+- **Rationale:** 16.3.8 is the patched release; no override needed. The Worker mismatch is not fixed in the repo: the Cloudflare build is named `py-labs` while `wrangler.jsonc` and the deployed production Worker are `pylabs`. Renaming `wrangler.jsonc` would create a new Worker without the production routes, bindings and secrets, so the build's Worker name in the Cloudflare dashboard should be changed instead.
+- **Risks:** Only audit and typecheck were run locally; CI is the full check.
+- **Rollback:** `git revert` the commit; the branch deletion can be undone by recreating the branch from SHA 5eaca79eaabd033b289c8085e986d14338ba0699.
+- **Evidence:** none added.
+
+---
+
 ## 2026-10-06 — Clear new audit advisories (proxy-addr, source-map-js, sharp)
 
 - **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture, PR 19 Auto-fix
