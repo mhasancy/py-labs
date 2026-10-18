@@ -131,7 +131,7 @@ const REAL_WORLD_DOMAINS: {
     icon: Brain,
     desc: (
       <>
-        Most modern AI, from chatbots to image generators, is built and trained with Python tools such as <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs">PyTorch</code>.
+        Most of today&apos;s AI, like chatbots and picture makers, is built with Python tools such as <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs">PyTorch</code>.
       </>
     ),
   },
@@ -259,7 +259,7 @@ const INSTINCT_QUESTIONS: {
 const QUICK_MINDSET_MYTHS = [
   {
     quote: '"I\'m not a maths person."',
-    reply: "Most everyday programming uses basic arithmetic (+, -, *, /) and clear, step-by-step thinking. If you can follow a recipe, you can write Python.",
+    reply: "Most coding only needs simple maths (+, -, *, /) and clear, step-by-step thinking. If you can follow a recipe, you can write Python.",
   },
   {
     quote: '"Coding is for experts."',
