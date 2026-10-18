@@ -25,6 +25,18 @@ Template:
 
 ---
 
+## 2026-10-18 — Standing subagent model policy
+
+- **Agent:** Claude Code (Sonnet 5.5), branch ccr-6c86d6c8-wqhy0g
+- **Goal:** Make every subagent use Haiku 5.5 where sufficient, Sonnet 5.5 otherwise, in default permission mode.
+- **Files changed:** `CLAUDE.md` (Critical reminders: subagent model policy).
+- **Rationale:** CLAUDE.md is the checked-in memory every session and subagent prompt inherits.
+- **Risks:** Advisory only; it relies on agents following it.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** none added (docs-only).
+
+---
+
 ## 2026-10-06 — Clear new audit advisories (proxy-addr, source-map-js, sharp)
 
 - **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture, PR 19 Auto-fix
