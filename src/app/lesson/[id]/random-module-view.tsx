@@ -95,19 +95,19 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
 
   const randomSteps: Record<"seed" | "sampling" | "secrets", { label: string; code: string; desc: string; cls: string }> = {
     seed: {
-      label: "random.seed() — Deterministic Reproducibility",
+      label: "random.seed(), Deterministic Reproducibility",
       code: 'random.seed(42)\nrandom.randint(1, 6)  # always 6 with this seed',
-      desc: "Seeding the Mersenne Twister PRNG makes every subsequent draw deterministic — essential for reproducible tests and simulations, but never for security.",
+      desc: "Seeding the Mersenne Twister PRNG makes every subsequent draw deterministic, essential for reproducible tests and simulations, but never for security.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     sampling: {
-      label: "choices() / sample() / shuffle() — Selection Protocols",
+      label: "choices() / sample() / shuffle(), Selection Protocols",
       code: 'random.choices(items, weights=[80, 18, 2], k=5)  # with replacement\nrandom.sample(pool, k=6)                          # without replacement\nrandom.shuffle(deck)                              # in-place',
       desc: "choices() allows duplicates and weighting; sample() guarantees unique picks; shuffle() reorders a list in place using Fisher-Yates.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     secrets: {
-      label: "secrets — CSPRNG Tokens & Constant-Time Comparison",
+      label: "secrets, CSPRNG Tokens & Constant-Time Comparison",
       code: 'token = secrets.token_urlsafe(32)\nsecrets.compare_digest(stored_token, submitted_token)',
       desc: "secrets draws entropy from the OS CSPRNG and cannot be seeded. compare_digest() defeats timing attacks by comparing in constant time.",
       cls: "border-danger-border bg-danger-subtle text-danger-text",
@@ -116,7 +116,7 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
 
   const protocolGroups = {
     random: {
-      label: "random — PRNG (simulations, never security)",
+      label: "random, PRNG (simulations, never security)",
       icon: Dice5,
       color: "text-primary-text",
       items: [
@@ -138,7 +138,7 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
       ],
     },
     secrets: {
-      label: "secrets — CSPRNG (tokens, passwords, keys)",
+      label: "secrets, CSPRNG (tokens, passwords, keys)",
       icon: Sliders,
       color: "text-highlight-text",
       items: [
@@ -162,10 +162,10 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              Python ships two standard library modules for randomness, with completely different threat models. {renderCodePills("`random`")} uses the Mersenne Twister PRNG — fast, seedable, and reproducible, but predictable after observing 624 consecutive outputs. {renderCodePills("`secrets`")} sources entropy directly from the OS CSPRNG, cannot be seeded, and is safe for security-sensitive values.
+              Python ships two standard library modules for randomness, with completely different threat models. {renderCodePills("`random`")} uses the Mersenne Twister PRNG, fast, seedable, and reproducible, but predictable after observing 624 consecutive outputs. {renderCodePills("`secrets`")} sources entropy directly from the OS CSPRNG, cannot be seeded, and is safe for security-sensitive values.
             </p>
             <p>
-              <strong>Security Invariant:</strong> never use {renderCodePills("`random`")} for passwords, API keys, session tokens, or encryption material — reach for {renderCodePills("`secrets`")} instead.
+              <strong>Security Invariant:</strong> never use {renderCodePills("`random`")} for passwords, API keys, session tokens, or encryption material, reach for {renderCodePills("`secrets`")} instead.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -216,7 +216,7 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `import random\nimport secrets\n\nrandom.seed(42)\nroll = random.randint(1, 6)\nprint("Deterministic dice roll (seed=42):", roll)\n\napi_token = secrets.token_hex(16)\nsession_id = secrets.token_urlsafe(24)\nprint("Secure API Token:", api_token)\nprint("Secure Session ID:", session_id)`}
-            caption="random_vs_secrets_intro.py — Press 'Run Code' to execute in your browser"
+            caption="random_vs_secrets_intro.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -568,7 +568,7 @@ export function RandomModuleView({ lesson }: { lesson: LessonSummary }) {
                     <div className="space-y-1">
                       <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Recommended Practice:</span>
                       <div className="rounded-lg border border-border bg-muted px-3 py-2 text-xs text-foreground leading-relaxed">
-                        <span>Never use random for security-sensitive values — always reach for secrets.token_urlsafe() or secrets.token_hex().</span>
+                        <span>Never use random for security-sensitive values, always reach for secrets.token_urlsafe() or secrets.token_hex().</span>
                       </div>
                     </div>
                   </div>

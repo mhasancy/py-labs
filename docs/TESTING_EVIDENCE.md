@@ -1,6 +1,6 @@
 # v1.9.0 verification evidence
 
-## Addendum — 2026-10-11 Shared lesson frame
+## Addendum, 2026-10-11 Shared lesson frame
 
 Branch `feat/catppuccin-theme`, Windows, Node 24. Run by Claude Code (Opus 5.5) on the working tree.
 
@@ -15,7 +15,7 @@ Branch `feat/catppuccin-theme`, Windows, Node 24. Run by Claude Code (Opus 5.5) 
 
 Not run: `test:security`, `test:integration`, coverage, a11y, e2e, `build:cf`, worker tests.
 
-## Addendum — 2026-10-10 Uniform UI tokens
+## Addendum, 2026-10-10 Uniform UI tokens
 
 Branch `feat/catppuccin-theme`, Windows, Node 24. Run by Claude Code (Opus 5.5). Results are for the final state of the branch (ADR 0003).
 
@@ -27,7 +27,7 @@ Branch `feat/catppuccin-theme`, Windows, Node 24. Run by Claude Code (Opus 5.5).
 | Browser, `pnpm dev` on localhost:3000 | Rendered with no console errors: home (dark), `/lesson/variables-constants` (light), `/playground` (dark and light) |
 
 Not run: `pnpm test:a11y`, `pnpm test:visual`, `pnpm test:runner`, `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm build:cf` and the Worker gates. The before/after screenshot comparison planned in the spec was not done; the other lesson views and app pages were not inspected.
-## Addendum — 2026-10-09 Static & Beginner-First What Is Python Lesson Refactor & Grade 6 Theme Alignment
+## Addendum, 2026-10-09 Static & Beginner-First What Is Python Lesson Refactor & Grade 6 Theme Alignment
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
 
@@ -41,7 +41,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (
 | Bloat Cut (/ponytail) | Pass: Removed bloated Section 10 ("Curious Minds: Peek Under the Hood" bytecode accordion), removed redundant FAQ section in favor of existing Mythbusters accordion, removed "Related Built-in References Right Here" cards and external guide links from Lesson 1, shortened "What Can You Actually Build" and "When NOT to Use Python" to compact 4-card grids (~130px height), and reduced curated searches to 2 fun, simple Grade 6 queries |
 | Decoupled Server Widgets & Beginner Lab Notice | Pass: Removed LessonClient, NoteEditor, SaveButton, and inline exercise grading from Lesson 1; announced that hands-on labs start in Lesson 2 while keeping the standalone quiz `/quiz/what-is-python` as the only immediate checkpoint |
 
-## Addendum — 2026-10-09 Navbar XP badge: double-count fix and mounted test
+## Addendum, 2026-10-09 Navbar XP badge: double-count fix and mounted test
 
 Branch `perf/free-plan-cpu`, Windows, Node 24. Run by Claude Code (Sonnet 5.5). Supersedes the Antigravity addendum below for the badge's listener design (BroadcastChannel only).
 
@@ -56,7 +56,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24. Run by Claude Code (Sonnet 5.5). 
 | `pnpm docs:validate` | Pass |
 | Playwright probe against `next dev` (system Chrome), real lesson completion | Navbar XP 0 -> 15; after reload 15 (no double count). Scope: one run, dev server, lesson-completion path only. Not run against the production build. |
 
-## Addendum — 2026-10-09 Real-time Navbar XP Island & Cross-Tab Broadcast Integration
+## Addendum, 2026-10-09 Real-time Navbar XP Island & Cross-Tab Broadcast Integration
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
 
@@ -73,7 +73,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (
 | `pnpm verify` | Pass: Readiness structure verified (150 async query exports), CodeMirror assets verified, curriculum boundary intact |
 | NavXpBadge Real-time Synchronisation | Pass: Pre-rendered on server with zero layout shift; optimistically updates when `pylabs_xp_toast_event` fires and cross-tab broadcasts via `BroadcastChannel("pylabs_xp")` with 0 D1 reads |
 
-## Addendum — 2026-10-09 Hypothesis 4 Implementation: Scanner Edge Interception & Auth/Landing Page CPU Hardening
+## Addendum, 2026-10-09 Hypothesis 4 Implementation: Scanner Edge Interception & Auth/Landing Page CPU Hardening
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
 
@@ -92,7 +92,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (
 | Guest Landing Page Optimization | Pass: Fast-pathed guest visits on `HomePage` (`/`), skipping 110-lesson filters and 12-module reductions when unauthenticated |
 | Cheat Sheets Card Precomputation | Pass: Precomputed `CHEATSHEET_CARDS` at module scope in `CheatSheetsPage`, eliminating per-request `sections.reduce` array operations |
 
-## Addendum — 2026-10-09 Hypothesis 3 Implementation: Curriculum & Reference CPU Optimization
+## Addendum, 2026-10-09 Hypothesis 3 Implementation: Curriculum & Reference CPU Optimization
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
 
@@ -108,7 +108,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (
 | Hoisted reference letter index | Pass: `byLetter` and sorted `letters` computed once at module scope; eliminated 171 array reallocations per `/reference` render |
 | O(1) category validation | Pass: `/reference/[category]/[id]` uses O(1) `found.group.category` check instead of linear `group.entries.some(...)` scans |
 
-## Addendum — 2026-10-09 Hypothesis 2 Implementation: Dynamic 404 SSR Prevention
+## Addendum, 2026-10-09 Hypothesis 2 Implementation: Dynamic 404 SSR Prevention
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
 
@@ -121,7 +121,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (
 | Static icon assets (`favicon.ico`, `apple-icon.svg`, `icon.svg`) | Pass: Edge worker returns 204 for `/favicon.ico`; static SVGs served directly from ASSETS |
 | Probe expansion (`@fs`, `graphql`, `__vite`, `__hosting`, `dist`, `build`) | Pass: Intercepted at edge in `<0.05ms`, preventing expensive Next.js 404 SSR |
 
-## Addendum — 2026-10-09 Edge Scanner Probe Defense & Free Plan CPU Budget Verification
+## Addendum, 2026-10-09 Edge Scanner Probe Defense & Free Plan CPU Budget Verification
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
 
@@ -132,7 +132,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (
 | Scanner probe edge blocking | Pass: Intercepted `/portal`, `/panel`, `/backoffice`, `/secure`, `/user/login`, `/users/login` in `<0.05ms` before Next.js boots |
 | Free Plan CPU microbenchmarks | Pass: CSP & security headers generation `<0.1ms`, memoized lesson chunk retrieval `<0.05ms` |
 
-## Addendum — 2026-10-09 Deep Module Storage Admission Refactoring
+## Addendum, 2026-10-09 Deep Module Storage Admission Refactoring
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
 
@@ -148,7 +148,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (
 | `pnpm verify` | Pass: Readiness structure (150 async query exports), 6 CodeMirror assets, 156 client component graphs verified |
 | `graphify update .` | Pass: Rebuilt 6,853 nodes, 15,585 edges, 498 communities updated in graphify-out |
 
-## Addendum — 2026-10-09 Vercel React Best Practices Performance Hardening
+## Addendum, 2026-10-09 Vercel React Best Practices Performance Hardening
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -164,7 +164,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Pass: AST re-extracted for 976 files; 6,823 nodes, 15,570 edges, 465 communities updated |
 
 
-## Addendum — 2026-10-09 Routes architecture manifest & interactive viewer
+## Addendum, 2026-10-09 Routes architecture manifest & interactive viewer
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, Python 3.14. Run by the agent.
 
@@ -173,7 +173,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24, Python 3.14. Run by the agent.
 | Complete Route Cataloging (`scripts/generate_routes_dashboard.py`) | Pass: 63 total routes cataloged (49 pages, 10 API routes, 4 static/infra assets) with render modes, caching tiers, auth contracts, Cloudflare bindings, and production telemetry from `pylabs-logs`. Output: `pylabs-routes.html` and `routes-manifest.html` (81 KB). |
 | Browser verification (`browser_subagent`) | Pass: Loaded `file:///f:/production%20build/py-labs/pylabs-routes.html` in browser. Verified 0 console errors, all 63 routes rendered with filter chips, tested `/dashboard` search filter, and clicked to open the inspector drawer displaying full binding & CPU telemetry details. Screenshot: `dashboard_drawer_verification_1791510608527.png`. |
 
-## Addendum — 2026-10-09 D1 pylabs-logs export & interactive dashboard viewer
+## Addendum, 2026-10-09 D1 pylabs-logs export & interactive dashboard viewer
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, Python 3.14. Run by the agent.
 
@@ -183,7 +183,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24, Python 3.14. Run by the agent.
 | Dashboard generation (`scripts/generate_html_dashboard.py`) | Pass: Generated self-contained HTML log viewer (`pylabs-logs.html` & `tail-logger/pylabs-logs.html`, 3.2 MB) embedding all 52,684 records and analytics |
 | Browser verification (`browser_subagent`) | Pass: Loaded `file:///f:/production%20build/py-labs/pylabs-logs.html` in browser. Verified 0 console errors, stat cards render 52,684 invocations, timeline canvas renders 184 hourly buckets, filter pills and search work, and click-to-inspect drawer displays full invocation metadata and formatted error text |
 
-## Addendum — 2026-09-28 Module 7 Lessons 5–6 (encodings-binary, data-pipeline) views
+## Addendum, 2026-09-28 Module 7 Lessons 5–6 (encodings-binary, data-pipeline) views
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -192,9 +192,9 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
 | `pnpm lint --max-warnings=0` (scoped to the four changed files via `npx eslint`) | Pass, 0 errors/warnings, after removing one unused `Sliders` icon import from `encodings-binary-view.tsx` |
 | Visual & Functional Verification | Dev server: `GET /lesson/encodings-binary` returns 200; rendered HTML contains "Byte Inspector" and "Magic Bytes" bespoke headings. `GET /lesson/data-pipeline` returns 200; rendered HTML contains "Dead-Letter Queue Simulator", "DLQ Simulator", and "Group & Sort" bespoke headings. Confirms `page.tsx` routes both lessons to `EncodingsBinaryView`/`DataPipelineView` and both render without runtime errors |
-| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the four changed files only |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session, scoped to typecheck/lint/dev-render verification of the four changed files only |
 
-## Addendum — 2026-09-28 Module 7 Lesson 4 (json-handling) view
+## Addendum, 2026-09-28 Module 7 Lesson 4 (json-handling) view
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -203,9 +203,9 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
 | `pnpm lint --max-warnings=0` (scoped to the two changed files via `npx eslint`) | Pass, 0 errors/warnings |
 | Visual & Functional Verification | Dev server: `GET /lesson/json-handling` returns 200; rendered HTML contains the bespoke section headings "Interactive Explorer: Python ↔ JSON Type Mapping", "Live Formatting Playground", and "In-Memory vs Streaming API Matrix", confirming `page.tsx` routes to the new `JsonHandlingView` and it renders without a runtime error |
-| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session, scoped to typecheck/lint/dev-render verification of the two changed files only |
 
-## Addendum — 2026-09-28 Module 7 Lesson 3 (csv-processing) view
+## Addendum, 2026-09-28 Module 7 Lesson 3 (csv-processing) view
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -214,9 +214,9 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs), after fixing one `Badge tone="danger"` → `tone="bad"` type error |
 | `pnpm lint --max-warnings=0` (scoped to the two changed files via `npx eslint`) | Pass, 0 errors/warnings |
 | Visual & Functional Verification | Dev server: `GET /lesson/csv-processing` returns 200; rendered HTML contains the bespoke section headings "Interactive Comparator: Parsing...", "API Matrix", and "Positional Rows vs Schema-Aware Dictionaries", confirming `page.tsx` routes to the new `CsvProcessingView` and it renders without a runtime error |
-| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session, scoped to typecheck/lint/dev-render verification of the two changed files only |
 
-## Addendum — 2026-09-28 Module 7 Lesson 2 (pathlib-files) view
+## Addendum, 2026-09-28 Module 7 Lesson 2 (pathlib-files) view
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -225,9 +225,9 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
 | `pnpm lint --max-warnings=0` (scoped to the two changed files via `npx eslint`) | Pass, 0 errors/warnings after removing 3 unused lucide-react icon imports |
 | Visual & Functional Verification | Dev server: `GET /lesson/pathlib-files` returns 200; rendered HTML contains the bespoke section headings "Interactive Decomposer", "Method Matrix", and "Path Anatomy", confirming `page.tsx` routes to the new `PathlibFilesView` and it renders without a runtime error |
-| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session, scoped to typecheck/lint/dev-render verification of the two changed files only |
 
-## Addendum — 2026-09-28 Module 7 Lesson 1 (file-handling) view
+## Addendum, 2026-09-28 Module 7 Lesson 1 (file-handling) view
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -236,9 +236,9 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
 | `pnpm lint --max-warnings=0` (scoped to the two changed files) | Pass after fixing one unused variable and two unescaped-entity errors |
 | Visual & Functional Verification | Dev server: `GET /lesson/file-handling` returns 200; rendered HTML contains the "MODULE 07 · LESSON 01" hero badge and the four bespoke section headings (File Access Modes, Resource Lifecycle, Reading Strategies, Key Takeaways), confirming `page.tsx` routes to the new `FileHandlingView` and it renders without a runtime error |
-| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session, scoped to typecheck/lint/dev-render verification of the two changed files only |
 
-## Addendum — 2026-09-28 Enable RTK for Claude Code
+## Addendum, 2026-09-28 Enable RTK for Claude Code
 
 Windows, project root `.`. This verifies assistant tooling configuration only; no application tests were run.
 
@@ -250,7 +250,7 @@ Windows, project root `.`. This verifies assistant tooling configuration only; n
 | `rtk git status --short` | Pass: RTK's Git wrapper returned the current worktree status. |
 | `rtk ls src/lib`, `rtk rg --files src/lib` | Failed as expected on this Windows PATH: external `ls` and `rg` binaries were not found. The project instructions now direct Claude to PowerShell listing/search commands in that case. |
 
-## Addendum — 2026-09-28 Graphify Incremental Update
+## Addendum, 2026-09-28 Graphify Incremental Update
 
 Windows, project root `.`. This records the incremental graph workflow, not an application test run.
 
@@ -264,7 +264,7 @@ Windows, project root `.`. This records the incremental graph workflow, not an a
 | HTML export | `graph.html` generated in aggregated mode: 413 community nodes and 1,097 cross-community edges. |
 | Scope | Final graph JSON/report and HTML were validated. No application test suite was run for this generated-data refresh. |
 
-## Addendum — 2026-09-28 Module 5 Unified Layout Architecture: Complete 6-Lesson Implementation for Functions & Scopes (executed 2026-09-28)
+## Addendum, 2026-09-28 Module 5 Unified Layout Architecture: Complete 6-Lesson Implementation for Functions & Scopes (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -277,7 +277,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Rebuilt: 6,366 nodes, 14,461 edges, 422 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
 | Module 5 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`functions`): `FunctionsView` (`src/app/lesson/[id]/functions-view.tsx`)<br/>- Lesson 2 (`function-arguments`): `FunctionArgumentsView` (`src/app/lesson/[id]/function-arguments-view.tsx`)<br/>- Lesson 3 (`variable-arguments`): `VariableArgumentsView` (`src/app/lesson/[id]/variable-arguments-view.tsx`)<br/>- Lesson 4 (`scope-recursion`): `ScopeRecursionView` (`src/app/lesson/[id]/scope-recursion-view.tsx`)<br/>- Lesson 5 (`recursion`): `RecursionView` (`src/app/lesson/[id]/recursion-view.tsx`)<br/>- Lesson 6 (`introspection`): `IntrospectionView` (`src/app/lesson/[id]/introspection-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons cleanly dispatched in `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with stat metric badges and tier indicator, standalone sticky sub-nav with scrollspy, deep foundations with mental model analogies and architecture visualizer, interactive syntax anatomy with common pitfall callouts, CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), syntax reference tables, tiered code walkthroughs, interactive playground and simulators (variadic argument unpacker, LEGB resolution stepper, live call stack unwinding animator, tree recursion vs memoization analyzer, reflection workbench, and dynamic plugin dispatcher), common pitfalls & anti-patterns with bad/good code cards, compiler edge cases with boundary condition breakdowns, memory & performance trade-offs, step-by-step problem-solving workflow, real-world applications & production architecture, complete interactive quiz booster with instant option feedback, guided practice labs with runnable code and toggleable solutions, debugging post-mortem scenarios, and best practices, key takeaways, quick reference cheatsheet & FAQ.<br/>4) **Module 5 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 05 (Functions & Scopes) Completed" banner linking forward to Module 06 (`/module/functional-python`). |
 
-## Addendum — 2026-09-28 Module 4 Unified Layout Architecture: Complete 6-Lesson Implementation for Dictionaries and Sets (executed 2026-09-28)
+## Addendum, 2026-09-28 Module 4 Unified Layout Architecture: Complete 6-Lesson Implementation for Dictionaries and Sets (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -290,7 +290,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Rebuilt: 6,342 nodes, 14,373 edges, 421 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
 | Module 4 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`sets-dicts`): `SetsDictsView` (`src/app/lesson/[id]/sets-dicts-view.tsx`)<br/>- Lesson 2 (`dictionaries`): `DictionariesView` (`src/app/lesson/[id]/dictionaries-view.tsx`)<br/>- Lesson 3 (`dict-methods`): `DictMethodsView` (`src/app/lesson/[id]/dict-methods-view.tsx`)<br/>- Lesson 4 (`sets`): `SetsView` (`src/app/lesson/[id]/sets-view.tsx`)<br/>- Lesson 5 (`specialized-collections`): `SpecializedCollectionsView` (`src/app/lesson/[id]/specialized-collections-view.tsx`)<br/>- Lesson 6 (`nested-data-structures`): `NestedDataStructuresView` (`src/app/lesson/[id]/nested-data-structures-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons wired cleanly into `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with stat metric badges and tier indicator, standalone sticky sub-nav with bidirectional scrolling and scrollspy, deep foundations with mental model analogies and architecture visualizer, interactive syntax anatomy with common pitfall callouts, 4-stage CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), syntax reference table, 7 core code walkthroughs, interactive playground with runnable Pyodide sandboxes, common pitfalls & anti-patterns with bad/good code cards, edge cases with boundary condition breakdowns, memory & performance trade-offs, step-by-step problem-solving workflow, real-world applications & production architecture, complete interactive quiz booster with instant option feedback, guided practice labs with runnable code and toggleable solutions, debugging post-mortem scenarios, and best practices, key takeaways, quick reference cheatsheet & FAQ accordion.<br/>4) **Module 4 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 04 (Dictionaries & Sets) Completed" banner linking forward to Module 05 (`/module/functions`). |
 
-## Addendum — 2026-09-28 Module 3 Unified Layout Architecture: Complete 6-Lesson Implementation for Data Structures (executed 2026-09-28)
+## Addendum, 2026-09-28 Module 3 Unified Layout Architecture: Complete 6-Lesson Implementation for Data Structures (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -303,7 +303,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Rebuilt: 6,318 nodes, 14,283 edges, 416 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
 | Module 3 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`lists`): `ListsView` (`src/app/lesson/[id]/lists-view.tsx`)<br/>- Lesson 2 (`list-algorithms`): `ListAlgorithmsView` (`src/app/lesson/[id]/list-algorithms-view.tsx`)<br/>- Lesson 3 (`tuples`): `TuplesView` (`src/app/lesson/[id]/tuples-view.tsx`)<br/>- Lesson 4 (`strings`): `StringsView` (`src/app/lesson/[id]/strings-view.tsx`)<br/>- Lesson 5 (`string-methods`): `StringMethodsView` (`src/app/lesson/[id]/string-methods-view.tsx`)<br/>- Lesson 6 (`comprehensions`): `ComprehensionsView` (`src/app/lesson/[id]/comprehensions-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons wired cleanly into `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with 3-stat metric cards, standalone sticky sub-nav with bidirectional chevron scrolling and scrollspy, deep foundations with mental model analogies and comparative codecards, interactive syntax anatomy with common pitfall callouts, 4-stage CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), 10–15 snippet syntax reference sandbox, 3 tiered walkthroughs with level badges and solution toggles, 6 production anti-pattern traps with buggy vs fixed cards, 4 real-world production systems with industry filters, industry architecture case study with runnable code patterns and 3 principles, 3 guided coding labs with runnable starter code and hints, 2 open-ended practice tasks with checklist requirements, key takeaways & core technical glossary, 7–17 question interactive quiz booster with instant option feedback, and study guide with 6 curated Google searches, 3 reference cards, and FAQ accordion.<br/>4) **Module 3 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 03 (Data Structures) Completed" banner linking forward to Module 04 (`/module/dictionaries-sets`). |
 
-## Addendum — 2026-09-28 Module 2 Unified Layout Architecture: Complete 6-Lesson Implementation for Operators & Control Flow (executed 2026-09-28)
+## Addendum, 2026-09-28 Module 2 Unified Layout Architecture: Complete 6-Lesson Implementation for Operators & Control Flow (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -316,7 +316,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Rebuilt: 6,290 nodes, 14,185 edges, 413 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
 | Module 2 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`operators`): `OperatorsView` (`src/app/lesson/[id]/operators-view.tsx`)<br/>- Lesson 2 (`operator-precedence`): `OperatorPrecedenceView` (`src/app/lesson/[id]/operator-precedence-view.tsx`)<br/>- Lesson 3 (`input-output`): `InputOutputView` (`src/app/lesson/[id]/input-output-view.tsx`)<br/>- Lesson 4 (`if-else`): `IfElseView` (`src/app/lesson/[id]/if-else-view.tsx`)<br/>- Lesson 5 (`for-loop`): `ForLoopView` (`src/app/lesson/[id]/for-loop-view.tsx`)<br/>- Lesson 6 (`while-break-continue`): `WhileBreakContinueView` (`src/app/lesson/[id]/while-break-continue-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons wired cleanly into `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with 3-stat metric cards, standalone sticky sub-nav with bidirectional chevron scrolling and scrollspy, deep foundations with mental model analogies and comparative codecards, interactive syntax anatomy with common pitfall callouts, 4-stage CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), 10–15 snippet syntax reference sandbox, 3 tiered walkthroughs with level badges and solution toggles, 6 production anti-pattern traps with buggy vs fixed cards, 4 real-world production systems with industry filters, industry architecture case study with runnable code patterns and 3 principles, 3 guided coding labs with runnable starter code and hints, 2 open-ended practice tasks with checklist requirements, key takeaways & core technical glossary, 7-question interactive quiz booster with instant option feedback, and study guide with 6 curated Google searches, 3 reference cards, and FAQ accordion.<br/>4) **Module 2 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 02 Completed" banner linking forward to Module 03 (`/module/data-structures`). |
 
-## Addendum — 2026-09-28 Module 1 Unified Layout Architecture: Full Information Flow & Arrangement Harmonization for Lessons 4 & 5 (executed 2026-09-28)
+## Addendum, 2026-09-28 Module 1 Unified Layout Architecture: Full Information Flow & Arrangement Harmonization for Lessons 4 & 5 (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -332,7 +332,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Rebuilt: 6,257 nodes, 14,075 edges, 405 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
 | Visual & Interactive Verification | 1) **Identical 17-Point Structure & Information Flow:** Both Lesson 4 (`/lesson/variables-constants`) and Lesson 5 (`/lesson/data-types-conversion`) now match the exact layout, content sequence, and visual polish of Lessons 2 & 3 (`FirstProgramView`, `SyntaxCommentsView`).<br/>2) **Header Metrics:** 3-Stat Metric Cards (`Estimated Time`, `Difficulty Level: Beginner Friendly`, `Knowledge Check: {quizCount} Questions`).<br/>3) **Standalone Sticky Sub-Nav:** Clean pill navigation outside `<header>` with left/right buttons, smooth scroll, and scrollspy tracking.<br/>4) **Foundations & Origins:** Mental model narrative, 3 pillar cards, **Analogy Callout Card** ("Think of it like this"), **Side-by-Side Language Contrast Card** (with runnable `CodeCard`), and **4-Card Architecture Glossary Grid** (`PyObject`, `Reference Count`, `typing.Final`, `LEGB Scope` in Lesson 4; `PyLongObject`, `IEEE 754 Float`, `Type Widening`, `Truthiness` in Lesson 5).<br/>5) **Syntax Anatomy Inspector:** Interactive token ribbon with **`AlertTriangle` Common Pitfall callouts on every token**, plus 5 summary action chips at the bottom.<br/>6) **Standardized Sections 03–13:** Identical tags and icons for `Execution Architecture`, `Comparison Matrix`, `Syntax Reference`, `Hands-on Walkthroughs`, `Common Anti-Patterns`, `Real-World Systems`, `Industry Architecture Case Study`, `Guided Coding Labs`, `Open-Ended Practice Tasks`, `Key Takeaways & Glossary`, and `Knowledge Assessment Quiz Booster` (stepper tabs Q1..Q7).<br/>7) **Section 14 Study Guide & Reference Hub:** Growth Mindset banner, FAQ 2-column grid, **6 Curated Google Search Cards**, **3 Built-in Reference Cards**, and **External Authoritative Documentation Links**.<br/>8) **Ready for Action & Milestone Banners:** Bottom practice bridge banner with smooth-scroll button and 3 value metric cards, followed by the Module 1 Completion Celebration Banner on Lesson 5. |
 
-## Addendum — 2026-09-28 Module 1 Unified Design & Interactive Upgrades: Lessons 4 & 5 and Shared EnrichedLessonView (executed 2026-09-28)
+## Addendum, 2026-09-28 Module 1 Unified Design & Interactive Upgrades: Lessons 4 & 5 and Shared EnrichedLessonView (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -346,7 +346,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Rebuilt: 6,247 nodes, 14,035 edges, 405 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
 | Visual & UI Verification | 1) **Sticky Sub-Nav Integration:** Both Lesson 4 (`/lesson/variables-constants`) and Lesson 5 (`/lesson/data-types-conversion`) display the horizontal scrolling segmented sub-nav with `Foundations`, `Syntax`, `Examples`, `Pitfalls`, `Real-World`, `Case Study`, `Guided Labs`, `Tasks`, `Quiz Booster`, `Takeaways`, and `Guide & FAQ`.<br/>2) **Guided Coding Labs Workspace:** Integrated 3 interactive mini-exercises per lesson with runnable starter templates in Pyodide, progressive hint toggles with `aria-expanded`, model solutions with copy buttons, and common pitfall callouts.<br/>3) **Self-Check Concept Booster:** Integrated 7 interactive quiz questions per lesson with question selector tabs (`Q1` to `Q7`), instant green/red option feedback with checkmark/cross icons, code block formatting, and detailed explanation callouts.<br/>4) **Syntax Reference Cleaning:** Removed stray markdown code block fences (` ```python `) from `syntax_reference` using `stripCodeFences()` so code displays cleanly and executes without syntax errors.<br/>5) **Empowering Terminology Overhaul:** Replaced patronizing "Beginner Note" and "Beginner Trap" badges with "Architecture Insight · Key Perspective", "Common Trap", "Level 1 · Foundation", "Level 2 · Applied", and "Level 3 · Architecture". |
 
-## Addendum — 2026-09-28 Sticky Sub-Nav, Stepper Overflow & Terminology Polish for Lessons 1–3 (executed 2026-09-28)
+## Addendum, 2026-09-28 Sticky Sub-Nav, Stepper Overflow & Terminology Polish for Lessons 1–3 (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -370,7 +370,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Rebuilt: 6,243 nodes, 14,030 edges, 412 communities (graph.json and GRAPH_REPORT.md updated) |
 | UI/UX Verification | 1) Estimated time synchronized with canonical `lesson.minutes` (15 min) in headers.<br/>2) XP potential corrected to `+{lesson.quizCount * 2 + 5} XP Potential` (reflecting actual +5 XP regular lesson completion).<br/>3) Sticky sub-nav overhauled with `role="tablist"` / `role="tab"`, `aria-selected`, `aria-controls`, and `justify-start gap-1` preventing mobile flex blowout.<br/>4) Guided labs and practice task drawers given `aria-expanded` and `aria-controls` attributes, and replaced misleading XP badges with accurate `~10-15 min practice` badges.<br/>5) Quiz booster upgraded with `role="tablist"` / `role="tab"`, semantic indicator dots, `role="radiogroup"` / `role="radio"` with `aria-checked`, and `aria-live="polite"` on explanation callouts. |
 
-## Addendum — 2026-09-28 Curriculum Clean Titles and Non-Redundant Subtitles Overhaul (executed 2026-09-28)
+## Addendum, 2026-09-28 Curriculum Clean Titles and Non-Redundant Subtitles Overhaul (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -384,7 +384,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | AST extraction: 815/815 uncached files, no topology drift detected, updated cleanly |
 | Curriculum Consistency | 72 lessons across `content/m1.json` through `m12.json`, `content/lessons/*.json`, `content/enriched/*.json`, `data/curriculum/enriched/*.json`, and `script/update-lesson-titles.ts` synchronized with unique, concise titles and non-redundant, descriptive subtitles. `src/app/course/page.tsx` styled with `line-clamp-2` for crisp, uncluttered card layouts on desktop and mobile. |
 
-## Addendum — 2026-09-28 Reconfigure Study Timers, Quiz Budgets, and Lesson/Project Completion Economy (executed 2026-09-28)
+## Addendum, 2026-09-28 Reconfigure Study Timers, Quiz Budgets, and Lesson/Project Completion Economy (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -398,7 +398,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Rebuilt: 6,243 nodes, 14,030 edges, 412 communities |
 | Verification Details | 1) Cheat Sheet study timer set to 2 min production target, 30s dev cap, +3 XP award.<br/>2) Docs study timer set to 2 min production target, 30s dev cap, +5 XP award.<br/>3) Quizzes and Module Exams set to 15s per question countdown timer and dev cap.<br/>4) 20 non-project lessons with 45m reduced to 15m; dev study timer cap set to 30s.<br/>5) Lesson completion awards +5 XP for regular lessons and +10 XP for project lessons. |
 
-## Addendum — 2026-09-28 Enrich Lessons 1–3 with Guided Labs, Interactive Quiz Booster, and Topic FAQs (executed 2026-09-28)
+## Addendum, 2026-09-28 Enrich Lessons 1–3 with Guided Labs, Interactive Quiz Booster, and Topic FAQs (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -411,7 +411,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Rebuilt: 6,241 nodes, 14,026 edges, 415 communities |
 | Interactive Verification | All 3 lessons (`what-is-python`, `first-program`, `syntax-comments`) verified with: <br/>1) 3 Guided Hands-on Labs with tier badges, instructions, expandable hints, runnable CodeCards, revealable model solutions with copy buttons, and common mistakes;<br/>2) Interactive 7-question Quiz Booster with Q1–Q7 stepper, instant correctness feedback, code snippets, and explanations;<br/>3) 4 topic-specific FAQ cards in Study Guide;<br/>4) Zero cross-lesson content leakage. |
 
-## Addendum — 2026-09-27 Dedicated Bespoke UI for Lesson: Python Syntax, Indentation & Comments (executed 2026-09-27)
+## Addendum, 2026-09-27 Dedicated Bespoke UI for Lesson: Python Syntax, Indentation & Comments (executed 2026-09-27)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -424,7 +424,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Rebuilt: 6,241 nodes, 14,026 edges, 415 communities |
 | Visual & Functional Verification | `/lesson/syntax-comments` renders the complete bespoke layout matching `/lesson/what-is-python`: Peter van Rossum/ABC lineage, nesting hierarchy mental model, C/Java vs Python significant whitespace contrast, interactive token inspector for block syntax & indentation, 4-stage CPython PyTokenizer stepper & flow diagram, layout matrix, 6 essential syntax recipes, 3 worked walkthroughs, 6 common pitfalls with side-by-side bug/fix cards, 4 real-world systems, Dropbox 4M-line codebase case study, 2 practice tasks, concept review, search & built-in docs hub, and action bridge |
 
-## Addendum — 2026-09-27 Dedicated Bespoke UI for Lesson: Your First Python Program (executed 2026-09-27)
+## Addendum, 2026-09-27 Dedicated Bespoke UI for Lesson: Your First Python Program (executed 2026-09-27)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -437,7 +437,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | Rebuilt: 6,237 nodes, 14,008 edges, 424 communities |
 | Visual & Functional Verification | `/lesson/first-program` renders the complete bespoke layout matching `/lesson/what-is-python`: Postal dispatch mental model, Java/C++ vs Python contrast, interactive token inspector for `print()`, 4-stage CPython stepper & flow diagram, output matrix, 3 worked walkthroughs, 7 common pitfalls, 4 real-world systems, Netflix Titus case study, 2 practice tasks, concept review, search & built-in docs hub, and action bridge |
 
-## Addendum — 2026-09-27 Generalize Enriched Lesson View Across All 71 Lessons (executed 2026-09-27)
+## Addendum, 2026-09-27 Generalize Enriched Lesson View Across All 71 Lessons (executed 2026-09-27)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -451,7 +451,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `graphify update .` | 6,233 nodes, 13,989 edges, 424 communities updated |
 | Runtime Verification | Verified `/lesson/variables-constants`, `/lesson/lists`, and `/lesson/what-is-python` render theme, icons, badges, sticky nav, worked examples, common pitfalls, practice tasks, and FAQ identically |
 
-## Addendum — 2026-09-27 Lesson V3 Canonicalization & V1/V2 Removal (executed 2026-09-27)
+## Addendum, 2026-09-27 Lesson V3 Canonicalization & V1/V2 Removal (executed 2026-09-27)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 
@@ -463,7 +463,7 @@ Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `pnpm vitest run tests/security/answer-key-boundary.test.tsx` | 3 tests pass |
 | `pnpm test` | 110 test files passed, 829 tests passed (100% pass) |
 
-## Addendum — 2026-09-26 Phase 4 (executed 2026-09-26)
+## Addendum, 2026-09-26 Phase 4 (executed 2026-09-26)
 
 Branch `mvp/phase-4-ui` from `df478d3`, Windows, Node 24, pnpm 12.6.0, Wrangler 4.138.0. Run by the agent against the local production build (`script/e2e-server.mjs`, synthetic seeded database, test admin), except where a suite starts its own server.
 
@@ -473,16 +473,16 @@ Branch `mvp/phase-4-ui` from `df478d3`, Windows, Node 24, pnpm 12.6.0, Wrangler 
 | axe `color-contrast`, 33 routes, both themes | 25 light routes failing (about 870 nodes; worst 2.57:1), 1 dark route (2 nodes, 4.35:1) | No violations |
 | Tab through the first 40 stops of 33 routes, both themes: focused element without a solid 2px outline or a strong ring | Not run before the change (18 call sites replaced the outline with a 15–40% ring, read from the code) | None; the code editor frame shows a 2px inset outline (its input is an off-screen textarea) |
 | Header, spacer and admin sidebar top at font scale 0.85 / 1 / 1.3 on `/admin` | Not measured before; `h-14`/`top-14` at 1.3 compute to 72.8px under the 56px header | 56px at all three |
-| `pnpm lint --max-warnings=0`, `pnpm typecheck` | — | Pass |
-| `pnpm test` | — | 110 files, 830 tests pass |
-| `pnpm test:a11y` | — | 10 passed |
-| `pnpm test:e2e:critical` (own fresh server) | — | 74 passed |
-| `pnpm test:visual` against the pre-Phase 4 baselines | — | 50 of 160 identical (all dark); 80 light captures differ in color as intended; 30 dark captures differ where intended (phone fixes, code purple, 15.2→15px headings, full-strength muted text, 9→10px labels) or from data the agent's own probes added (admin XP, lesson views); one light capture caught a loading skeleton |
-| `pnpm test:visual:update`, then `pnpm test:visual` on a fresh server | — | New baselines recorded; 160 of 160 identical |
+| `pnpm lint --max-warnings=0`, `pnpm typecheck` |, | Pass |
+| `pnpm test` |, | 110 files, 830 tests pass |
+| `pnpm test:a11y` |, | 10 passed |
+| `pnpm test:e2e:critical` (own fresh server) |, | 74 passed |
+| `pnpm test:visual` against the pre-Phase 4 baselines |, | 50 of 160 identical (all dark); 80 light captures differ in color as intended; 30 dark captures differ where intended (phone fixes, code purple, 15.2→15px headings, full-strength muted text, 9→10px labels) or from data the agent's own probes added (admin XP, lesson views); one light capture caught a loading skeleton |
+| `pnpm test:visual:update`, then `pnpm test:visual` on a fresh server |, | New baselines recorded; 160 of 160 identical |
 
 Not measured: text over gradients and images (axe cannot compute it), assistive-technology use, real phones. Pre-Phase 4 baselines were kept outside the repository by the agent for comparison.
 
-## Addendum — 2026-09-26 Phase 3 on staging (executed 2026-09-26)
+## Addendum, 2026-09-26 Phase 3 on staging (executed 2026-09-26)
 
 The owner chose staging (`pylabs-staging.mhasancy.workers.dev`, runner `pylabs-python-runner-staging.mhasancy.workers.dev`) as the deploy target for Phase 3; production (`mahadi.net`, still version `cb394772` of 2026-09-14) was not changed. Staging code is merge `df478d3` (PR #14). Run by the agent unless noted.
 
@@ -500,7 +500,7 @@ The owner chose staging (`pylabs-staging.mhasancy.workers.dev`, runner `pylabs-p
 
 Not verified: the scheduled GitHub monitor run and its failure email (needs the repository secret and `MONITOR_URL` variable), hosted load, production deploy.
 
-## Addendum — 2026-09-25 Phase 2 (executed 2026-09-26)
+## Addendum, 2026-09-25 Phase 2 (executed 2026-09-26)
 
 Branch `mvp/phase-2-security`, Windows, Node 24, pnpm 12.6.0, after `pnpm install` and `pnpm cf:types`. Run locally by the owner unless noted.
 
@@ -516,7 +516,7 @@ Branch `mvp/phase-2-security`, Windows, Node 24, pnpm 12.6.0, after `pnpm instal
 
 Not run in this phase: `pnpm test:visual` comparison, `pnpm build:cf`, `pnpm test:worker`, browser a11y/runner suites. Hosted gates remain open.
 
-## Addendum — 2026-09-25 Phase 1 screenshot baselines (executed 2026-09-25)
+## Addendum, 2026-09-25 Phase 1 screenshot baselines (executed 2026-09-25)
 
 Run by the owner on `mvp/phase-1-design-system` before any styling change (Windows, desktop Chrome 1280px and Pixel 7 412px projects, fresh seeded database per run). These runs prove the harness, not the refactor; the post-refactor comparison is a separate row when it runs.
 
@@ -530,7 +530,7 @@ Run by the owner on `mvp/phase-1-design-system` before any styling change (Windo
 | Follow-up | The footer "PyLabs" word is now masked in `tests/visual/pages.spec.ts`; baselines must be re-recorded once (`pnpm test:visual:update`) before the next style change. |
 | Finding | On the 412px phone project, five pages render wider than the viewport: dashboard 675px, quizzes 618px, practice 552px, lesson 509px, admin files 419px. Not changed; recorded in DESIGN_SYSTEM.md known debt. |
 
-## Addendum — 2026-09-25 Phase 0 (executed 2026-09-25)
+## Addendum, 2026-09-25 Phase 0 (executed 2026-09-25)
 
 Run locally on `mvp/phase-0-hygiene` (Windows, Node 24.19.0, pnpm 12.6.0, frozen lockfile), in CI order, after the timer XP fix (SEC-1), the CI changes, the test-isolation fix and the documentation changes. Nothing was deployed. The CI workflow itself has not run on GitHub yet.
 
@@ -547,7 +547,7 @@ Run locally on `mvp/phase-0-hygiene` (Windows, Node 24.19.0, pnpm 12.6.0, frozen
 | Study-time follow-up (same day, separate worktree) | `pnpm typecheck` and `pnpm lint --max-warnings=0` on the changed files **passed**; `pnpm test` **824 tests in 110 files passed**, including the new `tests/study-time.test.ts` (default 180-second cap, `0` gives full targets, invalid values keep 180). |
 | Not run | Secret scans (the pinned scanners are Linux x86-64 only), `test:a11y`, `test:runner`, `test:e2e`, SBOM generation. The first CI run is the evidence for the new `secrets` job. |
 
-## Addendum — 2026-09-24 remaining audit findings (executed 2026-09-24)
+## Addendum, 2026-09-24 remaining audit findings (executed 2026-09-24)
 
 Run on `claude/tender-wozniak-d47myk` after the fixes for F007 (`e7ad3bd`), F013 (`47d9544`), F016 (`5f6a921`), F018 (`7f282ab`), F019 (`66186c8`) and F021 (`19481df`). Nothing was deployed, and migrations 0026 and 0027 were applied only to local and workerd test databases.
 
@@ -566,7 +566,7 @@ Run on `claude/tender-wozniak-d47myk` after the fixes for F007 (`e7ad3bd`), F013
 
 Each new test fails without its fix. F020's remaining recovery differences are an accepted residual; see the audit table. Not measured: D1 row metrics before and after the leaderboard change (the benchmark fixtures do not include that query), and anything hosted.
 
-## Addendum — 2026-09-24 owner decisions (executed 2026-09-24)
+## Addendum, 2026-09-24 owner decisions (executed 2026-09-24)
 
 Run on `claude/tender-wozniak-d47myk` after `70540af` (daily name penalty), `cb0a2a6` (HSTS `includeSubDomains`) and `88ac55e` (guest coding practice sign-in only), with the frozen lockfile. The decisions are D-15 to D-18 in `docs/decision-log.md`. Nothing was deployed and no migration was applied.
 
@@ -589,7 +589,7 @@ Follow-up the same day:
 - `drive.spec.ts` plus the non-Python `practice.spec.ts` tests, desktop: **18 of 18 passed**, including the new refusal message and the module-page lab lock.
 - The rewritten lab test now completes the basics lessons and quizzes, opens the unlocked lab and runs it. It then fails only at the Python check, because Pyodide cannot load from `cdn.jsdelivr.net` in this session. It still needs a run where the runner assets load; CI does not run the browser suites.
 
-## Addendum — 2026-09-24 audit, Phase 1 completion and Phases 2–3 (executed 2026-09-24)
+## Addendum, 2026-09-24 audit, Phase 1 completion and Phases 2–3 (executed 2026-09-24)
 
 Run on `claude/tender-wozniak-d47myk`, after the F001 history rewrite, with Node 22.22.2, pnpm 12.4.1 and the frozen lockfile. Nothing was deployed and no migration was applied.
 
@@ -624,7 +624,7 @@ Observations for the owner, not changed:
 
 This is local evidence only. It does not show hosted capacity, D1 Row Metrics, replication, alert delivery or assistive-technology behavior.
 
-## Addendum — 2026-09-24 audit, Phase 1 remediation (executed 2026-09-24)
+## Addendum, 2026-09-24 audit, Phase 1 remediation (executed 2026-09-24)
 
 Run on branch `claude/tender-wozniak-d47myk`, based on `08526b3`, with Node 22.22.2 (the repo declares `>=24`; CI uses 24) and pnpm 12.4.1. Dependencies were installed from the frozen lockfile. The remediation itself is recorded in `docs/audit/production-readiness-audit-2026-09-24.md`. No migration, environment, deployment or secret change was made, and nothing was deployed.
 
@@ -672,7 +672,7 @@ E2E failures by cause (desktop run, plus the earlier accounts/learning/profile s
 
 This is local evidence only. It does not show hosted capacity, D1 Row Metrics, replication, alert delivery or assistive-technology behavior.
 
-## Addendum — Phase 3 remediation verification (executed 2026-09-19)
+## Addendum, Phase 3 remediation verification (executed 2026-09-19)
 
 Phase 3 (rate budgets on admin/files/playground/notifications/timer actions + upload/download routes; step-up re-auth on all admin writes, quarantine, feedback deletion, password change and sign-out-all; CF-Connecting-IP-only feedback telemetry; build-time lesson-HTML sanitizer with regenerated bundle; dead-script removal; docs rewrite to 0024/0025 and 12/72/1080 counts; CI Node 24/pnpm 12.4.1; stray postgres external removed). One new devDependency (`sanitize-html`, build-time only, never bundled). No migrations altered; no env/deploy/secret changes.
 
@@ -684,18 +684,18 @@ Phase 3 (rate budgets on admin/files/playground/notifications/timer actions + up
 | `pnpm build:cf` + `pnpm verify:bundle` | **Passed** (1696 files, no native addon/S3/R2-creds). |
 | `pnpm content` | Bundle regenerated deterministically (12 modules · 72 lessons · 1080 questions); sanitizer diff reviewed block-by-block (entity/void-element normalization only; diagram styling preserved). |
 
-## Addendum — Phase 4 local evidence: browser suites + operator procedure (executed 2026-09-19)
+## Addendum, Phase 4 local evidence: browser suites + operator procedure (executed 2026-09-19)
 
 Phase 4 (new `docs/POST_LAUNCH_VALIDATION.md` with gates A–H, owners, and sign-off table). Hosted items (staging deploy, probes, rehearsals, load, rotation) remain operator-side by rule. No application code changed.
 
 | Command / Scope | Actual Result |
 | --- | --- |
-| `pnpm test:a11y` (local prod build + Chromium) | **6 passed, 4 failed** — all 4 failures are the dashboard axe specs, which never authenticate (guest `/dashboard` redirects to `/signin`, so `heatmap` is absent). Pre-existing harness gap, untouched by session work (both files last changed in older infra commits). |
-| `pnpm test:runner` (local Chromium) | **11 passed, 1 failed** — `isolation.spec.ts:207` stream-vs-result race fails consistently here (asserts streamed chunks arrive before `completed` flips on a 0.8s busy loop); spec untouched by session work. Recorded, not loosened. |
+| `pnpm test:a11y` (local prod build + Chromium) | **6 passed, 4 failed**, all 4 failures are the dashboard axe specs, which never authenticate (guest `/dashboard` redirects to `/signin`, so `heatmap` is absent). Pre-existing harness gap, untouched by session work (both files last changed in older infra commits). |
+| `pnpm test:runner` (local Chromium) | **11 passed, 1 failed**`isolation.spec.ts:207` stream-vs-result race fails consistently here (asserts streamed chunks arrive before `completed` flips on a 0.8s busy loop); spec untouched by session work. Recorded, not loosened. |
 | E2E harness note | `script/e2e-server.mjs` exits 1 silently when child processes cannot resolve `pnpm` (`spawnSync` ENOENT; error swallowed). Worked around via manual harness + `E2E_BASE_URL`. Documented in the procedure doc. |
 | `pnpm test` (full unit suite) | Re-verified green during Phase 4 window (no code changes in this phase). |
 
-## Addendum — Phase 2 remediation verification (executed 2026-09-19)
+## Addendum, Phase 2 remediation verification (executed 2026-09-19)
 
 Phase 2 (R-05 bounded file listings with paginated admin deletion; R-06 set-based notification XP marking with identical totals; R-07 bounded username probes + parallel snapshot reads; R-08 additive index-only migration 0025 with rollback companion, validated forward+backward in-memory with EXPLAIN plans; R-09 failure-injection/binding-matrix tests; R-10 refreshed D1 row-read evidence). One new additive migration (0025); no env/deploy/secret changes; applied migrations untouched.
 
@@ -707,7 +707,7 @@ Phase 2 (R-05 bounded file listings with paginated admin deletion; R-06 set-base
 | `pnpm benchmark:d1:reads` | **Passed**; `docs/evidence/d1-row-reads.json` refreshed on current schema (leaderboard 15/15, practice/quizzes 11/10, playground 1/1, feed 94/20). |
 | 0025 forward/backward validation | All 25 migrations apply in order in-memory; 6 indexes created; rank query uses `learning_stats_rank`, files uses covering index; rollback drops all 6, tables intact. |
 
-## Addendum — Phase 1 remediation verification (executed 2026-09-19)
+## Addendum, Phase 1 remediation verification (executed 2026-09-19)
 
 Phase 1 (R-01 answer-key stripping on 3 pages; R-02 timer badge copy to 3 min; R-03 sitemap exam URLs; R-04 dead quiz links; R-00 reconcile). No migrations, env, deploy, or secret changes. Note: the quiz economy has since moved to first-attempt-only +2/−2/+10 under migration 0024, and timer budgets are consistently 180s client+server; the Phase 1 timer work therefore corrected labels, not budgets.
 
@@ -719,7 +719,7 @@ Phase 1 (R-01 answer-key stripping on 3 pages; R-02 timer badge copy to 3 min; R
 | `pnpm build:cf` + `pnpm verify:bundle` | **Passed** (Worker saved; 1696 files verified, no native addon/S3/R2-creds). |
 | Secret scan | Still BLOCKED (pinned scanner binaries absent; network install refused). |
 
-## Addendum — v3 view-mode toggle selection clarity (executed 2026-09-19)
+## Addendum, v3 view-mode toggle selection clarity (executed 2026-09-19)
 
 The Interactive Focus / Full Comparison Table toggle used a transparent unselected state, so the unselected option read as plain text; the Interactive Stepper / Complete 4-Stage Flow toggle was weaker still (raised card vs subtle container). All four options are now always bordered (filled primary when selected, outlined card when not) with no layout shift on toggle; `aria-pressed` was already present.
 
@@ -729,9 +729,9 @@ The Interactive Focus / Full Comparison Table toggle used a transparent unselect
 | `pnpm exec tsc --noEmit` | **Passed.** |
 | ESLint on touched files | **Passed** with 0 errors and 0 warnings. |
 
-## Addendum — P2+P3 follow-up: quiz economy copy, countdown clamp, failing-example framing, runner/app CSP, auto-complete timers, name normalization, q7 reword, lock card (executed 2026-09-19)
+## Addendum, P2+P3 follow-up: quiz economy copy, countdown clamp, failing-example framing, runner/app CSP, auto-complete timers, name normalization, q7 reword, lock card (executed 2026-09-19)
 
-All ten approved items implemented, no migration/dependency/secret/runner-protocol change except an additive runner `style-src` (no test pins the exact CSP). Quiz UI/docs/XP page now state the real rules (+5 per improved answer, +15 first perfect, 0 for wrong/retakes, 30s/question, no +50 exam bonus, +1 worked examples); the dead +2/−2/+10 calculator, its type and constants were removed. The countdown clamps into the issued budget against device-clock skew; failing runs are labeled as earning no XP; lesson timers auto-complete and hold at 100%; display names normalize per word (incl. hyphen/apostrophe segments) in self-service and admin paths; strings-q7 asks which line throws its result away (content bundle regenerated); locked quizzes explain the prerequisite path. bf-cache diagnosis: all 3 Lighthouse failure reasons are the global `private, no-store` policy (HTML + flight payloads) — required for authenticated content, so no change; documented as a deliberate privacy trade-off.
+All ten approved items implemented, no migration/dependency/secret/runner-protocol change except an additive runner `style-src` (no test pins the exact CSP). Quiz UI/docs/XP page now state the real rules (+5 per improved answer, +15 first perfect, 0 for wrong/retakes, 30s/question, no +50 exam bonus, +1 worked examples); the dead +2/−2/+10 calculator, its type and constants were removed. The countdown clamps into the issued budget against device-clock skew; failing runs are labeled as earning no XP; lesson timers auto-complete and hold at 100%; display names normalize per word (incl. hyphen/apostrophe segments) in self-service and admin paths; strings-q7 asks which line throws its result away (content bundle regenerated); locked quizzes explain the prerequisite path. bf-cache diagnosis: all 3 Lighthouse failure reasons are the global `private, no-store` policy (HTML + flight payloads), required for authenticated content, so no change; documented as a deliberate privacy trade-off.
 
 | Command / Scope | Actual Result |
 | --- | --- |
@@ -740,9 +740,9 @@ All ten approved items implemented, no migration/dependency/secret/runner-protoc
 | ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
 | `pnpm content` | Regenerated `src/content/bundle.json` (12 modules · 72 lessons · 1080 quiz questions); q7 text verified in bundle. |
 
-## Addendum — P1 reward fixes: lesson-XP ordering and practice-schema rejection (executed 2026-09-19)
+## Addendum, P1 reward fixes: lesson-XP ordering and practice-schema rejection (executed 2026-09-19)
 
-Two verified reward-breaking bugs fixed, no migration/dependency/secret/runner-protocol change. (1) `touchLesson` marked completion before checking the award guard, so lesson XP always read back `completed=1` and paid 0 while the client toasted phantom XP — the award now runs exactly once off the atomic 0→1 transition and the toast reports the real `xpAwarded` (already-recorded clicks say so instead). (2) `practiceSubmissionSchema.strict()` rejected the `solutionViewed`/`difficulty` fields every client sends, so all practice saves failed with "Invalid practice attempt" — both fields are now accepted and ignored by pass/fail logic.
+Two verified reward-breaking bugs fixed, no migration/dependency/secret/runner-protocol change. (1) `touchLesson` marked completion before checking the award guard, so lesson XP always read back `completed=1` and paid 0 while the client toasted phantom XP, the award now runs exactly once off the atomic 0→1 transition and the toast reports the real `xpAwarded` (already-recorded clicks say so instead). (2) `practiceSubmissionSchema.strict()` rejected the `solutionViewed`/`difficulty` fields every client sends, so all practice saves failed with "Invalid practice attempt", both fields are now accepted and ignored by pass/fail logic.
 
 | Command / Scope | Actual Result |
 | --- | --- |
@@ -750,7 +750,7 @@ Two verified reward-breaking bugs fixed, no migration/dependency/secret/runner-p
 | `pnpm exec tsc --noEmit` | **Passed.** |
 | ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
 
-## Addendum — Phase C follow-up: scroll progress, BreadcrumbList/FAQ schema, 5 more skeletons (executed 2026-09-18)
+## Addendum, Phase C follow-up: scroll progress, BreadcrumbList/FAQ schema, 5 more skeletons (executed 2026-09-18)
 
 Executed 2026-09-18 in this workspace on Node 24 / pnpm 12.4.1 with the locked dependencies. No migration, dependency, secret, runner-protocol or data-contract change.
 
@@ -761,7 +761,7 @@ Executed 2026-09-18 in this workspace on Node 24 / pnpm 12.4.1 with the locked d
 | ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
 | Production origin correction | All crawler-facing `https://pylabs.org` references (layout metadata/JSON-LD, sitemap/robots fallbacks, `FALLBACK_APP_URL`, `llms.txt`, seo tests) now point at the published `https://mahadi.net`. Lesson-content sample strings (`user@pylabs.org` pedagogy, quiz assertions) intentionally untouched. |
 
-## Addendum — Phase A+B UI/SEO follow-up: back-to-top, canonicals, noindex, llms.txt, debounced search, link check, Lighthouse (executed 2026-09-18)
+## Addendum, Phase A+B UI/SEO follow-up: back-to-top, canonicals, noindex, llms.txt, debounced search, link check, Lighthouse (executed 2026-09-18)
 
 Executed 2026-09-18 in this workspace on Node 24 / pnpm 12.4.1 with the locked dependencies. No migration, dependency, secret, runner-protocol or data-contract change.
 
@@ -778,7 +778,7 @@ Executed 2026-09-18 in this workspace on Node 24 / pnpm 12.4.1 with the locked d
 
 Lighthouse notes: the single best-practices ding is a DevTools inspector-issues entry; `bf-cache` reports 3 failure reasons (under investigation, likely auth/sessioned responses). The `chrome-launcher` temp-cleanup step crashes with EPERM on this Windows host *after* both reports are written; scores above are read from the completed JSON. Browser/assistive-technology visual checks remain operator gates.
 
-## Addendum — v1.9.0 server optimization, centering & device accessibility (executed 2026-09-14)
+## Addendum, v1.9.0 server optimization, centering & device accessibility (executed 2026-09-14)
 
 Executed 2026-09-14 in this workspace on Node 24 / pnpm 12.4.1 with the locked dependencies. v1.9.0 hardens server D1 row reads and request memoization, adds scroll-safe `.page-center` layout engine, gates study timers strictly to authenticated learners, introduces high-fidelity loading skeletons, and enforces mobile gesture bar clearances.
 
@@ -795,7 +795,7 @@ Executed 2026-09-14 in this workspace on Node 24 / pnpm 12.4.1 with the locked d
 
 ---
 
-## Addendum — v1.7.6 interface consistency (executed 2026-09-12)
+## Addendum, v1.7.6 interface consistency (executed 2026-09-12)
 
 Executed 2026-09-12 in this workspace on Node 24 / pnpm 11.19.0 with the locked
 dependencies. v1.7.6 is a presentation-only patch (theme tokens, button variants,
@@ -1084,7 +1084,7 @@ The following results describe earlier source and are retained for comparison. T
 
 ### Earlier v1.7.0 record
 
-## Upload-format update verification — 2026-09-08
+## Upload-format update verification, 2026-09-08
 
 The current upload-format patch passed **525 tests across 68 files**, both TypeScript checks, zero-warning lint, OpenAPI validation and `pnpm verify`. A focused storage/upload/sharing run passed **174 tests across 9 files**. Exact scope and reproduction commands are in [UPLOAD_FORMATS_UPDATE.md](UPLOAD_FORMATS_UPDATE.md). The reports below describe the original P2 release; coverage percentages and browser/hosted evidence were not remeasured for this policy patch.
 
@@ -1180,7 +1180,7 @@ No hosted 1,000/10,000-active-learner ramp/soak test, replica enablement/lag mea
 
 Complete `DEPLOYMENT_CHECKLIST.md` with those operating results before making a launch-capacity decision. The archive includes a per-file SHA-256 manifest; verify the exact ZIP after download rather than relying on a prior package's checksum.
 
-## 2026-10-03 — Scanner-path early 404 and robots.txt edge cache
+## 2026-10-03: Scanner-path early 404 and robots.txt edge cache
 
 | Check | Result |
 |---|---|
@@ -1191,14 +1191,14 @@ Complete `DEPLOYMENT_CHECKLIST.md` with those operating results before making a 
 
 Source for the change: 15,217 rows of the `pylabs-logs` D1 `req_log` table (30 Sep to 3 Oct 2026): 1,273 `exceededCpu` outcomes, 1,200 of them in three scanner bursts on 2 Oct.
 
-## 2026-10-16 — Ladder-content repair and glyph-field verification
+## 2026-10-16: Ladder-content repair and glyph-field verification
 
 Executed in this workspace on Node 24 / pnpm 11.19.0 with the locked dependencies. Vitest exit
 codes were read directly after each command (this shell misreports them through pipelines).
 
 | Command / scope | Actual result |
 | --- | --- |
-| `node script/repair-ladder-content.mjs` (dry run, after apply) | Idempotent: `rebuilt=0, synced=0, clean=72`. The applied run rebuilt 52 corrupted render-selected texts and synced 20 stale mirrors — `--apply` wrote lessons=19, enriched mirrors=19, curriculum mirrors=20 (`what-is-python` existed only as a curriculum mirror). |
+| `node script/repair-ladder-content.mjs` (dry run, after apply) | Idempotent: `rebuilt=0, synced=0, clean=72`. The applied run rebuilt 52 corrupted render-selected texts and synced 20 stale mirrors`--apply` wrote lessons=19, enriched mirrors=19, curriculum mirrors=20 (`what-is-python` existed only as a curriculum mirror). |
 | One-off mirror scans (scratch scripts outside the repo) | `scan-all-mirrors.mjs`: 361 mirror strings scanned, 0 flagged. `scan-block-dups.mjs`: 0 duplicated ladder blocks, 0 mid-word fragments. `validate-guards.mjs` / `validate-html-guards.mjs`: HEAD 52/72 corrupted vs working tree 0/72 for the render-selected text and rendered `concept_html` predicates. |
 | `pnpm convert:blocks` | 72 lessons → 4,584 blocks, 0 errors; `CONVERSION_REPORT.md` regenerated. The 5,945 → 4,584 drop is the triplicated ladder text collapsing, not lost content. |
 | `pnpm test tests/content-sanitizer.test.ts` | 10 tests passed: mirror-slot predicates across all three sources, rendered `concept_html` and blocks floors, generator idempotency over ≥52 ladder lessons, Format-1 paragraph survival, Format-3 comment-in-`<pre>` control, generator source assertions. |
@@ -1215,3 +1215,44 @@ Not executed here: any browser rendering or visual check of the repaired lessons
 field or the landing page; `pnpm test:a11y` / `pnpm test:runner` browser fixtures; the coverage
 gate; `pnpm build:cf` / `pnpm test:worker`; and all hosted measurements. The GlyphField test is
 jsdom only, and the repaired corpus is verified by parse-level predicates, not by rendering.
+
+## 2026-10-17: Lesson meta bar: 3-column layout with internal dividers
+
+Branch `feat/catppuccin-theme`, Windows, uncommitted working tree, existing dev server on
+localhost:3000.
+
+| Check | Result |
+|---|---|
+| `pnpm test tests/theme-tokens.test.ts` | Pass, 6 tests, after each revision. |
+| Browser viewport check, `/lesson/what-is-python`, 1280px, dark theme | Three equal columns with full-height internal hairlines; no outer left/right border. |
+| Browser viewport check, same URL, 390px, dark theme | Meta bar stacks as three hairline-separated rows, no mid-word wrapping. An earlier revision (3 fixed columns at every width) squeezed the text at this width and was replaced. |
+| Browser viewport check, `/lesson/first-program` (shared `LessonHeader`), 1280px | Same 3-column meta bar. |
+
+Not run: `pnpm typecheck`, `pnpm lint`, the full test suite, a11y/browser fixtures, Worker
+build, light theme.
+
+## 2026-10-17: Lesson URL rename to /lesson/introduction-to-python
+
+Branch `feat/catppuccin-theme`, Windows, uncommitted working tree, restarted dev server on
+localhost:3000. Same session as the meta-bar addendum above.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass: 0 errors across app and worker tsconfigs. |
+| `pnpm lint --max-warnings=0` | Pass. |
+| `pnpm test` | Pass: 117 files, 987 tests. |
+| `pnpm verify` | Pass: 150 async query exports; 6 pinned CodeMirror assets; 158 client component graphs without the complete curriculum/answer bank. |
+| `pnpm test tests/seo.test.ts tests/next-config.test.ts tests/link-integrity.test.ts` | Pass, 13 tests. |
+| `curl.exe -s -D - http://localhost:3000/lesson/what-is-python` | `308 Permanent Redirect`, `location: /lesson/introduction-to-python`. Following it lands on the new URL with the query string preserved. |
+| Browser tab opened on `/lesson/what-is-python` | Lands on `/lesson/introduction-to-python`, title "Introduction to Python · PyLabs", no load error. |
+| `GET /lesson/introduction-to-python` | 200. |
+| Server HTML on `/`, `/course`, `/module/basics`, `/search?q=introduction`, `/quiz/what-is-python` | The new slug link(s) render; the old slug does not appear. `/quizzes` shows sign-in buttons for a signed-out learner, so it carries no lesson link in that state. |
+| `GET /sitemap.xml` | Lists `/lesson/introduction-to-python`; old slug absent. |
+| Pinned OpenNext adapter source (4.1.8) | `routingHandler.js` calls `handleRedirects(..., RoutesManifest.redirects)` and `adapters/config/util.js` reads `redirects` from `routes-manifest.json`, so the config redirect is part of the adapter's routing. |
+
+The first dev server kept serving a stale `/course` page and no redirect until it was
+restarted, after which every check above was run fresh.
+
+Not run: `pnpm build:cf` / `verify:bundle` / `test:worker` (the generated Worker serving the
+redirect is not executed evidence), Playwright e2e (PR job), a11y fixtures, light theme,
+hosted checks.

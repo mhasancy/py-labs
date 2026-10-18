@@ -48,7 +48,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     code: "first-lesson",
     title: "First light",
     body: "Finish your first lesson.",
-    icon: "Sparkles",
+    icon: "Sunrise",
     ...count("lessonsCompleted", 1),
   },
   {

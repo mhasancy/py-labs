@@ -32,6 +32,7 @@ import {
 } from "@/content";
 import { Crumbs } from "@/components/crumbs";
 import { currentUser } from "@/lib/session";
+import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientLab } from "@/lib/exercise-projection";
@@ -180,7 +181,7 @@ export default async function ModulePage({
           const quiz = progress.quizzes[`lesson:${lesson.id}`];
           return (
             <li key={lesson.id}>
-              <Link href={`/lesson/${lesson.id}`} className="block h-full">
+              <Link href={lessonHref(lesson.id)} className="block h-full">
                 <Card className="flex h-full gap-3 transition-colors hover:border-primary-border hover:bg-primary-subtle">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-sm font-semibold text-muted-foreground">
                     {position + 1}

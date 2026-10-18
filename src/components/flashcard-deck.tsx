@@ -284,8 +284,8 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                   Prompt
                 </p>
                 {/*
-                  Prompts are authored HTML in the content bundle — some embed a
-                  <pre> code block — so QuizPrompt keeps the same trust boundary
+                  Prompts are authored HTML in the content bundle, some embed a
+                  <pre> code block, so QuizPrompt keeps the same trust boundary
                   while rendering each snippet as a numbered, highlighted block.
                 */}
                 <div className="mt-4 text-left text-xl font-semibold tracking-wide leading-relaxed text-foreground sm:text-2xl">

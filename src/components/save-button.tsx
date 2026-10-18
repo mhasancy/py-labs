@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Bookmark, Sparkles } from "lucide-react";
+import { Bookmark, Zap } from "lucide-react";
 import { toggleSaved } from "@/app/actions/learn";
 import { Button } from "@/components/ui";
 import { emitXpToast } from "@/components/xp-toast";
@@ -66,7 +66,7 @@ export function SaveButton({
           className="absolute -top-7 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-2xs font-bold text-primary-foreground shadow-md animate-in fade-in zoom-in-95 duration-200"
           role="status"
         >
-          <Sparkles size={11} />
+          <Zap size={11} />
           +{xpNotice} XP
         </span>
       ) : null}

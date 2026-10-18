@@ -103,13 +103,13 @@ export function ContextManagersView({ lesson }: { lesson: LessonSummary }) {
     exit: {
       label: "__exit__() Teardown",
       code: "def __exit__(self, exc_type, exc_val, exc_tb):\n    self.file.close()\n    # always runs, even on exception",
-      desc: "When the block ends — normally, via return/break, or via exception — Python guarantees __exit__(exc_type, exc_val, exc_tb) is called for cleanup.",
+      desc: "When the block ends, normally, via return/break, or via exception, Python guarantees __exit__(exc_type, exc_val, exc_tb) is called for cleanup.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     suppress: {
       label: "Exception Suppression",
       code: "def __exit__(self, exc_type, exc_val, exc_tb):\n    if exc_type is FileNotFoundError:\n        return True   # swallow it\n    return False       # propagate everything else",
-      desc: "Returning True from __exit__ tells Python the exception was handled — it's suppressed and execution resumes after the with block. False/None lets it propagate.",
+      desc: "Returning True from __exit__ tells Python the exception was handled, it's suppressed and execution resumes after the with block. False/None lets it propagate.",
       cls: "border-danger-border bg-danger-subtle text-danger-text",
     },
   };
@@ -129,7 +129,7 @@ export function ContextManagersView({ lesson }: { lesson: LessonSummary }) {
       icon: GitBranch,
       color: "text-primary-text",
       items: [
-        { sig: "return True", desc: "Suppresses the active exception — execution resumes right after the with block." },
+        { sig: "return True", desc: "Suppresses the active exception, execution resumes right after the with block." },
         { sig: "return False / None", desc: "Lets the exception continue propagating to outer handlers." },
       ],
     },
@@ -157,10 +157,10 @@ export function ContextManagersView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              Resource leaks — unclosed files, orphaned transactions, retained locks — cause real production instability. The <strong>Context Management Protocol</strong> binds a resource&apos;s lifecycle directly to block scope via {renderCodePills("`with`")}.
+              Resource leaks, unclosed files, orphaned transactions, retained locks, cause real production instability. The <strong>Context Management Protocol</strong> binds a resource&apos;s lifecycle directly to block scope via {renderCodePills("`with`")}.
             </p>
             <p>
-              Python calls {renderCodePills("`__enter__()`")} on setup and <strong>always</strong> calls {renderCodePills("`__exit__(exc_type, exc_val, exc_tb)`")} on teardown — whether the block finished normally, returned early, or raised an exception.
+              Python calls {renderCodePills("`__enter__()`")} on setup and <strong>always</strong> calls {renderCodePills("`__exit__(exc_type, exc_val, exc_tb)`")} on teardown, whether the block finished normally, returned early, or raised an exception.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -198,7 +198,7 @@ export function ContextManagersView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            A context manager is like <strong>a personal assistant who turns on the lights when you enter a meeting room and turns them off when you leave</strong> — even if you leave in a hurry because of a fire drill.
+            A context manager is like <strong>a personal assistant who turns on the lights when you enter a meeting room and turns them off when you leave</strong>, even if you leave in a hurry because of a fire drill.
           </p>
         </div>
 
@@ -221,7 +221,7 @@ export function ContextManagersView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `class AtomicFileSwap:\n    def __enter__(self):\n        print("[SETUP] Preparing atomic write")\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print("[SUCCESS] Committed atomically")\n        return False\n\nwith AtomicFileSwap() as f:\n    print("writing...")`}
-            caption="context_protocol.py — Press 'Run Code' to execute in your browser"
+            caption="context_protocol.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />

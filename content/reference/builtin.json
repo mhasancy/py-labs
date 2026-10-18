@@ -1,7 +1,7 @@
 {
   "category": "builtin",
   "label": "Built-in Functions",
-  "blurb": "Functions Python gives you everywhere — no import needed.",
+  "blurb": "Functions Python gives you everywhere, no import needed.",
   "entries": [
     {
       "id": "builtin-abs",
@@ -1204,7 +1204,7 @@
           "desc": "Optional boolean. If <code>True</code>, the output stream is forcibly flushed immediately without waiting for buffer fills. Defaults to <code>False</code>."
         }
       ],
-      "returns": "<code>None</code> — <code>print()</code> outputs text to the stream but returns no value.",
+      "returns": "<code>None</code>, <code>print()</code> outputs text to the stream but returns no value.",
       "example": "items = [\"Python\", \"3.14\", \"Ready\"]\nprint(*items, sep=\" | \", end=\"!\\n\")\n",
       "output": "Python | 3.14 | Ready!",
       "example2": "for count in [1, 2, 3]:\n    print(count, end=\"... \")\nprint(\"Go!\")\n",

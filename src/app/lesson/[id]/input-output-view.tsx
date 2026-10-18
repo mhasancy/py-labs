@@ -3,22 +3,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  CheckCircle2,
   AlertTriangle,
-  Zap,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Copy,
+  Cpu,
+  Eye,
+  EyeOff,
+  FileText,
   Globe,
   HelpCircle,
   Lightbulb,
-  ArrowRight,
-  Copy,
-  Check,
+  Microscope,
   Sliders,
   XCircle,
-  Sparkles,
-  Eye,
-  EyeOff,
-  ChevronRight,
-  Cpu,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -113,7 +114,7 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
       syntax: "{<expression>:<align><width>}",
       rules: "The '<' operator forces left-alignment across a minimum field width of 6 characters. If the string is shorter than 6 chars, trailing spaces are automatically inserted.",
       underTheHood: "Calls the string's internal formatting slot (string_format in CPython unicodeobject.c). Calculates byte length and allocates a single contiguous buffer with right-padded ASCII spaces.",
-      pitfall: "If the value's length exceeds the specified width (e.g. ticker = 'GOOGLE_HOLDINGS' with :<6), Python will NOT truncate the string—it expands the column, potentially disrupting terminal layouts.",
+      pitfall: "If the value's length exceeds the specified width (e.g. ticker = 'GOOGLE_HOLDINGS' with :<6), Python will NOT truncate the string, it expands the column, potentially disrupting terminal layouts.",
     },
     {
       token: "${price:>9.2f}",
@@ -928,7 +929,7 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
                           {ex.explanation && (
                             <div className="rounded-xl border border-primary-border bg-primary-subtle p-4 space-y-2">
                               <div className="text-xs font-bold text-primary-text flex items-center gap-1.5">
-                                <Sparkles size={14} />
+                                <Microscope size={14} />
                                 <span>Architectural Analysis</span>
                               </div>
                               <div className="text-xs text-foreground leading-relaxed space-y-2">
@@ -1456,7 +1457,7 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
 
           <div className="rounded-2xl border border-border bg-card p-4 space-y-2 shadow-2xs hover:border-highlight-border transition-colors">
             <div className="text-xs font-bold text-highlight-text flex items-center gap-1.5">
-              <Sparkles size={14} />
+              <FileText size={14} />
               <span>Self-Documenting</span>
             </div>
             <p className="text-2xs text-muted-foreground leading-relaxed">

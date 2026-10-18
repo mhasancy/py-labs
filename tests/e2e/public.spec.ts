@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 /**
  * What a visitor sees before signing in: the marketing page, the course
- * outline, search, the exams, and the edges — an unknown address, and the
+ * outline, search, the exams, and the edges, an unknown address, and the
  * routes that hold nothing but a redirect for someone with no session.
  *
  * The header collapses its learning links into a drawer below lg (1024px);

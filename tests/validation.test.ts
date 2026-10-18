@@ -22,7 +22,7 @@ describe("signupSchema", () => {
     confirm: STRONG,
   };
 
-  it("accepts a normal signup — no email required", () => {
+  it("accepts a normal signup, no email required", () => {
     expect(signupSchema.safeParse(base).success).toBe(true);
   });
 

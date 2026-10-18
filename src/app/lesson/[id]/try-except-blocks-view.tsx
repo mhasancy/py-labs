@@ -114,8 +114,8 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
       icon: CheckCircle2,
       color: "text-success-text",
       items: [
-        { sig: "except ValueError:", desc: "Most specific — a value that's the wrong content." },
-        { sig: "except ArithmeticError:", desc: "More general — parent of ZeroDivisionError, OverflowError." },
+        { sig: "except ValueError:", desc: "Most specific, a value that's the wrong content." },
+        { sig: "except ArithmeticError:", desc: "More general, parent of ZeroDivisionError, OverflowError." },
         { sig: "except Exception:", desc: "Broad catch-all fallback, listed last." },
       ],
     },
@@ -124,7 +124,7 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
       icon: XCircle,
       color: "text-danger-text",
       items: [
-        { sig: "except Exception:", desc: "Catches everything first — every clause below this is dead code." },
+        { sig: "except Exception:", desc: "Catches everything first, every clause below this is dead code." },
         { sig: "except ValueError:", desc: "Never reached; Exception above already matched." },
       ],
     },
@@ -152,10 +152,10 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              A full {renderCodePills("`try`")} statement has up to four clauses, each with a precise contract: {renderCodePills("`try`")} runs the risky code, {renderCodePills("`except`")} runs only if a matching exception was raised, {renderCodePills("`else`")} runs only if <strong>no</strong> exception was raised, and {renderCodePills("`finally`")} runs <strong>unconditionally</strong> — success, failure, or even a {renderCodePills("`return`")} inside the block.
+              A full {renderCodePills("`try`")} statement has up to four clauses, each with a precise contract: {renderCodePills("`try`")} runs the risky code, {renderCodePills("`except`")} runs only if a matching exception was raised, {renderCodePills("`else`")} runs only if <strong>no</strong> exception was raised, and {renderCodePills("`finally`")} runs <strong>unconditionally</strong>, success, failure, or even a {renderCodePills("`return`")} inside the block.
             </p>
             <p>
-              Keeping the {renderCodePills("`try`")} block narrow — wrapping only the one call that can actually fail — means an unrelated bug elsewhere in the function is never accidentally swallowed by a broad {renderCodePills("`except`")}.
+              Keeping the {renderCodePills("`try`")} block narrow, wrapping only the one call that can actually fail, means an unrelated bug elsewhere in the function is never accidentally swallowed by a broad {renderCodePills("`except`")}.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -189,7 +189,7 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            {renderCodePills("`try`/`except`/`else`/`finally`")} is like <strong>a restaurant kitchen order ticket</strong>: {renderCodePills("`try`")} cooks the dish, {renderCodePills("`except`")} handles a burnt dish by remaking it, {renderCodePills("`else`")} plates it only if it came out right, and {renderCodePills("`finally`")} always wipes down the station — whether the dish succeeded or had to be thrown out.
+            {renderCodePills("`try`/`except`/`else`/`finally`")} is like <strong>a restaurant kitchen order ticket</strong>: {renderCodePills("`try`")} cooks the dish, {renderCodePills("`except`")} handles a burnt dish by remaking it, {renderCodePills("`else`")} plates it only if it came out right, and {renderCodePills("`finally`")} always wipes down the station, whether the dish succeeded or had to be thrown out.
           </p>
         </div>
 
@@ -210,7 +210,7 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `def process_payment(amount, balance):\n    try:\n        if amount <= 0:\n            raise ValueError("Non-positive amount")\n        new_balance = balance - amount\n    except ValueError as err:\n        print("Failure path:", err)\n        return balance\n    else:\n        print("Success path")\n        return new_balance\n    finally:\n        print("Cleanup always runs")`}
-            caption="four_clause_paths.py — Press 'Run Code' to execute in your browser"
+            caption="four_clause_paths.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -254,7 +254,7 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="good" className="text-3xs">Cleanup</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Runs even if {renderCodePills("`try`")} or {renderCodePills("`except`")} contains a {renderCodePills("`return`")} — never put a competing {renderCodePills("`return`")} inside {renderCodePills("`finally`")} itself.
+                Runs even if {renderCodePills("`try`")} or {renderCodePills("`except`")} contains a {renderCodePills("`return`")}, never put a competing {renderCodePills("`return`")} inside {renderCodePills("`finally`")} itself.
               </p>
             </div>
           </div>
@@ -334,7 +334,7 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <p className="text-xs text-muted-foreground leading-relaxed pt-2 border-t border-border-subtle">
-            Note: {renderCodePills("`else`")} and {renderCodePills("`except`")} are mutually exclusive for a given try — only one of them ever runs per execution. {renderCodePills("`finally`")} always runs regardless of which path was taken.
+            Note: {renderCodePills("`else`")} and {renderCodePills("`except`")} are mutually exclusive for a given try, only one of them ever runs per execution. {renderCodePills("`finally`")} always runs regardless of which path was taken.
           </p>
         </div>
       </section>
@@ -379,7 +379,7 @@ export function TryExceptBlocksView({ lesson }: { lesson: LessonSummary }) {
             Why except Handler Order Matters
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Python checks {renderCodePills("`except`")} clauses top to bottom and stops at the first match — order from most specific to most general, or later clauses become unreachable dead code.
+            Python checks {renderCodePills("`except`")} clauses top to bottom and stops at the first match, order from most specific to most general, or later clauses become unreachable dead code.
           </p>
         </div>
 

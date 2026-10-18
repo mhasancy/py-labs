@@ -3,22 +3,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  CheckCircle2,
   AlertTriangle,
-  Zap,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Copy,
+  Cpu,
+  Eye,
+  EyeOff,
   Globe,
   HelpCircle,
   Lightbulb,
-  ArrowRight,
-  Copy,
-  Check,
+  Microscope,
   Sliders,
   XCircle,
-  Sparkles,
-  Eye,
-  EyeOff,
-  ChevronRight,
-  Cpu,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -282,7 +282,7 @@ export function OperatorPrecedenceView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm text-foreground leading-relaxed space-y-3 font-normal">
             <p>
-              When a program calculates an expression containing multiple operators—such as calculating compound mortgage interest, evaluating flight computer telemetry, or processing an edge firewall rule—the interpreter cannot guess execution order. It must adhere to a mathematically rigorous, deterministic ranking: <strong>operator precedence</strong>.
+              When a program calculates an expression containing multiple operators, such as calculating compound mortgage interest, evaluating flight computer telemetry, or processing an edge firewall rule, the interpreter cannot guess execution order. It must adhere to a mathematically rigorous, deterministic ranking: <strong>operator precedence</strong>.
             </p>
             <p>
               While elementary school arithmetic teaches <strong>PEMDAS</strong> (Parentheses, Exponents, Multiplication, Division, Addition, Subtraction), Python implements a much broader, formal 12-tier hierarchy across all arithmetic, bitwise, comparison, membership, identity, and logical operators.
@@ -345,7 +345,7 @@ export function OperatorPrecedenceView({ lesson }: { lesson: LessonSummary }) {
             <span>Think of it like this: The Airport Boarding Priority Protocol</span>
           </div>
           <p className="text-xs sm:text-sm text-foreground leading-relaxed">
-            Think of operator precedence like an airline boarding gate. First-class passengers with VIP tickets (<strong>Parentheses</strong>) board the aircraft cabin first and take their seats before anyone else enters the jet bridge. Next, platinum travelers (<strong>Exponentiation &amp; Unary Signs</strong>) board, followed by business class (<strong>Multiplication &amp; Division</strong>) and economy rows (<strong>Addition &amp; Comparisons</strong>). Finally, standby travelers (<strong>Logical OR / AND</strong>) only get called if seats remain open—just like short-circuit evaluation skips unnecessary branches if an outcome is already sealed!
+            Think of operator precedence like an airline boarding gate. First-class passengers with VIP tickets (<strong>Parentheses</strong>) board the aircraft cabin first and take their seats before anyone else enters the jet bridge. Next, platinum travelers (<strong>Exponentiation &amp; Unary Signs</strong>) board, followed by business class (<strong>Multiplication &amp; Division</strong>) and economy rows (<strong>Addition &amp; Comparisons</strong>). Finally, standby travelers (<strong>Logical OR / AND</strong>) only get called if seats remain open, just like short-circuit evaluation skips unnecessary branches if an outcome is already sealed!
           </p>
         </div>
 
@@ -379,7 +379,7 @@ export function OperatorPrecedenceView({ lesson }: { lesson: LessonSummary }) {
                 <span>Python Value-Preserving Short-Circuiting</span>
               </div>
               <p className="text-muted-foreground leading-relaxed text-2xs">
-                Python&apos;s <code>and</code> and <code>or</code> operators do <strong>not</strong> return a bool—they return the actual deciding operand object! This enables idiomatic fallback assignments like <code>user_name = input_name or &quot;Guest&quot;</code>, backed by universal truthiness protocols.
+                Python&apos;s <code>and</code> and <code>or</code> operators do <strong>not</strong> return a bool, they return the actual deciding operand object! This enables idiomatic fallback assignments like <code>user_name = input_name or &quot;Guest&quot;</code>, backed by universal truthiness protocols.
               </p>
               <div className="rounded-lg bg-card p-2 font-mono text-3xs text-foreground border border-border">
                 {`# Python: Short-circuit returns deciding operand\nuser_name = input_name or "Guest"\nif users:  # Non-empty list evaluates truthy\n    process_batch(users)`}
@@ -928,7 +928,7 @@ export function OperatorPrecedenceView({ lesson }: { lesson: LessonSummary }) {
                           {ex.explanation && (
                             <div className="rounded-xl border border-primary-border bg-primary-subtle p-4 space-y-2">
                               <div className="text-xs font-bold text-primary-text flex items-center gap-1.5">
-                                <Sparkles size={14} />
+                                <Microscope size={14} />
                                 <span>Architectural Analysis</span>
                               </div>
                               <div className="text-xs text-foreground leading-relaxed space-y-2">
@@ -1456,7 +1456,7 @@ export function OperatorPrecedenceView({ lesson }: { lesson: LessonSummary }) {
 
           <div className="rounded-2xl border border-border bg-card p-4 space-y-2 shadow-2xs hover:border-highlight-border transition-colors">
             <div className="text-xs font-bold text-highlight-text flex items-center gap-1.5">
-              <Sparkles size={14} />
+              <Cpu size={14} />
               <span>PyObject_IsTrue</span>
             </div>
             <p className="text-2xs text-muted-foreground leading-relaxed">

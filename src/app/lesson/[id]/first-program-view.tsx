@@ -3,28 +3,28 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Clock,
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Globe,
-  Server,
-  Code2,
-  HelpCircle,
-  Lightbulb,
-  Copy,
-  Check,
-  Sliders,
   ArrowDown,
-  XCircle,
-  Sparkles,
-  ListChecks,
+  Check,
+  CheckCircle2,
+  Clock,
+  Code,
+  Code2,
+  Copy,
+  Cpu,
   Eye,
   EyeOff,
-  Cpu,
-  Code,
+  Globe,
+  HelpCircle,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Server,
+  Sliders,
+  Target,
+  Terminal,
+  XCircle,
+  Zap,
 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
@@ -388,7 +388,7 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Compare how languages like C++ or Java demand 5 lines of class setup just to print a greeting—while Python accomplishes it in a single readable sentence:
+            Compare how languages like C++ or Java demand 5 lines of class setup just to print a greeting, while Python accomplishes it in a single readable sentence:
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
@@ -434,7 +434,7 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
           {/* Interactive CodeCard Runner */}
           <CodeCard
             code={`print("Hello, World!")\nprint("Welcome to your first Python program!")`}
-            caption="hello_world.py — Press 'Run Code' to execute in your browser"
+            caption="hello_world.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={`Hello, World!\nWelcome to your first Python program!\n`}
           />
@@ -1788,7 +1788,7 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                 Step-by-Step Guided Coding Labs
               </h2>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-subtle px-3 py-1 text-xs font-semibold text-success-text">
-                <Sparkles size={12} />
+                <Target size={12} />
                 3 Structured Challenges
               </span>
             </div>

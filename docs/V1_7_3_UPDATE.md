@@ -1,4 +1,4 @@
-# v1.7.3 update — continuous Python input
+# v1.7.3 update, continuous Python input
 
 Date: 2026-09-08. This release replaces the earlier input replay behavior with a continuing Python execution on browsers that support the required suspension mechanism. It also keeps preparation of the next unused interpreter from changing the learner's completed-run status.
 

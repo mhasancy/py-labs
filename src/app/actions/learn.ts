@@ -10,6 +10,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { lessonHref } from "@/lib/lesson-url";
 import { AssessmentError, recordPractice, finalizeReview } from "@/lib/assessment";
 import { submitQuiz as submitIssuedQuiz } from "@/actions/quiz-submit";
 import type { AssessmentResult } from "@/lib/assessment-contract";
@@ -80,7 +81,7 @@ export async function touchLesson(
   if (parsed.data.completed) {
     // Refresh every surface that displays lesson progress. The literal lesson
     // path also refreshes its header badge in the same Server Action response.
-    revalidatePath(`/lesson/${lesson.id}`);
+    revalidatePath(lessonHref(lesson.id));
     revalidatePath(`/module/${courseModule.id}`);
     revalidatePath("/course");
     revalidatePath("/practice");

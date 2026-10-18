@@ -1,4 +1,4 @@
-# v1.7.4 update — quiz feedback and steadier execution
+# v1.7.4 update, quiz feedback and steadier execution
 
 Date: 2026-09-08. This patch addresses the reported quiz selection/result feedback, missing XP award, Playground flashing and clipped administrator sidebar control. It preserves server-scored assessments and the independent Python execution origin. Audit references are §6 execution isolation, §7 execution overhead and §10 learner feedback/accessibility; the original Markdown audit has no stable page numbers.
 

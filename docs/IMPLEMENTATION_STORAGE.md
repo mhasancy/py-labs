@@ -1,4 +1,4 @@
-# Storage implementation — audit sections 1, 2, 3, 7, 9 and 10
+# Storage implementation, audit sections 1, 2, 3, 7, 9 and 10
 
 The source audit is Markdown and has no stable page numbering. References below use its section headings and original source locations, not invented page numbers.
 

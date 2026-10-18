@@ -1,4 +1,4 @@
-# Accessibility implementation and acceptance record — v1.9.0
+# Accessibility implementation and acceptance record, v1.9.0
 
 ## v1.9.0 Device Accessibility, Gesture Safety & Viewport Centering
 

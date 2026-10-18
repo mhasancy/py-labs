@@ -142,7 +142,7 @@ export function ErrorsExceptionsView({ lesson }: { lesson: LessonSummary }) {
     KeyboardInterrupt: {
       label: "KeyboardInterrupt",
       parent: "BaseException",
-      desc: "Raised on Ctrl+C. It inherits directly from BaseException, not Exception — a bare except Exception: never catches it.",
+      desc: "Raised on Ctrl+C. It inherits directly from BaseException, not Exception, a bare except Exception: never catches it.",
       catches: "except BaseException:",
       activeCls: "border-danger-border bg-danger-subtle ring-2 ring-danger-border text-danger-text",
       pillCls: "border-danger-border bg-danger-subtle text-danger-text",
@@ -198,10 +198,10 @@ export function ErrorsExceptionsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              A {renderCodePills("`SyntaxError`")} is caught by Python&apos;s parser <strong>before</strong> a single line executes — a missing colon, an unmatched parenthesis, or bad indentation. It can never be caught with {renderCodePills("`try`")}/{renderCodePills("`except`")} inside the same file, because the file never starts running.
+              A {renderCodePills("`SyntaxError`")} is caught by Python&apos;s parser <strong>before</strong> a single line executes, a missing colon, an unmatched parenthesis, or bad indentation. It can never be caught with {renderCodePills("`try`")}/{renderCodePills("`except`")} inside the same file, because the file never starts running.
             </p>
             <p>
-              A runtime exception is different: the code is syntactically valid, parses fine, and starts executing — then something goes wrong while it runs, like dividing by zero or looking up a missing dictionary key. These <strong>can</strong> be intercepted, inspected, and handled gracefully.
+              A runtime exception is different: the code is syntactically valid, parses fine, and starts executing, then something goes wrong while it runs, like dividing by zero or looking up a missing dictionary key. These <strong>can</strong> be intercepted, inspected, and handled gracefully.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -232,7 +232,7 @@ export function ErrorsExceptionsView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            A {renderCodePills("`SyntaxError`")} is like a <strong>typo in a recipe</strong> that stops you before you even start cooking. A runtime exception is like the <strong>oven catching fire mid-bake</strong> — the recipe was valid, but something went wrong while following it, and you can still grab the fire extinguisher.
+            A {renderCodePills("`SyntaxError`")} is like a <strong>typo in a recipe</strong> that stops you before you even start cooking. A runtime exception is like the <strong>oven catching fire mid-bake</strong>, the recipe was valid, but something went wrong while following it, and you can still grab the fire extinguisher.
           </p>
         </div>
 
@@ -253,7 +253,7 @@ export function ErrorsExceptionsView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `try:\n    quotient = 10 / 0\nexcept ZeroDivisionError as err:\n    print("Runtime exception caught:", err)\n\nprint("Exception class name:", type(err).__name__)\nprint("Is it an ArithmeticError?", isinstance(err, ArithmeticError))`}
-            caption="syntax_vs_runtime.py — Press 'Run Code' to execute in your browser"
+            caption="syntax_vs_runtime.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -270,7 +270,7 @@ export function ErrorsExceptionsView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="primary" className="text-3xs">Root class</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                The root of every exception. Almost nothing should ever catch this directly — catch {renderCodePills("`Exception`")} instead.
+                The root of every exception. Almost nothing should ever catch this directly, catch {renderCodePills("`Exception`")} instead.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">

@@ -8,7 +8,7 @@
  * hidden `name` value rather than changing the persistence contract.
  */
 import { useEffect, useActionState, useState } from "react";
-import { AlertCircle, AlertTriangle, Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, AlertTriangle, Loader2, Zap } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
 import { UserHandle } from "@/components/user-handle";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";
@@ -122,7 +122,7 @@ export function ProfileNameForm({
           </div>
         ) : isMeaningful ? (
           <p className="mt-1.5 flex items-center gap-1.5 text-xs text-success-text font-medium">
-            <Sparkles size={13} /> Meaningful first &amp; last name (+20 XP award on first set)
+            <Zap size={13} /> Meaningful first &amp; last name (+20 XP award on first set)
           </p>
         ) : fullName.length >= 4 ? (
           <div className="mt-2 rounded-lg border border-warning-border bg-warning-subtle p-3 text-xs text-foreground space-y-2">

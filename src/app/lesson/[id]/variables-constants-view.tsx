@@ -3,27 +3,28 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Clock,
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Globe,
-  Server,
-  Code2,
-  HelpCircle,
   Bug,
-  Lightbulb,
-  Copy,
   Check,
-  Sliders,
-  XCircle,
-  Sparkles,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardCheck,
+  Clock,
+  Code2,
+  Copy,
+  Cpu,
   Eye,
   EyeOff,
-  ChevronRight,
-  Cpu,
+  Globe,
+  HelpCircle,
+  Layers,
+  Lightbulb,
+  Server,
+  Sliders,
+  Target,
+  Terminal,
+  XCircle,
+  Zap,
 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
@@ -300,7 +301,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               In traditional programming languages like C, C++, or Java, declaring a variable reserves a <strong>fixed, physical memory locker</strong> of a specific byte size (such as 4 bytes for an integer). You cannot fit a string into an integer locker, and the variable name permanently identifies that physical slot in RAM.
             </p>
             <p>
-              In Python, conceived by <strong>Guido van Rossum</strong>, variables work on a fundamentally different paradigm known as <strong>dynamic object reference binding</strong>. Objects—whether numbers, strings, or complex data structures—live independently on the heap as self-contained {renderCodePills("`PyObject`")} records. Variables in Python are merely <strong>lightweight name tags</strong> (pointers) bound to those objects.
+              In Python, conceived by <strong>Guido van Rossum</strong>, variables work on a fundamentally different paradigm known as <strong>dynamic object reference binding</strong>. Objects, whether numbers, strings, or complex data structures, live independently on the heap as self-contained {renderCodePills("`PyObject`")} records. Variables in Python are merely <strong>lightweight name tags</strong> (pointers) bound to those objects.
             </p>
             <p>
               Technically, computer scientists describe Python variable architecture through three foundational pillars:
@@ -385,7 +386,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Compare how statically typed languages demand explicit type declarations and clunky temporary variables just to swap values—while Python accomplishes dynamic binding and swaps in a single expressive line:
+            Compare how statically typed languages demand explicit type declarations and clunky temporary variables just to swap values, while Python accomplishes dynamic binding and swaps in a single expressive line:
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
@@ -424,7 +425,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 </div>
               </div>
               <p className="text-xs text-foreground font-medium">
-                Dynamic reference swapping via implicit tuple packing—no temp variable needed!
+                Dynamic reference swapping via implicit tuple packing, no temp variable needed!
               </p>
             </div>
           </div>
@@ -432,7 +433,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           {/* Interactive CodeCard Runner */}
           <CodeCard
             code={`# Python simultaneous assignment and reference swap\nx, y = 100, 200\nprint(f"Before swap: x={x}, y={y}")\n\nx, y = y, x  # Swaps pointers atomically!\nprint(f"After swap:  x={x}, y={y}")`}
-            caption="variable_swap.py — Press 'Run Code' to execute in your browser"
+            caption="variable_swap.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={`Before swap: x=100, y=200\nAfter swap:  x=200, y=100\n`}
           />
@@ -1530,7 +1531,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 Step-by-Step Guided Coding Labs
               </h2>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-subtle px-3 py-1 text-xs font-semibold text-success-text">
-                <Sparkles size={12} />
+                <Target size={12} />
                 {guidedExercises.length} Structured Challenges
               </span>
             </div>
@@ -1960,7 +1961,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
         {keyTakeaways.length > 0 ? (
           <div className="rounded-3xl border border-primary-border bg-primary-subtle p-6 sm:p-8 space-y-4 shadow-xs mt-6">
             <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
-              <Sparkles size={14} /> Architectural Review Points:
+              <ClipboardCheck size={14} /> Architectural Review Points:
             </span>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
               {keyTakeaways.map((point: string, pIdx: number) => (

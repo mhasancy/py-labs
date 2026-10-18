@@ -1,5 +1,6 @@
 import bundle from "./bundle.json";
 import { LESSON_LOADERS } from "./lesson-loaders";
+import { lessonHref } from "../lib/lesson-url";
 
 /* ----------------------------------------------------------------- types */
 
@@ -442,7 +443,7 @@ function getSearchDocs(): Promise<SearchDoc[]> {
       ...lessonDocs.map((lesson) => ({
         kind: "lesson" as const,
         id: lesson.id,
-        href: `/lesson/${lesson.id}`,
+        href: lessonHref(lesson.id),
         title: lesson.title,
         subtitle: lesson.subtitle,
         haystack: lesson.haystack,

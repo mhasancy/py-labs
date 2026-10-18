@@ -97,19 +97,19 @@ export function MethodsClassStaticView({ lesson }: { lesson: LessonSummary }) {
     instance: {
       label: "Instance method",
       code: "class ServerNode:\n  def ping(self):\n    return f'pinging {self.host}'",
-      desc: "Takes self implicitly — operates on one specific instance's data. This is the default and by far the most common method type.",
+      desc: "Takes self implicitly, operates on one specific instance's data. This is the default and by far the most common method type.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     classmethod: {
       label: "@classmethod",
       code: "@classmethod\ndef from_config(cls, cfg):\n  return cls(cfg['host'])",
-      desc: "Takes cls implicitly instead of self — can create instances via cls(...), which correctly supports subclasses too. Often used as an alternative constructor.",
+      desc: "Takes cls implicitly instead of self, can create instances via cls(...), which correctly supports subclasses too. Often used as an alternative constructor.",
       cls: "border-warning-border bg-warning-subtle text-warning-text",
     },
     staticmethod: {
       label: "@staticmethod",
       code: "@staticmethod\ndef is_valid_host(host):\n  return bool(host)",
-      desc: "Takes no implicit first argument at all — it's just a regular function namespaced inside the class, with no access to self or cls.",
+      desc: "Takes no implicit first argument at all, it's just a regular function namespaced inside the class, with no access to self or cls.",
       cls: "border-highlight-border bg-highlight-subtle text-highlight-text",
     },
   };
@@ -137,7 +137,7 @@ export function MethodsClassStaticView({ lesson }: { lesson: LessonSummary }) {
       icon: Sliders,
       color: "text-highlight-text",
       items: [
-        { sig: "@staticmethod\ndef method(...)", desc: "No implicit first argument — callable on the class or an instance, purely a namespaced helper function." },
+        { sig: "@staticmethod\ndef method(...)", desc: "No implicit first argument, callable on the class or an instance, purely a namespaced helper function." },
       ],
     },
   } as const;
@@ -155,7 +155,7 @@ export function MethodsClassStaticView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              A regular method automatically receives {renderCodePills("`self`")}, the calling instance. A {renderCodePills("`@classmethod`")} instead receives {renderCodePills("`cls`")}, the class itself — useful for alternative constructors. A {renderCodePills("`@staticmethod`")} receives neither; it&apos;s just a plain function that happens to live inside the class&apos;s namespace.
+              A regular method automatically receives {renderCodePills("`self`")}, the calling instance. A {renderCodePills("`@classmethod`")} instead receives {renderCodePills("`cls`")}, the class itself, useful for alternative constructors. A {renderCodePills("`@staticmethod`")} receives neither; it&apos;s just a plain function that happens to live inside the class&apos;s namespace.
             </p>
             <p>
               Under the hood, this distinction is powered by the <strong>descriptor protocol</strong>: functions implement {renderCodePills("`__get__`")}, which is what transforms a plain function attribute into a bound method when accessed through an instance.
@@ -190,7 +190,7 @@ export function MethodsClassStaticView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            An instance method is like <strong>a personal assistant who only knows your calendar</strong>. A classmethod is <strong>the company&apos;s HR department</strong>, able to hire (construct) any new employee (instance) using the company&apos;s own rules. A staticmethod is just <strong>a utility tool kept in the office supply closet</strong> — useful, but unrelated to any specific person or the company&apos;s state.
+            An instance method is like <strong>a personal assistant who only knows your calendar</strong>. A classmethod is <strong>the company&apos;s HR department</strong>, able to hire (construct) any new employee (instance) using the company&apos;s own rules. A staticmethod is just <strong>a utility tool kept in the office supply closet</strong>, useful, but unrelated to any specific person or the company&apos;s state.
           </p>
         </div>
 
@@ -211,7 +211,7 @@ export function MethodsClassStaticView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `class ServerNode:\n    fleet_count = 0\n\n    def __init__(self, host):\n        self.host = host\n        ServerNode.fleet_count += 1\n\n    def ping(self):\n        return f"pinging {self.host}"\n\n    @classmethod\n    def fleet_size(cls):\n        return cls.fleet_count\n\n    @staticmethod\n    def is_valid_host(host):\n        return bool(host)\n\nn = ServerNode("db1")\nprint(n.ping())\nprint(ServerNode.fleet_size())\nprint(ServerNode.is_valid_host("db1"))`}
-            caption="method_flavors.py — Press 'Run Code' to execute in your browser"
+            caption="method_flavors.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -228,7 +228,7 @@ export function MethodsClassStaticView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="primary" className="text-3xs">Instance</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Implicit first argument of a regular method — the specific instance the method was called on.
+                Implicit first argument of a regular method, the specific instance the method was called on.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
@@ -237,7 +237,7 @@ export function MethodsClassStaticView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="warn" className="text-3xs">Class</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Implicit first argument of a classmethod — whichever class the method was actually called through.
+                Implicit first argument of a classmethod, whichever class the method was actually called through.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">

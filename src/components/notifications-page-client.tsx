@@ -3,19 +3,19 @@
 import { useState, useTransition, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
+  ArrowLeft,
   Bell,
   Check,
   CheckCheck,
   ExternalLink,
-  Sparkles,
-  Info,
-  AlertTriangle,
-  MessageSquare,
-  Trash2,
-  ArrowLeft,
-  Filter,
   Eye,
+  Filter,
+  Info,
   LogIn,
+  MessageSquare,
+  Rocket,
+  Trash2,
 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui";
 import { ClientDate } from "@/components/client-date";
@@ -105,7 +105,7 @@ export function NotificationsPageClient({
       case "update":
       case "feature":
         return {
-          icon: <Sparkles size={14} className="text-primary-text" />,
+          icon: <Rocket size={14} className="text-primary-text" />,
           label: type === "feature" ? "New Feature" : "System Update",
           badgeClass: "bg-primary-subtle text-primary-text border-primary-border",
         };

@@ -97,7 +97,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
     iter: {
       label: "iter(obj) -> __iter__",
       code: "stepper = StepRange(0, 10, 3)\n# for-loop calls iter(stepper) first\n# __iter__ returns self",
-      desc: "Any iterable exposes __iter__(), which returns an iterator object — often itself if the class is also the iterator.",
+      desc: "Any iterable exposes __iter__(), which returns an iterator object, often itself if the class is also the iterator.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     next: {
@@ -109,7 +109,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
     stop: {
       label: "Exhaustion -> StopIteration",
       code: "next(stepper)  # keeps going...\n# once current >= stop:\nraise StopIteration",
-      desc: "When there are no more items, __next__ raises StopIteration — the for-loop catches this signal silently to end the loop.",
+      desc: "When there are no more items, __next__ raises StopIteration, the for-loop catches this signal silently to end the loop.",
       cls: "border-danger-border bg-danger-subtle text-danger-text",
     },
   };
@@ -120,7 +120,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
       icon: Repeat,
       color: "text-primary-text",
       items: [
-        { sig: "__iter__(self) -> iterator", desc: "Returns a fresh iterator object every time it's called — list, dict, str, set, and range all implement this." },
+        { sig: "__iter__(self) -> iterator", desc: "Returns a fresh iterator object every time it's called, list, dict, str, set, and range all implement this." },
       ],
     },
     iterator: {
@@ -137,7 +137,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
       icon: Sliders,
       color: "text-highlight-text",
       items: [
-        { sig: "next(it, default)", desc: "Safe consumption pattern — returns default instead of raising StopIteration when exhausted." },
+        { sig: "next(it, default)", desc: "Safe consumption pattern, returns default instead of raising StopIteration when exhausted." },
         { sig: "iter(callable, sentinel)", desc: "Two-argument sentinel form: calls callable() repeatedly until it returns sentinel." },
         { sig: "enumerate(seq, start=N)", desc: "Lazily yields (index, item) pairs without a manual counter variable." },
       ],
@@ -153,14 +153,14 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            Loops Don&apos;t Use Indices — They Use the Iterator Protocol
+            Loops Don&apos;t Use Indices, They Use the Iterator Protocol
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
               A {renderCodePills("`for`")} loop never touches raw indices under the hood. It calls {renderCodePills("`iter(obj)`")} once to get an iterator, then calls {renderCodePills("`next(iterator)`")} repeatedly until it catches a {renderCodePills("`StopIteration`")} exception.
             </p>
             <p>
-              Every iterator is an iterable, but not every iterable is an iterator — a {renderCodePills("`list`")} is iterable, but calling {renderCodePills("`iter(my_list)`")} produces a brand new list-iterator object holding a pointer to the current index.
+              Every iterator is an iterable, but not every iterable is an iterator, a {renderCodePills("`list`")} is iterable, but calling {renderCodePills("`iter(my_list)`")} produces a brand new list-iterator object holding a pointer to the current index.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -192,7 +192,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            An iterator is like <strong>a bookmark in a book</strong>: it knows exactly which page is next, and advancing it gives you one sentence at a time. Once you&apos;ve turned past a page, there&apos;s no going back — iterators are forward-only.
+            An iterator is like <strong>a bookmark in a book</strong>: it knows exactly which page is next, and advancing it gives you one sentence at a time. Once you&apos;ve turned past a page, there&apos;s no going back, iterators are forward-only.
           </p>
         </div>
 
@@ -215,7 +215,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `class StepRange:\n    def __init__(self, start, stop, step=1):\n        self.current = start\n        self.stop = stop\n        self.step = step\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current >= self.stop:\n            raise StopIteration\n        val = self.current\n        self.current += self.step\n        return val\n\nstepper = StepRange(0, 10, 3)\nprint("First:", next(stepper))\nprint("Second:", next(stepper))\nremaining = [n for n in stepper]\nprint("Remaining elements:", remaining)`}
-            caption="iterator_protocol.py — Press 'Run Code' to execute in your browser"
+            caption="iterator_protocol.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -232,7 +232,7 @@ export function IteratorsGeneratorsView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="primary" className="text-3xs">Iterable</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Returns a fresh iterator object — required by every collection that supports for-loops.
+                Returns a fresh iterator object, required by every collection that supports for-loops.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">

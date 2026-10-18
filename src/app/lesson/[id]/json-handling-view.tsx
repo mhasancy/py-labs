@@ -53,7 +53,7 @@ const typeMap: Record<PyKey, { py: string; json: string; note: string; color: st
   list: { py: "[1, 2]  (or a tuple)", json: "[1, 2]", note: "Both list and tuple serialize to a JSON array; tuples deserialize back as lists.", color: "text-primary-text" },
   str: { py: "'text'", json: '"text"', note: "Unicode characters pass through; embedded quotes are escaped.", color: "text-warning-text" },
   int_float: { py: "42  /  3.14", json: "42  /  3.14", note: "Arbitrary-precision ints stay exact; floats follow IEEE 754.", color: "text-highlight-text" },
-  bool: { py: "True  /  False", json: "true  /  false", note: "Capitalized in Python, lowercase in JSON — a very common typo source.", color: "text-success-text" },
+  bool: { py: "True  /  False", json: "true  /  false", note: "Capitalized in Python, lowercase in JSON, a very common typo source.", color: "text-success-text" },
   none: { py: "None", json: "null", note: "JSON null maps strictly to Python None, nothing else.", color: "text-danger-text" },
 };
 
@@ -181,7 +181,7 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
               JSON (RFC 8259) is the universal data interchange format for REST/GraphQL APIs, cloud microservices, and document databases like MongoDB, Postgres JSONB, and Cloudflare D1/KV. Python&apos;s {renderCodePills("`json`")} module maps data bidirectionally between JSON and Python primitives using a fast C-accelerated parser.
             </p>
             <p>
-              The mapping is mostly intuitive — {renderCodePills("`dict`")} ↔ object, {renderCodePills("`list`")} ↔ array — but two conversions trip up beginners constantly: {renderCodePills("`True`/`False`")} become lowercase {renderCodePills("`true`/`false`")}, and {renderCodePills("`None`")} becomes {renderCodePills("`null`")}.
+              The mapping is mostly intuitive, {renderCodePills("`dict`")} ↔ object, {renderCodePills("`list`")} ↔ array, but two conversions trip up beginners constantly: {renderCodePills("`True`/`False`")} become lowercase {renderCodePills("`true`/`false`")}, and {renderCodePills("`None`")} becomes {renderCodePills("`null`")}.
             </p>
           </div>
         </div>
@@ -191,7 +191,7 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            JSON is <strong>the international postal standard for data</strong> — {renderCodePills("`json.dumps()`")} packages your Python dictionary into a text envelope any language can open, and {renderCodePills("`json.loads()`")} unpacks it back on the other end.
+            JSON is <strong>the international postal standard for data</strong>, {renderCodePills("`json.dumps()`")} packages your Python dictionary into a text envelope any language can open, and {renderCodePills("`json.loads()`")} unpacks it back on the other end.
           </p>
         </div>
 
@@ -209,7 +209,7 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `import json\n\npayload = {"enabled": True, "owner": None}\nprint(json.dumps(payload))`}
-            caption="type_mapping.py — Press 'Run Code' to execute in your browser"
+            caption="type_mapping.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -226,7 +226,7 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="primary" className="text-3xs">dumps() hook</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                A callable invoked for any object the encoder cannot serialize natively — converts sets, datetimes, custom classes.
+                A callable invoked for any object the encoder cannot serialize natively, converts sets, datetimes, custom classes.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
@@ -235,7 +235,7 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="warn" className="text-3xs">Determinism</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Alphabetizes dict keys — required for reproducible SHA-256 signatures or ETags over JSON payloads.
+                Alphabetizes dict keys, required for reproducible SHA-256 signatures or ETags over JSON payloads.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
@@ -244,7 +244,7 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="neutral" className="text-3xs">loads() param</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Overrides the numeric constructor — pass {renderCodePills("`Decimal`")} to avoid IEEE 754 rounding on financial data.
+                Overrides the numeric constructor, pass {renderCodePills("`Decimal`")} to avoid IEEE 754 rounding on financial data.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">

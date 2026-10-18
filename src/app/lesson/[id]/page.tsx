@@ -35,14 +35,15 @@ import { getNote, isBookmarked, lessonTimerOffIds } from "@/db/queries/learning"
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientExercise } from "@/lib/exercise-projection";
+import { lessonHref, lessonSlug } from "@/lib/lesson-url";
 
 /**
  * All 29 lessons are known at build time, so they are pre-rendered as static
  * HTML. The per-user badges below are the only dynamic part, and they come from
- * the request's own render — which is why this page is fast but never stale.
+ * the request's own render, which is why this page is fast but never stale.
  */
 export function generateStaticParams() {
-  return LESSONS.map((lesson) => ({ id: lesson.id }));
+  return LESSONS.map((lesson) => ({ id: lessonSlug(lesson.id) }));
 }
 
 function resolveLessonId(id: string): string {
@@ -198,7 +199,7 @@ export default async function LessonPage({
           <nav className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
             {prev ? (
               <ButtonLink
-                href={`/lesson/${prev.id}`}
+                href={lessonHref(prev.id)}
                 variant="outline"
                 className="max-w-[45%]"
                 data-testid="button-prev-lesson"
@@ -211,7 +212,7 @@ export default async function LessonPage({
             )}
             {next ? (
               <ButtonLink
-                href={`/lesson/${next.id}`}
+                href={lessonHref(next.id)}
                 className="max-w-[52%]"
                 data-testid="button-next-lesson"
               >
@@ -290,7 +291,7 @@ export default async function LessonPage({
         <nav className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           {prev ? (
             <ButtonLink
-              href={`/lesson/${prev.id}`}
+              href={lessonHref(prev.id)}
               variant="outline"
               className="max-w-[45%]"
               data-testid="button-prev-lesson"
@@ -303,7 +304,7 @@ export default async function LessonPage({
           )}
           {next ? (
             <ButtonLink
-              href={`/lesson/${next.id}`}
+              href={lessonHref(next.id)}
               className="max-w-[52%]"
               data-testid="button-next-lesson"
             >
@@ -380,7 +381,7 @@ export default async function LessonPage({
         <nav className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           {prev ? (
             <ButtonLink
-              href={`/lesson/${prev.id}`}
+              href={lessonHref(prev.id)}
               variant="outline"
               className="max-w-[45%]"
               data-testid="button-prev-lesson"
@@ -393,7 +394,7 @@ export default async function LessonPage({
           )}
           {next ? (
             <ButtonLink
-              href={`/lesson/${next.id}`}
+              href={lessonHref(next.id)}
               className="max-w-[52%]"
               data-testid="button-next-lesson"
             >
@@ -514,7 +515,7 @@ export default async function LessonPage({
       <nav className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
         {prev ? (
           <ButtonLink
-            href={`/lesson/${prev.id}`}
+            href={lessonHref(prev.id)}
             variant="outline"
             className="max-w-[45%]"
             data-testid="button-prev-lesson"
@@ -527,7 +528,7 @@ export default async function LessonPage({
         )}
         {next ? (
           <ButtonLink
-            href={`/lesson/${next.id}`}
+            href={lessonHref(next.id)}
             className="max-w-[52%]"
             data-testid="button-next-lesson"
           >

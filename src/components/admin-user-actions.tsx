@@ -64,7 +64,7 @@ export function AdminUserActions({
   const handleConfirmToggleActive = () => invoke(() => updateActive(userId, !active));
 
 
-  // Single compact identity row — shown once inside each modal body
+  // Single compact identity row, shown once inside each modal body
   const learnerIdentityTarget = (
     <div className="rounded-lg bg-muted border border-border px-3 py-2.5 text-sm flex items-center justify-between gap-3 my-1 min-w-0">
       <span className="font-sans text-sm text-foreground truncate">{name}</span>

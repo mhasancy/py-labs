@@ -1,7 +1,7 @@
 "use server";
 
 /**
- * Admin actions. Every one of them calls `requireAdmin()` first — authorisation
+ * Admin actions. Every one of them calls `requireAdmin()` first, authorisation
  * lives next to the mutation, not in the UI that triggers it, so a hand-crafted
  * request cannot skip the check by avoiding the admin page.
  */
@@ -10,6 +10,7 @@ import type { ActionResult } from "@/lib/scoring";
 import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername, setUserName, setForceNameChange } from "@/db/queries/users";
 import { deleteFileRow, getFile, fileIsSharedWithAdmin, listFiles, liftFileQuarantine } from "@/db/queries/files";
 import { deleteFileWithReconciliation } from "@/lib/storage-accounting";
+import { lessonHref } from "@/lib/lesson-url";
 import { deleteSessionsForUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
 import { approveAdminRecoveryRequest, rejectAdminRecoveryRequest } from "@/db/queries/auth";
@@ -123,7 +124,7 @@ export async function removeUser(userId: number): Promise<ActionResult> {
 
 /**
  * Removes a stored file for good: metadata row first, then the bytes. If the
- * unlink fails the row is already gone, which is the safe ordering — an orphaned
+ * unlink fails the row is already gone, which is the safe ordering, an orphaned
  * blob wastes disk, an orphaned row would break every download link.
  */
 export async function adminDeleteFile(fileId: number): Promise<ActionResult> {
@@ -549,7 +550,7 @@ export async function setLessonTimer(
   await setLessonTimerOff(userId, lessonId, !timerOn);
   await logActivity(me.id, "admin-lesson-timer", `${userId} ${lessonId} → ${timerOn ? "on" : "off"}`);
   revalidatePath(`/admin/users/${userId}/timers`);
-  revalidatePath(`/lesson/${lessonId}`);
+  revalidatePath(lessonHref(lessonId));
   return { ok: true, message: timerOn ? "Timer turned on." : "Timer turned off." };
 }
 
@@ -570,6 +571,6 @@ export async function setLessonTimers(
   await setLessonTimersOff(userId, ids, !timerOn);
   await logActivity(me.id, "admin-lesson-timer", `${userId} ${ids.length} lessons → ${timerOn ? "on" : "off"}`);
   revalidatePath(`/admin/users/${userId}/timers`);
-  for (const id of ids) revalidatePath(`/lesson/${id}`);
+  for (const id of ids) revalidatePath(lessonHref(id));
   return { ok: true, message: timerOn ? "Timers turned on." : "Timers turned off." };
 }

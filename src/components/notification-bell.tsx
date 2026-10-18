@@ -3,16 +3,16 @@
 import { useState, useEffect, useTransition } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   Bell,
   Check,
   CheckCheck,
   ExternalLink,
   Eye,
-  Sparkles,
   Info,
-  AlertTriangle,
   MessageSquare,
+  Rocket,
   Trash2,
   X,
 } from "lucide-react";
@@ -147,7 +147,7 @@ export function NotificationBell({
     switch (type) {
       case "update":
       case "feature":
-        return <Sparkles size={13} className="text-primary-text shrink-0" />;
+        return <Rocket size={13} className="text-primary-text shrink-0" />;
       case "alert":
         return <AlertTriangle size={13} className="text-warning-text shrink-0" />;
       case "feedback_reply":
@@ -160,7 +160,7 @@ export function NotificationBell({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <p role="status" aria-live="polite" className="sr-only">{status}</p>
-      {/* Bell Trigger Button — same Radix dismissal behavior as the other
+      {/* Bell Trigger Button, same Radix dismissal behavior as the other
           header menus: closes when another menu opens, on outside pointer
           press, and on Escape. */}
       <PopoverTrigger
@@ -174,7 +174,7 @@ export function NotificationBell({
       >
         <Bell size={16} className={unreadCount > 0 ? "text-primary-text" : "text-muted-foreground"} />
 
-        {/* Compact unread count — no pulse, tucked into the button corner so
+        {/* Compact unread count, no pulse, tucked into the button corner so
             the trigger keeps its shape when a new notification arrives. */}
         {unreadCount > 0 ? (
           <span
@@ -186,7 +186,7 @@ export function NotificationBell({
         ) : null}
       </PopoverTrigger>
 
-      {/* Notification Popover — matches the header dropdown design language.
+      {/* Notification Popover, matches the header dropdown design language.
           Panel open/close transition comes from the shared
           dropdown-menu-in/out keyframes keyed on data-slot="popover-content";
           items cascade via animate-dropdown-item like the other menus. */}
@@ -197,7 +197,7 @@ export function NotificationBell({
         data-testid="popover-notifications"
         className="z-50 w-[320px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-border bg-card p-0 shadow-xl backdrop-blur-xl sm:w-[350px]"
       >
-        {/* Popover Header — icon-only actions keep one row at any width */}
+        {/* Popover Header, icon-only actions keep one row at any width */}
         <div className="flex items-center justify-between gap-2 border-b border-border bg-muted px-3 py-2">
           <div className="flex min-w-0 items-center gap-1.5">
             <h3 className="text-xs font-semibold text-foreground">Notifications</h3>

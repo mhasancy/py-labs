@@ -80,7 +80,7 @@
         "0"
       ],
       "answer": 1,
-      "explain": "Permutations of 2 elements are (1, 2) and (2, 1) — 2 total.",
+      "explain": "Permutations of 2 elements are (1, 2) and (2, 1), 2 total.",
       "difficulty": "medium",
       "kind": "predict-output",
       "id": "itertools-tools-q6"
@@ -108,7 +108,7 @@
         "3"
       ],
       "answer": 3,
-      "explain": "Combinations of 3 items taken 2 at a time: (1, 2), (1, 3), (2, 3) — 3 total.",
+      "explain": "Combinations of 3 items taken 2 at a time: (1, 2), (1, 3), (2, 3), 3 total.",
       "difficulty": "medium",
       "kind": "predict-output",
       "id": "itertools-tools-q8"

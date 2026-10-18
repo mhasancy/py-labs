@@ -663,7 +663,7 @@ export function isLadderText(text: string): boolean {
 /**
  * Section content is authored raw HTML. When a `<pre>` starts mid-line the
  * preceding `<p>` opens a type-6 HTML block, which `marked` ends at the first
- * blank line — so a blank line inside `<pre><code>` (seen in decorators,
+ * blank line, so a blank line inside `<pre><code>` (seen in decorators,
  * encapsulation-property and oop-classes) would turn the following `# comment`
  * into an `<h1>` inside the code block. Giving every `<pre>` its own paragraph
  * makes marked parse it as a type-1 HTML block, which blank lines cannot split.
@@ -692,7 +692,7 @@ export function buildLadderConceptExplanation(
 ): string {
   const prereqDisplay = prereqs.length > 0
     ? prereqs.map(p => `\`${p}\``).join(', ')
-    : 'None — absolute beginner friendly!';
+    : 'None, absolute beginner friendly!';
 
   // Extract existing content parts. Prefer enriched_content first because the
   // render pipeline selects it first (script/content.mjs).
@@ -730,7 +730,7 @@ export function buildLadderConceptExplanation(
         (p5Clean ? `\n\n#### Architecture & Execution Flow\n\`\`\`\n${p5Clean.replace(/^```[a-z]*\r?\n?/i, '').replace(/\r?\n?```$/i, '')}\n\`\`\`` : '');
       masteryBody = `#### Edge Cases, Gotchas & When NOT to Use It\n${p4Clean}\n\n#### Enterprise Scale Context\n${meta.productionContext}`;
     } else {
-      // Non-numbered long text. Split on paragraph boundaries only — the old
+      // Non-numbered long text. Split on paragraph boundaries only, the old
       // fixed-offset slices here cut mid-word and produced fragments such as
       // "sername = username" or "ndation Example:".
       const paragraphs = existingConcept.split(/\n{2,}/).map((p: string) => p.trim()).filter(Boolean);

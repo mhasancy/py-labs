@@ -8,6 +8,7 @@ import { QuizOptionButton, QuizReview, QuizXpAward } from "@/components/quiz";
 import { Button, ButtonLink, Card, Progress, Badge } from "@/components/ui";
 import { optionId, FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { emitXpToast } from "@/components/xp-toast";
+import { lessonHref } from "@/lib/lesson-url";
 import { updateActiveTimerBar, clearActiveTimerBar } from "@/components/active-timer-bar";
 import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion } from "@/lib/assessment-contract";
 
@@ -153,7 +154,7 @@ export function QuizRunner({
   }, [attempt, result, title]);
 
   if (!signedIn) {
-    const nextPath = lessonUrl || (scope === "lesson" ? `/lesson/${targetId}` : scope === "module" ? `/exam/module/${targetId}` : "/quizzes");
+    const nextPath = lessonUrl || (scope === "lesson" ? lessonHref(targetId) : scope === "module" ? `/exam/module/${targetId}` : "/quizzes");
     const signinUrl = `/signin?next=${encodeURIComponent(nextPath)}`;
     const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
     return (
@@ -188,12 +189,12 @@ export function QuizRunner({
 
   if (isLocked) {
     const defaultReason = scope === "lesson"
-      ? "This quiz is locked until the lesson is complete — this is not an error. Scroll to the lesson completion panel, wait out the active study timer, then press \"Mark lesson complete\" and return here."
+      ? "This quiz is locked until the lesson is complete, this is not an error. Scroll to the lesson completion panel, wait out the active study timer, then press \"Mark lesson complete\" and return here."
       : scope === "module"
       ? "This module exam is locked. You must complete all lessons, lesson quizzes, and coding practice in this module before taking the exam."
       : "This final exam is locked. You must complete all modules, quizzes, coding practice, and module exams before taking the final exam.";
 
-    const defaultHref = lockedActionHref ?? lessonUrl ?? (scope === "lesson" ? `/lesson/${targetId}` : scope === "module" ? `/module/${targetId}` : "/course");
+    const defaultHref = lockedActionHref ?? lessonUrl ?? (scope === "lesson" ? lessonHref(targetId) : scope === "module" ? `/module/${targetId}` : "/course");
     const defaultLabel = lockedActionLabel ?? (scope === "lesson" ? "Go to lesson" : scope === "module" ? "Go to module" : "Go to course");
 
     return (

@@ -262,7 +262,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     // Keep the previous result visible until this run supplies new content.
     // Clearing on click paints an empty terminal during every cold/warm start.
     // A prepared interpreter dispatches within a frame, so only a genuinely
-    // cold start shows the retention note — warm re-runs look exactly like the
+    // cold start shows the retention note, warm re-runs look exactly like the
     // first run instead of flashing it.
     setShowPreviousOutput(!isPythonPrepared());
     followOutputRef.current = true;
@@ -787,7 +787,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
           {/* Compact toolbar: auxiliary actions are icon-only with tooltips so
               the row never wraps to a second line at desktop widths. */}
           <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-1.5 border-b border-border bg-muted px-3 py-1.5" data-testid="editor-toolbar">
-            {/* Filename & Status — min-w-0 lets the truncate span absorb
+            {/* Filename & Status, min-w-0 lets the truncate span absorb
                 narrow panes so the toolbar never wraps on desktop widths. */}
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
               <FileCode size={15} className="text-primary-text shrink-0" />
@@ -1149,7 +1149,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             }}>
             {showPreviousOutput && output ? (
               <div className="h-5 shrink-0 px-4 pt-1 text-3xs text-muted-foreground" data-testid="previous-output-label">
-                {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
+                {busy ? "Previous run’s output, waiting for new output" : "Previous run’s output"}
               </div>
             ) : null}
             <pre

@@ -34,8 +34,8 @@ import sanitizeHtml from 'sanitize-html';
 /**
  * Allowlist for lesson HTML: exactly the tags/attributes the block renderers
  * need (prose, code, tables, styled callouts, one inline SVG diagram, mailto
- * links). Everything else — scripts, event handlers, javascript:/data: URLs,
- * forms, iframes — is stripped at build time so the bundle that ships (and is
+ * links). Everything else, scripts, event handlers, javascript:/data: URLs,
+ * forms, iframes, is stripped at build time so the bundle that ships (and is
  * rendered via dangerouslySetInnerHTML) cannot carry active content, no matter
  * what lands in the enriched sources.
  */

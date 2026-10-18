@@ -3,22 +3,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  CheckCircle2,
   AlertTriangle,
-  Zap,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Copy,
+  Cpu,
+  Eye,
+  EyeOff,
   Globe,
   HelpCircle,
   Lightbulb,
-  ArrowRight,
-  Copy,
-  Check,
+  Microscope,
+  Puzzle,
   Sliders,
   XCircle,
-  Sparkles,
-  Eye,
-  EyeOff,
-  ChevronRight,
-  Cpu,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -345,7 +346,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
             <span>Think of it like this: The Railway Switch Track &amp; Inspection Siding</span>
           </div>
           <p className="text-xs sm:text-sm text-foreground leading-relaxed">
-            Think of conditional branching like a railway switch yard. A locomotive speeds along the main line. At each switch (<strong>if / elif</strong>), a track sensor reads the signal. If the signal is green (<code>True</code>), the switch throws, sending the train into that specific route. Immediately after the train enters, the line merges past all remaining switches via an express bypass track (<code>JUMP_FORWARD</code>), preventing the train from ever hitting the other sidings. Guard clauses act like early safety derailers at the yard entrance—ejecting bad train cars immediately before they can enter and stall the primary rail yard!
+            Think of conditional branching like a railway switch yard. A locomotive speeds along the main line. At each switch (<strong>if / elif</strong>), a track sensor reads the signal. If the signal is green (<code>True</code>), the switch throws, sending the train into that specific route. Immediately after the train enters, the line merges past all remaining switches via an express bypass track (<code>JUMP_FORWARD</code>), preventing the train from ever hitting the other sidings. Guard clauses act like early safety derailers at the yard entrance, ejecting bad train cars immediately before they can enter and stall the primary rail yard!
           </p>
         </div>
 
@@ -928,7 +929,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
                           {ex.explanation && (
                             <div className="rounded-xl border border-primary-border bg-primary-subtle p-4 space-y-2">
                               <div className="text-xs font-bold text-primary-text flex items-center gap-1.5">
-                                <Sparkles size={14} />
+                                <Microscope size={14} />
                                 <span>Architectural Analysis</span>
                               </div>
                               <div className="text-xs text-foreground leading-relaxed space-y-2">
@@ -1456,7 +1457,7 @@ export function IfElseView({ lesson }: { lesson: LessonSummary }) {
 
           <div className="rounded-2xl border border-border bg-card p-4 space-y-2 shadow-2xs hover:border-highlight-border transition-colors">
             <div className="text-xs font-bold text-highlight-text flex items-center gap-1.5">
-              <Sparkles size={14} />
+              <Puzzle size={14} />
               <span>Pattern Matching</span>
             </div>
             <p className="text-2xs text-muted-foreground leading-relaxed">

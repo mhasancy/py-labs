@@ -97,13 +97,13 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
     new: {
       label: "1. __new__ allocates",
       code: "obj = Entity.__new__(Entity)\n# raw, empty instance in memory",
-      desc: "__new__ is the actual constructor — it allocates memory for the new object and returns it. This step happens before __init__ is ever called.",
+      desc: "__new__ is the actual constructor, it allocates memory for the new object and returns it. This step happens before __init__ is ever called.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     init: {
       label: "2. __init__ configures",
       code: "Entity.__init__(obj, name='goblin')\n# obj.name = 'goblin'",
-      desc: "Python then calls __init__ on the freshly allocated object, passing it in as self. __init__ sets up attributes — it never creates the object itself.",
+      desc: "Python then calls __init__ on the freshly allocated object, passing it in as self. __init__ sets up attributes, it never creates the object itself.",
       cls: "border-warning-border bg-warning-subtle text-warning-text",
     },
     return: {
@@ -128,7 +128,7 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
       icon: GitBranch,
       color: "text-primary-text",
       items: [
-        { sig: "Worker.execute(w, 'backup')", desc: "The exact same call, desugared — calling the method on the class requires passing the instance explicitly as the first argument." },
+        { sig: "Worker.execute(w, 'backup')", desc: "The exact same call, desugared, calling the method on the class requires passing the instance explicitly as the first argument." },
       ],
     },
     identity: {
@@ -136,7 +136,7 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
       icon: Sliders,
       color: "text-highlight-text",
       items: [
-        { sig: "id(obj)", desc: "Returns the object's memory address in CPython — a stable identity for the lifetime of the object." },
+        { sig: "id(obj)", desc: "Returns the object's memory address in CPython, a stable identity for the lifetime of the object." },
         { sig: "type(self) / self.__class__", desc: "Both identify the actual runtime class of self, which matters for correct behavior in subclasses." },
       ],
     },
@@ -151,14 +151,14 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            self Is Not Magic — It&apos;s Just the First Argument
+            self Is Not Magic, It&apos;s Just the First Argument
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
               When you write {renderCodePills("`Entity('goblin')`")}, Python actually does two things behind the scenes: it calls {renderCodePills("`__new__`")} to allocate a raw instance, then calls {renderCodePills("`__init__`")} on that instance to configure it. The {renderCodePills("`self`")} parameter you see in every method is simply that instance, passed in automatically.
             </p>
             <p>
-              {renderCodePills("`instance.method(arg)`")} and {renderCodePills("`Class.method(instance, arg)`")} do exactly the same thing — the dot-call syntax is just Python quietly filling in {renderCodePills("`self`")} for you.
+              {renderCodePills("`instance.method(arg)`")} and {renderCodePills("`Class.method(instance, arg)`")} do exactly the same thing, the dot-call syntax is just Python quietly filling in {renderCodePills("`self`")} for you.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -190,7 +190,7 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            {"__new__"} is like <strong>a factory receiving an empty shipping box</strong>, and {"__init__"} is <strong>the worker who packs it</strong>. The box (instance) already exists by the time the worker (init) touches it — the worker just fills in what goes inside.
+            {"__new__"} is like <strong>a factory receiving an empty shipping box</strong>, and {"__init__"} is <strong>the worker who packs it</strong>. The box (instance) already exists by the time the worker (init) touches it, the worker just fills in what goes inside.
           </p>
         </div>
 
@@ -211,7 +211,7 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `class Entity:\n    def __new__(cls, *args, **kwargs):\n        print("1. __new__ allocates the instance")\n        return super().__new__(cls)\n\n    def __init__(self, name):\n        print("2. __init__ configures the instance")\n        self.name = name\n\ne = Entity("goblin")\nprint("Final:", e.name)`}
-            caption="init_flow.py — Press 'Run Code' to execute in your browser"
+            caption="init_flow.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -255,7 +255,7 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="good" className="text-3xs">Identity</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Returns the object&apos;s CPython memory address — a stable per-object identity value.
+                Returns the object&apos;s CPython memory address, a stable per-object identity value.
               </p>
             </div>
           </div>
@@ -354,7 +354,7 @@ export function InitSelfAttributesView({ lesson }: { lesson: LessonSummary }) {
             Same Call, Two Ways to Write It
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Bound method calls are just syntactic sugar over the unbound class-level call — seeing both side by side makes self click.
+            Bound method calls are just syntactic sugar over the unbound class-level call, seeing both side by side makes self click.
           </p>
         </div>
 

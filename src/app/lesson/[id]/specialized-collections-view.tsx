@@ -949,13 +949,13 @@ print("SSL (from File):        ", cfg["ssl"])`}
             </h3>
             <div className="space-y-1.5 font-mono text-xs text-muted-foreground">
               {[
-                "Counter(iterable) — Automatic frequency tallying.",
-                "counter.most_common(k) — O(N log k) top-k heap query.",
-                "defaultdict(factory) — Auto-insert default on missing key.",
-                "deque(maxlen=N) — Strict O(1) double-ended circular buffer.",
-                "namedtuple(name, fields) — Zero-__dict__ immutable record.",
-                "ChainMap(*maps) — Zero-copy layered dictionary search.",
-                "OrderedDict.move_to_end(k) — LRU cache eviction ordering."
+                "Counter(iterable), Automatic frequency tallying.",
+                "counter.most_common(k), O(N log k) top-k heap query.",
+                "defaultdict(factory), Auto-insert default on missing key.",
+                "deque(maxlen=N), Strict O(1) double-ended circular buffer.",
+                "namedtuple(name, fields), Zero-__dict__ immutable record.",
+                "ChainMap(*maps), Zero-copy layered dictionary search.",
+                "OrderedDict.move_to_end(k), LRU cache eviction ordering."
               ].map((cs: string, cIdx: number) => (
                 <div key={cIdx} className="p-2 rounded bg-muted border border-border-subtle">
                   {cs}

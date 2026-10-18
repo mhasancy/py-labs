@@ -103,8 +103,8 @@ export function CustomExceptionsView({ lesson }: { lesson: LessonSummary }) {
     Exception: {
       label: "Exception",
       parent: "BaseException (builtin)",
-      desc: "The built-in root every custom hierarchy should inherit from — never BaseException directly.",
-      fields: "—",
+      desc: "The built-in root every custom hierarchy should inherit from, never BaseException directly.",
+      fields: "-",
       cls: "border-border bg-muted text-muted-foreground",
     },
     CommerceError: {
@@ -131,28 +131,28 @@ export function CustomExceptionsView({ lesson }: { lesson: LessonSummary }) {
     TransientError: {
       label: "TransientError",
       parent: "NetworkError",
-      desc: "Marks a category of failures worth retrying — e.g. TimeoutError. Checked via issubclass() for routing.",
-      fields: "—",
+      desc: "Marks a category of failures worth retrying, e.g. TimeoutError. Checked via issubclass() for routing.",
+      fields: "-",
       cls: "border-success-border bg-success-subtle text-success-text",
     },
   };
 
   const classificationGroups = {
     isinstance: {
-      label: "isinstance() — check a live object",
+      label: "isinstance(), check a live object",
       icon: Search,
       color: "text-primary-text",
       items: [
         { sig: "isinstance(err, TransientError)", desc: "True only if this specific caught instance is (or subclasses) TransientError." },
-        { sig: "isinstance(err, (ValueError, TypeError))", desc: "Accepts a tuple — true if err matches any listed type." },
+        { sig: "isinstance(err, (ValueError, TypeError))", desc: "Accepts a tuple, true if err matches any listed type." },
       ],
     },
     issubclass: {
-      label: "issubclass() — check a type relationship",
+      label: "issubclass(), check a type relationship",
       icon: GitBranch,
       color: "text-primary-text",
       items: [
-        { sig: "issubclass(TimeoutError, TransientError)", desc: "True at the class level — no instance needed, just the type objects." },
+        { sig: "issubclass(TimeoutError, TransientError)", desc: "True at the class level, no instance needed, just the type objects." },
         { sig: "issubclass(TransientError, NetworkError)", desc: "Confirms the hierarchy shape itself, useful for validating a class design." },
       ],
     },
@@ -162,7 +162,7 @@ export function CustomExceptionsView({ lesson }: { lesson: LessonSummary }) {
       color: "text-highlight-text",
       items: [
         { sig: "raise APIError(...) from err", desc: "Preserves __cause__ so the original low-level error stays visible in the traceback." },
-        { sig: "raise APIError(...) from None", desc: "Suppresses the implicit context — hides internal details from external API callers." },
+        { sig: "raise APIError(...) from None", desc: "Suppresses the implicit context, hides internal details from external API callers." },
       ],
     },
   } as const;
@@ -180,10 +180,10 @@ export function CustomExceptionsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              A well-designed subsystem defines a single base exception (e.g. {renderCodePills("`CommerceError(Exception)`")}) and then specific subclasses for each distinct failure mode (e.g. {renderCodePills("`InsufficientStockError(CommerceError)`")}). Callers can catch broadly with one {renderCodePills("`except CommerceError:`")} or narrowly with the specific subclass — the hierarchy gives them the choice.
+              A well-designed subsystem defines a single base exception (e.g. {renderCodePills("`CommerceError(Exception)`")}) and then specific subclasses for each distinct failure mode (e.g. {renderCodePills("`InsufficientStockError(CommerceError)`")}). Callers can catch broadly with one {renderCodePills("`except CommerceError:`")} or narrowly with the specific subclass, the hierarchy gives them the choice.
             </p>
             <p>
-              Custom exceptions always inherit from {renderCodePills("`Exception`")}, never directly from {renderCodePills("`BaseException`")} — that base is reserved for control-signal exceptions like {renderCodePills("`SystemExit`")} and {renderCodePills("`KeyboardInterrupt`")} that a normal {renderCodePills("`except Exception:`")} should never accidentally intercept.
+              Custom exceptions always inherit from {renderCodePills("`Exception`")}, never directly from {renderCodePills("`BaseException`")}, that base is reserved for control-signal exceptions like {renderCodePills("`SystemExit`")} and {renderCodePills("`KeyboardInterrupt`")} that a normal {renderCodePills("`except Exception:`")} should never accidentally intercept.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -236,7 +236,7 @@ export function CustomExceptionsView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `class CommerceError(Exception):\n    """Root exception for all commerce subsystem failures."""\n\nclass InsufficientStockError(CommerceError):\n    def __init__(self, sku, requested, available):\n        super().__init__(f"SKU {sku} needs {requested}, but only {available} available")\n        self.sku = sku\n        self.requested = requested\n        self.available = available\n\ntry:\n    raise InsufficientStockError("BOOK-404", 5, 2)\nexcept InsufficientStockError as err:\n    print("Specific handler:", err)`}
-            caption="commerce_hierarchy.py — Press 'Run Code' to execute in your browser"
+            caption="commerce_hierarchy.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -383,7 +383,7 @@ export function CustomExceptionsView({ lesson }: { lesson: LessonSummary }) {
             isinstance() vs issubclass() vs Chaining
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            {renderCodePills("`issubclass()`")} inspects type relationships between two classes; {renderCodePills("`isinstance()`")} checks whether a concrete caught instance belongs to a category — both drive dynamic retry routing.
+            {renderCodePills("`issubclass()`")} inspects type relationships between two classes; {renderCodePills("`isinstance()`")} checks whether a concrete caught instance belongs to a category, both drive dynamic retry routing.
           </p>
         </div>
 

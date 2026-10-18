@@ -103,16 +103,16 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
     },
     optimized: {
       flag: "python -O script.py",
-      desc: "__debug__ is False. The compiler strips every assert statement from the bytecode entirely — it never runs, never raises, never even evaluates its condition.",
-      bytecode: "# nothing here — the assert line does not exist in -O bytecode",
+      desc: "__debug__ is False. The compiler strips every assert statement from the bytecode entirely, it never runs, never raises, never even evaluates its condition.",
+      bytecode: "# nothing here, the assert line does not exist in -O bytecode",
       cls: "border-danger-border bg-danger-subtle text-danger-text",
-      result: "(no check happens — withdrawal silently proceeds)",
+      result: "(no check happens, withdrawal silently proceeds)",
     },
   };
 
   const contractGroups = {
     precondition: {
-      label: "Precondition — guard entry",
+      label: "Precondition, guard entry",
       icon: ShieldAlert,
       color: "text-primary-text",
       items: [
@@ -121,7 +121,7 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
       ],
     },
     postcondition: {
-      label: "Postcondition — verify exit",
+      label: "Postcondition, verify exit",
       icon: CheckCircle2,
       color: "text-success-text",
       items: [
@@ -130,7 +130,7 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
       ],
     },
     invariant: {
-      label: "Class invariant — stays true always",
+      label: "Class invariant, stays true always",
       icon: GitBranch,
       color: "text-highlight-text",
       items: [
@@ -152,7 +152,7 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              {renderCodePills("`assert test, msg`")} compiles roughly to {renderCodePills("`if __debug__: if not test: raise AssertionError(msg)`")} — a runtime check that exists purely to catch violated <em>internal</em> invariants, things that should be impossible if your own code is correct.
+              {renderCodePills("`assert test, msg`")} compiles roughly to {renderCodePills("`if __debug__: if not test: raise AssertionError(msg)`")}, a runtime check that exists purely to catch violated <em>internal</em> invariants, things that should be impossible if your own code is correct.
             </p>
             <p>
               Because the entire check disappears under {renderCodePills("`python -O`")}, {renderCodePills("`assert`")} must never be the only thing standing between a user and a security or financial boundary. Use explicit {renderCodePills("`if ...: raise ValueError(...)`")} for anything that must always run.
@@ -210,7 +210,7 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `def process_batch(items, batch_size):\n    # Internal invariant: batch_size must be positive\n    assert batch_size > 0, f"Expected positive batch_size, got {batch_size}"\n    return [items[i:i + batch_size] for i in range(0, len(items), batch_size)]\n\nprint("Batches:", process_batch([1, 2, 3, 4, 5], 2))\ntry:\n    process_batch([1, 2, 3], 0)\nexcept AssertionError as err:\n    print("Assertion caught:", err)`}
-            caption="assert_invariant.py — Press 'Run Code' to execute in your browser"
+            caption="assert_invariant.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -227,7 +227,7 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="primary" className="text-3xs">Flag</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                A built-in {renderCodePills("`True`")}/{renderCodePills("`False`")} constant the compiler checks — {renderCodePills("`False`")} under {renderCodePills("`-O`")}, which strips every {renderCodePills("`assert`")} at compile time.
+                A built-in {renderCodePills("`True`")}/{renderCodePills("`False`")} constant the compiler checks, {renderCodePills("`False`")} under {renderCodePills("`-O`")}, which strips every {renderCodePills("`assert`")} at compile time.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
@@ -236,7 +236,7 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="warn" className="text-3xs">Bug</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                {renderCodePills("`assert (cond, msg)`")} tests a non-empty tuple, which is always truthy — the assertion silently never fails, no matter what {renderCodePills("`cond`")} is.
+                {renderCodePills("`assert (cond, msg)`")} tests a non-empty tuple, which is always truthy, the assertion silently never fails, no matter what {renderCodePills("`cond`")} is.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
@@ -245,7 +245,7 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="neutral" className="text-3xs">Rule</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                An assertion&apos;s condition must never have side effects — disabling it with {renderCodePills("`-O`")} must not change program behavior.
+                An assertion&apos;s condition must never have side effects, disabling it with {renderCodePills("`-O`")} must not change program behavior.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">
@@ -325,7 +325,7 @@ export function AssertDefensiveView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <p className="text-xs text-muted-foreground leading-relaxed pt-2 border-t border-border-subtle">
-            Note: this is a compile-time decision, not a runtime branch — the {renderCodePills("`assert`")} bytecode is physically absent from a {renderCodePills("`-O`")} compiled module, so there is nothing left to skip.
+            Note: this is a compile-time decision, not a runtime branch, the {renderCodePills("`assert`")} bytecode is physically absent from a {renderCodePills("`-O`")} compiled module, so there is nothing left to skip.
           </p>
         </div>
       </section>

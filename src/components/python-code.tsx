@@ -5,7 +5,7 @@
  * HTML with no editor. Rather than ship a second highlighter, this produces the
  * same `.cm-*` token classes CodeMirror emits (keyword, string, comment, ...),
  * so the Pygments palette already defined in globals.css colours both surfaces
- * identically — including dark mode — with no duplicated colour values.
+ * identically, including dark mode, with no duplicated colour values.
  */
 import type { ReactNode } from "react";
 

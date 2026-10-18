@@ -191,7 +191,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                             </p>
                           </div>
                         ) : (
-                          <span className="font-medium text-foreground break-all">{file.name}{file.quarantined && <span className="ml-2 text-xs text-warning-text">Quarantined — downloads paused</span>}</span>
+                          <span className="font-medium text-foreground break-all">{file.name}{file.quarantined && <span className="ml-2 text-xs text-warning-text">Quarantined, downloads paused</span>}</span>
                         )}
                       </div>
                     </div>

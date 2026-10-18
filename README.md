@@ -1,4 +1,4 @@
-# PyLabs — v1.9.0
+# PyLabs, v1.9.0
 
 PyLabs is a self-paced Python course with server-scored quizzes and exams, browser-run coding practice, a Python playground, private file storage and an administrator console. The app uses Next.js/OpenNext on Cloudflare Workers with native D1/R2 bindings. Learner Python executes in disposable browser workers on an independent origin.
 

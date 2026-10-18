@@ -10,7 +10,7 @@ import {
   History,
   Info,
   Layers,
-  Sparkles,
+  TrendingUp,
   Trophy,
   UserCheck,
   Zap,
@@ -164,7 +164,7 @@ export default async function XpTrackerPage() {
       ) : (
         <Card className="p-6 text-center space-y-3">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary-text">
-            <Sparkles className="h-6 w-6" />
+            <TrendingUp className="h-6 w-6" />
           </div>
           <h2 className="text-lg font-semibold">Track Your Learning Progress</h2>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">

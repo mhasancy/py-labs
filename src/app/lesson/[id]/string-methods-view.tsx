@@ -3,23 +3,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Globe,
-  Server,
   Bug,
-  Lightbulb,
-  Sparkles,
-  ListChecks,
-  Eye,
-  EyeOff,
+  CheckCircle2,
   ChevronRight,
   Cpu,
+  Eye,
+  EyeOff,
   FileText,
+  Globe,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Server,
   ShieldCheck,
+  Terminal,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -101,7 +100,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
         <div className="rounded-xl border border-border bg-gradient-to-r from-success-subtle via-warning-subtle to-danger-subtle p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary-text" />
+              <Layers className="h-5 w-5 text-primary-text" />
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
                 3-Tier Learning Ladder
               </span>
@@ -259,7 +258,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
                   → (&apos;host&apos;, &apos;: &apos;, &apos;127.0.0.1&apos;)
                 </div>
                 <div className="mt-1 text-muted-foreground">
-                  {"//"} If sep is not found: returns (s, &apos;&apos;, &apos;&apos;) — never crashes!
+                  {"//"} If sep is not found: returns (s, &apos;&apos;, &apos;&apos;), never crashes!
                 </div>
               </div>
             </div>
@@ -1155,16 +1154,16 @@ def clean_header(h: str) -> str:
             </h3>
             <div className="space-y-1.5 font-mono text-xs text-muted-foreground">
               {(enriched.cheat_sheet_reference || [
-                "s.casefold() — Unicode full case-folding for caseless comparison.",
-                "s.partition(sep) — Returns 3-tuple (head, sep, tail) at first sep.",
-                "s.rpartition(sep) — Returns 3-tuple (head, sep, tail) at last sep.",
-                "s.removeprefix(pfx) — Strip exact prefix if present (Python 3.9+).",
-                "s.removesuffix(sfx) — Strip exact suffix if present (Python 3.9+).",
-                "s.split() — Split on contiguous whitespace runs (strips outer).",
-                "s.splitlines() — Split string at line boundaries (\\r\\n and \\n).",
-                "s.zfill(w) — Left-pad with ASCII zeros to total width w.",
-                "s.ljust(w, c) / s.rjust(w, c) — Pad string to width w using fill char c.",
-                "s.translate(table) — Fast single-pass character substitution and deletion.",
+                "s.casefold(), Unicode full case-folding for caseless comparison.",
+                "s.partition(sep), Returns 3-tuple (head, sep, tail) at first sep.",
+                "s.rpartition(sep), Returns 3-tuple (head, sep, tail) at last sep.",
+                "s.removeprefix(pfx), Strip exact prefix if present (Python 3.9+).",
+                "s.removesuffix(sfx), Strip exact suffix if present (Python 3.9+).",
+                "s.split(), Split on contiguous whitespace runs (strips outer).",
+                "s.splitlines(), Split string at line boundaries (\\r\\n and \\n).",
+                "s.zfill(w), Left-pad with ASCII zeros to total width w.",
+                "s.ljust(w, c) / s.rjust(w, c), Pad string to width w using fill char c.",
+                "s.translate(table), Fast single-pass character substitution and deletion.",
               ]).map((cs: string, i: number) => (
                 <div key={i} className="rounded bg-muted p-1.5">
                   {cs}

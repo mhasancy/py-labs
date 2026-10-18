@@ -1,4 +1,4 @@
-# PyLabs release notes — since v1.5.0
+# PyLabs release notes, since v1.5.0
 
 Consolidated learner-facing release log from **v1.5.0** (2026-09-07) through the
 current **v1.9.0** (2026-09-14). The in-app **Logs** page reads
@@ -9,20 +9,20 @@ current **v1.9.0** (2026-09-14). The in-app **Logs** page reads
 > claims are limited to what the linked documents record; unmeasured browser, hosted
 > load, mobile-memory and assistive-technology checks remain operator gates.
 
-## v1.9.0 — Server optimization and scroll-safe centering (2026-09-14)
+## v1.9.0, Server optimization and scroll-safe centering (2026-09-14)
 
 - Scroll-safe centered sign-in, sign-up and verification screens that collapse
   safely on short displays and high zoom.
 - High-fidelity loading screens that match real pages, with no layout shift.
 - Study timers and activity indicators for signed-in learners only.
 
-## v1.8.0 — Persistent sessions and name moderation (2026-09-13)
+## v1.8.0, Persistent sessions and name moderation (2026-09-13)
 
 - Persistent sign-in with active session management across devices.
 - Admin name moderation with clear learner alerts.
 - Balanced study times, calibrated quiz timers and full feedback screenshots.
 
-## v1.7.6 — One consistent, touch-ready interface (2026-09-12)
+## v1.7.6, One consistent, touch-ready interface (2026-09-12)
 
 **Theme, layout and design consistency pass.**
 
@@ -48,7 +48,7 @@ current **v1.9.0** (2026-09-14). The in-app **Logs** page reads
 - Long notification/feedback text and admin pagination wrap instead of overflowing.
 - Playground panes are bounded to the viewport on short landscape screens.
 
-## v1.7.5 — Smoother code execution across PyLabs (2026-09-08)
+## v1.7.5, Smoother code execution across PyLabs (2026-09-08)
 
 - Python output streams in bounded batches, flushed before prompts and final results, so
   print-heavy programs no longer exhaust the message budget early.
@@ -59,7 +59,7 @@ current **v1.9.0** (2026-09-14). The in-app **Logs** page reads
 - Practice execution and progress saving are separated, and cancelled checks never
   become failed practice submissions.
 
-## v1.7.4 — Clear quiz feedback and a steadier playground (2026-09-08)
+## v1.7.4, Clear quiz feedback and a steadier playground (2026-09-08)
 
 - Distinct answer selection, green/red finalized review, chosen/correct labels, and the
   actual XP added by each committed attempt (migration 0017).
@@ -68,36 +68,36 @@ current **v1.9.0** (2026-09-14). The in-app **Logs** page reads
   wrap on small screens.
 - Admin sidebar collapse control moved clear of the site navigation.
 
-## v1.7.3 — Continuous Python input and clearer run status (2026-09-08)
+## v1.7.3, Continuous Python input and clearer run status (2026-09-08)
 
 - Live input resumes the same execution after a real suspend/resume capability probe.
 - Explicit "supply input before running" mode for batch stdin; no automatic rerun.
 - Five-second active budget, 120-second input wait and 300-second absolute lifetime.
 
-## v1.7.2 — Python starts when you choose Run (2026-09-08)
+## v1.7.2, Python starts when you choose Run (2026-09-08)
 
 - No Pyodide/asset download before an explicit valid Run.
 - Pinned standard library served inline to reduce download-manager interruptions.
 
-## v1.7.1 — Faster Python startup and lighter database reads (2026-09-08)
+## v1.7.1, Faster Python startup and lighter database reads (2026-09-08)
 
 - Prepared isolated interpreter per run; live code output during execution.
 - Lower D1 read costs for notifications and learning statistics (migration 0016).
 
-## v1.7.0 — Faster dashboards and clearer account controls (2026-09-07)
+## v1.7.0, Faster dashboards and clearer account controls (2026-09-07)
 
 - Self-service account deletion with durable file cleanup; versioned public curriculum
   catalog.
 - Streamed dashboard sections, keyboard-accessible editor controls, coverage gates and
   operational runbooks.
 
-## v1.6.0 — Verified Quiz XP and safer learning (2026-09-07)
+## v1.6.0, Verified Quiz XP and safer learning (2026-09-07)
 
 - Server-scored quiz attempts and XP, verifiable certificates, isolated runner with Stop.
 - Distributed auth/recovery budgets, versioned password hashing, durable storage
   reservations and immutable operation ledger.
 
-## v1.5.0 — Quiz XP rewards, exam defense gate and contrast polish (2026-09-07)
+## v1.5.0, Quiz XP rewards, exam defense gate and contrast polish (2026-09-07)
 
 - Post-quiz XP earned feedback, exam answer-key authentication gate, anonymous feedback
   telemetry.

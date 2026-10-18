@@ -202,7 +202,7 @@ export function ItertoolsToolsView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            itertools is <strong>an industrial conveyor belt hub</strong> — splitting, pairing, cycling, and combining streams of parts at maximum speed, without ever stockpiling the whole line in a warehouse.
+            itertools is <strong>an industrial conveyor belt hub</strong>, splitting, pairing, cycling, and combining streams of parts at maximum speed, without ever stockpiling the whole line in a warehouse.
           </p>
         </div>
 
@@ -225,7 +225,7 @@ export function ItertoolsToolsView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `import itertools\n\nid_gen = itertools.count(start=1001, step=1)\nprint("ID 1:", next(id_gen))\nprint("ID 2:", next(id_gen))`}
-            caption="itertools_intro.py — Press 'Run Code' to execute in your browser"
+            caption="itertools_intro.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -260,7 +260,7 @@ export function ItertoolsToolsView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="neutral" className="text-3xs">Sorted Input</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Aggregates only consecutive matching keys — sort first, or matches split apart.
+                Aggregates only consecutive matching keys, sort first, or matches split apart.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">

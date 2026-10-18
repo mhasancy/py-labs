@@ -37,7 +37,7 @@ for path in sorted(ROOT.rglob("*")):
         changed.append((path, name, "UPDATED" if name in baseline else "NEW FILE"))
 new = sum(status == "NEW FILE" for _, _, status in changed)
 updated = len(changed) - new
-index.write_text(f"""# Complete cumulative change index — v{version}
+index.write_text(f"""# Complete cumulative change index, v{version}
 
 Compared with the clean v1.6.0 P0/P1 source: **{new} new files and {updated} updated files**. The ZIP includes the entire repository, including unchanged P0/P1 implementations and required pinned runner assets. `COMPLETE_UPDATED_FILES.md` provides the complete final text of each changed UTF-8 file; binary artifacts are included at their exact paths in the ZIP.
 
@@ -49,7 +49,7 @@ No prior file contents, secrets or runtime records are embedded in the baseline 
 | --- | --- |
 """ + "".join(f"| [{status}] | `{name}` |\n" for _, name, status in changed), encoding="utf-8")
 with codebook.open("w", encoding="utf-8") as output:
-    output.write(f"""# Complete updated files — v{version}
+    output.write(f"""# Complete updated files, v{version}
 
 Complete final file contents for cumulative changes since v1.6.0, including P2 improvements and subsequent release fixes. Copy only the content inside the fence below its exact path. Use the ZIP to preserve unchanged source, pinned interpreter assets and file permissions. `[NEW FILE]` and `[UPDATED]` headings correspond to `CHANGED_FILES.md`.
 

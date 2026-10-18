@@ -95,19 +95,19 @@ export function DatetimeDatesView({ lesson }: { lesson: LessonSummary }) {
 
   const dateSteps: Record<"combine" | "arithmetic" | "aware", { label: string; code: string; desc: string; cls: string }> = {
     combine: {
-      label: "datetime.combine() — Merge date + time",
+      label: "datetime.combine(), Merge date + time",
       code: 'd = date(2026, 9, 17)\nt = time(8, 45, 0)\nmeeting = datetime.combine(d, t)\n# 2026-09-17 08:45:00',
-      desc: "date, time, and datetime each model a different slice of a moment — combine() merges a calendar date and a clock time into one unified point in time.",
+      desc: "date, time, and datetime each model a different slice of a moment, combine() merges a calendar date and a clock time into one unified point in time.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     arithmetic: {
-      label: "timedelta — Duration Arithmetic",
+      label: "timedelta, Duration Arithmetic",
       code: "trial_deadline = start_date + timedelta(days=90)\nelapsed = project_end - start_date\nelapsed.total_seconds()  # 14256000.0",
-      desc: "You can't add two dates, but you can add a timedelta duration to a date, or subtract two dates to get the elapsed timedelta — automatically handling month/year boundaries.",
+      desc: "You can't add two dates, but you can add a timedelta duration to a date, or subtract two dates to get the elapsed timedelta, automatically handling month/year boundaries.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     aware: {
-      label: "timezone.utc — Aware Datetimes",
+      label: "timezone.utc, Aware Datetimes",
       code: "now_utc = datetime(2026, 9, 17, 12, 0, tzinfo=timezone.utc)\ntimestamp = now_utc.timestamp()\nrestored = datetime.fromtimestamp(timestamp, tz=timezone.utc)",
       desc: "Naive datetimes silently assume local system time; aware datetimes carry explicit tzinfo. Servers should always store/compute in timezone.utc.",
       cls: "border-danger-border bg-danger-subtle text-danger-text",
@@ -191,7 +191,7 @@ export function DatetimeDatesView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            A naive datetime is like <strong>a clock with no time zone label on the wall</strong> — everyone in the room assumes it&apos;s their own local time, until two rooms compare notes and the meeting is off by hours.
+            A naive datetime is like <strong>a clock with no time zone label on the wall</strong>, everyone in the room assumes it&apos;s their own local time, until two rooms compare notes and the meeting is off by hours.
           </p>
         </div>
 
@@ -214,7 +214,7 @@ export function DatetimeDatesView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `from datetime import date, time, datetime\n\nd = date(2026, 9, 17)\nt = time(8, 45, 0)\nmeeting = datetime.combine(d, t)\n\nprint("Date:", d)\nprint("Time:", t)\nprint("Combined DateTime:", meeting)`}
-            caption="datetime_intro.py — Press 'Run Code' to execute in your browser"
+            caption="datetime_intro.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />

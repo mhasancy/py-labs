@@ -3,13 +3,14 @@
 /**
  * The only interactive island on a lesson page.
  *
- * Everything above it — prose, tables, syntax boxes, key points — is server
+ * Everything above it, prose, tables, syntax boxes, key points, is server
  * rendered and ships no JavaScript. This component exists because three things
  * genuinely need the client: the CodeMirror editor, the Pyodide runtime, and the
  * quiz state machine. Results go straight to server actions; there is no fetch
  * wrapper, no API client and no token handling anywhere in the browser.
  */
 import { withTimeout } from "@/lib/with-timeout";
+import { lessonHref } from "@/lib/lesson-url";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Circle, CircleCheck, Code2, ScrollText } from "lucide-react";
@@ -95,7 +96,7 @@ export function LessonClient({
         } else {
           // The transition was already recorded (e.g. a retried click after a
           // slow response): sync the UI without claiming fresh XP.
-          setNote("Already recorded as complete — no additional XP.");
+          setNote("Already recorded as complete, no additional XP.");
         }
         setModuleCompleted(
           moduleLessonIds.filter((id) => res.data.lessons[id]?.completed).length,
@@ -263,7 +264,7 @@ export function LessonClient({
             targetId={lessonId}
             signedIn={signedIn}
             lessonCompleted={done || timerOff}
-            lessonUrl={`/lesson/${lessonId}`}
+            lessonUrl={lessonHref(lessonId)}
           />
         </div>
       </section>
@@ -340,7 +341,7 @@ export function LessonClient({
             </Button>
           ) : (
             <ButtonLink
-              href={`/signup?next=/lesson/${lessonId}`}
+              href={`/signup?next=${lessonHref(lessonId)}`}
               data-testid="button-create-id-completion"
             >
               Create ID to save

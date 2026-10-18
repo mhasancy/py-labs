@@ -153,8 +153,8 @@ export function uniqueName(first = "Amara"): string {
 /**
  * A phone number unique to this call.
  *
- * A verified number can only belong to one account — otherwise an incoming code
- * would be ambiguous — so every test that verifies one needs its own. Hard-coded
+ * A verified number can only belong to one account, otherwise an incoming code
+ * would be ambiguous, so every test that verifies one needs its own. Hard-coded
  * numbers looked fine until the mobile project re-ran the same specs against the
  * same database and collided with the desktop project's numbers.
  */
@@ -173,7 +173,7 @@ export function uniquePhone(): string {
  * The sign-out control lives in the desktop bar and moves into the burger menu
  * below the `sm` breakpoint, so a click has to know which project it is in.
  * Dropping the session cookie is width-independent and is not what these tests
- * are checking anyway — sign-out has its own coverage.
+ * are checking anyway, sign-out has its own coverage.
  */
 export async function signOut(page: Page): Promise<void> {
   await page.context().clearCookies();

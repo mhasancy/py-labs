@@ -97,25 +97,25 @@ export function PatternMatchingView({ lesson }: { lesson: LessonSummary }) {
     literal: {
       label: "Literal / Or-Pattern",
       code: 'case 200 | 201 | 204:\n    return "SUCCESS"',
-      desc: "The pipe operator (|) combines multiple literal values into a single case — matches if the subject equals any of them.",
+      desc: "The pipe operator (|) combines multiple literal values into a single case, matches if the subject equals any of them.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     wildcard: {
       label: "Wildcard",
       code: "case _:\n    return \"UNKNOWN_STATUS\"",
-      desc: "_ acts as a catch-all that matches anything and binds nothing — the match-case equivalent of a final else.",
+      desc: "_ acts as a catch-all that matches anything and binds nothing, the match-case equivalent of a final else.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     sequence: {
       label: "Sequence Pattern",
       code: "case [first, *rest]:\n    ...",
-      desc: "Destructures a list or tuple by position — *rest captures every remaining element as a new list, just like unpacking assignment.",
+      desc: "Destructures a list or tuple by position, *rest captures every remaining element as a new list, just like unpacking assignment.",
       cls: "border-warning-border bg-warning-subtle text-warning-text",
     },
     mapping: {
       label: "Mapping Pattern",
       code: 'case {"type": "click", "target": t, "x": x, "y": y}:\n    ...',
-      desc: "Matches required keys while ignoring any extra keys not mentioned — this is 'open' matching, unlike sequence patterns.",
+      desc: "Matches required keys while ignoring any extra keys not mentioned, this is 'open' matching, unlike sequence patterns.",
       cls: "border-success-border bg-success-subtle text-success-text",
     },
     class: {
@@ -133,7 +133,7 @@ export function PatternMatchingView({ lesson }: { lesson: LessonSummary }) {
       color: "text-primary-text",
       items: [
         { sig: "__match_args__ = (\"order_id\", \"amount\", \"status\")", desc: "Declares which attributes map to positional slots in a class pattern." },
-        { sig: "case Order(oid, amt, status):", desc: "Positional form — relies entirely on the __match_args__ tuple order." },
+        { sig: "case Order(oid, amt, status):", desc: "Positional form, relies entirely on the __match_args__ tuple order." },
       ],
     },
     keyword: {
@@ -141,7 +141,7 @@ export function PatternMatchingView({ lesson }: { lesson: LessonSummary }) {
       icon: Code2,
       color: "text-primary-text",
       items: [
-        { sig: "case Order(amount=amt, status=\"cancelled\"):", desc: "Named form — works on any class, no __match_args__ required." },
+        { sig: "case Order(amount=amt, status=\"cancelled\"):", desc: "Named form, works on any class, no __match_args__ required." },
       ],
     },
     guard: {
@@ -149,7 +149,7 @@ export function PatternMatchingView({ lesson }: { lesson: LessonSummary }) {
       icon: GitBranch,
       color: "text-highlight-text",
       items: [
-        { sig: "case Order(amount=amt) if amt > 1000:", desc: "An if condition after the pattern — only commits to this case if both the shape AND the guard pass." },
+        { sig: "case Order(amount=amt) if amt > 1000:", desc: "An if condition after the pattern, only commits to this case if both the shape AND the guard pass." },
         { sig: "case _ if is_holiday(today):", desc: "Guards can reference any bound variable or outer-scope value." },
       ],
     },
@@ -168,10 +168,10 @@ export function PatternMatchingView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              {renderCodePills("`match subject:`")} followed by {renderCodePills("`case pattern:`")} blocks checks the subject against each pattern in order and runs the first one that matches — there is <strong>no C-style fall-through</strong>, so unlike a switch statement, you never need a {renderCodePills("`break`")}.
+              {renderCodePills("`match subject:`")} followed by {renderCodePills("`case pattern:`")} blocks checks the subject against each pattern in order and runs the first one that matches, there is <strong>no C-style fall-through</strong>, so unlike a switch statement, you never need a {renderCodePills("`break`")}.
             </p>
             <p>
-              A pattern isn&apos;t just a value comparison — it can destructure a list&apos;s head and tail, pull specific keys out of a dict while ignoring the rest, or match an object&apos;s type and then bind its attributes to new names, all in one line.
+              A pattern isn&apos;t just a value comparison, it can destructure a list&apos;s head and tail, pull specific keys out of a dict while ignoring the rest, or match an object&apos;s type and then bind its attributes to new names, all in one line.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -224,7 +224,7 @@ export function PatternMatchingView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `def http_status_category(status_code):\n    match status_code:\n        case 200 | 201 | 204:\n            return "SUCCESS"\n        case 404 | 400 | 403:\n            return "CLIENT_ERROR"\n        case _:\n            return "UNKNOWN_STATUS"\n\nfor code in (200, 404, 999):\n    print(f"{code}: {http_status_category(code)}")`}
-            caption="match_literal.py — Press 'Run Code' to execute in your browser"
+            caption="match_literal.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -259,7 +259,7 @@ export function PatternMatchingView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="neutral" className="text-3xs">Mapping</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                A dict pattern only requires the keys it names — extra keys in the real dict are silently ignored.
+                A dict pattern only requires the keys it names, extra keys in the real dict are silently ignored.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">

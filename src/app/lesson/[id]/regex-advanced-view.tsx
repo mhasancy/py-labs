@@ -103,13 +103,13 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
     finditer: {
       label: "Streaming with finditer()",
       code: "for m in re.finditer(r\"cpu=(?P<usage>\\d+\\.\\d+)%\", blob):\n    print(m.group(\"usage\"), m.span())",
-      desc: "finditer() returns an iterator of Match objects rather than materializing a full list — each Match retains exact span and group data, evaluated lazily.",
+      desc: "finditer() returns an iterator of Match objects rather than materializing a full list, each Match retains exact span and group data, evaluated lazily.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     sub: {
       label: "re.sub() with Callables",
       code: 're.sub(r"secret_\\d+", "[REDACTED]", log)\nre.sub(pattern, lambda m: transform(m), text)  # dynamic',
-      desc: "re.sub() accepts either a template string with backreferences (\\g<1>) or a callable invoked per-match — enabling dynamic masking, hashing, or unit conversion.",
+      desc: "re.sub() accepts either a template string with backreferences (\\g<1>) or a callable invoked per-match, enabling dynamic masking, hashing, or unit conversion.",
       cls: "border-danger-border bg-danger-subtle text-danger-text",
     },
   };
@@ -121,7 +121,7 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
       color: "text-primary-text",
       items: [
         { sig: "(?P<name>...)", desc: "Named capture group, retrieved via match.group('name') or match.groupdict()." },
-        { sig: "(?:...)", desc: "Non-capturing group — groups tokens for precedence without an extractable index." },
+        { sig: "(?:...)", desc: "Non-capturing group, groups tokens for precedence without an extractable index." },
       ],
     },
     streaming: {
@@ -160,7 +160,7 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
               Lookarounds and named groups are like a sniper scope: targeting text only when it&apos;s immediately preceded or followed by a specific pattern. Master advanced parsing with named capture groups, streaming extraction via {renderCodePills("`re.finditer()`")}, and dynamic transformations with {renderCodePills("`re.sub()`")}.
             </p>
             <p>
-              Numbered groups {renderCodePills("`(...)`")} are brittle when patterns evolve — {renderCodePills("`(?P<name>...)`")} named groups let you retrieve captures via {renderCodePills("`match.group('name')`")} or convert everything into a dictionary with {renderCodePills("`match.groupdict()`")}.
+              Numbered groups {renderCodePills("`(...)`")} are brittle when patterns evolve, {renderCodePills("`(?P<name>...)`")} named groups let you retrieve captures via {renderCodePills("`match.group('name')`")} or convert everything into a dictionary with {renderCodePills("`match.groupdict()`")}.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -188,7 +188,7 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            Named groups are like <strong>labeled compartments in a toolbox</strong> instead of numbered drawers — you grab the wrench by name, not by remembering it&apos;s the third drawer from the left.
+            Named groups are like <strong>labeled compartments in a toolbox</strong> instead of numbered drawers, you grab the wrench by name, not by remembering it&apos;s the third drawer from the left.
           </p>
         </div>
 
@@ -211,7 +211,7 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `import re\n\nlog = "2026-09-17 14:32:01 IP: 10.0.0.15 STATUS: 500 MSG: DB_TIMEOUT"\n\npattern = re.compile(\n    r"(?P<date>\\d{4}-\\d{2}-\\d{2}) "\n    r"(?P<time>\\d{2}:\\d{2}:\\d{2}) "\n    r"IP: (?P<ip>\\S+) "\n    r"STATUS: (?P<status>\\d{3}) "\n    r"MSG: (?P<message>\\w+)"\n)\n\nmatch = pattern.search(log)\nif match:\n    data = match.groupdict()\n    print("Parsed Dictionary:", data)`}
-            caption="regex_advanced_intro.py — Press 'Run Code' to execute in your browser"
+            caption="regex_advanced_intro.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />

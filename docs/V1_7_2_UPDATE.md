@@ -1,4 +1,4 @@
-# v1.7.2 update — Python starts when you choose Run
+# v1.7.2 update, Python starts when you choose Run
 
 Date: 2026-09-08. This patch addresses the download-manager popup reported when visiting the site. In v1.7.1, mounting a runnable editor immediately prepared Python, which fetched `python_stdlib.zip`. A download manager could intercept that request before the learner clicked Run and leave Python unavailable.
 

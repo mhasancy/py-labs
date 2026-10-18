@@ -30,8 +30,8 @@ export function XpTimerBanner({
         <div className="min-w-0 flex-1">
           <p className="font-semibold">
             {reason === "multi_tab"
-              ? "Multiple tabs detected — Learning timer stopped"
-              : "Multiple devices detected — Learning timer stopped"}
+              ? "Multiple tabs detected, Learning timer stopped"
+              : "Multiple devices detected, Learning timer stopped"}
           </p>
           <p className="mt-0.5 text-xs text-warning-text">
             {reason === "multi_tab"

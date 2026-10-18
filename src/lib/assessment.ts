@@ -84,7 +84,7 @@ export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<A
   // target's concurrent XP with this attempt's award.
   //
   // Policy: XP is awarded once, on the learner's first completed attempt for
-  // this scope/target — +2 per correct, -2 per incorrect (floored at zero),
+  // this scope/target, +2 per correct, -2 per incorrect (floored at zero),
   // plus +10 when the attempt is perfect. Later attempts earn nothing.
   // learning_quiz_best.attempts counts committed verified attempts only, so
   // the second of two concurrent finalizations sees attempts >= 1 and the

@@ -3,16 +3,16 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  ChevronDown,
   Award,
   BookOpen,
-  RotateCcw,
-  Sparkles,
+  ChevronDown,
   Compass,
   FileText,
+  Layers,
+  RotateCcw,
   Trophy,
-  Zap,
   type LucideIcon,
+  Zap,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -26,7 +26,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   award: Award,
   "book-open": BookOpen,
   "rotate-ccw": RotateCcw,
-  sparkles: Sparkles,
+  layers: Layers,
   compass: Compass,
   "file-text": FileText,
   trophy: Trophy,

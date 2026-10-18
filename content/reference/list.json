@@ -15,7 +15,7 @@
           "desc": "The element to add (can be any object, including another list or dictionary)."
         }
       ],
-      "returns": "<code>None</code> — the list is mutated in place.",
+      "returns": "<code>None</code>, the list is mutated in place.",
       "example": "fruits = [\"apple\", \"banana\"]\nfruits.append(\"cherry\")\nprint(fruits)",
       "output": "['apple', 'banana', 'cherry']",
       "notes": [
@@ -34,7 +34,7 @@
       "summary": "Remove all items from the list.",
       "description": "<p><code>list.clear()</code> removes every element from the list, reducing its length to zero.</p><p>This mutation affects all references to the list.</p>",
       "params": [],
-      "returns": "<code>None</code> — the list is emptied in place.",
+      "returns": "<code>None</code>, the list is emptied in place.",
       "example": "items = [\"alpha\", \"beta\", \"gamma\"]\nitems.clear()\nprint(\"Cleared list:\", items)",
       "output": "Cleared list: []",
       "notes": [
@@ -102,7 +102,7 @@
           "desc": "Any iterable object (list, tuple, set, string, or generator) whose items will be appended."
         }
       ],
-      "returns": "<code>None</code> — the list is extended in place.",
+      "returns": "<code>None</code>, the list is extended in place.",
       "example": "primary = [\"red\", \"green\"]\nsecondary = [\"yellow\", \"cyan\"]\nprimary.extend(secondary)\nprint(primary)",
       "output": "['red', 'green', 'yellow', 'cyan']",
       "notes": [
@@ -163,7 +163,7 @@
           "desc": "The item to insert."
         }
       ],
-      "returns": "<code>None</code> — the list is modified in place.",
+      "returns": "<code>None</code>, the list is modified in place.",
       "example": "numbers = [1, 2, 4, 5]\nnumbers.insert(2, 3)\nprint(numbers)",
       "output": "[1, 2, 3, 4, 5]",
       "notes": [
@@ -213,7 +213,7 @@
           "desc": "The value to remove from the list."
         }
       ],
-      "returns": "<code>None</code> — the list is modified in place.",
+      "returns": "<code>None</code>, the list is modified in place.",
       "example": "languages = [\"Python\", \"C++\", \"Java\", \"Python\"]\nlanguages.remove(\"Python\")\nprint(languages)",
       "output": "['C++', 'Java', 'Python']",
       "notes": [
@@ -233,7 +233,7 @@
       "summary": "Reverse the elements of the list in place.",
       "description": "<p><code>list.reverse()</code> reverses the order of elements directly inside the list without creating a new copy.</p><p>Because it operates in place, it uses <code>O(1)</code> extra memory.</p>",
       "params": [],
-      "returns": "<code>None</code> — the list is reversed in place.",
+      "returns": "<code>None</code>, the list is reversed in place.",
       "example": "countdown = [1, 2, 3, 4, 5]\ncountdown.reverse()\nprint(countdown)",
       "output": "[5, 4, 3, 2, 1]",
       "notes": [
@@ -260,12 +260,12 @@
           "desc": "Optional boolean. If <code>True</code>, sorts the list in descending order (defaults to <code>False</code>)."
         }
       ],
-      "returns": "<code>None</code> — the list is sorted in place.",
+      "returns": "<code>None</code>, the list is sorted in place.",
       "example": "words = [\"banana\", \"pie\", \"apple\", \"strawberry\"]\nwords.sort(key=len)\nprint(\"Sorted by length:\", words)\nwords.sort(reverse=True)\nprint(\"Alphabetical reverse:\", words)",
       "output": "Sorted by length: ['pie', 'apple', 'banana', 'strawberry']\nAlphabetical reverse: ['strawberry', 'pie', 'banana', 'apple']",
       "notes": [
         "<strong>sort() vs sorted():</strong> <code>list.sort()</code> mutates the list in place and returns <code>None</code>. The built-in <code>sorted(iterable)</code> returns a brand new sorted list.",
-        "<strong>Stability:</strong> Python's sort is guaranteed to be stable — elements with equal keys maintain their original relative order."
+        "<strong>Stability:</strong> Python's sort is guaranteed to be stable, elements with equal keys maintain their original relative order."
       ],
       "related": [
         "builtin-sorted",

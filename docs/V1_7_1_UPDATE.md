@@ -1,4 +1,4 @@
-# v1.7.1 update — faster Python startup and lower D1 reads
+# v1.7.1 update, faster Python startup and lower D1 reads
 
 Date: 2026-09-08. This update retains the P0/P1 security controls and v1.7 P2 implementation, prepares Python before Run, streams output, and fixes additional database read costs. All **56 requested upload extensions** remain enabled. It does not provide hosted Cloudflare usage or 10,000-concurrent-learner capacity evidence.
 

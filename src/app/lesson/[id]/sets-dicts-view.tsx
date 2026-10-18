@@ -3,24 +3,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Server,
   Bug,
-  Lightbulb,
-  Sparkles,
-  ListChecks,
-  Eye,
-  EyeOff,
+  CheckCircle2,
   ChevronRight,
   Cpu,
-  FileText,
-  ShieldCheck,
   Database,
+  Eye,
+  EyeOff,
+  FileText,
   Hash,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Server,
+  ShieldCheck,
+  Terminal,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -102,7 +101,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
         <div className="rounded-xl border border-border bg-gradient-to-r from-success-subtle via-warning-subtle to-danger-subtle p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary-text" />
+              <Layers className="h-5 w-5 text-primary-text" />
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
                 3-Tier Learning Ladder
               </span>
@@ -722,7 +721,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
         </div>
 
         <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-          Avoid these 6 common traps—from the empty set initialization gotcha to mutating hash tables
+          Avoid these 6 common traps, from the empty set initialization gotcha to mutating hash tables
           during active iteration.
         </p>
 
@@ -1079,15 +1078,15 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
             </h3>
             <div className="space-y-1.5 font-mono text-xs text-muted-foreground">
               {(enriched.cheat_sheet_reference || [
-                "s = set() — Create an empty set (NOT {}).",
-                "d = {} — Create an empty dictionary.",
-                "s.add(x) / s.discard(x) — Add or safely remove item from set.",
-                "a | b / a & b — Set union / intersection.",
-                "a - b / a ^ b — Set difference / symmetric difference.",
-                "d.get(k, default) — Safe dictionary lookup with fallback.",
-                "d.items() — Iterate over (key, value) pairs.",
-                "d.keys() / d.values() — Iterate over keys / values.",
-                "frozenset(iterable) — Immutable, hashable set suitable as dict key.",
+                "s = set(), Create an empty set (NOT {}).",
+                "d = {}, Create an empty dictionary.",
+                "s.add(x) / s.discard(x), Add or safely remove item from set.",
+                "a | b / a & b, Set union / intersection.",
+                "a - b / a ^ b, Set difference / symmetric difference.",
+                "d.get(k, default), Safe dictionary lookup with fallback.",
+                "d.items(), Iterate over (key, value) pairs.",
+                "d.keys() / d.values(), Iterate over keys / values.",
+                "frozenset(iterable), Immutable, hashable set suitable as dict key.",
               ]).map((cs: string, i: number) => (
                 <div key={i} className="rounded bg-muted p-1.5">
                   {cs}

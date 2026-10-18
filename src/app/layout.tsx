@@ -100,7 +100,7 @@ const jsonLd = {
       "url": "https://pylabs.mahadi.net",
       "name": "PyLabs",
       "description":
-        "Learn Python by Writing It — 72 interactive lessons, 1080 quizzes, and instant in-browser code execution.",
+        "Learn Python by Writing It, 72 interactive lessons, 1080 quizzes, and instant in-browser code execution.",
       "publisher": {
         "@type": "Person",
         "name": "Mahadi Hasan",

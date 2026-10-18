@@ -17,6 +17,7 @@ import {
   practiceLabProgressId,
 } from "@/content";
 import { currentUser } from "@/lib/session";
+import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientExercise, clientLab } from "@/lib/exercise-projection";
@@ -170,7 +171,7 @@ export default async function PracticeModulePage({
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
             {incompleteLessons.length > 0 ? (
-              <ButtonLink href={`/lesson/${incompleteLessons[0].id}`}>
+              <ButtonLink href={lessonHref(incompleteLessons[0].id)}>
                 Next lesson: {incompleteLessons[0].title}
               </ButtonLink>
             ) : incompleteQuizzes.length > 0 ? (

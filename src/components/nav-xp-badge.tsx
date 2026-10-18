@@ -28,11 +28,11 @@ export function NavXpBadge({ initialXp }: { initialXp: number }) {
   const xp = (initialXp + earned).toLocaleString();
 
   return (
-    <NavTooltip label={`${xp} total XP earned — View XP Tracker`}>
+    <NavTooltip label={`${xp} total XP earned, View XP Tracker`}>
       <Link
         href="/xp"
         className="hidden shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-primary-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text transition hover:bg-primary-subtle sm:flex"
-        aria-label={`${xp} XP — View XP Tracker`}
+        aria-label={`${xp} XP, View XP Tracker`}
         data-testid="link-xp"
       >
         <Zap size={11} className="fill-primary-text text-primary-text" />

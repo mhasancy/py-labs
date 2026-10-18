@@ -3,25 +3,25 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Server,
   Bug,
-  Lightbulb,
-  Sliders,
-  Sparkles,
-  ListChecks,
+  CheckCircle2,
+  Cpu,
+  Database,
   Eye,
   EyeOff,
-  Cpu,
   FileText,
-  ShieldCheck,
-  Database,
+  FlaskConical,
   GitFork,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Server,
+  ShieldCheck,
+  Sliders,
+  Terminal,
   Workflow,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -143,7 +143,7 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
         <p className="text-sm leading-relaxed text-muted-foreground">
           In real software systems, data is rarely flat. Application states,
           HTTP API payloads, database records, and configuration trees are
-          almost universally modeled as nested hierarchies—trees composed of
+          almost universally modeled as nested hierarchies, trees composed of
           dictionaries, lists, sets, and primitives. In Python, a nested data
           structure is an <strong>object directed graph</strong>: each container
           holds memory addresses (pointers) pointing to child containers. No
@@ -371,7 +371,7 @@ city = address.get('city', 'Unknown')`}
                   <code className="text-foreground">PyDictObject</code> stores
                   hash table entries containing pointers to key and value
                   objects. The child list or dictionary does not reside inside
-                  the parent&apos;s memory buffer—only an 8-byte memory address
+                  the parent&apos;s memory buffer, only an 8-byte memory address
                   pointer does.
                 </p>
                 <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
@@ -1226,7 +1226,7 @@ isolated_user["roles"].append("auditor")`}
       {/* 14: GUIDED PRACTICE LABS */}
       <section id="guided-exercises" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border pb-2">
-          <Sparkles className="h-5 w-5 text-primary-text" />
+          <FlaskConical className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Guided Practice Labs &amp; Test Suites
           </h2>

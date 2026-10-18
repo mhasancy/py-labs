@@ -57,10 +57,10 @@ type MagicKey = "png" | "pdf" | "zip" | "jpeg" | "unknown";
 
 const magicSignatures: Record<MagicKey, { label: string; bytes: string; hex: string; note: string }> = {
   png: { label: "PNG Image", bytes: "b'\\x89PNG\\r\\n\\x1a\\n'", hex: "89 50 4E 47 0D 0A 1A 0A", note: "8-byte fixed signature designed to detect line-ending corruption during FTP transfers." },
-  pdf: { label: "PDF Document", bytes: "b'%PDF-'", hex: "25 50 44 46 2D", note: "ASCII text signature — the version number follows directly (e.g. %PDF-1.7)." },
-  zip: { label: "ZIP / DOCX / JAR Archive", bytes: "b'PK\\x03\\x04'", hex: "50 4B 03 04", note: "Named after Phil Katz (PKWARE) — DOCX, XLSX, and JAR files are all ZIP containers underneath." },
-  jpeg: { label: "JPEG Image", bytes: "b'\\xff\\xd8\\xff'", hex: "FF D8 FF", note: "Start Of Image (SOI) marker — always the first 2-3 bytes of any valid JPEG stream." },
-  unknown: { label: "Unknown / Spoofed", bytes: "b'\\x00\\x00\\x00\\x00'", hex: "00 00 00 00", note: "No recognized signature — treat as untrusted; never trust the file extension alone." },
+  pdf: { label: "PDF Document", bytes: "b'%PDF-'", hex: "25 50 44 46 2D", note: "ASCII text signature, the version number follows directly (e.g. %PDF-1.7)." },
+  zip: { label: "ZIP / DOCX / JAR Archive", bytes: "b'PK\\x03\\x04'", hex: "50 4B 03 04", note: "Named after Phil Katz (PKWARE), DOCX, XLSX, and JAR files are all ZIP containers underneath." },
+  jpeg: { label: "JPEG Image", bytes: "b'\\xff\\xd8\\xff'", hex: "FF D8 FF", note: "Start Of Image (SOI) marker, always the first 2-3 bytes of any valid JPEG stream." },
+  unknown: { label: "Unknown / Spoofed", bytes: "b'\\x00\\x00\\x00\\x00'", hex: "00 00 00 00", note: "No recognized signature, treat as untrusted; never trust the file extension alone." },
 };
 
 export function EncodingsBinaryView({ lesson }: { lesson: LessonSummary }) {
@@ -144,7 +144,7 @@ export function EncodingsBinaryView({ lesson }: { lesson: LessonSummary }) {
               In Python 2, strings and byte sequences were conflated, causing notorious encoding bugs. Python 3 draws a strict, unyielding line: {renderCodePills("`str`")} is an immutable sequence of abstract Unicode <strong>code points</strong>; {renderCodePills("`bytes`")} is an immutable sequence of raw 8-bit octets (0–255).
             </p>
             <p>
-              The bridge between the two is an <strong>encoding</strong> — an algorithm translating code points into byte sequences. {renderCodePills("`UTF-8`")} is the universal standard used by the Internet, operating systems, and web protocols.
+              The bridge between the two is an <strong>encoding</strong>, an algorithm translating code points into byte sequences. {renderCodePills("`UTF-8`")} is the universal standard used by the Internet, operating systems, and web protocols.
             </p>
           </div>
         </div>
@@ -172,7 +172,7 @@ export function EncodingsBinaryView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `text_sample = "PyLabs 🚀"\nbyte_stream = text_sample.encode('utf-8')\nprint(byte_stream)`}
-            caption="text_vs_bytes.py — Press 'Run Code' to execute in your browser"
+            caption="text_vs_bytes.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -189,7 +189,7 @@ export function EncodingsBinaryView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="primary" className="text-3xs">Default</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Raises {renderCodePills("`UnicodeDecodeError`")} immediately on invalid bytes — required when partial reads cannot be tolerated.
+                Raises {renderCodePills("`UnicodeDecodeError`")} immediately on invalid bytes, required when partial reads cannot be tolerated.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
@@ -198,7 +198,7 @@ export function EncodingsBinaryView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="warn" className="text-3xs">Safe fallback</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Substitutes unmappable bytes with the Unicode Replacement Character — ideal for logging and web scrapers.
+                Substitutes unmappable bytes with the Unicode Replacement Character, ideal for logging and web scrapers.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
@@ -207,7 +207,7 @@ export function EncodingsBinaryView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="neutral" className="text-3xs">Mutable buffer</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Supports in-place assignment ({renderCodePills("`b[0] = 0xAA`")}) — essential for assembling network protocols efficiently.
+                Supports in-place assignment ({renderCodePills("`b[0] = 0xAA`")}), essential for assembling network protocols efficiently.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">
@@ -216,7 +216,7 @@ export function EncodingsBinaryView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="good" className="text-3xs">Zero-copy</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Slices large buffers without duplicating memory — prevents expensive multi-megabyte copies during network packet handling.
+                Slices large buffers without duplicating memory, prevents expensive multi-megabyte copies during network packet handling.
               </p>
             </div>
           </div>
@@ -236,7 +236,7 @@ export function EncodingsBinaryView({ lesson }: { lesson: LessonSummary }) {
               Interactive Explorer: UTF-8 Byte Inspector
             </h3>
             <p className="text-sm text-muted-foreground">
-              Type any text — including emoji — and see exactly how many bytes it takes in UTF-8:
+              Type any text, including emoji, and see exactly how many bytes it takes in UTF-8:
             </p>
           </div>
 
@@ -299,7 +299,7 @@ export function EncodingsBinaryView({ lesson }: { lesson: LessonSummary }) {
             File Signature Detector
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Never trust a file extension — production systems verify the first few bytes instead. Select a format to see its signature:
+            Never trust a file extension, production systems verify the first few bytes instead. Select a format to see its signature:
           </p>
         </div>
 

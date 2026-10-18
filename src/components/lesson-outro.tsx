@@ -8,6 +8,7 @@ import Link from "next/link";
 import { ArrowRight, Code2, ExternalLink, ListChecks, Rocket, Search } from "lucide-react";
 import type { LessonExtras, LessonReference } from "@/content";
 import { ButtonLink } from "@/components/ui";
+import { lessonHref } from "@/lib/lesson-url";
 
 const card = "rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary-border transition-colors";
 const h2 = "text-2xl font-bold tracking-tight text-foreground";
@@ -120,7 +121,7 @@ export function LessonOutro({
               kicker={`Lesson ${next.number}`}
               title={next.title}
               text="Carry on with the next lesson in the course."
-              href={`/lesson/${next.id}`}
+              href={lessonHref(next.id)}
               cta="Next lesson"
             />
           ) : (

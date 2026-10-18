@@ -3,28 +3,28 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Clock,
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Globe,
-  Server,
-  Code2,
-  HelpCircle,
-  Lightbulb,
-  Copy,
-  Check,
-  Sliders,
   ArrowDown,
-  XCircle,
-  Sparkles,
-  ListChecks,
+  Check,
+  CheckCircle2,
+  Clock,
+  Code,
+  Code2,
+  Copy,
+  Cpu,
   Eye,
   EyeOff,
-  Cpu,
-  Code,
+  Globe,
+  HelpCircle,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Server,
+  Sliders,
+  Target,
+  Terminal,
+  XCircle,
+  Zap,
 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
@@ -235,7 +235,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
       title: "Single-Line Comments (#)",
       question: "When and why should you write comments?",
       description: "Prefixed with a hash symbol (#). Comments are completely stripped by the tokenizer at compile-time and never enter the compiled bytecode.",
-      highlight: "Explain 'Why', Not 'What': Write comments to document non-obvious business rules, hardware quirks, and regex logic—never narrate obvious syntax.",
+      highlight: "Explain 'Why', Not 'What': Write comments to document non-obvious business rules, hardware quirks, and regex logic, never narrate obvious syntax.",
       example: "# Rate limit: max 5 requests/sec to prevent provider ban\nMAX_RPS = 5",
       tag: "Prose Notes",
       dotClass: "bg-primary",
@@ -303,7 +303,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
               In December 1989, when Dutch programmer <strong>Guido van Rossum</strong> conceived Python, he made a radical design decision: <strong>eliminate semicolons (;) and curly braces (&#123;&#125;) entirely</strong>, and instead use <strong>indentation</strong> (leading whitespace) to determine which statements belong inside a block.
             </p>
             <p>
-              In traditional languages like C, Java, or JavaScript, developers must write curly braces to group code, but are free to indent inconsistently. This disconnect leads to notorious software bugs—such as the infamous <em>&ldquo;dangling else&rdquo;</em> vulnerability—where what the human reads looks completely different from what the machine executes. In Python, <strong>what you see is exactly what runs</strong>.
+              In traditional languages like C, Java, or JavaScript, developers must write curly braces to group code, but are free to indent inconsistently. This disconnect leads to notorious software bugs, such as the infamous <em>&ldquo;dangling else&rdquo;</em> vulnerability, where what the human reads looks completely different from what the machine executes. In Python, <strong>what you see is exactly what runs</strong>.
             </p>
             <p>
               Alongside executable code, Python provides two distinct forms of human documentation:
@@ -385,7 +385,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <p className="text-sm text-muted-foreground leading-relaxed">
-            See how traditional languages demand punctuation clutter and closing braces—while Python expresses hierarchy naturally through clean visual indentation:
+            See how traditional languages demand punctuation clutter and closing braces, while Python expresses hierarchy naturally through clean visual indentation:
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
@@ -429,7 +429,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
 
           <CodeCard
             code={`is_member = True\n\n# 4 spaces of indentation define the subordinate block\nif is_member:\n    discount = 0.10\n    print("Member discount applied:", discount * 100, "%")\nprint("Transaction complete.")`}
-            caption="clean_syntax.py — Run code to observe indented execution"
+            caption="clean_syntax.py, Run code to observe indented execution"
             runnable={true}
             expectedOutput={`Member discount applied: 10.0 %\nTransaction complete.\n`}
           />
@@ -1774,7 +1774,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                 Step-by-Step Guided Coding Labs
               </h2>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-subtle px-3 py-1 text-xs font-semibold text-success-text">
-                <Sparkles size={12} />
+                <Target size={12} />
                 3 Structured Challenges
               </span>
             </div>

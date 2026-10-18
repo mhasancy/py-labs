@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import {
+  AlertTriangle,
+  BookOpen,
   CheckCircle,
-  Scale,
-  ShieldAlert,
-  Shield,
+  Clock,
+  Cpu,
   FileCode,
   HardDrive,
-  Cpu,
-  UserCheck,
-  AlertTriangle,
   Lock,
-  Clock,
-  Sparkles,
+  Scale,
+  Shield,
+  ShieldAlert,
+  UserCheck,
 } from "lucide-react";
 import { Card, PageHeader, Badge } from "@/components/ui";
 import { PrivacyContact } from "@/components/privacy-contact";
@@ -269,7 +269,7 @@ export default function TermsPage() {
 
             <div className="rounded-xl border border-border bg-muted p-4 space-y-2">
               <div className="flex items-center gap-2 font-semibold text-foreground">
-                <Sparkles size={16} className="text-primary-text" />
+                <BookOpen size={16} className="text-primary-text" />
                 <span>PyLabs Curriculum &amp; Platform</span>
               </div>
               <p className="text-muted-foreground leading-relaxed">

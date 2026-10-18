@@ -312,7 +312,7 @@ export function CodeCard({
     // Keep the last result readable while a fresh interpreter starts. Only
     // current output (or a complete result) replaces it. A prepared
     // interpreter dispatches within a frame, so show the retention note only
-    // for genuinely cold starts — warm re-runs must look exactly like the
+    // for genuinely cold starts, warm re-runs must look exactly like the
     // first run instead of flashing the note.
     setPreviousOutput(!isPythonPrepared());
     try {
@@ -514,7 +514,7 @@ export function CodeCard({
               <span>
                 <strong className="font-semibold text-foreground">Run cleanly to earn +1 XP:</strong>{" "}
                 Select <strong className="font-semibold text-primary-text">Run</strong>
-                {suggestedChange ? ` — or try: ${suggestedChange}` : " (or edit code first to experiment)"}! Runs that end in an error earn no XP.
+                {suggestedChange ? `, or try: ${suggestedChange}` : " (or edit code first to experiment)"}! Runs that end in an error earn no XP.
               </span>
             </>
           )}
@@ -561,7 +561,7 @@ export function CodeCard({
           </div>
           {previousOutput && output ? (
             <div className="h-5 px-4 text-3xs text-muted-foreground" data-testid="previous-output-label">
-              {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
+              {busy ? "Previous run’s output, waiting for new output" : "Previous run’s output"}
             </div>
           ) : null}
           <pre
@@ -759,7 +759,7 @@ export function ExerciseCard({
     setBusy(true);
     setStopped(false);
     // Keep the last verdict readable while a fresh interpreter starts, but
-    // only when the start is genuinely cold — warm re-checks finish within a
+    // only when the start is genuinely cold, warm re-checks finish within a
     // frame and must not flash the retention note.
     setPreviousOutput(!isPythonPrepared());
     setLine(null);
@@ -1085,7 +1085,7 @@ export function ExerciseCard({
           </div>
           {previousOutput && output ? (
             <div className="h-5 px-3 text-3xs text-muted-foreground" data-testid="previous-output-label">
-              {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
+              {busy ? "Previous run’s output, waiting for new output" : "Previous run’s output"}
             </div>
           ) : null}
           <pre className="m-0 max-h-40 overflow-auto whitespace-pre-wrap px-3 pb-2 font-mono text-xs [overflow-anchor:none]" tabIndex={0} aria-label="Practice output" data-testid="text-output">
@@ -1107,7 +1107,7 @@ export function ExerciseCard({
           aria-live={busy || stopped ? "off" : verdict.ok ? "polite" : "assertive"}
           aria-atomic="true"
         >
-          {busy ? (previousOutput ? <p className="mt-0 mb-2 text-xs text-muted-foreground">Previous check result — running your current code.</p> : null) : stopped ? <p className="mt-0 mb-2 text-xs text-muted-foreground">Previous check result — current checks stopped.</p> : null}
+          {busy ? (previousOutput ? <p className="mt-0 mb-2 text-xs text-muted-foreground">Previous check result, running your current code.</p> : null) : stopped ? <p className="mt-0 mb-2 text-xs text-muted-foreground">Previous check result, current checks stopped.</p> : null}
           <p className="m-0 flex items-center gap-2 font-medium">
             {verdict.ok ? (
               <CircleCheck className="h-4 w-4 text-primary-text" />

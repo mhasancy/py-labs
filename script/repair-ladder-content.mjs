@@ -8,14 +8,14 @@
  *
  * Two repair modes, both reassembling only from already-authored material:
  *
- *   rebuild — the render-selected text (`enriched_content.concept_explanation ||
+ *   rebuild, the render-selected text (`enriched_content.concept_explanation ||
  *   concept_explanation`, the same selection script/content.mjs makes) is
  *   corrupted. Rebuild it from the clean structured fields the corruption never
  *   touched: sections[] (Format 3) or mental_model / what_happens_under_the_hood /
  *   best_practices (Format 2), plus LESSON_METADATA (analogy, intro snippet,
  *   production context) and PREREQUISITES_MAP from script/apply-ladder-learning.ts.
  *
- *   sync — the render-selected text is clean, but a stale mirror slot still
+ *   sync, the render-selected text is clean, but a stale mirror slot still
  *   carries corrupted text (e.g. the top-level concept_explanation the blocks
  *   converter reads, or a content/enriched / curriculum mirror). Copy the
  *   canonical render-selected text over the corrupted slot; clean authored
@@ -91,10 +91,10 @@ function isCorrupted(text) {
 }
 
 // ---------------------------------------------------------------------------
-// Ladder builder — mirrors the fixed templates of the generator, never slices.
+// Ladder builder, mirrors the fixed templates of the generator, never slices.
 // ---------------------------------------------------------------------------
 const PREREQ_LINE = (prereqs) =>
-  prereqs.length > 0 ? prereqs.map((p) => `\`${p}\``).join(", ") : "None — absolute beginner friendly!";
+  prereqs.length > 0 ? prereqs.map((p) => `\`${p}\``).join(", ") : "None, absolute beginner friendly!";
 const LADDER_HEADER = (id) =>
   `> 💡 **Prerequisites**: ${PREREQ_LINE(PREREQUISITES_MAP[id] || [])}\n` +
   `> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)`;
@@ -103,7 +103,7 @@ const INTRO_BLOCK = (meta) => `#### 🟢 Simple Foundation Example:\n\`\`\`pytho
 
 // Section content is authored raw HTML. When a `<pre>` starts mid-line the
 // preceding `<p>` opens a type-6 HTML block, which `marked` ends at the first
-// blank line — so a blank line inside `<pre><code>` (seen in decorators,
+// blank line, so a blank line inside `<pre><code>` (seen in decorators,
 // encapsulation-property and oop-classes) would turn the following `# comment`
 // into an `<h1>` inside the code block. Giving every `<pre>` its own paragraph
 // makes marked parse it as a type-1 HTML block, which blank lines cannot split.

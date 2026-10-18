@@ -215,8 +215,8 @@ test("a review session shows every card it opened with", async ({
      * Answering the last card drops the server's due count to zero, and the page
      * then swaps the whole session out for the statistics panel. That swap can
      * land between the count above and the click below, so a vanished card is a
-     * finished session rather than a failure. Anything else — a card that is
-     * there and will not answer — still fails, because the click is only
+     * finished session rather than a failure. Anything else, a card that is
+     * there and will not answer, still fails, because the click is only
      * forgiven once the session itself has gone.
      */
     try {

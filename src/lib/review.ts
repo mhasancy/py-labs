@@ -4,7 +4,7 @@
  * Design: a Leitner box ladder, not SM-2. The intervals below are fixed per box,
  * so a question's whole schedule is recoverable from one small integer. SM-2's
  * per-item ease factor needs a grade scale (again / hard / good / easy) to be
- * meaningful, and a multiple-choice question only yields right or wrong — the
+ * meaningful, and a multiple-choice question only yields right or wrong, the
  * extra state would be noise. Correct promotes one box, wrong drops straight
  * back to box 0, which is the behaviour a learner can predict.
  *

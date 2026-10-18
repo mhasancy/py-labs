@@ -132,7 +132,7 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
       items: [
         { sig: "csv.DictReader(f)", desc: "Reads the header row as keys; yields each record as a dict, immune to column reordering." },
         { sig: "csv.DictWriter(f, fieldnames=[...])", desc: "Writes dicts to CSV using an explicit, declared column order." },
-        { sig: "writer.writeheader()", desc: "Emits the header row from fieldnames — must be called explicitly." },
+        { sig: "writer.writeheader()", desc: "Emits the header row from fieldnames, must be called explicitly." },
         { sig: "extrasaction='ignore'", desc: "Suppresses the default ValueError when a dict has keys outside fieldnames." },
       ],
     },
@@ -182,7 +182,7 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `import csv\nimport io\n\nbad_row = '"Doe, Jane",Engineer,"Austin, TX",95000'\nreader = csv.reader(io.StringIO(bad_row))\nprint(next(reader))`}
-            caption="split_vs_reader.py — Press 'Run Code' to execute in your browser"
+            caption="split_vs_reader.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -311,7 +311,7 @@ export function CsvProcessingView({ lesson }: { lesson: LessonSummary }) {
             <p className="text-sm text-foreground leading-relaxed">
               {splitMode === "csv"
                 ? "csv.reader recognized the quote boundaries around 'Doe, Jane' and 'Austin, TX', keeping each as one intact field."
-                : "split(',') cannot see the quotes — it cuts at every comma blindly, shattering 'Doe, Jane' into two broken fragments and shifting every column after it."}
+                : "split(',') cannot see the quotes, it cuts at every comma blindly, shattering 'Doe, Jane' into two broken fragments and shifting every column after it."}
             </p>
           </div>
         </div>

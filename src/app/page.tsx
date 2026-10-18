@@ -16,6 +16,7 @@ import { GlyphField } from "@/components/glyph-field";
 import { TerminalTyping } from "@/components/terminal-typing";
 import { TypewriterHeading } from "@/components/typewriter-heading";
 import { MODULES, STATS, LESSONS } from "@/content";
+import { lessonHref } from "@/lib/lesson-url";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
@@ -95,7 +96,7 @@ export default async function HomePage() {
               <div className="space-y-4">
                 <div className="flex flex-wrap gap-2.5 slide-up slide-up-4 pt-1">
                   <ButtonLink
-                    href={`/lesson/${nextUp.id}`}
+                    href={lessonHref(nextUp.id)}
                     size="lg"
                     data-testid="button-start"
                     className="pulse-ring bg-primary text-primary-foreground font-semibold hover:opacity-90 shadow-lg shadow-primary-border"
@@ -125,7 +126,7 @@ export default async function HomePage() {
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                       <span>Up next:</span>
                       <ButtonLink
-                        href={`/lesson/${nextUp.id}`}
+                        href={lessonHref(nextUp.id)}
                         variant="outline"
                         size="sm"
                         className="h-7 px-2.5 text-xs"

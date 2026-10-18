@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Sparkles, AlertTriangle } from "lucide-react";
+import { AlertTriangle, Zap } from "lucide-react";
 
 export type XpToastEvent = {
   id: string;
@@ -110,7 +110,7 @@ export function XpToastContainer() {
               }`}
             >
               {isPositive ? (
-                <Sparkles size={13} className="text-success-text" />
+                <Zap size={13} className="text-success-text" />
               ) : (
                 <AlertTriangle size={13} className="text-warning-text" />
               )}
@@ -119,7 +119,7 @@ export function XpToastContainer() {
               <span className={`font-bold ${isPositive ? "text-success-text" : "text-warning-text"}`}>
                 {isPositive ? `+${toast.amount}` : toast.amount} XP
               </span>
-              <span className="text-muted-foreground font-normal">—</span>
+              <span className="text-muted-foreground font-normal">-</span>
               <span className="text-foreground">{toast.reason}</span>
             </div>
           </div>

@@ -331,12 +331,12 @@
     ],
     "summary_next_steps": "You have mastered definite iteration in Python, including the internal mechanics of CPython's Iterator Protocol, memory-efficient range() generation, accumulator patterns, index tracking with enumerate(), and synchronized parallel loops with zip(). Next, proceed to Lesson 6: while Loops, break, and continue, where you will explore condition-driven indefinite loops, sentinel polling, loop control statements, and loop termination safety.",
     "cheat_sheet_reference": [
-      "for item in seq: — Iterates directly over sequence elements.",
-      "range(start, stop, step) — Arithmetic progression with exclusive stop.",
-      "for i, item in enumerate(seq, start=1): — Clean 1-based index and item pairing.",
-      "for a, b in zip(list1, list2, strict=True): — Synchronized parallel iteration.",
-      "for k, v in d.items(): — Traverses dictionary key-value pairs.",
-      "for _ in range(N): — Repeats action N times with throwaway variable."
+      "for item in seq:, Iterates directly over sequence elements.",
+      "range(start, stop, step), Arithmetic progression with exclusive stop.",
+      "for i, item in enumerate(seq, start=1):, Clean 1-based index and item pairing.",
+      "for a, b in zip(list1, list2, strict=True):, Synchronized parallel iteration.",
+      "for k, v in d.items():, Traverses dictionary key-value pairs.",
+      "for _ in range(N):, Repeats action N times with throwaway variable."
     ],
     "faq": [
       {

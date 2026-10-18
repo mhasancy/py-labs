@@ -15,12 +15,12 @@ import type {
 } from "@/db/schema";
 
 /**
- * XP weights. Quiz XP is awarded once per scope/target — on the learner's
+ * XP weights. Quiz XP is awarded once per scope/target, on the learner's
  * first completed attempt: +2 per correct answer, -2 per incorrect answer
  * (net floored at zero), plus a +10 perfect bonus. Later attempts earn
  * nothing. Totals are built from the immutable quiz_attempts.xp_earned
  * receipts applied by the migration 0024 trigger, so changing a number here
- * does NOT retroactively rescore history — it only affects new awards.
+ * does NOT retroactively rescore history, it only affects new awards.
  */
 export const XP = {
   lessonCompleted: 10,
@@ -69,7 +69,7 @@ export function isPlaceholderEmail(email: string | null | undefined): boolean {
  * Password policy: 8–64 characters with at least one lowercase letter, one
  * uppercase letter, one digit and one symbol. The rules live here as data so
  * the same list drives server validation AND the colour-coded checklist in the
- * sign-up form — they cannot drift apart.
+ * sign-up form, they cannot drift apart.
  */
 export type PasswordRule = { label: string; test: (pw: string) => boolean };
 

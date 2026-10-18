@@ -97,25 +97,25 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
     public: {
       label: "Public: self.value",
       code: "self.value = 10\nvault.value  # freely accessible",
-      desc: "No leading underscore means 'use this freely' — the default for anything meant to be part of the public interface.",
+      desc: "No leading underscore means 'use this freely', the default for anything meant to be part of the public interface.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     protected: {
       label: "Protected: self._value",
       code: "self._value = 10\nvault._value  # convention only, still works",
-      desc: "A single leading underscore is a community convention meaning 'internal, please don't touch' — Python does not enforce it at all.",
+      desc: "A single leading underscore is a community convention meaning 'internal, please don't touch', Python does not enforce it at all.",
       cls: "border-warning-border bg-warning-subtle text-warning-text",
     },
     private: {
       label: "Mangled: self.__value",
       code: "self.__secret = 10\nvault._SecureVault__secret  # actual name",
-      desc: "A double leading underscore triggers name mangling to _ClassName__attr, preventing accidental collisions in subclasses — not real security.",
+      desc: "A double leading underscore triggers name mangling to _ClassName__attr, preventing accidental collisions in subclasses, not real security.",
       cls: "border-danger-border bg-danger-subtle text-danger-text",
     },
     property: {
       label: "@property: computed access",
       code: "@property\ndef celsius(self):\n  return self._celsius",
-      desc: "Exposes attribute-style syntax (obj.celsius) while actually running a method underneath — perfect for validation or derived values.",
+      desc: "Exposes attribute-style syntax (obj.celsius) while actually running a method underneath, perfect for validation or derived values.",
       cls: "border-highlight-border bg-highlight-subtle text-highlight-text",
     },
   };
@@ -157,14 +157,14 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
 
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            Python Trusts You — With Conventions, Not Locks
+            Python Trusts You, With Conventions, Not Locks
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
               Unlike languages with compiler-enforced {renderCodePills("`private`")} keywords, Python relies on naming conventions: a single leading underscore ({renderCodePills("`_attr`")}) signals &quot;internal, please don&apos;t touch,&quot; but nothing stops external code from touching it anyway.
             </p>
             <p>
-              A double leading underscore ({renderCodePills("`__attr`")}) is different — it triggers real <strong>name mangling</strong>, rewriting the name to {renderCodePills("`_ClassName__attr`")} internally. This exists to prevent accidental collisions in subclasses, not to provide security.
+              A double leading underscore ({renderCodePills("`__attr`")}) is different, it triggers real <strong>name mangling</strong>, rewriting the name to {renderCodePills("`_ClassName__attr`")} internally. This exists to prevent accidental collisions in subclasses, not to provide security.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -198,7 +198,7 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            An underscore prefix is like <strong>a &quot;staff only&quot; sign on an office door</strong> — it&apos;s a polite request, not a locked door. {"@property"} is like <strong>a reception desk</strong>: visitors interact with it using simple, friendly syntax, while the actual validation and computation happen behind the counter.
+            An underscore prefix is like <strong>a &quot;staff only&quot; sign on an office door</strong>, it&apos;s a polite request, not a locked door. {"@property"} is like <strong>a reception desk</strong>: visitors interact with it using simple, friendly syntax, while the actual validation and computation happen behind the counter.
           </p>
         </div>
 
@@ -221,7 +221,7 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
           <CodeCard
             code={workedExamples[0]?.solution ||
               `class SecureVault:\n    def __init__(self, secret):\n        self._label = "vault"       # protected, convention only\n        self.__secret = secret       # mangled to _SecureVault__secret\n\nv = SecureVault("swordfish")\nprint(v._label)\nprint(v._SecureVault__secret)  # mangled name still reachable\nprint(sorted(vars(v)))`}
-            caption="visibility.py — Press 'Run Code' to execute in your browser"
+            caption="visibility.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -238,7 +238,7 @@ export function EncapsulationPropertyView({ lesson }: { lesson: LessonSummary })
                 <Badge tone="primary" className="text-3xs">Convention</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                A community signal meaning &quot;internal implementation detail&quot; — Python does not enforce it.
+                A community signal meaning &quot;internal implementation detail&quot;, Python does not enforce it.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">

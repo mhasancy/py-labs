@@ -104,7 +104,7 @@ describe("migration of a pre-username database", () => {
     expect(none.username).toBe(`user${none.id}`);
   });
 
-  it("creates the unique index after backfill — no row left without one", () => {
+  it("creates the unique index after backfill, no row left without one", () => {
     const nulls = sqlite
       .prepare("SELECT COUNT(*) AS n FROM users WHERE username IS NULL")
       .get() as { n: number };

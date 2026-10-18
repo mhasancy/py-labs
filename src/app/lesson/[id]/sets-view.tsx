@@ -953,16 +953,16 @@ print("Resolved Policy:", role_policy[user_roles])`}
             </h3>
             <div className="space-y-1.5 font-mono text-xs text-muted-foreground">
               {[
-                "set() — Create empty set (avoid {} empty dict!).",
-                "s.add(elem) — Add hashable item; no-op if duplicate.",
-                "s.discard(elem) — Safe removal; does not raise KeyError if missing.",
-                "s.remove(elem) — Remove element; raises KeyError if missing.",
-                "s1 | s2 — Union: all unique elements from both sets.",
-                "s1 & s2 — Intersection: elements present in both sets.",
-                "s1 - s2 — Difference: elements in s1 but not s2.",
-                "s1 ^ s2 — Symmetric Difference: in either, but not both.",
-                "s1 <= s2 — Subset test (every item in s1 exists in s2).",
-                "frozenset(it) — Immutable hashable set for dict keys."
+                "set(), Create empty set (avoid {} empty dict!).",
+                "s.add(elem), Add hashable item; no-op if duplicate.",
+                "s.discard(elem), Safe removal; does not raise KeyError if missing.",
+                "s.remove(elem), Remove element; raises KeyError if missing.",
+                "s1 | s2, Union: all unique elements from both sets.",
+                "s1 & s2, Intersection: elements present in both sets.",
+                "s1 - s2, Difference: elements in s1 but not s2.",
+                "s1 ^ s2, Symmetric Difference: in either, but not both.",
+                "s1 <= s2, Subset test (every item in s1 exists in s2).",
+                "frozenset(it), Immutable hashable set for dict keys."
               ].map((cs: string, cIdx: number) => (
                 <div key={cIdx} className="p-2 rounded bg-muted border border-border-subtle">
                   {cs}

@@ -8,7 +8,7 @@ vi.mock("@/lib/session", () => ({ currentUser: async () => null }));
  * Server pages hand props to client components, and every such prop is
  * serialized into the page payload. Module and final exams draw from the lesson
  * quiz bank, so no page may ship answer keys, explanations or exercise
- * solutions/hints to the browser — signed in or not.
+ * solutions/hints to the browser, signed in or not.
  */
 type Leak = { path: string; key: string };
 

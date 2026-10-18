@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Clock, Sparkles } from "lucide-react";
+import { Clock, Zap } from "lucide-react";
 import { useXpTimer } from "@/hooks/use-xp-timer";
 import { submitTimerCompletion } from "@/app/actions/timer";
 import { XpTimerBanner } from "@/components/xp-timer-banner";
@@ -69,7 +69,7 @@ export function CheatSheetTimer({ signedIn }: CheatSheetTimerProps) {
               aria-live="polite"
               className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-text animate-in fade-in"
             >
-              <Sparkles size={12} /> +{xpNotice} XP earned!
+              <Zap size={12} /> +{xpNotice} XP earned!
             </span>
           ) : (
             <span className="text-xs text-muted-foreground">

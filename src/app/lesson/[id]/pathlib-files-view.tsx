@@ -125,7 +125,7 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
     stem: {
       label: ".stem",
       value: "database_2026.tar",
-      desc: "The final component minus only the last suffix — compound extensions like .tar.gz keep .tar in the stem.",
+      desc: "The final component minus only the last suffix, compound extensions like .tar.gz keep .tar in the stem.",
       color: "cyan",
       activeCls: "border-primary-border bg-primary-subtle ring-2 ring-primary-border text-primary-text",
       pillCls: "border-primary-border bg-primary-subtle text-primary-text",
@@ -215,7 +215,7 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              Historically, Python paths were treated as ordinary strings, manipulated through scattered functions in the {renderCodePills("`os.path`")} module — {renderCodePills("`os.path.join()`")}, {renderCodePills("`os.path.split()`")}, {renderCodePills("`os.path.basename()`")}. This was clunky and prone to cross-platform bugs: Windows uses backslashes ({renderCodePills("`\\`")}) while POSIX systems use forward slashes ({renderCodePills("`/`")}).
+              Historically, Python paths were treated as ordinary strings, manipulated through scattered functions in the {renderCodePills("`os.path`")} module, {renderCodePills("`os.path.join()`")}, {renderCodePills("`os.path.split()`")}, {renderCodePills("`os.path.basename()`")}. This was clunky and prone to cross-platform bugs: Windows uses backslashes ({renderCodePills("`\\`")}) while POSIX systems use forward slashes ({renderCodePills("`/`")}).
             </p>
             <p>
               Introduced in Python 3.4 (PEP 428), {renderCodePills("`pathlib`")} elevates paths into first-class, object-oriented entities. A single {renderCodePills("`Path`")} object encapsulates path construction, filesystem queries, and direct I/O methods in one unified API.
@@ -267,7 +267,7 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `import os\nfrom pathlib import Path\n\nold_path = os.path.join('data', 'reports', '2026', 'sales.csv')\nnew_path = Path('data') / 'reports' / '2026' / 'sales.csv'\n\nprint("Modern path:", new_path.as_posix())`}
-            caption="path_construction.py — Press 'Run Code' to execute in your browser"
+            caption="path_construction.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -311,7 +311,7 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="good" className="text-3xs">mkdir</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                {renderCodePills("`mkdir(parents=True, exist_ok=True)`")} — safe to call repeatedly without error.
+                {renderCodePills("`mkdir(parents=True, exist_ok=True)`")}, safe to call repeatedly without error.
               </p>
             </div>
           </div>

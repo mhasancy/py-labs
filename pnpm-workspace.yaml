@@ -1,6 +1,6 @@
 allowBuilds:
   # better-sqlite3 v13 ships bundled N-API prebuilds (prebuilds/*.node); no
-  # node-gyp build is needed or wanted — a build attempt fails on machines
+  # node-gyp build is needed or wanted, a build attempt fails on machines
   # without a C++ toolchain and the prebuild is authoritative.
   better-sqlite3: false
   esbuild: true

@@ -98,19 +98,19 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
     instance: {
       label: "1. Check obj.__dict__",
       code: "pool1.__dict__\n# -> {'host': 'db1.internal', 'port': 5432}",
-      desc: "Python first looks in the instance's own __dict__. If the attribute is found here, the search stops immediately — this is why setting pool1.driver = 'x' masks the class attribute.",
+      desc: "Python first looks in the instance's own __dict__. If the attribute is found here, the search stops immediately, this is why setting pool1.driver = 'x' masks the class attribute.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     class: {
       label: "2. Check type(obj).__dict__",
       code: "type(pool1).__dict__['driver']\n# -> 'asyncpg'",
-      desc: "Not found on the instance? Python checks the object's own class next — this is where shared class attributes and methods live.",
+      desc: "Not found on the instance? Python checks the object's own class next, this is where shared class attributes and methods live.",
       cls: "border-warning-border bg-warning-subtle text-warning-text",
     },
     mro: {
       label: "3. Walk the MRO (parent classes)",
       code: "type(pool1).__mro__\n# -> (DatabasePool, object)",
-      desc: "Still not found? Python walks the Method Resolution Order — each parent class in turn — until it either finds the attribute or raises AttributeError.",
+      desc: "Still not found? Python walks the Method Resolution Order, each parent class in turn, until it either finds the attribute or raises AttributeError.",
       cls: "border-highlight-border bg-highlight-subtle text-highlight-text",
     },
   };
@@ -121,7 +121,7 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
       icon: Boxes,
       color: "text-primary-text",
       items: [
-        { sig: "self.host = host", desc: "Assigned inside __init__ (or any method) — lives in that one object's __dict__, unique per instance." },
+        { sig: "self.host = host", desc: "Assigned inside __init__ (or any method), lives in that one object's __dict__, unique per instance." },
         { sig: "pool1.driver = 'x'", desc: "Assigning directly on an instance creates a new instance attribute that shadows the class attribute of the same name." },
       ],
     },
@@ -138,8 +138,8 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
       icon: GitBranch,
       color: "text-highlight-text",
       items: [
-        { sig: "getattr(obj, name, default)", desc: "Safe dynamic read — returns default instead of raising AttributeError if the name is missing." },
-        { sig: "setattr(obj, name, val)", desc: "Dynamic assignment — equivalent to obj.name = val, useful when the attribute name is a runtime string." },
+        { sig: "getattr(obj, name, default)", desc: "Safe dynamic read, returns default instead of raising AttributeError if the name is missing." },
+        { sig: "setattr(obj, name, val)", desc: "Dynamic assignment, equivalent to obj.name = val, useful when the attribute name is a runtime string." },
       ],
     },
   } as const;
@@ -157,10 +157,10 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              {renderCodePills("`class ServerConfig: pass`")} defines a blueprint. {renderCodePills("`config = ServerConfig()`")} builds one concrete object from it — an <strong>instance</strong>. In Python, this isn&apos;t just a convenient mental model: classes themselves are objects too, instances of the built-in {renderCodePills("`type`")} metaclass.
+              {renderCodePills("`class ServerConfig: pass`")} defines a blueprint. {renderCodePills("`config = ServerConfig()`")} builds one concrete object from it, an <strong>instance</strong>. In Python, this isn&apos;t just a convenient mental model: classes themselves are objects too, instances of the built-in {renderCodePills("`type`")} metaclass.
             </p>
             <p>
-              Every object carries its own {renderCodePills("`__dict__`")} — a namespace of the attributes that belong to it specifically — while the class carries a separate {renderCodePills("`__dict__`")} of attributes and methods shared across every instance.
+              Every object carries its own {renderCodePills("`__dict__`")}, a namespace of the attributes that belong to it specifically, while the class carries a separate {renderCodePills("`__dict__`")} of attributes and methods shared across every instance.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -213,7 +213,7 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `class ServerConfig:\n    pass\n\nconfig = ServerConfig()\n\nprint("Instance type:", type(config))\nprint("Class type (metaclass):", type(ServerConfig))\nprint("Is instance of ServerConfig:", isinstance(config, ServerConfig))`}
-            caption="oop_types.py — Press 'Run Code' to execute in your browser"
+            caption="oop_types.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -230,7 +230,7 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="primary" className="text-3xs">Metaclass</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Every class is an instance of {renderCodePills("`type`")} — {renderCodePills("`type(MyClass)`")} returns {renderCodePills("`<class 'type'>`")}.
+                Every class is an instance of {renderCodePills("`type`")}, {renderCodePills("`type(MyClass)`")} returns {renderCodePills("`<class 'type'>`")}.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
@@ -239,7 +239,7 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="warn" className="text-3xs">Namespace</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Both instances and classes carry their own {renderCodePills("`__dict__`")} — the actual namespace attribute lookup searches.
+                Both instances and classes carry their own {renderCodePills("`__dict__`")}, the actual namespace attribute lookup searches.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
@@ -356,7 +356,7 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
             Shared State vs Per-Object State vs Dynamic Access
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Every attribute falls into one of these categories — knowing which one avoids the classic shared-mutable-default trap.
+            Every attribute falls into one of these categories, knowing which one avoids the classic shared-mutable-default trap.
           </p>
         </div>
 

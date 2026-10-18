@@ -8,7 +8,7 @@ describe("NavXpBadge and XP toast broadcast", () => {
     const html = renderToStaticMarkup(<NavXpBadge initialXp={1250} />);
     expect(html).toContain('href="/xp"');
     expect(html).toContain("1,250");
-    expect(html).toContain('aria-label="1,250 XP — View XP Tracker"');
+    expect(html).toContain('aria-label="1,250 XP, View XP Tracker"');
     expect(html).toContain('data-testid="link-xp"');
   });
 
