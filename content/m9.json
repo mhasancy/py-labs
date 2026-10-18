@@ -21,39 +21,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A class is an architectural blueprint for a house; an object is the physical house built from that blueprint on a real lot.</p>\n<p>Deep-dive into Python's unified object model. Understand classes as first-class objects, instance vs class namespaces (<strong>dict</strong>), attribute lookup resolution order, dynamic attribute reflection with getattr(), setattr(), and hasattr(), the role of type(), and introducing managed attributes with property().</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">class Robot:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return f\"Greetings, I am {self.name}.\"\n\nbot = Robot(\"Atlas\")\nprint(bot.speak())\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>nit__(self, name):\n        self.name = name\n    def speak(self):\n        return f\"Greetings, I am {self.name}.\"</p>\n<p>bot = Robot(\"Atlas\")\nprint(bot.speak())</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>tity, type, and value.</p><h4>Classes Are Instances of <code>type</code>:</h4><p>When you define a class with the <code>class</code> keyword, Python executes the class body as a code block and invokes the built-in metaclass <strong><code>type</code></strong> to construct the class object itself:</p><pre><code>class Point:\n    pass<p></p>\n<p>print(type(Point))  # &lt;class 'type'&gt;</p></code></pre><p>Because classes are first-class runtime objects, you can pass them to functions, assign them to variables, store them in dictionaries, and inspect them at runtime using <code>type()</code>.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
+          "html": "<p>A class is an architectural blueprint for a house; an object is the physical house built from that blueprint on a real lot.</p>\n<p>Deep-dive into Python's unified object model. Understand classes as first-class objects, instance vs class namespaces (__dict__), attribute lookup resolution order, dynamic attribute reflection with getattr(), setattr(), and hasattr(), the role of type(), and introducing managed attributes with property().</p><p>In Python, <strong>everything is an object</strong>. Functions, modules, strings, integers, and even classes themselves are runtime objects with identity, type, and value.</p><h4>Classes Are Instances of <code>type</code>:</h4><p>When you define a class with the <code>class</code> keyword, Python executes the class body as a code block and invokes the built-in metaclass <strong><code>type</code></strong> to construct the class object itself:</p><pre><code>class Point:\n    pass\n\nprint(type(Point))  # &lt;class 'type'&gt;</code></pre><p>Because classes are first-class runtime objects, you can pass them to functions, assign them to variables, store them in dictionaries, and inspect them at runtime using <code>type()</code>.</p><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -73,31 +41,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Understanding namespaces is essential to mastering Python OOP. Every class and every instance maintains its own internal mapping of attributes called <strong><code>_</code></strong></p>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p><em>dict</em>_.</p><h4>Class Attributes:</h4><p>Variables declared directly inside the class body belong to the class namespace. They are shared across all instances of that class. Modifying a class attribute via <code>ClassName.at</code></p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>tr = val affects all instances that do not override that attribute.</p><h4>Instance Attributes:</h4><p>Variables bound to <code>self</code> (typically inside <code><strong>init</strong></code>) belong to the specific instance's <code><strong>dict</strong></code>. They are completely isolated to that single object.</p><h4>Attribute Resolution Order:</h4><p>When you evaluate <code>obj.x</code>, Python first checks <code>obj.<strong>dict</strong></code>. If <code>x</code> is found, it is returned immediately. If not, Python searches <code>type(obj).<strong>dict</strong></code>, followed by its parent classes.</p><p></p>\n"
+          "html": "<p>Understanding namespaces is essential to mastering Python OOP. Every class and every instance maintains its own internal mapping of attributes called <strong><code>__dict__</code></strong>.</p><h4>Class Attributes:</h4><p>Variables declared directly inside the class body belong to the class namespace. They are shared across all instances of that class. Modifying a class attribute via <code>ClassName.attr = val</code> affects all instances that do not override that attribute.</p><h4>Instance Attributes:</h4><p>Variables bound to <code>self</code> (typically inside <code>__init__</code>) belong to the specific instance's <code>__dict__</code>. They are completely isolated to that single object.</p><h4>Attribute Resolution Order:</h4><p>When you evaluate <code>obj.x</code>, Python first checks <code>obj.__dict__</code>. If <code>x</code> is found, it is returned immediately. If not, Python searches <code>type(obj).__dict__</code>, followed by its parent classes.</p>"
         },
         {
           "type": "heading",
@@ -118,22 +62,6 @@
         {
           "type": "text",
           "html": "<p>In languages like Java or C++, developers routinely write boilerplate getters and setters (e.g. <code>getBalance()</code>, <code>setBalance()</code>) to safeguard encapsulation. In Python, this is considered an antipattern.</p><p>Instead, Python uses <strong>managed attributes</strong> via the <strong><code>property()</code></strong> built-in and the <strong><code>@property</code></strong> decorator. This allows you to expose public attributes directly to consumers (e.g. <code>account.balance</code>) while transparently intercepting access to run validation, compute derived values on the fly, or log mutations.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Enterprise applications model complex domains (Users, Accounts, Subscriptions, Invoices) using cleanly encapsulated class models.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Enterprise applications model complex domains (Users, Accounts, Subscriptions, Invoices) using cleanly encapsulated class models.</p>\n"
         },
         {
           "type": "heading",
@@ -422,39 +350,7 @@
         },
         {
           "type": "text",
-          "html": "<p>\"self\" is like saying \"my own\": each employee has their own badge name and ID number, distinct from their coworkers.</p>\n<p>Deep-dive into Python's object initialization pipeline. Demystify the two-phase creation model (<strong>new</strong> vs <strong>init</strong>), explicit self binding mechanics, object memory address identity with id(), runtime type inspection with type(), and bulletproof constructor invariant enforcement.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">class User:\n    def __init__(self, username, email):\n        self.username = username  # Unique to this instance\n        self.email = email\n\nu = User(\"alex\", \"alex@example.com\")\nprint(\"Username:\", u.username)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>sername = username  # Unique to this instance\n        self.email = email</p>\n<p>u = User(\"alex\", \"<a href=\"mailto:alex@example.com\">alex@example.com</a>\")\nprint(\"Username:\", u.username)</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>responsible for allocating the raw memory block and returning a new, blank instance of the class.<li><strong>Initialization (<code><strong>init</strong></code>):</strong> An instance method that receives the newly minted instance as its first parameter (<code>self</code>) to set up attributes and validate invariants.</li></p><h4>The <code>return None</code> Invariant:</h4><p><code><strong>init</strong></code> must <strong>never return a value</strong>. Returning anything other than <code>None</code> triggers a <code>TypeError: <strong>init</strong>() should return None</code>. The calling expression <code>obj = MyClass()</code> always evaluates to the instance created by <code><strong>new</strong></code>, not the return value of <code><strong>init</strong></code>.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
+          "html": "<p>\"self\" is like saying \"my own\": each employee has their own badge name and ID number, distinct from their coworkers.</p>\n<p>Deep-dive into Python's object initialization pipeline. Demystify the two-phase creation model (__new__ vs __init__), explicit self binding mechanics, object memory address identity with id(), runtime type inspection with type(), and bulletproof constructor invariant enforcement.</p><p>In Python, what is commonly referred to as the 'constructor' is actually split into two distinct lifecycle phases:</p><ol><li><strong>Creation (<code>__new__</code>):</strong> A static method responsible for allocating the raw memory block and returning a new, blank instance of the class.</li><li><strong>Initialization (<code>__init__</code>):</strong> An instance method that receives the newly minted instance as its first parameter (<code>self</code>) to set up attributes and validate invariants.</li></ol><h4>The <code>return None</code> Invariant:</h4><p><code>__init__</code> must <strong>never return a value</strong>. Returning anything other than <code>None</code> triggers a <code>TypeError: __init__() should return None</code>. The calling expression <code>obj = MyClass()</code> always evaluates to the instance created by <code>__new__</code>, not the return value of <code>__init__</code>.</p><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -474,31 +370,7 @@
         },
         {
           "type": "text",
-          "html": "<p>In Python, <code></code></p>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>self is not a reserved keyword; it is simply a strong community convention for the first parameter of an instance method. Python requires explicit <code>self</code> parameter declaration to adhere to the Zen of Python: &lt;em</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<blockquote>\n<p>'Explicit is better than implicit.'</p><h4>Bound Methods &amp; Desugaring:</h4><p>When you access a function through an instance (e.g. <code>player.attack(target)</code>), Python's descriptor protocol automatically wraps the function into a <strong>bound method</strong>. Calling <code>player.attack(target)</code> is syntactically translated by the interpreter into:</p><pre><code>Player.attack(player, target)</code></pre><p>Passing <code>self</code> explicitly allows methods to be decoupled, passed around as first-class callbacks, or called directly from the class namespace.</p><p></p>\n</blockquote>\n"
+          "html": "<p>In Python, <code>self</code> is not a reserved keyword; it is simply a strong community convention for the first parameter of an instance method. Python requires explicit <code>self</code> parameter declaration to adhere to the Zen of Python: <em>'Explicit is better than implicit.'</em></p><h4>Bound Methods &amp; Desugaring:</h4><p>When you access a function through an instance (e.g. <code>player.attack(target)</code>), Python's descriptor protocol automatically wraps the function into a <strong>bound method</strong>. Calling <code>player.attack(target)</code> is syntactically translated by the interpreter into:</p><pre><code>Player.attack(player, target)</code></pre><p>Passing <code>self</code> explicitly allows methods to be decoupled, passed around as first-class callbacks, or called directly from the class namespace.</p>"
         },
         {
           "type": "heading",
@@ -519,22 +391,6 @@
         {
           "type": "text",
           "html": "<p>A hallmark of robust object-oriented architecture is <strong>failing fast</strong>. An object should never be allowed to enter memory in an invalid, half-initialized, or corrupt state. The <code>__init__</code> method should validate parameters and enforce class invariants immediately, raising explicit exceptions if inputs are malformed.</p><h4>Constructor Guarding Rules:</h4><ul><li>Verify non-empty strings and required references.</li><li>Assert numerical ranges (e.g. positive balances, valid ports).</li><li>Coerce or validate data types using <code>type()</code> or <code>isinstance()</code>.</li></ul>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Object creation in CPython allocates a PyObject struct on the heap, initializes its dictionary (<strong>dict</strong>), and binds self methods.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Object creation in CPython allocates a PyObject struct on the heap, initializes its dictionary (<strong>dict</strong>), and binds self methods.</p>\n"
         },
         {
           "type": "heading",
@@ -789,7 +645,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Instance methods affect one specific car; class methods affect all cars from that factory; static methods are utility tools in the glovebox.</p>\n<p>Master Python's method trinity: Instance methods, Class methods (@classmethod), and Static methods (@staticmethod). Deep-dive into descriptor mechanics under the hood, polymorphic factory patterns (alternative constructors), class-level state management, and utility namespacing.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
+          "html": "<p>Instance methods affect one specific car; class methods affect all cars from that factory; static methods are utility tools in the glovebox.</p>\n<p>Master Python's method trinity: Instance methods, Class methods (@classmethod), and Static methods (@staticmethod). Deep-dive into descriptor mechanics under the hood, polymorphic factory patterns (alternative constructors), class-level state management, and utility namespacing.</p><p>In Python object-oriented design, methods fall into three distinct architectural categories based on their binding target and access scope:</p><table><thead><tr><th>Method Type</th><th>Decorator</th><th>First Parameter</th><th>Can Access Instance State (<code>self</code>)?</th><th>Can Access Class State (<code>cls</code>)?</th></tr></thead><tbody><tr><td><strong>Instance Method</strong></td><td>None (default)</td><td><code>self</code></td><td><strong>Yes</strong> (via <code>self</code>)</td><td><strong>Yes</strong> (via <code>type(self)</code>)</td></tr><tr><td><strong>Class Method</strong></td><td><code>@classmethod</code></td><td><code>cls</code></td><td><strong>No</strong></td><td><strong>Yes</strong> (via <code>cls</code>)</td></tr><tr><td><strong>Static Method</strong></td><td><code>@staticmethod</code></td><td>None (explicit)</td><td><strong>No</strong></td><td><strong>No</strong></td></tr></tbody></table><p>Choosing the correct method type conveys developer intent and enforces clean architectural boundaries across the codebase.</p><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -802,46 +658,6 @@
         {
           "type": "heading",
           "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>od\n    def is_even(number):\n        return number % 2 == 0</p>\n<p>print(\"Is 10 even?\", MathHelper.is_even(10))</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>tr&gt;<th>Method Type</th><th>Decorator</th><th>First Parameter</th><th>Can Access Instance State (<code>self</code>)?</th><th>Can Access Class State (<code>cls</code>)?</th><tbody><tr><td><strong>Instance Method</strong></td><td>None (default)</td><td><code>self</code></td><td><strong>Yes</strong> (via <code>self</code>)</td><td><strong>Yes</strong> (via <code>type(self)</code>)</td></tr><tr><td><strong>Class Method</strong></td><td><code>@classmethod</code></td><td><code>cls</code></td><td><strong>No</strong></td><td><strong>Yes</strong> (via <code>cls</code>)</td></tr><tr><td><strong>Static Method</strong></td><td><code>@staticmethod</code></td><td>None (explicit)</td><td><strong>No</strong></td><td><strong>No</strong></td></tr></tbody></p><p>Choosing the correct method type conveys developer intent and enforces clean architectural boundaries across the codebase.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">class MathHelper:\n    @staticmethod\n    def is_even(number):\n        return number % 2 == 0\n\nprint(\"Is 10 even?\", MathHelper.is_even(10))\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
         },
         {
           "type": "heading",
@@ -849,19 +665,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Unlike languages like C++ or Java, Python does not support multiple constructors or method overloading based on signature typ</p>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>es. The canonical Pythonic pattern for providing multiple ways to construct an object is using <strong><code>@classmethod</code> alternative constructors</strong>.</p><h4>Why <code>cls()</code> Instead of Hardcoded Class Names?</h4><p>When writing a factory method, always call <code>cls(...)</code> rather than <code>MyClass(...)</code>. If a subclass inherits the factory method, calling <code>SubClass.from_dict(...)</code> will pass <code>SubClass</code> as the <code>cls</code> argument, creating an instance of the derived class rather than the parent class. Hardcoding the parent class name breaks polymorphic inheritance.</p><p></p>\n"
+          "html": "<p>Unlike languages like C++ or Java, Python does not support multiple constructors or method overloading based on signature types. The canonical Pythonic pattern for providing multiple ways to construct an object is using <strong><code>@classmethod</code> alternative constructors</strong>.</p><h4>Why <code>cls()</code> Instead of Hardcoded Class Names?</h4><p>When writing a factory method, always call <code>cls(...)</code> rather than <code>MyClass(...)</code>. If a subclass inherits the factory method, calling <code>SubClass.from_dict(...)</code> will pass <code>SubClass</code> as the <code>cls</code> argument, creating an instance of the derived class rather than the parent class. Hardcoding the parent class name breaks polymorphic inheritance.</p>"
         },
         {
           "type": "heading",
@@ -882,22 +686,6 @@
         {
           "type": "text",
           "html": "<p>Why do instance methods automatically receive <code>self</code> while static methods do not? The answer lies in Python's <strong>Descriptor Protocol</strong>.</p><h4>Functions are Descriptors:</h4><p>Standard Python functions implement the <code>__get__</code> method. When you access an ordinary function through an instance (<code>instance.func</code>), the function's <code>__get__</code> descriptor wraps the function in a <code>MethodType</code> object with <code>instance</code> bound as the first argument.</p><h4><code>@classmethod</code> and <code>@staticmethod</code> Descriptors:</h4><p>The <code>@classmethod</code> descriptor's <code>__get__</code> binds the class (<code>type(instance)</code> or the class itself). The <code>@staticmethod</code> descriptor's <code>__get__</code> returns the underlying plain function unmodified, with no bound arguments.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>ORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>ORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models.</p>\n"
         },
         {
           "type": "heading",
@@ -1151,39 +939,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Inheritance is biological heredity: an electric car inherits wheels, steering, and chassis from a parent vehicle, but replaces the engine.</p>\n<p>Master class inheritance, method overriding, and polymorphism in Python. Explore cooperative multiple inheritance, the super() proxy object, the C3 Linearization Method Resolution Order (MRO), duck typing vs nominal subtyping, and rigorous type verification with isinstance() and issubclass().</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">class Vehicle:\n    def move(self):\n        return \"Moving forward\"\n\nclass Airplane(Vehicle):\n    def move(self):\n        return \"Flying through the sky\"\n\nplane = Airplane()\nprint(\"Plane movement:\", plane.move())\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>e:\n    def move(self):\n        return \"Moving forward\"</p>\n<p>class Airplane(Vehicle):\n    def move(self):\n        return \"Flying through the sky\"</p>\n<p>plane = Airplane()\nprint(\"Plane movement:\", plane.move())</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>(the superclass or base class). This promotes code reuse and specialization.</p><h4>Method Overriding:</h4><p>A subclass can provide a specialized implementation of a method defined in its base class. When that method is called on an instance of the subclass, Python's dynamic dispatch executes the overridden version in the child class rather than the parent class.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
+          "html": "<p>Inheritance is biological heredity: an electric car inherits wheels, steering, and chassis from a parent vehicle, but replaces the engine.</p>\n<p>Master class inheritance, method overriding, and polymorphism in Python. Explore cooperative multiple inheritance, the super() proxy object, the C3 Linearization Method Resolution Order (MRO), duck typing vs nominal subtyping, and rigorous type verification with isinstance() and issubclass().</p><p><strong>Inheritance</strong> allows a new class (the subclass or derived class) to inherit attributes and methods from an existing class (the superclass or base class). This promotes code reuse and specialization.</p><h4>Method Overriding:</h4><p>A subclass can provide a specialized implementation of a method defined in its base class. When that method is called on an instance of the subclass, Python's dynamic dispatch executes the overridden version in the child class rather than the parent class.</p><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1203,19 +959,7 @@
         },
         {
           "type": "text",
-          "html": "<p>When overriding a method (especially <code>__init__</code>), you frequently need to extend the parent class's behavior rather than replacing it outright. The built-in <strong><code>super()</code></strong> function returns a proxy object that delegates method calls to a parent or sibling class in the inheri</p>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>tance chain.</p><h4>Cooperative Initialization:</h4><p>Calling <code>super().<strong>init</strong>(*args)</code> ensures that base class attributes and invariants are properly configured before the subclass initializes its own specific state.</p><p></p>\n"
+          "html": "<p>When overriding a method (especially <code>__init__</code>), you frequently need to extend the parent class's behavior rather than replacing it outright. The built-in <strong><code>super()</code></strong> function returns a proxy object that delegates method calls to a parent or sibling class in the inheritance chain.</p><h4>Cooperative Initialization:</h4><p>Calling <code>super().__init__(*args)</code> ensures that base class attributes and invariants are properly configured before the subclass initializes its own specific state.</p>"
         },
         {
           "type": "heading",
@@ -1223,19 +967,7 @@
         },
         {
           "type": "text",
-          "html": "<p>&lt;</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>p&gt;Python natively supports <strong>multiple inheritance</strong>, where a class can inherit from more than one base class. While powerful, multiple inheritance introduces the classic 'diamond problem' where multiple ancestors define the same method.</p><h4>C3 Linearization &amp; <code><strong>mro</strong></code>:</h4><p>Python solves the diamond problem deterministically using the <strong>C3 Linearization algorithm</strong> to compute a class's <strong>Method Resolution Order (MRO)</strong>. The MRO is an ordered tuple of classes traversed when looking up attributes and methods. You can inspect it directly via <code>ClassName.<strong>mro</strong></code> or <code>ClassName.mro()</code>.</p><h4>Cooperative Multiple Inheritance:</h4><p>Because <code>super()</code> calls the <em>next</em> class in the MRO (not necessarily the direct syntactic parent), calling <code>super()</code> in all diamond classes guarantees that every class in the diamond executes exactly once.</p><p></p>\n"
+          "html": "<p>Python natively supports <strong>multiple inheritance</strong>, where a class can inherit from more than one base class. While powerful, multiple inheritance introduces the classic 'diamond problem' where multiple ancestors define the same method.</p><h4>C3 Linearization &amp; <code>__mro__</code>:</h4><p>Python solves the diamond problem deterministically using the <strong>C3 Linearization algorithm</strong> to compute a class's <strong>Method Resolution Order (MRO)</strong>. The MRO is an ordered tuple of classes traversed when looking up attributes and methods. You can inspect it directly via <code>ClassName.__mro__</code> or <code>ClassName.mro()</code>.</p><h4>Cooperative Multiple Inheritance:</h4><p>Because <code>super()</code> calls the <em>next</em> class in the MRO (not necessarily the direct syntactic parent), calling <code>super()</code> in all diamond classes guarantees that every class in the diamond executes exactly once.</p>"
         },
         {
           "type": "heading",
@@ -1248,22 +980,6 @@
         {
           "type": "text",
           "html": "<p><strong>Polymorphism</strong> (Greek for 'many forms') is the principle that different types can be accessed through the same uniform interface. In Python, polymorphism comes in two forms:</p><ul><li><strong>Subtype Polymorphism:</strong> Subclasses share a common base class and can be substituted wherever the base class is expected (Liskov Substitution Principle).</li><li><strong>Duck Typing:</strong> Objects do not need to share a common ancestor; as long as they implement the expected methods (e.g. <code>.read()</code>, <code>.close()</code>, <code>__len__()</code>), Python code works with them seamlessly.</li></ul><h4>Formal Verification:</h4><p>When type safety is paramount, use <strong><code>isinstance(obj, class_or_tuple)</code></strong> to check object types and <strong><code>issubclass(cls, class_or_tuple)</code></strong> to verify class hierarchy contracts.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>GUI toolkits and HTTP client middleware use polymorphism so callers treat all request handlers identically regardless of subtype.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>GUI toolkits and HTTP client middleware use polymorphism so callers treat all request handlers identically regardless of subtype.</p>\n"
         },
         {
           "type": "heading",
@@ -1552,7 +1268,7 @@
         },
         {
           "type": "text",
-          "html": "<p>@property is like a security guard at the vault door: visitors access money through the teller window, which checks authorization first.</p>\n<p>Master encapsulation and managed attribute descriptors in Python. Learn Python's 'consenting adults' visibility conventions (_protected vs __mangled), build full descriptor lifecycles with @property (getter, setter, deleter), enforce defensive invariant validation, and understand cached properties.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
+          "html": "<p>@property is like a security guard at the vault door: visitors access money through the teller window, which checks authorization first.</p>\n<p>Master encapsulation and managed attribute descriptors in Python. Learn Python's 'consenting adults' visibility conventions (_protected vs __mangled), build full descriptor lifecycles with @property (getter, setter, deleter), enforce defensive invariant validation, and understand cached properties.</p><p>In languages like Java or C++, encapsulation is enforced rigidly by the compiler using <code>private</code>, <code>protected</code>, and <code>public</code> keywords. Python takes a fundamentally different philosophical approach known in the community as <strong>'We are all consenting adults here'</strong>.</p><h4>Visibility Conventions:</h4><ul><li><strong>Public (<code>attr</code>):</strong> Part of the stable, published public API of the class.</li><li><strong>Protected (<code>_attr</code>):</strong> An advisory convention indicating that the attribute is internal to the implementation. Linters and IDEs flag external access, but the interpreter does not prevent it.</li><li><strong>Private / Name-Mangled (<code>__attr</code>):</strong> Attributes with two leading underscores (and at most one trailing underscore) trigger compiler <strong>name mangling</strong>. Python rewrites <code>__attr</code> into <code>_ClassName__attr</code> in the instance <code>__dict__</code> to prevent accidental overrides in derived subclasses. It is <strong>not</strong> a security boundary.</li></ul><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1568,59 +1284,7 @@
         },
         {
           "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>kAccount:\n    def <strong>init</strong>(self, balance):\n        self._balance = balance\n    @property\n    def balance(self):\n        return self._balance</p>\n<p>acc = BankAccount(1000)\nprint(\"Balance:\", acc.balance)</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>nd <code>public</code> keywords. Python takes a fundamentally different philosophical approach known in the community as <strong>'We are all consenting adults here'</strong>.</p><h4>Visibility Conventions:</h4><ul><li><strong>Public (<code>attr</code>):</strong> Part of the stable, published public API of the class.</li><li><strong>Protected (<code>_attr</code>):</strong> An advisory convention indicating that the attribute is internal to the implementation. Linters and IDEs flag external access, but the interpreter does not prevent it.</li><li><strong>Private / Name-Mangled (<code>__attr</code>):</strong> Attributes with two leading underscores (and at most one trailing underscore) trigger compiler <strong>name mangling</strong>. Python rewrites <code>__attr</code> into <code>_ClassName__attr</code> in the instance <code><strong>dict</strong></code> to prevent accidental overrides in derived subclasses. It is <strong>not</strong> a security boundary.</li></ul><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">class BankAccount:\n    def __init__\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>(self, balance):\n        self._balance = balance\n    @property\n    def balance(self):\n        return self._balance</p>\n<p>acc = BankAccount(1000)\nprint(\"Balance:\", acc.balance)</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
           "text": "The Full @property Lifecycle: Getter, Setter, Deleter"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
         },
         {
           "type": "text",
@@ -1632,7 +1296,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A notorious bug when writing properties is accidentally assigning to the property name itself inside the setter or getter:</p><pre><code>@property\ndef price(self):\n    return self.price  # BUG: calls getter recursively until RecursionError!<p>@price.setter\ndef price(self, val):\n    self.price = val   # BUG: calls setter recursively until RecursionError!</p></code></pre><h4>The Backing Variable Pattern:</h4><p>Always store the actual state in a designated backing variable, typically prefixed with a single underscore (e.g. <code>self._price</code>). The property methods act as gatekeepers to that private backing store.</p><p></p>\n"
+          "html": "<p>A notorious bug when writing properties is accidentally assigning to the property name itself inside the setter or getter:</p><pre><code>@property\ndef price(self):\n    return self.price  # BUG: calls getter recursively until RecursionError!\n\n@price.setter\ndef price(self, val):\n    self.price = val   # BUG: calls setter recursively until RecursionError!</code></pre><h4>The Backing Variable Pattern:</h4><p>Always store the actual state in a designated backing variable, typically prefixed with a single underscore (e.g. <code>self._price</code>). The property methods act as gatekeepers to that private backing store.</p>"
         },
         {
           "type": "heading",
@@ -1645,22 +1309,6 @@
         {
           "type": "text",
           "html": "<p>Properties are ideal for exposing <strong>dynamically calculated attributes</strong> that depend on other state. If calculating the attribute is computationally expensive and the underlying object is immutable, recalculating on every attribute access creates a performance bottleneck.</p><h4>When to Use <code>functools.cached_property</code>:</h4><p>Python's <code>functools.cached_property</code> decorator computes the value on first access, writes the result directly into the instance's <code>__dict__</code>, and subsequent accesses read directly from <code>__dict__</code> at native C speed without executing the method again.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Domain-Driven Design (DDD) prevents invalid state corruption across microservice entities using encapsulated property setters.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Domain-Driven Design (DDD) prevents invalid state corruption across microservice entities using encapsulated property setters.</p>\n"
         },
         {
           "type": "heading",
@@ -1915,7 +1563,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Dunder methods (<strong>str</strong>, <strong>len</strong>) are Python’s secret handshake: they let custom classes speak directly to built-in functions like len() and print().</p>\n<p>Unlock the full expressive power of Python's Data Model through special 'dunder' methods. Master string representation protocols (<strong>repr</strong> vs <strong>str</strong>), collection sizing with <strong>len</strong>, operator overloading with arithmetic and comparison protocols, the singleton NotImplemented, and container emulation with <strong>getitem</strong>.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
+          "html": "<p>Dunder methods (<strong>str</strong>, <strong>len</strong>) are Python’s secret handshake: they let custom classes speak directly to built-in functions like len() and print().</p>\n<p>Unlock the full expressive power of Python's Data Model through special 'dunder' methods. Master string representation protocols (__repr__ vs __str__), collection sizing with __len__, operator overloading with arithmetic and comparison protocols, the singleton NotImplemented, and container emulation with __getitem__.</p><p>In Python, you do not invoke arbitrary method names like <code>.size()</code>, <code>.toString()</code>, or <code>.plus()</code>. Instead, Python defines a unified, consistent <strong>Data Model</strong> powered by double-underscore or <strong>'dunder' methods</strong>.</p><h4>How the Interpreter Dispatches to Dunder Methods:</h4><table><thead><tr><th>High-Level Operation</th><th>Interpreter Translation</th><th>Protocol Domain</th></tr></thead><tbody><tr><td><code>str(obj)</code> or <code>print(obj)</code></td><td><code>type(obj).__str__(obj)</code></td><td>String Representation</td></tr><tr><td><code>repr(obj)</code> or REPL inspection</td><td><code>type(obj).__repr__(obj)</code></td><td>Debugging Representation</td></tr><tr><td><code>len(obj)</code></td><td><code>type(obj).__len__(obj)</code></td><td>Sizing &amp; Truthiness</td></tr><tr><td><code>a + b</code></td><td><code>type(a).__add__(a, b)</code></td><td>Arithmetic Overloading</td></tr><tr><td><code>a == b</code></td><td><code>type(a).__eq__(a, b)</code></td><td>Rich Comparisons</td></tr><tr><td><code>obj[key]</code></td><td><code>type(obj).__getitem__(obj, key)</code></td><td>Sequence / Mapping</td></tr></tbody></table><p>By implementing these standard protocols, your custom classes behave just like Python's built-in <code>list</code>, <code>dict</code>, or <code>int</code>.</p><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1924,62 +1572,6 @@
         {
           "type": "text",
           "html": "<pre><code class=\"language-python\">class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n    def __len__(self):\n        return self.pages\n\nbook = Book(\"Fluent Python\", 800)\nprint(\"Length of book:\", len(book))\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>n Example:</p>\n<pre><code class=\"language-python\">class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n    def __len__(self):\n        return self.pages\n\nbook = Book(\"Fluent Python\", 800)\nprint(\"Length of book:\", len(book))\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>or <code>.plus()</code>. Instead, Python defines a unified, consistent <strong>Data Model</strong> powered by double-underscore or <strong>'dunder' methods</strong>.</p><h4>How the Interpreter Dispatches to Dunder Methods:</h4><table><thead><tr><th>High-Level Operation</th><th>Interpreter Translation</th><th>Protocol Domain</th></tr></thead><tbody><tr><td><code>str(obj)</code> or <code>print(obj)</code></td><td><code>type(obj).<strong>str</strong>(obj)</code></td><td>String Representation</td></tr><tr><td><code>repr(obj)</code> or REPL inspection</td><td><code>type(obj).<strong>repr</strong>(obj)</code></td><td>Debugging Representation</td></tr><tr><td><code>len(obj)</code></td><td><code>type(obj).<strong>len</strong>(obj)</code></td><td>Sizing &amp; Truthiness</td></tr><tr><td><code>a + b</code></td><td><code>type(a).<strong>add</strong>(a, b)</code></td><td>Arithmetic Overloading</td></tr><tr><td><code>a == b</code></td><td><code>type(a).<strong>eq</strong>(a, b)</code></td><td>Rich Comparisons</td></tr><tr><td><code>obj[key]</code></td><td><code>type(obj).<strong>getitem</strong>(obj, key)</code></td><td>Sequence / Mapping</td>&lt;<p></p>\n</tr></tbody></table>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>/tr&gt;</p><p>By implementing these standard protocols, your custom classes behave just like Python's built-in <code>list</code>, <code>dict</code>, or <code>int</code>.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">class Book:\n    def __init__(se\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>lf, title, pages):\n        self.title = title\n        self.pages = pages\n    def <strong>len</strong>(self):\n        return self.pages</p>\n<p>book = Book(\"Fluent Python\", 800)\nprint(\"Length of book:\", len(book))</p>\n<pre><code></code></pre>\n"
         },
         {
           "type": "heading",
@@ -2012,22 +1604,6 @@
         {
           "type": "text",
           "html": "<p>Python allows your custom objects to overload arithmetic (<code>+</code>, <code>-</code>, <code>*</code>) and comparison (<code>==</code>, <code>&lt;</code>) operators. When implementing these methods, handling mismatched operand types properly is essential.</p><h4>The <code>NotImplemented</code> Singleton:</h4><p>Never raise a <code>TypeError</code> inside an operator method like <code>__add__</code> or <code>__eq__</code> when passed an incompatible type. Instead, return the built-in singleton <strong><code>NotImplemented</code></strong>. This signals to Python that your object cannot handle the operation, allowing Python to try the reflected operation on the other operand (e.g. <code>other.__radd__(self)</code> or <code>other.__eq__(self)</code>). If neither operand can handle it, Python raises <code>TypeError</code> automatically.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Data science frameworks like PyTorch and NumPy overload arithmetic dunder methods (<strong>add</strong>, <strong>matmul</strong>) to enable tensor math.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Data science frameworks like PyTorch and NumPy overload arithmetic dunder methods (<strong>add</strong>, <strong>matmul</strong>) to enable tensor math.</p>\n"
         },
         {
           "type": "heading",

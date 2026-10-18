@@ -13,7 +13,7 @@
       "blocks": [
         {
           "type": "text",
-          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: None — absolute beginner friendly!\n🎯 <strong>Learning Ladder</strong>: 🟢 Foundation ➔ 🟡 Core Mechanics ➔ 🔴 Under the Hood</p>\n</blockquote>\n"
+          "html": "<blockquote>\n<p><strong>Prerequisites</strong>: None — absolute beginner friendly!\n🎯 <strong>Learning Ladder</strong>: 🟢 Foundation ➔ 🟡 Core Mechanics ➔ 🔴 Under the Hood</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -513,120 +513,24 @@
       "minutes": 15,
       "blocks": [
         {
-          "type": "text",
-          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>what-is-python</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
-        },
-        {
           "type": "heading",
-          "text": "🟢 Foundation: What is Writing Your First Script?"
+          "text": "1.1 What Is Your First Python Program?"
         },
         {
           "type": "text",
-          "html": "<p>Writing a program is like writing down a cooking recipe: the computer executes each instruction line-by-line in exact order.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>what-is-python</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+          "html": "<p>In computer programming, writing a program that displays \"Hello, World!\" is a universal tradition dating back to Brian Kernighan's 1972 tutorial at Bell Laboratories. When you write your first Python program, you are commanding the computer to perform its most fundamental task: converting your human-authored source code into digital signals and rendering human-readable text on a display terminal.</p>\n<p>In Python, this is accomplished through the <code>print()</code> function. Think of a function like a postal dispatch service: you place content (your text or calculation) inside the parentheses, hand it to Python, and Python delivers it to the standard output stream of your terminal. Unlike languages such as C++ or Java—which require boilerplate class definitions, imports, and compilation commands just to print a greeting—Python is expressive and immediate. A single line <code>print(\"Hello, World!\")</code> is a complete, valid, executable program.</p>\n"
         },
         {
           "type": "heading",
-          "text": "🟢 Foundation: What is Writing Your First Script?"
+          "text": "1.2 How It Works (Under the Hood)"
         },
         {
           "type": "text",
-          "html": "<p>Writing a program is like writing down a cooking recipe: the computer executes each instruction line-by-line in exact order.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>what-is-python</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+          "html": "<p>When you invoke <code>python app.py</code> containing <code>print(\"Hello, World!\")</code>, CPython (the reference implementation of Python written in C) performs a multi-stage execution pipeline:</p>\n<ol>\n<li><strong>Lexical Analysis &amp; Parsing:</strong> The Python tokenizer scans the characters, verifying string boundaries and syntax delimiters. It builds an Abstract Syntax Tree (AST) representing the function call and argument nodes.</li>\n<li><strong>Bytecode Compilation:</strong> The AST is compiled into Python bytecode instructions. You can inspect this using the <code>dis</code> module: it emits <code>LOAD_NAME (print)</code>, <code>LOAD_CONST ('Hello, World!')</code>, and <code>CALL</code> (or <code>CALL_FUNCTION</code> in earlier CPython versions).</li>\n<li><strong>VM Evaluation Loop:</strong> The Python Virtual Machine executes the instruction loop inside <code>Python/ceval.c</code>. It resolves the identifier <code>print</code> from the <code>builtins</code> namespace, retrieving the C implementation <code>builtin_print</code> in <code>Python/bltinmodule.c</code>.</li>\n<li><strong>I/O Buffering &amp; Syscalls:</strong> <code>builtin_print</code> converts arguments to strings (calling their <code>__str__</code> methods), writes them to the <code>sys.stdout</code> text stream buffer, appends the line separator, and triggers a POSIX <code>write()</code> (or Windows <code>WriteFile</code>) system call to file descriptor 1 (<code>STDOUT_FILENO</code>). The operating system terminal driver then rasterizes the text onto your console window.</li>\n</ol>\n"
         },
         {
           "type": "heading",
-          "text": "🟢 Foundation: What is Writing Your First Script?"
-        },
-        {
-          "type": "text",
-          "html": "<p>Writing a program is like writing down a cooking recipe: the computer executes each instruction line-by-line in exact order.</p>\n<p>In computer programming, writing a program that displays \"Hello, World!\" is a universal tradition dating back to Brian Kernighan's 1972 tutorial at Bell Lab</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">name = \"Alex\"\nprint(f\"Welcome, {name}!\")\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>oratories. When you write your first Python program, you are commanding the computer to perform its most fundamental task: converting your human-authored source code into digital signals and rendering human-readable text on a display terminal.</p>\n<p>In Python, this is accomplished through the <code>print()</code> function. Think of a fu</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">name = \"Alex\"\nprint(f\"Welcome, {name}!\")\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>nction like a postal dispatch service: you place content (your text or calculation) inside the parentheses, hand it to Python, and Python delivers it to the standard output stream of your terminal. Unlike languages such as C++ or Java—which require boilerplate class definitions, imports, and compilation commands just to print a greeting—Python is expressive and immediate. A single line <code>print(\"Hello, World!\")</code> is a complete, valid, executable program.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">name = \"Alex\"\nprint(f\"Welcome, {name}!\")\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "How It Works Under the Hood"
-        },
-        {
-          "type": "text",
-          "html": "<p>When you invoke <code>python app.py</code> containing <code>print(\"Hello, World!\")</code>, CPython (the reference</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>implementation of Python written in C) performs a multi-stage execution pipeline:</p>\n<ol>\n<li><strong>Lexical Analysis &amp; Parsing:</strong> The Python tokenizer scans the characters, verifying string boundaries and syntax delimiters. It builds an Abstract Syntax Tree (AST) representing the function call and argument nodes.</li>\n<li><strong>Bytecode Compilation:</strong> The AST is compiled into Python bytecode instructions. You can inspect this using the <code>dis</code> module: it emits <code>LOAD_NAME (print)</code>, <code>LOAD_CONST ('Hello, World!')</code>, and <code>CALL</code> (or <code>CALL_FUNCTION</code> in earlier CPython versions).</li>\n<li><strong>VM Evaluation Loop:</strong> The P</li>\n</ol>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>ython Virtual Machine executes the instruction loop inside <code>Python/ceval.c</code>. It resolves the identifier <code>print</code> from the <code>builtins</code> namespace, retrieving the C implementation <code>builtin_print</code> in <code>Python/bltinmodule.c</code>.\n4. <strong>I/O Buffering &amp; Syscalls:</strong> <code>builtin_print</code> converts arguments to strings (calling their <code>__str__</code> methods), writes them to the <code>sys.stdout</code> text stream buffer, appends the line separator, and triggers a POSIX <code>write()</code> (or Windows <code>WriteFile</code>) system call to file descriptor 1 (<code>STDOUT_FILENO</code>). The operating system terminal driver then rasterizes the text onto your console window.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Applications & When to Use It"
+          "text": "1.3 When to Use It"
         },
         {
           "type": "text",
@@ -634,19 +538,7 @@
         },
         {
           "type": "heading",
-          "text": "Architecture & Execution Flow"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code>+-------------------------------------------------------------+\n|                  Python Source Code File                     |\n|                  print(\"Hello, World!\")                     |\n+-------------------------------------------------------------+\n                              |\n                              v [Tokenizer &amp; AST Compiler]\n+-------------------------------------------------------------+\n|                 Bytecode (Code Object)                      |\n|       LOAD_NAME (print)  LOAD_CONST ('Hello, World!') CALL   |\n+-------------------------------------------------------------+\n                              |\n                              v [CPython VM: ceval.c]\n+-------------------------------------------------------------+\n|           Built-in Namespace &amp; PyObject_Print               |\n|      Resolves builtins.print -&gt; invokes C function          |\n+-------------------------------------------------------------+\n                              |\n                              v [TextIOWrapper]\n+-------------------------------------------------------------+\n|                sys.stdout Stream Buffer                     |\n|        Formats arguments + sep (' ') + end ('\\n')           |\n+-------------------------------------------------------------+\n                              |\n                              v [OS System Call: write(fd=1)]\n+-------------------------------------------------------------+\n|               Operating System Terminal / PTY               |\n|                    Screen: Hello, World!                    |\n+-------------------------------------------------------------+\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Edge Cases, Gotchas & When NOT to Use It"
+          "text": "1.4 When NOT to Use It"
         },
         {
           "type": "text",
@@ -654,27 +546,11 @@
         },
         {
           "type": "heading",
-          "text": "Enterprise Scale Context"
+          "text": "1.5 Visual Diagram"
         },
         {
           "type": "text",
-          "html": "<p>Every microservice at Google and YouTube boots from entry-point scripts structured on these exact execution rules.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Every microservice at Google and YouTube boots from entry-point scripts structured on these exact execution rules.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Every microservice at Google and YouTube boots from entry-point scripts structured on these exact execution rules.</p>\n"
+          "html": "<pre><code>+-------------------------------------------------------------+\n|                  Python Source Code File                     |\n|                  print(\"Hello, World!\")                     |\n+-------------------------------------------------------------+\n                              |\n                              v [Tokenizer &amp; AST Compiler]\n+-------------------------------------------------------------+\n|                 Bytecode (Code Object)                      |\n|       LOAD_NAME (print)  LOAD_CONST ('Hello, World!') CALL   |\n+-------------------------------------------------------------+\n                              |\n                              v [CPython VM: ceval.c]\n+-------------------------------------------------------------+\n|           Built-in Namespace &amp; PyObject_Print               |\n|      Resolves builtins.print -&gt; invokes C function          |\n+-------------------------------------------------------------+\n                              |\n                              v [TextIOWrapper]\n+-------------------------------------------------------------+\n|                sys.stdout Stream Buffer                     |\n|        Formats arguments + sep (' ') + end ('\\n')           |\n+-------------------------------------------------------------+\n                              |\n                              v [OS System Call: write(fd=1)]\n+-------------------------------------------------------------+\n|               Operating System Terminal / PTY               |\n|                    Screen: Hello, World!                    |\n+-------------------------------------------------------------+\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1145,140 +1021,24 @@
       "minutes": 15,
       "blocks": [
         {
-          "type": "text",
-          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>first-program</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
-        },
-        {
           "type": "heading",
-          "text": "🟢 Foundation: What is Python Syntax & Indentation?"
+          "text": "1.1 What Is Python Syntax and Comments?"
         },
         {
           "type": "text",
-          "html": "<p>Indentation in Python is like paragraph indents in an essay: it visibly groups related thoughts together so everyone understands the hierarchy.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>first-program</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+          "html": "<p>In human language, grammar governs how words assemble into coherent sentences. If you violate grammar, listeners get confused. In programming, <strong>syntax</strong> represents the strict grammatical laws of a language: the exact arrangements of keywords, identifiers, operators, and whitespace that the interpreter accepts as valid instructions. A single instruction in Python is called a <strong>statement</strong>.</p>\n<p>While languages like C, Java, and JavaScript rely on semicolons (<code>;</code>) to terminate statements and curly brackets (<code>{}</code>) to group code blocks, Python is deliberately line-oriented and uses <strong>indentation</strong> (leading whitespace) to denote block structure. When you indent a line by 4 spaces, you are telling Python: <em>\"This code is subordinate to the header line above it.\"</em></p>\n<p>Alongside executable syntax, Python provides <strong>comments</strong>—prose annotations prefixed by the hash symbol (<code>#</code>). Comments are completely invisible to the Python runtime; the tokenizer strips them out during the compilation stage. Comments exist purely for human comprehension, answering the critical question: <em>\"Why was this code written this way?\"</em></p>\n"
         },
         {
           "type": "heading",
-          "text": "🟢 Foundation: What is Python Syntax & Indentation?"
+          "text": "1.2 How It Works (Under the Hood)"
         },
         {
           "type": "text",
-          "html": "<p>Indentation in Python is like paragraph indents in an essay: it visibly groups related thoughts together so everyone understands the hierarchy.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>first-program</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+          "html": "<p>When CPython reads a <code>.py</code> script, its lexical analyzer (tokenizer) converts source characters into a stream of semantic tokens. Indentation is tracked using an internal <strong>indentation stack</strong>:</p>\n<ol>\n<li><strong>Indentation Stack (<code>PyTokenizer</code>):</strong> The tokenizer maintains an array of integer column offsets initialized to <code>[0]</code>. When the scanner detects leading whitespace at the beginning of a logical line, it compares the space count against the top of the stack.</li>\n<li><strong>Emitting INDENT and DEDENT:</strong> If the space count is greater than the current top, the new column count is pushed onto the stack and an <code>INDENT</code> token is emitted into the parser stream. If the column count is smaller, Python pops entries from the stack until a matching level is found, emitting one <code>DEDENT</code> token for each popped level. If no matching indentation level exists, Python immediately halts with an <code>IndentationError: unindent does not match any outer indentation level</code>.</li>\n<li><strong>Comment Stripping:</strong> When the tokenizer encounters a <code>#</code> character outside of a string literal, it discards every character up to the newline. Comments never produce tokens and do not occupy space in the compiled bytecode code object (<code>PyCodeObject</code>).</li>\n<li><strong>Docstrings as First-Class Attributes:</strong> Unlike comments, if a string literal appears as the first statement in a module, class, or function body, the bytecode compiler does not discard it. Instead, it assigns the string literal to the runtime attribute <code>__doc__</code>. This allows built-in utilities like <code>help()</code> and documentation generators like Sphinx to inspect docstrings at runtime.</li>\n</ol>\n"
         },
         {
           "type": "heading",
-          "text": "🟢 Foundation: What is Python Syntax & Indentation?"
-        },
-        {
-          "type": "text",
-          "html": "<p>Indentation in Python is like paragraph indents in an essay: it visibly groups related thoughts together so everyone understands the hierarchy.</p>\n<p>In human language, grammar governs how words assemble into coherent sentences. If you violate grammar, listeners get</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\"></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Clean, indented code"
-        },
-        {
-          "type": "text",
-          "html": "<p>if True:\n    print(\"Indented blocks define scope in Python!\")</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>confused. In programming, <strong>syntax</strong> represents the strict grammatical laws of a language: the exact arrangements of keywords, identifiers, operators, and whitespace that the interpreter accepts as valid instructions. A single instruction in Python is called a <strong>statement</strong>.</p>\n<p>While languages like C, Java, and JavaScript rely on semicolons </p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\"></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Clean, indented code"
-        },
-        {
-          "type": "text",
-          "html": "<p>if True:\n    print(\"Indented blocks define scope in Python!\")</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>(<code>;</code>) to terminate statements and curly brackets (<code>{}</code>) to group code blocks, Python is deliberately line-oriented and uses <strong>indentation</strong> (leading whitespace) to denote block structure. When you indent a line by 4 spaces, you are telling Python: <em>\"This code is subordinate to the header line above it.\"</em></p>\n<p>Alongside executable syntax, Python provides <strong>comments</strong>—prose annotations prefixed by the hash symbol (<code>#</code>). Comments are completely invisible to the Python runtime; the tokenizer strips them out during the compilation stage. Comments exist purely for human comprehension, answering the critical question: <em>\"Why was this code written this way?\"</em></p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n<h3></h3>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\"></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Clean, indented code"
-        },
-        {
-          "type": "text",
-          "html": "<p>if True:\n    print(\"Indented blocks define scope in Python!\")</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "How It Works Under the Hood"
-        },
-        {
-          "type": "text",
-          "html": "<p>When CPython reads a <code>.py</code> script, its lexical analyzer (tokenizer) converts source characters into a stream of semantic tokens. Indentation is tracked using an internal <strong>indentation stack</strong>:</p>\n<ol>\n<li><strong>Indentation Stack (<code>PyTokenizer</code>):</strong> The tokenizer maintains an array of integer column offsets initialized to <code>[0]</code>. When the scanner detects leading whitespace at the beginning of a logical line, it compares the space count against the</li>\n</ol>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>top of the stack.\n2. <strong>Emitting INDENT and DEDENT:</strong> If the space count is greater than the current top, the new column count is pushed onto the stack and an <code>INDENT</code> token is emitted into the parser stream. If the column count is smaller, Python pops entries from the stack until a matching level is found, emitting one <code>DEDENT</code> token for each popped level. If no matching indentation level exists, Python immediately halts with an <code>IndentationError: unindent does not match any outer indentation level</code>.\n3. <strong>Comment Stripping:</strong> When the tokenizer encounters a <code>#</code> character outside of a string literal, it discards every character up to the newline. Comments never produce tokens and do not occupy space in the compiled bytecode code object (<code>PyCodeObject</code>).\n4. <strong>Docstrings as First-Class Attributes:</strong> Unlike comments, if a string literal appears as the first statement in a module, class, or function body, the bytecode compiler does not discard it. Instead, it assigns the string literal to the runtime attribute <code>__doc__</code>. This allows built-in utilities like <code>help()</code> and documentation generators like Sphinx to inspect docstrings at runtime.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Applications & When to Use It"
+          "text": "1.3 When to Use It"
         },
         {
           "type": "text",
@@ -1286,7 +1046,15 @@
         },
         {
           "type": "heading",
-          "text": "Architecture & Execution Flow"
+          "text": "1.4 When NOT to Use It"
+        },
+        {
+          "type": "text",
+          "html": "<ul>\n<li><strong>Never Mix Tabs and Spaces:</strong> Mixing tabs and spaces creates invisible indentation mismatches that trigger fatal <code>TabError</code> exceptions in CPython.</li>\n<li><strong>Avoid Redundant Comments:</strong> Never write comments that merely repeat what the code obviously expresses (e.g., <code>x = x + 1  # add 1 to x</code>). Good comments explain the <em>why</em>, not the <em>what</em>.</li>\n<li><strong>Do Not Leave Dead Code in Comments:</strong> Avoid commenting out dozens of obsolete lines of code. Version control systems like Git track historical revisions reliably; dead code in comments creates confusion during security audits.</li>\n<li><strong>Avoid Backslash Line Continuations When Parentheses Work:</strong> While <code>\\</code> can split a line, trailing whitespace after the backslash causes a mysterious <code>SyntaxError</code>. Implicit continuation inside parentheses is safer and preferred by PEP 8.</li>\n</ul>\n"
+        },
+        {
+          "type": "heading",
+          "text": "1.5 Visual Diagram"
         },
         {
           "type": "text",
@@ -1298,43 +1066,7 @@
         },
         {
           "type": "text",
-          "html": "<p>if is_member:\n    discount = 0.10\n    total = price * (1 - discount)</p>\n<h2>print(\"Done\")</h2>\n<p>CPython Lexical Analysis &amp; Token Generation:\n+------------------------------------------------------------+\n| [COMMENT] \"# Calculate discounted total\" -&gt; DISCARDED      |\n| [NAME] \"if\" -&gt; [NAME] \"is_member\" -&gt; [COLON] \":\"           |\n| [NEWLINE]                                                  |\n| &gt;&gt;&gt; [INDENT] (Stack pushes 4 spaces)                       |\n|     [NAME] \"discount\" -&gt; [EQUAL] \"=\" -&gt; [NUMBER] 0.10      |\n|     [NEWLINE]                                              |\n|     [NAME] \"total\" -&gt; [EQUAL] \"=\" -&gt; [EXPRESSION] ...      |\n|     [NEWLINE]                                              |\n| &lt;&lt;&lt; [DEDENT] (Stack pops back to 0)                        |\n| [NAME] \"print\" -&gt; [LPAR] -&gt; [STRING] \"Done\" -&gt; [RPAR]      |\n+------------------------------------------------------------+</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Edge Cases, Gotchas & When NOT to Use It"
-        },
-        {
-          "type": "text",
-          "html": "<ul>\n<li><strong>Never Mix Tabs and Spaces:</strong> Mixing tabs and spaces creates invisible indentation mismatches that trigger fatal <code>TabError</code> exceptions in CPython.</li>\n<li><strong>Avoid Redundant Comments:</strong> Never write comments that merely repeat what the code obviously expresses (e.g., <code>x = x + 1  # add 1 to x</code>). Good comments explain the <em>why</em>, not the <em>what</em>.</li>\n<li><strong>Do Not Leave Dead Code in Comments:</strong> Avoid commenting out dozens of obsolete lines of code. Version control systems like Git track historical revisions reliably; dead code in comments creates confusion during security audits.</li>\n<li><strong>Avoid Backslash Line Continuations When Parentheses Work:</strong> While <code>\\</code> can split a line, trailing whitespace after the backslash causes a mysterious <code>SyntaxError</code>. Implicit continuation inside parentheses is safer and preferred by PEP 8.</li>\n</ul>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>PEP 8 guidelines enforced by linters (Ruff, Flake8) prevent indentation bugs in multi-million-line repositories at Meta and Stripe.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>PEP 8 guidelines enforced by linters (Ruff, Flake8) prevent indentation bugs in multi-million-line repositories at Meta and Stripe.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>PEP 8 guidelines enforced by linters (Ruff, Flake8) prevent indentation bugs in multi-million-line repositories at Meta and Stripe.</p>\n"
+          "html": "<h2>if is_member:\n    discount = 0.10\n    total = price * (1 - discount)\nprint(\"Done\")</h2>\n<p>CPython Lexical Analysis &amp; Token Generation:\n+------------------------------------------------------------+\n| [COMMENT] \"# Calculate discounted total\" -&gt; DISCARDED      |\n| [NAME] \"if\" -&gt; [NAME] \"is_member\" -&gt; [COLON] \":\"           |\n| [NEWLINE]                                                  |\n| &gt;&gt;&gt; [INDENT] (Stack pushes 4 spaces)                       |\n|     [NAME] \"discount\" -&gt; [EQUAL] \"=\" -&gt; [NUMBER] 0.10      |\n|     [NEWLINE]                                              |\n|     [NAME] \"total\" -&gt; [EQUAL] \"=\" -&gt; [EXPRESSION] ...      |\n|     [NEWLINE]                                              |\n| &lt;&lt;&lt; [DEDENT] (Stack pops back to 0)                        |\n| [NAME] \"print\" -&gt; [LPAR] -&gt; [STRING] \"Done\" -&gt; [RPAR]      |\n+------------------------------------------------------------+</p>\n<pre><code></code></pre>\n"
         },
         {
           "type": "heading",
@@ -1778,120 +1510,24 @@
       "minutes": 15,
       "blocks": [
         {
-          "type": "text",
-          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>syntax-comments</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
-        },
-        {
           "type": "heading",
-          "text": "🟢 Foundation: What is Variables and Memory Labels?"
+          "text": "1.1 What Is a Variable and Constant?"
         },
         {
           "type": "text",
-          "html": "<p>A variable is not a physical box that holds data; it is a sticky nametag pointing to an object floating in computer memory.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>syntax-comments</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+          "html": "<p>In everyday language, we think of a variable as a labeled storage box: you take a physical box labeled <code>score</code>, place the number <code>10</code> inside it, and when you change the score to <code>15</code>, you throw out the old number and place the new number into the box. This is how languages like C or Pascal treat variables—as fixed memory addresses with static data types.</p>\n<p><strong>Python does not work this way.</strong> In Python, all data lives on the heap as an independent <strong>object</strong> (<code>PyObject</code>). A variable is not a box; it is a <strong>name tag</strong> (or pointer) tied by a string to that object. When you write <code>score = 10</code>, Python creates an integer object <code>10</code> in heap memory and ties the label <code>score</code> to it. When you subsequently write <code>score = 15</code>, Python does not alter the integer <code>10</code>; it creates a brand new integer object <code>15</code> and moves the <code>score</code> label to point to <code>15</code>.</p>\n<p>A <strong>constant</strong> is a variable whose value is intended to remain immutable throughout the entire runtime lifecycle of an application (such as <code>MAX_RETRIES = 5</code> or <code>PI = 3.14159</code>). While Python does not provide a native <code>const</code> keyword, professional developers signal constant intent by naming the identifier in <code>UPPER_SNAKE_CASE</code> and enforcing immutability using static type checkers (<code>typing.Final</code>).</p>\n"
         },
         {
           "type": "heading",
-          "text": "🟢 Foundation: What is Variables and Memory Labels?"
+          "text": "1.2 How It Works (Under the Hood)"
         },
         {
           "type": "text",
-          "html": "<p>A variable is not a physical box that holds data; it is a sticky nametag pointing to an object floating in computer memory.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>syntax-comments</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+          "html": "<p>To understand Python variables at an expert level, inspect how CPython allocates and tracks memory:</p>\n<ol>\n<li><strong>The PyObject Header:</strong> Every object allocated in Python has a standard C header defined in <code>Include/object.h</code>:<ul>\n<li><code>ob_refcnt</code>: An integer reference count tracking how many variable names, lists, or frames currently point to this object.</li>\n<li><code>ob_type</code>: A pointer to the object's type descriptor (e.g., <code>&amp;PyLong_Type</code>, <code>&amp;PyUnicode_Type</code>), which determines its behavior and available methods.</li>\n</ul>\n</li>\n<li><strong>Symbol Tables and Bytecode:</strong> Inside a function frame, variable names are indexed in an internal array called <code>co_varnames</code>. When CPython compiles <code>x = 42</code>, it emits the bytecode instructions <code>LOAD_CONST 42</code> (pushing the object onto the evaluation stack) followed by <code>STORE_FAST 0 (x)</code> (storing the object pointer into local slot 0). This pointer assignment increments the object's <code>ob_refcnt</code> by 1.</li>\n<li><strong>Garbage Collection via Reference Counting:</strong> When a variable is rebound or goes out of scope, its pointer is removed and <code>ob_refcnt</code> decrements. When an object's reference count reaches zero (<code>ob_refcnt == 0</code>), CPython's memory allocator immediately deallocates its memory, returning it to the system pool.</li>\n<li><strong>Small Integer Caching:</strong> For optimization, CPython pre-allocates an array of small integer objects ranging from <code>-5</code> to <code>256</code> at interpreter startup. Any variable assigned to an integer in this range points to the exact same pre-existing <code>PyObject</code> singleton in memory (<code>id(a) == id(b)</code>).</li>\n</ol>\n"
         },
         {
           "type": "heading",
-          "text": "🟢 Foundation: What is Variables and Memory Labels?"
-        },
-        {
-          "type": "text",
-          "html": "<p>A variable is not a physical box that holds data; it is a sticky nametag pointing to an object floating in computer memory.</p>\n<p>In everyday language, we think of a variable as a labeled storage box: you take a physical box labeled <code>score</code>, place the number <code>10</code> inside it, and whe</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">score = 100\nplayer_name = \"Maya\"\nprint(player_name, \"has\", score, \"points\")\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>n you change the score to <code>15</code>, you throw out the old number and place the new number into the box. This is how languages like C or Pascal treat variables—as fixed memory addresses with static data types.</p>\n<p><strong>Python does not work this way.</strong> In Python, all data lives on the heap as an independent <strong>object</strong> (<code>PyObject</code>). A </p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">score = 100\nplayer_name = \"Maya\"\nprint(player_name, \"has\", score, \"points\")\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>variable is not a box; it is a <strong>name tag</strong> (or pointer) tied by a string to that object. When you write <code>score = 10</code>, Python creates an integer object <code>10</code> in heap memory and ties the label <code>score</code> to it. When you subsequently write <code>score = 15</code>, Python does not alter the integer <code>10</code>; it creates a brand new integer object <code>15</code> and moves the <code>score</code> label to point to <code>15</code>.</p>\n<p>A <strong>constant</strong> is a variable whose value is intended to remain immutable throughout the entire runtime lifecycle of an application (such as <code>MAX_RETRIES = 5</code> or <code>PI = 3.14159</code>). While Python does not provide a native <code>const</code> keyword, professional developers signal constant intent by naming the identifier in <code>UPPER_SNAKE_CASE</code> and enforcing immutability using static type checkers (<code>typing.Final</code>)</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">score = 100\nplayer_name = \"Maya\"\nprint(player_name, \"has\", score, \"points\")\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "How It Works Under the Hood"
-        },
-        {
-          "type": "text",
-          "html": "<p>To understand Python variables at an expert level, inspect how CPython allocates and tracks memory:</p>\n<ol>\n<li><strong>The PyObject Header:</strong> Every object allocated in Python has a standard C header defined in <code>Include/object.h</code>:<ul>\n<li><code>ob_refcnt</code>: An integer reference count tracking how many variable names, lists, or frames currently</li>\n</ul>\n</li>\n</ol>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>point to this object.</p>\n<ul>\n<li><code>ob_type</code>: A pointer to the object's type descriptor (e.g., <code>&amp;PyLong_Type</code>, <code>&amp;PyUnicode_Type</code>), which determines its behavior and available methods.</li>\n</ul>\n<ol>\n<li><strong>Symbol Tables and Bytecode:</strong> Inside a function frame, variable names are indexed in an internal array called <code>co_varnames</code>. When CPython compiles <code>x = 42</code>, it emits the bytecode instructions <code>LOAD_CONST 42</code> (pushing the object onto the evaluation stack) followed by <code>STORE_FAST 0 (x)</code> (storing the object pointer into local slot 0). This pointer assignment increments the object's <code>ob_refcnt</code> by 1.</li>\n<li><strong>Garbage Collection via Reference Counting:</strong> When a variable is rebound or goes out of scope, its pointer is removed and <code>ob_refcnt</code> decrements. When an object's reference count reaches zero (<code>ob_refcnt == 0</code>), CPython's memory allocator immediately deallocates its memory, returning it to the system pool.</li>\n<li><strong>Small Integer Caching:</strong> For optimization, CPython pre-allocates an array of small integer objects ranging from <code>-5</code> to <code>256</code> at interpreter startup. Any variable assigned to an integer in this range points to the exact same pre-existing <code>PyObject</code> singleton in memory (<code>id(a) == id(b)</code>).</li>\n</ol>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Applications & When to Use It"
+          "text": "1.3 When to Use It"
         },
         {
           "type": "text",
@@ -1899,19 +1535,7 @@
         },
         {
           "type": "heading",
-          "text": "Architecture & Execution Flow"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code>C-Style Memory Box Model (Fixed Address):\n[ Memory Address 0x7FFF00 ]\n+-------------------------+\n| Variable 'x': int = 42  |  &lt;- Value lives directly in the slot\n+-------------------------+\n\nPython Object-Reference Pointer Model (PyObject Heap):\nStack Frame (co_varnames)           Heap Memory Allocation\n+-----------------------+           +-----------------------------------+\n| Identifier: 'score'   | --------&gt; | PyLongObject                      |\n| Pointer: 0x10A4B820   |           | ob_refcnt: 1                      |\n+-----------------------+           | ob_type: &lt;class 'int'&gt;            |\n                                    | ob_digit: 42                      |\n                                    +-----------------------------------+\n                                                      ^\n+-----------------------+                             |\n| Identifier: 'backup'  | ----------------------------+\n| Pointer: 0x10A4B820   |  (Both variables point to the exact same object!)\n+-----------------------+\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Edge Cases, Gotchas & When NOT to Use It"
+          "text": "1.4 When NOT to Use It"
         },
         {
           "type": "text",
@@ -1919,27 +1543,11 @@
         },
         {
           "type": "heading",
-          "text": "Enterprise Scale Context"
+          "text": "1.5 Visual Diagram"
         },
         {
           "type": "text",
-          "html": "<p>CPython optimizes variable bindings using reference counting and internal object pools to achieve instant garbage collection.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>CPython optimizes variable bindings using reference counting and internal object pools to achieve instant garbage collection.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>CPython optimizes variable bindings using reference counting and internal object pools to achieve instant garbage collection.</p>\n"
+          "html": "<pre><code>C-Style Memory Box Model (Fixed Address):\n[ Memory Address 0x7FFF00 ]\n+-------------------------+\n| Variable 'x': int = 42  |  &lt;- Value lives directly in the slot\n+-------------------------+\n\nPython Object-Reference Pointer Model (PyObject Heap):\nStack Frame (co_varnames)           Heap Memory Allocation\n+-----------------------+           +-----------------------------------+\n| Identifier: 'score'   | --------&gt; | PyLongObject                      |\n| Pointer: 0x10A4B820   |           | ob_refcnt: 1                      |\n+-----------------------+           | ob_type: &lt;class 'int'&gt;            |\n                                    | ob_digit: 42                      |\n                                    +-----------------------------------+\n                                                      ^\n+-----------------------+                             |\n| Identifier: 'backup'  | ----------------------------+\n| Pointer: 0x10A4B820   |  (Both variables point to the exact same object!)\n+-----------------------+\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2383,120 +1991,24 @@
       "minutes": 15,
       "blocks": [
         {
-          "type": "text",
-          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>variables-constants</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
-        },
-        {
           "type": "heading",
-          "text": "🟢 Foundation: What is Core Data Types & Type Casting?"
+          "text": "1.1 What Are Data Types and Type Conversion?"
         },
         {
           "type": "text",
-          "html": "<p>Data types are like measuring units in science: you cannot add 5 meters to 3 kilograms without first converting them into compatible units.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>variables-constants</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+          "html": "<p>In computer science, a <strong>data type</strong> is an architectural classification that tells the computer how to interpret raw binary bits in memory, how much storage to allocate, and what operations are legally permitted on that value. For example, adding two integers (<code>10 + 20 = 30</code>) executes binary arithmetic, whereas adding two strings (<code>\"10\" + \"20\" = \"1020\"</code>) performs textual concatenation.</p>\n<p>Python provides four fundamental scalar types:</p>\n<ol>\n<li><code>int</code>: Integers (whole numbers without fractional components, e.g. <code>-42</code>, <code>0</code>, <code>1000</code>).</li>\n<li><code>float</code>: Floating-point numbers representing real numbers with decimals (e.g. <code>3.14159</code>, <code>-0.05</code>).</li>\n<li><code>str</code>: Unicode text sequences enclosed in quotes (e.g. <code>\"Hello\"</code>, <code>'Python'</code>).</li>\n<li><code>bool</code>: Boolean logical flags, which can strictly be either <code>True</code> or <code>False</code>.</li>\n</ol>\n<p>Because Python is <strong>dynamically typed</strong>, variable types are inferred automatically at runtime. However, Python is also <strong>strongly typed</strong>, meaning the interpreter strictly forbids nonsensical operations between incompatible types (e.g. <code>\"Price: \" + 50</code> raises a <code>TypeError</code>). To bridge different domains, developers use <strong>type conversion</strong>: converting a value from one type to another either implicitly (automatic promotion) or explicitly (casting).</p>\n"
         },
         {
           "type": "heading",
-          "text": "🟢 Foundation: What is Core Data Types & Type Casting?"
+          "text": "1.2 How It Works (Under the Hood)"
         },
         {
           "type": "text",
-          "html": "<p>Data types are like measuring units in science: you cannot add 5 meters to 3 kilograms without first converting them into compatible units.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>variables-constants</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+          "html": "<p>Understanding Python's internal type architecture reveals why CPython behaves as it does:</p>\n<ol>\n<li><strong>Arbitrary-Precision Integers (<code>PyLongObject</code>):</strong> Unlike C, Java, or Rust—where integers overflow when exceeding 32 or 64 bits—CPython integers have arbitrary precision. CPython stores integers as variable-length arrays of 30-bit digits (<code>ob_digit[]</code>). As an integer grows beyond $2^{30}$, Python automatically allocates additional digits in memory, meaning integer overflow is impossible in pure Python.</li>\n<li><strong>IEEE 754 Floating-Point (<code>PyFloatObject</code>):</strong> Python floats are implemented directly on top of C's 64-bit <code>double</code> (IEEE 754 standard: 1 sign bit, 11 exponent bits, 52 fraction bits). Because binary floating-point cannot represent certain base-10 fractions exactly (such as $0.1$ or $0.2$), expressions like <code>0.1 + 0.2</code> yield <code>0.30000000000000004</code>. For financial applications where exact decimal representation is mandatory, Python provides the standard library <code>decimal.Decimal</code> module.</li>\n<li><strong>Booleans Subclass Integers:</strong> In CPython, <code>bool</code> is explicitly a subclass of <code>int</code>. <code>True</code> is an integer singleton with value <code>1</code>, and <code>False</code> has value <code>0</code>. This is why <code>True + True == 2</code> evaluates successfully in Python.</li>\n<li><strong>Truth Value Testing (Truthiness):</strong> When any Python object is passed to <code>bool(x)</code> or used in an <code>if x:</code> check, CPython invokes the object's <code>__bool__()</code> magic method, falling back to <code>__len__()</code> if <code>__bool__()</code> is not defined. Zero numbers (<code>0</code>, <code>0.0</code>), empty strings (<code>\"\"</code>), empty collections (<code>[]</code>, <code>{}</code>), and <code>None</code> return <code>False</code>. All other values evaluate to <code>True</code>.</li>\n</ol>\n"
         },
         {
           "type": "heading",
-          "text": "🟢 Foundation: What is Core Data Types & Type Casting?"
-        },
-        {
-          "type": "text",
-          "html": "<p>Data types are like measuring units in science: you cannot add 5 meters to 3 kilograms without first converting them into compatible units.</p>\n<p>In computer science, a <strong>data type</strong> is an architectural classification that tells the computer how to int</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">age_str = \"25\"\nage = int(age_str)  # Convert text to integer\nprint(\"Next year age:\", age + 1)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>erpret raw binary bits in memory, how much storage to allocate, and what operations are legally permitted on that value. For example, adding two integers (<code>10 + 20 = 30</code>) executes binary arithmetic, whereas adding two strings (<code>\"10\" + \"20\" = \"1020\"</code>) performs textual concatenation.</p>\n<p>Python provides four fundamental scalar types:</p>\n<ol>\n<li><code>int</code>: Intege</li>\n</ol>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">age_str = \"25\"\nage = int(age_str)  # Convert text to integer\nprint(\"Next year age:\", age + 1)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>rs (whole numbers without fractional components, e.g. <code>-42</code>, <code>0</code>, <code>1000</code>).\n2. <code>float</code>: Floating-point numbers representing real numbers with decimals (e.g. <code>3.14159</code>, <code>-0.05</code>).\n3. <code>str</code>: Unicode text sequences enclosed in quotes (e.g. <code>\"Hello\"</code>, <code>'Python'</code>).\n4. <code>bool</code>: Boolean logical flags, which can strictly be either <code>True</code> or <code>False</code>.</p>\n<p>Because Python is <strong>dynamically typed</strong>, variable types are inferred automatically at runtime. However, Python is also <strong>strongly typed</strong>, meaning the interpreter strictly forbids nonsensical operations between incompatible types (e.g. <code>\"Price: \" + 50</code> raises a <code>TypeError</code>). To bridge different domains, developers use <strong>type conversion</strong>: converting a value from one type to another either i</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>mplicitly (automatic promotion) or explicitly (casting).</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">age_str = \"25\"\nage = int(age_str)  # Convert text to integer\nprint(\"Next year age:\", age + 1)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "How It Works Under the Hood"
-        },
-        {
-          "type": "text",
-          "html": "<p>Understanding Python's internal type architecture reveals why CPython behaves as it does:</p>\n<ol>\n<li><strong>Arbitrary-Precision Integers (<code>PyLongObject</code>):</strong> Unlike C, Java, or Rust—where integers overflow when exceeding 32 or 64 bits—CPython integers have arbitrary precision. CPython stores integers a</li>\n</ol>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>s variable-length arrays of 30-bit digits (<code>ob_digit[]</code>). As an integer grows beyond $2^{30}$, Python automatically allocates additional digits in memory, meaning integer overflow is impossible in pure Python.\n2. <strong>IEEE 754 Floating-Point (<code>PyFloatObject</code>):</strong> Python floats are implemented directly on top of C's 64-bit <code>double</code> (IEEE 754 standard: 1 sign bit, 11 exponent bits, 52 fraction bits). Because binary floating-point cannot represent certain base-10 fractions exactly (such as $0.1$ or $0.2$), expressions like <code>0.1 + 0.2</code> yield <code>0.30000000000000004</code>. For financial applications where exact decimal representation is mandatory, Python provides the standard library <code>decimal.Decimal</code> module.\n3. <strong>Booleans Subclass Integers:</strong> In CPython, <code>bool</code> is explicitly a subclass of <code>int</code>. <code>True</code> is an integer singleton with value <code>1</code>, and <code>False</code> has value <code>0</code>. This is why <code>True + True == 2</code> evaluates successfully in Python.\n4. <strong>Truth Value Testing (Truthiness):</strong> When any Python object is passed to <code>bool(x)</code> or used in an <code>if x:</code> check, CPython invokes the object's <code>__bool__()</code> magic method, falling back to <code>__len__()</code> if <code>__bool__()</code> is not defined. Zero numbers (<code>0</code>, <code>0.0</code>), empty strings (<code>\"\"</code>), empty collections (<code>[]</code>, <code>{}</code>), and <code>None</code> return <code>False</code>. All other values evaluate to <code>True</code>.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Applications & When to Use It"
+          "text": "1.3 When to Use It"
         },
         {
           "type": "text",
@@ -2504,19 +2016,7 @@
         },
         {
           "type": "heading",
-          "text": "Architecture & Execution Flow"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code>Incoming External Payload (Network/File/API):\n[ Raw String Literal: \"104.50\" ]\n               |\n               v [Explicit Casting Function: float()]\n+--------------------------------------------------------------+\n| CPython Memory Allocation: PyFloatObject                     |\n| - ob_refcnt: 1                                               |\n| - ob_type: &lt;class 'float'&gt;                                   |\n| - ob_fval: 104.50 (64-bit IEEE 754 floating point double)    |\n+--------------------------------------------------------------+\n               |\n               v [Implicit Type Promotion: + 5 (int)]\n+--------------------------------------------------------------+\n| Binary Operation: float.__add__(104.50, float(5))            |\n| Python automatically promotes integer 5 -&gt; 5.0               |\n| Result: 109.50 (&lt;class 'float'&gt;)                             |\n+--------------------------------------------------------------+\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Edge Cases, Gotchas & When NOT to Use It"
+          "text": "1.4 When NOT to Use It"
         },
         {
           "type": "text",
@@ -2524,27 +2024,11 @@
         },
         {
           "type": "heading",
-          "text": "Enterprise Scale Context"
+          "text": "1.5 Visual Diagram"
         },
         {
           "type": "text",
-          "html": "<p>High-throughput APIs (FastAPI, Pydantic) validate and cast millions of JSON request fields into typed Python primitives per second.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>High-throughput APIs (FastAPI, Pydantic) validate and cast millions of JSON request fields into typed Python primitives per second.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>High-throughput APIs (FastAPI, Pydantic) validate and cast millions of JSON request fields into typed Python primitives per second.</p>\n"
+          "html": "<pre><code>Incoming External Payload (Network/File/API):\n[ Raw String Literal: \"104.50\" ]\n               |\n               v [Explicit Casting Function: float()]\n+--------------------------------------------------------------+\n| CPython Memory Allocation: PyFloatObject                     |\n| - ob_refcnt: 1                                               |\n| - ob_type: &lt;class 'float'&gt;                                   |\n| - ob_fval: 104.50 (64-bit IEEE 754 floating point double)    |\n+--------------------------------------------------------------+\n               |\n               v [Implicit Type Promotion: + 5 (int)]\n+--------------------------------------------------------------+\n| Binary Operation: float.__add__(104.50, float(5))            |\n| Python automatically promotes integer 5 -&gt; 5.0               |\n| Result: 109.50 (&lt;class 'float'&gt;)                             |\n+--------------------------------------------------------------+\n</code></pre>\n"
         },
         {
           "type": "heading",

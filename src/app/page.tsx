@@ -12,7 +12,7 @@ import { Badge, ButtonLink, Card, Progress } from "@/components/ui";
 import { Logo } from "@/components/logo";
 import { SignupBenefits } from "@/components/signup-benefits";
 import { CreateIdBenefitsLink } from "@/components/create-id-benefits-link";
-import { CodeRain } from "@/components/code-rain";
+import { GlyphField } from "@/components/glyph-field";
 import { TerminalTyping } from "@/components/terminal-typing";
 import { TypewriterHeading } from "@/components/typewriter-heading";
 import { MODULES, STATS, LESSONS } from "@/content";
@@ -62,12 +62,12 @@ export default async function HomePage() {
       <div className="orb orb-2" aria-hidden="true" />
       <div className="orb orb-3" aria-hidden="true" />
 
-      {/* ── Hero section with code rain background ── */}
+      {/* ── Hero section with glyph field background ── */}
       <section className="relative overflow-hidden rounded-2xl">
         <div className="hero-aura -top-20 -left-20 h-80 w-80 bg-primary-subtle" />
         <div className="hero-aura -bottom-20 -right-20 h-80 w-80 bg-highlight-subtle" />
         <div className="glass-card card-glow-top relative overflow-hidden rounded-2xl border border-primary-border p-6 sm:p-8 lg:p-10 gradient-border-spin">
-          <CodeRain className="opacity-65 dark:opacity-75" />
+          <GlyphField className="opacity-65 dark:opacity-75" />
 
           <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-stretch">
             {/* Left Column: Hero Copy & CTA Controls */}

@@ -21,27 +21,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A lambda is like a disposable sticky note: a quick, one-line instruction used once and discarded without cluttering your desk.</p>\n<p>Master concise anonymous lambda functions and high-powered Python built-ins: map, filter, sorted, min/max, any/all, and zip.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">double = lambda x: x * 2\nprint(\"Double 7:\", double(7))\n\nnumbers = [5, 2, 9, 1]\nprint(\"Sorted:\", sorted(numbers, key=lambda n: n))\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>ge\ncriteria for filter(). Combined with universal built-ins like zip, any, and all, lambdas allow you to express complex data transformations declaratively without writing verbose loop scaffolding.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
+          "html": "<p>A lambda is like a disposable sticky note: a quick, one-line instruction used once and discarded without cluttering your desk.</p>\n<p>Think of a lambda expression as a disposable, pocket-sized calculation rule. While def establishes a full permanent workstation with a nameplate, docstrings, and multiple lines of instructions, a lambda is an index card carrying exactly one formula (input -&gt; output). Lambdas shine brightest when passed directly into Python's built-in higher-order functions: acting as the steering wheel for sorted() to determine priority, the transformation recipe for map(), or the sieve criteria for filter(). Combined with universal built-ins like zip, any, and all, lambdas allow you to express complex data transformations declaratively without writing verbose loop scaffolding.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -77,47 +57,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Under the hood in CPython, lambda expressions and functi</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>ona</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>l built-ins operate through optimized C execution paths:</p>\n<ol>\n<li><p>Compilation of Lambda Expressions:\nA lambda expression is compiled by CPython's bytecode generator using the exact same MAKE_FUNCTION opcode as a def statement. The resulting object is a genuine instance of types.FunctionType, but with its <strong>name</strong> and <strong>qualname</strong> set to ''. Because the grammar rule requires an expression (test), statements like 'return', 'pass', 'raise', or variable assignments are syntactically forbidden. The single evaluated expression is implicitly emitted as the operand for RETURN_VALUE.</p>\n</li>\n<li><p>TimSort and the Key Function Pattern:\nWhen you invoke sorted(iterable, key=lambda x: ...) or list.sort(key=...), CPython uses TimSort (an adaptive, stable natural merge sort). Under the Schwartzian transform optimization, CPython evaluates the key function exactly ONCE per element into an internal temporary array of (key_value, original_item) pairs. All subsequent O(N log N) sorting comparisons compare the precomputed key values directly at native C speed without repeatedly invoking the Python lambda.</p>\n</li>\n<li><p>Lazy Iterators in map() and filter():\nNeither map() nor filter() produce a list in memory. In CPython, map is implemented by PyMap_Type and filter by PyFilter_Type. Both are lightweight iterator objects holding pointers to the function and source sequence. They yield transformed or filtered elements one at a time on demand via their <strong>next</strong>() slots, consuming O(1) auxiliary memory.</p>\n</li>\n<li><p>Short-Circuiting in any() and all():\nThe built-in all(iterable) function stops iterating immediately upon encountering the first falsy element and returns False. Conversely, any(iterable) halts immediately upon encountering the first truthy element and returns True. When paired with generator expressions, this guarantees minimal computation.</p>\n</li>\n</ol>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Data streaming engines (Apache Spark, Kafka) pass lambda transformers across distributed partitions to process event streams.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Data streaming engines (Apache Spark, Kafka) pass lambda transformers across distributed partitions to process event streams.</p>\n"
+          "html": "<p>Under the hood in CPython, lambda expressions and functional built-ins operate through optimized C execution paths:</p>\n<ol>\n<li><p>Compilation of Lambda Expressions:\nA lambda expression is compiled by CPython's bytecode generator using the exact same MAKE_FUNCTION opcode as a def statement. The resulting object is a genuine instance of types.FunctionType, but with its <strong>name</strong> and <strong>qualname</strong> set to ''. Because the grammar rule requires an expression (test), statements like 'return', 'pass', 'raise', or variable assignments are syntactically forbidden. The single evaluated expression is implicitly emitted as the operand for RETURN_VALUE.</p>\n</li>\n<li><p>TimSort and the Key Function Pattern:\nWhen you invoke sorted(iterable, key=lambda x: ...) or list.sort(key=...), CPython uses TimSort (an adaptive, stable natural merge sort). Under the Schwartzian transform optimization, CPython evaluates the key function exactly ONCE per element into an internal temporary array of (key_value, original_item) pairs. All subsequent O(N log N) sorting comparisons compare the precomputed key values directly at native C speed without repeatedly invoking the Python lambda.</p>\n</li>\n<li><p>Lazy Iterators in map() and filter():\nNeither map() nor filter() produce a list in memory. In CPython, map is implemented by PyMap_Type and filter by PyFilter_Type. Both are lightweight iterator objects holding pointers to the function and source sequence. They yield transformed or filtered elements one at a time on demand via their <strong>next</strong>() slots, consuming O(1) auxiliary memory.</p>\n</li>\n<li><p>Short-Circuiting in any() and all():\nThe built-in all(iterable) function stops iterating immediately upon encountering the first falsy element and returns False. Conversely, any(iterable) halts immediately upon encountering the first truthy element and returns True. When paired with generator expressions, this guarantees minimal computation.</p>\n</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -404,7 +344,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Filter is a coffee sieve that catches grounds, while map is a painter that coats every passing car with a new color.</p>\n<p>Deep-dive into functional data transformation pipelines in Python. Master lazy evaluation mechanics in map() and filter(), multi-iterable mapping, predicate truthy filtering, cumulative folding with functools.reduce, avoiding iterator exhaustion, and evaluating performance tradeoffs against comprehensions.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
+          "html": "<p>Filter is a coffee sieve that catches grounds, while map is a painter that coats every passing car with a new color.</p>\n<p>Deep-dive into functional data transformation pipelines in Python. Master lazy evaluation mechanics in map() and filter(), multi-iterable mapping, predicate truthy filtering, cumulative folding with functools.reduce, avoiding iterator exhaustion, and evaluating performance tradeoffs against comprehensions.</p><p>Functional programming is a declarative paradigm that treats computation as the evaluation of mathematical functions, avoiding mutable state and side effects. A function is considered <strong>pure</strong> if it satisfies two core criteria: it always yields the exact same output for the same input arguments (<em>referential transparency</em>), and it causes no observable side effects (such as mutating external objects, writing to disks, or altering global state).</p><p>Python is not a purely functional language like Haskell or Clojure; it is a multi-paradigm language that incorporates strong functional primitives. In Python, functions are <strong>first-class citizens</strong>: they can be assigned to variables, passed as arguments to other functions, stored in data structures, and returned from other functions. A function that accepts another function as an argument or returns a function is termed a <strong>higher-order function</strong>. The trio of <code>map()</code>, <code>filter()</code>, and <code>reduce()</code> represents the classic foundation of higher-order data transformation across modern computer science.</p><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -417,50 +357,6 @@
         {
           "type": "heading",
           "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>5, 6]\nevens = list(filter(lambda x: x % 2 == 0, numbers))\nprint(\"Evens:\", evens)</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>e effects. A function is considered <strong>pure</strong> if it satisfies two core criteria: it always yields the exact same output for the same input arguments (<em>referential transparency</em>), and it causes no observable side effects (such as mutating external objects, writing to disks, or altering global state).</p><p>Python is not a purely functional language like Haskell or Clojure; it is a multi-paradigm language that incorporates strong functional primitives. In Python, functions are <strong>first-class citizens</strong>: they can be assigned to variables, passed as arguments to other functions, stored in data structures, and returned from other functions. A function that accepts another function as an argument or returns a function is termed a <strong>higher-order function</strong>. The trio of <code>map()</code>, <code>filter()</code>, and <code>reduce()</code> represents the classic foundation of higher-order data transformation across modern computer science.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">numbers = [1, 2, 3, 4, 5, 6]\nevens = list(filter(lambda x: x % 2 == 0, numbers))\nprint(\"Evens:\", evens)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Buildi"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>ng Up: How It Works &amp; Core Mechanics</p>\n"
         },
         {
           "type": "heading",
@@ -468,19 +364,7 @@
         },
         {
           "type": "text",
-          "html": "<p>The built-in function <code>map(func, *iterables)</code> transforms elements by applyin</p>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>g a callable <code>func</code> to each item from one or more iterables. In Python 2, <code>map()</code> eagerly returned a populated list. In Python 3, <code>map()</code> returns a memory-efficient <strong>lazy iterator</strong>.</p><h4>Key Mechanics of map():</h4><ul><li><strong>Zero Upfront Allocation:</strong> The iterator does not compute or store transformed elements until explicitly consumed via <code>next()</code>, a <code>for</code> loop, or a collection constructor like <code>list()</code> or <code>set()</code>.</li><li><strong>Multiple Iterables:</strong> When supplied with <em>N</em> iterables, <code>func</code> must accept <em>N</em> positional arguments. Elements are consumed in parallel, equivalent to <code>(func(x1, x2, ...) for x1, x2, ... in zip(*iterables))</code>.</li><li><strong>Shortest Termination:</strong> If iterables of unequal length are supplied, <code>map()</code> silently stops as soon as the shortest iterable is exhausted.</li></ul><p></p>\n"
+          "html": "<p>The built-in function <code>map(func, *iterables)</code> transforms elements by applying a callable <code>func</code> to each item from one or more iterables. In Python 2, <code>map()</code> eagerly returned a populated list. In Python 3, <code>map()</code> returns a memory-efficient <strong>lazy iterator</strong>.</p><h4>Key Mechanics of map():</h4><ul><li><strong>Zero Upfront Allocation:</strong> The iterator does not compute or store transformed elements until explicitly consumed via <code>next()</code>, a <code>for</code> loop, or a collection constructor like <code>list()</code> or <code>set()</code>.</li><li><strong>Multiple Iterables:</strong> When supplied with <em>N</em> iterables, <code>func</code> must accept <em>N</em> positional arguments. Elements are consumed in parallel, equivalent to <code>(func(x1, x2, ...) for x1, x2, ... in zip(*iterables))</code>.</li><li><strong>Shortest Termination:</strong> If iterables of unequal length are supplied, <code>map()</code> silently stops as soon as the shortest iterable is exhausted.</li></ul>"
         },
         {
           "type": "heading",
@@ -501,22 +385,6 @@
         {
           "type": "text",
           "html": "<p>Working with functional pipelines introduces several subtle runtime traps:</p><ul><li><strong>One-Shot Iterator Exhaustion:</strong> In Python 3, <code>map()</code> and <code>filter()</code> return iterators, not sequences. Once iterated over (e.g., via <code>sum()</code>, <code>min()</code>, or a <code>for</code> loop), the iterator is completely exhausted. Subsequent attempts to read from it will yield empty results without raising an error.</li><li><strong>Using map() for Side Effects:</strong> Using <code>list(map(print, items))</code> or calling a mutation function inside <code>map()</code> simply to force side effects is an anti-pattern. <code>map()</code> is intended for pure value transformation; use a standard <code>for</code> loop for side effects.</li><li><strong>Unbounded Recursion vs Reduce:</strong> Implementing recursive folds for deep collections in Python risks hitting <code>sys.getrecursionlimit()</code>. <code>functools.reduce()</code> executes iteratively in C under the hood, guaranteeing <code>O(1)</code> call-stack depth.</li></ul>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>MapReduce processing pipelines analyze petabytes of log data across distributed clusters without shared state.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>MapReduce processing pipelines analyze petabytes of log data across distributed clusters without shared state.</p>\n"
         },
         {
           "type": "heading",
@@ -772,63 +640,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Modules are like books in a library: instead of writing everything in one giant parchment, you group related topics into neat volumes.</p>\n<p>Master modular architecture and namespace management in Python. Deep-dive into the Python import system, sys.modules caching, module introspection with dir(), vars(), and help(), package hierarchy with <strong>init</strong>.py, <strong>all</strong> export control, circular import resolution, and the if <strong>name</strong> == '<strong>main</strong>' execution guard.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">import math\nprint(\"Pi value:\", math.pi)\nprint(\"Square root of 25:\", math.sqrt(25))\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>n\nimport math\nprint(\"Pi value:\", math.pi)\nprint(\"Square root of 25:\", math.sqrt(25))</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>es, functions, and classes within their own isolated global namespace, preventing name collisions across large applications. Python's \"batteries included\" philosophy provides a vast collection of production-grade modules in the <strong>Python Standard Library</strong>.</p><h4>What Happens During an <code>import</code> Statement?</h4><ol><li><strong>Cache Lookup:</strong> Python inspects <code>sys.modules</code>, a dictionary mapping module names to loaded module objects. If the module has already been imported, Python immediately returns the cached instance (cost: <code>O(1)</code>).</li><li><strong>Search Path (<code>sys.path</code>):</strong> If not cached, Python searches the directories listed in <code>sys.path</code> in order: the directory containing the input script, standard library paths, and installed third-party <code>site-packages</code>.</li><li><strong>Bytecode Compilation:</strong> Python parses the source file and compiles it into CPython bytecode (cached in <code><strong>pycache</strong>/*.pyc</code>).</li><li><strong>Execution &amp; Binding:</strong> Python creates a new module object, allocates a local namespace dictionary (<code><strong>dict</strong></code>), executes the module's top-level code from start to finish wi<p></p>\n</li></ol>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>thin that namespace, caches it in <code>sys.modules</code>, and binds the name into the importing scope.</p>\n<blockquote>\n<p>*\"You can do this! Take it step-by-step from beginner</p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>to advanced.\"*</p>\n"
+          "html": "<p>Modules are like books in a library: instead of writing everything in one giant parchment, you group related topics into neat volumes.</p>\n<p>Master modular architecture and namespace management in Python. Deep-dive into the Python import system, sys.modules caching, module introspection with dir(), vars(), and help(), package hierarchy with __init__.py, __all__ export control, circular import resolution, and the if __name__ == '__main__' execution guard.</p><p>In Python, every single <code>.py</code> source file is an independent <strong>module</strong>. Modules encapsulate variables, functions, and classes within their own isolated global namespace, preventing name collisions across large applications. Python's \"batteries included\" philosophy provides a vast collection of production-grade modules in the <strong>Python Standard Library</strong>.</p><h4>What Happens During an <code>import</code> Statement?</h4><ol><li><strong>Cache Lookup:</strong> Python inspects <code>sys.modules</code>, a dictionary mapping module names to loaded module objects. If the module has already been imported, Python immediately returns the cached instance (cost: <code>O(1)</code>).</li><li><strong>Search Path (<code>sys.path</code>):</strong> If not cached, Python searches the directories listed in <code>sys.path</code> in order: the directory containing the input script, standard library paths, and installed third-party <code>site-packages</code>.</li><li><strong>Bytecode Compilation:</strong> Python parses the source file and compiles it into CPython bytecode (cached in <code>__pycache__/*.pyc</code>).</li><li><strong>Execution &amp; Binding:</strong> Python creates a new module object, allocates a local namespace dictionary (<code>__dict__</code>), executes the module's top-level code from start to finish within that namespace, caches it in <code>sys.modules</code>, and binds the name into the importing scope.</li></ol><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -869,22 +681,6 @@
         {
           "type": "text",
           "html": "<p>A <strong>circular import</strong> occurs when Module A imports Module B at top-level, and Module B simultaneously imports Module A. Because Python creates the module object in <code>sys.modules</code> before its top-level code has finished executing, one of the modules will attempt to access attributes that have not yet been defined, triggering an <code>ImportError: cannot import name ... from partially initialized module</code>.</p><h4>Strategies for Resolving Circular Imports:</h4><ul><li><strong>Refactor Shared Dependencies:</strong> Extract common interfaces, data models, or utilities into a shared third module (e.g. <code>models.py</code> or <code>common.py</code>) that both A and B can import without mutual dependency.</li><li><strong>Deferred Imports:</strong> Move the <code>import</code> statement inside the specific function or method where it is consumed, rather than at the top of the file. This delays import resolution until runtime after all modules are fully loaded.</li><li><strong>Top-Level Module Import:</strong> Instead of <code>from b import my_func</code>, write <code>import b</code> and call <code>b.my_func()</code> at runtime when the attribute is guaranteed to exist.</li></ul>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Microservice codebases enforce strict package boundaries to isolate business logic, database connectors, and API controllers.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Microservice codebases enforce strict package boundaries to isolate business logic, database connectors, and API controllers.</p>\n"
         },
         {
           "type": "heading",
@@ -1174,7 +970,15 @@
         },
         {
           "type": "text",
-          "html": "<p>A decorator is like gift wrapping a box: it adds beautiful packaging (extra behavior) around the gift without changing the item inside.</p>\n<p>Master metaprogramming and dynamic function wrapping in Python. Understand lexical closures, first-class function mechanics, the @ syntax desugaring, signature-agnostic wrapping with *args and **kwargs, metadata preservation with functools.wraps, decorator stacking order, parameterized decorator factories, and class-based decorators.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
+          "html": "<p>A decorator is like gift wrapping a box: it adds beautiful packaging (extra behavior) around the gift without changing the item inside.</p>\n<p>Master metaprogramming and dynamic function wrapping in Python. Understand lexical closures, first-class function mechanics, the @ syntax desugaring, signature-agnostic wrapping with *args and **kwargs, metadata preservation with functools.wraps, decorator stacking order, parameterized decorator factories, and class-based decorators.</p><p>In Python, functions are first-class citizens: they can be passed as arguments, assigned to variables, defined dynamically inside other functions, and returned from function calls. A <strong>closure</strong> is an inner function that retains access to variables from its enclosing lexical scope even after the outer function has completed execution.</p><p>A <strong>decorator</strong> is simply a higher-order function that takes a callable as an argument, wraps or extends its behavior, and returns a new callable. The <code>@decorator</code> syntax is pure syntactic sugar:</p><pre><code>@announce\ndef task():\n    pass</code></pre>"
+        },
+        {
+          "type": "heading",
+          "text": "Syntactically and semantically identical to:"
+        },
+        {
+          "type": "text",
+          "html": "<p>def task():\n    pass\ntask = announce(task)</p>\n<p>Decorators allow developers to adhere strictly to the <strong>Don't Repeat Yourself (DRY)</strong> and <strong>Single Responsibility</strong> principles by separating cross-cutting concerns (such as logging, timing, authentication, rate limiting, and caching) from core domain business logic.</p><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1190,75 +994,11 @@
         },
         {
           "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>tion Example:</p>\n<pre><code class=\"language-python\">def log_call(func):\n    def wrapper(*args, **kwargs):\n        print(f\"Calling: {func.__name__}\")\n        return func(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef say_hi():\n    print(\"Hi!\")\n\nsay_hi()\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>, defined dynamically inside other functions, and returned from function calls. A <strong>closure</strong> is an inner function that retains access to variables from its enclosing lexical scope even after the outer function has completed execution.</p><p>A <strong>decorator</strong> is simply a higher-order function that takes a callable as an argument, wraps or extends its behavior, and returns a new callable. The <code>@decorator</code> syntax is pure syntactic sugar:</p><pre><code>@announce\ndef task():\n    pass<p></p>\n</code></pre>"
-        },
-        {
-          "type": "heading",
-          "text": "Syntactically and semantically identical to:"
-        },
-        {
-          "type": "text",
-          "html": "<p>def task():\n    pass\ntask = announce(task)</p><p>Decorators allow developers to adhere strictly to the <strong>Don't Repeat Yourself (DRY)</strong> and <strong>Single Responsibility</strong> principles by separating cross-cutting concerns (such as logging, timing, authentication, rate limiting, and caching) from core domain business logic.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">def log_call(func):\n    def wrapper(*args,\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>**kwargs):\n        print(f\"Calling: {func.<strong>name</strong>}\")\n        return func(*args, **kwargs)\n    return wrapper</p>\n<p>@log_call\ndef say_hi():\n    print(\"Hi!\")</p>\n<p>say_hi()</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
           "text": "Signature-Agnostic Wrappers & functools.wraps"
         },
         {
           "type": "text",
-          "html": "<p>Real-world decorators must be capable of wrap</p>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>ping any function regardless of its signature. To achieve this, wrappers must accept <code>*args</code> and <code>**kwargs</code> and forward them directly to the wrapped target.</p><h4>The Metadata Erasure Problem:</h4><p>When a function is wrapped, the outer variable now points to <code>wrapper</code>. Without intervention, critical introspection attributes (such as <code><strong>name</strong></code>, <code><strong>doc</strong></code>, <code><strong>module</strong></code>, and <code><strong>annotations</strong></code>) reflect the inner <code>wrapper</code> function rather than the original target, breaking documentation generators, debuggers, and frameworks.</p><h4>Preserving Identity with @functools.wraps:</h4><p>Python's <code>functools.wraps</code> is a decorator applied directly to the inner wrapper. It copies metadata from the original function to the wrapper and adds a <code><strong>wrapped</strong></code> attribute pointing back to the underlying function, enabling programmatic unwrapping for unit testing.</p><p></p>\n"
+          "html": "<p>Real-world decorators must be capable of wrapping any function regardless of its signature. To achieve this, wrappers must accept <code>*args</code> and <code>**kwargs</code> and forward them directly to the wrapped target.</p><h4>The Metadata Erasure Problem:</h4><p>When a function is wrapped, the outer variable now points to <code>wrapper</code>. Without intervention, critical introspection attributes (such as <code>__name__</code>, <code>__doc__</code>, <code>__module__</code>, and <code>__annotations__</code>) reflect the inner <code>wrapper</code> function rather than the original target, breaking documentation generators, debuggers, and frameworks.</p><h4>Preserving Identity with @functools.wraps:</h4><p>Python's <code>functools.wraps</code> is a decorator applied directly to the inner wrapper. It copies metadata from the original function to the wrapper and adds a <code>__wrapped__</code> attribute pointing back to the underlying function, enabling programmatic unwrapping for unit testing.</p>"
         },
         {
           "type": "heading",
@@ -1279,22 +1019,6 @@
         {
           "type": "text",
           "html": "<p>The built-in function <code>callable(object)</code> returns <code>True</code> if the object appears callable (functions, lambdas, methods, classes, and instances with a <code>__call__</code> method), and <code>False</code> otherwise. Robust libraries frequently use <code>callable()</code> to validate inputs and support dual-use decorator syntax (allowing both <code>@timer</code> and <code>@timer()</code>).</p><h4>Critical Decorator Antipatterns to Avoid:</h4><ul><li><strong>Forgetting to Return the Wrapper:</strong> If the decorator function omits <code>return wrapper</code>, Python assigns <code>None</code> to the function name, causing immediate <code>TypeError: 'NoneType' object is not callable</code> on invocation.</li><li><strong>Swallowing the Return Value:</strong> If the wrapper calls <code>func(*args, **kwargs)</code> but does not return that result, the decorated function always returns <code>None</code>.</li><li><strong>Missing *args and **kwargs:</strong> Defining wrappers with fixed or empty parameters (<code>def wrapper():</code>) causes fatal <code>TypeError</code> crashes when decorating functions that accept arguments.</li><li><strong>Omitting functools.wraps:</strong> Erasing <code>__name__</code> and <code>__doc__</code> makes debugging stack traces and API documentation generation difficult.</li></ul>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Web frameworks (FastAPI, Flask) use decorators for route declarations, authentication enforcement, and distributed tracing spans.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Web frameworks (FastAPI, Flask) use decorators for route declarations, authentication enforcement, and distributed tracing spans.</p>\n"
         },
         {
           "type": "heading",
@@ -1550,7 +1274,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A generator is like a water tap: it dispenses one fresh drop when you turn the handle, rather than flooding the kitchen with a swimming pool.</p>\n<p>Master memory-efficient stream processing with generator expressions in Python. Deep-dive into lazy evaluation mechanics, memory footprint benchmarking against list comprehensions, the iterator protocol (<strong>iter</strong>, <strong>next</strong>), the iter() and next() built-ins, safe consumption with fallback defaults, pipeline chaining across multi-stage ETL tasks, and navigating generator exhaustion.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
+          "html": "<p>A generator is like a water tap: it dispenses one fresh drop when you turn the handle, rather than flooding the kitchen with a swimming pool.</p>\n<p>Master memory-efficient stream processing with generator expressions in Python. Deep-dive into lazy evaluation mechanics, memory footprint benchmarking against list comprehensions, the iterator protocol (__iter__, __next__), the iter() and next() built-ins, safe consumption with fallback defaults, pipeline chaining across multi-stage ETL tasks, and navigating generator exhaustion.</p><p>When processing large datasets, files, or event streams, building complete intermediate lists in memory with list comprehensions (e.g., <code>[transform(x) for x in data]</code>) forces Python to allocate contiguous arrays in RAM for every single element upfront. When scaling to millions of rows or multi-gigabyte log dumps, this causes severe memory bloat, thrashing, and process termination via operating system Out-Of-Memory (OOM) killers.</p><p>A <strong>generator expression</strong> uses rounded parentheses instead of square brackets: <code>(transform(x) for x in data)</code>. Syntactically almost identical to a list comprehension, its runtime behavior is fundamentally different: it evaluates <strong>lazily</strong> on demand, computing elements one by one as requested. A generator expression requires <code>O(1)</code> constant memory regardless of whether it processes 10 items or 10 billion items.</p><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1566,71 +1290,11 @@
         },
         {
           "type": "heading",
-          "text": "Practical Patterns & Usage"
+          "text": "The Iterator Protocol & Built-in Functions: iter() and next()"
         },
         {
           "type": "text",
-          "html": "<p>lds upward step-by-step.\"*</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">gen = (x * 2 for x in range(5))\nprint(\"First item:\", next(gen))\nprint(\"Second item:\", next(gen))\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>ams, building complete intermediate lists in memory with list comprehensions (e.g., <code>[transform(x) for x in data]</code>) forces Python to allocate contiguous arrays in RAM for every single element upfront. When scaling to millions of rows or multi-gigabyte log dumps, this causes severe memory bloat, thrashing, and process termination via operating system Out-Of-Memory (OOM) killers.</p><p>A <strong>generator expression</strong> uses rounded parentheses instead of square brackets: <code>(transform(x) for x in data)</code>. Syntactically almost identical to a list comprehension, its runtime behavior is fundamentally different: it evaluates <strong>lazily</strong> on demand, computing elements one by one as requested. A generator expression requires <code>O(1)</code> constant memory regardless of whether it processes 10 items or 10 billion items.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">gen = (x * 2 for x in range(5))\nprint(\"First item:\", next(gen))\nprint(\"Second item:\", next(gen))\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Th"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>e Iterator Protocol &amp; Built-in Functions: iter() and next()</p>\n<p>Generator expressions return first-class generator objects (<code>&lt;class 'generator'&gt;</code>) that implement Python's formal <strong>Iterator Protocol</strong>:</p><ol><li><code>__iter__()</code></li></ol>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>: Returns the iterator object itself. Thus, <code>iter(gen) is gen</code> evaluates to <code>True</code>.<li><code><strong>next</strong>()</code>: Returns the next produced value from the generator. When the sequence ends, it raises the <code>StopIteration</code> exception.</li></p><h4>Safe Consumption with the <code>next()</code> Built-in:</h4><p>Calling <code>next(gen)</code> retrieves the subsequent item. If the generator is exhausted, a raw <code>next(gen)</code> call terminates execution with a <code>StopIteration</code> error. To guard against this, Python's <code>next(iterator, default)</code> accepts an optional second argument that is safely returned when the iterator is exhausted without raising an exception.</p><p></p>\n"
+          "html": "<p>Generator expressions return first-class generator objects (<code>&lt;class 'generator'&gt;</code>) that implement Python's formal <strong>Iterator Protocol</strong>:</p><ol><li><code>__iter__()</code>: Returns the iterator object itself. Thus, <code>iter(gen) is gen</code> evaluates to <code>True</code>.</li><li><code>__next__()</code>: Returns the next produced value from the generator. When the sequence ends, it raises the <code>StopIteration</code> exception.</li></ol><h4>Safe Consumption with the <code>next()</code> Built-in:</h4><p>Calling <code>next(gen)</code> retrieves the subsequent item. If the generator is exhausted, a raw <code>next(gen)</code> call terminates execution with a <code>StopIteration</code> error. To guard against this, Python's <code>next(iterator, default)</code> accepts an optional second argument that is safely returned when the iterator is exhausted without raising an exception.</p>"
         },
         {
           "type": "heading",
@@ -1651,22 +1315,6 @@
         {
           "type": "text",
           "html": "<p>Despite their efficiency, generators introduce specific behavioral constraints that trip up developers accustomed to lists:</p><ul><li><strong>One-Shot Consumption (Exhaustion):</strong> A generator can only be iterated over once. Once consumed (by <code>list()</code>, <code>sum()</code>, or a <code>for</code> loop), subsequent iterations yield zero elements without throwing an error.</li><li><strong>No Subscripting or Slicing:</strong> Generators do not support indexing or slicing (<code>gen[0]</code> raises <code>TypeError: 'generator' object is not subscriptable</code>). To extract specific index positions without materializing a list, use <code>itertools.islice()</code>.</li><li><strong>Late-Binding Mutability:</strong> Generator expressions evaluate their source iterable lazily. If the underlying data structure is mutated between generator creation and consumption, the generator reflects the mutated state.</li></ul>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Cloud streaming architectures iterate over multi-gigabyte log archives with flat O(1) memory consumption using generators.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Cloud streaming architectures iterate over multi-gigabyte log archives with flat O(1) memory consumption using generators.</p>\n"
         },
         {
           "type": "heading",

@@ -2,7 +2,7 @@
 
 - `globals.css`: palette + roles, `--color-*: initial`, `--color-ctp-*`, `--color-scrim`; effect literals and the CodeMirror theme moved to palette variables; duplicated `.dark` effect rules removed.
 - Codemod (one-off, not kept in the repo): 6,176 default-palette classes in 89 files rewritten; 1,420 `dark:` colour overrides dropped.
-- Canvases (`code-rain.tsx`, turtle drawing in `what-is-python-view.tsx`) read the palette with `getComputedStyle`.
+- Canvases (`glyph-field.tsx`, turtle drawing in `what-is-python-view.tsx`) read the palette with `getComputedStyle`.
 - `terminal-typing.tsx` token colours aligned with the style guide.
 - Tests: new `theme-tokens.test.ts`; `accessibility-tokens.test.ts` and two assertions in `feedback-fixes.test.ts` updated to the new structure.
 

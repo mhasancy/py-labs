@@ -21,7 +21,7 @@
         },
         {
           "type": "text",
-          "html": "<p>An iterator is like a bookmark in a book: it knows exactly which page is next, and advancing it gives you one sentence at a time.</p>\n<p>Master Python's iteration architecture. Explore the formal Iterator Protocol (<strong>iter</strong> and <strong>next</strong>), the difference between iterables and iterators, safe stream consumption with next() defaults, sentinel-driven iteration with iter(callable, sentinel), and index-aware iteration using enumerate().</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
+          "html": "<p>An iterator is like a bookmark in a book: it knows exactly which page is next, and advancing it gives you one sentence at a time.</p>\n<p>Master Python's iteration architecture. Explore the formal Iterator Protocol (__iter__ and __next__), the difference between iterables and iterators, safe stream consumption with next() defaults, sentinel-driven iteration with iter(callable, sentinel), and index-aware iteration using enumerate().</p><p>In Python, loops and comprehensions do not operate on raw indices. Instead, they rely on a universal architectural abstraction called the <strong>Iteration Protocol</strong>.</p><h4>The Protocol Matrix:</h4><table><thead><tr><th>Concept</th><th>Required Methods</th><th>Responsibility</th><th>Examples</th></tr></thead><tbody><tr><td><strong>Iterable</strong></td><td><code>__iter__()</code></td><td>Returns a fresh iterator object when requested.</td><td><code>list</code>, <code>dict</code>, <code>str</code>, <code>set</code>, <code>range</code></td></tr><tr><td><strong>Iterator</strong></td><td><code>__next__()</code> and <code>__iter__()</code></td><td>Maintains state, yields the next item via <code>__next__()</code>, raises <code>StopIteration</code> when exhausted, and returns <code>self</code> from <code>__iter__()</code>.</td><td>Generator objects, <code>enumerate</code>, file handles, <code>zip</code></td></tr></tbody></table><p>Every iterator is an iterable, but not every iterable is an iterator! A list is an iterable: calling <code>iter(my_list)</code> returns a new list-iterator holding a pointer to the current index.</p><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -34,50 +34,6 @@
         {
           "type": "heading",
           "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>iter(items)\nprint(\"First:\", next(iterator))\nprint(\"Second:\", next(iterator))</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>Protocol.</p><h4>The Protocol Matrix:</h4><table><thead><tr><th>Concept</th><th>Required Methods</th><th>Responsibility</th><th>Examples</th></tr></thead><tbody><tr><td><strong>Iterable</strong></td><td><code><strong>iter</strong>()</code></td><td>Returns a fresh iterator object when requested.</td><td><code>list</code>, <code>dict</code>, <code>str</code>, <code>set</code>, <code>range</code></td></tr><tr><td><strong>Iterator</strong></td><td><code><strong>next</strong>()</code> and <code><strong>iter</strong>()</code></td><td>Maintains state, yields the next item via <code><strong>next</strong>()</code>, raises <code>StopIteration</code> when exhausted, and returns <code>self</code> from <code><strong>iter</strong>()</code>.</td><td>Generator objects, <code>enumerate</code>, file handles, <code>zip</code></td></tr></tbody></table><p>Every iterator is an iterable, but not every iterable is an iterator! A list is an iterable: calling <code>iter(my_list)</code> returns a new list-iterator holding a pointer to the current index.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">items = [10, 20, 30]\niterator = iter(items)\nprint(\"First:\", next(iterator))\nprint(\"Second:\", next(iterator))\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Build"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>ing Up: How It Works &amp; Core Mechanics</p>\n"
         },
         {
           "type": "heading",
@@ -85,19 +41,7 @@
         },
         {
           "type": "text",
-          "html": "<p>The built-in function <strong><code>iter()</code></strong> operates in two dist</p>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>inct modes depending on how many arguments are passed:</p><h4>1. Single-Argument Form: <code>iter(iterable)</code></h4><p>Extracts an iterator from any collection or object that implements <code><strong>iter</strong>()</code> or <code><strong>getitem</strong>()</code>.</p><h4>2. Two-Argument Sentinel Form: <code>iter(callable, sentinel)</code></h4><p>Accepts a zero-argument callable and a sentinel boundary value. It creates a callable-iterator that invokes the function on every <code>next()</code> call until the returned value equals <code>sentinel</code>, at which point it raises <code>StopIteration</code>. This pattern eliminates awkward <code>while True: ... if value == sentinel: break</code> loops.</p><p></p>\n"
+          "html": "<p>The built-in function <strong><code>iter()</code></strong> operates in two distinct modes depending on how many arguments are passed:</p><h4>1. Single-Argument Form: <code>iter(iterable)</code></h4><p>Extracts an iterator from any collection or object that implements <code>__iter__()</code> or <code>__getitem__()</code>.</p><h4>2. Two-Argument Sentinel Form: <code>iter(callable, sentinel)</code></h4><p>Accepts a zero-argument callable and a sentinel boundary value. It creates a callable-iterator that invokes the function on every <code>next()</code> call until the returned value equals <code>sentinel</code>, at which point it raises <code>StopIteration</code>. This pattern eliminates awkward <code>while True: ... if value == sentinel: break</code> loops.</p>"
         },
         {
           "type": "heading",
@@ -118,22 +62,6 @@
         {
           "type": "text",
           "html": "<p>A common antipattern is writing <code>for i in range(len(items)):</code> when both the index and the element are needed. This requires manual indexing, makes code verbose, and fails on non-subscriptable iterators.</p><h4>The <code>enumerate()</code> Built-in:</h4><p>The built-in function <strong><code>enumerate(iterable, start=0)</code></strong> accepts any iterable and yields a lazy stream of <code>(index, item)</code> tuples. The optional <code>start</code> parameter customizes the initial index (e.g. <code>start=1</code> for 1-based display numbering).</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Database cursor streams fetch millions of records in bounded batches using iterators to prevent out-of-memory container crashes.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Database cursor streams fetch millions of records in bounded batches using iterators to prevent out-of-memory container crashes.</p>\n"
         },
         {
           "type": "heading",
@@ -422,39 +350,7 @@
         },
         {
           "type": "text",
-          "html": "<p>yield is like pressing pause on a movie projector: it hands you the current frame, remembers its exact spot, and waits until you press play.</p>\n<p>Master Python's generator architecture and the complete yield protocol. Understand frame suspension mechanics, the distinction between yield and return, bi-directional communication using .send(), lifecycle management with .close() and .throw(), and subgenerator delegation with yield from.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">def count_up_to(max_val):\n    n = 1\n    while n &lt;= max_val:\n        yield n\n        n += 1\n\nfor num in count_up_to(3):\n    print(\"Yielded:\", num)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>:\n    n = 1\n    while n &lt;= max_val:\n        yield n\n        n += 1</p>\n<p>for num in count_up_to(3):\n    print(\"Yielded:\", num)</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>a <strong>generator factory</strong>. Invoking the function does not run any statements; instead, it returns a <strong>generator object</strong>.</p><h4>Frame Suspension Lifecycle:</h4><ul><li>When <code>next(gen)</code> is called, the interpreter executes bytecode until it hits <code>yield &lt;expr&gt;</code>.</li><li>The evaluated <code>&lt;expr&gt;</code> is returned to the caller.</li><li>The generator's execution state is <strong>frozen</strong>: the local variables, instruction pointer, and stack frame remain preserved in heap memory.</li><li>On the next <code>next(gen)</code> call, execution resumes immediately after the <code>yield</code> expression with all local state intact.</li></ul><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
+          "html": "<p>yield is like pressing pause on a movie projector: it hands you the current frame, remembers its exact spot, and waits until you press play.</p>\n<p>Master Python's generator architecture and the complete yield protocol. Understand frame suspension mechanics, the distinction between yield and return, bi-directional communication using .send(), lifecycle management with .close() and .throw(), and subgenerator delegation with yield from.</p><p>When the Python bytecode compiler encounters the <strong><code>yield</code></strong> keyword inside a function definition, it marks that function as a <strong>generator factory</strong>. Invoking the function does not run any statements; instead, it returns a <strong>generator object</strong>.</p><h4>Frame Suspension Lifecycle:</h4><ul><li>When <code>next(gen)</code> is called, the interpreter executes bytecode until it hits <code>yield &lt;expr&gt;</code>.</li><li>The evaluated <code>&lt;expr&gt;</code> is returned to the caller.</li><li>The generator's execution state is <strong>frozen</strong>: the local variables, instruction pointer, and stack frame remain preserved in heap memory.</li><li>On the next <code>next(gen)</code> call, execution resumes immediately after the <code>yield</code> expression with all local state intact.</li></ul><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -474,31 +370,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Generators in Python are not just data producers; they can also act as <strong>consumers</strong>. By writing <code>r</code></p>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>eceived = yield value, a generator pauses and yields <code>value</code>, then waits for the caller to provide new data via <strong><code>generator.send(data)</code></strong>.</p><h4>Priming the Generato<p></p>\n</h4>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>r:</p><p>Before you can pass a value to <code>.send()</code>, the generator must be <strong>primed</strong> by advancing it to the first <code>yield</code> statement using <code>next(gen)</code> or <code>gen.send(None)</code>. Attempting to send a non-None value to an unprimed generator raises a <code>TypeError</code>.</p><p></p>\n"
+          "html": "<p>Generators in Python are not just data producers; they can also act as <strong>consumers</strong>. By writing <code>received = yield value</code>, a generator pauses and yields <code>value</code>, then waits for the caller to provide new data via <strong><code>generator.send(data)</code></strong>.</p><h4>Priming the Generator:</h4><p>Before you can pass a value to <code>.send()</code>, the generator must be <strong>primed</strong> by advancing it to the first <code>yield</code> statement using <code>next(gen)</code> or <code>gen.send(None)</code>. Attempting to send a non-None value to an unprimed generator raises a <code>TypeError</code>.</p>"
         },
         {
           "type": "heading",
@@ -519,22 +391,6 @@
         {
           "type": "text",
           "html": "<p>Generators often acquire resources such as open database connections, network sockets, or file handles. Managing their lifecycle cleanly requires understanding how they terminate.</p><h4>Graceful Shutdown via <code>.close()</code>:</h4><p>Calling <code>gen.close()</code> raises a <strong><code>GeneratorExit</code></strong> exception inside the generator at its current suspension point. The generator can execute <code>finally</code> blocks to release external resources safely.</p><h4>Injecting Exceptions with <code>.throw()</code>:</h4><p><code>gen.throw(ExcType, value)</code> raises an exception at the point of suspension, allowing the generator to handle recoverable pipeline errors internally.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Large language model (LLM) serving frameworks stream completion tokens to user interfaces via generator yield pipelines.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Large language model (LLM) serving frameworks stream completion tokens to user interfaces via generator yield pipelines.</p>\n"
         },
         {
           "type": "heading",
@@ -789,27 +645,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A context manager is like a personal assistant who turns on the lights when you enter a meeting room and turns them off when you leave.</p>\n<p>Master Python's Context Management Protocol and the with statement. Learn the mechanics of <strong>enter</strong> and <strong>exit</strong>, exception suppression protocols, generator-based context managers with @contextlib.contextmanager, and programmatic multi-resource lifecycle management using ExitStack.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">class Timer:\n    def __enter__(self):\n        print(\"Timer started\")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print(\"Timer stopped\")\n\nwith Timer():\n    print(\"Running critical task...\")\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>c server instability. Python's <strong>Context Management Protocol</strong> eliminates manual cleanup by binding resource lifecycles directly to block scope via the <strong><code>with</code></strong> statement.</p><h4>Protocol Lifecycle:</h4><ol><li><strong>Setup:</strong> Python evaluates the context expression and invokes <strong><code><strong>enter</strong>()</code></strong>. The return value is bound to the target in the <code>as &lt;target&gt;</code> clause.</li><li><strong>Execution:</strong> The enclosed block executes.</li><li><strong>Teardown:</strong> When execution exits the block (whether normally or via return, break, or exception), Python guarantees that <strong><code><strong>exit</strong>(exc_type, exc_val, exc_tb)</code></strong> is invoked.</li></ol><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
+          "html": "<p>A context manager is like a personal assistant who turns on the lights when you enter a meeting room and turns them off when you leave.</p>\n<p>Master Python's Context Management Protocol and the with statement. Learn the mechanics of __enter__ and __exit__, exception suppression protocols, generator-based context managers with @contextlib.contextmanager, and programmatic multi-resource lifecycle management using ExitStack.</p><p>In production software, resource leaks (unclosed file handles, orphaned database transactions, retained thread locks) cause catastrophic server instability. Python's <strong>Context Management Protocol</strong> eliminates manual cleanup by binding resource lifecycles directly to block scope via the <strong><code>with</code></strong> statement.</p><h4>Protocol Lifecycle:</h4><ol><li><strong>Setup:</strong> Python evaluates the context expression and invokes <strong><code>__enter__()</code></strong>. The return value is bound to the target in the <code>as &lt;target&gt;</code> clause.</li><li><strong>Execution:</strong> The enclosed block executes.</li><li><strong>Teardown:</strong> When execution exits the block (whether normally or via return, break, or exception), Python guarantees that <strong><code>__exit__(exc_type, exc_val, exc_tb)</code></strong> is invoked.</li></ol><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -829,19 +665,7 @@
         },
         {
           "type": "text",
-          "html": "<p>The return value of <code>__exit__</code> controls exception propagation:</p><ul><li><strong>Return <code>True</code>:</strong> Informs the Python interpreter that the exception was safely</li></ul>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>handled. Python <strong>suppresses</strong> (swallows) the exception, and execution resumes immediately after the <code>with</code> block.<li><strong>Return <code>False</code> or <code>None</code>:</strong> The exception continues propagating outward to enclosing exception handlers.</li></p><h4>Inspection Parameters:</h4><p>When an exception occurs, <code>exc_type</code> is the exception class (e.g. <code>KeyError</code>), <code>exc_val</code> is the exception instance, and <code>exc_tb</code> is the traceback object. When no error occurs, all three arguments are <code>None</code>.</p><p></p>\n"
+          "html": "<p>The return value of <code>__exit__</code> controls exception propagation:</p><ul><li><strong>Return <code>True</code>:</strong> Informs the Python interpreter that the exception was safely handled. Python <strong>suppresses</strong> (swallows) the exception, and execution resumes immediately after the <code>with</code> block.</li><li><strong>Return <code>False</code> or <code>None</code>:</strong> The exception continues propagating outward to enclosing exception handlers.</li></ul><h4>Inspection Parameters:</h4><p>When an exception occurs, <code>exc_type</code> is the exception class (e.g. <code>KeyError</code>), <code>exc_val</code> is the exception instance, and <code>exc_tb</code> is the traceback object. When no error occurs, all three arguments are <code>None</code>.</p>"
         },
         {
           "type": "heading",
@@ -862,14 +686,6 @@
         {
           "type": "text",
           "html": "<p>When opening multiple files or acquiring a variable number of locks, nesting multiple <code>with</code> statements becomes unmanageable: <code>with open(f1), open(f2), open(f3):</code> fails if the list of files is dynamic.</p><h4>The <code>contextlib.ExitStack</code> Solution:</h4><p>An <strong><code>ExitStack</code></strong> is a context manager designed to programmatically collaborate with other context managers and cleanup callbacks. Context managers are entered sequentially via <code>stack.enter_context(cm)</code> and unwound in <strong>LIFO (Last-In, First-Out)</strong> order. If any manager fails during acquisition, the stack immediately unwinds previously acquired resources, preventing partial acquisition leaks.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Distributed database connection pools, thread locks, and AWS S3 upload streams manage resource leases with custom context managers.</p>\n"
         },
         {
           "type": "heading",
@@ -1124,27 +940,7 @@
         },
         {
           "type": "text",
-          "html": "<p>itertools is an industrial conveyor belt hub: splitting, pairing, cycling, and combining infinite product streams at maximum speed.</p>\n<p>Master high-performance streaming with Python's built-in itertools module. Explore infinite iterators (count, cycle, repeat), lazy slicing with islice, stream concatenation with chain.from_iterable, consecutive aggregation with groupby, and combinatoric generators (product, permutations, combinations).</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">import itertools\ncolors = [\"red\", \"blue\"]\ncycles = list(itertools.islice(itertools.cycle(colors), 4))\nprint(\"Cycled sequence:\", cycles)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>unctions avoid Python bytecode evaluation loop overhead, they can process millions of data points significantly faster than pure Python loops.</p><h4>Infinite Iterators:</h4><ul><li><strong><code>count(start=0, step=1)</code>:</strong> Generates an unbounded arithmetic progression of numbers.</li><li><strong><code>cycle(iterable)</code>:</strong> Saves a copy of elements and endlessly loops through them in round-robin fashion.</li><li><strong><code>repeat(object[, times])</code>:</strong> Yields the same object repeatedly (infinitely or up to <code>times</code>).</li></ul><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
+          "html": "<p>itertools is an industrial conveyor belt hub: splitting, pairing, cycling, and combining infinite product streams at maximum speed.</p>\n<p>Master high-performance streaming with Python's built-in itertools module. Explore infinite iterators (count, cycle, repeat), lazy slicing with islice, stream concatenation with chain.from_iterable, consecutive aggregation with groupby, and combinatoric generators (product, permutations, combinations).</p><p>The <strong><code>itertools</code></strong> module provides a suite of fast, memory-efficient tools implemented in compiled C. Because these functions avoid Python bytecode evaluation loop overhead, they can process millions of data points significantly faster than pure Python loops.</p><h4>Infinite Iterators:</h4><ul><li><strong><code>count(start=0, step=1)</code>:</strong> Generates an unbounded arithmetic progression of numbers.</li><li><strong><code>cycle(iterable)</code>:</strong> Saves a copy of elements and endlessly loops through them in round-robin fashion.</li><li><strong><code>repeat(object[, times])</code>:</strong> Yields the same object repeatedly (infinitely or up to <code>times</code>).</li></ul><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1164,19 +960,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Standard Python slice syntax (<code>data[start:stop:step]</code>) requires objects to support random access and creates an immediate copy of the slice in memory. For generators or multi-gigabyte files, this is impossible or prohibitively expensive.</p><h4>Lazy Slicing with <code>islice</code>:</h4><p><code>itertools.islice(iterable, [start,] stop[, step])</code> consumes elements lazily, yielding only the requested window with <strong>O(1) memory overhead&lt;</strong></p>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>/strong&gt;.</p><h4>Stream Flattening with <code>chain.from_iterable</code>:</h4><p><code>itertools.chain(*iterables)</code> links multiple streams end-to-end. When processing an unknown or dynamic number of batches, <strong><code>chain.from_iterable(batch_stream)</code></strong> flattens nested streams without loading all batches into memory at once.</p><p></p>\n"
+          "html": "<p>Standard Python slice syntax (<code>data[start:stop:step]</code>) requires objects to support random access and creates an immediate copy of the slice in memory. For generators or multi-gigabyte files, this is impossible or prohibitively expensive.</p><h4>Lazy Slicing with <code>islice</code>:</h4><p><code>itertools.islice(iterable, [start,] stop[, step])</code> consumes elements lazily, yielding only the requested window with <strong>O(1) memory overhead</strong>.</p><h4>Stream Flattening with <code>chain.from_iterable</code>:</h4><p><code>itertools.chain(*iterables)</code> links multiple streams end-to-end. When processing an unknown or dynamic number of batches, <strong><code>chain.from_iterable(batch_stream)</code></strong> flattens nested streams without loading all batches into memory at once.</p>"
         },
         {
           "type": "heading",
@@ -1197,14 +981,6 @@
         {
           "type": "text",
           "html": "<p>Writing nested loops to compute permutations, combinations, or Cartesian coordinate products is tedious and prone to algorithmic mistakes. Itertools provides native combinatoric iterators:</p><table><thead><tr><th>Function</th><th>Order Matters?</th><th>Duplicates Allowed?</th><th>Formula</th></tr></thead><tbody><tr><td><code>product(p, q...)</code></td><td>Yes</td><td>Cartesian product</td><td>Cartesian product equivalent to nested loops</td></tr><tr><td><code>permutations(p, r)</code></td><td><strong>Yes</strong></td><td>No</td><td>n! / (n-r)!</td></tr><tr><td><code>combinations(p, r)</code></td><td><strong>No</strong></td><td>No</td><td>n! / (r! * (n-r)!)</td></tr><tr><td><code>combinations_with_replacement(p, r)</code></td><td><strong>No</strong></td><td><strong>Yes</strong></td><td>(n + r - 1)! / (r! * (n-1)!)</td></tr></tbody></table>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Recommendation engines combine product candidate pairs and permutations using itertools.product at compiled C speed.</p>\n"
         },
         {
           "type": "heading",
@@ -1459,27 +1235,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Type hints are like blueprint specifications in engineering: they tell the construction crew exactly what materials to expect.</p>\n<p>Master gradual typing and static analysis in Python. Explore PEP 484/585/604 syntax, built-in generics (list[T], dict[K, V]), union operators (T | None), runtime metadata reflection via <strong>annotations</strong>, structural subtyping with typing.Protocol, and static type checking with mypy and pyright.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">from typing import List\n\ndef get_longest_word(words: List[str]) -&gt; str:\n    return max(words, key=len)\n\nprint(\"Longest:\", get_longest_word([\"python\", \"typescript\", \"rust\"]))\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>ecutes bytecode; rather, they serve as machine-readable documentation and contracts verified by static analysis tools (like <strong>mypy</strong>, <strong>pyright</strong>, or IDEs).</p><h4>Modern Type Syntax Evolution:</h4><table><thead><tr><th>Feature</th><th>Legacy (Python 3.5-3.8)</th><th>Modern (Python 3.9+)</th><th>Modern (Python 3.10+)</th></tr></thead><tbody><tr><td>Generic Collections</td><td><code>from typing import List; List[int]</code></td><td><code>list[int]</code> (PEP 585)</td><td><code>list[int]</code></td></tr><tr><td>Union Types</td><td><code>Union[int, str]</code></td><td><code>Union[int, str]</code></td><td><code>int | str</code> (PEP 604)</td></tr><tr><td>Optional Values</td><td><code>Optional[str]</code></td><td><code>Optional[str]</code></td><td><code>str | None</code></td></tr></tbody></table><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
+          "html": "<p>Type hints are like blueprint specifications in engineering: they tell the construction crew exactly what materials to expect.</p>\n<p>Master gradual typing and static analysis in Python. Explore PEP 484/585/604 syntax, built-in generics (list[T], dict[K, V]), union operators (T | None), runtime metadata reflection via __annotations__, structural subtyping with typing.Protocol, and static type checking with mypy and pyright.</p><p>Python is a dynamically typed language that supports <strong>gradual typing</strong> (PEP 484). Type annotations do not alter how the CPython interpreter executes bytecode; rather, they serve as machine-readable documentation and contracts verified by static analysis tools (like <strong>mypy</strong>, <strong>pyright</strong>, or IDEs).</p><h4>Modern Type Syntax Evolution:</h4><table><thead><tr><th>Feature</th><th>Legacy (Python 3.5-3.8)</th><th>Modern (Python 3.9+)</th><th>Modern (Python 3.10+)</th></tr></thead><tbody><tr><td>Generic Collections</td><td><code>from typing import List; List[int]</code></td><td><code>list[int]</code> (PEP 585)</td><td><code>list[int]</code></td></tr><tr><td>Union Types</td><td><code>Union[int, str]</code></td><td><code>Union[int, str]</code></td><td><code>int | str</code> (PEP 604)</td></tr><tr><td>Optional Values</td><td><code>Optional[str]</code></td><td><code>Optional[str]</code></td><td><code>str | None</code></td></tr></tbody></table><blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1499,19 +1255,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Because Python attaches annotations to objects at runtime, libraries like Pydantic, FastAPI, and dataclasses inspect this metadata to generate automated serializers,</p>"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>input validators, and API schemas.</p><h4>Accessing Annotations:</h4><p>Every annotated function or class contains a special dictionary called <strong><code><strong>annotations</strong></code></strong>. In complex scenarios involving forward references or inheritance, the standard library function <code>inspect.get_annotations(obj)</code> evaluates type strings safely.</p><p></p>\n"
+          "html": "<p>Because Python attaches annotations to objects at runtime, libraries like Pydantic, FastAPI, and dataclasses inspect this metadata to generate automated serializers, input validators, and API schemas.</p><h4>Accessing Annotations:</h4><p>Every annotated function or class contains a special dictionary called <strong><code>__annotations__</code></strong>. In complex scenarios involving forward references or inheritance, the standard library function <code>inspect.get_annotations(obj)</code> evaluates type strings safely.</p>"
         },
         {
           "type": "heading",
@@ -1532,14 +1276,6 @@
         {
           "type": "text",
           "html": "<p>The <code>typing</code> module provides specialized constraints to prevent invalid configurations:</p><ul><li><strong><code>Literal[...]</code>:</strong> Enforces that a value must match exact literal constants (e.g. <code>Literal['GET', 'POST']</code>).</li><li><strong><code>Final</code>:</strong> Declares that a variable, method, or attribute cannot be reassigned or overridden.</li><li><strong><code>TypedDict</code>:</strong> Defines exact type contracts for dictionary keys and values.</li></ul>"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Companies with tens of thousands of developers (Meta, Dropbox, Microsoft) rely on strict typing to prevent runtime production outages.</p>\n"
         },
         {
           "type": "heading",
