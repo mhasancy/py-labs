@@ -21,7 +21,7 @@ Unlayered CSS beats every Tailwind utility regardless of specificity. Only put a
 
 These are binding for any AI agent or person changing UI. `tests/theme-tokens.test.ts` enforces rules 1 to 5 in `pnpm test`.
 
-1. **Use only the colour tokens below.** No hex, `rgb()`, `hsl()`, `oklch()`, no arbitrary classes like `bg-[#fff]`, no inline `style` colours, no Tailwind default palette (`bg-slate-100`, `text-emerald-600`, `bg-white`). Canvas code reads tokens with `getComputedStyle` (see `src/components/code-rain.tsx`).
+1. **Use only the colour tokens below.** No hex, `rgb()`, `hsl()`, `oklch()`, no arbitrary classes like `bg-[#fff]`, no inline `style` colours, no Tailwind default palette (`bg-slate-100`, `text-emerald-600`, `bg-white`). Canvas code reads tokens with `getComputedStyle` (see `src/components/glyph-field.tsx`).
 2. **Choose the family by meaning, then the step by job.** Success is always `success`, an error is always `danger`. Never pick a family because the colour looks nice on that screen.
 3. **No opacity on a colour token.** Write `bg-success-subtle`, never `bg-success/10`. `bg-scrim/60` is the one exception. If a design needs a strength that does not exist, it is a new named step in `globals.css`, in both themes, with the owner's approval.
 4. **No `dark:` colour classes.** Every token already changes with the theme.

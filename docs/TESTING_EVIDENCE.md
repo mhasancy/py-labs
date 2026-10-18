@@ -1190,3 +1190,28 @@ Complete `DEPLOYMENT_CHECKLIST.md` with those operating results before making a 
 | Worker behavior (`pnpm build:cf`, `pnpm test:worker`), hosted CPU, edge-cache hit rate | Not run. The custom-worker.mjs change is unexecuted in workerd and unmeasured on the hosted Worker. |
 
 Source for the change: 15,217 rows of the `pylabs-logs` D1 `req_log` table (30 Sep to 3 Oct 2026): 1,273 `exceededCpu` outcomes, 1,200 of them in three scanner bursts on 2 Oct.
+
+## 2026-10-16 — Ladder-content repair and glyph-field verification
+
+Executed in this workspace on Node 24 / pnpm 11.19.0 with the locked dependencies. Vitest exit
+codes were read directly after each command (this shell misreports them through pipelines).
+
+| Command / scope | Actual result |
+| --- | --- |
+| `node script/repair-ladder-content.mjs` (dry run, after apply) | Idempotent: `rebuilt=0, synced=0, clean=72`. The applied run rebuilt 52 corrupted render-selected texts and synced 20 stale mirrors — `--apply` wrote lessons=19, enriched mirrors=19, curriculum mirrors=20 (`what-is-python` existed only as a curriculum mirror). |
+| One-off mirror scans (scratch scripts outside the repo) | `scan-all-mirrors.mjs`: 361 mirror strings scanned, 0 flagged. `scan-block-dups.mjs`: 0 duplicated ladder blocks, 0 mid-word fragments. `validate-guards.mjs` / `validate-html-guards.mjs`: HEAD 52/72 corrupted vs working tree 0/72 for the render-selected text and rendered `concept_html` predicates. |
+| `pnpm convert:blocks` | 72 lessons → 4,584 blocks, 0 errors; `CONVERSION_REPORT.md` regenerated. The 5,945 → 4,584 drop is the triplicated ladder text collapsing, not lost content. |
+| `pnpm test tests/content-sanitizer.test.ts` | 10 tests passed: mirror-slot predicates across all three sources, rendered `concept_html` and blocks floors, generator idempotency over ≥52 ladder lessons, Format-1 paragraph survival, Format-3 comment-in-`<pre>` control, generator source assertions. |
+| `pnpm test tests/glyph-field.test.tsx` | 5 tests passed (jsdom): font read from computed style, re-measure on parent resize, re-measure on `<html>` class flip, observer disconnect on unmount, class contract. |
+| `pnpm typecheck` | Passed (app and Worker projects), exit 0. |
+| `pnpm lint --max-warnings=0` | Passed, exit 0, after removing three unused-symbol warnings from the new repair script. |
+| `pnpm test` | **987 tests in 117 files passed**, exit 0. |
+| `pnpm test:security` | **269 tests in 19 files passed**, exit 0; overlaps the full suite. |
+| `pnpm test:integration` | **106 tests in 14 files passed**, exit 0; overlaps the full suite. |
+| `pnpm docs:validate` | Redocly passed: `openapi.yaml` valid. No new REST route. |
+| `pnpm verify` | Passed: 150 async query exports, 6 pinned CodeMirror assets plus license, 158 client dependency graphs without the complete curriculum/answer bank. |
+
+Not executed here: any browser rendering or visual check of the repaired lessons, the glyph
+field or the landing page; `pnpm test:a11y` / `pnpm test:runner` browser fixtures; the coverage
+gate; `pnpm build:cf` / `pnpm test:worker`; and all hosted measurements. The GlyphField test is
+jsdom only, and the repaired corpus is verified by parse-level predicates, not by rendering.

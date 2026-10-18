@@ -33,7 +33,7 @@
 import { readFile, writeFile } from 'fs/promises';
 import { existsSync } from 'fs';
 import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { NEW_TITLES } from './titles-map.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -652,9 +652,39 @@ const LESSON_METADATA: Record<string, {
 };
 
 /**
+ * A complete ladder text carries all three tier headings. Used as the
+ * idempotency marker: a text that already has them is generated output and
+ * must never be regenerated from itself.
+ */
+export function isLadderText(text: string): boolean {
+  return text.includes('🟢 Foundation') && text.includes('🟡 Building Up') && text.includes('🔴 Mastery');
+}
+
+/**
+ * Section content is authored raw HTML. When a `<pre>` starts mid-line the
+ * preceding `<p>` opens a type-6 HTML block, which `marked` ends at the first
+ * blank line — so a blank line inside `<pre><code>` (seen in decorators,
+ * encapsulation-property and oop-classes) would turn the following `# comment`
+ * into an `<h1>` inside the code block. Giving every `<pre>` its own paragraph
+ * makes marked parse it as a type-1 HTML block, which blank lines cannot split.
+ */
+export function normalizeHtmlBlocks(html: string): string {
+  const parts = String(html).split(/(<pre(?=[\s>])[\s\S]*?<\/pre>)/i);
+  let out = '';
+  for (const part of parts) {
+    if (/^<pre(?=[\s>])/i.test(part)) {
+      out = out.replace(/\s+$/, '') + '\n\n' + part + '\n\n';
+    } else {
+      out += part;
+    }
+  }
+  return out;
+}
+
+/**
  * Build the 3-tier Ladder concept explanation for any lesson
  */
-function buildLadderConceptExplanation(
+export function buildLadderConceptExplanation(
   lessonId: string,
   rawLesson: any,
   meta: { shortConcept: string; analogy: string; introSnippet: string; productionContext: string },
@@ -664,12 +694,21 @@ function buildLadderConceptExplanation(
     ? prereqs.map(p => `\`${p}\``).join(', ')
     : 'None — absolute beginner friendly!';
 
-  // Extract existing content parts
-  const existingConcept = rawLesson.concept_explanation || rawLesson.enriched_content?.concept_explanation || '';
+  // Extract existing content parts. Prefer enriched_content first because the
+  // render pipeline selects it first (script/content.mjs).
+  const existingConcept = rawLesson.enriched_content?.concept_explanation || rawLesson.concept_explanation || '';
   const mentalModel = rawLesson.mental_model || rawLesson.enriched_content?.mental_model || '';
   const underTheHood = rawLesson.what_happens_under_the_hood || rawLesson.enriched_content?.what_happens_under_the_hood || '';
   const sections = rawLesson.sections || rawLesson.enriched_content?.sections || [];
   const description = rawLesson.description || rawLesson.summary || '';
+
+  // Idempotency guard: this script used to be re-run over its own output, and
+  // the fixed-offset slicing below compounded the damage into mid-word
+  // fragments ("sername = username", "ndation Example:"). A text that already
+  // carries the ladder markers is returned untouched so re-runs are a no-op.
+  if (isLadderText(existingConcept)) {
+    return existingConcept;
+  }
 
   let foundationBody = '';
   let buildingUpBody = '';
@@ -691,9 +730,17 @@ function buildLadderConceptExplanation(
         (p5Clean ? `\n\n#### Architecture & Execution Flow\n\`\`\`\n${p5Clean.replace(/^```[a-z]*\r?\n?/i, '').replace(/\r?\n?```$/i, '')}\n\`\`\`` : '');
       masteryBody = `#### Edge Cases, Gotchas & When NOT to Use It\n${p4Clean}\n\n#### Enterprise Scale Context\n${meta.productionContext}`;
     } else {
-      foundationBody = `${meta.analogy}\n\n${description || existingConcept.slice(0, 800)}\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*`;
-      buildingUpBody = `#### Practical Patterns & Usage\n${existingConcept.slice(800, 2200)}`;
-      masteryBody = `#### Deep Dive & Advanced Architecture\n${existingConcept.slice(2200)}\n\n#### Enterprise Scale Context\n${meta.productionContext}`;
+      // Non-numbered long text. Split on paragraph boundaries only — the old
+      // fixed-offset slices here cut mid-word and produced fragments such as
+      // "sername = username" or "ndation Example:".
+      const paragraphs = existingConcept.split(/\n{2,}/).map((p: string) => p.trim()).filter(Boolean);
+      const foundationText = description || paragraphs[0] || '';
+      const remaining = (description ? paragraphs : paragraphs.slice(1)).join('\n\n');
+      foundationBody = `${meta.analogy}\n\n${foundationText}\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*`;
+      buildingUpBody = remaining
+        ? `#### Practical Patterns & Usage\n${remaining}`
+        : `Mastering ${meta.shortConcept} requires understanding both standard syntax patterns and common operational workflows.`;
+      masteryBody = `#### Deep Dive & Advanced Architecture\n\n#### Enterprise Scale Context\n${meta.productionContext}`;
     }
   } else if (mentalModel || underTheHood) {
     // Format 2: Has mental_model and what_happens_under_the_hood
@@ -713,10 +760,11 @@ function buildLadderConceptExplanation(
     const sec1 = sections[1] || sections[0];
     const sec2 = sections[2] || sections[1] || sections[0];
     const secLast = sections[sections.length - 1];
+    const secContent = (section: any) => normalizeHtmlBlocks(section?.content || '');
 
-    foundationBody = `${meta.analogy}\n\n${description ? `<p>${description}</p>\n\n` : ''}${sec0?.content || ''}\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*`;
-    buildingUpBody = `#### ${sec1?.title || 'Core Mechanics'}\n${sec1?.content || ''}\n\n` + (sec2 && sec2 !== sec1 ? `#### ${sec2.title}\n${sec2.content || ''}` : '');
-    masteryBody = `#### ${secLast?.title || 'Advanced Systems & Architecture'}\n${secLast?.content || ''}\n\n#### Enterprise Scale Context\n${meta.productionContext}`;
+    foundationBody = `${meta.analogy}\n\n${description ? `<p>${description}</p>\n\n` : ''}${secContent(sec0)}\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*`;
+    buildingUpBody = `#### ${sec1?.title || 'Core Mechanics'}\n${secContent(sec1)}\n\n` + (sec2 && sec2 !== sec1 ? `#### ${sec2.title}\n${secContent(sec2)}` : '');
+    masteryBody = `#### ${secLast?.title || 'Advanced Systems & Architecture'}\n${secContent(secLast)}\n\n#### Enterprise Scale Context\n${meta.productionContext}`;
   } else {
     // Fallback synthesis
     foundationBody = `${meta.analogy}\n\n${description || `Welcome to ${meta.shortConcept}. Here we establish the fundamental concepts and minimal syntax.`}\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*`;
@@ -1111,7 +1159,9 @@ async function run() {
   console.log('='.repeat(70));
 }
 
-run().catch(err => {
-  console.error('Fatal error applying ladder learning:', err);
-  process.exit(1);
-});
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  run().catch(err => {
+    console.error('Fatal error applying ladder learning:', err);
+    process.exit(1);
+  });
+}

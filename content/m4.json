@@ -12,112 +12,20 @@
       "minutes": 15,
       "blocks": [
         {
-          "type": "text",
-          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>lists</code>, <code>tuples</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
-        },
-        {
           "type": "heading",
-          "text": "🟢 Foundation: What is Set Operations & Venn Diagrams?"
+          "text": "1.1 The Core Hash-Based Collections: Sets & Dictionaries"
         },
         {
           "type": "text",
-          "html": "<p>Set operations are like Venn diagrams: union combines circles, intersection finds overlapping regions, and difference reveals uniques.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>lists</code>, <code>tuples</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+          "html": "<p>Python provides two fundamental hash-table backed data structures: <strong>Sets</strong> (<code>set</code>) and <strong>Dictionaries</strong> (<code>dict</code>). While sequence types like lists and tuples rely on continuous integer indexing (<code>0, 1, 2, ...</code>), sets and dictionaries use <strong>hash lookups</strong> to access, insert, and delete elements in <strong>amortized $O(1)$ constant time</strong>.</p>\n<ul>\n<li><strong>A Set (<code>set</code>)</strong> is an unordered collection of <strong>unique, hashable elements</strong>. It models mathematical sets, automatically discarding duplicate items and supporting fast set algebra (unions, intersections, differences).</li>\n<li><strong>A Dictionary (<code>dict</code>)</strong> is an associative mapping of <strong>unique keys to arbitrary values</strong> (<code>key: value</code>). Since Python 3.7 (CPython 3.6+), dictionaries maintain their <strong>insertion order</strong> by default while retaining $O(1)$ lookup complexity.</li>\n</ul>\n<hr />\n"
         },
         {
           "type": "heading",
-          "text": "🟢 Foundation: What is Set Operations & Venn Diagrams?"
+          "text": "1.2 Under the Hood: The Hash Table & The Hashable Protocol"
         },
         {
           "type": "text",
-          "html": "<p>Set operations are like Venn diagrams: union combines circles, intersection finds overlapping regions, and difference reveals uniques.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>lists</code>, <code>tuples</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Foundation: What is Set Operations & Venn Diagrams?"
-        },
-        {
-          "type": "text",
-          "html": "<p>Set operations are like Venn diagrams: union combines circles, intersection finds overlapping regions, and difference reveals uniques.</p>\n<p>Python provides two fundamental hash-table backed data structures: <strong>Sets</strong> (<code>set</code>) and <strong>Dictionaries</strong> (<code>dict</code>). While seq</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">admins = {\"alice\", \"bob\"}\nmoderators = {\"bob\", \"carol\"}\nboth = admins &amp; moderators  # Intersection\nprint(\"Admins who are also moderators:\", both)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>uence types like lists and tuples rely on continuous integer indexing (<code>0, 1, 2, ...</code>), sets and dictionaries use <strong>hash lookups</strong> to access, insert, and delete elements in <strong>amortized $O(1)$ constant time</strong>.</p>\n<ul>\n<li><strong>A Set (<code>set</code>)</strong> is an unordered collection of <strong>unique, hashable elements</strong>. It models mathematical sets, automatically disc</li>\n</ul>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">admins = {\"alice\", \"bob\"}\nmoderators = {\"bob\", \"carol\"}\nboth = admins &amp; moderators  # Intersection\nprint(\"Admins who are also moderators:\", both)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>arding duplicate items and supporting fast set algebra (unions, intersections, differences).</p>\n<ul>\n<li><strong>A Dictionary (<code>dict</code>)</strong> is an associative mapping of <strong>unique keys to arbitrary values</strong> (<code>key: value</code>). Since Python 3.7 (CPython 3.6+), dictionaries maintain their <strong>insertion order</strong> by default while retaining $O(1)$ lookup complexity.</li>\n</ul>\n<hr />\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">admins = {\"alice\", \"bob\"}\nmoderators = {\"bob\", \"carol\"}\nboth = admins &amp; moderators  # Intersection\nprint(\"Admins who are also moderators:\", both)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "How It Wo"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>rks Under the Hood\nBoth sets and dictionaries rely on a CPython hash table architecture.\nWhen you evaluate <code>key in d</code> or <code>s.add(item)</code>:</p>\n<ol>\n<li><strong>Hash Calculation:</strong> CPython calls <code>hash(key)</code>, converting the object into an integer hash code via its <code>__hash__()</code> method.</li>\n<li><strong>Bucket Mapping:</strong> The hash code is masked to an index in a compact array of buckets.</li>\n<li><strong>Collision Resolution:</strong> If two distinct keys produce the same bucket index (a collision), CPython resolves it using <strong>open addressing with a perturb shift algorithm</strong>:\n<code>i = (5 * i + 1 + perturb) &amp; mask; perturb &gt;&gt;= 5;</code></li>\n<li><strong>Equality Check:</strong> Once a candidate slot is located, CPython verifies exact equality using <code>key == candidate</code> (<code>__eq__()</code>)</li>\n</ol>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>.</p>\n"
+          "html": "<p>Both sets and dictionaries rely on a CPython hash table architecture.\nWhen you evaluate <code>key in d</code> or <code>s.add(item)</code>:</p>\n<ol>\n<li><strong>Hash Calculation:</strong> CPython calls <code>hash(key)</code>, converting the object into an integer hash code via its <code>__hash__()</code> method.</li>\n<li><strong>Bucket Mapping:</strong> The hash code is masked to an index in a compact array of buckets.</li>\n<li><strong>Collision Resolution:</strong> If two distinct keys produce the same bucket index (a collision), CPython resolves it using <strong>open addressing with a perturb shift algorithm</strong>:\n<code>i = (5 * i + 1 + perturb) &amp; mask; perturb &gt;&gt;= 5;</code></li>\n<li><strong>Equality Check:</strong> Once a candidate slot is located, CPython verifies exact equality using <code>key == candidate</code> (<code>__eq__()</code>).</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -129,7 +37,7 @@
         },
         {
           "type": "heading",
-          "text": "Practical Applications & When to Use It"
+          "text": "1.3 The Empty Collection Syntax Trap"
         },
         {
           "type": "text",
@@ -137,19 +45,7 @@
         },
         {
           "type": "heading",
-          "text": "Architecture & Execution Flow"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code>When reading from a dictionary:\n- **`d[key]` (Direct Bracket Access):** Retrieves the value if `key` exists. If `key` is absent, it immediately raises a **`KeyError`**, halting execution.\n- **`d.get(key, default=None)` (Safe Getter):** Retrieves the value if `key` exists. If absent, it gracefully returns `None` (or a supplied fallback value) without throwing an error.\n- **Rule:** Use direct brackets `d[key]` when a missing key represents a critical bug or corrupt data; use `d.get(key, fallback)` when dealing with optional configuration, unvalidated user input, or default parameter cascades.\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Edge Cases, Gotchas & When NOT to Use It"
+          "text": "1.4 Mathematical Set Algebra"
         },
         {
           "type": "text",
@@ -157,27 +53,11 @@
         },
         {
           "type": "heading",
-          "text": "Enterprise Scale Context"
+          "text": "1.5 Dictionary Access: `d[key]` vs. `d.get(key, fallback)`"
         },
         {
           "type": "text",
-          "html": "<p>Social networks like Twitter use set intersection to calculate mutual followers and friend suggestions in microseconds.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Social networks like Twitter use set intersection to calculate mutual followers and friend suggestions in microseconds.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Social networks like Twitter use set intersection to calculate mutual followers and friend suggestions in microseconds.</p>\n"
+          "html": "<p>When reading from a dictionary:</p>\n<ul>\n<li><strong><code>d[key]</code> (Direct Bracket Access):</strong> Retrieves the value if <code>key</code> exists. If <code>key</code> is absent, it immediately raises a <strong><code>KeyError</code></strong>, halting execution.</li>\n<li><strong><code>d.get(key, default=None)</code> (Safe Getter):</strong> Retrieves the value if <code>key</code> exists. If absent, it gracefully returns <code>None</code> (or a supplied fallback value) without throwing an error.</li>\n<li><strong>Rule:</strong> Use direct brackets <code>d[key]</code> when a missing key represents a critical bug or corrupt data; use <code>d.get(key, fallback)</code> when dealing with optional configuration, unvalidated user input, or default parameter cascades.</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -559,120 +439,24 @@
       "minutes": 15,
       "blocks": [
         {
-          "type": "text",
-          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>sets-dicts</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
-        },
-        {
           "type": "heading",
-          "text": "🟢 Foundation: What is Dictionaries & Hash Maps?"
+          "text": "1.1 The Ubiquitous Python Dictionary"
         },
         {
           "type": "text",
-          "html": "<p>A dictionary is like a real dictionary or hotel key rack: each room number (key) instantly gives you access to the guest room (value).</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>sets-dicts</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+          "html": "<p>A Python <strong>dictionary</strong> (<code>dict</code>) is an associative array mapping unique, immutable <strong>keys</strong> to arbitrary <strong>values</strong>. Unlike sequence collections (lists and tuples) where elements are accessed via positional indices <code>0, 1, 2, ...</code>, dictionaries allow instantaneous access using semantic identifiers: <code>user[\"email\"]</code>, <code>metrics[\"p99_latency\"]</code>, or <code>coordinates[(40.7128, -74.0060)]</code>.</p>\n<p>Since Python 3.7 (and CPython 3.6+), Python guarantees that dictionaries <strong>preserve insertion order</strong>. When you iterate over a dictionary, items yield in the exact order they were inserted.</p>\n<hr />\n"
         },
         {
           "type": "heading",
-          "text": "🟢 Foundation: What is Dictionaries & Hash Maps?"
+          "text": "1.2 Under the Hood: CPython's Compact Dictionary (PEP 468)"
         },
         {
           "type": "text",
-          "html": "<p>A dictionary is like a real dictionary or hotel key rack: each room number (key) instantly gives you access to the guest room (value).</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>sets-dicts</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+          "html": "<p>In historical versions of Python (prior to 3.6), dictionaries were implemented as a classic sparse hash table: an array where each row contained a 24-byte entry <code>(hash, key, value)</code>. Because hash tables require a low load factor ($&lt; 66%$) to minimize collisions, roughly one-third of the array was always empty (<code>DKIX_EMPTY</code>), wasting massive RAM and producing nondeterministic iteration order.</p>\n<p><strong>The Modern Compact Dict Architecture:</strong>\nCPython split the hash table into two distinct arrays:</p>\n<ol>\n<li><strong>A Dense Entries Table:</strong> Stores active items contiguously in strict insertion order:\n<code>entries = [ [hash0, key0, val0], [hash1, key1, val1], ... ]</code></li>\n<li><strong>A Sparse Indices Array:</strong> A tiny array of integers (<code>int8</code>, <code>int16</code>, or <code>int32</code>) indexed by the hashed key, storing the index pointing into the dense <code>entries</code> array!</li>\n</ol>\n<pre><code>Historical Sparse Dict (Pre-3.6): Massive Memory Waste\nIndex  Hash       Key        Value\n------------------------------------------\n0      -          EMPTY      EMPTY       &lt;-- 24 bytes wasted\n1      1928471    \"name\"     \"Alice\"     &lt;-- 24 bytes\n2      -          EMPTY      EMPTY       &lt;-- 24 bytes wasted\n3      8391024    \"role\"     \"Admin\"     &lt;-- 24 bytes\n\nModern Compact Dict (PEP 468): 20-25% Less Memory + Guaranteed Order!\nSparse Indices Array (int8):\n[-1, 0, -1, 1, -1, -1, -1, -1]   &lt;-- Tiny 1-byte indices!\n\nDense Entries Array (Contiguous &amp; Ordered):\nRow 0: [hash(\"name\"), \"name\", \"Alice\"]\nRow 1: [hash(\"role\"), \"role\", \"Admin\"]\n</code></pre>\n<p>This brilliant design reduced dictionary memory footprint by <strong>20% to 25%</strong>, made dictionary iteration over <code>entries</code> blazing fast and cache-friendly, and naturally guaranteed deterministic insertion order!</p>\n<hr />\n"
         },
         {
           "type": "heading",
-          "text": "🟢 Foundation: What is Dictionaries & Hash Maps?"
-        },
-        {
-          "type": "text",
-          "html": "<p>A dictionary is like a real dictionary or hotel key rack: each room number (key) instantly gives you access to the guest room (value).</p>\n<p>A Python <strong>dictionary</strong> (<code>dict</code>) is an associative array mapping unique, immutable <strong>keys</strong> to arbitrary <strong>values</strong>. Unlike sequence collections (</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">user = {\"id\": 101, \"name\": \"Elena\", \"role\": \"admin\"}\nprint(\"User name:\", user[\"name\"])\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>lists and tuples) where elements are accessed via positional indices <code>0, 1, 2, ...</code>, dictionaries allow instantaneous access using semantic identifiers: <code>user[\"email\"]</code>, <code>metrics[\"p99_latency\"]</code>, or <code>coordinates[(40.7128, -74.0060)]</code>.</p>\n<p>Since Python 3.7 (and CPython 3.6+), Python guarantees that dictionaries **preserve inserti</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">user = {\"id\": 101, \"name\": \"Elena\", \"role\": \"admin\"}\nprint(\"User name:\", user[\"name\"])\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>on order**. When you iterate over a dictionary, items yield in the exact order they were inserted.</p>\n<hr />\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">user = {\"id\": 101, \"name\": \"Elena\", \"role\": \"admin\"}\nprint(\"User name:\", user[\"name\"])\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "How It Works Under the Hood"
-        },
-        {
-          "type": "text",
-          "html": "<p>In historical versions of Python (prior to 3.6), dictionaries were implemented as a classic sparse hash table: an array where each row contained a 24-byte entry <code>(hash, key, value)</code>. Because hash tables require a low load factor ($&lt; 66%$) to minimize collisions, roughly one-third of the array was always empty (<code>DKIX_EMPTY</code>), wasting massive RAM</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>and producing nondeterministic iteration order.</p>\n<p><strong>The Modern Compact Dict Architecture:</strong>\nCPython split the hash table into two distinct arrays:</p>\n<ol>\n<li><strong>A Dense Entries Table:</strong> Stores active items contiguously in strict insertion order:\n<code>entries = [ [hash0, key0, val0], [hash1, key1, val1], ... ]</code></li>\n<li><strong>A Sparse Indices Array:</strong> A tiny array of integers (<code>int8</code>, <code>int16</code>, or <code>int32</code>) indexed by the hashed key, storing the index pointing into the dense <code>entries</code> array!</li>\n</ol>\n<pre><code>Historical Sparse Dict (Pre-3.6): Massive Memory Waste\nIndex  Hash       Key        Value\n------------------------------------------\n0      -          EMPTY\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>EMPTY       &lt;-- 24 bytes wasted\n1      1928471    \"name\"     \"Alice\"     &lt;-- 24 bytes\n2      -          EMPTY      EMPTY       &lt;-- 24 bytes wasted\n3      8391024    \"role\"     \"Admin\"     &lt;-- 24 bytes</p>\n<p>Modern Compact Dict (PEP 468): 20-25% Less Memory + Guaranteed Order!\nSparse Indices Array (int8):\n[-1, 0, -1, 1, -1, -1, -1, -1]   &lt;-- Tiny 1-byte indices!</p>\n<p>Dense Entries Array (Contiguous &amp; Ordered):\nRow 0: [hash(\"name\"), \"name\", \"Alice\"]\nRow 1: [hash(\"role\"), \"role\", \"Admin\"]</p>\n<pre><code>\nThis brilliant design reduced dictionary memory footprint by **20% to 25%**, made dictionary iteration over `entries` blazing fast and cache-friendly, and naturally guaranteed deterministic insertion order!\n\n---\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Applications & When to Use It"
+          "text": "1.3 Dynamic Dictionary Views: keys(), values(), items()"
         },
         {
           "type": "text",
@@ -680,19 +464,7 @@
         },
         {
           "type": "heading",
-          "text": "Architecture & Execution Flow"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code>Python offers three distinct deletion mechanisms:\n1. **`del d[key]`:** Deletes the key-value pair. Raises `KeyError` if `key` is absent.\n2. **`d.pop(key, [default])`:** Removes the key and returns its value. If absent, returns `default`; if no default is provided, raises `KeyError`.\n3. **`d.popitem()`:** Removes and returns the **last inserted** `(key, value)` pair in LIFO (Last-In, First-Out) order. Raises `KeyError` if the dictionary is empty. Perfect for stack-like caches and depth-first traversals!\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Edge Cases, Gotchas & When NOT to Use It"
+          "text": "1.4 Time Complexity: Keys vs. Values"
         },
         {
           "type": "text",
@@ -700,27 +472,11 @@
         },
         {
           "type": "heading",
-          "text": "Enterprise Scale Context"
+          "text": "1.5 Deletion and LIFO Eviction: del, pop(), and popitem()"
         },
         {
           "type": "text",
-          "html": "<p>CPython’s compact dictionary hash table uses open addressing and pseudo-random probing to guarantee O(1) lookups at scale.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>CPython’s compact dictionary hash table uses open addressing and pseudo-random probing to guarantee O(1) lookups at scale.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>CPython’s compact dictionary hash table uses open addressing and pseudo-random probing to guarantee O(1) lookups at scale.</p>\n"
+          "html": "<p>Python offers three distinct deletion mechanisms:</p>\n<ol>\n<li><strong><code>del d[key]</code>:</strong> Deletes the key-value pair. Raises <code>KeyError</code> if <code>key</code> is absent.</li>\n<li><strong><code>d.pop(key, [default])</code>:</strong> Removes the key and returns its value. If absent, returns <code>default</code>; if no default is provided, raises <code>KeyError</code>.</li>\n<li><strong><code>d.popitem()</code>:</strong> Removes and returns the <strong>last inserted</strong> <code>(key, value)</code> pair in LIFO (Last-In, First-Out) order. Raises <code>KeyError</code> if the dictionary is empty. Perfect for stack-like caches and depth-first traversals!</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -1068,72 +824,12 @@
       "minutes": 15,
       "blocks": [
         {
-          "type": "text",
-          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>dictionaries</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
-        },
-        {
           "type": "heading",
-          "text": "🟢 Foundation: What is Dictionary Methods & Safe Lookups?"
+          "text": "1.1 Modern Dictionary Merging: PEP 584 (| and |=)"
         },
         {
           "type": "text",
-          "html": "<p>The .get() method is like a courteous receptionist: if a person isn’t registered, they offer a polite default rather than panicking.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>dictionaries</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Foundation: What is Dictionary Methods & Safe Lookups?"
-        },
-        {
-          "type": "text",
-          "html": "<p>The .get() method is like a courteous receptionist: if a person isn’t registered, they offer a polite default rather than panicking.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>dictionaries</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Foundation: What is Dictionary Methods & Safe Lookups?"
-        },
-        {
-          "type": "text",
-          "html": "<p>The .get() method is like a courteous receptionist: if a person isn’t registered, they offer a polite default rather than panicking.</p>\n<p>Prior to Python 3.9, combining dictionaries required either mutating in-place with <code>d1.update(d2)</code> or using unpacking tricks lik</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">config = {\"timeout\": 30}\nretries = config.get(\"retries\", 3)  # Safe lookup with default\nprint(\"Retries setting:\", retries)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>e <code>{**d1, **d2}</code>. While unpacking was popular, it was visually cryptic and failed to preserve custom dictionary subclass types.</p>\n<p>Python 3.9 introduced dedicated dictionary merge operators via <strong>PEP 584</strong>:</p>\n<ol>\n<li><strong>The Merge Operator (<code>d1 | d2</code>):</strong><ul>\n<li>Returns a <strong>new dictionary</strong> containing keys from both operands.</li>\n<li>If a key exists i</li>\n</ul>\n</li>\n</ol>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">config = {\"timeout\": 30}\nretries = config.get(\"retries\", 3)  # Safe lookup with default\nprint(\"Retries setting:\", retries)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>n both dictionaries, <strong>the right operand wins</strong> (<code>d2[k]</code> overwrites <code>d1[k]</code>).</p>\n<ul>\n<li>Neither <code>d1</code> nor <code>d2</code> is mutated!</li>\n</ul>\n<ol>\n<li><strong>The In-Place Update Operator (<code>d1 |= d2</code>):</strong><ul>\n<li>Updates <code>d1</code> in place with keys and values from <code>d2</code>.</li>\n<li>Modifies <code>d1</code> without allocating a new dictionary object, making it memory-efficient for large stores.</li>\n</ul>\n</li>\n</ol>\n<pre><code class=\"language-python\">defaults = {\"host\": \"localhost\", \"port\": 8000, \"debug\": True}\noverrides = {\"port\": 443, \"ssl\": True}\n</code></pre>\n"
+          "html": "<p>Prior to Python 3.9, combining dictionaries required either mutating in-place with <code>d1.update(d2)</code> or using unpacking tricks like <code>{**d1, **d2}</code>. While unpacking was popular, it was visually cryptic and failed to preserve custom dictionary subclass types.</p>\n<p>Python 3.9 introduced dedicated dictionary merge operators via <strong>PEP 584</strong>:</p>\n<ol>\n<li><strong>The Merge Operator (<code>d1 | d2</code>):</strong><ul>\n<li>Returns a <strong>new dictionary</strong> containing keys from both operands.</li>\n<li>If a key exists in both dictionaries, <strong>the right operand wins</strong> (<code>d2[k]</code> overwrites <code>d1[k]</code>).</li>\n<li>Neither <code>d1</code> nor <code>d2</code> is mutated!</li>\n</ul>\n</li>\n<li><strong>The In-Place Update Operator (<code>d1 |= d2</code>):</strong><ul>\n<li>Updates <code>d1</code> in place with keys and values from <code>d2</code>.</li>\n<li>Modifies <code>d1</code> without allocating a new dictionary object, making it memory-efficient for large stores.</li>\n</ul>\n</li>\n</ol>\n<pre><code class=\"language-python\">defaults = {\"host\": \"localhost\", \"port\": 8000, \"debug\": True}\noverrides = {\"port\": 443, \"ssl\": True}\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1149,27 +845,11 @@
         },
         {
           "type": "text",
-          "html": "<pre><code>\n---\n\n&gt; *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n####\n</code></pre>\n"
+          "html": "<pre><code>\n---\n</code></pre>\n"
         },
         {
           "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>🟢 Simple Foundation Example:</p>\n<pre><code class=\"language-python\">config = {\"timeout\": 30}\nretries = config.get(\"retries\", 3)  # Safe lookup with default\nprint(\"Retries setting:\", retries)\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "How It Works Under the Hood"
+          "text": "1.2 The setdefault() Grouping Pattern"
         },
         {
           "type": "text",
@@ -1181,19 +861,7 @@
         },
         {
           "type": "text",
-          "html": "<p>if category not in catalog:\n    catalog[category] = []\ncatalog[category].append(item)</p>\n<pre><code>This forces Python to hash `category` and search the dictionary **twice**.\nThe idiomatic built-in solution is **`.setdefault(key, default)`**:\n- If `key` is present in the dictionary, it return\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>s <code>d[key]</code>.</p>\n<ul>\n<li>If <code>key</code> is absent, it inserts <code>d[key] = default</code> and returns <code>default</code>.</li>\n</ul>\n<pre><code class=\"language-python\"></code></pre>\n"
+          "html": "<p>if category not in catalog:\n    catalog[category] = []\ncatalog[category].append(item)</p>\n<pre><code>This forces Python to hash `category` and search the dictionary **twice**.\nThe idiomatic built-in solution is **`.setdefault(key, default)`**:\n- If `key` is present in the dictionary, it returns `d[key]`.\n- If `key` is absent, it inserts `d[key] = default` and returns `default`.\n\n```python\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1205,7 +873,7 @@
         },
         {
           "type": "heading",
-          "text": "Practical Applications & When to Use It"
+          "text": "1.3 Shallow vs. Deep Copying in Nested Dictionaries"
         },
         {
           "type": "text",
@@ -1221,19 +889,7 @@
         },
         {
           "type": "heading",
-          "text": "Architecture & Execution Flow"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code>The dynamic view objects returned by `d.keys()` and `d.items()` implement set interfaces, enabling instant comparison of dictionary states:\n- **`d1.keys() &amp; d2.keys()`**: Keys present in both dictionaries.\n- **`d1.keys() - d2.keys()`**: Keys exclusive to `d1`.\n- **`d1.items() &amp; d2.items()`**: Exact key-value pairs that are identical in both dictionaries.\n- **`d1.items() ^ d2.items()`**: Symmetric difference—all pairs that were added, removed, or had their values modified between the two dictionaries!\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Edge Cases, Gotchas & When NOT to Use It"
+          "text": "1.4 Recursive Deep Merging"
         },
         {
           "type": "text",
@@ -1249,27 +905,11 @@
         },
         {
           "type": "heading",
-          "text": "Enterprise Scale Context"
+          "text": "1.5 Dictionary Views as Set Algebra Operands"
         },
         {
           "type": "text",
-          "html": "<p>Microservice configuration loaders safely read nested JSON dictionaries with fallbacks to guarantee fault tolerance during deploys.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Microservice configuration loaders safely read nested JSON dictionaries with fallbacks to guarantee fault tolerance during deploys.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Microservice configuration loaders safely read nested JSON dictionaries with fallbacks to guarantee fault tolerance during deploys.</p>\n"
+          "html": "<p>The dynamic view objects returned by <code>d.keys()</code> and <code>d.items()</code> implement set interfaces, enabling instant comparison of dictionary states:</p>\n<ul>\n<li><strong><code>d1.keys() &amp; d2.keys()</code></strong>: Keys present in both dictionaries.</li>\n<li><strong><code>d1.keys() - d2.keys()</code></strong>: Keys exclusive to <code>d1</code>.</li>\n<li><strong><code>d1.items() &amp; d2.items()</code></strong>: Exact key-value pairs that are identical in both dictionaries.</li>\n<li><strong><code>d1.items() ^ d2.items()</code></strong>: Symmetric difference—all pairs that were added, removed, or had their values modified between the two dictionaries!</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -1626,27 +1266,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A set is like a VIP guest list: no duplicate names allowed, and checking if someone is on the list takes less than a millisecond.</p>\n<p>Harness hash-based set theory: deduplication, union, intersection, symmetric difference, and blazing-fast membership testing.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">tags = {\"python\", \"cloud\", \"python\", \"backend\"}\nprint(\"Unique tags:\", tags)  # \"python\" appears only once\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>. This architecture gives sets O(1) constant-time membership testing, insertion, and deletion, while providing native operations for pure set algebra: union, intersection, difference, and symmetric difference.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
+          "html": "<p>A set is like a VIP guest list: no duplicate names allowed, and checking if someone is on the list takes less than a millisecond.</p>\n<p>Think of a Python set as a mathematical Venn diagram implemented as an open-addressed hash table without values. While a dictionary stores key-value associations (mapping a key to an arbitrary object), a set stores only the keys. Because each element must be hashable, the set computes hash(item) to determine its unique bucket slot in memory. Duplicates cannot exist because inserting an element that already evaluates as equal (hash(a) == hash(b) and a == b) simply lands on the existing slot and is discarded. This architecture gives sets O(1) constant-time membership testing, insertion, and deletion, while providing native operations for pure set algebra: union, intersection, difference, and symmetric difference.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1682,47 +1302,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Under the hood in CPython (see se</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced P"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>atterns &amp; Deep Dive</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>tobject.c), a set is represented by a PySetObject struct that contains a table of setentry structs. Each setentry consists of two pointers/values: a PyObject *key and a Py_hash_t hash. Unlike Python 3.6+ dictionaries (which use a split compact array with a dense entry table), sets use a direct sparse open-addressed table with quadratic pseudo-random perturbation: i = (5 * i + 1 + perturb) &amp; mask, where perturb is shifted right by 5 bits on each collision (perturb &gt;&gt;= 5).</p>\n<p>Key CPython internal mechanisms include:</p>\n<ol>\n<li>Table Allocation: Sets start with an initial small table of 8 slots (PySet_MINSIZE). As elements are added, when the table becomes 2/3 full (load factor &gt;= 0.66), CPython allocates a new table (doubling or quadrupling the size based on current occupancy) and re-indexes all active entries.</li>\n<li>Dummy (Tombstone) Entries: When an element is deleted, CPython cannot simply mark the slot NULL/empty because that would break collision probe sequences for other items. Instead, the slot is replaced with a sentinel dummy entry. Resizing flushes out all dummy entries.</li>\n<li>Hash Caching: Each entry stores the computed 64-bit Py_hash_t hash alongside the key object pointer. During probing, CPython compares the stored hash first before invoking PyObject_RichCompareBool (the Python <strong>eq</strong> method), dramatically accelerating lookups and membership checks.</li>\n<li>frozenset: CPython implements frozenset using the exact same underlying PySetObject struct, but with its mutating methods removed and its type definition flagged as Py_TPFLAGS_IMMUTABLE. Because frozenset instances are immutable, they define <strong>hash</strong> and can themselves be stored inside other sets or used as dictionary keys.</li>\n</ol>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Fraud detection engines use sets to deduplicate millions of incoming credit card authorization attempts per second.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Fraud detection engines use sets to deduplicate millions of incoming credit card authorization attempts per second.</p>\n"
+          "html": "<p>Under the hood in CPython (see setobject.c), a set is represented by a PySetObject struct that contains a table of setentry structs. Each setentry consists of two pointers/values: a PyObject *key and a Py_hash_t hash. Unlike Python 3.6+ dictionaries (which use a split compact array with a dense entry table), sets use a direct sparse open-addressed table with quadratic pseudo-random perturbation: i = (5 * i + 1 + perturb) &amp; mask, where perturb is shifted right by 5 bits on each collision (perturb &gt;&gt;= 5).</p>\n<p>Key CPython internal mechanisms include:</p>\n<ol>\n<li>Table Allocation: Sets start with an initial small table of 8 slots (PySet_MINSIZE). As elements are added, when the table becomes 2/3 full (load factor &gt;= 0.66), CPython allocates a new table (doubling or quadrupling the size based on current occupancy) and re-indexes all active entries.</li>\n<li>Dummy (Tombstone) Entries: When an element is deleted, CPython cannot simply mark the slot NULL/empty because that would break collision probe sequences for other items. Instead, the slot is replaced with a sentinel dummy entry. Resizing flushes out all dummy entries.</li>\n<li>Hash Caching: Each entry stores the computed 64-bit Py_hash_t hash alongside the key object pointer. During probing, CPython compares the stored hash first before invoking PyObject_RichCompareBool (the Python <strong>eq</strong> method), dramatically accelerating lookups and membership checks.</li>\n<li>frozenset: CPython implements frozenset using the exact same underlying PySetObject struct, but with its mutating methods removed and its type definition flagged as Py_TPFLAGS_IMMUTABLE. Because frozenset instances are immutable, they define <strong>hash</strong> and can themselves be stored inside other sets or used as dictionary keys.</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -1975,39 +1555,7 @@
         },
         {
           "type": "text",
-          "html": "<p>The collections module is like a master carpenter’s toolbox: specialized tools designed to count, order, and group items effortlessly.</p>\n<p>Level up your data structures using Python's collections module: Counter for frequencies, defaultdict for zero-boilerplate grouping, and namedtuple for readable records.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">from collections import Counter\nwords = [\"apple\", \"banana\", \"apple\", \"apple\", \"orange\"]\ncounts = Counter(words)\nprint(\"Most common:\", counts.most_common(1))\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>mon:\", counts.most_common(1))</p>\n<pre><code></code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>s, namedtuple as a memory-efficient immutable record that pairs the zero-overhead footprint of a tuple with the readable attribute syntax of an object, and ChainMap as a transparent stack of configuration overlays. Choosing the right specialized collection eliminates boilerplate guards, reduces algorithmic complexity, and makes data flow self-documenting.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
+          "html": "<p>The collections module is like a master carpenter’s toolbox: specialized tools designed to count, order, and group items effortlessly.</p>\n<p>While Python's built-in list, dict, and set solve everyday problems, the collections module provides purpose-built container types engineered for specific algorithmic patterns. Think of Counter as a frequency tally bag, defaultdict as a self-initializing hash map that never raises KeyError on lookup, deque as a double-ended queue operating like a conveyor belt where both ends can push and pop in O(1) time without shifting elements, namedtuple as a memory-efficient immutable record that pairs the zero-overhead footprint of a tuple with the readable attribute syntax of an object, and ChainMap as a transparent stack of configuration overlays. Choosing the right specialized collection eliminates boilerplate guards, reduces algorithmic complexity, and makes data flow self-documenting.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2031,31 +1579,7 @@
         },
         {
           "type": "text",
-          "html": "<ul>\n<li>Use deque instead of list whenever you need to pop from the front (popleft()) or push to the front (appendleft()).</li>\n<li>Use deque(maxlen=N) for bounded ring buffers and sliding time-windows.</li>\n<li>Use defaultdict(list) or defaultdict(set) for one-to-many grouping to eliminate repetitive if key not in d guards.</li>\n<li>Be careful when reading from a defaultdict; use 'key in d' or .get() if you do not want missing keys to be auto</li>\n</ul>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>-inserted.</p>\n<ul>\n<li>Use namedtuple for lightweight, self-documenting immutable data records instead of raw tuples or diction</li>\n</ul>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>ary bags.</p>\n<ul>\n<li>Use Counter.most_common(k) for top-k frequency queries; it runs in O(N log k) without sorting the whole collection.</li>\n</ul>\n"
+          "html": "<ul>\n<li>Use deque instead of list whenever you need to pop from the front (popleft()) or push to the front (appendleft()).</li>\n<li>Use deque(maxlen=N) for bounded ring buffers and sliding time-windows.</li>\n<li>Use defaultdict(list) or defaultdict(set) for one-to-many grouping to eliminate repetitive if key not in d guards.</li>\n<li>Be careful when reading from a defaultdict; use 'key in d' or .get() if you do not want missing keys to be auto-inserted.</li>\n<li>Use namedtuple for lightweight, self-documenting immutable data records instead of raw tuples or dictionary bags.</li>\n<li>Use Counter.most_common(k) for top-k frequency queries; it runs in O(N log k) without sorting the whole collection.</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -2068,22 +1592,6 @@
         {
           "type": "text",
           "html": "<p>Under the hood in CPython, the collections module leverages both highly optimized C extensions and tailored Python classes:</p>\n<ol>\n<li><p>collections.deque (C implementation in _collectionsmodule.c):\nUnlike a Python list (which is a contiguous array of pointers that must reallocate and shift all elements when popping or inserting at index 0, taking O(n) time), a deque is implemented as a doubly linked list of fixed-size memory blocks (each block holds 64 object pointers). Adding or removing elements from either the left or right head/tail operates in strict O(1) time and never requires shifting existing blocks. Furthermore, when initialized with maxlen=N, inserting an element at one end when full automatically discards an element from the opposite end in O(1) time.</p>\n</li>\n<li><p>collections.defaultdict (C implementation in _collectionsmodule.c):\ndefaultdict is a direct C-level subclass of dict (PyDefaultDict_Type). When a requested key is missing during subscript lookup (d[key]), Python's mapping protocol falls back to the internal <strong>missing</strong>(key) method. In standard dict, <strong>missing</strong> raises KeyError. In defaultdict, if default_factory is not None, <strong>missing</strong> calls default_factory(), inserts the returned value into the underlying hash table under key, and returns the newly inserted object—all at C speed.</p>\n</li>\n<li><p>collections.Counter (Python subclass of dict):\nCounter inherits from dict but overrides <strong>missing</strong> to return 0 without inserting the key into the dictionary. Batch tallying uses a C-accelerated helper (_count_elements) to increment counts directly in the internal table. The .most_common(k) method uses heapq.nlargest under the hood to return top elements in O(n log k) time instead of sorting the entire dictionary in O(n log n) time.</p>\n</li>\n<li><p>collections.namedtuple (Factory function generating tuple subclasses):\nnamedtuple generates a custom class definition via dynamic string templating and compiles it using exec(). The generated class subclasses tuple and sets <strong>slots</strong> = (), which means instances carry zero instance dictionary (<strong>dict</strong>) overhead. Field accesses like point.x are implemented via Python property descriptors that index directly into the tuple with tuple.<strong>getitem</strong>(self, 0), achieving attribute readability at identical memory footprint and speed to regular tuples.</p>\n</li>\n<li><p>collections.ChainMap:\nChainMap maintains a list of mapping references (self.maps). When performing a lookup cm[key], it linearly searches each mapping in order until the key is found, avoiding data copying or deep merging.</p>\n</li>\n</ol>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Search indexing services at Amazon count token frequencies across catalog descriptions using C-accelerated Counters.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Search indexing services at Amazon count token frequencies across catalog descriptions using C-accelerated Counters.</p>\n"
         },
         {
           "type": "heading",
@@ -2336,35 +1844,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Nested data is like a chest of drawers containing labeled boxes: you open the drawer, find the box, and retrieve the item inside.</p>\n<p>Model and navigate real-world data: lists of dictionaries, trees, complex nested structures, and deep copying nuances.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟢 Simple Foundation Example:"
-        },
-        {
-          "type": "text",
-          "html": "<pre><code class=\"language-python\">payload = {\n    \"status\": \"ok\",\n    \"data\": {\"users\": [{\"name\": \"Sara\", \"id\": 1}]}\n}\nprint(\"User 0 name:\", payload[\"data\"][\"users\"][0][\"name\"])\n</code></pre>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🟡 Building Up: How It Works & Core Mechanics"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>Mechanics</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Practical Patterns & Usage"
-        },
-        {
-          "type": "text",
-          "html": "<p>res following pointer chains layer by layer. Understanding how Python handles these references is critical: duplicating a container with a shallow copy only clones the top-level pointer array, leaving all child branches shared in memory. Truly isolated cloning requires deep copying, which traverses and duplicates the entire object graph.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
+          "html": "<p>Nested data is like a chest of drawers containing labeled boxes: you open the drawer, find the box, and retrieve the item inside.</p>\n<p>In real software systems, data is rarely a flat sequence of numbers or strings. Application states, HTTP API payloads, database records, and configuration trees are almost universally modeled as nested hierarchies—trees composed of dictionaries, lists, sets, and primitives. Think of a nested data structure as an object directed graph: each container holds memory addresses (references) pointing to child containers. Navigating this tree requires following pointer chains layer by layer. Understanding how Python handles these references is critical: duplicating a container with a shallow copy only clones the top-level pointer array, leaving all child branches shared in memory. Truly isolated cloning requires deep copying, which traverses and duplicates the entire object graph.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2388,31 +1868,7 @@
         },
         {
           "type": "text",
-          "html": "<ul>\n<li>Never initialize a 2D matrix using list multiplication like [[0] * n] * m; always use a list comprehension.</li>\n<li>Use copy.deepcopy() when cloning configurations or templates containing nested mutable containers (lists, dicts).</li>\n<li>Guard against optional null values in JSON APIs with (d.get('key') or {}).get('sub_key') rather than naive chained indexing.</li>\n<li>Remember that tuples become lists when serialized and deserialized through JSON.</li>\n<li>Provide a custom serializer function (default=...) to json.dumps() when dealing with sets, datetimes, or</li>\n</ul>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>custom classes.</p>\n<ul>\n<li>Keep nesting depth reaso</li>\n</ul>\n"
-        },
-        {
-          "type": "heading",
-          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
-        },
-        {
-          "type": "heading",
-          "text": "Deep Dive & Advanced Architecture"
-        },
-        {
-          "type": "text",
-          "html": "<p>nable (&lt;= 3-4 levels) to maintain code readability and reduce dereferencing indirection.</p>\n"
+          "html": "<ul>\n<li>Never initialize a 2D matrix using list multiplication like [[0] * n] * m; always use a list comprehension.</li>\n<li>Use copy.deepcopy() when cloning configurations or templates containing nested mutable containers (lists, dicts).</li>\n<li>Guard against optional null values in JSON APIs with (d.get('key') or {}).get('sub_key') rather than naive chained indexing.</li>\n<li>Remember that tuples become lists when serialized and deserialized through JSON.</li>\n<li>Provide a custom serializer function (default=...) to json.dumps() when dealing with sets, datetimes, or custom classes.</li>\n<li>Keep nesting depth reasonable (&lt;= 3-4 levels) to maintain code readability and reduce dereferencing indirection.</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -2425,22 +1881,6 @@
         {
           "type": "text",
           "html": "<p>Under the hood in CPython, all Python variables and collection entries are pointers to PyObject structs. When you create a nested structure such as data = {'users': [{'name': 'Ali', 'scores': [80, 90]}]}:</p>\n<ol>\n<li><p>Reference Graph &amp; Memory Layout:\nThe outer PyDictObject allocates a hash table storing a pointer to the string 'users' as a key, and a pointer to a PyListObject as its value. That list contains a pointer to an inner PyDictObject, which in turn stores pointers to strings and an inner PyListObject of PyLongObject integers. No child collection is stored inline inside its parent; containers hold only 64-bit pointers.</p>\n</li>\n<li><p>Shallow Copy Mechanics (dict.copy(), list.copy(), slice [:]):\nWhen you invoke original.copy(), CPython allocates a new PyDictObject with a fresh hash table, but populates each slot with the exact same PyObject* pointers as the original (incrementing their reference counts with Py_INCREF). Consequently, original['scores'] and copy['scores'] point to the EXACT same memory address (id(a) == id(b)). Mutating that child list mutates it for every outer dictionary that references it!</p>\n</li>\n<li><p>Deep Copy Algorithm (copy.deepcopy and the Memo Dict):\nThe copy.deepcopy() function performs a recursive graph traversal. Crucially, it maintains an internal memo dictionary (memo = {}) mapping id(original_object) -&gt; copied_object. Before cloning any object, it checks whether its id is already in memo. If present, it returns the previously copied instance. This mechanism prevents infinite recursion when copying cyclic data structures (e.g. an object that references itself) and preserves shared internal references.</p>\n</li>\n<li><p>JSON Serialization Mapping (json.dumps / json.loads):\nCPython's _json C extension translates Python structures into standard RFC 8259 JSON:</p>\n</li>\n</ol>\n<ul>\n<li>Python dict -&gt; JSON object {}</li>\n<li>Python list or tuple -&gt; JSON array []</li>\n<li>Python str -&gt; JSON string \"\"</li>\n<li>Python int or float -&gt; JSON number</li>\n<li>Python True / False -&gt; JSON true / false</li>\n<li>Python None -&gt; JSON null\nBecause JSON has no representation for tuples, deserializing a JSON array always produces a Python list. Sets, datetimes, and complex numbers have no native JSON equivalent and raise TypeError unless converted or handled by a custom encoder.</li>\n</ul>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Every REST and GraphQL API response in cloud computing passes through nested dictionary and list hierarchies.</p>\n"
-        },
-        {
-          "type": "heading",
-          "text": "Enterprise Scale Context"
-        },
-        {
-          "type": "text",
-          "html": "<p>Every REST and GraphQL API response in cloud computing passes through nested dictionary and list hierarchies.</p>\n"
         },
         {
           "type": "heading",
