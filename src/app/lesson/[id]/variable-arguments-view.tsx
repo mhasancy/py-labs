@@ -3,26 +3,26 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Server,
   Bug,
-  Lightbulb,
-  Sliders,
-  Sparkles,
-  ListChecks,
+  CheckCircle2,
+  Cpu,
+  Database,
   Eye,
   EyeOff,
-  Cpu,
   FileText,
-  ShieldCheck,
-  Database,
+  FlaskConical,
   GitFork,
-  Workflow,
   HelpCircle,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Server,
+  ShieldCheck,
+  Sliders,
+  Terminal,
+  Workflow,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -1134,7 +1134,7 @@ Final Bill: 99.0`}
       {/* 14: GUIDED PRACTICE LABS */}
       <section id="guided-exercises" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border pb-2">
-          <Sparkles className="h-5 w-5 text-primary-text" />
+          <FlaskConical className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Guided Practice Labs &amp; Test Suites
           </h2>

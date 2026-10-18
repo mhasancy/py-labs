@@ -1,6 +1,6 @@
 # PyLabs Developer & Engineering Guide
 
-A comprehensive architectural, operational, and development guide for PyLabs — an interactive Python learning platform engineered for Cloudflare Workers, native D1 SQLite, R2 object storage, and isolated client-side WebAssembly Python execution.
+A comprehensive architectural, operational, and development guide for PyLabs, an interactive Python learning platform engineered for Cloudflare Workers, native D1 SQLite, R2 object storage, and isolated client-side WebAssembly Python execution.
 
 ---
 

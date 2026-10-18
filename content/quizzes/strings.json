@@ -95,7 +95,7 @@
         "name.upper()"
       ],
       "answer": 3,
-      "explain": "Strings are immutable, so upper() returns a new string and this line discards it entirely. Store it with name = name.upper() to keep it, or print(name.upper()) to display it — but storing is the only way to keep the uppercase version in name.",
+      "explain": "Strings are immutable, so upper() returns a new string and this line discards it entirely. Store it with name = name.upper() to keep it, or print(name.upper()) to display it, but storing is the only way to keep the uppercase version in name.",
       "difficulty": "medium",
       "kind": "spot-the-bug"
     },

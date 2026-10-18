@@ -3,24 +3,24 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Server,
+  BookOpen,
+  Boxes,
   Bug,
-  Lightbulb,
-  Sliders,
-  Sparkles,
-  ListChecks,
+  CheckCircle2,
+  Cpu,
   Eye,
   EyeOff,
-  Cpu,
-  Boxes,
   FileText,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Server,
   ShieldCheck,
+  Sliders,
+  Terminal,
   Workflow,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -437,7 +437,7 @@ def handle_request():
       {/* 06 / Code Walkthroughs */}
       <section id="walkthroughs" className="space-y-6">
         <div className="flex items-center gap-2 border-b border-border pb-3">
-          <Sparkles className="text-primary-text" size={20} />
+          <BookOpen className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
             Tiered Code Walkthroughs &amp; Worked Examples
           </h2>

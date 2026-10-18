@@ -5,6 +5,7 @@ import { Crumbs } from "@/components/crumbs";
 import { QuizRunner } from "@/components/quiz-runner";
 import { LESSONS, getLesson, loadLesson, moduleForLesson } from "@/content";
 import { currentUser } from "@/lib/session";
+import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
 
 export function generateStaticParams() {
@@ -72,7 +73,7 @@ export default async function LessonQuizPage({
         best={best}
         signedIn={Boolean(user)}
         lessonCompleted={lessonCompleted}
-        lessonUrl={`/lesson/${lesson.id}`}
+        lessonUrl={lessonHref(lesson.id)}
       />
     </div>
   );

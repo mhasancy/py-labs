@@ -273,7 +273,7 @@ export function Quiz({
     setRevealed({});
     setDone(false);
     setSeconds(0);
-    // "Try again" is itself an explicit start — the clock runs immediately.
+    // "Try again" is itself an explicit start, the clock runs immediately.
     setStarted(true);
   };
 

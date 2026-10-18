@@ -18,16 +18,16 @@
     "semantic_hash": "99cd2c1611d84662712cc9da39a01f9c"
   },
   "content/cheatsheets.json": {
-    "mtime": 1790273983.0237145,
-    "seen": 1790398724.8078947,
-    "ast_hash": "3129e6600e8071d9b4f8f28bf7b6f537",
-    "semantic_hash": "3129e6600e8071d9b4f8f28bf7b6f537"
+    "mtime": 1792340082.5551198,
+    "seen": 1792342531.6612737,
+    "ast_hash": "3698fa25280169be592e8c379c289968",
+    "semantic_hash": ""
   },
   "content/coding-practice.json": {
-    "mtime": 1790273983.0246923,
-    "seen": 1790398724.8078964,
-    "ast_hash": "361a7e1312ce30b26022ed26886d131f",
-    "semantic_hash": "361a7e1312ce30b26022ed26886d131f"
+    "mtime": 1792340082.5551198,
+    "seen": 1792342531.6612759,
+    "ast_hash": "ba888aac15c176747f4c1099f417dc60",
+    "semantic_hash": ""
   },
   "content/enriched/assert-defensive.json": {
     "mtime": 1792157074.9031494,
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "content/enriched/comprehensions.json": {
-    "mtime": 1792159178.5522094,
-    "seen": 1792160669.9343739,
-    "ast_hash": "ac0bc93f1d36be76ac947b886d448afd",
+    "mtime": 1792340039.8878264,
+    "seen": 1792342531.6612792,
+    "ast_hash": "bea0799dfe31253b6e2be4e451c380e3",
     "semantic_hash": ""
   },
   "content/enriched/context-managers.json": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "content/enriched/data-types-conversion.json": {
-    "mtime": 1792159178.562511,
-    "seen": 1792160669.9343805,
-    "ast_hash": "a807ebf13a9e4fb2693a0fcd626687c9",
+    "mtime": 1792340039.928866,
+    "seen": 1792342531.6612856,
+    "ast_hash": "027dfccd66d7c66aab8cb976857fae39",
     "semantic_hash": ""
   },
   "content/enriched/datetime-dates.json": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "content/enriched/datetime-parsing.json": {
-    "mtime": 1792157074.9291792,
-    "seen": 1792160669.9343832,
-    "ast_hash": "13ab4d886b0cd58a1db3d4c97005afcd",
+    "mtime": 1792340039.9479153,
+    "seen": 1792342531.661288,
+    "ast_hash": "8cd1057c033ea8d2b66cb5dafdc4ed18",
     "semantic_hash": ""
   },
   "content/enriched/decorators.json": {
@@ -90,15 +90,15 @@
     "semantic_hash": ""
   },
   "content/enriched/dict-methods.json": {
-    "mtime": 1792159178.5689063,
-    "seen": 1792160669.9343853,
-    "ast_hash": "91ca0172770fbcc6484bef9b9f584659",
+    "mtime": 1792340039.969013,
+    "seen": 1792342531.66129,
+    "ast_hash": "105ff1584a1211ce332ad676ec700e7b",
     "semantic_hash": ""
   },
   "content/enriched/dictionaries.json": {
-    "mtime": 1792159178.5723655,
-    "seen": 1792160669.9343865,
-    "ast_hash": "795e213d97f2415f629d36b91ede809a",
+    "mtime": 1792340039.9799378,
+    "seen": 1792342531.6612911,
+    "ast_hash": "d38ea208b0963a8cf64acd7efa2d8d13",
     "semantic_hash": ""
   },
   "content/enriched/dunder-methods.json": {
@@ -120,27 +120,27 @@
     "semantic_hash": ""
   },
   "content/enriched/errors-exceptions.json": {
-    "mtime": 1792157074.9439554,
-    "seen": 1792160669.9343915,
-    "ast_hash": "3aa6790e7d2dcd7823434c31be39e850",
+    "mtime": 1792340040.019614,
+    "seen": 1792342531.6612961,
+    "ast_hash": "5d9be30ceefc174525392b9ce2fe1b56",
     "semantic_hash": ""
   },
   "content/enriched/file-handling.json": {
-    "mtime": 1792157074.946881,
-    "seen": 1792160669.9343927,
-    "ast_hash": "57f7a3ade9727388499fba1644e940b5",
+    "mtime": 1792340040.0304322,
+    "seen": 1792342531.6612968,
+    "ast_hash": "82ae2f2eda20c9158f57ea58851af992",
     "semantic_hash": ""
   },
   "content/enriched/first-program.json": {
-    "mtime": 1792159178.5807137,
-    "seen": 1792160669.934394,
-    "ast_hash": "e30b73237eb610192a4f1b0f7456c431",
+    "mtime": 1792340040.0427616,
+    "seen": 1792342531.661298,
+    "ast_hash": "b0b0b86042aed83548a304063d1355f5",
     "semantic_hash": ""
   },
   "content/enriched/for-loop.json": {
-    "mtime": 1792159178.5846603,
-    "seen": 1792160669.9343946,
-    "ast_hash": "7f5afd4aa1e123f0b4b347c788eabaf3",
+    "mtime": 1792340040.064515,
+    "seen": 1792342531.6612988,
+    "ast_hash": "cd960945b77f1ff424269f2461dfbc0e",
     "semantic_hash": ""
   },
   "content/enriched/function-arguments.json": {
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "content/enriched/functions.json": {
-    "mtime": 1792157074.9577138,
-    "seen": 1792160669.934397,
-    "ast_hash": "524cb51b107bc017e1e342c642a52474",
+    "mtime": 1792340040.0965252,
+    "seen": 1792342531.6613007,
+    "ast_hash": "f06a7af1d1026ded732f93bfc607ba48",
     "semantic_hash": ""
   },
   "content/enriched/generator-expressions.json": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "content/enriched/if-else.json": {
-    "mtime": 1792159178.5939846,
-    "seen": 1792160669.9344,
-    "ast_hash": "9f0a30d6ba15480c35fc04eeb03bdf62",
+    "mtime": 1792340040.1210575,
+    "seen": 1792342531.6613042,
+    "ast_hash": "e3dc8fc5643a60cee3a4214d109cc4ab",
     "semantic_hash": ""
   },
   "content/enriched/inheritance.json": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "content/enriched/input-output.json": {
-    "mtime": 1792159178.6003795,
-    "seen": 1792160669.9344025,
-    "ast_hash": "4ff4f8a79b43ba6c7be3685d667f6773",
+    "mtime": 1792340040.14439,
+    "seen": 1792342531.6613076,
+    "ast_hash": "b8866252a6110484fe2053adc57741c6",
     "semantic_hash": ""
   },
   "content/enriched/introspection.json": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "content/enriched/itertools-tools.json": {
-    "mtime": 1792157074.976293,
-    "seen": 1792160669.9344053,
-    "ast_hash": "1e3e41e3c5d031c0e0be62e57cb4e897",
+    "mtime": 1792340040.1680765,
+    "seen": 1792342531.6613107,
+    "ast_hash": "f5e9ca3e675f842a0293d10784b7a264",
     "semantic_hash": ""
   },
   "content/enriched/json-handling.json": {
@@ -222,15 +222,15 @@
     "semantic_hash": ""
   },
   "content/enriched/list-algorithms.json": {
-    "mtime": 1792159178.609703,
-    "seen": 1792160669.9344087,
-    "ast_hash": "574f198f8a6ab0917c69b6f48b2e5d35",
+    "mtime": 1792340040.1983593,
+    "seen": 1792342531.6613135,
+    "ast_hash": "de0ef3724ae271919bf424868b34d1b3",
     "semantic_hash": ""
   },
   "content/enriched/lists.json": {
-    "mtime": 1792159178.6151204,
-    "seen": 1792160669.9344096,
-    "ast_hash": "b2b124dd2aeee792924d7bfa9dadf23c",
+    "mtime": 1792340040.2207015,
+    "seen": 1792342531.6613142,
+    "ast_hash": "a5b0b1250a99eea6a954d4da23ff6c12",
     "semantic_hash": ""
   },
   "content/enriched/map-filter-reduce.json": {
@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "content/enriched/nested-data-structures.json": {
-    "mtime": 1792157074.996535,
-    "seen": 1792160669.934415,
-    "ast_hash": "3436652269bcccd85933e486b085b2b8",
+    "mtime": 1792340040.266157,
+    "seen": 1792342531.6613197,
+    "ast_hash": "faf91c0ba7e124988c1e20369660e1cf",
     "semantic_hash": ""
   },
   "content/enriched/oop-classes.json": {
@@ -270,15 +270,15 @@
     "semantic_hash": ""
   },
   "content/enriched/operator-precedence.json": {
-    "mtime": 1792159178.6273768,
-    "seen": 1792160669.934417,
-    "ast_hash": "9a1d32bb61cb69aec4fb7770e95dea75",
+    "mtime": 1792340040.292475,
+    "seen": 1792342531.6613233,
+    "ast_hash": "f514418fad6863fd79179e8f406d154a",
     "semantic_hash": ""
   },
   "content/enriched/operators.json": {
-    "mtime": 1792159178.631821,
-    "seen": 1792160669.9344177,
-    "ast_hash": "2f8ae3ef1d98bb716dbd8fb82f831614",
+    "mtime": 1792340040.300478,
+    "seen": 1792342531.6613247,
+    "ast_hash": "b3ed173ae6ce7a708675c51638c6d53e",
     "semantic_hash": ""
   },
   "content/enriched/pathlib-files.json": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "content/enriched/project-password-generator.json": {
-    "mtime": 1792157075.0220547,
-    "seen": 1792160669.934426,
-    "ast_hash": "6baf69a1b473323ce22499513233eed5",
+    "mtime": 1792340040.367486,
+    "seen": 1792342531.6613352,
+    "ast_hash": "7bffdedf45782007e97a12f67368eabc",
     "semantic_hash": ""
   },
   "content/enriched/project-tip-calculator.json": {
@@ -378,15 +378,15 @@
     "semantic_hash": ""
   },
   "content/enriched/scope-recursion.json": {
-    "mtime": 1792157075.0422108,
-    "seen": 1792160669.9344332,
-    "ast_hash": "bc252f44ff06c13e09f8af93800ddbb5",
+    "mtime": 1792340040.4437847,
+    "seen": 1792342531.6613436,
+    "ast_hash": "a23a44e28393c99fcbea374f4e5c4a6b",
     "semantic_hash": ""
   },
   "content/enriched/sets-dicts.json": {
-    "mtime": 1792159178.65687,
-    "seen": 1792160669.9344344,
-    "ast_hash": "b730dfa611204c8f7ecd39ba5b4c54f4",
+    "mtime": 1792340040.4517555,
+    "seen": 1792342531.6613445,
+    "ast_hash": "7a0a700cc18e8f2789b85825825a3c3b",
     "semantic_hash": ""
   },
   "content/enriched/sets.json": {
@@ -396,27 +396,27 @@
     "semantic_hash": ""
   },
   "content/enriched/specialized-collections.json": {
-    "mtime": 1792157075.0505693,
-    "seen": 1792160669.9344358,
-    "ast_hash": "13ab5f49e41c7dc477ad1d88cab28661",
+    "mtime": 1792340040.471015,
+    "seen": 1792342531.6613467,
+    "ast_hash": "ca9b21ca58b8bca43dc42d28702de9a1",
     "semantic_hash": ""
   },
   "content/enriched/string-methods.json": {
-    "mtime": 1792159178.6617515,
-    "seen": 1792160669.9344368,
-    "ast_hash": "353edc7dd42c0bdd5a1ec31977ee81ed",
+    "mtime": 1792340040.482004,
+    "seen": 1792342531.6613476,
+    "ast_hash": "ffb9da45adb74223adc59eff604d5d94",
     "semantic_hash": ""
   },
   "content/enriched/strings.json": {
-    "mtime": 1792159178.6661959,
-    "seen": 1792160669.9344375,
-    "ast_hash": "4a5a08ddf74246c2eaaca00e0e407e55",
+    "mtime": 1792340040.492582,
+    "seen": 1792342531.6613483,
+    "ast_hash": "7343c73896f080f2ae7f7a79005bc607",
     "semantic_hash": ""
   },
   "content/enriched/syntax-comments.json": {
-    "mtime": 1792159178.6701012,
-    "seen": 1792160669.9344385,
-    "ast_hash": "5d2aa888a80d5a23b0d07ec827335598",
+    "mtime": 1792340040.50383,
+    "seen": 1792342531.661349,
+    "ast_hash": "91b33009e3602bd7c2b9429050e25d64",
     "semantic_hash": ""
   },
   "content/enriched/try-except-blocks.json": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "content/enriched/tuples.json": {
-    "mtime": 1792159178.6755195,
-    "seen": 1792160669.9344401,
-    "ast_hash": "c3c8b4ebad672e96799d349096e67dcb",
+    "mtime": 1792340040.5209224,
+    "seen": 1792342531.661351,
+    "ast_hash": "f177c3c6f5d405a48ddae85a32144d5f",
     "semantic_hash": ""
   },
   "content/enriched/type-annotations.json": {
@@ -438,27 +438,27 @@
     "semantic_hash": ""
   },
   "content/enriched/variable-arguments.json": {
-    "mtime": 1792157075.0618784,
-    "seen": 1792160669.9344418,
-    "ast_hash": "71c8d17ac83f35eb57d55774e537704f",
+    "mtime": 1792340040.5379474,
+    "seen": 1792342531.661353,
+    "ast_hash": "4bc2c3877348d79138f64bcb7c2420d9",
     "semantic_hash": ""
   },
   "content/enriched/variables-constants.json": {
-    "mtime": 1792159178.6829228,
-    "seen": 1792160669.9344428,
-    "ast_hash": "380a74dbc244abc8b44a0eb7478e76d7",
+    "mtime": 1792340040.5476646,
+    "seen": 1792342531.6613545,
+    "ast_hash": "b9de31c52f0fd56fc5912f9237bbb30b",
     "semantic_hash": ""
   },
   "content/enriched/what-is-python.json": {
-    "mtime": 1791619176.7483344,
-    "seen": 1791619736.5801697,
-    "ast_hash": "3025e912fa6a19547c639159cc707551",
+    "mtime": 1792340040.5578117,
+    "seen": 1792342531.6613553,
+    "ast_hash": "0b862c683976fee5c7d8e942425b57d4",
     "semantic_hash": ""
   },
   "content/enriched/while-break-continue.json": {
-    "mtime": 1792159178.6893282,
-    "seen": 1792160669.934522,
-    "ast_hash": "4473627fc799e6b87e0df7c7849a2d7e",
+    "mtime": 1792340040.5673993,
+    "seen": 1792342531.6613562,
+    "ast_hash": "390efe2464fef522d7d1956e555e30f0",
     "semantic_hash": ""
   },
   "content/lessons/assert-defensive.json": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "content/lessons/comprehensions.json": {
-    "mtime": 1792159178.551232,
-    "seen": 1792160669.9345908,
-    "ast_hash": "2c5f5adec494fcabbbb76e3475ded0ad",
+    "mtime": 1792340040.6108003,
+    "seen": 1792342531.66136,
+    "ast_hash": "788168c3801a78d0da0f8936ad091bf3",
     "semantic_hash": ""
   },
   "content/lessons/context-managers.json": {
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "content/lessons/data-types-conversion.json": {
-    "mtime": 1792159178.562511,
-    "seen": 1792160669.934596,
-    "ast_hash": "aba0e495a64f097db4a12407e09858a3",
+    "mtime": 1792340040.667873,
+    "seen": 1792342531.661365,
+    "ast_hash": "007ee56e78a83b27d30668f4e9b2b701",
     "semantic_hash": ""
   },
   "content/lessons/datetime-dates.json": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "content/lessons/datetime-parsing.json": {
-    "mtime": 1792157074.9291792,
-    "seen": 1792160669.934598,
-    "ast_hash": "d5e2209967e0b7f25f6b10e06de2a68a",
+    "mtime": 1792340040.6893115,
+    "seen": 1792342531.6613667,
+    "ast_hash": "86ca3f8ac34bbc86c22600d48cb82d50",
     "semantic_hash": ""
   },
   "content/lessons/decorators.json": {
@@ -522,15 +522,15 @@
     "semantic_hash": ""
   },
   "content/lessons/dict-methods.json": {
-    "mtime": 1792159178.5689063,
-    "seen": 1792160669.9345996,
-    "ast_hash": "02f1fa56762fed3fed1d36558131a2d9",
+    "mtime": 1792340040.7212903,
+    "seen": 1792342531.661369,
+    "ast_hash": "209cf94dbf789be32f4c7a12ae024d7b",
     "semantic_hash": ""
   },
   "content/lessons/dictionaries.json": {
-    "mtime": 1792159178.57086,
-    "seen": 1792160669.9346004,
-    "ast_hash": "357a5dd1f183242e1ef52bd4bb8ae6f6",
+    "mtime": 1792340040.7413132,
+    "seen": 1792342531.6613698,
+    "ast_hash": "2b771f966eb4b352e195b96dfef89d95",
     "semantic_hash": ""
   },
   "content/lessons/dunder-methods.json": {
@@ -552,27 +552,27 @@
     "semantic_hash": ""
   },
   "content/lessons/errors-exceptions.json": {
-    "mtime": 1792157074.9439554,
-    "seen": 1792160669.9346044,
-    "ast_hash": "96a7abf90bba8405b30944551c3191c5",
+    "mtime": 1792340040.7992973,
+    "seen": 1792342531.6613736,
+    "ast_hash": "dd543a68900ba2fb6d3b4ac10ed98970",
     "semantic_hash": ""
   },
   "content/lessons/file-handling.json": {
-    "mtime": 1792157074.945905,
-    "seen": 1792160669.9346054,
-    "ast_hash": "6b5281f4c236b7a98265c3d181f73caa",
+    "mtime": 1792340040.8168108,
+    "seen": 1792342531.6613748,
+    "ast_hash": "1f97c3e071374643c8c599c4279f142e",
     "semantic_hash": ""
   },
   "content/lessons/first-program.json": {
-    "mtime": 1792159178.5807137,
-    "seen": 1792160669.9346066,
-    "ast_hash": "a1be3de47d8f42491fea191e0330cdcf",
+    "mtime": 1792340040.847058,
+    "seen": 1792342531.6613755,
+    "ast_hash": "56956e3a6a8c35b3e36ffcce040f1810",
     "semantic_hash": ""
   },
   "content/lessons/for-loop.json": {
-    "mtime": 1792159178.5846603,
-    "seen": 1792160669.9346075,
-    "ast_hash": "06ea3f0400109f20647bb92eb799661f",
+    "mtime": 1792340040.880469,
+    "seen": 1792342531.6613765,
+    "ast_hash": "cefa34b7eef9a09b0c080d80ded06902",
     "semantic_hash": ""
   },
   "content/lessons/function-arguments.json": {
@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "content/lessons/functions.json": {
-    "mtime": 1792157074.9577138,
-    "seen": 1792160669.9346097,
-    "ast_hash": "7ab885aa2cf382814f24e7f32c81f6b4",
+    "mtime": 1792340040.9436793,
+    "seen": 1792342531.6613784,
+    "ast_hash": "feada5c6848db2621fcec3f7a845aa2f",
     "semantic_hash": ""
   },
   "content/lessons/generator-expressions.json": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "content/lessons/if-else.json": {
-    "mtime": 1792159178.5930076,
-    "seen": 1792160669.9346128,
-    "ast_hash": "d931eec5f3b1375a26f9a8499e8ef5a2",
+    "mtime": 1792340040.982788,
+    "seen": 1792342531.6613815,
+    "ast_hash": "168f3cf447ca828afd871d2ba4a8ecd7",
     "semantic_hash": ""
   },
   "content/lessons/inheritance.json": {
@@ -618,9 +618,9 @@
     "semantic_hash": ""
   },
   "content/lessons/input-output.json": {
-    "mtime": 1792159178.599402,
-    "seen": 1792160669.9346154,
-    "ast_hash": "f2f30231bf560a3fe2d1b249c1cdf86b",
+    "mtime": 1792340041.033416,
+    "seen": 1792342531.661385,
+    "ast_hash": "19d1e853b3b370bcb0b8c217814292de",
     "semantic_hash": ""
   },
   "content/lessons/introspection.json": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "content/lessons/itertools-tools.json": {
-    "mtime": 1792157074.976293,
-    "seen": 1792160669.9346178,
-    "ast_hash": "c1cc3867b748d779d5fc358bac731841",
+    "mtime": 1792340041.0912461,
+    "seen": 1792342531.6613898,
+    "ast_hash": "fe2232df9f86b58013df2c1c69203367",
     "semantic_hash": ""
   },
   "content/lessons/json-handling.json": {
@@ -654,15 +654,15 @@
     "semantic_hash": ""
   },
   "content/lessons/list-algorithms.json": {
-    "mtime": 1792159178.6087236,
-    "seen": 1792160669.9346204,
-    "ast_hash": "35366f35ee675e93ae24c63d71006ee4",
+    "mtime": 1792340041.1457343,
+    "seen": 1792342531.661394,
+    "ast_hash": "c9b17890402fd40bdcb0d9df466d45b9",
     "semantic_hash": ""
   },
   "content/lessons/lists.json": {
-    "mtime": 1792159178.6151204,
-    "seen": 1792160669.934621,
-    "ast_hash": "8d393940f9156ff86cf68e15bc7cde5e",
+    "mtime": 1792340041.1979523,
+    "seen": 1792342531.6613946,
+    "ast_hash": "bba72acf63202ce652add8655474fcf1",
     "semantic_hash": ""
   },
   "content/lessons/map-filter-reduce.json": {
@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   "content/lessons/nested-data-structures.json": {
-    "mtime": 1792157074.996535,
-    "seen": 1792160669.9346256,
-    "ast_hash": "c98a611c6840d8176780757a959b846f",
+    "mtime": 1792340041.27609,
+    "seen": 1792342531.6613996,
+    "ast_hash": "9b43da496c626bb8698a7c99f002ed67",
     "semantic_hash": ""
   },
   "content/lessons/oop-classes.json": {
@@ -702,15 +702,15 @@
     "semantic_hash": ""
   },
   "content/lessons/operator-precedence.json": {
-    "mtime": 1792159178.6263993,
-    "seen": 1792160669.934627,
-    "ast_hash": "23100fa4e3df1b620e103c91954a0183",
+    "mtime": 1792340041.3383622,
+    "seen": 1792342531.6614015,
+    "ast_hash": "63a097c8efa2d0feeef0b2ddb3efcebb",
     "semantic_hash": ""
   },
   "content/lessons/operators.json": {
-    "mtime": 1792159178.630836,
-    "seen": 1792160669.9346278,
-    "ast_hash": "34c5829be220b4e59cfdb6f4bf60d6e4",
+    "mtime": 1792340041.3570435,
+    "seen": 1792342531.6614025,
+    "ast_hash": "f12f79082f05c4515cef41b446b5d3f5",
     "semantic_hash": ""
   },
   "content/lessons/pathlib-files.json": {
@@ -762,9 +762,9 @@
     "semantic_hash": ""
   },
   "content/lessons/project-password-generator.json": {
-    "mtime": 1792157075.0220547,
-    "seen": 1792160669.9346364,
-    "ast_hash": "8d497f6c1c81665ea64e80018b304771",
+    "mtime": 1792340041.462571,
+    "seen": 1792342531.6614199,
+    "ast_hash": "1d65547a5904af29b0859d6cd5bfa958",
     "semantic_hash": ""
   },
   "content/lessons/project-tip-calculator.json": {
@@ -810,15 +810,15 @@
     "semantic_hash": ""
   },
   "content/lessons/scope-recursion.json": {
-    "mtime": 1792157075.0422108,
-    "seen": 1792160669.9346437,
-    "ast_hash": "34f840fdde900d6d6b7bfa8988cad0ef",
+    "mtime": 1792340041.5447688,
+    "seen": 1792342531.661428,
+    "ast_hash": "3145d7a10c1e9c01bdb9393852bc36bb",
     "semantic_hash": ""
   },
   "content/lessons/sets-dicts.json": {
-    "mtime": 1792159178.65687,
-    "seen": 1792160669.9346442,
-    "ast_hash": "078aa638c75289c2692103411aae96a2",
+    "mtime": 1792340041.5625067,
+    "seen": 1792342531.661429,
+    "ast_hash": "b712de699dd3408b2e0652d47ed896b2",
     "semantic_hash": ""
   },
   "content/lessons/sets.json": {
@@ -828,27 +828,27 @@
     "semantic_hash": ""
   },
   "content/lessons/specialized-collections.json": {
-    "mtime": 1792157075.0495894,
-    "seen": 1792160669.9346461,
-    "ast_hash": "7e355d4af7d5bd6f5484b2d80dd92247",
+    "mtime": 1792340041.5888016,
+    "seen": 1792342531.6614308,
+    "ast_hash": "d067616289be0bf8094d3fd807c66577",
     "semantic_hash": ""
   },
   "content/lessons/string-methods.json": {
-    "mtime": 1792159178.6617515,
-    "seen": 1792160669.934647,
-    "ast_hash": "37decaccdb2ae4baff9af64697a6b5fc",
+    "mtime": 1792340041.607584,
+    "seen": 1792342531.6614318,
+    "ast_hash": "09879158b6e0a24f94ecf3adf56ba56d",
     "semantic_hash": ""
   },
   "content/lessons/strings.json": {
-    "mtime": 1792159178.6661959,
-    "seen": 1792160669.9346478,
-    "ast_hash": "ae461da2b2a4315b903c65a4202f4567",
+    "mtime": 1792340041.6294122,
+    "seen": 1792342531.6614327,
+    "ast_hash": "1070ab06714ea341d8eac541ddbd89f1",
     "semantic_hash": ""
   },
   "content/lessons/syntax-comments.json": {
-    "mtime": 1792159178.6701012,
-    "seen": 1792160669.934649,
-    "ast_hash": "fe2c514a3bf97371148d394f20a9ff0e",
+    "mtime": 1792340041.6785214,
+    "seen": 1792342531.6614337,
+    "ast_hash": "b181bdd0908a4d6908d96edb4c3c8b66",
     "semantic_hash": ""
   },
   "content/lessons/try-except-blocks.json": {
@@ -858,9 +858,9 @@
     "semantic_hash": ""
   },
   "content/lessons/tuples.json": {
-    "mtime": 1792159178.6755195,
-    "seen": 1792160669.9346507,
-    "ast_hash": "cb910686198120da63dc82fc3e15cd45",
+    "mtime": 1792340041.7130587,
+    "seen": 1792342531.6614354,
+    "ast_hash": "6135382ff6a0c7a2db114cebe87bf377",
     "semantic_hash": ""
   },
   "content/lessons/type-annotations.json": {
@@ -870,33 +870,33 @@
     "semantic_hash": ""
   },
   "content/lessons/variable-arguments.json": {
-    "mtime": 1792157075.0608952,
-    "seen": 1792160669.9346526,
-    "ast_hash": "1ac7fe77a9887bb5b64fdb1ba61061c0",
+    "mtime": 1792340041.74802,
+    "seen": 1792342531.6614375,
+    "ast_hash": "0630f1d94a7dfbf5ed0159ec63e5e90a",
     "semantic_hash": ""
   },
   "content/lessons/variables-constants.json": {
-    "mtime": 1792159178.6819177,
-    "seen": 1792160669.9346538,
-    "ast_hash": "fe0a69dd79a81eb8a5a72e77560475c5",
+    "mtime": 1792340041.7657654,
+    "seen": 1792342531.6614385,
+    "ast_hash": "72b7b845a70b4aa3040820b91122195b",
     "semantic_hash": ""
   },
   "content/lessons/what-is-python.json": {
-    "mtime": 1791578152.454817,
-    "seen": 1791578621.2182558,
-    "ast_hash": "7fcb6cadcc814041a2c72c658032bb1d",
+    "mtime": 1792340041.784674,
+    "seen": 1792342531.6614394,
+    "ast_hash": "43e45344dd71dfd65f8991a983e3af67",
     "semantic_hash": ""
   },
   "content/lessons/while-break-continue.json": {
-    "mtime": 1792159178.6893282,
-    "seen": 1792160669.9347222,
-    "ast_hash": "ca7fd066d1e11d76e15f7a4eaaee43a9",
+    "mtime": 1792340041.8057444,
+    "seen": 1792342531.6614404,
+    "ast_hash": "b1387e598d00272fedd2ca889ea0ec71",
     "semantic_hash": ""
   },
   "content/m1.json": {
-    "mtime": 1792159185.3636081,
-    "seen": 1792160669.9347239,
-    "ast_hash": "dc6198c866483d1ec480d49a1781a4ff",
+    "mtime": 1792340041.8389778,
+    "seen": 1792342531.6614413,
+    "ast_hash": "f3ec738dcc99900d4b3f3d4351f591ef",
     "semantic_hash": ""
   },
   "content/m10.json": {
@@ -918,27 +918,27 @@
     "semantic_hash": ""
   },
   "content/m2.json": {
-    "mtime": 1792159185.3857305,
-    "seen": 1792160669.934728,
-    "ast_hash": "afda4b2c9e6178ad7ba5587b3cc45984",
+    "mtime": 1792340041.9163544,
+    "seen": 1792342531.6614454,
+    "ast_hash": "495edab5415d0d8feaf99d71e051aae2",
     "semantic_hash": ""
   },
   "content/m3.json": {
-    "mtime": 1792159185.4083407,
-    "seen": 1792160669.9347289,
-    "ast_hash": "3b1125b13bda5e109f39a6683e32cf4c",
+    "mtime": 1792340042.044809,
+    "seen": 1792342531.661446,
+    "ast_hash": "85d5f1226fde076400486f511ccd10bc",
     "semantic_hash": ""
   },
   "content/m4.json": {
-    "mtime": 1792159185.425056,
-    "seen": 1792160669.9347303,
-    "ast_hash": "277bcab83368684caa6f4fbad0af75fd",
+    "mtime": 1792340042.0654259,
+    "seen": 1792342531.6614468,
+    "ast_hash": "6936bf472578403963a699b7f9f3a426",
     "semantic_hash": ""
   },
   "content/m5.json": {
-    "mtime": 1792159185.434375,
-    "seen": 1792160669.9347312,
-    "ast_hash": "81b2ae967d0a1e5b86f3e070b72482e6",
+    "mtime": 1792340042.0893629,
+    "seen": 1792342531.6614478,
+    "ast_hash": "41b0f6b679324cc84d010256cfa215d8",
     "semantic_hash": ""
   },
   "content/m6.json": {
@@ -948,15 +948,15 @@
     "semantic_hash": ""
   },
   "content/m7.json": {
-    "mtime": 1792159185.4535592,
-    "seen": 1792160669.934733,
-    "ast_hash": "3dfe405c3ff35ddd5eb2bd4980a384c8",
+    "mtime": 1792340042.1235807,
+    "seen": 1792342531.6614494,
+    "ast_hash": "3122dfaf3b36c27dc7744674a70f66ee",
     "semantic_hash": ""
   },
   "content/m8.json": {
-    "mtime": 1792159185.4658122,
-    "seen": 1792160669.934734,
-    "ast_hash": "8a6921193999aac36fbab463ac91ef81",
+    "mtime": 1792340042.1321104,
+    "seen": 1792342531.6614501,
+    "ast_hash": "1d91567343b16b7af09aa0c8b8a75ea3",
     "semantic_hash": ""
   },
   "content/m9.json": {
@@ -966,22 +966,22 @@
     "semantic_hash": ""
   },
   "content/practice.json": {
-    "mtime": 1790273983.0910664,
-    "seen": 1790398724.8080313,
-    "ast_hash": "44e122889238f1c7b1ec8455b8ccfde9",
-    "semantic_hash": "44e122889238f1c7b1ec8455b8ccfde9"
+    "mtime": 1792340042.1559608,
+    "seen": 1792342531.6614523,
+    "ast_hash": "c1dacdf1421103c265ff555e703c55f3",
+    "semantic_hash": ""
   },
   "content/practice2.json": {
-    "mtime": 1790273983.0910664,
-    "seen": 1790398724.808032,
-    "ast_hash": "32cf1264b38f12a2f2f55089bd37a2f3",
-    "semantic_hash": "32cf1264b38f12a2f2f55089bd37a2f3"
+    "mtime": 1792340042.166983,
+    "seen": 1792342531.661453,
+    "ast_hash": "4c0e4d88426049485e7b173f5f27d5c2",
+    "semantic_hash": ""
   },
   "content/practice3.json": {
-    "mtime": 1790273983.092077,
-    "seen": 1790398724.808033,
-    "ast_hash": "a577b5a3f46b79bae27383d6e6a5b330",
-    "semantic_hash": "a577b5a3f46b79bae27383d6e6a5b330"
+    "mtime": 1792340042.2000463,
+    "seen": 1792342531.6614537,
+    "ast_hash": "4b8f27204f868cfc573d2f3337bbb273",
+    "semantic_hash": ""
   },
   "content/quizzes/assert-defensive.json": {
     "mtime": 1790273983.093059,
@@ -1032,10 +1032,10 @@
     "semantic_hash": "eb6a8522ccfefb09fb4ee8cb865aba56"
   },
   "content/quizzes/datetime-parsing.json": {
-    "mtime": 1790273983.0950458,
-    "seen": 1790398724.8080397,
-    "ast_hash": "11b4dc94b3f380fcc0ca2144e86e65c6",
-    "semantic_hash": "11b4dc94b3f380fcc0ca2144e86e65c6"
+    "mtime": 1792340042.2784622,
+    "seen": 1792342531.6614633,
+    "ast_hash": "58258c8fd38c8db58fba5c13ce6ad2b8",
+    "semantic_hash": ""
   },
   "content/quizzes/decorators.json": {
     "mtime": 1790273983.096023,
@@ -1158,10 +1158,10 @@
     "semantic_hash": "9fa8a8b2a5f7c4f1b71b6dfbe78fe0fa"
   },
   "content/quizzes/itertools-tools.json": {
-    "mtime": 1790273983.1009333,
-    "seen": 1790398724.808056,
-    "ast_hash": "cfca22d47d1d9adbcc81376c3e7a362d",
-    "semantic_hash": "cfca22d47d1d9adbcc81376c3e7a362d"
+    "mtime": 1792340042.4586875,
+    "seen": 1792342531.661486,
+    "ast_hash": "c83d9b02479de9e0346b0eb1a2a45e47",
+    "semantic_hash": ""
   },
   "content/quizzes/json-handling.json": {
     "mtime": 1790273983.1009333,
@@ -1362,10 +1362,10 @@
     "semantic_hash": "250a90096cc6f885f215a69bdedc8e75"
   },
   "content/quizzes/strings.json": {
-    "mtime": 1790273983.1073542,
-    "seen": 1790398724.808084,
-    "ast_hash": "af85f651fb295f9bece4741fdb6ab88a",
-    "semantic_hash": "af85f651fb295f9bece4741fdb6ab88a"
+    "mtime": 1792340042.7419937,
+    "seen": 1792342531.6615198,
+    "ast_hash": "7f9f8aa8ae553c169dcacbf512d909b9",
+    "semantic_hash": ""
   },
   "content/quizzes/syntax-comments.json": {
     "mtime": 1790273983.1073542,
@@ -1416,16 +1416,16 @@
     "semantic_hash": "ae09d3b9e3c8855cf5155ab5eddd544d"
   },
   "content/reference/builtin.json": {
-    "mtime": 1790273983.1093073,
-    "seen": 1790398724.8080912,
-    "ast_hash": "b61bd1febbd5b81cce88149eddd0f74f",
-    "semantic_hash": "b61bd1febbd5b81cce88149eddd0f74f"
+    "mtime": 1792340042.8528957,
+    "seen": 1792342531.6615324,
+    "ast_hash": "6cf9886b87a6550ad71dde6603e17cbb",
+    "semantic_hash": ""
   },
   "content/reference/dict.json": {
-    "mtime": 1790273983.1093073,
-    "seen": 1790398724.8080919,
-    "ast_hash": "4c9968807e625f4601c694375a686a23",
-    "semantic_hash": "4c9968807e625f4601c694375a686a23"
+    "mtime": 1792340042.863904,
+    "seen": 1792342531.661533,
+    "ast_hash": "1614bac9bffd1a079a5cf911e980d530",
+    "semantic_hash": ""
   },
   "content/reference/file.json": {
     "mtime": 1790273983.1138053,
@@ -1434,16 +1434,16 @@
     "semantic_hash": "96f38db8d71e51e4237dc3e46211e64f"
   },
   "content/reference/list.json": {
-    "mtime": 1790273983.1138053,
-    "seen": 1790398724.8080935,
-    "ast_hash": "6ec1c41e42fe16ddb0e3e78b9301ddb8",
-    "semantic_hash": "6ec1c41e42fe16ddb0e3e78b9301ddb8"
+    "mtime": 1792340042.8838189,
+    "seen": 1792342531.6615353,
+    "ast_hash": "3afa90c6e3beb78ef900855a915c56b0",
+    "semantic_hash": ""
   },
   "content/reference/set.json": {
-    "mtime": 1790273983.1138053,
-    "seen": 1790398724.8080943,
-    "ast_hash": "73a7c92c6791ffcc396c06b9f9d51f11",
-    "semantic_hash": "73a7c92c6791ffcc396c06b9f9d51f11"
+    "mtime": 1792340042.8912058,
+    "seen": 1792342531.6615362,
+    "ast_hash": "2e321dbdd3ae9288b59e6bf9507b07ef",
+    "semantic_hash": ""
   },
   "content/reference/string.json": {
     "mtime": 1790273983.1138053,
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "data/curriculum/enriched/m1-basics-enriched.json": {
-    "mtime": 1792159178.6878178,
-    "seen": 1792160669.940233,
-    "ast_hash": "1811224e8699a2318d5794f5c48a387e",
+    "mtime": 1792340042.951571,
+    "seen": 1792342531.6615424,
+    "ast_hash": "a1322d931b3f318783ce5d14e458e1ec",
     "semantic_hash": ""
   },
   "data/curriculum/enriched/m10-protocols-advanced-enriched.json": {
@@ -1500,27 +1500,27 @@
     "semantic_hash": ""
   },
   "data/curriculum/enriched/m2-flow-enriched.json": {
-    "mtime": 1792159178.6912875,
-    "seen": 1792160669.9402378,
-    "ast_hash": "1aacfb8ea677c35dbe5f7c9268a35bd0",
+    "mtime": 1792340043.008815,
+    "seen": 1792342531.661547,
+    "ast_hash": "98d9b2ba4da0de7d411b4c32284f4054",
     "semantic_hash": ""
   },
   "data/curriculum/enriched/m3-data-structures-enriched.json": {
-    "mtime": 1792159178.6774728,
-    "seen": 1792160669.940239,
-    "ast_hash": "df9463fd8ada1cf8b9d07e77ff329f3d",
+    "mtime": 1792340043.1397471,
+    "seen": 1792342531.6615481,
+    "ast_hash": "310ec18beacdd5c45997cd71fd8c9971",
     "semantic_hash": ""
   },
   "data/curriculum/enriched/m4-dictionaries-sets-enriched.json": {
-    "mtime": 1792159178.6578448,
-    "seen": 1792160669.9402401,
-    "ast_hash": "787232f3f40217fb2203cfe7dcdd01f6",
+    "mtime": 1792340043.1724691,
+    "seen": 1792342531.6615489,
+    "ast_hash": "384d8c49290600f056756d9c0d50859b",
     "semantic_hash": ""
   },
   "data/curriculum/enriched/m5-functions-enriched.json": {
-    "mtime": 1792157075.0618784,
-    "seen": 1792160669.9402413,
-    "ast_hash": "dd383c99965fdd53fb95b9248c371384",
+    "mtime": 1792340043.1959262,
+    "seen": 1792342531.6615498,
+    "ast_hash": "408df68a1d61985b28b543772c617d23",
     "semantic_hash": ""
   },
   "data/curriculum/enriched/m6-functional-python-enriched.json": {
@@ -1530,15 +1530,15 @@
     "semantic_hash": ""
   },
   "data/curriculum/enriched/m7-files-data-enriched.json": {
-    "mtime": 1792157075.003403,
-    "seen": 1792160669.9402432,
-    "ast_hash": "9c3f1b81335d131da0d0067826e636a6",
+    "mtime": 1792340043.237805,
+    "seen": 1792342531.661552,
+    "ast_hash": "3b2135233657094c6f64cb97c7e1d5d8",
     "semantic_hash": ""
   },
   "data/curriculum/enriched/m8-next-steps-enriched.json": {
-    "mtime": 1792157075.056955,
-    "seen": 1792160669.940244,
-    "ast_hash": "e41c4111a43dcab7b504e081f21c4b15",
+    "mtime": 1792340043.2540946,
+    "seen": 1792342531.6615527,
+    "ast_hash": "703eb4ccea7840184ec92f599d1a1041",
     "semantic_hash": ""
   },
   "data/curriculum/enriched/m9-oop-enriched.json": {
@@ -1627,8 +1627,8 @@
   },
   "docs/evidence/sbom.all.cdx.json": {
     "mtime": 1790620300.2155354,
-    "seen": 1791996670.1569707,
-    "ast_hash": "",
+    "seen": 1792342531.6615682,
+    "ast_hash": "e46b01edb7a184ab1a6c12bb29e01e31",
     "semantic_hash": ""
   },
   "docs/evidence/sbom.cdx.json": {
@@ -1645,8 +1645,8 @@
   },
   "docs/evidence/v171-accessibility-results.json": {
     "mtime": 1791472279.8774095,
-    "seen": 1791996670.1569738,
-    "ast_hash": "",
+    "seen": 1792342531.6615713,
+    "ast_hash": "89f5db1e12cac4095fe21c411c8d7de6",
     "semantic_hash": ""
   },
   "docs/evidence/v171-bundle.json": {
@@ -1866,10 +1866,10 @@
     "semantic_hash": "52a5542dc78e90694d23d6e7a6a072b2"
   },
   "eslint.config.mjs": {
-    "mtime": 1790398040.9385183,
-    "seen": 1790398724.8081505,
-    "ast_hash": "63e990cb43fffe4a5ed90d47cc78f4cd",
-    "semantic_hash": "63e990cb43fffe4a5ed90d47cc78f4cd"
+    "mtime": 1792340043.9257128,
+    "seen": 1792342531.6616096,
+    "ast_hash": "376561bcb203df27d72cdfeb7d105823",
+    "semantic_hash": ""
   },
   "migrations/0001_initial_schema.sql": {
     "mtime": 1790273983.249473,
@@ -1884,10 +1884,10 @@
     "semantic_hash": "b347359b20bc2883a9f653b44c197d38"
   },
   "migrations/0003_drop_online_heartbeats.sql": {
-    "mtime": 1790273983.249473,
-    "seen": 1790398724.808153,
-    "ast_hash": "0a82661507fa964c5dea8cebefccf738",
-    "semantic_hash": "0a82661507fa964c5dea8cebefccf738"
+    "mtime": 1792340043.9425333,
+    "seen": 1792342531.661613,
+    "ast_hash": "358b34bc65645e5d2c511ed8cbcc0979",
+    "semantic_hash": ""
   },
   "migrations/0004_notifications.sql": {
     "mtime": 1790273983.249473,
@@ -2010,10 +2010,10 @@
     "semantic_hash": "b7e4aa58d01547803c7474b866ea8c05"
   },
   "migrations/0024_first_attempt_quiz_xp.sql": {
-    "mtime": 1790273983.2549253,
-    "seen": 1790398724.808169,
-    "ast_hash": "2e69aa9fdc1e5b427be4ca468f062317",
-    "semantic_hash": "2e69aa9fdc1e5b427be4ca468f062317"
+    "mtime": 1792340044.0635147,
+    "seen": 1792342531.6616333,
+    "ast_hash": "bedbd9824f01f89830dd7b2a38ad9255",
+    "semantic_hash": ""
   },
   "migrations/0025_performance_indexes_2.sql": {
     "mtime": 1790273983.2549253,
@@ -2058,9 +2058,9 @@
     "semantic_hash": ""
   },
   "next.config.ts": {
-    "mtime": 1791511838.9653141,
-    "seen": 1791512286.4021225,
-    "ast_hash": "dae896299a5d1306b61d1e1530534b55",
+    "mtime": 1792259701.3146245,
+    "seen": 1792260195.3292487,
+    "ast_hash": "c1966d331b7ea7624a85db221f5009a4",
     "semantic_hash": ""
   },
   "open-next.config.ts": {
@@ -2136,26 +2136,26 @@
     "semantic_hash": "cf4579b59cf34f5db88c502d900bd5fe"
   },
   "runner/public/frame.mjs": {
-    "mtime": 1791996223.6909058,
-    "seen": 1791996670.1570647,
+    "mtime": 1792336798.6282718,
+    "seen": 1792342531.6616645,
     "ast_hash": "78079034a530fc8e661b994a367f0a2c",
     "semantic_hash": "78079034a530fc8e661b994a367f0a2c"
   },
   "runner/public/output-buffer.mjs": {
-    "mtime": 1791996223.6630895,
-    "seen": 1791996670.1570659,
+    "mtime": 1792336798.5964415,
+    "seen": 1792342531.6616654,
     "ast_hash": "c2eb6d866ad1a7cc136a6ad1a8db2957",
     "semantic_hash": ""
   },
   "runner/public/protocol.mjs": {
-    "mtime": 1791996223.643861,
-    "seen": 1791996670.157067,
+    "mtime": 1792336798.5920265,
+    "seen": 1792342531.6616666,
     "ast_hash": "7552cb21cac4192a85a5660b3ee364f9",
     "semantic_hash": "7552cb21cac4192a85a5660b3ee364f9"
   },
   "runner/public/runtime.mjs": {
-    "mtime": 1791996223.7070198,
-    "seen": 1791996670.157068,
+    "mtime": 1792336798.644328,
+    "seen": 1792342531.6616673,
     "ast_hash": "91ce95363f510cd807a01f2cdcbd134d",
     "semantic_hash": "91ce95363f510cd807a01f2cdcbd134d"
   },
@@ -2232,9 +2232,9 @@
     "semantic_hash": "0a988710fde2071617341edad959bc87"
   },
   "script/apply-ladder-learning.ts": {
-    "mtime": 1792158053.8416343,
-    "seen": 1792160669.9485688,
-    "ast_hash": "e9ab83f62bc53b1431f680c33db6a559",
+    "mtime": 1792340044.275635,
+    "seen": 1792342531.6616805,
+    "ast_hash": "91b3c2249e184ad0f3bf1feb3be14bbf",
     "semantic_hash": ""
   },
   "script/auto-version.mjs": {
@@ -2286,10 +2286,10 @@
     "semantic_hash": ""
   },
   "script/convert-enriched-to-blocks.ts": {
-    "mtime": 1790273983.2753851,
-    "seen": 1790398724.8082106,
-    "ast_hash": "fcb4ce1da8eccaf02c93e8c96efd69e2",
-    "semantic_hash": "fcb4ce1da8eccaf02c93e8c96efd69e2"
+    "mtime": 1792340044.324183,
+    "seen": 1792342531.6616888,
+    "ast_hash": "e95075ab61a999d9eb8fa3e7d40f05cd",
+    "semantic_hash": ""
   },
   "script/coverage-policy.mjs": {
     "mtime": 1790273983.2753851,
@@ -2400,10 +2400,10 @@
     "semantic_hash": "b7a8493a9224eb181acf5de0b9d94eaa"
   },
   "script/render-release-codebook.py": {
-    "mtime": 1790324436.1902344,
-    "seen": 1790398724.808226,
-    "ast_hash": "48151d21d579a9559c747c078d2a0ef5",
-    "semantic_hash": "48151d21d579a9559c747c078d2a0ef5"
+    "mtime": 1792340044.426686,
+    "seen": 1792342531.6617093,
+    "ast_hash": "7784260e10a997af641473aa00229634",
+    "semantic_hash": ""
   },
   "script/scan-secrets.py": {
     "mtime": 1790273983.2788525,
@@ -2442,10 +2442,10 @@
     "semantic_hash": "ec7b1cd0f00eefb9405cfcfc15f830ca"
   },
   "script/seed.ts": {
-    "mtime": 1790273983.2808332,
-    "seen": 1790398724.8082323,
-    "ast_hash": "bf7ccae957b6195110236f4bc840dbb5",
-    "semantic_hash": "bf7ccae957b6195110236f4bc840dbb5"
+    "mtime": 1792340044.489562,
+    "seen": 1792342531.6617174,
+    "ast_hash": "a47da106af9ee44778c8103c72db1311",
+    "semantic_hash": ""
   },
   "script/smoke-runner-assets.mjs": {
     "mtime": 1790273983.2808332,
@@ -2538,9 +2538,9 @@
     "semantic_hash": ""
   },
   "src/app/_logs/page.tsx": {
-    "mtime": 1791647212.9023664,
-    "seen": 1791647813.8711662,
-    "ast_hash": "38727800f3db5587a09d95468d3a094c",
+    "mtime": 1792339951.351589,
+    "seen": 1792342531.6617432,
+    "ast_hash": "5a0bf9869f9e52ddc354d86cff4c17a2",
     "semantic_hash": ""
   },
   "src/app/account/loading.tsx": {
@@ -2550,27 +2550,27 @@
     "semantic_hash": ""
   },
   "src/app/account/page.tsx": {
-    "mtime": 1791647212.4361355,
-    "seen": 1791647813.871168,
-    "ast_hash": "519f67ad2ae81e334ac323676fc6b227",
+    "mtime": 1792339950.5530336,
+    "seen": 1792342531.6617465,
+    "ast_hash": "84b25baefc8a9d602807a03531126292",
     "semantic_hash": ""
   },
   "src/app/achievements/page.tsx": {
-    "mtime": 1791647212.4386468,
-    "seen": 1791647813.871169,
-    "ast_hash": "1d2efca52d311485e60135103860a7db",
+    "mtime": 1792339961.979324,
+    "seen": 1792342531.661748,
+    "ast_hash": "3aaf14a63b2ee163630e8092807ec2c6",
     "semantic_hash": ""
   },
   "src/app/actions/admin.ts": {
-    "mtime": 1790710410.446222,
-    "seen": 1790713144.8270698,
-    "ast_hash": "32e0b451cfdb3960945884bd42b278bc",
+    "mtime": 1792340044.67548,
+    "seen": 1792342531.6617494,
+    "ast_hash": "c2bac53b2beb51ba24c8767ada330519",
     "semantic_hash": ""
   },
   "src/app/actions/auth.ts": {
-    "mtime": 1791511983.5292895,
-    "seen": 1791512286.4070413,
-    "ast_hash": "c1287ef55ced6b5f293ae7b1d8c19a65",
+    "mtime": 1792340044.695263,
+    "seen": 1792342531.6617508,
+    "ast_hash": "c2e6d9d63592a292f3095a74b6b555b8",
     "semantic_hash": ""
   },
   "src/app/actions/feedback.ts": {
@@ -2592,9 +2592,9 @@
     "semantic_hash": "75b9455632b7dfcadc0162811c640643"
   },
   "src/app/actions/learn.ts": {
-    "mtime": 1791477050.9899428,
-    "seen": 1791512286.4072332,
-    "ast_hash": "d32f6c96b809739427f9c5da4cc39e93",
+    "mtime": 1792259730.232824,
+    "seen": 1792260195.3366234,
+    "ast_hash": "efd5bfbd2e3fa3e4dde48903f101c49d",
     "semantic_hash": ""
   },
   "src/app/actions/notifications.ts": {
@@ -2646,9 +2646,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/files/page.tsx": {
-    "mtime": 1791647212.451682,
-    "seen": 1791647813.8711836,
-    "ast_hash": "716d6302a85a3a543ec12311b9bda718",
+    "mtime": 1792340044.9709096,
+    "seen": 1792342531.6617649,
+    "ast_hash": "84e21fbb6d5ffc66f6f8d5baa3998e90",
     "semantic_hash": ""
   },
   "src/app/admin/layout.tsx": {
@@ -2688,9 +2688,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/recovery/page.tsx": {
-    "mtime": 1791647212.4561965,
-    "seen": 1791647813.8711896,
-    "ast_hash": "03fbb37147c29daada5adb3e8e7b54e9",
+    "mtime": 1792340045.0856435,
+    "seen": 1792342531.6617713,
+    "ast_hash": "ef34f1e38c4a2c32a3b6b6428e2f6f20",
     "semantic_hash": ""
   },
   "src/app/admin/reports/page.tsx": {
@@ -2712,9 +2712,9 @@
     "semantic_hash": ""
   },
   "src/app/api/auth/google/callback/route.ts": {
-    "mtime": 1791512013.760052,
-    "seen": 1791512286.4083633,
-    "ast_hash": "9ae0162068447164f64d9cb6c507427b",
+    "mtime": 1792340045.2164693,
+    "seen": 1792342531.6617763,
+    "ast_hash": "1793685736c20026aa5058ed83baaa9d",
     "semantic_hash": ""
   },
   "src/app/api/auth/google/route.ts": {
@@ -2772,15 +2772,15 @@
     "semantic_hash": "b7057070723e1dd65bb1545cabd778aa"
   },
   "src/app/bookmarks/page.tsx": {
-    "mtime": 1791647212.4662154,
-    "seen": 1791647813.8712034,
-    "ast_hash": "1253c039f4d53a09539d113e452f8907",
+    "mtime": 1792339950.5622933,
+    "seen": 1792342531.6617866,
+    "ast_hash": "64944fbd34b2e8d1a42dcdea55e55baa",
     "semantic_hash": ""
   },
   "src/app/certificate/page.tsx": {
-    "mtime": 1791647212.4662154,
-    "seen": 1791647813.8712041,
-    "ast_hash": "283888cad0670489f2301ea87dcc3bbe",
+    "mtime": 1792259730.232824,
+    "seen": 1792260195.3392906,
+    "ast_hash": "0673d98c91a45be2553dddab1741f25c",
     "semantic_hash": ""
   },
   "src/app/certificate/verify/[id]/page.tsx": {
@@ -2820,9 +2820,9 @@
     "semantic_hash": ""
   },
   "src/app/course/page.tsx": {
-    "mtime": 1791647212.4702349,
-    "seen": 1791647813.87121,
-    "ast_hash": "c29380bc10c62bc403ffc9bfed0a7ac3",
+    "mtime": 1792259710.924654,
+    "seen": 1792260195.339705,
+    "ast_hash": "884a408281fe62d613a9d57065429892",
     "semantic_hash": ""
   },
   "src/app/dashboard/loading.tsx": {
@@ -2832,9 +2832,9 @@
     "semantic_hash": ""
   },
   "src/app/dashboard/page.tsx": {
-    "mtime": 1791647212.4732432,
-    "seen": 1791647813.8712118,
-    "ast_hash": "fdbd036013fa0f6cefdf2c9e09b5625a",
+    "mtime": 1792340045.6809373,
+    "seen": 1792342531.6617973,
+    "ast_hash": "0066baab9dd5d21324769d378eba1950",
     "semantic_hash": ""
   },
   "src/app/docs/loading.tsx": {
@@ -2862,9 +2862,9 @@
     "semantic_hash": ""
   },
   "src/app/exam/module/[id]/page.tsx": {
-    "mtime": 1791647212.4752362,
-    "seen": 1791647813.8712158,
-    "ast_hash": "dc059eddbf880e1931c325f679588be5",
+    "mtime": 1792259710.9224331,
+    "seen": 1792260195.340498,
+    "ast_hash": "8821b5015fdc6f6a7cdb039fe0dd69c9",
     "semantic_hash": ""
   },
   "src/app/files/loading.tsx": {
@@ -2904,9 +2904,9 @@
     "semantic_hash": ""
   },
   "src/app/layout.tsx": {
-    "mtime": 1791647212.4787455,
-    "seen": 1791647813.8712223,
-    "ast_hash": "070c693164b84e7a3411dcd079f43b85",
+    "mtime": 1792340045.83313,
+    "seen": 1792342531.6618092,
+    "ast_hash": "a50ce7603fbb2df95ebaa01b1eb69587",
     "semantic_hash": ""
   },
   "src/app/leaderboard/loading.tsx": {
@@ -2916,21 +2916,21 @@
     "semantic_hash": ""
   },
   "src/app/leaderboard/page.tsx": {
-    "mtime": 1791647212.481745,
-    "seen": 1791647813.8712244,
-    "ast_hash": "351c423ca97969ad7ed1c8f94272b1be",
+    "mtime": 1792340045.864524,
+    "seen": 1792342531.661811,
+    "ast_hash": "6d08ad995f362d68d2f8479bc4abb2f1",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/page.tsx": {
-    "mtime": 1791655633.2684836,
-    "seen": 1791655786.7888553,
-    "ast_hash": "3f6818af4debae78458c4b140c40ee5c",
+    "mtime": 1792341930.5655227,
+    "seen": 1792342531.661855,
+    "ast_hash": "0a4319505a72e701b85a08bb1e291f9c",
     "semantic_hash": ""
   },
   "src/app/module/[id]/page.tsx": {
-    "mtime": 1791647212.882166,
-    "seen": 1791647813.8712945,
-    "ast_hash": "00053341c1696a1ac889b9261b86f869",
+    "mtime": 1792259710.8617747,
+    "seen": 1792260195.3484178,
+    "ast_hash": "c06342e941e7aad7ebaf2e72a176b83f",
     "semantic_hash": ""
   },
   "src/app/not-found.tsx": {
@@ -2958,9 +2958,9 @@
     "semantic_hash": "25d8350d99feec0c8d69241b6817152f"
   },
   "src/app/page.tsx": {
-    "mtime": 1792159678.73654,
-    "seen": 1792160669.962274,
-    "ast_hash": "005bd594394090245e942746f9fc9cb9",
+    "mtime": 1792259720.7899234,
+    "seen": 1792260195.3487434,
+    "ast_hash": "daa970f973f31ab4eae9d44aaf50d95c",
     "semantic_hash": ""
   },
   "src/app/playground/loading.tsx": {
@@ -2976,9 +2976,9 @@
     "semantic_hash": ""
   },
   "src/app/practice/[moduleId]/page.tsx": {
-    "mtime": 1791647212.887792,
-    "seen": 1791647813.871302,
-    "ast_hash": "4df8db1c5a01b182d99b63eabecaf5ad",
+    "mtime": 1792259720.7899234,
+    "seen": 1792260195.3489058,
+    "ast_hash": "5c7d37f1045eb8601350eb7c4a9ac37b",
     "semantic_hash": ""
   },
   "src/app/practice/loading.tsx": {
@@ -2994,15 +2994,15 @@
     "semantic_hash": ""
   },
   "src/app/privacy/page.tsx": {
-    "mtime": 1791647212.890798,
-    "seen": 1791647813.8713045,
-    "ast_hash": "d1a90863c2bab26a2b877b381fd0cd11",
+    "mtime": 1792339951.2777433,
+    "seen": 1792342531.6618867,
+    "ast_hash": "6239e2599995506ef9a6ba16492b3f76",
     "semantic_hash": ""
   },
   "src/app/quiz/[lessonId]/page.tsx": {
-    "mtime": 1791647212.891798,
-    "seen": 1791647813.8713052,
-    "ast_hash": "d596cb4f7b16feb8edd440fde51fc05e",
+    "mtime": 1792259720.7899234,
+    "seen": 1792260195.3491223,
+    "ast_hash": "6d689f4bff0c39f691a5598622ae648f",
     "semantic_hash": ""
   },
   "src/app/quizzes/loading.tsx": {
@@ -3012,9 +3012,9 @@
     "semantic_hash": ""
   },
   "src/app/quizzes/page.tsx": {
-    "mtime": 1791647212.893798,
-    "seen": 1791647813.871307,
-    "ast_hash": "84ed203b605ebb4246de67c167fd6c8e",
+    "mtime": 1792340050.4847417,
+    "seen": 1792342531.6618917,
+    "ast_hash": "753b56d0c850ccfdd069907847450202",
     "semantic_hash": ""
   },
   "src/app/reference/[category]/[id]/page.tsx": {
@@ -3048,9 +3048,9 @@
     "semantic_hash": ""
   },
   "src/app/review/page.tsx": {
-    "mtime": 1791647212.896312,
-    "seen": 1791647813.871312,
-    "ast_hash": "e87285abc4f2f80814b447e9d8f4d0a4",
+    "mtime": 1792340050.691992,
+    "seen": 1792342531.661899,
+    "ast_hash": "a655d5b0e3973c3a40e716fdf324e2fa",
     "semantic_hash": ""
   },
   "src/app/robots.ts": {
@@ -3072,9 +3072,9 @@
     "semantic_hash": "8cc89fc928f1521f837c471cb6d6091d"
   },
   "src/app/search/page.tsx": {
-    "mtime": 1791647212.8973105,
-    "seen": 1791647813.8713157,
-    "ast_hash": "9967a3b9fa101b973f4fe3830950690f",
+    "mtime": 1792259710.924654,
+    "seen": 1792260195.3498068,
+    "ast_hash": "326b1ad545fee999ac856d778518ef64",
     "semantic_hash": ""
   },
   "src/app/signin/page.tsx": {
@@ -3090,21 +3090,21 @@
     "semantic_hash": ""
   },
   "src/app/sitemap.ts": {
-    "mtime": 1790398040.968375,
-    "seen": 1790398724.8083167,
-    "ast_hash": "757e038b713241dd5b033f271c0c042d",
-    "semantic_hash": "757e038b713241dd5b033f271c0c042d"
+    "mtime": 1792259710.8529105,
+    "seen": 1792260195.3499348,
+    "ast_hash": "069c3341b0c5b4a7ec99fa9f1f4ce710",
+    "semantic_hash": ""
   },
   "src/app/terms/page.tsx": {
-    "mtime": 1791647212.900375,
-    "seen": 1791647813.871319,
-    "ast_hash": "58227b9060ed544d56dba200e865df29",
+    "mtime": 1792339951.2968175,
+    "seen": 1792342531.661907,
+    "ast_hash": "6bd79328a6846bc6af0fbba79ed4db70",
     "semantic_hash": ""
   },
   "src/app/xp/page.tsx": {
-    "mtime": 1791647212.9023664,
-    "seen": 1791647813.8713198,
-    "ast_hash": "834f8af56287d539de8790772a8eae12",
+    "mtime": 1792339951.3265123,
+    "seen": 1792342531.661908,
+    "ast_hash": "6e13877a7a905472381e7cfa94fe0694",
     "semantic_hash": ""
   },
   "src/components/active-sessions-card.tsx": {
@@ -3210,9 +3210,9 @@
     "semantic_hash": ""
   },
   "src/components/admin-user-actions.tsx": {
-    "mtime": 1791647212.921621,
-    "seen": 1791647813.8713362,
-    "ast_hash": "8ae78499d9796c5fe9f53e24b8961cd7",
+    "mtime": 1792340051.9966588,
+    "seen": 1792342531.6619275,
+    "ast_hash": "2988d105e599cf6c7ed789706c527a75",
     "semantic_hash": ""
   },
   "src/components/auth-form.tsx": {
@@ -3246,9 +3246,9 @@
     "semantic_hash": ""
   },
   "src/components/cheatsheet-timer.tsx": {
-    "mtime": 1791647212.9251173,
-    "seen": 1791647813.8713412,
-    "ast_hash": "c70de90134c1845a8e75c0f2d6f53c4d",
+    "mtime": 1792339951.3717017,
+    "seen": 1792342531.6619334,
+    "ast_hash": "68033633a4506aa708325d415677ced3",
     "semantic_hash": ""
   },
   "src/components/client-date.tsx": {
@@ -3258,9 +3258,9 @@
     "semantic_hash": ""
   },
   "src/components/code.tsx": {
-    "mtime": 1791647212.9306345,
-    "seen": 1791647813.8713443,
-    "ast_hash": "dcf5a45f731cc9b99a72effcdcc5207f",
+    "mtime": 1792340052.4517913,
+    "seen": 1792342531.6619353,
+    "ast_hash": "fa91c3cb618b769e1cc78ce463d91150",
     "semantic_hash": ""
   },
   "src/components/confirm-modal.tsx": {
@@ -3270,9 +3270,9 @@
     "semantic_hash": ""
   },
   "src/components/create-id-benefits-link.tsx": {
-    "mtime": 1791647212.9316347,
-    "seen": 1791647813.871346,
-    "ast_hash": "aeb2dde11f7f373a7bdcaaabdbfd3444",
+    "mtime": 1792339951.3885233,
+    "seen": 1792342531.6619375,
+    "ast_hash": "589b908b6f7f4c81a06dfc26d51e85c2",
     "semantic_hash": ""
   },
   "src/components/crumbs.tsx": {
@@ -3312,9 +3312,9 @@
     "semantic_hash": ""
   },
   "src/components/docs-client.tsx": {
-    "mtime": 1791647212.939658,
-    "seen": 1791647813.8713517,
-    "ast_hash": "c02865fe5ca448b8056fb079106c4204",
+    "mtime": 1792339961.9617546,
+    "seen": 1792342531.6619442,
+    "ast_hash": "ba3ae52bf598045df74fc09120b7576c",
     "semantic_hash": ""
   },
   "src/components/drive-refresh.tsx": {
@@ -3330,9 +3330,9 @@
     "semantic_hash": ""
   },
   "src/components/file-list.tsx": {
-    "mtime": 1791647212.9509332,
-    "seen": 1791647813.8713548,
-    "ast_hash": "1ffe1fbfc65aa5db146f351a717a1d65",
+    "mtime": 1792340053.4721048,
+    "seen": 1792342531.6619477,
+    "ast_hash": "c9fd599512e6571ef425c4efb51c04f8",
     "semantic_hash": ""
   },
   "src/components/file-report-control.tsx": {
@@ -3342,15 +3342,15 @@
     "semantic_hash": ""
   },
   "src/components/file-uploader.tsx": {
-    "mtime": 1791647212.9529338,
-    "seen": 1791647813.8713565,
-    "ast_hash": "cf02ee6049060172695a474a4ec9b5f8",
+    "mtime": 1792340053.6521077,
+    "seen": 1792342531.6619494,
+    "ast_hash": "a8ca98dc48fb8b60df18e37ef442f47d",
     "semantic_hash": ""
   },
   "src/components/flashcard-deck.tsx": {
-    "mtime": 1791647212.9539332,
-    "seen": 1791647813.8713572,
-    "ast_hash": "130c12fd3f4fb02b6363ea84ae768b46",
+    "mtime": 1792340053.735491,
+    "seen": 1792342531.66195,
+    "ast_hash": "c8abe70f06bdae9ded0627e6c152ddbb",
     "semantic_hash": ""
   },
   "src/components/font-size-control.tsx": {
@@ -3402,9 +3402,9 @@
     "semantic_hash": "12481a6fa8ecbfec69cf223e4c19e0ce"
   },
   "src/components/lesson-client.tsx": {
-    "mtime": 1791647212.9629595,
-    "seen": 1791647813.8713646,
-    "ast_hash": "3ae671289860528e3ab5d355eaf29fdd",
+    "mtime": 1792340054.1086082,
+    "seen": 1792342531.6619601,
+    "ast_hash": "dd2beabbc51d627d76e84b4abb944467",
     "semantic_hash": ""
   },
   "src/components/logo.tsx": {
@@ -3426,9 +3426,9 @@
     "semantic_hash": ""
   },
   "src/components/nav-dropdown.tsx": {
-    "mtime": 1791647212.963959,
-    "seen": 1791647813.8713682,
-    "ast_hash": "b528f9ba8b8a7ef1afaba5fd62dc14a5",
+    "mtime": 1792339961.978284,
+    "seen": 1792342531.6619663,
+    "ast_hash": "6fcff817b044339184832ab73b5510e7",
     "semantic_hash": ""
   },
   "src/components/nav-scroll-hide.tsx": {
@@ -3444,9 +3444,9 @@
     "semantic_hash": "4f7f3ef20f9bf81f0de044669bb7a915"
   },
   "src/components/nav.tsx": {
-    "mtime": 1791647212.9674673,
-    "seen": 1791647813.8713717,
-    "ast_hash": "38100d8fa809ff81688205258e59bea1",
+    "mtime": 1792339961.9777775,
+    "seen": 1792342531.6619706,
+    "ast_hash": "28b69b238bcc1862aa3193c3740e0230",
     "semantic_hash": ""
   },
   "src/components/navigation-progress.tsx": {
@@ -3462,21 +3462,21 @@
     "semantic_hash": ""
   },
   "src/components/notes-list.tsx": {
-    "mtime": 1791647212.9686718,
-    "seen": 1791647813.8713741,
-    "ast_hash": "6c7b059c0dc7f1bc8dbe7e5f02191a6f",
+    "mtime": 1792259720.8844233,
+    "seen": 1792260195.3542867,
+    "ast_hash": "cbe62c3cb7d5e3a637fd176e46aa760f",
     "semantic_hash": ""
   },
   "src/components/notification-bell.tsx": {
-    "mtime": 1791647212.9706714,
-    "seen": 1791647813.871375,
-    "ast_hash": "6e022ffb18e1d7215393dab6e199abb1",
+    "mtime": 1792340054.921046,
+    "seen": 1792342531.6619744,
+    "ast_hash": "adbbab6323ff32a444ace0611a7f5dcd",
     "semantic_hash": ""
   },
   "src/components/notifications-page-client.tsx": {
-    "mtime": 1791647212.9726765,
-    "seen": 1791647813.8713758,
-    "ast_hash": "cd8b1c79d4aa40f07c6e45631342db5d",
+    "mtime": 1792339951.4763503,
+    "seen": 1792342531.6619754,
+    "ast_hash": "5bef9302ba6aa99fa72c066d2f1c8698",
     "semantic_hash": ""
   },
   "src/components/page-visit-tracker.tsx": {
@@ -3504,9 +3504,9 @@
     "semantic_hash": ""
   },
   "src/components/playground-client.tsx": {
-    "mtime": 1791647212.980709,
-    "seen": 1791647813.8713803,
-    "ast_hash": "48127c40dcbf11174f10020fd695e67a",
+    "mtime": 1792340055.2520852,
+    "seen": 1792342531.6619804,
+    "ast_hash": "ec3f8f35627c84ef4b82f404f94088a6",
     "semantic_hash": ""
   },
   "src/components/practice.tsx": {
@@ -3528,27 +3528,27 @@
     "semantic_hash": ""
   },
   "src/components/profile-form.tsx": {
-    "mtime": 1791647212.9827123,
-    "seen": 1791647813.8713841,
-    "ast_hash": "bfe1c307cd231fdbb50b762377a9c208",
+    "mtime": 1792339951.495741,
+    "seen": 1792342531.6619875,
+    "ast_hash": "6a3e82bbd16ff4b2d35d29d53aefedad",
     "semantic_hash": ""
   },
   "src/components/python-code.tsx": {
-    "mtime": 1791647227.883679,
-    "seen": 1791647813.8713846,
-    "ast_hash": "6219f5f3b25dac4738d1c49212a3596f",
+    "mtime": 1792340055.4494963,
+    "seen": 1792342531.6619885,
+    "ast_hash": "40358a888404a5dc5418547fde4ee7f0",
     "semantic_hash": ""
   },
   "src/components/quiz-runner.tsx": {
-    "mtime": 1791647212.9867544,
-    "seen": 1791647813.8713853,
-    "ast_hash": "6b5cb273defc5de282bccb72051c088a",
+    "mtime": 1792340055.5349185,
+    "seen": 1792342531.6619895,
+    "ast_hash": "632798839ffdf1534cc57319a65d204f",
     "semantic_hash": ""
   },
   "src/components/quiz.tsx": {
-    "mtime": 1791647212.9890077,
-    "seen": 1791647813.871386,
-    "ast_hash": "53bae0130fdb9a4ab2324053da0b9aee",
+    "mtime": 1792340055.587291,
+    "seen": 1792342531.6619904,
+    "ast_hash": "ab98b8434d54b8ab7de9cb6236609596",
     "semantic_hash": ""
   },
   "src/components/review-session.tsx": {
@@ -3558,10 +3558,10 @@
     "semantic_hash": ""
   },
   "src/components/save-button.tsx": {
-    "mtime": 1790398040.9837391,
-    "seen": 1790398724.8083804,
-    "ast_hash": "ea723f3fe394d2371dd1a3c549b629a3",
-    "semantic_hash": "ea723f3fe394d2371dd1a3c549b629a3"
+    "mtime": 1792339951.5145173,
+    "seen": 1792342531.661992,
+    "ast_hash": "f46fdac91a4b2c1a96870036289c08aa",
+    "semantic_hash": ""
   },
   "src/components/saved-list.tsx": {
     "mtime": 1791647212.990008,
@@ -3624,9 +3624,9 @@
     "semantic_hash": ""
   },
   "src/components/ui.tsx": {
-    "mtime": 1791647213.0050359,
-    "seen": 1791647813.8713965,
-    "ast_hash": "839da749a24475b9f10f722b5373504b",
+    "mtime": 1792340055.940774,
+    "seen": 1792342531.662005,
+    "ast_hash": "6bd7cf1423f9682858358c286488189e",
     "semantic_hash": ""
   },
   "src/components/ui/badge.tsx": {
@@ -3714,9 +3714,9 @@
     "semantic_hash": "f04feaf7286ef2e9150e68063d5bd818"
   },
   "src/components/user-handle.tsx": {
-    "mtime": 1791647213.0050359,
-    "seen": 1791647813.8714094,
-    "ast_hash": "600d7d1579e040af678211e622c44bf8",
+    "mtime": 1792340056.3389554,
+    "seen": 1792342531.6620207,
+    "ast_hash": "820c33facce916fdf1b5a7ae91810500",
     "semantic_hash": ""
   },
   "src/components/user-nav-dropdown.tsx": {
@@ -3726,21 +3726,21 @@
     "semantic_hash": ""
   },
   "src/components/xp-timer-banner.tsx": {
-    "mtime": 1791647213.0060441,
-    "seen": 1791647813.8714108,
-    "ast_hash": "3f2a6b33b060e84b98654f248d15f4f4",
+    "mtime": 1792340056.3786378,
+    "seen": 1792342531.6620226,
+    "ast_hash": "3a54dba50c7509e2eb0965fcff4018c4",
     "semantic_hash": ""
   },
   "src/components/xp-toast.tsx": {
-    "mtime": 1791647213.0085642,
-    "seen": 1791647813.8714118,
-    "ast_hash": "6b3cc1b63716e7c02abf88531e9ee791",
+    "mtime": 1792340056.399935,
+    "seen": 1792342531.6620233,
+    "ast_hash": "ef6d9ee754c5f3a4a47cbed564181273",
     "semantic_hash": ""
   },
   "src/content/bundle.json": {
-    "mtime": 1792159185.8816657,
-    "seen": 1792160669.9716914,
-    "ast_hash": "e69f5b37e64011d30e563e63e98a1200",
+    "mtime": 1792340094.6130219,
+    "seen": 1792342531.6620243,
+    "ast_hash": "102c569ab789ba953d53888634fcaafb",
     "semantic_hash": ""
   },
   "src/content/changelog.backup.json": {
@@ -3756,9 +3756,9 @@
     "semantic_hash": "6a2ccd2b4b9db582ee486255cc31bf6c"
   },
   "src/content/index.ts": {
-    "mtime": 1791655045.4734938,
-    "seen": 1791655786.799734,
-    "ast_hash": "a07960d907be98dee43f74905e7254aa",
+    "mtime": 1792259710.8529105,
+    "seen": 1792260195.3580194,
+    "ast_hash": "40e391282dbb001760f5c29082f11100",
     "semantic_hash": ""
   },
   "src/db/auth-schema.ts": {
@@ -3768,10 +3768,10 @@
     "semantic_hash": "939bf204b633ca4ce856ec050e95fc3c"
   },
   "src/db/client.ts": {
-    "mtime": 1790273983.3547137,
-    "seen": 1790398724.8084085,
-    "ast_hash": "8c304003eb0f5f173a3026788565591f",
-    "semantic_hash": "8c304003eb0f5f173a3026788565591f"
+    "mtime": 1792340059.5669813,
+    "seen": 1792342531.6621015,
+    "ast_hash": "ea9e3ca99809e4aded9ff29ecc4df3d2",
+    "semantic_hash": ""
   },
   "src/db/d1-types.ts": {
     "mtime": 1790273983.3547137,
@@ -3882,10 +3882,10 @@
     "semantic_hash": "978cfe52a7dbf1b8d0a54f62340836d7"
   },
   "src/db/schema.ts": {
-    "mtime": 1790273983.3601253,
-    "seen": 1790398724.8084235,
-    "ast_hash": "066568e5dd5a9ffcfd7db98cbfab73f6",
-    "semantic_hash": "066568e5dd5a9ffcfd7db98cbfab73f6"
+    "mtime": 1792340060.2163124,
+    "seen": 1792342531.662121,
+    "ast_hash": "0a1df1bfd2ad559e90967db0c31856c1",
+    "semantic_hash": ""
   },
   "src/db/storage-schema.ts": {
     "mtime": 1790273983.3601253,
@@ -3948,9 +3948,9 @@
     "semantic_hash": "992dd73f4aadf9529a408578847dab0a"
   },
   "src/lib/achievements.ts": {
-    "mtime": 1791475252.1492631,
-    "seen": 1791512286.4198666,
-    "ast_hash": "2cb479b4c4ecad9cf5b49198b8269e39",
+    "mtime": 1792339961.9788027,
+    "seen": 1792342531.6621315,
+    "ast_hash": "448807e85f80e9b49b3acd68530f6417",
     "semantic_hash": ""
   },
   "src/lib/admin-recovery-grant.ts": {
@@ -3972,9 +3972,9 @@
     "semantic_hash": ""
   },
   "src/lib/assessment.ts": {
-    "mtime": 1791477016.902042,
-    "seen": 1791512286.420057,
-    "ast_hash": "25f58258d5ddc23e2e2622b24e2f0732",
+    "mtime": 1792340060.4475331,
+    "seen": 1792342531.6621354,
+    "ast_hash": "dbab19745ee9bac16ea7983ac9ef2fe5",
     "semantic_hash": ""
   },
   "src/lib/auth-navigation.ts": {
@@ -4074,10 +4074,10 @@
     "semantic_hash": "16ac170dcc4d516fa1912143d653c81f"
   },
   "src/lib/google.ts": {
-    "mtime": 1790273983.367198,
-    "seen": 1790398724.8084524,
-    "ast_hash": "44e67b83f2377bafe6b05c28d6c37a01",
-    "semantic_hash": "44e67b83f2377bafe6b05c28d6c37a01"
+    "mtime": 1792340060.7866592,
+    "seen": 1792342531.662154,
+    "ast_hash": "2b55e140a6ceb1e8ce038334a4d0ae6b",
+    "semantic_hash": ""
   },
   "src/lib/learning-refresh.ts": {
     "mtime": 1790273983.367198,
@@ -4170,28 +4170,28 @@
     "semantic_hash": "d22ba5af9e4459c8225e04df705c488a"
   },
   "src/lib/recovery.ts": {
-    "mtime": 1790273983.370162,
-    "seen": 1790398724.8084664,
-    "ast_hash": "9491cc5b0f2e68110b13fc974f1d5de9",
-    "semantic_hash": "9491cc5b0f2e68110b13fc974f1d5de9"
+    "mtime": 1792340061.0688026,
+    "seen": 1792342531.662172,
+    "ast_hash": "7adf9d1cc029272837106c53cdbbac48",
+    "semantic_hash": ""
   },
   "src/lib/review.ts": {
-    "mtime": 1790273983.370162,
-    "seen": 1790398724.8084671,
-    "ast_hash": "fd489188f9b79a3e6932d23daa8733a9",
-    "semantic_hash": "fd489188f9b79a3e6932d23daa8733a9"
+    "mtime": 1792340061.082106,
+    "seen": 1792342531.6621733,
+    "ast_hash": "f84d0c43be7c940ea9b04f071c0a9f0b",
+    "semantic_hash": ""
   },
   "src/lib/roles.ts": {
-    "mtime": 1790273983.3711672,
-    "seen": 1790398724.8084683,
-    "ast_hash": "a51d5f749dcc3afd5de17b4b38c42ca4",
-    "semantic_hash": "a51d5f749dcc3afd5de17b4b38c42ca4"
+    "mtime": 1792340061.1106997,
+    "seen": 1792342531.662174,
+    "ast_hash": "1ec2522d9e697fb63cbcb6f0df297361",
+    "semantic_hash": ""
   },
   "src/lib/scoring.ts": {
-    "mtime": 1790273983.3711672,
-    "seen": 1790398724.808469,
-    "ast_hash": "1e6faa1571c494b22f3ddf67ddf1ab43",
-    "semantic_hash": "1e6faa1571c494b22f3ddf67ddf1ab43"
+    "mtime": 1792340061.1590421,
+    "seen": 1792342531.662176,
+    "ast_hash": "e94a477132a3c06c2abc54685301879e",
+    "semantic_hash": ""
   },
   "src/lib/security-headers.ts": {
     "mtime": 1791483403.1986635,
@@ -4212,10 +4212,10 @@
     "semantic_hash": "4dfd4a10237a2a524fc7bd4b191920e3"
   },
   "src/lib/session.ts": {
-    "mtime": 1790273983.3716843,
-    "seen": 1790398724.8084824,
-    "ast_hash": "f163f5673cf8a2ccac1005d5ef4d662d",
-    "semantic_hash": "f163f5673cf8a2ccac1005d5ef4d662d"
+    "mtime": 1792340061.3694427,
+    "seen": 1792342531.6621795,
+    "ast_hash": "76ca32515b2a2acb762ed4d163f5ff02",
+    "semantic_hash": ""
   },
   "src/lib/sms.ts": {
     "mtime": 1790273983.3716843,
@@ -4224,16 +4224,16 @@
     "semantic_hash": "040309a9e9e6cdda8487a7c245245fdf"
   },
   "src/lib/storage-accounting.ts": {
-    "mtime": 1791518291.2654185,
-    "seen": 1791518485.0649333,
-    "ast_hash": "2bc0714e4ddd75938592cb00d4402a8d",
+    "mtime": 1792340061.4209511,
+    "seen": 1792342531.6621814,
+    "ast_hash": "2b8488012c9d55e43cba4c50d6eb5637",
     "semantic_hash": ""
   },
   "src/lib/storage.ts": {
-    "mtime": 1790273983.3726664,
-    "seen": 1790398724.8084846,
-    "ast_hash": "7399cdad51e62e38a80197393da86fc9",
-    "semantic_hash": "7399cdad51e62e38a80197393da86fc9"
+    "mtime": 1792340061.4561257,
+    "seen": 1792342531.6621823,
+    "ast_hash": "3e88108c195b924cf921611dd642b3da",
+    "semantic_hash": ""
   },
   "src/lib/theme.ts": {
     "mtime": 1790273983.3726664,
@@ -4254,10 +4254,10 @@
     "semantic_hash": "585cd6c3488fd55374af85991dd6f184"
   },
   "src/lib/use-auto-dismiss.ts": {
-    "mtime": 1790273983.3736477,
-    "seen": 1790398724.808488,
-    "ast_hash": "3aea5cea281fc4b2fce8552ebd6e8b55",
-    "semantic_hash": "3aea5cea281fc4b2fce8552ebd6e8b55"
+    "mtime": 1792340061.5545254,
+    "seen": 1792342531.6621873,
+    "ast_hash": "db3425a7e06c4810b7fa7511d4e1a633",
+    "semantic_hash": ""
   },
   "src/lib/utils.ts": {
     "mtime": 1790273983.3736477,
@@ -4272,10 +4272,10 @@
     "semantic_hash": "2c59ca204afa0e2f7049caa55d2940ec"
   },
   "src/lib/xp/contracts.ts": {
-    "mtime": 1790535585.9944823,
-    "seen": 1790605344.3595994,
-    "ast_hash": "3ad1ae85f3fd9dc359fdbfeaea238fe5",
-    "semantic_hash": "3ad1ae85f3fd9dc359fdbfeaea238fe5"
+    "mtime": 1792340061.7356105,
+    "seen": 1792342531.662191,
+    "ast_hash": "404bcfa1a48c4a8d982fe5d736d099cc",
+    "semantic_hash": ""
   },
   "src/lib/xp/service.ts": {
     "mtime": 1790703955.2920084,
@@ -4368,9 +4368,9 @@
     "semantic_hash": "8130daff1e5caab7fc4f23d0457f2c8e"
   },
   "tests/content-sanitizer.test.ts": {
-    "mtime": 1792159722.5201163,
-    "seen": 1792160669.979968,
-    "ast_hash": "16d8995badbef71887bab114fe8b9200",
+    "mtime": 1792340062.2748067,
+    "seen": 1792342531.6622121,
+    "ast_hash": "cc9942c9bdb7545900d030bcda79f188",
     "semantic_hash": ""
   },
   "tests/coverage-gate.test.ts": {
@@ -4518,10 +4518,10 @@
     "semantic_hash": "470882f88400ada297047f8e1582cc4e"
   },
   "tests/e2e/accounts.spec.ts": {
-    "mtime": 1790273983.3836253,
-    "seen": 1790398724.8085263,
-    "ast_hash": "67c9d204b469ff09b07f7f6385c68d25",
-    "semantic_hash": "67c9d204b469ff09b07f7f6385c68d25"
+    "mtime": 1792259730.232824,
+    "seen": 1792260195.3705342,
+    "ast_hash": "5ab9105325eae459af76f2e83ca7aac6",
+    "semantic_hash": ""
   },
   "tests/e2e/admin-sidebar.spec.ts": {
     "mtime": 1790273983.3836253,
@@ -4554,22 +4554,22 @@
     "semantic_hash": "b99d78be423bbf2c33ddec150994d0e9"
   },
   "tests/e2e/helpers.ts": {
-    "mtime": 1790273983.3846478,
-    "seen": 1790398724.808531,
-    "ast_hash": "221e2433f4ab7769e6da225227e01302",
-    "semantic_hash": "221e2433f4ab7769e6da225227e01302"
+    "mtime": 1792340062.691986,
+    "seen": 1792342531.6622448,
+    "ast_hash": "a58e4264422f22704bee29ae8e829cf4",
+    "semantic_hash": ""
   },
   "tests/e2e/learning.spec.ts": {
-    "mtime": 1791477128.1651058,
-    "seen": 1791512286.4262238,
-    "ast_hash": "ad89876f9f6f1fa305f0779171a63cfe",
+    "mtime": 1792340062.7113988,
+    "seen": 1792342531.6622458,
+    "ast_hash": "824e162019bac59b4b14a8da7bb50327",
     "semantic_hash": ""
   },
   "tests/e2e/nav-scroll.spec.ts": {
-    "mtime": 1790273983.38563,
-    "seen": 1790398724.8085325,
-    "ast_hash": "5a434053672932cd680c524cf71ecb50",
-    "semantic_hash": "5a434053672932cd680c524cf71ecb50"
+    "mtime": 1792340062.7225764,
+    "seen": 1792342531.6622467,
+    "ast_hash": "019d02811aa91dd4862f80ff4f44e54e",
+    "semantic_hash": ""
   },
   "tests/e2e/playground.spec.ts": {
     "mtime": 1790273983.38563,
@@ -4590,10 +4590,10 @@
     "semantic_hash": ""
   },
   "tests/e2e/public.spec.ts": {
-    "mtime": 1790273983.3866062,
-    "seen": 1790398724.8085356,
-    "ast_hash": "7bd0b5b9e3a814161ef2d6a6e166af50",
-    "semantic_hash": "7bd0b5b9e3a814161ef2d6a6e166af50"
+    "mtime": 1792340062.770303,
+    "seen": 1792342531.6622505,
+    "ast_hash": "a8e5dc04794c928489608c4721de4b29",
+    "semantic_hash": ""
   },
   "tests/e2e/quiz-feedback.spec.ts": {
     "mtime": 1791477128.1659424,
@@ -4686,10 +4686,10 @@
     "semantic_hash": "8aab6e96496afea4e2eae47de5c369f2"
   },
   "tests/migration-backfill.test.ts": {
-    "mtime": 1790273983.390064,
-    "seen": 1790398724.8085504,
-    "ast_hash": "e897d57875ce9afe59bcd7ee52979bec",
-    "semantic_hash": "e897d57875ce9afe59bcd7ee52979bec"
+    "mtime": 1792340062.993246,
+    "seen": 1792342531.6622708,
+    "ast_hash": "b86c9b0fb3b24108ea74dfe6dff76805",
+    "semantic_hash": ""
   },
   "tests/migration-fresh.test.ts": {
     "mtime": 1790273983.390064,
@@ -4830,16 +4830,16 @@
     "semantic_hash": "9328bf7bad7d62fd4ca885d70252d958"
   },
   "tests/recovery.test.ts": {
-    "mtime": 1790273983.396062,
-    "seen": 1790398724.8085725,
-    "ast_hash": "07f6a751552c97f44417ac9a55c5d080",
-    "semantic_hash": "07f6a751552c97f44417ac9a55c5d080"
+    "mtime": 1792340063.2940714,
+    "seen": 1792342531.6622992,
+    "ast_hash": "05ff0c11848a7e0852b5e95e6f4a6c9d",
+    "semantic_hash": ""
   },
   "tests/roles.test.ts": {
-    "mtime": 1790273983.396062,
-    "seen": 1790398724.8085732,
-    "ast_hash": "1a802d3649cef261fb066f8ae2ebd5a6",
-    "semantic_hash": "1a802d3649cef261fb066f8ae2ebd5a6"
+    "mtime": 1792340063.311988,
+    "seen": 1792342531.6623,
+    "ast_hash": "70d96a294a98dfc5f0e113cb7c27d63e",
+    "semantic_hash": ""
   },
   "tests/runner-assets.test.ts": {
     "mtime": 1790273983.396062,
@@ -4908,10 +4908,10 @@
     "semantic_hash": "6b95328231a45693dbcbb8864c3697bd"
   },
   "tests/seo.test.ts": {
-    "mtime": 1791305037.7317991,
-    "seen": 1791512286.4300504,
-    "ast_hash": "c4f130dcc88881f5f9bc06446487a069",
-    "semantic_hash": "c4f130dcc88881f5f9bc06446487a069"
+    "mtime": 1792259730.1894357,
+    "seen": 1792260195.377251,
+    "ast_hash": "7367222856466b13c86e8b0925de3c1e",
+    "semantic_hash": ""
   },
   "tests/site-pages.test.ts": {
     "mtime": 1790273983.3989925,
@@ -5010,10 +5010,10 @@
     "semantic_hash": ""
   },
   "tests/validation.test.ts": {
-    "mtime": 1790273983.4020045,
-    "seen": 1790398724.8085988,
-    "ast_hash": "7beeb9c7fc96b412b199a85e37a50be7",
-    "semantic_hash": "7beeb9c7fc96b412b199a85e37a50be7"
+    "mtime": 1792340063.7121625,
+    "seen": 1792342531.662334,
+    "ast_hash": "dbe40adf428701b3a2b1a3f3223c8583",
+    "semantic_hash": ""
   },
   "tests/xp-contracts-and-rules.test.ts": {
     "mtime": 1790273983.4020045,
@@ -5046,9 +5046,9 @@
     "semantic_hash": "c26f589da21030793418a1e4f2d5c9c1"
   },
   "AGENTS.md": {
-    "mtime": 1791647780.556631,
-    "seen": 1791647813.8717422,
-    "ast_hash": "4ee5eb75a9b0ef5ee8085aa8639d72fb",
+    "mtime": 1792340122.2027063,
+    "seen": 1792342531.6623747,
+    "ast_hash": "b43e6ed8b11905275bc5017af957de89",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
@@ -5058,9 +5058,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1791648371.5756009,
-    "seen": 1791648389.2215219,
-    "ast_hash": "7af913ad4130a9fce404b38717e709f4",
+    "mtime": 1792340039.775373,
+    "seen": 1792342531.6623766,
+    "ast_hash": "dd6a35a275414f39f311af7f466593a9",
     "semantic_hash": ""
   },
   "CONVERSION_REPORT.md": {
@@ -5082,22 +5082,22 @@
     "semantic_hash": "0a4a9336b4d0a9e5cebc88ad4ed419c9"
   },
   "README.md": {
-    "mtime": 1790398040.9385183,
-    "seen": 1790398724.8086164,
-    "ast_hash": "8e867279e36f39485582c8fe5bf45d88",
-    "semantic_hash": "8e867279e36f39485582c8fe5bf45d88"
+    "mtime": 1792340039.8137777,
+    "seen": 1792342531.662382,
+    "ast_hash": "cc4ba108a7e93a0f6667ecb052176487",
+    "semantic_hash": ""
   },
   "content/CONTENT_SPEC.md": {
-    "mtime": 1791655766.7249775,
-    "seen": 1791655786.8181496,
-    "ast_hash": "55d5a22ca237fd3b4b39ab4aa968ad35",
+    "mtime": 1792340039.8367395,
+    "seen": 1792342531.6623826,
+    "ast_hash": "33d7226c42672d39ab306c5e31eba106",
     "semantic_hash": ""
   },
   "docs/ACCESSIBILITY_REPORT.md": {
-    "mtime": 1790273983.121196,
-    "seen": 1790398724.808618,
-    "ast_hash": "ad67071018ddd7d5cc8197be07c8ceac",
-    "semantic_hash": "ad67071018ddd7d5cc8197be07c8ceac"
+    "mtime": 1792340043.2755578,
+    "seen": 1792342531.6623833,
+    "ast_hash": "5bceccc953af91a0175bafb1ffacefc6",
+    "semantic_hash": ""
   },
   "docs/ALERTING_RULES.md": {
     "mtime": 1790324834.828496,
@@ -5106,15 +5106,15 @@
     "semantic_hash": "09644dc0de2f8db3ad53c98384eec611"
   },
   "docs/API_CONTRACTS.md": {
-    "mtime": 1790273983.121706,
-    "seen": 1790398724.8086207,
-    "ast_hash": "f959790a33d584af5ab48dda9706c345",
-    "semantic_hash": "f959790a33d584af5ab48dda9706c345"
+    "mtime": 1792340043.3192887,
+    "seen": 1792342531.662386,
+    "ast_hash": "07794900c956c2af651267c9cc86a149",
+    "semantic_hash": ""
   },
   "docs/API_REFERENCE.md": {
-    "mtime": 1791475423.247458,
-    "seen": 1791512286.4329257,
-    "ast_hash": "195ef33630389f3619b4840304af0821",
+    "mtime": 1792340043.3287325,
+    "seen": 1792342531.6623867,
+    "ast_hash": "ad14693224f70516741f73fbd725aada",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
@@ -5142,9 +5142,9 @@
     "semantic_hash": "66700a9428dcebbe7082a7765ec6d344"
   },
   "docs/CLOUDFLARE_DEPLOYMENT.md": {
-    "mtime": 1791483403.1986635,
-    "seen": 1791512286.4331899,
-    "ast_hash": "c56ad834563f3515325f231f3acd5685",
+    "mtime": 1792340043.3754518,
+    "seen": 1792342531.6623924,
+    "ast_hash": "c1f5736097f6f35693c01452530bce21",
     "semantic_hash": ""
   },
   "docs/COMPLETE_UPDATED_FILES.md": {
@@ -5172,10 +5172,10 @@
     "semantic_hash": "b6dbfc7452f175dae6ac1142c4dc057d"
   },
   "docs/D1_READ_QUOTA_STATUS.md": {
-    "mtime": 1790324908.8912506,
-    "seen": 1790398724.8086298,
-    "ast_hash": "7f2cef2fd78ccc54f5fddd1c511814fe",
-    "semantic_hash": "7f2cef2fd78ccc54f5fddd1c511814fe"
+    "mtime": 1792340043.4220424,
+    "seen": 1792342531.662397,
+    "ast_hash": "d94b43291ce31739b4ce10f488e8c8fa",
+    "semantic_hash": ""
   },
   "docs/D1_READ_REPLICAS.md": {
     "mtime": 1790273983.124361,
@@ -5214,16 +5214,16 @@
     "semantic_hash": "93c2487cd468d6c22ba6ddda218b4f46"
   },
   "docs/DEPLOYMENT_CHECKLIST.md": {
-    "mtime": 1790325039.808856,
-    "seen": 1790398724.8086355,
-    "ast_hash": "9140d3819813d76dda93325117045cb5",
-    "semantic_hash": "9140d3819813d76dda93325117045cb5"
+    "mtime": 1792340043.4741762,
+    "seen": 1792342531.6624038,
+    "ast_hash": "b439760b2de182cbb20cc7c8f816c357",
+    "semantic_hash": ""
   },
   "docs/DEVELOPER_GUIDE.md": {
-    "mtime": 1790324778.6027954,
-    "seen": 1790398724.8086371,
-    "ast_hash": "05719fdb6dfd4b0d6dd1ecb2d0f874b1",
-    "semantic_hash": "05719fdb6dfd4b0d6dd1ecb2d0f874b1"
+    "mtime": 1792340043.4925418,
+    "seen": 1792342531.6624055,
+    "ast_hash": "3f92d1835966678bf819097d8e0fcaed",
+    "semantic_hash": ""
   },
   "docs/IMPLEMENTATION_ASSESSMENT.md": {
     "mtime": 1790273983.1263154,
@@ -5256,16 +5256,16 @@
     "semantic_hash": "50c918d0e1de73de858c342edc09f7cb"
   },
   "docs/IMPLEMENTATION_RUNNER.md": {
-    "mtime": 1790273983.127319,
-    "seen": 1790398724.8086426,
-    "ast_hash": "c1887a64436d1a46a045a394081ad8e1",
-    "semantic_hash": "c1887a64436d1a46a045a394081ad8e1"
+    "mtime": 1792340043.5351105,
+    "seen": 1792342531.662411,
+    "ast_hash": "6066a965a55914976d63d82cc3228cd8",
+    "semantic_hash": ""
   },
   "docs/IMPLEMENTATION_STORAGE.md": {
-    "mtime": 1790273983.1283002,
-    "seen": 1790398724.8086436,
-    "ast_hash": "5b0bb7be4b9e2d2be993224a3d8d21f6",
-    "semantic_hash": "5b0bb7be4b9e2d2be993224a3d8d21f6"
+    "mtime": 1792340043.5435948,
+    "seen": 1792342531.6624117,
+    "ast_hash": "ef3d4c7dba8ddc6d2b59c760c32a82b1",
+    "semantic_hash": ""
   },
   "docs/INCIDENT_RESPONSE.md": {
     "mtime": 1790273983.1283002,
@@ -5274,16 +5274,16 @@
     "semantic_hash": "06892ed522b614b1e21433d15719f333"
   },
   "docs/INDEX.md": {
-    "mtime": 1791472279.8593836,
-    "seen": 1791512286.4345565,
-    "ast_hash": "45e7f582513a3fd6f98abb504ae8c4f4",
-    "semantic_hash": "45e7f582513a3fd6f98abb504ae8c4f4"
+    "mtime": 1792340043.557757,
+    "seen": 1792342531.6624138,
+    "ast_hash": "af3d191b2e8d5924fcf8a52c2b5828c9",
+    "semantic_hash": ""
   },
   "docs/MIGRATION_ROLLBACK.md": {
-    "mtime": 1790273983.1283002,
-    "seen": 1790398724.8086457,
-    "ast_hash": "1a7a0be5004cd55b2dbbb015a3ef2c87",
-    "semantic_hash": "1a7a0be5004cd55b2dbbb015a3ef2c87"
+    "mtime": 1792340043.563506,
+    "seen": 1792342531.662415,
+    "ast_hash": "05579d54e596ba634568f5c17ae4a525",
+    "semantic_hash": ""
   },
   "docs/MIGRATION_RUNBOOK.md": {
     "mtime": 1790324867.619274,
@@ -5310,10 +5310,10 @@
     "semantic_hash": "8a4be5a70c286268f8f5895b4929f6a1"
   },
   "docs/P2_IMPLEMENTATION.md": {
-    "mtime": 1790324834.8294744,
-    "seen": 1790398724.80865,
-    "ast_hash": "0207650d1a2e50fe59253fd5c38e8ce5",
-    "semantic_hash": "0207650d1a2e50fe59253fd5c38e8ce5"
+    "mtime": 1792340043.6076827,
+    "seen": 1792342531.6624203,
+    "ast_hash": "73aed27ce594a8a3bfb31c51118b670e",
+    "semantic_hash": ""
   },
   "docs/P2_PRIVACY_AND_OPERATIONS.md": {
     "mtime": 1790273983.1292765,
@@ -5322,22 +5322,22 @@
     "semantic_hash": "975b0fe384d111d2a8b2f750f5737009"
   },
   "docs/PERFORMANCE_IMPROVEMENTS.md": {
-    "mtime": 1791472279.8593836,
-    "seen": 1791512286.4350204,
-    "ast_hash": "5943d5a926154c1a9275272b66b51117",
-    "semantic_hash": "5943d5a926154c1a9275272b66b51117"
+    "mtime": 1792340043.6235106,
+    "seen": 1792342531.6624222,
+    "ast_hash": "3859082ffe653cbba2305de7a80595b2",
+    "semantic_hash": ""
   },
   "docs/POST_LAUNCH_VALIDATION.md": {
-    "mtime": 1790273983.130781,
-    "seen": 1790398724.8086524,
-    "ast_hash": "20dea1ea583027738185883b15bb726b",
-    "semantic_hash": "20dea1ea583027738185883b15bb726b"
+    "mtime": 1792340043.6235106,
+    "seen": 1792342531.6624231,
+    "ast_hash": "84cb80668c17af490dfd62803b3985a0",
+    "semantic_hash": ""
   },
   "docs/PRIVACY_IMPACT_ASSESSMENT.md": {
-    "mtime": 1790273983.130781,
-    "seen": 1790398724.8086529,
-    "ast_hash": "34c1192068fd87d088d1f8fd85687398",
-    "semantic_hash": "34c1192068fd87d088d1f8fd85687398"
+    "mtime": 1792340043.63833,
+    "seen": 1792342531.662424,
+    "ast_hash": "6614912e0448b247d7ae7707da6f32af",
+    "semantic_hash": ""
   },
   "docs/READINESS_REPORT.md": {
     "mtime": 1790273983.130781,
@@ -5346,16 +5346,16 @@
     "semantic_hash": "f1039e638b1b4fb45e97de10f845f360"
   },
   "docs/RELEASE_NOTES_SINCE_1_5.md": {
-    "mtime": 1790273983.130781,
-    "seen": 1790398724.8086545,
-    "ast_hash": "747e977f4026181e0dd442c720f2e2b8",
-    "semantic_hash": "747e977f4026181e0dd442c720f2e2b8"
+    "mtime": 1792340043.6530862,
+    "seen": 1792342531.6624258,
+    "ast_hash": "07a33b1e23c48151273cd8d64da8715d",
+    "semantic_hash": ""
   },
   "docs/SECURITY_AUDIT_SUMMARY.md": {
-    "mtime": 1790273983.1317945,
-    "seen": 1790398724.8086553,
-    "ast_hash": "4d087436525f6178bd04f6136f06b7b0",
-    "semantic_hash": "4d087436525f6178bd04f6136f06b7b0"
+    "mtime": 1792340043.6603248,
+    "seen": 1792342531.662427,
+    "ast_hash": "9a6f741482b37ec2ebed51179fcf5a74",
+    "semantic_hash": ""
   },
   "docs/STORAGE_AND_R2.md": {
     "mtime": 1790273983.1317945,
@@ -5370,9 +5370,9 @@
     "semantic_hash": "b4e83d452512e61cd0e6f016dfb48c79"
   },
   "docs/TESTING_EVIDENCE.md": {
-    "mtime": 1792160641.0614133,
-    "seen": 1792160669.993362,
-    "ast_hash": "63d7633b4a255aa33e542c2a4d20aaa6",
+    "mtime": 1792340043.6899529,
+    "seen": 1792342531.6624308,
+    "ast_hash": "ce87d519cd85d5306f2e03b99128729b",
     "semantic_hash": ""
   },
   "docs/THIRD_PARTY_EDITOR_ASSETS.md": {
@@ -5382,52 +5382,52 @@
     "semantic_hash": "330366032eaa2db34c42c61c87fe016e"
   },
   "docs/UPLOAD_FORMATS_UPDATE.md": {
-    "mtime": 1790273983.1327763,
-    "seen": 1790398724.8086593,
-    "ast_hash": "ef86195fd8763668addc6f90b3e3f33e",
-    "semantic_hash": "ef86195fd8763668addc6f90b3e3f33e"
+    "mtime": 1792340043.7106798,
+    "seen": 1792342531.6624324,
+    "ast_hash": "866d58d741656555a665e3f364000fee",
+    "semantic_hash": ""
   },
   "docs/V1_7_1_UPDATE.md": {
-    "mtime": 1791472279.860384,
-    "seen": 1791512286.4356015,
-    "ast_hash": "8fb717d8c77a85eb8a359c4651e6e7a3",
-    "semantic_hash": "8fb717d8c77a85eb8a359c4651e6e7a3"
+    "mtime": 1792340043.72085,
+    "seen": 1792342531.6624334,
+    "ast_hash": "69db37b4b32d928da36d80119518264b",
+    "semantic_hash": ""
   },
   "docs/V1_7_2_UPDATE.md": {
-    "mtime": 1791472279.860384,
-    "seen": 1791512286.4356024,
-    "ast_hash": "17fc9c5f909e82e515316532b4fbc16d",
-    "semantic_hash": "17fc9c5f909e82e515316532b4fbc16d"
+    "mtime": 1792340043.7248497,
+    "seen": 1792342531.6624343,
+    "ast_hash": "da396dfcbc741975ce6ad04a100fdd06",
+    "semantic_hash": ""
   },
   "docs/V1_7_3_UPDATE.md": {
-    "mtime": 1791472279.8618913,
-    "seen": 1791512286.4356043,
-    "ast_hash": "a8497e85f3fcc0e0907fa9524cffef9b",
-    "semantic_hash": "a8497e85f3fcc0e0907fa9524cffef9b"
+    "mtime": 1792340043.738579,
+    "seen": 1792342531.6624348,
+    "ast_hash": "4fa508b3edd1dce87594b0be2bcc2b68",
+    "semantic_hash": ""
   },
   "docs/V1_7_4_UPDATE.md": {
-    "mtime": 1791472279.8618913,
-    "seen": 1791512286.4356055,
-    "ast_hash": "da8c41e6917bc8da6f61f9e839a6b77b",
-    "semantic_hash": "da8c41e6917bc8da6f61f9e839a6b77b"
+    "mtime": 1792340043.7472675,
+    "seen": 1792342531.6624355,
+    "ast_hash": "315240592552b1867c289925af0bf0f8",
+    "semantic_hash": ""
   },
   "docs/V1_7_5_UPDATE.md": {
-    "mtime": 1791472279.8618913,
-    "seen": 1791512286.435607,
-    "ast_hash": "0eccd39508226a4dace4f5b4c0766502",
-    "semantic_hash": "0eccd39508226a4dace4f5b4c0766502"
+    "mtime": 1792340043.755342,
+    "seen": 1792342531.6624367,
+    "ast_hash": "799b50173ec0036e88b0249839098664",
+    "semantic_hash": ""
   },
   "docs/V1_7_6_UPDATE.md": {
-    "mtime": 1791472279.8628976,
-    "seen": 1791512286.4356084,
-    "ast_hash": "8f74f77b72b06aab38e293afe333ca07",
-    "semantic_hash": "8f74f77b72b06aab38e293afe333ca07"
+    "mtime": 1792340043.7636993,
+    "seen": 1792342531.6624374,
+    "ast_hash": "6f7bce04ea4b8062420dbc701e57f41e",
+    "semantic_hash": ""
   },
   "docs/V1_9_0_UPDATE.md": {
-    "mtime": 1791472279.8628976,
-    "seen": 1791512286.43561,
-    "ast_hash": "1fdef6924f8109fd53d64d63c30383b0",
-    "semantic_hash": "1fdef6924f8109fd53d64d63c30383b0"
+    "mtime": 1792340043.7742848,
+    "seen": 1792342531.6624382,
+    "ast_hash": "db1a905f5a54b7574d7d11867a300c8e",
+    "semantic_hash": ""
   },
   "docs/VERIFICATION_REPORT.md": {
     "mtime": 1790273983.1344118,
@@ -5436,52 +5436,52 @@
     "semantic_hash": "3ffc1ebeb83d98f60a7fcc4a5321b34f"
   },
   "docs/VERSION_LOG.md": {
-    "mtime": 1790324908.889745,
-    "seen": 1790398724.8086667,
-    "ast_hash": "2f18918251952c5d1b9de7d4712a86d3",
-    "semantic_hash": "2f18918251952c5d1b9de7d4712a86d3"
+    "mtime": 1792340043.7901454,
+    "seen": 1792342531.6624403,
+    "ast_hash": "ae07cef61aad4a1da982836430efad47",
+    "semantic_hash": ""
   },
   "docs/WORKER_RUNTIME_SMOKE.md": {
-    "mtime": 1790273983.135415,
-    "seen": 1790398724.8086674,
-    "ast_hash": "a531f822be0ea664d1146b7e8941724f",
-    "semantic_hash": "a531f822be0ea664d1146b7e8941724f"
+    "mtime": 1792340043.7921448,
+    "seen": 1792342531.6624413,
+    "ast_hash": "6fc45c3b9e9d1df6a62a164dd126f62b",
+    "semantic_hash": ""
   },
   "docs/architecture/current-state.md": {
-    "mtime": 1790273983.135415,
-    "seen": 1790398724.8086681,
-    "ast_hash": "c8d266b8846be75b7ae5f52dee65f175",
-    "semantic_hash": "c8d266b8846be75b7ae5f52dee65f175"
+    "mtime": 1792340043.8460336,
+    "seen": 1792342531.6624472,
+    "ast_hash": "864fc7825b2a2e2fe7e3c5c46fa39e4d",
+    "semantic_hash": ""
   },
   "docs/audit/architecture-audit.md": {
-    "mtime": 1790273983.1363964,
-    "seen": 1790398724.8086689,
-    "ast_hash": "bec8e5b6e89a364957f663caa20f81af",
-    "semantic_hash": "bec8e5b6e89a364957f663caa20f81af"
+    "mtime": 1792340043.8556032,
+    "seen": 1792342531.6624482,
+    "ast_hash": "cf9334ac3b9926d648c742558cf526dc",
+    "semantic_hash": ""
   },
   "docs/audit/performance-audit.md": {
-    "mtime": 1790273983.1363964,
-    "seen": 1790398724.8086698,
-    "ast_hash": "31cc926abc7f042725e51d7bd2a49d16",
-    "semantic_hash": "31cc926abc7f042725e51d7bd2a49d16"
+    "mtime": 1792340043.858603,
+    "seen": 1792342531.662449,
+    "ast_hash": "890b53f735c994a042b5f0e8ef9136cf",
+    "semantic_hash": ""
   },
   "docs/audit/security-audit.md": {
-    "mtime": 1790273983.1363964,
-    "seen": 1790398724.8086715,
-    "ast_hash": "910e1a8d4e21a5c39be0c9dc4e9b2e71",
-    "semantic_hash": "910e1a8d4e21a5c39be0c9dc4e9b2e71"
+    "mtime": 1792340043.8798575,
+    "seen": 1792342531.6624517,
+    "ast_hash": "6acb652f511dc6836dc7ee96f9934e21",
+    "semantic_hash": ""
   },
   "docs/audit/ui-ux-audit.md": {
-    "mtime": 1790273983.1373723,
-    "seen": 1790398724.8086722,
-    "ast_hash": "a2466b8c1ab0e969dd0966eb2fc636ac",
-    "semantic_hash": "a2466b8c1ab0e969dd0966eb2fc636ac"
+    "mtime": 1792340043.8920732,
+    "seen": 1792342531.6624525,
+    "ast_hash": "4e7dc69f39f7a8fe1b1c6a38c1947092",
+    "semantic_hash": ""
   },
   "docs/decision-log.md": {
-    "mtime": 1790324908.889745,
-    "seen": 1790398724.808673,
-    "ast_hash": "5f943d16e929e177390a18c9c6b231e0",
-    "semantic_hash": "5f943d16e929e177390a18c9c6b231e0"
+    "mtime": 1792340043.908143,
+    "seen": 1792342531.6624546,
+    "ast_hash": "866a4c6ea779d3cf79e073b50e9a2d76",
+    "semantic_hash": ""
   },
   "docs/evidence/accessibility-console.txt": {
     "mtime": 1790273983.1373723,
@@ -5622,10 +5622,10 @@
     "semantic_hash": "0e820d0126f9756b66ac20eed8899b8b"
   },
   "docs/modernization-plan.md": {
-    "mtime": 1790273983.1920252,
-    "seen": 1790398724.8086925,
-    "ast_hash": "4d885de0c5a7733e2a33ed92a8a88ba1",
-    "semantic_hash": "4d885de0c5a7733e2a33ed92a8a88ba1"
+    "mtime": 1792340043.915392,
+    "seen": 1792342531.6624792,
+    "ast_hash": "1f3ebbd1e7046daa8e3b36e014006e5c",
+    "semantic_hash": ""
   },
   "openapi.yaml": {
     "mtime": 1791475422.8302445,
@@ -5634,9 +5634,9 @@
     "semantic_hash": ""
   },
   "pnpm-workspace.yaml": {
-    "mtime": 1791517065.9696674,
-    "seen": 1791518485.0819662,
-    "ast_hash": "0b815d18e04c4317479c640c3b5f0c1b",
+    "mtime": 1792340044.1591928,
+    "seen": 1792342531.6624842,
+    "ast_hash": "cd57d7d382e78a904b3493dea8e40ac3",
     "semantic_hash": ""
   },
   "public/llms.txt": {
@@ -5778,9 +5778,9 @@
     "semantic_hash": "6a3121d91410ad21b60f6dd2685a90dd"
   },
   "tests/security/answer-key-boundary.test.tsx": {
-    "mtime": 1791477128.1659424,
-    "seen": 1791512286.4294653,
-    "ast_hash": "5bbac31ff953f1448250a7c7f1787497",
+    "mtime": 1792340063.4052835,
+    "seen": 1792342531.6623077,
+    "ast_hash": "2eaeffa32ea714e71f7f502bf45f0090",
     "semantic_hash": ""
   },
   "tests/study-time.test.ts": {
@@ -5832,123 +5832,123 @@
     "semantic_hash": "18087794253dd16d48b804d1f0cfb2b2"
   },
   "docs/AGENT_LOG.md": {
-    "mtime": 1792160630.7575297,
-    "seen": 1792160669.990602,
-    "ast_hash": "1f5286d876de56712acf5e5222d7bb76",
+    "mtime": 1792341244.3861506,
+    "seen": 1792342531.662384,
+    "ast_hash": "2f9d27ba3b10ae0f690f45fbd746c036",
     "semantic_hash": ""
   },
   "docs/DESIGN_SYSTEM.md": {
-    "mtime": 1791997255.4542243,
-    "seen": 1792160669.9918337,
-    "ast_hash": "e68a27ecda9c92159538789929804815",
+    "mtime": 1792340122.2098548,
+    "seen": 1792342531.6624045,
+    "ast_hash": "ee29ce3a451a4ae80d67b108ce4a0e75",
     "semantic_hash": ""
   },
   "docs/audit/production-readiness-audit-2026-09-24.md": {
-    "mtime": 1790273983.1363964,
-    "seen": 1790398724.8086705,
-    "ast_hash": "907f9e3fee63bffcde227316d2af1ab3",
-    "semantic_hash": "907f9e3fee63bffcde227316d2af1ab3"
+    "mtime": 1792340043.8736362,
+    "seen": 1792342531.6624496,
+    "ast_hash": "6f07db5dbb0b81b2e200ba6d02aa60f4",
+    "semantic_hash": ""
   },
   "src/app/lesson/[id]/what-is-python-view.tsx": {
-    "mtime": 1791655643.0531604,
-    "seen": 1791655786.7888727,
-    "ast_hash": "37466bdca1c03de0ac1df66318b14135",
+    "mtime": 1792342514.0425093,
+    "seen": 1792342531.661873,
+    "ast_hash": "b3b80fb8da5b92dd4617b4bd7b7be629",
     "semantic_hash": ""
   },
   "src/components/enriched-lesson-view.tsx": {
-    "mtime": 1791655633.2669766,
-    "seen": 1791655786.7952268,
-    "ast_hash": "821c15f5c6a010a4fd4b355cf2a76b3b",
+    "mtime": 1792339951.4162045,
+    "seen": 1792342531.6619458,
+    "ast_hash": "d6658a952efad93ac97058d2c97c058f",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/first-program-view.tsx": {
-    "mtime": 1791655337.4814937,
-    "seen": 1791655786.7887604,
-    "ast_hash": "c3ebadac9187a74dcea925f3a5c6f47d",
+    "mtime": 1792340046.843673,
+    "seen": 1792342531.6618304,
+    "ast_hash": "1ab077d0f4d6c93602b594e983c4369d",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/syntax-comments-view.tsx": {
-    "mtime": 1791655337.9797964,
-    "seen": 1791655786.788867,
-    "ast_hash": "fcacbc3f8f1ad3c5d57bc748e3f446e2",
+    "mtime": 1792340049.3645089,
+    "seen": 1792342531.6618679,
+    "ast_hash": "8911f68e33643e732bf43f5e6ea60f01",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/data-types-conversion-view.tsx": {
-    "mtime": 1791655337.4675424,
-    "seen": 1791655786.7887468,
-    "ast_hash": "30c6a0fc0c26c17970f7f73041aaa5fd",
+    "mtime": 1792340046.1817374,
+    "seen": 1792342531.6618187,
+    "ast_hash": "ca4841ee9b09e5e311d128ac2cb75a8d",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/variables-constants-view.tsx": {
-    "mtime": 1791655337.9903293,
-    "seen": 1791655786.7888718,
-    "ast_hash": "b28b8197f73834148e49145f0c38541f",
+    "mtime": 1792340049.6915758,
+    "seen": 1792342531.6618721,
+    "ast_hash": "374235ceaf8615c7394bb5437266ec70",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/for-loop-view.tsx": {
-    "mtime": 1791655004.5984256,
-    "seen": 1791655786.7887611,
-    "ast_hash": "e83e463a636a1db2eca04837e98cf65f",
+    "mtime": 1792339950.639816,
+    "seen": 1792342531.6618314,
+    "ast_hash": "6acae5b541ee7b82d17fbff33d4b1fa0",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/if-else-view.tsx": {
-    "mtime": 1791655337.5361784,
-    "seen": 1791655786.788766,
-    "ast_hash": "ef75df24dcb999a90a889d179a34ff27",
+    "mtime": 1792340047.203876,
+    "seen": 1792342531.6618352,
+    "ast_hash": "bcc87f2cd6652660dbd60c309de47048",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/input-output-view.tsx": {
-    "mtime": 1791655337.5925527,
-    "seen": 1791655786.788769,
-    "ast_hash": "e99657c7ae629659382ade5cc46c23ea",
+    "mtime": 1792340047.3977554,
+    "seen": 1792342531.6618378,
+    "ast_hash": "cd5c277862b986be08625e555e47919e",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/operator-precedence-view.tsx": {
-    "mtime": 1791655337.95638,
-    "seen": 1791655786.7888527,
-    "ast_hash": "fef27dbada542832083c439fd85eae46",
+    "mtime": 1792340048.259289,
+    "seen": 1792342531.6618528,
+    "ast_hash": "9aba6754c878f3e0fc0f61a10fc2fcae",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/operators-view.tsx": {
-    "mtime": 1791655337.95839,
-    "seen": 1791655786.7888536,
-    "ast_hash": "ce297e5f43defdcd59b68ecb02b8b42a",
+    "mtime": 1792340048.346493,
+    "seen": 1792342531.661854,
+    "ast_hash": "576664b996a433cdc92baa950361b6a5",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/while-break-continue-view.tsx": {
-    "mtime": 1791655337.994356,
-    "seen": 1791655786.7888737,
-    "ast_hash": "cd49214a20eaf14ee0bbfd685c92772a",
+    "mtime": 1792339951.256498,
+    "seen": 1792342531.6618743,
+    "ast_hash": "91a3bd416b48e91c483f7c98912185ee",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/comprehensions-view.tsx": {
-    "mtime": 1791655337.4675424,
-    "seen": 1791655786.78874,
-    "ast_hash": "ecda9e693b77e18a542b61581194dc8d",
+    "mtime": 1792340045.959607,
+    "seen": 1792342531.6618135,
+    "ast_hash": "97146c6ed385b4559ee15b41a3868377",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/list-algorithms-view.tsx": {
-    "mtime": 1791655337.905135,
-    "seen": 1791655786.788844,
-    "ast_hash": "145aa724be63e5da76acab2725bcd093",
+    "mtime": 1792340047.813837,
+    "seen": 1792342531.6618447,
+    "ast_hash": "106a629b89638506a97245a3968a9611",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/lists-view.tsx": {
-    "mtime": 1791655337.9465742,
-    "seen": 1791655786.788845,
-    "ast_hash": "5fb996c4d205b15bc259ce1d84eeb9c3",
+    "mtime": 1792340047.8738532,
+    "seen": 1792342531.6618454,
+    "ast_hash": "0c630b743c37b385cf8828b933622bbe",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/string-methods-view.tsx": {
-    "mtime": 1791655337.9757767,
-    "seen": 1791655786.7888658,
-    "ast_hash": "8039320bc692c3875e185b399af1141a",
+    "mtime": 1792340049.214239,
+    "seen": 1792342531.6618662,
+    "ast_hash": "8190864d77a463dd1fd95dfa3bf70763",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/strings-view.tsx": {
-    "mtime": 1791655337.9777875,
-    "seen": 1791655786.7888663,
-    "ast_hash": "d152dbd6e21f4217487f13969b4cc9ad",
+    "mtime": 1792340049.2777307,
+    "seen": 1792342531.661867,
+    "ast_hash": "12dc6875dffea4f7a4db91bcd40367bc",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/tuples-view.tsx": {
@@ -5970,63 +5970,63 @@
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/nested-data-structures-view.tsx": {
-    "mtime": 1791655337.9543629,
-    "seen": 1791655786.7888508,
-    "ast_hash": "8c1c5a171ccf700d9881255b8edd47a1",
+    "mtime": 1792340048.1435912,
+    "seen": 1792342531.6618512,
+    "ast_hash": "4b5cc0e80cd3fd4504bae3193e41e7e4",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/sets-dicts-view.tsx": {
-    "mtime": 1791655337.971759,
-    "seen": 1791655786.788863,
-    "ast_hash": "fa4fc205159194a4e6fe44c5c8762310",
+    "mtime": 1792340048.9981856,
+    "seen": 1792342531.6618629,
+    "ast_hash": "63239aebe15837e7411ad216f6661ee7",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/sets-view.tsx": {
-    "mtime": 1791655337.971759,
-    "seen": 1791655786.788864,
-    "ast_hash": "1b36f6c55e454ab07803886f9779f13c",
+    "mtime": 1792340049.0424435,
+    "seen": 1792342531.6618643,
+    "ast_hash": "8ae13311722d2dff7d3f6b2193508e6d",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/specialized-collections-view.tsx": {
-    "mtime": 1791655337.9737685,
-    "seen": 1791655786.7888649,
-    "ast_hash": "5861632a1228f61e01a114bd81d8cb0b",
+    "mtime": 1792340049.14179,
+    "seen": 1792342531.6618652,
+    "ast_hash": "261e4878f6022a661b982cbeb8f0f8cf",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/function-arguments-view.tsx": {
-    "mtime": 1791655337.4846928,
-    "seen": 1791655786.7887623,
-    "ast_hash": "735fe64bb5a363c2fe60227acfa0dbff",
+    "mtime": 1792340046.9535985,
+    "seen": 1792342531.661833,
+    "ast_hash": "6ebbe72c43686ab6ebe090e2953c3f8f",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/functions-view.tsx": {
-    "mtime": 1791655337.486716,
-    "seen": 1791655786.7887633,
-    "ast_hash": "c65cce4b35464337baeb0b1d7f06596c",
+    "mtime": 1792340047.0206637,
+    "seen": 1792342531.6618338,
+    "ast_hash": "981c08babc613b417b0986fb17d92bb6",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/introspection-view.tsx": {
-    "mtime": 1791655006.0797083,
-    "seen": 1791655786.7887697,
-    "ast_hash": "508ad929158ea5d5c90f3ecf2fea91d1",
+    "mtime": 1792339950.8022768,
+    "seen": 1792342531.6618385,
+    "ast_hash": "77981d6627146d90ae06dd1e7d980d79",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/recursion-view.tsx": {
-    "mtime": 1791655009.1071932,
-    "seen": 1791655786.7888591,
-    "ast_hash": "5df4d507286d286ebab396c4d95c6bca",
+    "mtime": 1792339951.0248754,
+    "seen": 1792342531.661859,
+    "ast_hash": "1f82f28e254584b27beeef2c85645c9c",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/scope-recursion-view.tsx": {
-    "mtime": 1791655009.6026492,
-    "seen": 1791655786.788862,
-    "ast_hash": "44d2b234bfcc3ff3bbce248fae614c9c",
+    "mtime": 1792339951.0544312,
+    "seen": 1792342531.661862,
+    "ast_hash": "921192ed77052f2e14b82916c3a219d2",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/variable-arguments-view.tsx": {
-    "mtime": 1791655337.9883187,
-    "seen": 1791655786.7888703,
-    "ast_hash": "8eb10b65789e7ae1db19c89b75fca650",
+    "mtime": 1792339951.2001643,
+    "seen": 1792342531.6618712,
+    "ast_hash": "f9f57af151c53adf10f880983d60e0ce",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/decorators-view.tsx": {
@@ -6036,9 +6036,9 @@
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/lambda-builtins-view.tsx": {
-    "mtime": 1791655006.8577733,
-    "seen": 1791655786.7887735,
-    "ast_hash": "9f53f52799ff83c5f230ac629e352148",
+    "mtime": 1792340047.7158265,
+    "seen": 1792342531.6618426,
+    "ast_hash": "fa3812841d3d36871edd562d86d3315b",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/map-filter-reduce-view.tsx": {
@@ -6102,171 +6102,171 @@
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/assert-defensive-view.tsx": {
-    "mtime": 1791655002.0201402,
-    "seen": 1791655786.788738,
-    "ast_hash": "ea67b94314b5a9a2cdf4ef62948cc535",
+    "mtime": 1792340045.8993845,
+    "seen": 1792342531.6618123,
+    "ast_hash": "1851386a301f7a5cbeda5b719e320efc",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/context-managers-view.tsx": {
-    "mtime": 1791655002.2099075,
-    "seen": 1791655786.7887414,
-    "ast_hash": "e92a77d5fbb55e49fadfd9f0b17f5897",
+    "mtime": 1792340046.002976,
+    "seen": 1792342531.6618142,
+    "ast_hash": "8b34614ba4ea1a4d06e9abe0674f128c",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/csv-processing-view.tsx": {
-    "mtime": 1791655337.4675424,
-    "seen": 1791655786.7887423,
-    "ast_hash": "6662a2042fd7968c1313f86aa5a41e73",
+    "mtime": 1792340046.0388277,
+    "seen": 1792342531.661815,
+    "ast_hash": "70765d5a494938ea5413dfa8331fe721",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/custom-exceptions-view.tsx": {
-    "mtime": 1791655337.4675424,
-    "seen": 1791655786.7887437,
-    "ast_hash": "4e810182f64d68f9a0787cb3d54f5ddd",
+    "mtime": 1792340046.0783882,
+    "seen": 1792342531.661816,
+    "ast_hash": "3957fc883a0542aec43327e4d3ea9d3b",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/data-pipeline-view.tsx": {
-    "mtime": 1791655337.4675424,
-    "seen": 1791655786.788745,
-    "ast_hash": "288e1f27d11f708df2b5e2effbb79f05",
+    "mtime": 1792340046.114837,
+    "seen": 1792342531.661817,
+    "ast_hash": "fe459639995226af22c3a7ab33a327d7",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/datetime-dates-view.tsx": {
-    "mtime": 1791655002.8469036,
-    "seen": 1791655786.7887483,
-    "ast_hash": "d709c6431e4ed05a7938781875b7bb99",
+    "mtime": 1792340046.2262566,
+    "seen": 1792342531.6618195,
+    "ast_hash": "78f12cc34dcc33ab4735055fd541e0ba",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/datetime-parsing-view.tsx": {
-    "mtime": 1791655002.9578424,
-    "seen": 1791655786.7887492,
-    "ast_hash": "9d0339582b6e492f1e91c688f8b9cfdf",
+    "mtime": 1792340046.2686746,
+    "seen": 1792342531.6618204,
+    "ast_hash": "7b41eacc17e8789312d42c58a73aeaac",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/dunder-methods-view.tsx": {
-    "mtime": 1791655003.4242017,
-    "seen": 1791655786.7887552,
-    "ast_hash": "2c05ccd5a4b9dafe225153bf21efb0f8",
+    "mtime": 1792340046.454378,
+    "seen": 1792342531.661825,
+    "ast_hash": "d365baa8fbefc97e8605f6f7e8956f68",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/encapsulation-property-view.tsx": {
-    "mtime": 1791655003.521468,
-    "seen": 1791655786.7887561,
-    "ast_hash": "8e4927cad42d073faef1fc0c6841d627",
+    "mtime": 1792340046.5037909,
+    "seen": 1792342531.661826,
+    "ast_hash": "31229ca6c522e5013b64811384a3e2a7",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/encodings-binary-view.tsx": {
-    "mtime": 1791655337.4675424,
-    "seen": 1791655786.788757,
-    "ast_hash": "d5465e49fb22ecc0b7b6b5080759e49c",
+    "mtime": 1792340046.5557122,
+    "seen": 1792342531.6618268,
+    "ast_hash": "960e2138d9580d457791e8b3f638c09c",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/errors-exceptions-view.tsx": {
-    "mtime": 1791655337.4675424,
-    "seen": 1791655786.788758,
-    "ast_hash": "4e57c556b09a412129f89ec7c9e20016",
+    "mtime": 1792340046.627208,
+    "seen": 1792342531.6618276,
+    "ast_hash": "11bb3d849da836b9711375812cb9178e",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/file-handling-view.tsx": {
-    "mtime": 1791655337.480498,
-    "seen": 1791655786.788759,
-    "ast_hash": "f0a5ff4ebea2b7e6290f19c7280c3c88",
+    "mtime": 1792340046.7443204,
+    "seen": 1792342531.6618285,
+    "ast_hash": "3d0e4363fcdec9de94bf925d743abbd8",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/generators-yield-view.tsx": {
-    "mtime": 1791655005.1543398,
-    "seen": 1791655786.7887647,
-    "ast_hash": "01398a7a87d0325ed7e2beaa93ed409b",
+    "mtime": 1792340047.1201603,
+    "seen": 1792342531.6618345,
+    "ast_hash": "89ac0623b12655ac12e8e587881c2bf5",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/inheritance-view.tsx": {
-    "mtime": 1791655005.602244,
-    "seen": 1791655786.7887669,
-    "ast_hash": "057ed4d95ff00daf9ee8cfa3237fd5cf",
+    "mtime": 1792340047.253734,
+    "seen": 1792342531.6618361,
+    "ast_hash": "f08edffca0ac2f67a958d5480f6ce086",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/init-self-attributes-view.tsx": {
-    "mtime": 1791655005.7814336,
-    "seen": 1791655786.788768,
-    "ast_hash": "f4154e0a608482e41a9a0b32191662ac",
+    "mtime": 1792340047.3171313,
+    "seen": 1792342531.661837,
+    "ast_hash": "358ccfaa3f2402f9aa5b693064a79ae4",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/iterators-generators-view.tsx": {
-    "mtime": 1791655006.316944,
-    "seen": 1791655786.788771,
-    "ast_hash": "c374fe7b8103a875edaa8ff6b379cf21",
+    "mtime": 1792340047.5249875,
+    "seen": 1792342531.6618392,
+    "ast_hash": "096e1ca57b98735de091997458dd827c",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/itertools-tools-view.tsx": {
-    "mtime": 1791655006.5299897,
-    "seen": 1791655786.7887719,
-    "ast_hash": "a03cbc337252e260f8c8985c11866855",
+    "mtime": 1792340047.5975454,
+    "seen": 1792342531.661841,
+    "ast_hash": "f5cd66616aa6de8c21ad950fbdf5b8eb",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/json-handling-view.tsx": {
-    "mtime": 1791655337.854337,
-    "seen": 1791655786.7887728,
-    "ast_hash": "39a9a7fc2cef1570e4b193155b771a8d",
+    "mtime": 1792340047.6437058,
+    "seen": 1792342531.6618419,
+    "ast_hash": "89c21eb13cced828f829e893a17c5141",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/math-statistics-view.tsx": {
-    "mtime": 1791655007.4132614,
-    "seen": 1791655786.7888477,
-    "ast_hash": "54200c610ad2e0696be684f95dae4c01",
+    "mtime": 1792340047.9881358,
+    "seen": 1792342531.6618476,
+    "ast_hash": "f6e66108cf3931eddcf823be919a6d1f",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/methods-class-static-view.tsx": {
-    "mtime": 1791655007.5315266,
-    "seen": 1791655786.7888486,
-    "ast_hash": "10886c6a055e65e12f11ef4e9bfec7c5",
+    "mtime": 1792340048.0363216,
+    "seen": 1792342531.661849,
+    "ast_hash": "2b7a782678a976af77099762a5382417",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/oop-classes-view.tsx": {
-    "mtime": 1791655008.0637972,
-    "seen": 1791655786.7888517,
-    "ast_hash": "93ceebf1f76e8965522a24c1e9359e72",
+    "mtime": 1792340048.1768746,
+    "seen": 1792342531.6618521,
+    "ast_hash": "fb77e62d1264de67cd64c4881e1a5772",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/pathlib-files-view.tsx": {
-    "mtime": 1791655337.9604006,
-    "seen": 1791655786.788856,
-    "ast_hash": "0f10f1fdc8b5d9b797740196ade458a1",
+    "mtime": 1792340048.4837897,
+    "seen": 1792342531.661856,
+    "ast_hash": "0b264d11c59e28f9d71cf7fd1b86e717",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/pattern-matching-view.tsx": {
-    "mtime": 1791655008.7251966,
-    "seen": 1791655786.788857,
-    "ast_hash": "fc95af0589ea4b00e7419eea8c63b810",
+    "mtime": 1792340048.5703955,
+    "seen": 1792342531.6618567,
+    "ast_hash": "f8569ee3e739657608277becac9a68e0",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/random-module-view.tsx": {
-    "mtime": 1791655008.986546,
-    "seen": 1791655786.7888582,
-    "ast_hash": "d2de889b7e54c657826fb1c565fd5036",
+    "mtime": 1792340048.6809902,
+    "seen": 1792342531.6618578,
+    "ast_hash": "2cb75c05df80ac70e4fac1c6b3a3ced7",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/regex-advanced-view.tsx": {
-    "mtime": 1791655009.2379107,
-    "seen": 1791655786.7888603,
-    "ast_hash": "9864d650c2cd974a691de44946028142",
+    "mtime": 1792340048.8177857,
+    "seen": 1792342531.66186,
+    "ast_hash": "76a631a778e93405b765f9b30f380389",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/regex-basics-view.tsx": {
-    "mtime": 1791655009.3621457,
-    "seen": 1791655786.7888613,
-    "ast_hash": "44a671af81fa4462e5652d5ebd5c7dab",
+    "mtime": 1792340048.8598607,
+    "seen": 1792342531.6618612,
+    "ast_hash": "79b250c3b63e81dd17ad989e9b46777e",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/try-except-blocks-view.tsx": {
-    "mtime": 1791655337.983414,
-    "seen": 1791655786.7888682,
-    "ast_hash": "813f1c0ec834133f7a00c11442243c78",
+    "mtime": 1792340049.4612556,
+    "seen": 1792342531.6618686,
+    "ast_hash": "9c6a2b4010df25f614f09d81e2974671",
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/type-annotations-view.tsx": {
-    "mtime": 1791655011.2188866,
-    "seen": 1791655786.7888699,
-    "ast_hash": "06d97fcb75a17bf3ee3fdab5bf4f5dbd",
+    "mtime": 1792340049.569287,
+    "seen": 1792342531.6618702,
+    "ast_hash": "73e0e3e000d20cc7d8a224ffa16026c7",
     "semantic_hash": ""
   },
   "src/components/admin-lesson-timer-toggle.tsx": {
@@ -6276,9 +6276,9 @@
     "semantic_hash": ""
   },
   ".claude/skills/find-skills/SKILL.md": {
-    "mtime": 1791472279.8453524,
-    "seen": 1791512286.432127,
-    "ast_hash": "62b297abdee9aea84c577ab2e04e1974",
+    "mtime": 1792340039.6746678,
+    "seen": 1792342531.6623461,
+    "ast_hash": "cd0185a53fec6e41303cc87623340f4f",
     "semantic_hash": ""
   },
   ".claude/skills/grill-me/SKILL.md": {
@@ -6294,9 +6294,9 @@
     "semantic_hash": ""
   },
   ".commandcode/skills/find-skills/SKILL.md": {
-    "mtime": 1791472279.8473518,
-    "seen": 1791512286.4321318,
-    "ast_hash": "62b297abdee9aea84c577ab2e04e1974",
+    "mtime": 1792340039.690219,
+    "seen": 1792342531.6623492,
+    "ast_hash": "cd0185a53fec6e41303cc87623340f4f",
     "semantic_hash": ""
   },
   ".commandcode/skills/grill-me/SKILL.md": {
@@ -6312,9 +6312,9 @@
     "semantic_hash": ""
   },
   ".grok/skills/find-skills/SKILL.md": {
-    "mtime": 1791472279.8493533,
-    "seen": 1791512286.432499,
-    "ast_hash": "62b297abdee9aea84c577ab2e04e1974",
+    "mtime": 1792340039.7384107,
+    "seen": 1792342531.6623588,
+    "ast_hash": "cd0185a53fec6e41303cc87623340f4f",
     "semantic_hash": ""
   },
   ".grok/skills/grill-me/SKILL.md": {
@@ -6330,9 +6330,9 @@
     "semantic_hash": ""
   },
   ".hermes/skills/find-skills/SKILL.md": {
-    "mtime": 1791472279.850353,
-    "seen": 1791512286.4325042,
-    "ast_hash": "62b297abdee9aea84c577ab2e04e1974",
+    "mtime": 1792340039.741418,
+    "seen": 1792342531.6623619,
+    "ast_hash": "cd0185a53fec6e41303cc87623340f4f",
     "semantic_hash": ""
   },
   ".hermes/skills/grill-me/SKILL.md": {
@@ -6348,9 +6348,9 @@
     "semantic_hash": ""
   },
   ".minimax/skills/find-skills/SKILL.md": {
-    "mtime": 1791472279.850353,
-    "seen": 1791512286.4325087,
-    "ast_hash": "62b297abdee9aea84c577ab2e04e1974",
+    "mtime": 1792340039.743417,
+    "seen": 1792342531.6623647,
+    "ast_hash": "cd0185a53fec6e41303cc87623340f4f",
     "semantic_hash": ""
   },
   ".minimax/skills/grill-me/SKILL.md": {
@@ -6366,9 +6366,9 @@
     "semantic_hash": ""
   },
   ".openhands/skills/find-skills/SKILL.md": {
-    "mtime": 1791472279.851857,
-    "seen": 1791512286.4325123,
-    "ast_hash": "62b297abdee9aea84c577ab2e04e1974",
+    "mtime": 1792340039.7464182,
+    "seen": 1792342531.6623676,
+    "ast_hash": "cd0185a53fec6e41303cc87623340f4f",
     "semantic_hash": ""
   },
   ".openhands/skills/grill-me/SKILL.md": {
@@ -6384,9 +6384,9 @@
     "semantic_hash": ""
   },
   ".qwen/skills/find-skills/SKILL.md": {
-    "mtime": 1791472279.851857,
-    "seen": 1791512286.4325159,
-    "ast_hash": "62b297abdee9aea84c577ab2e04e1974",
+    "mtime": 1792340039.7485087,
+    "seen": 1792342531.6623702,
+    "ast_hash": "cd0185a53fec6e41303cc87623340f4f",
     "semantic_hash": ""
   },
   ".qwen/skills/grill-me/SKILL.md": {
@@ -6522,446 +6522,446 @@
     "semantic_hash": ""
   },
   "src/content/lesson-loaders.ts": {
-    "mtime": 1792159185.887093,
-    "seen": 1792160669.9718761,
+    "mtime": 1792340094.6130219,
+    "seen": 1792342531.6620283,
     "ast_hash": "e0fcca5f31a12082ce79682c932afc87",
     "semantic_hash": ""
   },
   "src/content/lessons/assert-defensive.json": {
-    "mtime": 1792159185.8688788,
-    "seen": 1792160669.9718773,
-    "ast_hash": "beb3ce24faf10a79a816ad2c7a7dd698",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.662029,
+    "ast_hash": "d08bff66cd97e233c64a8f0e9abeb7eb",
     "semantic_hash": ""
   },
   "src/content/lessons/comprehensions.json": {
-    "mtime": 1792159185.85121,
-    "seen": 1792160669.9718783,
+    "mtime": 1792340094.5859542,
+    "seen": 1792342531.66203,
     "ast_hash": "d0ed7232e9c2084c5512d25d01a3f358",
     "semantic_hash": ""
   },
   "src/content/lessons/context-managers.json": {
-    "mtime": 1792159185.8733172,
-    "seen": 1792160669.9718797,
-    "ast_hash": "82d04e47218884fdfea4f224fc1aba5c",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.662031,
+    "ast_hash": "8d56b622f4245775815e3de9b1cc5f00",
     "semantic_hash": ""
   },
   "src/content/lessons/csv-processing.json": {
-    "mtime": 1792159185.8659513,
-    "seen": 1792160669.9718812,
-    "ast_hash": "2cc0b3ccf31578f752484374c8eaff58",
+    "mtime": 1792340094.5971074,
+    "seen": 1792342531.6620317,
+    "ast_hash": "974576a38ff24e442f8ecadd6ce7c123",
     "semantic_hash": ""
   },
   "src/content/lessons/custom-exceptions.json": {
-    "mtime": 1792159185.8688788,
-    "seen": 1792160669.9718823,
-    "ast_hash": "292f1bebc65b11697aeead3ca63f8223",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.6620324,
+    "ast_hash": "e33a950be4299ad3730021103a38282c",
     "semantic_hash": ""
   },
   "src/content/lessons/data-pipeline.json": {
-    "mtime": 1792159185.8679025,
-    "seen": 1792160669.9718838,
-    "ast_hash": "33a9a28b5de760acc8ad01f8e3cab554",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.6620333,
+    "ast_hash": "1b5b60169cb135ff2af0ba2f8e850af1",
     "semantic_hash": ""
   },
   "src/content/lessons/data-types-conversion.json": {
-    "mtime": 1792159185.8388345,
-    "seen": 1792160669.9718852,
-    "ast_hash": "7251a7f0d2bab2b54825c4a46f40cdda",
+    "mtime": 1792340094.5753784,
+    "seen": 1792342531.6620343,
+    "ast_hash": "f7f7d7b11194c149691d8e97200c5b04",
     "semantic_hash": ""
   },
   "src/content/lessons/datetime-dates.json": {
-    "mtime": 1792159185.8762472,
-    "seen": 1792160669.971887,
-    "ast_hash": "9c6d554d3e8eb5ef61a821cdf4eec7d9",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.662035,
+    "ast_hash": "388b532c1d479f489c5596e5c0abc6c5",
     "semantic_hash": ""
   },
   "src/content/lessons/datetime-parsing.json": {
-    "mtime": 1792159185.8762472,
-    "seen": 1792160669.9718888,
-    "ast_hash": "d7e6c544e42c7f32276443dafb1e6029",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.6620357,
+    "ast_hash": "0d9753aff91c444cee5df80612038b65",
     "semantic_hash": ""
   },
   "src/content/lessons/decorators.json": {
-    "mtime": 1792159185.8639972,
-    "seen": 1792160669.9718902,
+    "mtime": 1792340094.5941036,
+    "seen": 1792342531.6620371,
     "ast_hash": "d26947e0077d034e1fde627acd500a5c",
     "semantic_hash": ""
   },
   "src/content/lessons/dict-methods.json": {
-    "mtime": 1792159185.852185,
-    "seen": 1792160669.9718916,
-    "ast_hash": "bd6f47438720dac047412d78c495700f",
+    "mtime": 1792340094.5880985,
+    "seen": 1792342531.662038,
+    "ast_hash": "84ece70010ab3fd266b1b11b71d6207c",
     "semantic_hash": ""
   },
   "src/content/lessons/dictionaries.json": {
-    "mtime": 1792159185.852185,
-    "seen": 1792160669.9718935,
+    "mtime": 1792340094.5875795,
+    "seen": 1792342531.662039,
     "ast_hash": "2732bb6ade95c96e389c3c0399cf12ce",
     "semantic_hash": ""
   },
   "src/content/lessons/dunder-methods.json": {
-    "mtime": 1792159185.8723419,
-    "seen": 1792160669.9718952,
-    "ast_hash": "dce833eb8470eced86878ab9fd15329d",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.66204,
+    "ast_hash": "717a9b7564d8e294b103ad06ea8d3748",
     "semantic_hash": ""
   },
   "src/content/lessons/encapsulation-property.json": {
-    "mtime": 1792159185.8723419,
-    "seen": 1792160669.9718971,
-    "ast_hash": "00c3885ea6e9576a9fe5de0fd1e796e8",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.6620412,
+    "ast_hash": "59ea5be0292b90089720453d1964d5ab",
     "semantic_hash": ""
   },
   "src/content/lessons/encodings-binary.json": {
-    "mtime": 1792159185.866927,
-    "seen": 1792160669.9718986,
-    "ast_hash": "165ee08e1968bb3915a328001b1c5a2c",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.662042,
+    "ast_hash": "3b7b45d8b5de7b6a57ffd4f26486c97f",
     "semantic_hash": ""
   },
   "src/content/lessons/errors-exceptions.json": {
-    "mtime": 1792159185.8679025,
-    "seen": 1792160669.9719005,
-    "ast_hash": "70e624d89c9e4c7a8193fe66c1a22a20",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.6620426,
+    "ast_hash": "a6c05b657ca9bc1af0200627c5d791ba",
     "semantic_hash": ""
   },
   "src/content/lessons/file-handling.json": {
-    "mtime": 1792159185.8649735,
-    "seen": 1792160669.9719021,
-    "ast_hash": "142f5cd1e9f16df1bf9abeb1a2c099e3",
+    "mtime": 1792340094.5951035,
+    "seen": 1792342531.6620433,
+    "ast_hash": "f444d68f63e826592ba3ac08c9d0b3ee",
     "semantic_hash": ""
   },
   "src/content/lessons/first-program.json": {
-    "mtime": 1792159185.8353724,
-    "seen": 1792160669.9719036,
-    "ast_hash": "0814e4d5a3872687e023dd0fe3416f27",
+    "mtime": 1792340094.5723424,
+    "seen": 1792342531.6620445,
+    "ast_hash": "ffde6a9d31fde5e8171062f322d70f52",
     "semantic_hash": ""
   },
   "src/content/lessons/for-loop.json": {
-    "mtime": 1792159185.844335,
-    "seen": 1792160669.9719057,
+    "mtime": 1792340094.5793777,
+    "seen": 1792342531.6620452,
     "ast_hash": "7f696a77108db4088dc5024ea665f743",
     "semantic_hash": ""
   },
   "src/content/lessons/function-arguments.json": {
-    "mtime": 1792159185.8605323,
-    "seen": 1792160669.9719076,
+    "mtime": 1792340094.591104,
+    "seen": 1792342531.6620462,
     "ast_hash": "19d1310043066e750153ec35945edca3",
     "semantic_hash": ""
   },
   "src/content/lessons/functions.json": {
-    "mtime": 1792159185.8576028,
-    "seen": 1792160669.971909,
-    "ast_hash": "a8b9b0462d04ad687a35ef5ebfb2037d",
+    "mtime": 1792340094.5901034,
+    "seen": 1792342531.662047,
+    "ast_hash": "cc398a405a015637ac749f64ae641b9a",
     "semantic_hash": ""
   },
   "src/content/lessons/generator-expressions.json": {
-    "mtime": 1792159185.8639972,
-    "seen": 1792160669.971911,
+    "mtime": 1792340094.5951035,
+    "seen": 1792342531.662048,
     "ast_hash": "23750585f020f6d3f08c5d2dcbcfa60b",
     "semantic_hash": ""
   },
   "src/content/lessons/generators-yield.json": {
-    "mtime": 1792159185.8733172,
-    "seen": 1792160669.9719138,
-    "ast_hash": "4e5399600f8b9765481823df4b959d8a",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.662049,
+    "ast_hash": "a361d7a8b160967fc800a173474896f5",
     "semantic_hash": ""
   },
   "src/content/lessons/if-else.json": {
-    "mtime": 1792159185.84335,
-    "seen": 1792160669.9719152,
-    "ast_hash": "ddc40008182cde6be6b43fa5c02bb024",
+    "mtime": 1792340094.5783792,
+    "seen": 1792342531.6620498,
+    "ast_hash": "f4be07015323140226439fd5846ef266",
     "semantic_hash": ""
   },
   "src/content/lessons/inheritance.json": {
-    "mtime": 1792159185.8713648,
-    "seen": 1792160669.9719164,
-    "ast_hash": "6cdc0ef3ff89d81e6b9de20e9207a00d",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.6620507,
+    "ast_hash": "023d14593ea1fc7fad894fb82077d459",
     "semantic_hash": ""
   },
   "src/content/lessons/init-self-attributes.json": {
-    "mtime": 1792159185.8713648,
-    "seen": 1792160669.9719176,
-    "ast_hash": "35b780dcb805675180e69016a4cb00af",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.6620517,
+    "ast_hash": "3ea41429f1fab7a5807b4d10361ba505",
     "semantic_hash": ""
   },
   "src/content/lessons/input-output.json": {
-    "mtime": 1792159185.8417635,
-    "seen": 1792160669.9719183,
-    "ast_hash": "1859192f28532cad832e98030828b1fa",
+    "mtime": 1792340094.5783792,
+    "seen": 1792342531.6620524,
+    "ast_hash": "a2e4bfbae1b2061775e9797ac7b05172",
     "semantic_hash": ""
   },
   "src/content/lessons/introspection.json": {
-    "mtime": 1792159185.862038,
-    "seen": 1792160669.9719198,
+    "mtime": 1792340094.5921037,
+    "seen": 1792342531.662053,
     "ast_hash": "150befe4859ac5337b7f1c567dce6507",
     "semantic_hash": ""
   },
   "src/content/lessons/iterators-generators.json": {
-    "mtime": 1792159185.8733172,
-    "seen": 1792160669.971922,
-    "ast_hash": "e4b81c4544a56fc1360bee59e8194da3",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.662054,
+    "ast_hash": "13bec37bc9ad1f9382d20c4793fce39c",
     "semantic_hash": ""
   },
   "src/content/lessons/itertools-tools.json": {
-    "mtime": 1792159185.8742943,
-    "seen": 1792160669.971923,
-    "ast_hash": "d7b67d79713165da47e0bbf3479b045a",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.662055,
+    "ast_hash": "e58a7f3243a2af825c98ce48977dd1af",
     "semantic_hash": ""
   },
   "src/content/lessons/json-handling.json": {
-    "mtime": 1792159185.8659513,
-    "seen": 1792160669.9719245,
-    "ast_hash": "edc12e47c11d38d0578fdc289ba407f5",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.6620557,
+    "ast_hash": "9a1fb1f36e78797f5b855eead436e97c",
     "semantic_hash": ""
   },
   "src/content/lessons/lambda-builtins.json": {
-    "mtime": 1792159185.862038,
-    "seen": 1792160669.9719257,
-    "ast_hash": "d308cebcd99291d83fbafebb700518de",
+    "mtime": 1792340094.593104,
+    "seen": 1792342531.6620567,
+    "ast_hash": "e477d6fe888cc3f94a4a949e54668735",
     "semantic_hash": ""
   },
   "src/content/lessons/list-algorithms.json": {
-    "mtime": 1792159185.8463273,
-    "seen": 1792160669.9719267,
+    "mtime": 1792340094.5829518,
+    "seen": 1792342531.6620574,
     "ast_hash": "ea26c48d3a2b874865c9aefc2628c1a2",
     "semantic_hash": ""
   },
   "src/content/lessons/lists.json": {
-    "mtime": 1792159185.8453436,
-    "seen": 1792160669.971928,
-    "ast_hash": "6463e069e743fae29e2ca8efb8cbcda0",
+    "mtime": 1792340094.581953,
+    "seen": 1792342531.6620586,
+    "ast_hash": "aae599ba1a165f5dda4f7d95af112fad",
     "semantic_hash": ""
   },
   "src/content/lessons/map-filter-reduce.json": {
-    "mtime": 1792159185.8630204,
-    "seen": 1792160669.9719293,
+    "mtime": 1792340094.593104,
+    "seen": 1792342531.6620595,
     "ast_hash": "003af243131ccf5f0b40eb41818bf2be",
     "semantic_hash": ""
   },
   "src/content/lessons/math-statistics.json": {
-    "mtime": 1792159185.8772244,
-    "seen": 1792160669.9719303,
-    "ast_hash": "fd810d22cec2bf08317e5a37a23db0f4",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.6620603,
+    "ast_hash": "a04cf8f7054611cb46e3e1130a222ef5",
     "semantic_hash": ""
   },
   "src/content/lessons/methods-class-static.json": {
-    "mtime": 1792159185.8713648,
-    "seen": 1792160669.9719315,
-    "ast_hash": "9e66c54253bdd2cb63045e11a7552df9",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.662061,
+    "ast_hash": "1d3948ed270c817e9570c692e5b00e5f",
     "semantic_hash": ""
   },
   "src/content/lessons/modules-packages.json": {
-    "mtime": 1792159185.8630204,
-    "seen": 1792160669.9719324,
-    "ast_hash": "3bb879f7e6bcb280239f655ee567e22c",
+    "mtime": 1792340094.5941036,
+    "seen": 1792342531.6620622,
+    "ast_hash": "8d04f43c7cbb299f9a930c26c2763bea",
     "semantic_hash": ""
   },
   "src/content/lessons/nested-data-structures.json": {
-    "mtime": 1792159185.8566263,
-    "seen": 1792160669.9719334,
-    "ast_hash": "7064aaf233a9c7568dd7ffca5e71d7dd",
+    "mtime": 1792340094.5901034,
+    "seen": 1792342531.662063,
+    "ast_hash": "86e104cfe5b851672712a9734193e45d",
     "semantic_hash": ""
   },
   "src/content/lessons/oop-classes.json": {
-    "mtime": 1792159185.8703835,
-    "seen": 1792160669.9719346,
-    "ast_hash": "b460b5f2f589807de182690922a638a0",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.6620638,
+    "ast_hash": "1f6c39b03d5f3bcf1e405d08f564fbeb",
     "semantic_hash": ""
   },
   "src/content/lessons/operator-precedence.json": {
-    "mtime": 1792159185.8407872,
-    "seen": 1792160669.9719353,
+    "mtime": 1792340094.5773902,
+    "seen": 1792342531.6620646,
     "ast_hash": "0f901e728996a8c6d1faa3a3e1bea199",
     "semantic_hash": ""
   },
   "src/content/lessons/operators.json": {
-    "mtime": 1792159185.8398104,
-    "seen": 1792160669.971936,
-    "ast_hash": "895975e8c8d7c0c6398c241d0d8707a5",
+    "mtime": 1792340094.576393,
+    "seen": 1792342531.6620655,
+    "ast_hash": "4c211ef4de0408cfb13ae9bccaa0ead8",
     "semantic_hash": ""
   },
   "src/content/lessons/pathlib-files.json": {
-    "mtime": 1792159185.8649735,
-    "seen": 1792160669.971937,
-    "ast_hash": "7fa0ad42811ab5fb52b2ba3c52377503",
+    "mtime": 1792340094.5961044,
+    "seen": 1792342531.6620662,
+    "ast_hash": "1f0f1df83d22e0bea46027d1578208eb",
     "semantic_hash": ""
   },
   "src/content/lessons/pattern-matching.json": {
-    "mtime": 1792159185.8688788,
-    "seen": 1792160669.971938,
-    "ast_hash": "d3d76080f0b710db2d6949fab3b15932",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.6620672,
+    "ast_hash": "8df6807696150f762e89a15c97d03889",
     "semantic_hash": ""
   },
   "src/content/lessons/project-bank-account.json": {
-    "mtime": 1792159185.8797157,
-    "seen": 1792160669.9719396,
+    "mtime": 1792340094.6130219,
+    "seen": 1792342531.662068,
     "ast_hash": "a0e0978a9da8f65071b6742b21db0e5a",
     "semantic_hash": ""
   },
   "src/content/lessons/project-caesar-cipher.json": {
-    "mtime": 1792159185.878731,
-    "seen": 1792160669.9719403,
+    "mtime": 1792340094.6130219,
+    "seen": 1792342531.6620688,
     "ast_hash": "39478b766e2450b418a9db01a30579db",
     "semantic_hash": ""
   },
   "src/content/lessons/project-credit-card.json": {
-    "mtime": 1792159185.878731,
-    "seen": 1792160669.9719415,
+    "mtime": 1792340094.6130219,
+    "seen": 1792342531.6620696,
     "ast_hash": "f58dc00d41ecb5280d5b5682afbcf867",
     "semantic_hash": ""
   },
   "src/content/lessons/project-expense-tracker.json": {
-    "mtime": 1792159185.880689,
-    "seen": 1792160669.9719424,
+    "mtime": 1792340094.6130219,
+    "seen": 1792342531.662071,
     "ast_hash": "63b7e37c0f61d980c3da92e6703b763b",
     "semantic_hash": ""
   },
   "src/content/lessons/project-guessing-game.json": {
-    "mtime": 1792159185.8772244,
-    "seen": 1792160669.9719431,
-    "ast_hash": "d56f824f4f420902e04f6b4f44a80f6d",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.6620727,
+    "ast_hash": "c02019de6f0a25dd907ad9a44271e940",
     "semantic_hash": ""
   },
   "src/content/lessons/project-log-analyzer.json": {
-    "mtime": 1792159185.8797157,
-    "seen": 1792160669.9719439,
+    "mtime": 1792340094.6130219,
+    "seen": 1792342531.662074,
     "ast_hash": "3af97c17a4fd4d5f6288de2241a4ac0f",
     "semantic_hash": ""
   },
   "src/content/lessons/project-password-generator.json": {
-    "mtime": 1792159185.880689,
-    "seen": 1792160669.9719448,
+    "mtime": 1792340094.6130219,
+    "seen": 1792342531.662076,
     "ast_hash": "f0bf592bb9022e16c683e7dadce144d0",
     "semantic_hash": ""
   },
   "src/content/lessons/project-tip-calculator.json": {
-    "mtime": 1792159185.8772244,
-    "seen": 1792160669.9719458,
-    "ast_hash": "85d3b76d77f11c945c14c5ff2587590d",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.6620774,
+    "ast_hash": "2077af97aadb27684e8120887a6e88a1",
     "semantic_hash": ""
   },
   "src/content/lessons/project-todo-list.json": {
-    "mtime": 1792159185.8772244,
-    "seen": 1792160669.9719467,
-    "ast_hash": "98912b8ea5957257b35c32c07d571e14",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.6620786,
+    "ast_hash": "7ee36dece0a8fe89711cda620c5b5424",
     "semantic_hash": ""
   },
   "src/content/lessons/project-word-stats.json": {
-    "mtime": 1792159185.878731,
-    "seen": 1792160669.9719474,
-    "ast_hash": "db7fe35a54d8e06a8b868511d4ed93b3",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.6620796,
+    "ast_hash": "54e9de690a5eb20fa259ab4138481d67",
     "semantic_hash": ""
   },
   "src/content/lessons/random-module.json": {
-    "mtime": 1792159185.8762472,
-    "seen": 1792160669.9719484,
-    "ast_hash": "e6e4daa201f48d004a16e81adcf215e5",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.6620805,
+    "ast_hash": "757b06fdeb66bb551c7c2fe46144a440",
     "semantic_hash": ""
   },
   "src/content/lessons/recursion.json": {
-    "mtime": 1792159185.862038,
-    "seen": 1792160669.9719493,
+    "mtime": 1792340094.5921037,
+    "seen": 1792342531.6620812,
     "ast_hash": "1f241a71e6ee4f2cf3b7fdb17e769277",
     "semantic_hash": ""
   },
   "src/content/lessons/regex-advanced.json": {
-    "mtime": 1792159185.875271,
-    "seen": 1792160669.9719503,
-    "ast_hash": "53ba936cf9eaa2028ec252d123169ce7",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.6620822,
+    "ast_hash": "98346c56a9cb6e6a4dc6697159e8f405",
     "semantic_hash": ""
   },
   "src/content/lessons/regex-basics.json": {
-    "mtime": 1792159185.875271,
-    "seen": 1792160669.9719517,
-    "ast_hash": "8ca2cea4140170bc0da79b97a51d337b",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.6620831,
+    "ast_hash": "56e6a3a58533a08ac89299787e6efabd",
     "semantic_hash": ""
   },
   "src/content/lessons/scope-recursion.json": {
-    "mtime": 1792159185.8605323,
-    "seen": 1792160669.9719524,
-    "ast_hash": "87c7070c80f71e526880c962becc79ca",
+    "mtime": 1792340094.5921037,
+    "seen": 1792342531.662084,
+    "ast_hash": "dea872620c6a91046d4479b51a9fdcdd",
     "semantic_hash": ""
   },
   "src/content/lessons/sets-dicts.json": {
-    "mtime": 1792159185.85121,
-    "seen": 1792160669.9719534,
+    "mtime": 1792340094.587053,
+    "seen": 1792342531.662085,
     "ast_hash": "039c8396d342b18d722bdba274182c3a",
     "semantic_hash": ""
   },
   "src/content/lessons/sets.json": {
-    "mtime": 1792159185.853692,
-    "seen": 1792160669.9719546,
+    "mtime": 1792340094.5880985,
+    "seen": 1792342531.6620862,
     "ast_hash": "06692c149a746b8f77b766412baece21",
     "semantic_hash": ""
   },
   "src/content/lessons/specialized-collections.json": {
-    "mtime": 1792159185.855649,
-    "seen": 1792160669.9719555,
-    "ast_hash": "265bbc02d8cbc2f3023033b2b98dae7a",
+    "mtime": 1792340094.5891035,
+    "seen": 1792342531.6620874,
+    "ast_hash": "e40f4a7ba857e7b11c5684b80dc2de1b",
     "semantic_hash": ""
   },
   "src/content/lessons/string-methods.json": {
-    "mtime": 1792159185.849257,
-    "seen": 1792160669.9719565,
+    "mtime": 1792340094.5849676,
+    "seen": 1792342531.6620882,
     "ast_hash": "5862c99d4fc159651ccb6b6d64e47b0b",
     "semantic_hash": ""
   },
   "src/content/lessons/strings.json": {
-    "mtime": 1792159185.8482823,
-    "seen": 1792160669.9719574,
-    "ast_hash": "727d4e826662627b5db214340b4b1d01",
+    "mtime": 1792340094.5849676,
+    "seen": 1792342531.662089,
+    "ast_hash": "0dd7a34914656cb8743816432c33e539",
     "semantic_hash": ""
   },
   "src/content/lessons/syntax-comments.json": {
-    "mtime": 1792159185.8368754,
-    "seen": 1792160669.9719586,
-    "ast_hash": "6f232a3c2495a649af065265596b65d5",
+    "mtime": 1792340094.5733776,
+    "seen": 1792342531.66209,
+    "ast_hash": "61a0e9890bfb083a0be68cecc158cbc6",
     "semantic_hash": ""
   },
   "src/content/lessons/try-except-blocks.json": {
-    "mtime": 1792159185.8688788,
-    "seen": 1792160669.9719596,
-    "ast_hash": "376c6f0c6fb88e014c706289e64fcfbc",
+    "mtime": 1792340094.5976653,
+    "seen": 1792342531.6620908,
+    "ast_hash": "7938acfb35e764a0824fa895ab70df7a",
     "semantic_hash": ""
   },
   "src/content/lessons/tuples.json": {
-    "mtime": 1792159185.847305,
-    "seen": 1792160669.9719603,
+    "mtime": 1792340094.5839524,
+    "seen": 1792342531.6620917,
     "ast_hash": "ad037669ec5bba5c7f43780f06244431",
     "semantic_hash": ""
   },
   "src/content/lessons/type-annotations.json": {
-    "mtime": 1792159185.8742943,
-    "seen": 1792160669.9719613,
-    "ast_hash": "d628a91ececeecd06e8069919c830e4c",
+    "mtime": 1792340094.606714,
+    "seen": 1792342531.6620927,
+    "ast_hash": "a4e6ca7c6d7f2bec13853b177a8323f2",
     "semantic_hash": ""
   },
   "src/content/lessons/variable-arguments.json": {
-    "mtime": 1792159185.8605323,
-    "seen": 1792160669.9719622,
+    "mtime": 1792340094.591104,
+    "seen": 1792342531.6620939,
     "ast_hash": "dc97f666e81077a03a5425795373d7bb",
     "semantic_hash": ""
   },
   "src/content/lessons/variables-constants.json": {
-    "mtime": 1792159185.837858,
-    "seen": 1792160669.971963,
-    "ast_hash": "c1b337491ae699aad299177153bb9064",
+    "mtime": 1792340094.5743785,
+    "seen": 1792342531.6620946,
+    "ast_hash": "55ecda260081f330fbd5e4dd77696140",
     "semantic_hash": ""
   },
   "src/content/lessons/what-is-python.json": {
-    "mtime": 1792159185.8343952,
-    "seen": 1792160669.971964,
-    "ast_hash": "d12e57b9635da02611e437854b7516b3",
+    "mtime": 1792340094.571219,
+    "seen": 1792342531.6620955,
+    "ast_hash": "3430998d516193b39cf5f9dbc199a6d8",
     "semantic_hash": ""
   },
   "src/content/lessons/while-break-continue.json": {
-    "mtime": 1792159185.844335,
-    "seen": 1792160669.9719646,
-    "ast_hash": "562288c10d7c94fcc7b644bcedeacec4",
+    "mtime": 1792340094.5808964,
+    "seen": 1792342531.6620965,
+    "ast_hash": "edabfe6390179a9a92e259eabcde6da5",
     "semantic_hash": ""
   },
   "src/content/stats.json": {
-    "mtime": 1792159185.887093,
-    "seen": 1792160669.971967,
+    "mtime": 1792340094.6130219,
+    "seen": 1792342531.6620984,
     "ast_hash": "5f32559d473a5e97dfe4872170c09fa1",
     "semantic_hash": ""
   },
@@ -7050,9 +7050,9 @@
     "semantic_hash": ""
   },
   "src/content/search-lessons.json": {
-    "mtime": 1792159185.887093,
-    "seen": 1792160669.971966,
-    "ast_hash": "be961860ea3fd381d9eaa1e78a9a3e03",
+    "mtime": 1792340094.6130219,
+    "seen": 1792342531.6620975,
+    "ast_hash": "d59d5744751639437d768b3d534532d8",
     "semantic_hash": ""
   },
   "tests/free-plan-cpu.test.ts": {
@@ -7074,15 +7074,15 @@
     "semantic_hash": ""
   },
   "src/components/nav-xp-badge.tsx": {
-    "mtime": 1791647212.965463,
-    "seen": 1791647813.871371,
-    "ast_hash": "00b2cd688b1948ae9117f226f169c0fb",
+    "mtime": 1792340054.5622873,
+    "seen": 1792342531.6619697,
+    "ast_hash": "7c60610fcfed68128bfba53d5e684578",
     "semantic_hash": ""
   },
   "tests/nav-xp-badge.test.tsx": {
-    "mtime": 1791534396.1235802,
-    "seen": 1791535661.6608338,
-    "ast_hash": "560311141511028cf5cf8dacbb294ac0",
+    "mtime": 1792340063.0536885,
+    "seen": 1792342531.6622767,
+    "ast_hash": "9fabd88187754ebcc40bfe4077eb502a",
     "semantic_hash": ""
   },
   "tests/nav-xp-badge-mounted.test.tsx": {
@@ -7164,21 +7164,21 @@
     "semantic_hash": ""
   },
   "content/lesson-extras.json": {
-    "mtime": 1791655534.29782,
-    "seen": 1791655786.7608619,
-    "ast_hash": "6d8044de5a353bf4466eab81d793f290",
+    "mtime": 1792340040.5808144,
+    "seen": 1792342531.6613576,
+    "ast_hash": "394e774d9067d4579b4ddf0402d59b98",
     "semantic_hash": ""
   },
   "src/components/lesson-frame.tsx": {
-    "mtime": 1791655338.058898,
-    "seen": 1791655786.7961023,
-    "ast_hash": "3aacf80311cd0acf29176bc2a13875a1",
+    "mtime": 1792340848.278649,
+    "seen": 1792342531.6619616,
+    "ast_hash": "580300a9ba095953a08ff28b1839d2db",
     "semantic_hash": ""
   },
   "src/components/lesson-outro.tsx": {
-    "mtime": 1791654326.2972002,
-    "seen": 1791655786.7961044,
-    "ast_hash": "63da45eec0db7939fcf2dc9382797640",
+    "mtime": 1792259720.8844233,
+    "seen": 1792260195.3536563,
+    "ast_hash": "d7779ae24f6522b7c3c059eeb023a4aa",
     "semantic_hash": ""
   },
   ".codex/hooks.json": {
@@ -7200,9 +7200,9 @@
     "semantic_hash": ""
   },
   "script/repair-ladder-content.mjs": {
-    "mtime": 1792160383.6186342,
-    "seen": 1792160669.9504375,
-    "ast_hash": "1a6d7360842045c929d58a9553f7cb9b",
+    "mtime": 1792340044.4276845,
+    "seen": 1792342531.6617105,
+    "ast_hash": "4437733a3dabad74785f44b0c9f36013",
     "semantic_hash": ""
   },
   "src/components/glyph-field.tsx": {
@@ -7227,6 +7227,12 @@
     "mtime": 1792158906.74798,
     "seen": 1792160669.994799,
     "ast_hash": "a17b87c74025221677a49cc16e69fcc1",
+    "semantic_hash": ""
+  },
+  "src/lib/lesson-url.ts": {
+    "mtime": 1792259701.3146245,
+    "seen": 1792260195.3626394,
+    "ast_hash": "2bf5e72ef6e61772ba9a7f4c0766c1be",
     "semantic_hash": ""
   }
 }

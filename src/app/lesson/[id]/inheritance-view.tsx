@@ -97,13 +97,13 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
     override: {
       label: "1. Subclass overrides",
       code: "class SMSGateway(Notifier):\n  def send(self, msg):\n    return f'[SMS] {msg}'",
-      desc: "A subclass defines a method with the same name as the parent's — calling it on the subclass instance runs this version instead of the parent's.",
+      desc: "A subclass defines a method with the same name as the parent's, calling it on the subclass instance runs this version instead of the parent's.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     super: {
       label: "2. super() extends, not replaces",
       code: "class Employee(Person):\n  def __init__(self, name, salary):\n    super().__init__(name)\n    self.salary = salary",
-      desc: "super().__init__() is a proxy call to the next class in the MRO — it lets a subclass reuse and build on parent initialization instead of duplicating it.",
+      desc: "super().__init__() is a proxy call to the next class in the MRO, it lets a subclass reuse and build on parent initialization instead of duplicating it.",
       cls: "border-warning-border bg-warning-subtle text-warning-text",
     },
     mro: {
@@ -120,7 +120,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
       icon: Network,
       color: "text-primary-text",
       items: [
-        { sig: "isinstance(obj, StorageEngine)", desc: "True for the base class and any subclass — guarantees a shared ancestry and interface." },
+        { sig: "isinstance(obj, StorageEngine)", desc: "True for the base class and any subclass, guarantees a shared ancestry and interface." },
         { sig: "issubclass(MemoryStorage, StorageEngine)", desc: "Checks the class relationship directly, without needing an instance." },
       ],
     },
@@ -129,7 +129,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
       icon: GitBranch,
       color: "text-primary-text",
       items: [
-        { sig: "if hasattr(obj, 'save'): obj.save()", desc: "Prioritizes behavior over ancestry — any object with the right method works, related or not." },
+        { sig: "if hasattr(obj, 'save'): obj.save()", desc: "Prioritizes behavior over ancestry, any object with the right method works, related or not." },
       ],
     },
     resolution: {
@@ -155,10 +155,10 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              When a subclass defines a method with the same name as its parent, calling that method on a subclass instance runs the subclass&apos;s version — this is <strong>method overriding</strong>. It lets each subclass specialize shared behavior without touching the parent.
+              When a subclass defines a method with the same name as its parent, calling that method on a subclass instance runs the subclass&apos;s version, this is <strong>method overriding</strong>. It lets each subclass specialize shared behavior without touching the parent.
             </p>
             <p>
-              {renderCodePills("`super()`")} is not a hardcoded reference to &quot;the parent class&quot; — it&apos;s a dynamic proxy that dispatches to the next class in the runtime <strong>Method Resolution Order (MRO)</strong>, which Python computes with an algorithm called C3 Linearization.
+              {renderCodePills("`super()`")} is not a hardcoded reference to &quot;the parent class&quot;, it&apos;s a dynamic proxy that dispatches to the next class in the runtime <strong>Method Resolution Order (MRO)</strong>, which Python computes with an algorithm called C3 Linearization.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -213,7 +213,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `class Notifier:\n    def send(self, msg):\n        return f"[GENERIC] {msg}"\n\nclass EmailNotifier(Notifier):\n    def send(self, msg):\n        return f"[EMAIL SMTP] {msg}"\n\nclass SMSNotifier(Notifier):\n    def send(self, msg):\n        return f"[SMS GATEWAY] {msg}"\n\nfor n in (EmailNotifier(), SMSNotifier()):\n    print(n.send("Server is down"))`}
-            caption="overriding.py — Press 'Run Code' to execute in your browser"
+            caption="overriding.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -239,7 +239,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="warn" className="text-3xs">Proxy</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                A dynamic proxy to the next class in the MRO — not a hardcoded reference to the immediate parent.
+                A dynamic proxy to the next class in the MRO, not a hardcoded reference to the immediate parent.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
@@ -356,7 +356,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
             Subtype Polymorphism vs Duck Typing
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Both let one function handle many types — knowing which one you&apos;re relying on avoids surprises.
+            Both let one function handle many types, knowing which one you&apos;re relying on avoids surprises.
           </p>
         </div>
 

@@ -1,5 +1,6 @@
 import { issueCertificate } from "@/db/queries/certificates";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
+import { lessonHref } from "@/lib/lesson-url";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ArrowRight, Award, BookOpen, CheckCircle2, GraduationCap } from "lucide-react";
@@ -79,7 +80,7 @@ export default async function CertificatePage() {
               />
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-4">
                 <ButtonLink
-                  href={nextIncompleteLesson ? `/lesson/${nextIncompleteLesson.id}` : "/course"}
+                  href={nextIncompleteLesson ? lessonHref(nextIncompleteLesson.id) : "/course"}
                   size="sm"
                   data-testid="button-resume-lesson"
                 >

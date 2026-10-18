@@ -94,7 +94,7 @@ export function FileUploader({
   const failed = Boolean(localError) || (state.message ? !state.ok : false);
 
   // Status is always color-coded: red for a refused upload, green for success,
-  // amber while the request is in flight — readable at a glance. A settled
+  // amber while the request is in flight, readable at a glance. A settled
   // message also keeps breathing room below the Upload button.
   const status = showStatus ? (
     failed ? (

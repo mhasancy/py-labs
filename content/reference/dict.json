@@ -10,7 +10,7 @@
       "summary": "Remove all items from the dictionary.",
       "description": "<p><code>dict.clear()</code> removes every key-value pair from the dictionary, leaving it completely empty.</p><p>This mutation happens in place, affecting all variables that reference the same dictionary object.</p>",
       "params": [],
-      "returns": "<code>None</code> — the dictionary is emptied in place.",
+      "returns": "<code>None</code>, the dictionary is emptied in place.",
       "example": "user = {\"id\": 101, \"name\": \"Sarah\", \"role\": \"admin\"}\nuser.clear()\nprint(\"Dictionary contents:\", user)\nprint(\"Length:\", len(user))",
       "output": "Dictionary contents: {}\nLength: 0",
       "notes": [
@@ -228,7 +228,7 @@
           "desc": "Optional keyword arguments where parameter names become keys."
         }
       ],
-      "returns": "<code>None</code> — the dictionary is updated in place.",
+      "returns": "<code>None</code>, the dictionary is updated in place.",
       "example": "defaults = {\"theme\": \"light\", \"fontSize\": 12, \"zoom\": 100}\nuser_prefs = {\"theme\": \"dark\", \"zoom\": 120}\ndefaults.update(user_prefs)\ndefaults.update(language=\"en_US\")\nprint(defaults)",
       "output": "{'theme': 'dark', 'fontSize': 12, 'zoom': 120, 'language': 'en_US'}",
       "notes": [

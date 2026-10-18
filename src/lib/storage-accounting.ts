@@ -156,7 +156,7 @@ export async function deleteFileWithReconciliation(userId: number, fileId: numbe
   // The BEFORE DELETE trigger already queued durable hourly cleanup. Release
   // the storage and the quota immediately when the bucket cooperates, so a
   // user-visible delete is not held hostage to the next sweep. Any failure
-  // leaves the queued row unreconciled for the cron path — never a false
+  // leaves the queued row unreconciled for the cron path, never a false
   // success, and no database work is held across the object deletion.
   try {
     await deleteObject(deleted.storage_key);

@@ -10,7 +10,7 @@
         "standard file time"
       ],
       "answer": 0,
-      "explain": "strftime stands for 'string format time' — converts datetime to string.",
+      "explain": "strftime stands for 'string format time', converts datetime to string.",
       "difficulty": "easy",
       "kind": "concept",
       "id": "datetime-parsing-q1"
@@ -38,7 +38,7 @@
         "store pointer time"
       ],
       "answer": 2,
-      "explain": "strptime stands for 'string parse time' — parses a string into a datetime object.",
+      "explain": "strptime stands for 'string parse time', parses a string into a datetime object.",
       "difficulty": "easy",
       "kind": "concept",
       "id": "datetime-parsing-q3"

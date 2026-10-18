@@ -1,7 +1,7 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import { Sparkles } from "lucide-react";
+import { Gift } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 
 /**
@@ -41,7 +41,7 @@ export function CreateIdBenefitsLink() {
       aria-controls="why-sign-up"
       data-testid="button-create-id"
     >
-      <Sparkles size={16} /> See ID benefits
+      <Gift size={16} /> See ID benefits
     </ButtonLink>
   );
 }

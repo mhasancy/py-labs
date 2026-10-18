@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Sparkles,
-  CheckCircle2,
-  Bug,
-  Calendar,
-  Layers,
   ArrowLeft,
   BellRing,
+  Bug,
+  Calendar,
+  CheckCircle2,
+  Layers,
+  Rocket,
 } from "lucide-react";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { CHANGELOG, APP_VERSION } from "@/lib/version";
@@ -101,7 +101,7 @@ export default function LogsPage() {
                   {entry.features && entry.features.length ? (
                     <div className="space-y-2.5 rounded-xl border border-primary-border bg-primary-subtle p-4">
                       <h3 className="flex items-center gap-1.5 text-sm font-semibold text-primary-text">
-                        <Sparkles size={15} /> New Features & Capabilities
+                        <Rocket size={15} /> New Features & Capabilities
                       </h3>
                       <ul className="space-y-2 text-xs leading-relaxed text-foreground sm:text-sm">
                         {entry.features.map((feat, i) => (

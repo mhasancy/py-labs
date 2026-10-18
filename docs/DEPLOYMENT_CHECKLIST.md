@@ -1,4 +1,4 @@
-# Deployment checklist — v1.9.0
+# Deployment checklist, v1.9.0
 
 This checklist is the operator's acceptance record for the P0/P1 security implementation, all 12 P2 engineering areas, and the v1.9.0 multi-device, legal, and operational enhancements. The repository does not provision your account, rotate live credentials, certify WCAG/legal conformance or establish 10,000-user capacity. Link each completed gate to actual evidence. Current measured results belong in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
 
@@ -178,7 +178,7 @@ For authenticated reads, use a restricted array of distinct synthetic session-co
 - [ ] Record deployed Worker/runner versions, migration ledger, manifest/SBOM hashes, benchmark/test evidence and remaining operational actions. Only completed measured gates justify a launch decision.
 - [ ] After the release carrying the 2026-09-24 audit's F003 fix, run the read-only certificate review in `docs/audit/production-readiness-audit-2026-09-24.md` ("Operator follow-up: certificate review"). Record the outcome; any revocation is a separate, per-certificate decision.
 
-## Retained upload-format policy checks — 2026-09-08
+## Retained upload-format policy checks, 2026-09-08
 
 - [ ] Apply the complete changed files from the upload-format patch or use the updated repository. Preserve local environment and runtime data.
 - [ ] Review `UPLOAD_FORMATS_UPDATE.md`: all 56 requested types remain enabled for new uploads. The upload policy itself adds no migration or secret; the current release still requires migration 0017 for quiz award receipts.

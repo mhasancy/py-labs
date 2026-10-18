@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { CHEATSHEETS, LESSONS, MODULES, REFERENCE } from "@/content";
+import { lessonHref } from "@/lib/lesson-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://pylabs.mahadi.net";
@@ -40,7 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Lesson routes
   const lessonRoutes: MetadataRoute.Sitemap = LESSONS.map((lesson) => ({
-    url: `${baseUrl}/lesson/${lesson.id}`,
+    url: `${baseUrl}${lessonHref(lesson.id)}`,
     lastModified,
     changeFrequency: "weekly",
     priority: 0.8,

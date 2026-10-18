@@ -2,7 +2,7 @@ import { withApiContext } from "@/lib/api-context";
 import { createLogger } from "@/lib/logging";
 /**
  * Google's redirect target. Verifies the round trip, then either signs the
- * member in (or creates their account) or — in `link` mode — attaches the
+ * member in (or creates their account) or, in `link` mode, attaches the
  * verified Google identity to the account already signed in on this browser.
  *
  * Every failure ends at a page with a readable reason rather than a stack

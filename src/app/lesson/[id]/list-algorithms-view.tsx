@@ -145,7 +145,7 @@ export function ListAlgorithmsView({ lesson }: { lesson: LessonSummary }) {
                 Mental Model: The Smart Librarian & The Photocopier
               </h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Sorting in-place (<code className="font-mono text-xs text-foreground">list.sort()</code>) is like a librarian rearranging books directly on the shelf—zero extra shelving is required. Pure sorting (<code className="font-mono text-xs text-foreground">sorted()</code>) takes photocopies of the books and places them on a completely new shelf. Shallow copying copies the catalog cards (still pointing to the original shared pages), while deep copying photocopies every page and binder recursively.
+                Sorting in-place (<code className="font-mono text-xs text-foreground">list.sort()</code>) is like a librarian rearranging books directly on the shelf, zero extra shelving is required. Pure sorting (<code className="font-mono text-xs text-foreground">sorted()</code>) takes photocopies of the books and places them on a completely new shelf. Shallow copying copies the catalog cards (still pointing to the original shared pages), while deep copying photocopies every page and binder recursively.
               </p>
             </div>
           </div>

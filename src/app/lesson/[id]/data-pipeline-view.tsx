@@ -181,7 +181,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            An ETL pipeline is <strong>an industrial water purification plant</strong>: raw river water is pumped in (Extract), filtered and cleaned (Transform), and stored in reservoirs (Load) — no single grain of sand halts the whole plant.
+            An ETL pipeline is <strong>an industrial water purification plant</strong>: raw river water is pumped in (Extract), filtered and cleaned (Transform), and stored in reservoirs (Load), no single grain of sand halts the whole plant.
           </p>
         </div>
 
@@ -199,7 +199,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `def extract(raw_source):\n    return raw_source`}
-            caption="pipeline_blueprint.py — Press 'Run Code' to execute in your browser"
+            caption="pipeline_blueprint.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -216,7 +216,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="primary" className="text-3xs">Stage 1</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Pulling raw records from disparate sources — CSV, JSON APIs, SQL/D1 databases, or object storage.
+                Pulling raw records from disparate sources, CSV, JSON APIs, SQL/D1 databases, or object storage.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
@@ -225,7 +225,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="warn" className="text-3xs">Stage 2</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Checking required keys and types — non-conforming records get quarantined, not crashed on.
+                Checking required keys and types, non-conforming records get quarantined, not crashed on.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
@@ -243,7 +243,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="good" className="text-3xs">Stage 5</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Persisting verified, transformed results — idempotently, so retries never duplicate records.
+                Persisting verified, transformed results, idempotently, so retries never duplicate records.
               </p>
             </div>
           </div>
@@ -331,7 +331,7 @@ export function DataPipelineView({ lesson }: { lesson: LessonSummary }) {
 
           {dlqStep === rawEventFeed.length ? (
             <div className="rounded-xl border border-primary-border bg-primary-subtle px-4 py-3 text-sm text-foreground">
-              Stream complete: {dlqResult.processed.length} valid events processed, {dlqResult.quarantined.length} quarantined — the pipeline never crashed.
+              Stream complete: {dlqResult.processed.length} valid events processed, {dlqResult.quarantined.length} quarantined, the pipeline never crashed.
             </div>
           ) : null}
         </div>

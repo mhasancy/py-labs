@@ -95,21 +95,21 @@ export function RegexBasicsView({ lesson }: { lesson: LessonSummary }) {
 
   const regexSteps: Record<"search" | "match" | "fullmatch", { label: string; code: string; desc: string; cls: string }> = {
     search: {
-      label: "re.search() — Scan Anywhere",
+      label: "re.search(), Scan Anywhere",
       code: "re.search(r\"ERROR\", \"2026-09-17 ERROR [auth]: invalid token\")\n# Match found at index 11",
       desc: "search() scans the entire string for the first occurrence of the pattern, regardless of position.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     match: {
-      label: "re.match() — Start-Anchored",
-      code: "re.match(r\"ERROR\", \"2026-09-17 ERROR [auth]: invalid token\")\n# None — pattern isn't at index 0",
+      label: "re.match(), Start-Anchored",
+      code: "re.match(r\"ERROR\", \"2026-09-17 ERROR [auth]: invalid token\")\n# None, pattern isn't at index 0",
       desc: "match() only checks at index 0. Since the string starts with a date, not 'ERROR', this returns None.",
       cls: "border-warning-border bg-warning-subtle text-warning-text",
     },
     fullmatch: {
-      label: "re.fullmatch() — Exact Validation",
+      label: "re.fullmatch(), Exact Validation",
       code: "re.fullmatch(r\"\\d{5}\", \"94103\")       # Match\nre.fullmatch(r\"\\d{5}\", \"94103-1234\")  # None",
-      desc: "fullmatch() requires the entire string to satisfy the pattern — ideal for strict format validation like zip codes.",
+      desc: "fullmatch() requires the entire string to satisfy the pattern, ideal for strict format validation like zip codes.",
       cls: "border-danger-border bg-danger-subtle text-danger-text",
     },
   };
@@ -162,7 +162,7 @@ export function RegexBasicsView({ lesson }: { lesson: LessonSummary }) {
               A regular expression is like a fingerprint scanner: you define a template, and it instantly searches text for matching prints. Python&apos;s built-in {renderCodePills("`re`")} module provides raw string notation, core search primitives, character classes, quantifiers, precompilation, and the {renderCodePills("`Match`")} object API.
             </p>
             <p>
-              Python strings process escape sequences like {renderCodePills("`\\n`")}. In regex, backslashes denote special classes like {renderCodePills("`\\d`")}. Without raw strings, you&apos;d need to double-escape every backslash — always use {renderCodePills("`r\"...\"`")} for regular expressions.
+              Python strings process escape sequences like {renderCodePills("`\\n`")}. In regex, backslashes denote special classes like {renderCodePills("`\\d`")}. Without raw strings, you&apos;d need to double-escape every backslash, always use {renderCodePills("`r\"...\"`")} for regular expressions.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -190,7 +190,7 @@ export function RegexBasicsView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            search/match/fullmatch are <strong>three different levels of security checkpoint</strong> — search waves you through if the item shows up anywhere in your bag, match checks only what&apos;s on top, and fullmatch inspects every single item in the bag against the manifest.
+            search/match/fullmatch are <strong>three different levels of security checkpoint</strong>, search waves you through if the item shows up anywhere in your bag, match checks only what&apos;s on top, and fullmatch inspects every single item in the bag against the manifest.
           </p>
         </div>
 
@@ -213,7 +213,7 @@ export function RegexBasicsView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `import re\n\ntext = "Order ID: 98452 confirmed"\nmatch = re.search(r"\\d+", text)\nif match:\n    print("Found ID:", match.group())`}
-            caption="regex_basics_intro.py — Press 'Run Code' to execute in your browser"
+            caption="regex_basics_intro.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -239,7 +239,7 @@ export function RegexBasicsView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="warn" className="text-3xs">Start-Anchored</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Checks only at index 0 — the pattern must begin at the very start of the string.
+                Checks only at index 0, the pattern must begin at the very start of the string.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">

@@ -40,7 +40,7 @@ export const XP_VALUES = {
   LESSON_COMPLETION: 5,
   PROJECT_COMPLETION: 10,
   // Quiz awards live in the atomic finalization statement (assessment.ts:
-  // first completed attempt only — +2 per correct, -2 per incorrect floored
+  // first completed attempt only, +2 per correct, -2 per incorrect floored
   // at zero, +10 first perfect) and reach user_learning_stats.xp through the
   // migration 0024 receipt trigger, so no QUIZ_* keys belong here.
   ACCOUNT_ACTION: 10,

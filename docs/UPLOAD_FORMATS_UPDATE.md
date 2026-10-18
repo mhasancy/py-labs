@@ -1,4 +1,4 @@
-# Upload formats restored — v1.7.0 update, 2026-09-08
+# Upload formats restored, v1.7.0 update, 2026-09-08
 
 The operator requested restoration of every original file type. All **56** extensions below are now accepted for new Drive uploads, including macro-enabled documents, binary images, archives and HTML/SVG files.
 

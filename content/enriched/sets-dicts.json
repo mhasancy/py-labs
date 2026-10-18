@@ -406,15 +406,15 @@
     ],
     "summary_next_steps": "You have mastered the foundations of Python sets and dictionaries: hash table mechanics, hashability, safe retrieval, and set algebra. In the next lesson, 'Dictionaries & Key-Value Stores', you will dive deeper into dictionary internals, key iteration patterns, default structures, and dictionary performance optimization.",
     "cheat_sheet_reference": [
-      "s = set() — Create an empty set (NOT {}).",
-      "d = {} — Create an empty dictionary.",
-      "s.add(x) / s.discard(x) — Add or safely remove item from set.",
-      "a | b / a & b — Set union / intersection.",
-      "a - b / a ^ b — Set difference / symmetric difference.",
-      "d.get(k, default) — Safe dictionary lookup with fallback.",
-      "d.items() — Iterate over (key, value) pairs.",
-      "d.keys() / d.values() — Iterate over keys / values.",
-      "frozenset(iterable) — Immutable, hashable set suitable as dict key."
+      "s = set(), Create an empty set (NOT {}).",
+      "d = {}, Create an empty dictionary.",
+      "s.add(x) / s.discard(x), Add or safely remove item from set.",
+      "a | b / a & b, Set union / intersection.",
+      "a - b / a ^ b, Set difference / symmetric difference.",
+      "d.get(k, default), Safe dictionary lookup with fallback.",
+      "d.items(), Iterate over (key, value) pairs.",
+      "d.keys() / d.values(), Iterate over keys / values.",
+      "frozenset(iterable), Immutable, hashable set suitable as dict key."
     ],
     "faq": [
       {

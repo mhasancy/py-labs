@@ -30,6 +30,8 @@ These are binding for any AI agent or person changing UI. `tests/theme-tokens.te
 7. **Spacing, radius, weight and shadow come from the scales below** for all new work.
 8. **Reuse before adding:** kit components in `src/components/ui.tsx`, then the effects catalog. Do not write a new keyframe or a one-off card style.
 9. **Do not restyle** the allowlisted literals: the Google and WhatsApp marks, `app/global-error.tsx`, the `theme-color` meta in `app/layout.tsx`.
+10. **No `Sparkles` icon** (nor any sparkle/stars/magic-wand glyph). Choose an icon that names the thing (`Rocket`, `Zap`, `Target`, `Layers`, `GraduationCap`, `Search`).
+11. **No em dashes** (U+2014) anywhere: use a comma, colon, period or parentheses, and `-` for an empty cell.
 
 ## Color tokens
 
@@ -120,9 +122,9 @@ Pages import from `@/components/ui` (the kit), not from `@/components/ui/button`
 | `Button variant` | `primary`, `secondary`, `outline`, `ghost`, `danger`, `danger-outline`, `warn`, `link` | `buttonClass()` gives the same look to an `<a>` or `<label>` |
 | `Button size` | `xs`, `sm`, `md`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg` | Icon buttons grow to 44px on touch screens |
 | `Badge tone` | `neutral`, `primary`, `good`, `warn`, `bad` | Tones are grading meaning, not decoration |
-| `Card` | — | Padding `p-5`, hover lift and glow built in; pass `className` to change padding |
+| `Card` |, | Padding `p-5`, hover lift and glow built in; pass `className` to change padding |
 | `Progress` | `value`, `label` | Server-rendered, no JavaScript (the course page draws one per module) |
-| `Input`, `Select`, `Field` | — | `inputClass` styles a native field the same way |
+| `Input`, `Select`, `Field` |, | `inputClass` styles a native field the same way |
 
 Dialogs, dropdown menus, popovers, tooltips, toasts and skeletons come from `src/components/ui/` directly. Their open and close animations are keyed on `data-slot` and `data-state` in `globals.css`, so every dialog and menu moves the same way.
 

@@ -71,7 +71,7 @@
         "expectedOutput": "5 x 1 = 5\n5 x 2 = 10\n5 x 3 = 15",
         "hints": [
           "An f-string can hold expressions: f\"{i} times\" prints the value of i.",
-          "The loop variable runs 1, 2, 3 \u2014 never 4."
+          "The loop variable runs 1, 2, 3, never 4."
         ]
       },
       {
@@ -104,7 +104,7 @@
       {
         "id": "data-structures-lab-basket",
         "title": "Shopping basket",
-        "prompt": "<p>Starting from <code>[\"rice\", \"oil\"]</code>, append <code>\"dates\"</code>, then print the whole list followed by its length on one line \u2014 like <code>['rice', 'oil', 'dates'] 3</code>.</p>",
+        "prompt": "<p>Starting from <code>[\"rice\", \"oil\"]</code>, append <code>\"dates\"</code>, then print the whole list followed by its length on one line, like <code>['rice', 'oil', 'dates'] 3</code>.</p>",
         "starter": "basket = [\"rice\", \"oil\"]\n# append dates, then print list and length\n",
         "solution": "basket = [\"rice\", \"oil\"]\nbasket.append(\"dates\")\nprint(basket, len(basket))\n",
         "expectedOutput": "['rice', 'oil', 'dates'] 3",
@@ -115,7 +115,7 @@
       {
         "id": "data-structures-lab-top-score",
         "title": "Top score",
-        "prompt": "<p>Cricket scores: <code>[88, 101, 45]</code>. Print the highest score without sorting the list manually \u2014 there is a built-in for that.</p>",
+        "prompt": "<p>Cricket scores: <code>[88, 101, 45]</code>. Print the highest score without sorting the list manually, there is a built-in for that.</p>",
         "starter": "scores = [88, 101, 45]\n# print the highest\n",
         "solution": "scores = [88, 101, 45]\nprint(max(scores))\n",
         "expectedOutput": "101",
@@ -137,7 +137,7 @@
       {
         "id": "data-structures-lab-marks-lookup",
         "title": "Safe marks lookup",
-        "prompt": "<p>With <code>marks = {\"Mim\": 78}</code>, print Mim's marks AND Rafi's using <code>.get()</code> with default <code>0</code> \u2014 expecting <code>78 0</code>.</p>",
+        "prompt": "<p>With <code>marks = {\"Mim\": 78}</code>, print Mim's marks AND Rafi's using <code>.get()</code> with default <code>0</code>, expecting <code>78 0</code>.</p>",
         "starter": "marks = {\"Mim\": 78}\n# print both lookups safely\n",
         "solution": "marks = {\"Mim\": 78}\nprint(marks.get(\"Mim\", 0), marks.get(\"Rafi\", 0))\n",
         "expectedOutput": "78 0",
@@ -174,7 +174,7 @@
       {
         "id": "functions-lab-greet-default",
         "title": "Greeting with a default",
-        "prompt": "<p>Write <code>greet(name, greeting=\"Assalamu alaikum\")</code> returning <code>\"greeting, name!\"</code>. Print <code>greet(\"Mim\")</code> and then <code>greet(\"Rafi\", \"Hello\")</code> \u2014 two lines.</p>",
+        "prompt": "<p>Write <code>greet(name, greeting=\"Assalamu alaikum\")</code> returning <code>\"greeting, name!\"</code>. Print <code>greet(\"Mim\")</code> and then <code>greet(\"Rafi\", \"Hello\")</code>, two lines.</p>",
         "starter": "def greet(name, greeting=\"Assalamu alaikum\"):\n    # return the combined string\n\nprint(greet(\"Mim\"))\nprint(greet(\"Rafi\", \"Hello\"))\n",
         "solution": "def greet(name, greeting=\"Assalamu alaikum\"):\n    return f\"{greeting}, {name}!\"\n\nprint(greet(\"Mim\"))\nprint(greet(\"Rafi\", \"Hello\"))\n",
         "expectedOutput": "Assalamu alaikum, Mim!\nHello, Rafi!",
@@ -212,7 +212,7 @@
         "id": "next-steps-lab-parse-guard",
         "title": "Parse a number safely",
         "prompt": "<p>The text <code>\"abc\"</code> should become a number. Convert it inside try/except ValueError; on failure print <code>not a number</code>.</p>",
-        "starter": "text = \"abc\"\n# int(text) will raise \u2014 handle it\n",
+        "starter": "text = \"abc\"\n# int(text) will raise, handle it\n",
         "solution": "text = \"abc\"\ntry:\n    print(int(text))\nexcept ValueError:\n    print(\"not a number\")\n",
         "expectedOutput": "not a number",
         "hints": [

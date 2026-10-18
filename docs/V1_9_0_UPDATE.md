@@ -1,4 +1,4 @@
-# v1.9.0 update — Server Optimization, Scroll-Safe Viewport Centering & High-Fidelity Skeletons
+# v1.9.0 update, Server Optimization, Scroll-Safe Viewport Centering & High-Fidelity Skeletons
 
 Date: 2026-09-14. This release hardens server-side D1 row reads and execution efficiency, implements scroll-safe viewport centering for sparse pages without clipping on short displays, introduces high-fidelity loading skeletons matching real application screens, gates study timers strictly to authenticated learners, and enhances mobile gesture bar safety.
 

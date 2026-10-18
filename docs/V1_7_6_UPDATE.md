@@ -1,4 +1,4 @@
-# v1.7.6 update — one consistent, touch-ready interface
+# v1.7.6 update, one consistent, touch-ready interface
 
 Date: 2026-09-12. This patch unifies the visual language (buttons, dialogs, status
 colours) and fixes the mobile/tablet layout problems reported by learners. It is a

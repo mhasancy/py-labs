@@ -1,4 +1,4 @@
-# v1.7.5 update — smoother execution everywhere
+# v1.7.5 update, smoother execution everywhere
 
 Date: 2026-09-08. This patch addresses avoidable pauses and redraws in the Playground, lesson examples, reference examples and practice exercises that use the shared editors. Audit references: §6 execution isolation, §7 execution overhead and §10 learner feedback/accessibility. The original audit is Markdown without stable page numbers.
 

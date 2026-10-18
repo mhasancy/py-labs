@@ -3,26 +3,26 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Server,
   Bug,
-  Lightbulb,
-  Sliders,
-  Sparkles,
-  ListChecks,
+  CheckCircle2,
+  Cpu,
+  Database,
   Eye,
   EyeOff,
-  Cpu,
   FileText,
-  ShieldCheck,
-  Database,
+  FlaskConical,
   GitFork,
-  Workflow,
   HelpCircle,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Server,
+  ShieldCheck,
+  Sliders,
+  Terminal,
+  Workflow,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -417,7 +417,7 @@ fastlocals[1] = evaluated_arg_1`}
                   <code className="text-foreground">__defaults__</code> (tuple
                   for positional parameters) and{" "}
                   <code className="text-foreground">__kwdefaults__</code> (dict
-                  for keyword-only parameters). These objects are NOT cloned—the
+                  for keyword-only parameters). These objects are NOT cloned, the
                   exact same pointer is copied into fastlocals!
                 </p>
                 <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
@@ -1196,7 +1196,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
       {/* 14: GUIDED PRACTICE LABS */}
       <section id="guided-exercises" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border pb-2">
-          <Sparkles className="h-5 w-5 text-primary-text" />
+          <FlaskConical className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Guided Practice Labs &amp; Test Suites
           </h2>

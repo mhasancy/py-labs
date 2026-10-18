@@ -145,7 +145,7 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
                 Mental Model: The Dynamic Address Ledger
               </h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Imagine an address ledger where each row holds a postal delivery slip. The ledger itself does not hold the actual heavy parcels; it holds ordered, 8-byte slip addresses pointing to where the parcels are stored across the warehouse. When you insert or remove an address slip, the items themselves never move in memory—only the address slips are shifted.
+                Imagine an address ledger where each row holds a postal delivery slip. The ledger itself does not hold the actual heavy parcels; it holds ordered, 8-byte slip addresses pointing to where the parcels are stored across the warehouse. When you insert or remove an address slip, the items themselves never move in memory, only the address slips are shifted.
               </p>
             </div>
           </div>
@@ -154,7 +154,7 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
-              In Python, a <strong className="text-foreground font-semibold">list</strong> is an ordered, mutable sequence of arbitrary object references. Unlike static primitive arrays in C or Java—which require a fixed capacity and homogeneous data types—Python lists can dynamically grow or shrink at runtime and hold any mix of data types: integers, strings, floats, booleans, and nested collections.
+              In Python, a <strong className="text-foreground font-semibold">list</strong> is an ordered, mutable sequence of arbitrary object references. Unlike static primitive arrays in C or Java, which require a fixed capacity and homogeneous data types, Python lists can dynamically grow or shrink at runtime and hold any mix of data types: integers, strings, floats, booleans, and nested collections.
             </p>
             <p>
               Under CPython, a list is represented by the C struct <code className="text-xs font-semibold bg-muted px-1 py-0.5 rounded text-foreground">PyListObject</code>:

@@ -3,21 +3,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useRef, useState } from "react";
 import {
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  HelpCircle,
-  Lightbulb,
-  Copy,
-  Check,
-  Sliders,
   ArrowDown,
-  XCircle,
-  Sparkles,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardCheck,
+  Copy,
+  Cpu,
   Eye,
   EyeOff,
-  ChevronRight,
-  Cpu,
+  HelpCircle,
+  Lightbulb,
+  Sliders,
+  XCircle,
+  Zap,
 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
@@ -415,7 +415,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           {/* Interactive CodeCard Runner */}
           <CodeCard
             code={`# 1. Floor division and modulo with negative numbers\nq = -7 // 2\nr = -7 % 2\nprint(f"-7 // 2 = {q}, -7 % 2 = {r}")\nprint(f"Knuth Invariant Verified: {2 * q + r == -7}")\n\n# 2. Chained comparison (middle operand evaluated once)\nuser_age = 28\nprint(f"Eligible Working Age (18 <= {user_age} <= 65): {18 <= user_age <= 65}")\n\n# 3. Short-circuit fallback return\nconfigured_host = ""\nhost = configured_host or "127.0.0.1"\nprint(f"Active Server Host: {host}")`}
-            caption="operators_foundations.py — Press 'Run Code' to execute in your browser"
+            caption="operators_foundations.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={`-7 // 2 = -4, -7 % 2 = 1\nKnuth Invariant Verified: True\nEligible Working Age (18 <= 28 <= 65): True\nActive Server Host: 127.0.0.1\n`}
           />
@@ -1808,7 +1808,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
         {keyTakeaways.length > 0 ? (
           <div className="rounded-3xl border border-primary-border bg-primary-subtle p-6 sm:p-8 space-y-4 shadow-xs mt-6">
             <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
-              <Sparkles size={14} /> Architectural Review Points:
+              <ClipboardCheck size={14} /> Architectural Review Points:
             </span>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
               {keyTakeaways.map((point: string, pIdx: number) => (

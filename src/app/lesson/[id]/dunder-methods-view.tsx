@@ -97,7 +97,7 @@ export function DunderMethodsView({ lesson }: { lesson: LessonSummary }) {
     repr: {
       label: "repr(obj) -> __repr__",
       code: 'def __repr__(self):\n    return f"Money({self.amount}, {self.currency!r})"',
-      desc: "Written for developers: unambiguous, and ideally valid Python that could recreate the object. Implement this one first — str() falls back to it.",
+      desc: "Written for developers: unambiguous, and ideally valid Python that could recreate the object. Implement this one first, str() falls back to it.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     str: {
@@ -109,7 +109,7 @@ export function DunderMethodsView({ lesson }: { lesson: LessonSummary }) {
     operators: {
       label: "a + b -> __add__ / NotImplemented",
       code: "def __add__(self, other):\n    if not isinstance(other, Vector2D):\n        return NotImplemented\n    return Vector2D(self.x + other.x, self.y + other.y)",
-      desc: "Never raise TypeError for a mismatched operand — return the NotImplemented singleton so Python can try the other side's reflected method.",
+      desc: "Never raise TypeError for a mismatched operand, return the NotImplemented singleton so Python can try the other side's reflected method.",
       cls: "border-highlight-border bg-highlight-subtle text-highlight-text",
     },
   };
@@ -194,7 +194,7 @@ export function DunderMethodsView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            Dunder methods are like <strong>standardized electrical outlets</strong> — Python&apos;s built-in functions are the appliances, and every object that implements the right &quot;plug shape&quot; ({renderCodePills("`__len__`")}, {renderCodePills("`__add__`")}) just works, no matter who built it.
+            Dunder methods are like <strong>standardized electrical outlets</strong>, Python&apos;s built-in functions are the appliances, and every object that implements the right &quot;plug shape&quot; ({renderCodePills("`__len__`")}, {renderCodePills("`__add__`")}) just works, no matter who built it.
           </p>
         </div>
 
@@ -217,7 +217,7 @@ export function DunderMethodsView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `class Money:\n    def __init__(self, amount, currency="USD"):\n        self.amount = round(float(amount), 2)\n        self.currency = currency\n\n    def __repr__(self):\n        return f"Money({self.amount}, '{self.currency}')"\n\n    def __str__(self):\n        return f"\${self.amount:.2f} {self.currency}"\n\nm = Money(49.95)\nprint("str(m):", str(m))\nprint("repr(m):", repr(m))\nprint("Interactive REPL output:", [m])`}
-            caption="dunder_protocols.py — Press 'Run Code' to execute in your browser"
+            caption="dunder_protocols.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -243,7 +243,7 @@ export function DunderMethodsView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="warn" className="text-3xs">End-user</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Clean, readable text for print() and str() — the polished face of your object.
+                Clean, readable text for print() and str(), the polished face of your object.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">

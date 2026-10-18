@@ -1,4 +1,4 @@
-# Security API and action contracts — v1.9
+# Security API and action contracts, v1.9
 
 The complete endpoint/export catalog and OpenAPI usage are in [API_REFERENCE.md](API_REFERENCE.md). These contracts describe the implementation in this release. They do not imply that provider credentials, hosted resources or deployment settings have been verified. Complete rollout requirements are in [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md).
 
@@ -47,7 +47,7 @@ The certificate page issues or reuses one record for an eligible signed-in learn
 
 Verification never returns email, user ID, grades, submitted code or session information.
 
-## Execution and practice-save lifecycle — v1.7.5
+## Execution and practice-save lifecycle, v1.7.5
 
 Local exercise grading releases Run/Stop controls before its separate `submitExercise` request finishes. The action contract remains `{ ok, data: ProgressSnapshot & { xpAwarded: 0 }, message? }` on success; authorization, input validation, rate limits and self-reported-practice status remain unchanged. Cancellation does not invoke the practice save. A save failure is reported separately and must not replace the completed local verdict. Repeated practice submissions are distinct bounded attempts, not an idempotent receipt; clients do not retry automatically or promise a durable background queue after the page closes.
 

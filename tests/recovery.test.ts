@@ -99,7 +99,7 @@ describe("placeholder emails", () => {
     expect(placeholderEmail("Ada")).toBe("ada@accounts.invalid");
   });
 
-  it("are recognised wherever they appear — and never mistaken for real ones", () => {
+  it("are recognised wherever they appear, and never mistaken for real ones", () => {
     expect(isPlaceholderEmail(placeholderEmail("ada"))).toBe(true);
     expect(isPlaceholderEmail("legacy@pylabs.local")).toBe(true);
     expect(isPlaceholderEmail("ada@gmail.com")).toBe(false);

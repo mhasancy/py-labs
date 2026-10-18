@@ -6,7 +6,7 @@
  * own body sections and pass the section list in.
  */
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Check, ChevronLeft, ChevronRight, Clock, ListChecks, Sparkles } from "lucide-react";
+import { BookOpen, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, ListChecks } from "lucide-react";
 import type { LessonSummary } from "@/lib/assessment-contract";
 
 export type JumpSection = { id: string; label: string };
@@ -66,7 +66,7 @@ export function LessonHeader({ lesson, sections }: { lesson: LessonSummary; sect
             <Clock size={14} className="text-primary-text" /> About {lesson.minutes} minutes
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Sparkles size={14} className="text-primary-text" />{" "}
+            <GraduationCap size={14} className="text-primary-text" />{" "}
             {(lesson.moduleNumber ?? 1) <= 3 ? "Beginner friendly" : "Builds on earlier lessons"}
           </span>
           <span className="inline-flex items-center gap-1.5">

@@ -11,6 +11,7 @@ import {
 import { ButtonLink, Card, Badge, PageHeader, Stat } from "@/components/ui";
 import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS, exerciseIdsForModule } from "@/content";
 import { currentUser } from "@/lib/session";
+import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
@@ -51,7 +52,7 @@ export default async function QuizzesPage() {
         <Stat label="Questions in the bank" value={STATS.questions} />
         <Stat
           label="Best final exam"
-          value={finalBest ? `${finalBest.best}/${finalBest.total}` : "—"}
+          value={finalBest ? `${finalBest.best}/${finalBest.total}` : "-"}
         />
       </section>
 
@@ -254,7 +255,7 @@ export default async function QuizzesPage() {
                           </ButtonLink>
                         ) : !isLessonComplete ? (
                           <ButtonLink
-                            href={`/lesson/${lesson.id}`}
+                            href={lessonHref(lesson.id)}
                             size="sm"
                             variant="outline"
                             className="shrink-0 gap-1.5"

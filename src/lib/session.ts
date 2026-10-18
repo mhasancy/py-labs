@@ -6,7 +6,7 @@
  * this port uses the better option: an httpOnly, SameSite=Lax cookie holding an
  * opaque token that maps to a row in `sessions`. Nothing about the session is
  * readable by JavaScript, and signing out deletes the row, so a leaked cookie
- * stops working immediately — something a self-contained JWT cannot offer.
+ * stops working immediately, something a self-contained JWT cannot offer.
  */
 import "server-only";
 import { redirect } from "next/navigation";

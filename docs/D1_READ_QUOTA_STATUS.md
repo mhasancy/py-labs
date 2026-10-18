@@ -1,6 +1,6 @@
 > Historical v1.7.1 snapshot, preserved for context only. Its query costs and fixtures predate migrations 0018–0027 and later query changes, and it is not a current quota measurement. Use [DATABASE_PERFORMANCE.md](DATABASE_PERFORMANCE.md), [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) and hosted D1 Row Metrics for present decisions.
 
-# D1 read-quota status — v1.7.1
+# D1 read-quota status, v1.7.1
 
 The major v1.5 history scans have been replaced, and this update repairs additional repeated reads. That substantially lowers the cost of the measured queries. It does **not** establish that every workload with 15 active learners stays under the free allowance. No live Cloudflare account metrics were available to this implementation session.
 

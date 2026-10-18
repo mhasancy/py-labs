@@ -1,4 +1,4 @@
-# Cloudflare deployment — v1.7.3 operations
+# Cloudflare deployment, v1.7.3 operations
 
 Audit reference: §1, §8, §9 and §11. Use [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md) as the acceptance record, [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for measured local results and [AGENTS.md](../AGENTS.md) for architectural invariants. Older reports are historical evidence, not passing deployment certificates.
 

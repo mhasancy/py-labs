@@ -2,11 +2,11 @@
 
 All content lives in `/home/user/workspace/pylabs-app/content/`.
 
-- `m1.json` … `m6.json` — course modules (existing, do NOT restructure).
-- `cheatsheets.json` — per-module cheat sheets (existing).
-- `quizzes/<lessonId>.json` — NEW expanded quiz banks, one file per lesson.
-- `reference/<category>.json` — NEW Python reference library.
-- `lesson-extras.json` — per lesson id: `learn` (4 short header titles), `explore` (`{ query, desc }` web searches) and `docs` (`{ label, url }` official documentation). Shown by the shared lesson header and end-of-lesson block.
+- `m1.json` … `m6.json`, course modules (existing, do NOT restructure).
+- `cheatsheets.json`, per-module cheat sheets (existing).
+- `quizzes/<lessonId>.json`, NEW expanded quiz banks, one file per lesson.
+- `reference/<category>.json`, NEW Python reference library.
+- `lesson-extras.json`, per lesson id: `learn` (4 short header titles), `explore` (`{ query, desc }` web searches) and `docs` (`{ label, url }` official documentation). Shown by the shared lesson header and end-of-lesson block.
 
 Audience: absolute beginners. Tone: plain, warm, concrete. British/American neutral English.
 Lesson and module further-reading links are curated in `related-references.json`. Each value
@@ -20,7 +20,7 @@ Python target: **CPython 3.12 semantics** (the browser runtime is Pyodide 3.12).
 
 ---
 
-## 1. Quiz banks — `quizzes/<lessonId>.json`
+## 1. Quiz banks`quizzes/<lessonId>.json`
 
 One file per lesson id (ids listed by module below). Shape:
 
@@ -48,7 +48,7 @@ Rules:
 - `id`: `"<lessonId>-q<N>"`, N = 1..10, unique across the whole app.
 - `options`: exactly 4 strings, all plausible, no "all of the above", no duplicated options,
   no option that is obviously longer/more detailed than the rest (that leaks the answer).
-- `answer`: 0-based index. **Spread correct answers across all four positions** — roughly
+- `answer`: 0-based index. **Spread correct answers across all four positions**, roughly
   2-3 questions per index across the 10.
 - `explain`: 1-2 sentences saying WHY, not just restating the answer.
 - `difficulty`: `"easy"` | `"medium"` | `"hard"`. Per lesson: 4 easy, 4 medium, 2 hard.
@@ -56,13 +56,13 @@ Rules:
   `"spot-the-bug"` (which line/choice is wrong) | `"syntax"` (which snippet is valid).
   Per lesson include at least 3 `predict-output` and at least 1 `spot-the-bug`.
 - For `predict-output`, put the code inline in `q` using this exact HTML form:
-  `"What does this print?<pre>x = [1, 2, 3]\nprint(len(x))</pre>"` — `<pre>` only, no other tags,
+  `"What does this print?<pre>x = [1, 2, 3]\nprint(len(x))</pre>"``<pre>` only, no other tags,
   real newlines inside the string.
 - **Every `predict-output` question MUST be verified by running the snippet with real Python**
   (`python3`) and checking the correct option matches the real output exactly.
 - Questions must only use ideas already taught in that lesson or earlier lessons.
 
-## 2. Reference library — `reference/<category>.json`
+## 2. Reference library`reference/<category>.json`
 
 Categories and filenames:
 
@@ -91,7 +91,7 @@ Shape:
       "summary": "Add one item to the end of a list.",
       "description": "<p>HTML, 1-3 short paragraphs. Use <code>…</code> for code words.</p>",
       "params": [{ "name": "item", "desc": "Any value to add to the end of the list." }],
-      "returns": "None — the list is changed in place.",
+      "returns": "None, the list is changed in place.",
       "example": "numbers = [1, 2]\nnumbers.append(3)\nprint(numbers)\n",
       "output": "[1, 2, 3]",
       "example2": "optional second snippet, same rules",
@@ -109,7 +109,7 @@ Rules:
 - `name`: method/function name with `()`.
 - `signature`: realistic call signature; for methods use the receiver type, e.g. `str.split(sep=None, maxsplit=-1)`.
 - `example` MUST be runnable stand-alone and its `output` MUST be the exact stdout produced by
-  real Python (verify by running it — no guessing, trailing newline stripped).
+  real Python (verify by running it, no guessing, trailing newline stripped).
 - Examples are short (2-6 lines), use `print()` so there is visible output, and are beginner-legible.
 - `related`: 2-4 ids that exist somewhere in the reference (any category).
 - Entries in a file must be sorted alphabetically by `name`.

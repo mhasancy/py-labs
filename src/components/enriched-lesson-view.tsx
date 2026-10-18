@@ -2,25 +2,25 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Clock,
-  Terminal,
-  CheckCircle2,
-  Zap,
-  Globe,
-  Server,
-  Code2,
-  HelpCircle,
-  Bug,
-  Compass,
   BookOpen,
-  Lightbulb,
-  Copy,
+  Bug,
   Check,
-  XCircle,
-  Sparkles,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Code2,
+  Compass,
+  Copy,
   Eye,
   EyeOff,
-  ChevronRight,
+  Globe,
+  HelpCircle,
+  Lightbulb,
+  Server,
+  Target,
+  Terminal,
+  XCircle,
+  Zap,
 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
@@ -848,7 +848,7 @@ export function EnrichedLessonView({
                 Step-by-Step Guided Coding Labs
               </h2>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-subtle px-3 py-1 text-xs font-semibold text-success-text">
-                <Sparkles size={12} />
+                <Target size={12} />
                 {guidedExercises.length} Structured Challenges
               </span>
             </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Bookmark, Sparkles } from "lucide-react";
+import { Bookmark, Cloud } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { SavedList } from "@/components/saved-list";
 import { PageVisitTracker } from "@/components/page-visit-tracker";
@@ -8,6 +8,7 @@ import { getCheatSheet, getLesson, getReferenceEntry } from "@/content";
 import { listBookmarks } from "@/db/queries/learning";
 import type { BookmarkKind } from "@/db/queries/learning";
 import { currentUser, signInPath } from "@/lib/session";
+import { lessonHref } from "@/lib/lesson-url";
 
 type SavedItem = {
   id: number;
@@ -49,7 +50,7 @@ export default async function BookmarksPage() {
           kind: "lesson",
           targetId: bookmark.targetId,
           title: lesson.title,
-          href: `/lesson/${lesson.id}`,
+          href: lessonHref(lesson.id),
         });
       }
       continue;
@@ -103,7 +104,7 @@ export default async function BookmarksPage() {
           </span>
         </div>
         <div className="flex items-center gap-1.5 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-medium text-primary-text">
-          <Sparkles size={12} />
+          <Cloud size={12} />
           <span>Persistent across devices</span>
         </div>
       </div>

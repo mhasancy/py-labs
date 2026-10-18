@@ -3,29 +3,28 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Globe,
-  Server,
-  HelpCircle,
-  Bug,
-  Compass,
   BookOpen,
-  Lightbulb,
-  Copy,
+  Bug,
   Check,
-  Sliders,
-  XCircle,
-  Sparkles,
+  CheckCircle2,
+  ChevronRight,
+  Code,
+  Compass,
+  Copy,
+  Cpu,
   Eye,
   EyeOff,
-  ChevronRight,
-  Cpu,
-  Code,
+  Globe,
+  HelpCircle,
+  Layers,
+  Lightbulb,
   Repeat,
+  Server,
+  Sliders,
+  Terminal,
+  XCircle,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -833,7 +832,7 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
       <section id="walkthroughs" className="scroll-mt-32 space-y-6">
         <div className="flex items-center gap-2 border-b border-border pb-2.5">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-primary-text">
-            <Sparkles size={16} />
+            <BookOpen size={16} />
           </div>
           <div>
             <h2 className="text-lg font-bold tracking-tight text-foreground">Hands-on Tiered Walkthroughs</h2>

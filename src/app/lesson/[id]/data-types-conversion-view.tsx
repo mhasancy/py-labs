@@ -3,22 +3,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Terminal,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  HelpCircle,
-  Lightbulb,
-  Copy,
-  Check,
-  Sliders,
   ArrowDown,
-  XCircle,
-  Sparkles,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardCheck,
+  Copy,
+  Cpu,
   Eye,
   EyeOff,
-  ChevronRight,
-  Cpu,
+  HelpCircle,
+  Lightbulb,
+  Sliders,
+  Terminal,
+  XCircle,
+  Zap,
 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
@@ -380,7 +380,7 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Compare how traditional languages suffer from silent 32-bit integer overflow wrapping—while Python calculates arbitrary-scale numbers with effortless mathematical precision:
+            Compare how traditional languages suffer from silent 32-bit integer overflow wrapping, while Python calculates arbitrary-scale numbers with effortless mathematical precision:
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
@@ -425,7 +425,7 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
           {/* Interactive CodeCard Runner */}
           <CodeCard
             code={`# Python handles massive precision without overflow\nbig_int = 2 ** 100\nprint(f"2**100 = {big_int}")\n\n# Explicit casting from raw string payload\nraw_price = "149.95"\nprice = float(raw_price)\ntax = price * 0.08\nprint(f"Item Price: \${price:.2f}, Tax: \${tax:.2f}")`}
-            caption="data_types_precision.py — Press 'Run Code' to execute in your browser"
+            caption="data_types_precision.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={`2**100 = 1267650600228229401496703205376\nItem Price: \$149.95, Tax: \$12.00\n`}
           />
@@ -1811,7 +1811,7 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
         {keyTakeaways.length > 0 ? (
           <div className="rounded-3xl border border-primary-border bg-primary-subtle p-6 sm:p-8 space-y-4 shadow-xs mt-6">
             <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
-              <Sparkles size={14} /> Architectural Review Points:
+              <ClipboardCheck size={14} /> Architectural Review Points:
             </span>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
               {keyTakeaways.map((point: string, pIdx: number) => (

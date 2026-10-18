@@ -97,13 +97,13 @@ export function GeneratorsYieldView({ lesson }: { lesson: LessonSummary }) {
     suspend: {
       label: "Frame Suspension",
       code: "fib = fibonacci_stream(5)\nnext(fib)  # runs to first yield, pauses\nnext(fib)  # resumes right after yield",
-      desc: "Calling the generator function returns a suspended generator object immediately — no code runs until next() is called, and local state is frozen in the frame between calls.",
+      desc: "Calling the generator function returns a suspended generator object immediately, no code runs until next() is called, and local state is frozen in the frame between calls.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     send: {
       label: "Bi-Directional .send()",
       code: "next(calc)          # prime to first yield\ncalc.send(10.0)      # inject a value, get next yield back",
-      desc: "A generator must be primed with next() before .send() can push a value into the paused yield expression — the generator becomes a two-way channel.",
+      desc: "A generator must be primed with next() before .send() can push a value into the paused yield expression, the generator becomes a two-way channel.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     close: {
@@ -120,7 +120,7 @@ export function GeneratorsYieldView({ lesson }: { lesson: LessonSummary }) {
       icon: Pause,
       color: "text-primary-text",
       items: [
-        { sig: "def f(): yield x", desc: "Any function containing yield becomes a generator factory — calling it returns a suspended generator object, running no code yet." },
+        { sig: "def f(): yield x", desc: "Any function containing yield becomes a generator factory, calling it returns a suspended generator object, running no code yet." },
         { sig: "next(gen)", desc: "Resumes execution until the next yield, returning its value; raises StopIteration when the function ends." },
       ],
     },
@@ -158,10 +158,10 @@ export function GeneratorsYieldView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              A function containing {renderCodePills("`yield`")} anywhere in its body compiles to a <strong>generator factory</strong>. Calling it doesn&apos;t execute a single statement — it just returns a suspended generator object.
+              A function containing {renderCodePills("`yield`")} anywhere in its body compiles to a <strong>generator factory</strong>. Calling it doesn&apos;t execute a single statement, it just returns a suspended generator object.
             </p>
             <p>
-              Each call to {renderCodePills("`next(gen)`")} runs bytecode until it hits a {renderCodePills("`yield`")} expression, returns that value, and freezes the frame — locals, instruction pointer, everything — until the next call resumes it exactly where it left off.
+              Each call to {renderCodePills("`next(gen)`")} runs bytecode until it hits a {renderCodePills("`yield`")} expression, returns that value, and freezes the frame, locals, instruction pointer, everything, until the next call resumes it exactly where it left off.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
@@ -218,7 +218,7 @@ export function GeneratorsYieldView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `def fibonacci_stream(limit):\n    a, b = 0, 1\n    count = 0\n    while count < limit:\n        yield a\n        a, b = b, a + b\n        count += 1\n\nfib = fibonacci_stream(5)\nprint("1st:", next(fib))\nprint("2nd:", next(fib))\nprint("Remaining:", list(fib))`}
-            caption="frame_suspension.py — Press 'Run Code' to execute in your browser"
+            caption="frame_suspension.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />

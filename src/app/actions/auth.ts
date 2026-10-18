@@ -3,7 +3,7 @@
 /**
  * Auth server actions.
  *
- * Accounts are created with a unique username and a password — no email
+ * Accounts are created with a unique username and a password, no email
  * required. After signup a member may optionally add a recovery path on
  * /account: link Google (verified email) and/or a phone number that can
  * receive one-time codes. The browser never sees a fetch: React posts the
@@ -134,7 +134,7 @@ export async function deleteAccount(_previous: unknown, formData: FormData): Pro
 /**
  * Public sign-up: unique username + display name + password.
  *
- * New accounts are always learners — only ADMIN_EMAIL may hold the admin role,
+ * New accounts are always learners, only ADMIN_EMAIL may hold the admin role,
  * and that account is provisioned by the seed script or Google linking.
  */
 const TURNSTILE_FAILED: AuthActionResult = { ok: false, message: "Please complete the verification check and try again." };
@@ -185,7 +185,7 @@ export async function signUp(
     await startSession(user.id);
     // New IDs land on Account first: that page carries the recovery-method
     // notice, so adding a phone or Google is one obvious next step. Someone sent
-    // to sign-up from a page that needed an ID goes back to that page instead —
+    // to sign-up from a page that needed an ID goes back to that page instead
     // the form carries the same hidden `next` field sign-in uses, and it was
     // being ignored here, dropping people on Account with no way back to what
     // they were doing.
@@ -447,7 +447,7 @@ export async function removeMyPhone(): Promise<FormResult> {
 /* ------------------------------------------------------ profile: identity */
 
 /**
- * Updates the display name — the one identity field a member may edit. The
+ * Updates the display name, the one identity field a member may edit. The
  * username is the permanent login and the email (when linked) is managed by
  * Google, so neither appears here by design.
  */

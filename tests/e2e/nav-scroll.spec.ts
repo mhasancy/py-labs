@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * The fixed header may slide out of the reading path — but it must always be
+ * The fixed header may slide out of the reading path, but it must always be
  * findable again. These checks pin the contract from the learner's side:
  * downwards hides it, the first upward scroll returns it, focus inside it keeps
  * it on screen, and visitors who prefer reduced motion keep a static bar.

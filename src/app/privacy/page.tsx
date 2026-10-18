@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import {
-  Lock,
-  Shield,
-  Cpu,
-  CheckCircle2,
-  Database,
-  HardDrive,
-  Cookie,
-  KeyRound,
-  UserX,
-  Clock,
-  Server,
-  UserCheck,
   AlertTriangle,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  Cookie,
+  Cpu,
+  Database,
   FileCode,
-  Sparkles,
+  HardDrive,
+  KeyRound,
+  Lock,
+  Server,
+  Shield,
+  UserCheck,
+  UserX,
 } from "lucide-react";
 import { Card, PageHeader, Badge } from "@/components/ui";
 import { PrivacyContact } from "@/components/privacy-contact";
@@ -107,7 +107,7 @@ export default function PrivacyPolicyPage() {
             {/* Box 2: Learning Progress */}
             <div className="rounded-xl border border-border bg-muted p-4 space-y-2">
               <div className="flex items-center gap-2 text-foreground font-semibold">
-                <Sparkles size={16} className="text-success-text" />
+                <ClipboardList size={16} className="text-success-text" />
                 <span>Learning Progress &amp; Records</span>
               </div>
               <ul className="space-y-1.5 text-muted-foreground leading-relaxed">
@@ -352,7 +352,7 @@ export default function PrivacyPolicyPage() {
             <div className="rounded-xl border border-border bg-muted p-4 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-foreground flex items-center gap-1.5">
-                  <Sparkles size={15} className="text-primary-text" /> Active Learning Records
+                  <ClipboardList size={15} className="text-primary-text" /> Active Learning Records
                 </span>
                 <Badge tone="neutral" className="text-3xs">Duration of Account</Badge>
               </div>

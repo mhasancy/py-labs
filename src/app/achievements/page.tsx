@@ -15,7 +15,7 @@ import {
   Play,
   RefreshCw,
   Rocket,
-  Sparkles,
+  Sunrise,
   Target,
   Terminal,
   Trophy,
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 // Content stores compact icon names, so this explicit map retains static imports
 // instead of looking up arbitrary exports from lucide-react at runtime.
 const ACHIEVEMENT_ICONS = {
-  Sparkles,
+  Sunrise,
   Play,
   BookOpen,
   GraduationCap,

@@ -12,7 +12,7 @@ Rules:
 Template:
 
 ```markdown
-## YYYY-MM-DD — <short goal>
+## YYYY-MM-DD: <short goal>
 
 - **Agent:** <tool and model>, <session, branch or PR>
 - **Goal:** <what was asked, in one or two sentences>
@@ -23,17 +23,98 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
-## 2026-10-16 — Repair corrupted ladder content; finish the glyph-field review work
+## 2026-10-18: Introduction lesson reshaped as a motivating intro
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/catppuccin-theme
+- **Goal:** Make `/lesson/introduction-to-python` a short intro that gets beginners and students interested in Python.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx` only. Removed: history timeline, "When to pick another tool", "Did you know?", study tips and FAQ, the self-reported checklist (and its `whatispython-checklist` localStorage key), the JavaScript comparison tab, robot grid coordinate labels, the duplicate Lesson 2 card. Added: a "Where this course takes you" roadmap from the real modules (m2 to m12, including the module 12 projects and final exam) with one quiz call to action. Changed: "Where Python is used" became "Python is all around you" with recognisable examples (Instagram on Django, the 2019 black-hole image, The Sims 4, pandas for sport data) and moved directly after Meet Python; hero and Meet Python text lead with those hooks; playground presets use relatable values (hours in a year, a learner's name and age); one takeaway now teaches reading errors.
+- **Rationale:** The page repeated "reads like English", the Zen of Python and Python 2 retirement several times and ended with three overlapping recaps. Hooks that students recognise come before the hands-on parts.
+- **Risks:** Real-world claims were checked by web search: Instagram's Django deployment (Instagram engineering blog), Python in the 2019 black-hole image (NumPy case study), Sims 4 script mods in Python. Reddit started in Lisp, so the card says "built with Python", not "first written". Dropbox's desktop client is over a million lines of Python (dropbox.tech Python 3 migration post). The `pr-12` end-nav clearance from the previous entry was reverted on disk outside this session and the owner chose to keep it that way, so the next-lesson button again sits under the corner widgets at desktop width. Dark theme was viewed at desktop width and at 375 px (no horizontal overflow).
+- **Rollback:** Revert the hunks in `what-is-python-view.tsx` (the file carries other uncommitted edits).
+- **Evidence:** `pnpm typecheck`, eslint on the file, `pnpm test tests/theme-tokens.test.ts` and `pnpm test` were run; not recorded in TESTING_EVIDENCE.md.
+
+## 2026-10-18: Introduction lesson learner-review fixes
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/catppuccin-theme
+- **Goal:** Fix the bugs and content issues found in a learner-eye review of `/lesson/introduction-to-python`.
+- **Files changed:** `src/app/lesson/[id]/page.tsx`: the end-of-lesson prev/next nav gets `pr-12` in all four layouts so the next-lesson button no longer sits under the fixed back-to-top and text-size buttons. `src/app/lesson/[id]/what-is-python-view.tsx`: robot commands read `turn_left()`/`turn_right()` (valid Python names); "Golden Rule" relabelled as a Zen of Python quote; "When to pick another tool" cards reworded (MicroPython no longer contradicts its reason, sentence case); the slow-Python myth merged into the other myth cards; takeaways reworded (no "types and memory" jargon, `pandas` casing, full sentence); "parentheses" named; header says 15-question quiz; turtle section says it runs on the learner's computer, not the in-page runner; jump pills "Compare" and "Practice" instead of "Python vs Java" and "Quiz".
+- **Rationale:** The double-highlighted jump pill seen in screenshots was the 150 ms colour transition caught mid-scroll; classes are correct at rest, so it was left alone. Lesson trimming (section count, length estimate) was not part of this request.
+- **Risks:** The `pr-12` clearance assumes the current corner widget size; other lessons' end nav was not viewed. Only dark theme at desktop width was re-checked.
+- **Rollback:** Revert the hunks in the two files above (both files carry other uncommitted edits).
+- **Evidence:** `pnpm typecheck`, eslint on both files and `pnpm test tests/theme-tokens.test.ts` were run; not recorded in TESTING_EVIDENCE.md.
+
+## 2026-10-18: Lesson header redesign
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/catppuccin-theme
+- **Goal:** Replace the lesson header (pill, four tick cards, three-column meta bar) with a better representation.
+- **Files changed:** `src/components/lesson-frame.tsx`: new `LessonHero` (title, summary and one line of facts on the left; a numbered "What you will learn" path on the right, steps jump to their section), `LessonHeader` now builds on it, so every lesson using the shared frame changes. `src/app/lesson/[id]/what-is-python-view.tsx` uses `LessonHero` instead of its own copy of the header.
+- **Rationale:** The "MODULE 01 · LESSON 01" pill was an eyebrow label and the tick cards were same-size filler. Module and lesson number now sit in the facts line. Numerals stay because the order is the lesson's real sequence.
+- **Risks:** Only the Introduction lesson was viewed (dark theme, 1280 and 375 wide). Other lessons' headers render through the same component but were not viewed. Steps link only where a section id is given, so other lessons show a plain numbered list.
+- **Rollback:** `git checkout HEAD -- src/components/lesson-frame.tsx "src/app/lesson/[id]/what-is-python-view.tsx"` (the lesson file has other uncommitted edits; revert only the header hunk).
+- **Evidence:** `pnpm typecheck`, `pnpm lint --max-warnings=0` and `pnpm test` (987 passing) were run; not recorded in TESTING_EVIDENCE.md.
+
+## 2026-10-18: Introduction lesson polish, icon replacement and em dash removal
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/catppuccin-theme
+- **Goal:** Polish `/lesson/introduction-to-python` as requested in chat (token ribbon, robot heading pointer, section headers, turtle shapes and colour, language tabs, takeaways and checklist layout, Playground code colours, plainer technical paragraph), replace every `Sparkles` icon with a context-relevant one, add a notice for AI agents, and remove em dashes project-wide.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx` (all lesson edits). `Sparkles` replaced in about 40 files under `src/` (for example `Rocket` for features, `Zap` for XP, `Target` for challenges, `Layers` for tiers and flashcards, `Sunrise` for the first-lesson achievement in `src/lib/achievements.ts` and `src/app/achievements/page.tsx`; the `sparkles` key in `nav.tsx` and `nav-dropdown.tsx` became `layers`). Em dashes replaced in about 300 tracked text files (`src`, `content`, `data`, `docs`, `tests`, `script`, `CLAUDE.md`): placeholder cells became `-`, dated log headings use `date: title`, everything else became a comma. Notice added to `AGENTS.md` and `docs/DESIGN_SYSTEM.md` (rules 10 and 11).
+- **Rationale:** One scripted pass keeps every replacement consistent, including tests that assert changed strings. Left alone on purpose: `cloudflare-env.d.ts` (generated), `runner/` (emitted runtime is integrity-checked), `skills/`, `graphify-out/`, `docs/evidence/`, the lockfile.
+- **Risks:** The comma rule reads slightly oddly in a few headings and some prose. Historical log and audit text was rewritten too. Java, C++ and JavaScript snippets in the lesson are still uncoloured. Visual checks were dark theme at desktop width only.
+- **Rollback:** `git checkout HEAD -- <path>` per file, or revert the commit once committed.
+- **Evidence:** `pnpm typecheck`, `pnpm lint --max-warnings=0` and `pnpm test` (987 passing) were run after the change; results are not recorded in TESTING_EVIDENCE.md.
+
+## 2026-10-18: Robot game: show which way Pi faces
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/catppuccin-theme
+- **Goal:** Make Pi's heading obvious on the robot grid.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx` only (robot cell).
+- **Rationale:** The symmetric `Bot` icon was rotated, which showed no direction. Bot now stays upright and a small `Play` triangle on the cell edge rotates with `botState.d`. No new component or state.
+- **Risks:** Checked in dark theme at desktop width, facing right only; other headings rely on the same rotate transform and were not viewed.
+- **Rollback:** `git checkout HEAD -- "src/app/lesson/[id]/what-is-python-view.tsx"` (file carries other uncommitted edits; revert the robot-cell hunk only).
+- **Evidence:** None recorded.
+
+## 2026-10-18: Introduction lesson: restyle the "Your first line of Python" token ribbon
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/catppuccin-theme
+- **Goal:** Make the clickable `print("Welcome to Python!")` ribbon look good.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx` only: ribbon container (neutral `bg-muted` code surface) and the four token buttons plus `TOKEN_DETAILS` active/inactive classes. Tokens now use `text-syn-builtin` / `text-syn-fg` / `text-syn-string`; the active token gets a `bg-card` chip with a primary border instead of a filled button with ring and scale.
+- **Rationale:** The old teal-on-teal block with a solid fill read heavy and unlike code. Syntax colours match the lesson code editors; all colours are existing tokens (`tests/theme-tokens.test.ts` passes). Left alone: copy, behaviour, the description card below.
+- **Follow-up (same day):** ribbon made compact (smaller padding, single non-wrapping row), each token captioned (command / bracket / text) so learners can recognise the parts, and the ribbon font stack starts with "Operator Mono" (licensed font, not bundled: used only where installed, else the project mono).
+- **Risks:** Checked visually in dark theme only; light theme and mobile width were not checked.
+- **Rollback:** `git checkout HEAD -- "src/app/lesson/[id]/what-is-python-view.tsx"` (the file may carry other uncommitted edits; revert only the ribbon hunks).
+- **Evidence:** None recorded; only the theme-token test and one browser screenshot were run.
+
+## 2026-10-17: Lesson URL: /lesson/what-is-python renamed to /lesson/introduction-to-python
+
+- **Agent:** OpenCode (DeepSeek V4.1 Flash Free), branch feat/catppuccin-theme
+- **Goal:** Make the Introduction to Python lesson's public URL the descriptive `introduction-to-python`, with old links still landing on it.
+- **Files changed:** New `src/lib/lesson-url.ts` (`lessonSlug`/`lessonHref`; the stored id stays `what-is-python`). `next.config.ts`: permanent `/lesson/what-is-python` → `/lesson/introduction-to-python` redirect. Every internal lesson link now goes through `lessonHref`: `src/content/index.ts` (search docs), pages `src/app/page.tsx`, `course`, `module/[id]`, `dashboard`, `exam/module/[id]`, `search`, `quizzes`, `practice/[moduleId]`, `quiz/[lessonId]`, `certificate`, `bookmarks`, `sitemap.ts`, and `lesson/[id]` (prev/next links; static params emit the public slug); components `lesson-client`, `lesson-outro`, `quiz-runner`, `notes-list`; `learn.ts`/`admin.ts` revalidate the new path. `tests/seo.test.ts` and `tests/e2e/accounts.spec.ts` expectations updated.
+- **Rationale:** The literal id keys curriculum JSON, progress, XP, quiz attempts, practice and notes, and the descriptive slug was already aliased for rendering, so only presentation moves: one slug mapping used by every link site, plus a config redirect for external old links (checked before the filesystem per the installed Next redirecting guide; 308; query string preserved). Hardcoded cross-lesson links in bespoke views point at other lessons and were left alone; `/quiz/what-is-python` URLs were deliberately not renamed.
+- **Risks:** Depends on `next.config` redirects compiling into the Next routes manifest and being served by the pinned OpenNext/Workers build, the adapter source consumes `routes-manifest.redirects`, but the built Worker was not executed this session. The 308 is cached permanently by browsers, so un-renaming needs a second redirect, not just a revert. The changed e2e expectation only runs in the PR job. The dev server had to be restarted before the config and `/course` reflected the change.
+- **Rollback:** Delete `src/lib/lesson-url.ts`, drop the `redirects()` block from `next.config.ts`, and restore the pre-rename content of the files listed above (all uncommitted; `git checkout HEAD -- <file>` per file`src/app/page.tsx` also carries older staged edits, so revert only its rename hunk).
+- **Evidence:** [TESTING_EVIDENCE.md addendum 2026-10-17](TESTING_EVIDENCE.md).
+
+## 2026-10-17: Lesson meta bar: 3-column layout with internal dividers
+
+- **Agent:** OpenCode (DeepSeek V4.1 Flash Free), branch feat/catppuccin-theme
+- **Goal:** Lay the lesson meta bar ("About 15 minutes / Beginner friendly / N-question quiz") out as one row of three columns separated by vertical hairlines, with no border on the outer left or right edges, stacked, hairline-separated rows below `sm`.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx` and `src/components/lesson-frame.tsx` (shared `LessonHeader`): the meta paragraph is now `grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border-subtle border-y`, cells `py-1.5 sm:py-3 px-0 sm:px-4 sm:first:pl-0`.
+- **Rationale:** The meta bar exists twice, the Introduction to Python view and the shared frame copied from it, so both changed to keep them identical. `divide-*` draws only internal hairlines, so no outer border exists to remove, and the token is the `border-border-subtle` hairline the bar's `border-y` already uses. Columns collapse to rows on mobile after a 390px check showed squeezed mid-word wrapping. A first revision (`border-r` hairlines on the first two items) was replaced by this column layout. No divider component. Left alone: the rest of the bar.
+- **Risks:** The shared header change applies to all lessons that render it, intended but broad. The shipped stacking was checked at 390px and 1280px in dark theme only; light theme was not re-checked.
+- **Rollback:** `git checkout HEAD -- "src/app/lesson/[id]/what-is-python-view.tsx" src/components/lesson-frame.tsx`
+- **Evidence:** [TESTING_EVIDENCE.md addendum 2026-10-17](TESTING_EVIDENCE.md).
+
+## 2026-10-16: Repair corrupted ladder content; finish the glyph-field review work
 
 - **Agent:** OpenCode (DeepSeek V4.1 Flash Free), branch feat/catppuccin-theme
 - **Goal:** Act on the review BLOCK on the uncommitted code-rain → glyph-field rename: repair the ladder concept-explanation corruption so the rename can commit, add content guard tests, add a GlyphField test, and fix the glyph-size defect found while writing it.
 - **Files changed:** `script/repair-ladder-content.mjs` (new one-off repair tool: rebuild corrupted render-selected text from structured fields, sync stale mirrors to the canonical text). `script/apply-ladder-learning.ts` (idempotency guard `isLadderText`; `normalizeHtmlBlocks` gives every `<pre>` its own paragraph so blank lines cannot turn `# comment` into an `<h1>`; fixed-offset slicing replaced by paragraph-boundary splitting; exported functions and an import guard so tests can import the module without running it; `pathToFileURL` guard). Repaired/regenerated content: `content/lessons/*` (72), `content/enriched/*` (73), `content/m*.json`, `data/curriculum/enriched/*` (12), `src/content/lessons/*` (72), `src/content/search-lessons.json`, `CONVERSION_REPORT.md` (blocks 5,945 → 4,584 as triplicated ladder text collapsed). `tests/content-sanitizer.test.ts` (guard suite over all three mirrors, rendered `concept_html` and blocks, plus generator behavior), new `tests/glyph-field.test.tsx`. `src/components/glyph-field.tsx` (glyph size from computed `font-size`/`font-family`, cell grid scaled by it, ResizeObserver on the parent and MutationObserver on `<html>` refresh the cached tokens and re-measure), staged with `src/app/page.tsx` and the `src/components/code-rain.tsx` deletion so the rename commits atomically. `docs/DESIGN_SYSTEM.md` and `.10x/decisions/sde/catppuccin-theme.md` rename pointers from the earlier session.
-- **Rationale:** Rebuild mode reassembles only from authored structured fields (`sections[]` / `mental_model` / `best_practices` / generator metadata) — no prose was invented; sync mode copies the already-clean render-selected text over stale mirror slots and never clobbers clean authored variants. Guard tests import the generator instead of restating templates, and use floor thresholds (mirrors `>280`, rendered `>=10`, blocks `>=70`, ladder `>=52`) rather than exact counts. The `ctx.font` fix was in scope because `var(--font-mono)` is invalid inside `ctx.font` and was silently ignored — glyphs actually rendered at the 10px default sans-serif; the observers exist because both the A-/A+ font scale and the theme flip rewrite `<html>` attributes without a window resize. Left alone: per-cell `Math.random()` in the lit-cell scramble (visual parity unverifiable without a browser), the converter's `#`-line quirk (pre-existing; the blocks render path is unused), the pending `titles-map.ts` title renames (all 72 differ; unrelated).
+- **Rationale:** Rebuild mode reassembles only from authored structured fields (`sections[]` / `mental_model` / `best_practices` / generator metadata), no prose was invented; sync mode copies the already-clean render-selected text over stale mirror slots and never clobbers clean authored variants. Guard tests import the generator instead of restating templates, and use floor thresholds (mirrors `>280`, rendered `>=10`, blocks `>=70`, ladder `>=52`) rather than exact counts. The `ctx.font` fix was in scope because `var(--font-mono)` is invalid inside `ctx.font` and was silently ignored, glyphs actually rendered at the 10px default sans-serif; the observers exist because both the A-/A+ font scale and the theme flip rewrite `<html>` attributes without a window resize. Left alone: per-cell `Math.random()` in the lit-cell scramble (visual parity unverifiable without a browser), the converter's `#`-line quirk (pre-existing; the blocks render path is unused), the pending `titles-map.ts` title renames (all 72 differ; unrelated).
 - **Risks:** Repaired texts are verified by parse-level predicates, not by rendering them; the glyph field is still matched to screenshots only and its frame cost is unmeasured. Block counts changed, so anything comparing totals must expect the new number. `script/repair-ladder-content.mjs` is a one-off tool kept only as a paper trail; it is safe to delete once the repair is committed.
 - **Rollback:** The whole change set is uncommitted: `git reset --hard HEAD`, then delete the new `src/components/glyph-field.tsx`, `script/repair-ladder-content.mjs` and `tests/glyph-field.test.tsx`. Content-only: `git checkout HEAD -- content data src/content CONVERSION_REPORT.md script/apply-ladder-learning.ts`.
-- **Evidence:** `docs/TESTING_EVIDENCE.md` addendum "2026-10-16 — Ladder-content repair and glyph-field verification".
+- **Evidence:** `docs/TESTING_EVIDENCE.md` addendum "2026-10-16: Ladder-content repair and glyph-field verification".
 
-## 2026-10-16 — Unblock glyph-field rename and fix review findings
+## 2026-10-16: Unblock glyph-field rename and fix review findings
 
 - **Agent:** OpenCode (Muse Spark 1.3 Free), branch feat/catppuccin-theme
 - **Goal:** Resolve the review BLOCK (staged code-rain deletion + untracked glyph-field replacement) and fix the cheap findings from the same review.
@@ -43,7 +124,7 @@ Template:
 - **Rollback:** `git reset HEAD -- src/components/glyph-field.tsx src/app/page.tsx tests/content-sanitizer.test.ts` (code-rain deletion stays staged as before).
 - **Evidence:** Not added to TESTING_EVIDENCE.md; `pnpm typecheck` and `pnpm test tests/content-sanitizer.test.ts` (10 passed) run locally.
 
-## 2026-10-14 — Landing hero: glyph field replaces the code rain
+## 2026-10-14: Landing hero: glyph field replaces the code rain
 
 - **Agent:** Claude Code (Sonnet 5.5), branch feat/catppuccin-theme
 - **Goal:** Replace the Matrix-style code rain behind the hero with the interactive character-grid background of Claude Desktop's new-session screen, reacting to mouse move and click.
@@ -53,7 +134,7 @@ Template:
 - **Rollback:** `git checkout HEAD -- src/app/page.tsx src/components/code-rain.tsx docs .10x`, then delete `glyph-field.tsx`.
 - **Evidence:** Not added to TESTING_EVIDENCE.md.
 
-## 2026-10-14 — Full-width Turnstile widget; log why Turnstile rejects a token
+## 2026-10-14: Full-width Turnstile widget; log why Turnstile rejects a token
 
 - **Agent:** Claude Code (Sonnet 5.5), branch feat/catppuccin-theme
 - **Goal:** Sign-in kept answering "Please complete the verification check" while the widget showed Success; make the widget full width.
@@ -63,7 +144,7 @@ Template:
 - **Rollback:** `git checkout HEAD -- src/components/auth-form.tsx src/lib/turnstile.ts tests/turnstile.test.ts`.
 - **Evidence:** Not added to TESTING_EVIDENCE.md; `tests/turnstile.test.ts` and `pnpm typecheck` were run locally and passed.
 
-## 2026-10-11 — All lessons on the Introduction to Python frame
+## 2026-10-11: All lessons on the Introduction to Python frame
 
 - **Agent:** Claude Code (Opus 5.5), branch feat/catppuccin-theme
 - **Goal:** Give the other 71 lessons the header, sticky section bar and ending of the what-is-python lesson: no section numbers or kicker labels, no study guides, and every lesson closes with "What else you can search for and explore", "References", then quiz / lab / next-lesson cards.
@@ -73,7 +154,7 @@ Template:
 - **Rollback:** `git checkout HEAD -- "src/app/lesson/[id]" src/components/enriched-lesson-view.tsx src/lib/assessment-contract.ts src/content/index.ts script/content.mjs`, delete the two new components and `content/lesson-extras.json`, then `pnpm content`. Note this also drops the uncommitted jump-bar work in `what-is-python-view.tsx`; restore that file selectively if it is wanted.
 - **Evidence:** [TESTING_EVIDENCE.md, addendum 2026-10-11 Shared lesson frame](TESTING_EVIDENCE.md).
 
-## 2026-10-10 — Lesson section jump bar (sticky, scroll arrows only on overflow)
+## 2026-10-10: Lesson section jump bar (sticky, scroll arrows only on overflow)
 
 - **Agent:** Claude Code (Sonnet 5.5), branch feat/catppuccin-theme
 - **Goal:** Give the what-is-python lesson the same sticky section bar as first-program-view: pills in a rounded track, active pill filled, arrows only when the pills overflow.
@@ -83,7 +164,7 @@ Template:
 - **Rollback:** Revert the file.
 - **Evidence:** not run beyond typecheck and `tests/theme-tokens.test.ts`; manual browser check in the preview pane only.
 
-## 2026-10-10 — Equal spacing above and below the lesson meta row
+## 2026-10-10: Equal spacing above and below the lesson meta row
 
 - **Agent:** Claude Code (Haiku 5.5), branch feat/catppuccin-theme
 - **Goal:** Make the space above and below the "About 15 minutes / Beginner friendly / practice questions" row equal, so the text sits centred between its two rules.
@@ -93,7 +174,7 @@ Template:
 - **Rollback:** Restore `border-t border-border-subtle` on the meta row and `pt-3 border-t border-border-subtle` on the pills row in `what-is-python-view.tsx`.
 - **Evidence:** not run. No test covers this class string.
 
-## 2026-10-10 — Uniform UI tokens (38 shadcn-style colour tokens, Catppuccin code text) and agent UI rules
+## 2026-10-10: Uniform UI tokens (38 shadcn-style colour tokens, Catppuccin code text) and agent UI rules
 
 - **Agent:** Claude Code (Opus 5.5), branch feat/catppuccin-theme
 - **Goal:** Give the site one colour per meaning from a single token set, keep its existing look, use Catppuccin Latte/Mocha for code text only, and set rules for AI agents on colour, type and spacing. This was reached in three passes on the branch: Catppuccin values (fb73ab5, ADR 0001), original values in Catppuccin-named slots (141c4a2, ADR 0002), then the uniform token set described here (ADR 0003), which replaces both.
@@ -104,7 +185,7 @@ Template:
 - **Evidence:** [TESTING_EVIDENCE.md, addendum 2026-10-10 Uniform UI tokens](TESTING_EVIDENCE.md).
 ---
 
-## 2026-10-10 — Move Python definition sentence from lesson header to Meet Python section
+## 2026-10-10: Move Python definition sentence from lesson header to Meet Python section
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Move the sentence defining Python as an open-source, high-level, general-purpose programming language from the lesson header overview paragraph to the Section 01 Foundations "Meet Python" paragraph, smoothly merging it with the existing instruction explanation.
@@ -116,7 +197,7 @@ Template:
 
 ---
 
-## 2026-10-10 — What-is-Python lesson: content accuracy, numbering, a11y pass
+## 2026-10-10: What-is-Python lesson: content accuracy, numbering, a11y pass
 
 - **Agent:** Claude Code (Sonnet 5.5, Impeccable critique follow-up), branch perf/free-plan-cpu
 - **Goal:** Work through the HANDOFF.md to-do list: consistent title, correct Java card and intro, softened unsupported claims, no section numbering, merged myths, fewer jump links, robot grid hidden from screen readers, faster robot.
@@ -130,7 +211,7 @@ Template:
 
 ---
 
-## 2026-10-10 — Animate Python Turtle drawing one line at a time
+## 2026-10-10: Animate Python Turtle drawing one line at a time
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Replace instantaneous shape appearance in the Section 03/04 Turtle graphics canvas with a smooth step-by-step line-by-line animated drawing effect (480ms per segment with active pen tip cursor), fix the 5-point star path to follow the 5 intersecting lines of `t.forward(140); t.right(144)`, and add a Replay button with re-triggerable shape buttons.
@@ -142,7 +223,7 @@ Template:
 
 ---
 
-## 2026-10-10 — Move Your Learning Plan section before Ready for Your Next Step
+## 2026-10-10: Move Your Learning Plan section before Ready for Your Next Step
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Relocate the "Your Learning Plan" (`#path`) checklist section so that it appears immediately before the "Ready for Your Next Step?" (`#quiz`) conclusion section, and update header navigation pill order accordingly.
@@ -154,7 +235,7 @@ Template:
 
 ---
 
-## 2026-10-10 — Shorten Key Takeaways summary and streamline single-column FAQ collapsible cards
+## 2026-10-10: Shorten Key Takeaways summary and streamline single-column FAQ collapsible cards
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Make Section 14 Key Takeaways less wordy to serve as a true crisp summary (punchy 1-sentence points), shorten FAQ answers to concise 1-2 sentence explanations, keep the section title cleanly as "Frequently Asked Questions" (no "optional" label), remove section name badges (`contextRef`) from each FAQ card, and display each collapsible FAQ card as a single full-width row (`space-y-3`) rather than a 2-column grid.
@@ -166,7 +247,7 @@ Template:
 
 ---
 
-## 2026-10-10 — Match Section 14 Key Takeaways layout to user mockup with simplified text
+## 2026-10-10: Match Section 14 Key Takeaways layout to user mockup with simplified text
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Update Section 14 Key Takeaways in `src/app/lesson/[id]/what-is-python-view.tsx` to match the user's provided screenshot layout (light rounded outer container `rounded-3xl border border-primary/20 bg-primary/5 p-5 sm:p-7`, 2-column card list, compact `bg-card` cards with `CheckCircle2` icon on the left) with simplified, non-intimidating wording across all 7 core points.
@@ -178,7 +259,7 @@ Template:
 
 ---
 
-## 2026-10-10 — Section 09 Knowledge Check 2-column layout and Technical version label update
+## 2026-10-10: Section 09 Knowledge Check 2-column layout and Technical version label update
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Update Section 09 Knowledge Check instinct questions to display 2 cards per row using a responsive 2-column grid (`grid grid-cols-1 md:grid-cols-2 gap-4`) with equal-height flex cards (`flex flex-col justify-between`), and update the Section 01 collapsible card summary text to "Technical version (optional)".
@@ -190,10 +271,10 @@ Template:
 
 ---
 
-## 2026-10-10 — Align Section 10 Common Doubts card hierarchy and design system
+## 2026-10-10: Align Section 10 Common Doubts card hierarchy and design system
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
-- **Goal:** Unify visual design hierarchy and alignment in Section 10 ("Common Doubts — Beginner Myths, Busted") between the 3 mindset cards and 2 detailed reality cards by standardizing card structure, icons, uppercase mono tags (`Mindset Shift #N` vs `Myth: ...`), matching typography (`font-bold text-base` titles and `text-sm leading-relaxed` descriptions), preventing awkward arithmetic operator line breaks via `whitespace-nowrap`, and adding anchor ID + navigation pill.
+- **Goal:** Unify visual design hierarchy and alignment in Section 10 ("Common Doubts, Beginner Myths, Busted") between the 3 mindset cards and 2 detailed reality cards by standardizing card structure, icons, uppercase mono tags (`Mindset Shift #N` vs `Myth: ...`), matching typography (`font-bold text-base` titles and `text-sm leading-relaxed` descriptions), preventing awkward arithmetic operator line breaks via `whitespace-nowrap`, and adding anchor ID + navigation pill.
 - **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `docs/AGENT_LOG.md`.
 - **Rationale:** Aligns the two tiers of myth cards to the same design system language with native flex distribution and matching typography.
 - **Risks:** None. Pure UI alignment.
@@ -202,7 +283,7 @@ Template:
 
 ---
 
-## 2026-10-10 — Align card footers in When NOT to Use Python section
+## 2026-10-10: Align card footers in When NOT to Use Python section
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Fix vertical alignment in the "When NOT to Use Python" (Engineering Trade-Offs) section by structuring cards as flex columns (`flex flex-col justify-between`) so the divider lines and alternative recommendations (`→ Use ...`) pin to the exact same baseline across all cards regardless of description length.
@@ -214,7 +295,7 @@ Template:
 
 ---
 
-## 2026-10-10 — Refactor Introduction to Python lesson with beginner-friendly layout, content and URL routing
+## 2026-10-10: Refactor Introduction to Python lesson with beginner-friendly layout, content and URL routing
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Update Lesson 1 to "Introduction to Python" with `/lesson/introduction-to-python` URL aliasing to canonical `what-is-python`, change difficulty badge to "Beginner Friendly", update history timeline to 2 columns (3 rows each) with 2020 Python 2 sunset milestone, equal card heights, and progression arrows/step numbers, place Section 05 Origins immediately before Section 06 In the Real World for sequential numbering alignment, replace all emojis/symbols across presets, tips, and callouts with Lucide SVG icons, add SVG transform rotation to the robot icon, add inline code capsules for syntax and technical terms across all sections, replace layouts and text across all 10 sections to faithfully match user screenshots and copy instructions (Section 01 Meet Python with 3 cards + older students technical note, Section 02 Your first line of Python interactive breakdown, Section 03 practice runner with quick tip, Section 04 Pi robot with game rules, Section 05 turtle drawing with pen explanation, Section 06 Why Python feels easier comparisons, Section 07 Where Python is used 6-card grid with compact trade-offs, Section 08 Did you know surprises, Section 09 Check your instincts 4-question check with explanations, Section 10 Common Doubts & Myths Busted with mindset cards and reality checks), and remove advanced/redundant sections (built-in references, FAQ, complex study guide, and search prompts).
@@ -226,7 +307,7 @@ Template:
 
 ---
 
-## 2026-10-10 — Update What is Python header info with screenshot specifications
+## 2026-10-10: Update What is Python header info with screenshot specifications
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Update the overview information in `src/app/lesson/[id]/what-is-python-view.tsx` matching the user's reference screenshot: updated "WHAT YOU WILL LEARN" milestones (What Python is, Your first line, Think like a computer, Real-world uses), updated metadata cards (ESTIMATED TIME: 15 minutes / Self-paced, play as you read; DIFFICULTY: Grade 6+ friendly / Zero coding needed; KNOWLEDGE CHECK: 4 questions / Instant feedback, no marks lost), and added quick-jump navigation pills (Meet Python, First line, Robot, Drawing, Python vs Java, Uses, History, Surprises, Quiz, Learning path) with anchor targets while retaining the authentic PyLabs platform theme.
@@ -238,7 +319,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Make What Is Python lesson static, beginner-first and interactive
+## 2026-10-09: Make What Is Python lesson static, beginner-first and interactive
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Transform Lesson 1 ("What is Python?") into a non-intimidating, static-cacheable, interactive guide for Grade 6 onwards learners, including the foundational definition ("Python is an open-source, high-level, general-purpose programming language"), matching the platform header background and card theme from the curriculum design screenshot. Streamlined with /ponytail: removed bloated under-the-hood bytecode accordion, eliminated redundant FAQ (keeping clean mythbusters), removed built-in reference cards from Lesson 1, shortened "What Can You Build" and "When NOT to Use Python" to compact 4-card grids, aligned Q1 and Q2 option button baselines vertically, and simplified study tips to 3 friendly beginner cards and 2 fun searches.
@@ -250,7 +331,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Improve button contrast and hover states
+## 2026-10-09: Improve button contrast and hover states
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Fix low-contrast and faint button states across the app, specifically outline, danger-outline, filter tabs, and empty state action buttons.
@@ -262,7 +343,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Hide redundant close cross icon on notification detail modal
+## 2026-10-09: Hide redundant close cross icon on notification detail modal
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Remove redundant `✕` close button from top-right of notification detail modal where it overlapped the date stamp.
@@ -274,7 +355,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Fix double-counted XP in navbar badge
+## 2026-10-09: Fix double-counted XP in navbar badge
 
 - **Agent:** Claude Code (Sonnet 5.5), branch perf/free-plan-cpu
 - **Goal:** Apply review findings to the NavXpBadge island: same-tab double count, dead cleanup, hand-rolled prop reset.
@@ -284,7 +365,7 @@ Template:
 - **Rollback:** `git revert` this commit.
 - **Evidence:** Not added to TESTING_EVIDENCE.md; only typecheck, lint and the one test file were run.
 
-## 2026-10-09 — Real-time Navbar XP Island & Cross-Tab Broadcast Integration
+## 2026-10-09: Real-time Navbar XP Island & Cross-Tab Broadcast Integration
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Transform the static server-rendered navbar XP pill into a reactive client island that updates in real time on XP awards (same tab and cross-tab) without triggering page reloads, layout shifts, or extra D1 database queries.
@@ -302,7 +383,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Hypothesis 4: Scanner Edge Interception & Auth/Landing Page CPU Hardening
+## 2026-10-09: Hypothesis 4: Scanner Edge Interception & Auth/Landing Page CPU Hardening
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Implement Hypothesis 4 to eliminate the remaining scanner probe, legacy auth alias, and cold-start landing page CPU limit exceed events found in `tail-logger/pylabs-logs-export.sql`.
@@ -320,7 +401,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Hypothesis 3: Curriculum & Reference Route CPU Optimization
+## 2026-10-09: Hypothesis 3: Curriculum & Reference Route CPU Optimization
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Implement Hypothesis 3 to eliminate CPU limit exceed events in curriculum and learning content routes (`/course`, `/lesson/*`, `/reference/*`, `/module/*`), which represented 540 CPU exceed events (33.6% of all failures in `pylabs-logs-export.sql`).
 - **Files changed:**
@@ -337,7 +418,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Hypothesis 2: Dynamic 404 SSR Prevention & Edge Fast-Paths
+## 2026-10-09: Hypothesis 2: Dynamic 404 SSR Prevention & Edge Fast-Paths
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Implement Hypothesis 2 from CPU limit diagnosis to eliminate dynamic 404 SSR overhead (averaging 50–300ms CPU in production logs) caused by legacy auth links, missing browser icon requests, and path traversal probes.
@@ -355,7 +436,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Edge Scanner Probe Defense for Cloudflare Free Plan CPU Limit
+## 2026-10-09: Edge Scanner Probe Defense for Cloudflare Free Plan CPU Limit
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Execute `diagnosing-bugs` skill to diagnose 1,606 production `exceededCpu` (10ms limit) errors from `pylabs-logs-export.sql`, build a reproducible Phase 1 feedback loop, and extend edge scanner filtering to prevent bot probes from hitting dynamic Next.js SSR.
@@ -370,7 +451,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Deep Module Storage Admission Boundary Refactoring
+## 2026-10-09: Deep Module Storage Admission Boundary Refactoring
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Execute `codebase-design` skill audit and refactor the shallow Storage Domain into a deep module with a unified `admitAndSaveFile` boundary, consolidating policy validation, sanitization, stream bounding, and atomic reservation.
@@ -386,7 +467,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Safe dependency bumps
+## 2026-10-09: Safe dependency bumps
 
 - **Agent:** Claude Code (Sonnet 5.5), branch perf/free-plan-cpu
 - **Goal:** Apply minor/patch updates for outdated packages; leave majors alone.
@@ -398,7 +479,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Configure Matt Pocock Engineering Skills
+## 2026-10-09: Configure Matt Pocock Engineering Skills
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Execute `setup-matt-pocock-skills` to configure repository issue tracker, triage label vocabulary, and domain doc layout conventions.
@@ -413,7 +494,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Vercel React Best Practices Performance Hardening
+## 2026-10-09: Vercel React Best Practices Performance Hardening
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Execute `vercel-react-best-practices` skill, auditing and optimizing the codebase against Vercel's prioritized rules (waterfall elimination, bundle optimization, dynamic imports, and query parallelization).
@@ -431,7 +512,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Catalog all available routes & build interactive HTML architectural manifest
+## 2026-10-09: Catalog all available routes & build interactive HTML architectural manifest
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Catalog all 63 available routes across PyLabs (49 pages, 10 API routes, 4 static/infra assets), categorize their rendering strategies (Dynamic SSR vs Static vs Edge-Cached), cache policies, authentication requirements, required Cloudflare bindings, and correlate them with real D1 tail-logger telemetry into a standalone interactive HTML manifest.
@@ -446,7 +527,7 @@ Template:
 
 ---
 
-## 2026-10-09 — Export pylabs-logs D1 data & build interactive HTML viewer
+## 2026-10-09: Export pylabs-logs D1 data & build interactive HTML viewer
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Export all 52,684 records from Cloudflare D1 database `pylabs-logs` (`a897245d-59c1-4e15-8f7e-f84d0b8bc7d7`) and generate a standalone, interactive HTML analytics and log explorer file.
@@ -461,7 +542,7 @@ Template:
 
 ---
 
-## 2026-10-08 — Cut Free-plan CPU: lazy course content, top-20 leaderboard, Turnstile
+## 2026-10-08: Cut Free-plan CPU: lazy course content, top-20 leaderboard, Turnstile
 
 - **Agent:** Claude Code (Sonnet 5.5), branch perf/free-plan-cpu
 - **Goal:** Reduce Workers Free-plan 10 ms CPU kills seen in the pylabs-logs tail data (SSR pages, leaderboard, scanner probes), fix the tail-logger retention cron, and add opt-in bot protection on sign-in and sign-up without weakening the CSP or caching rules.
@@ -478,7 +559,7 @@ Template:
 
 ---
 
-## 2026-10-03 — Block direct commits to main
+## 2026-10-03: Block direct commits to main
 
 - **Agent:** Claude Code (Opus 5.5), branch chore/main-branch-guard
 - **Goal:** About 20 commits after PR #16 went straight to main, skipping the PR-only e2e job; make every change go through a PR.
@@ -490,7 +571,7 @@ Template:
 
 ---
 
-## 2026-10-03 — Bookmark button missing on bespoke lessons
+## 2026-10-03: Bookmark button missing on bespoke lessons
 
 - **Agent:** Claude Code (Opus 5.5), branch fix/lesson-bookmark-regression
 - **Goal:** Three critical e2e tests failed in CI (learning.spec.ts: guest lesson page, further reading, bookmark toggle). Fix the regression and the stale tests.
@@ -502,7 +583,7 @@ Template:
 
 ---
 
-## 2026-10-03 — Dependency audit gate blocking production deploy
+## 2026-10-03: Dependency audit gate blocking production deploy
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
 - **Goal:** `pnpm deploy:cf` stopped at `audit:deps` with 11 high/moderate advisories. Apply what can be fixed without weakening the gate.
@@ -514,7 +595,7 @@ Template:
 
 ---
 
-## 2026-10-03 — "Python runner configuration is missing or invalid" after deploys
+## 2026-10-03: "Python runner configuration is missing or invalid" after deploys
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
 - **Goal:** Stop the Python runner configuration error appearing on deployed builds.
@@ -526,7 +607,7 @@ Template:
 
 ---
 
-## 2026-10-03 — Worker exceeded resource limits (Error 1102) on the free plan
+## 2026-10-03: Worker exceeded resource limits (Error 1102) on the free plan
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
 - **Goal:** Learners and visitors intermittently got Cloudflare Error 1102. Find the cause from the `pylabs-logs` D1 database and reduce free-plan CPU use.
@@ -539,7 +620,7 @@ Template:
 
 ---
 
-## 2026-10-03 — Practice save error and stuck quiz/lesson-complete buttons
+## 2026-10-03: Practice save error and stuck quiz/lesson-complete buttons
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
 - **Goal:** Learners saw "Practice save limit reached" on every Python exercise run; quiz Save/time-up and timer-complete buttons loaded forever.
@@ -549,7 +630,7 @@ Template:
 - **Rollback:** Revert the four files and delete with-timeout.ts.
 - **Evidence:** none recorded in TESTING_EVIDENCE.md.
 
-## 2026-10-03 — Signed-out Google link 500 and lesson cold-start chunking
+## 2026-10-03: Signed-out Google link 500 and lesson cold-start chunking
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
 - **Goal:** Tail-logger data showed ~20 HTTP 500s on `/api/auth/google` and 500–1500 ms CPU on about 10% of lesson requests (cold starts; 77% were under 50 ms). A live `?mode=link` request while signed out reproduced the 500.
@@ -559,7 +640,7 @@ Template:
 - **Rollback:** Revert the four files and delete lazy-views.tsx.
 - **Evidence:** none recorded in TESTING_EVIDENCE.md.
 
-## 2026-09-30 — Pre-deploy lint fixes
+## 2026-09-30: Pre-deploy lint fixes
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
 - **Goal:** Clear the two `--max-warnings=0` lint warnings before a production deploy.
@@ -569,7 +650,7 @@ Template:
 - **Rollback:** Revert the two files.
 - **Evidence:** none recorded in TESTING_EVIDENCE.md.
 
-## 2026-09-30 — Tail Worker to collect 3 days of request logs
+## 2026-09-30: Tail Worker to collect 3 days of request logs
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
 - **Goal:** Collect 3 days of per-invocation summaries (path, outcome, CPU) into a database to diagnose Error 1102 / "Exceeded CPU Limit".
@@ -579,7 +660,7 @@ Template:
 - **Rollback:** Remove `tail_consumers` from wrangler.jsonc and redeploy; `npx wrangler delete --name pylabs-tail-logger`; `npx wrangler d1 delete pylabs-logs`.
 - **Evidence:** none.
 
-## 2026-09-30 — Bulk study-timer switches (per module and all)
+## 2026-09-30: Bulk study-timer switches (per module and all)
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
 - **Goal:** Let an admin turn a learner's lesson timers on/off for a whole module (right of module title) or every module (top of page).
@@ -589,7 +670,7 @@ Template:
 - **Rollback:** Revert the listed files.
 - **Evidence:** none recorded; typecheck/lint not run.
 
-## 2026-09-30 — Fix 8 failing `pnpm test` cases
+## 2026-09-30: Fix 8 failing `pnpm test` cases
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
 - **Goal:** Make the full Vitest run pass after the eager runner warm-up and the `setLessonTimer` action landed.
@@ -599,7 +680,7 @@ Template:
 - **Rollback:** Revert the listed files.
 - **Evidence:** none recorded yet; full `pnpm test` not re-run after these edits.
 
-## 2026-09-29 — Admin per-learner, per-lesson study timer switch
+## 2026-09-29: Admin per-learner, per-lesson study timer switch
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
 - **Goal:** Admin page to turn a learner's lesson timer on/off per lesson; off = no wait, quiz open, no lesson XP.
@@ -609,67 +690,67 @@ Template:
 - **Rollback:** Revert the change; the 0028 table is harmless if left in place.
 - **Evidence:** none yet.
 
-## 2026-09-28 — Module 7 Lessons 5–6 (encodings-binary, data-pipeline) bespoke views
+## 2026-09-28: Module 7 Lessons 5–6 (encodings-binary, data-pipeline) bespoke views
 
 - **Agent:** Claude Code, Sonnet 5, main branch session.
-- **Goal:** Build bespoke, hand-tuned views for the final two Module 7 lessons — `encodings-binary` and `data-pipeline` — completing bespoke coverage for all six Module 7 lessons (`file-handling`, `pathlib-files`, `csv-processing`, `json-handling`, `encodings-binary`, `data-pipeline`) so none fall through to `EnrichedLessonView`.
+- **Goal:** Build bespoke, hand-tuned views for the final two Module 7 lessons`encodings-binary` and `data-pipeline`, completing bespoke coverage for all six Module 7 lessons (`file-handling`, `pathlib-files`, `csv-processing`, `json-handling`, `encodings-binary`, `data-pipeline`) so none fall through to `EnrichedLessonView`.
 - **Files changed:** new `src/app/lesson/[id]/encodings-binary-view.tsx`, new `src/app/lesson/[id]/data-pipeline-view.tsx`; `src/app/lesson/[id]/page.tsx` (two imports + two new `lesson.id === "..."` route branches, mirrored from the `json-handling` branch).
 - **Rationale:** Both lessons' `enriched_content` (3 worked examples, 3 pitfalls, 3 real-world examples, 7 key takeaways each) is reused verbatim for data-driven sections. Bespoke widgets hand-built per lesson: `encodings-binary` gets a live UTF-8 byte inspector (type text, see live character/byte counts and per-byte hex breakdown) and a magic-bytes file-signature detector (PNG/PDF/ZIP/JPEG/unknown, showing Python bytes literal + hex + explanation); `data-pipeline` gets a dead-letter-queue stream simulator (step through a raw event feed, watch valid records flow to "processed" and malformed ones quarantine to the DLQ with their error reason) and a group-by/aggregate/sort playground (departmental totals via `dict.get()` accumulation, ranked with a live ascending/descending `sorted()` toggle). `practice_tasks`/`faq`/`exercises`/`additional_quiz_questions` are empty in both source JSONs, so case-study, guided-exercises, practice-tasks, and quiz-booster sections are gated off, matching the established guard pattern.
-- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers) in both source JSONs are verbatim-identical boilerplate reused across all 6 Module 7 lessons now — a confirmed content-generation gap, not a code risk. Full AGENTS.md release/verification gate (`pnpm test`, `test:security`, `test:integration`, `test:coverage:check`, `build:cf`, `test:worker`, `test:a11y`, `test:runner`, etc.) has not been run this session — only scoped `pnpm typecheck` and `npx eslint` on changed files. No commit has been made and nothing has been deployed.
+- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers) in both source JSONs are verbatim-identical boilerplate reused across all 6 Module 7 lessons now, a confirmed content-generation gap, not a code risk. Full AGENTS.md release/verification gate (`pnpm test`, `test:security`, `test:integration`, `test:coverage:check`, `build:cf`, `test:worker`, `test:a11y`, `test:runner`, etc.) has not been run this session, only scoped `pnpm typecheck` and `npx eslint` on changed files. No commit has been made and nothing has been deployed.
 - **Rollback:** `git rm src/app/lesson/[id]/encodings-binary-view.tsx src/app/lesson/[id]/data-pipeline-view.tsx`; revert the four edits in `src/app/lesson/[id]/page.tsx`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-7-lessons-56-encodings-binary-data-pipeline-views).
 
 ---
 
-## 2026-09-28 — Module 7 Lesson 4 (json-handling) bespoke view
+## 2026-09-28: Module 7 Lesson 4 (json-handling) bespoke view
 
 - **Agent:** Claude Code, Sonnet 5, main branch session.
 - **Goal:** Build a bespoke, hand-tuned view for the `json-handling` lesson matching the depth/interactivity of `file-handling-view.tsx`/`pathlib-files-view.tsx`/`csv-processing-view.tsx`, continuing the per-lesson bespoke treatment the user requires for all of Module 7.
 - **Files changed:** new `src/app/lesson/[id]/json-handling-view.tsx`; `src/app/lesson/[id]/page.tsx` (import + `lesson.id === "json-handling"` route branch, mirrored from the `csv-processing` branch).
-- **Rationale:** `content/lessons/json-handling.json`'s `enriched_content` (3 worked examples, 3 pitfalls, 3 real-world examples, 7 key takeaways) is reused verbatim for data-driven sections. Two bespoke interactive widgets were hand-built from the lesson's own concepts: a Python↔JSON type-mapping explorer (select a Python type — dict/list/str/int-float/bool/None — and see its exact JSON serialization and gotcha note), and a live formatting playground with indent/minify/sort_keys/ensure_ascii toggles that reformat a sample object in real time, plus a supporting in-memory (`loads`/`dumps`) vs streaming (`load`/`dump`) API matrix. `practice_tasks`/`faq`/`exercises`/`additional_quiz_questions` are empty in the source JSON, so case-study, guided-exercises, practice-tasks, and quiz-booster sections are gated off, matching the established guard pattern.
-- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers, no JSON-specific usage) in the source JSON are verbatim-identical boilerplate reused from `pathlib-files.json` and `csv-processing.json` — same content-quality gap already flagged across three lessons now, not a code risk. Remaining 2 Module 7 lessons (`encodings-binary`, `data-pipeline`) still need the same bespoke treatment.
+- **Rationale:** `content/lessons/json-handling.json`'s `enriched_content` (3 worked examples, 3 pitfalls, 3 real-world examples, 7 key takeaways) is reused verbatim for data-driven sections. Two bespoke interactive widgets were hand-built from the lesson's own concepts: a Python↔JSON type-mapping explorer (select a Python type, dict/list/str/int-float/bool/None, and see its exact JSON serialization and gotcha note), and a live formatting playground with indent/minify/sort_keys/ensure_ascii toggles that reformat a sample object in real time, plus a supporting in-memory (`loads`/`dumps`) vs streaming (`load`/`dump`) API matrix. `practice_tasks`/`faq`/`exercises`/`additional_quiz_questions` are empty in the source JSON, so case-study, guided-exercises, practice-tasks, and quiz-booster sections are gated off, matching the established guard pattern.
+- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers, no JSON-specific usage) in the source JSON are verbatim-identical boilerplate reused from `pathlib-files.json` and `csv-processing.json`, same content-quality gap already flagged across three lessons now, not a code risk. Remaining 2 Module 7 lessons (`encodings-binary`, `data-pipeline`) still need the same bespoke treatment.
 - **Rollback:** `git rm src/app/lesson/[id]/json-handling-view.tsx`; revert the two edits in `src/app/lesson/[id]/page.tsx`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-7-lesson-4-json-handling-view).
 
 ---
 
-## 2026-09-28 — Module 7 Lesson 3 (csv-processing) bespoke view
+## 2026-09-28: Module 7 Lesson 3 (csv-processing) bespoke view
 
 - **Agent:** Claude Code, Sonnet 5, main branch session.
 - **Goal:** Build a bespoke, hand-tuned view for the `csv-processing` lesson matching the depth/interactivity of `file-handling-view.tsx`/`pathlib-files-view.tsx`, continuing the per-lesson bespoke treatment the user requires for all of Module 7.
 - **Files changed:** new `src/app/lesson/[id]/csv-processing-view.tsx`; `src/app/lesson/[id]/page.tsx` (import + `lesson.id === "csv-processing"` route branch, mirrored from the `pathlib-files` branch).
 - **Rationale:** `content/lessons/csv-processing.json`'s `enriched_content` (3 worked examples, 3 pitfalls, 3 real-world examples, 7 key takeaways) is reused verbatim for data-driven sections. Two bespoke interactive widgets were hand-built from the lesson's own concepts: a naive-`split(',')`-vs-`csv.reader` live comparator that parses `"Doe, Jane",Engineer,"Austin, TX",95000` and shows the corrupted vs correct field list side by side, and an API matrix contrasting the positional `reader`/`writer` family against the schema-aware `DictReader`/`DictWriter` family, with card/table toggle (same interaction pattern as pathlib-files' method matrix, but a distinct CSV-specific taxonomy). `practice_tasks`/`faq`/`exercises`/`additional_quiz_questions` are empty in the source JSON, so case-study, guided-exercises, practice-tasks, and quiz-booster sections are gated off, matching the established guard pattern.
-- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers, no CSV usage) in the source JSON are verbatim-identical boilerplate reused from `pathlib-files.json` — same content-quality gap already flagged, not a code risk. Remaining 3 Module 7 lessons (`json-handling`, `encodings-binary`, `data-pipeline`) still need the same bespoke treatment.
+- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers, no CSV usage) in the source JSON are verbatim-identical boilerplate reused from `pathlib-files.json`, same content-quality gap already flagged, not a code risk. Remaining 3 Module 7 lessons (`json-handling`, `encodings-binary`, `data-pipeline`) still need the same bespoke treatment.
 - **Rollback:** `git rm src/app/lesson/[id]/csv-processing-view.tsx`; revert the two edits in `src/app/lesson/[id]/page.tsx`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-7-lesson-3-csv-processing-view).
 
 ---
 
-## 2026-09-28 — Module 7 Lesson 2 (pathlib-files) bespoke view
+## 2026-09-28: Module 7 Lesson 2 (pathlib-files) bespoke view
 
 - **Agent:** Claude Code, Sonnet 5, main branch session.
 - **Goal:** Build a bespoke, hand-tuned view for the `pathlib-files` lesson matching the depth/interactivity of `file-handling-view.tsx`, after the user explicitly rejected the generic `EnrichedLessonView` fallback that all 5 remaining Module 7 lessons were falling through to.
 - **Files changed:** new `src/app/lesson/[id]/pathlib-files-view.tsx`; `src/app/lesson/[id]/page.tsx` (import + `lesson.id === "pathlib-files"` route branch, mirrored from the `file-handling` branch).
 - **Rationale:** `content/lessons/pathlib-files.json`'s `enriched_content` (3 worked examples, 3 pitfalls, 3 real-world examples, 7 key takeaways) is reused verbatim for data-driven sections. Two bespoke interactive widgets were hand-built from the lesson's own concepts: an attribute decomposer for `Path('var')/'backups'/'database_2026.tar.gz'` (`.name`/`.stem`/`.suffix`/`.suffixes`/`.parent`/`.parts`), and a method-category matrix (I/O vs directory vs traversal methods) with card/table toggle. `practice_tasks`/`faq`/`exercises`/`additional_quiz_questions` are empty in the source JSON, so case-study, guided-exercises, practice-tasks, and quiz-booster sections are gated off, matching the `file-handling` guard pattern.
-- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers, no `Path` usage) in the source JSON are not pathlib-specific — same content-quality gap flagged for `file-handling`, not a code risk. Remaining 4 Module 7 lessons (`csv-processing`, `json-handling`, `encodings-binary`, `data-pipeline`) still need the same bespoke treatment.
+- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers, no `Path` usage) in the source JSON are not pathlib-specific, same content-quality gap flagged for `file-handling`, not a code risk. Remaining 4 Module 7 lessons (`csv-processing`, `json-handling`, `encodings-binary`, `data-pipeline`) still need the same bespoke treatment.
 - **Rollback:** `git rm src/app/lesson/[id]/pathlib-files-view.tsx`; revert the two edits in `src/app/lesson/[id]/page.tsx`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-7-lesson-2-pathlib-files-view).
 
 ---
 
-## 2026-09-28 — Module 7 Lesson 1 (file-handling) view
+## 2026-09-28: Module 7 Lesson 1 (file-handling) view
 
 - **Agent:** Claude Code, Sonnet 5, main branch session.
 - **Goal:** Build the first Module 7 lesson (`file-handling`) using Module 1 lessons 2–3 (`first-program`, `syntax-comments`) as the structural template, converging Module 7 content onto Module 1's `enriched_content` schema.
 - **Files changed:** new `src/app/lesson/[id]/file-handling-view.tsx`; `src/app/lesson/[id]/page.tsx` (import + `lesson.id === "file-handling"` route branch, mirrored from the `first-program` branch).
 - **Rationale:** `content/lessons/file-handling.json` already carried a populated `enriched_content` block (worked examples, pitfalls, real-world, key takeaways), so the data-driven sections were reused verbatim from the `first-program-view.tsx` template rather than hand-authored. Three bespoke interactive sections (file-mode inspector, with-statement lifecycle stepper, reading-strategy matrix) were built from the lesson's own `sections[]` HTML content instead of fabricated copy. Case-study/guided-exercises/quiz-booster sections are gated off since that JSON data is empty, per the template's existing guard pattern.
-- **Risks:** `enriched_content.common_pitfalls[1]` and `.real_world_examples[1..2]` in the source JSON are generic/templated (not file-I/O-specific) — content quality follow-up, not a code risk. Remaining 5 Module 7 lessons still need the same treatment.
+- **Risks:** `enriched_content.common_pitfalls[1]` and `.real_world_examples[1..2]` in the source JSON are generic/templated (not file-I/O-specific), content quality follow-up, not a code risk. Remaining 5 Module 7 lessons still need the same treatment.
 - **Rollback:** `git rm src/app/lesson/[id]/file-handling-view.tsx`; revert the two edits in `src/app/lesson/[id]/page.tsx`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-7-lesson-1-file-handling-view).
 
 ---
 
-## 2026-09-28 — Enable RTK for Claude Code
+## 2026-09-28: Enable RTK for Claude Code
 
 - **Agent:** GitHub Copilot, VS Code agent session.
 - **Goal:** Enable repository-local RTK guidance for Claude Code while preserving existing project and user settings.
@@ -681,7 +762,7 @@ Template:
 
 ---
 
-## 2026-09-28 — Refresh graphify project graph
+## 2026-09-28: Refresh graphify project graph
 
 - **Agent:** GitHub Copilot, VS Code agent session.
 - **Goal:** Incrementally update the graph for the current project after the user confirmed proceeding across the full corpus. All detected structural files were processed; no changed Go files were present.
@@ -691,10 +772,10 @@ Template:
 - **Rollback:** Restore the prior `graphify-out` graph, report, visualization, labels, manifest, and cache index together from the repository's pre-update backup; do not restore only `graph.json` against a newer manifest.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-graphify-incremental-update).
 
-## 2026-09-28 — Module 5 Unified Layout Architecture: Complete 6-Lesson Implementation for Functions & Scopes
+## 2026-09-28: Module 5 Unified Layout Architecture: Complete 6-Lesson Implementation for Functions & Scopes
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
-- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Modules 1–4 for all 6 lessons of Module 5 (`functions` — Functions & Scopes), concluding with the Module 5 milestone completion celebration banner on Lesson 6.
+- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Modules 1–4 for all 6 lessons of Module 5 (`functions`, Functions & Scopes), concluding with the Module 5 milestone completion celebration banner on Lesson 6.
 - **Files changed:** `src/app/lesson/[id]/functions-view.tsx`, `src/app/lesson/[id]/function-arguments-view.tsx`, `src/app/lesson/[id]/variable-arguments-view.tsx`, `src/app/lesson/[id]/scope-recursion-view.tsx`, `src/app/lesson/[id]/recursion-view.tsx`, `src/app/lesson/[id]/introspection-view.tsx`, `src/app/lesson/[id]/page.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
 - **Rationale:**
   1. **Complete Module 5 Curriculum Coverage:** Built bespoke client views for all 6 lessons in Module 5:
@@ -703,7 +784,7 @@ Template:
      - `variable-arguments` (Lesson 3: Variable Arguments: *args and **kwargs)
      - `scope-recursion` (Lesson 4: Variable Scope & the LEGB Rule)
      - `recursion` (Lesson 5: Recursion & the Call Stack)
-     - `introspection` (Lesson 6: Code Introspection & Metadata — Module 05 Capstone)
+     - `introspection` (Lesson 6: Code Introspection & Metadata, Module 05 Capstone)
   2. **Harmonized 17-Point Bespoke Architecture:** Every view features the complete educational layout: header with stat metric badges and tier indicator, standalone sticky sub-nav with scrollspy, deep foundations with mental model analogies and architecture visualizer, interactive syntax anatomy with common pitfall callouts, CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), syntax reference tables, tiered code walkthroughs, interactive playground and simulators (variadic argument unpacker, LEGB resolution stepper, live call stack unwinding animator, tree recursion vs memoization analyzer, reflection workbench, and dynamic plugin dispatcher), common pitfalls & anti-patterns with bad/good code cards, compiler edge cases with boundary condition breakdowns, memory & performance trade-offs, step-by-step problem-solving workflow, real-world applications & production architecture, complete interactive quiz booster with instant option feedback, guided practice labs with runnable code and toggleable solutions, debugging post-mortem scenarios, and best practices, key takeaways, quick reference cheatsheet & FAQ.
   3. **Module 5 Milestone Achieved Banner:** Concludes Lesson 6 with the "Milestone Achieved: Module 05 (Functions & Scopes) Completed" celebratory banner linking forward to Module 06 (`/module/functional-python`).
   4. **Page Dispatch Routing:** All 6 lessons cleanly dispatched in `src/app/lesson/[id]/page.tsx`.
@@ -713,10 +794,10 @@ Template:
 
 ---
 
-## 2026-09-28 — Module 4 Unified Layout Architecture: Complete 6-Lesson Implementation for Dictionaries & Sets
+## 2026-09-28: Module 4 Unified Layout Architecture: Complete 6-Lesson Implementation for Dictionaries & Sets
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
-- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Modules 1–3 for all 6 lessons of Module 4 (`dictionaries-sets` — Dictionaries and Sets), concluding with the Module 4 milestone completion celebration banner on Lesson 6.
+- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Modules 1–3 for all 6 lessons of Module 4 (`dictionaries-sets`, Dictionaries and Sets), concluding with the Module 4 milestone completion celebration banner on Lesson 6.
 - **Files changed:** `src/app/lesson/[id]/sets-dicts-view.tsx`, `src/app/lesson/[id]/dictionaries-view.tsx`, `src/app/lesson/[id]/dict-methods-view.tsx`, `src/app/lesson/[id]/sets-view.tsx`, `src/app/lesson/[id]/specialized-collections-view.tsx`, `src/app/lesson/[id]/nested-data-structures-view.tsx`, `src/app/lesson/[id]/page.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
 - **Rationale:**
   1. **Complete Module 4 Curriculum Coverage:** Built bespoke client views for all 6 lessons in Module 4:
@@ -735,10 +816,10 @@ Template:
 
 ---
 
-## 2026-09-28 — Module 3 Unified Layout Architecture: Complete 6-Lesson Implementation for Data Structures
+## 2026-09-28: Module 3 Unified Layout Architecture: Complete 6-Lesson Implementation for Data Structures
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
-- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Module 1 for all 6 lessons of Module 3 (`data-structures` — Data Structures), including the Module 3 completion celebration banner on Lesson 6.
+- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Module 1 for all 6 lessons of Module 3 (`data-structures`, Data Structures), including the Module 3 completion celebration banner on Lesson 6.
 - **Files changed:** `src/app/lesson/[id]/lists-view.tsx`, `src/app/lesson/[id]/list-algorithms-view.tsx`, `src/app/lesson/[id]/tuples-view.tsx`, `src/app/lesson/[id]/strings-view.tsx`, `src/app/lesson/[id]/string-methods-view.tsx`, `src/app/lesson/[id]/comprehensions-view.tsx`, `src/app/lesson/[id]/page.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
 - **Rationale:**
   1. **Complete Module 3 Curriculum Coverage:** Built bespoke client views for all 6 lessons in Module 3:
@@ -757,10 +838,10 @@ Template:
 
 ---
 
-## 2026-09-28 — Module 2 Unified Layout Architecture: Complete 6-Lesson Implementation for Operators & Control Flow
+## 2026-09-28: Module 2 Unified Layout Architecture: Complete 6-Lesson Implementation for Operators & Control Flow
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
-- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Module 1 for all 6 lessons of Module 2 (`flow` — Operators and Control Flow), including the Module 2 completion celebration banner on Lesson 6.
+- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Module 1 for all 6 lessons of Module 2 (`flow`, Operators and Control Flow), including the Module 2 completion celebration banner on Lesson 6.
 - **Files changed:** `src/app/lesson/[id]/operators-view.tsx`, `src/app/lesson/[id]/operator-precedence-view.tsx`, `src/app/lesson/[id]/input-output-view.tsx`, `src/app/lesson/[id]/if-else-view.tsx`, `src/app/lesson/[id]/for-loop-view.tsx`, `src/app/lesson/[id]/while-break-continue-view.tsx`, `src/app/lesson/[id]/page.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
 - **Rationale:**
   1. **Complete Module 2 Curriculum Coverage:** Built bespoke client views for all 6 lessons in Module 2:
@@ -789,13 +870,13 @@ Template:
      - Study Guide & FAQ featuring 6 curated Google searches with intent badges, 3 built-in reference cards, and FAQ accordion.
      - Next Steps Bridge and celebratory Milestone Achieved banner on Lesson 6 linking to Module 3 (`/module/data-structures`).
   3. **Verification & Quality Gates:** Zero TypeScript errors, zero ESLint warnings, 100% security test pass rate, 100% unit/integration pass rate, and synchronized knowledge graph.
-- **Risks:** None — all views are pure client components consuming statically validated lesson content without runtime schema mutations or database side-effects.
+- **Risks:** None, all views are pure client components consuming statically validated lesson content without runtime schema mutations or database side-effects.
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** See [TESTING_EVIDENCE.md addendum](TESTING_EVIDENCE.md#addendum--2026-09-28-module-2-unified-layout-architecture-complete-6-lesson-implementation-for-operators--control-flow-executed-2026-09-28).
 
 ---
 
-## 2026-09-28 — Module 1 Unified Layout Architecture: Full Information Flow & Arrangement Harmonization for Lessons 4 & 5
+## 2026-09-28: Module 1 Unified Layout Architecture: Full Information Flow & Arrangement Harmonization for Lessons 4 & 5
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Harmonize the remaining lessons of Module 1 (`variables-constants` and `data-types-conversion`) to 100% structurally match the exact sequential content structure, information flow, and UI arrangement of Lessons 2 & 3 (`FirstProgramView` and `SyntaxCommentsView`).
@@ -814,13 +895,13 @@ Template:
      - **Module 1 Completion Celebration Banner (Lesson 5):** Milestone achieved banner with link to Module 2 (`/module/control-flow`).
   2. **Page Integration:** Integrated `VariablesConstantsView` and `DataTypesConversionView` cleanly into `src/app/lesson/[id]/page.tsx`, bringing the entire 5-lesson curriculum of Module 1 to a unified visual and interactive standard.
   3. **Quality Gates:** Verified zero TypeScript errors (`pnpm typecheck`), zero linter warnings (`pnpm lint --max-warnings=0`), 100% security test pass rate (18 files, 261 tests), 100% unit/integration pass rate (109 files, 826 tests), and updated graph (`graphify update .`).
-- **Risks:** None — all changes are pure presentation components and route dispatchers using existing client-side and server-side contracts.
+- **Risks:** None, all changes are pure presentation components and route dispatchers using existing client-side and server-side contracts.
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** See [TESTING_EVIDENCE.md addendum](TESTING_EVIDENCE.md#addendum--2026-09-28-module-1-unified-layout-architecture-bespoke-14-section-interactive-views-for-lessons-4--5-executed-2026-09-28).
 
 ---
 
-## 2026-09-28 — Module 1 Unified Design & Interactive Upgrades: Lessons 4 & 5 and Shared EnrichedLessonView
+## 2026-09-28: Module 1 Unified Design & Interactive Upgrades: Lessons 4 & 5 and Shared EnrichedLessonView
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Update the remaining lessons of Module 1 (`variables-constants` and `data-types-conversion`) to match the design, implementation, interactive features, and tone established in Lessons 1–3, elevating the shared `EnrichedLessonView` with Guided Coding Labs, Self-Check Quiz Booster, non-clipping responsive stepper layouts, and professional, empowering terminology.
@@ -831,13 +912,13 @@ Template:
   3. **Self-Check Concept Booster Integration:** Connected `additional_quiz_questions` into `EnrichedLessonView`, rendering tabbed question switcher buttons (`Q1` to `Q7`), instantaneous feedback with accessible emerald/rose indicators, question code snippets, detailed explanation callouts, and step-through pagination.
   4. **Clean Code & Syntax Reference Normalization:** Resolved markdown code-fence encapsulation (` ```python `) in `syntax_reference` by implementing root-cause sanitizer `stripCodeFences()` in both `script/content.mjs` and `EnrichedLessonView`, ensuring clean, executable Python syntax displays.
   5. **Empowering, Professional Vocabulary:** Upgraded `parseTierHeading()` in `src/lib/level-tiers.tsx` to replace degrading "Beginner Trap" labels with empowering engineering terminology ("Common Trap", "Level 1 · Foundation", "Level 2 · Applied", "Level 3 · Architecture"). Modernized notes in `EnrichedLessonView` to "Architecture Insight · Key Perspective", "Production Systems Context", and "Growth Mindset: Intuition Solidifies with Hands-on Execution".
-- **Risks:** None — all changes adhere strictly to OpenNext Cloudflare Workers invariants, passing full typechecking, zero-warning linting, security suites, and vitest unit tests.
+- **Risks:** None, all changes adhere strictly to OpenNext Cloudflare Workers invariants, passing full typechecking, zero-warning linting, security suites, and vitest unit tests.
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** See [TESTING_EVIDENCE.md addendum](TESTING_EVIDENCE.md#addendum--2026-09-28-module-1-unified-design--interactive-upgrades-lessons-4--5-and-shared-enrichedlessonview-executed-2026-09-28).
 
 ---
 
-## 2026-09-28 — Sticky Sub-Nav, Stepper Overflow & Terminology Polish for Lessons 1–3
+## 2026-09-28: Sticky Sub-Nav, Stepper Overflow & Terminology Polish for Lessons 1–3
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Resolve stepper button overflow going past the screen border, overhaul sticky top sub-navigation, fix low-contrast UI areas, and replace condescending "Beginner's Jargon Decoder" titles and wording across `/lesson/what-is-python`, `/lesson/first-program`, and `/lesson/syntax-comments`.
@@ -848,13 +929,13 @@ Template:
   3. **Foundation Cards Contrast Across All 3 Lessons (Screenshots 1 & 2):** Upgraded foundation cards in all three lessons (`what-is-python-view.tsx`, `first-program-view.tsx`, and `syntax-comments-view.tsx`) from washed-out `bg-bg-subtle/50` to solid `bg-card border border-border shadow-xs` with distinct category pill badges, domain icons (`Layers`, `Cpu`, `Terminal`), and crisp `font-medium` typography.
   4. **CPython & Lexer Execution Boxes Contrast (Screenshot 5):** Fixed illegible cyan-on-cyan text in CPython execution and lexer stream transformation boxes (`INPUT` and `OUTPUT`) by wrapping them in crisp, high-contrast monospace code containers with semantic badges conforming to WCAG AAA contrast.
   5. **Empowering, Professional Vocabulary:** Replaced patronizing section names ("Beginner's Jargon Decoder: What Do These Words Actually Mean?") with authoritative, domain-tailored titles: "Core Architecture Glossary: Key Concepts Demystified", "I/O & Streams Glossary: Core Terminal Architecture", and "Code Structure Lexicon: PEP Standards & Lexer Mechanics". Replaced "Common Beginner Mistake:" with "Common Pitfall:", "Beginner Takeaway:" with "Key Takeaway:", and "A Reassuring Note for Beginners" with "Growth Mindset: Intuition Builds in Layers".
-- **Risks:** None — all changes are UI presentation, typography, and responsive grid layout refinements with zero runtime side-effects.
+- **Risks:** None, all changes are UI presentation, typography, and responsive grid layout refinements with zero runtime side-effects.
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** See [TESTING_EVIDENCE.md addendum](TESTING_EVIDENCE.md#addendum--2026-09-28-sticky-sub-nav-stepper-overflow--contrast--terminology-polish-for-lessons-13-executed-2026-09-28).
 
 ---
 
-## 2026-09-28 — UI/UX and Accessibility Polish for Lessons 1–3
+## 2026-09-28: UI/UX and Accessibility Polish for Lessons 1–3
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Audit and enhance `/lesson/what-is-python`, `/lesson/first-program`, and `/lesson/syntax-comments` against `frontend-ui-engineering` and `ponytail ultra` best practices: correct header metadata (15m time estimate, actual +5 XP regular lesson completion), optimize sticky navigation for mobile responsiveness, ensure complete WCAG AA accessibility attributes across drawers and controls, and polish interactive quiz booster and guided labs feedback.
@@ -865,13 +946,13 @@ Template:
   3. **Accessible Disclosures (WCAG AA):** Added `aria-expanded` and `aria-controls` to all collapsible drawers (Guided Labs hints and model solutions, Practice Task solutions). Added `overflow-x-auto` to token inspector banners to protect small mobile viewports.
   4. **Practice XP Invariants:** Replaced false `+{ex.xp_reward} XP REWARD` badges on self-reported practice exercises with accurate `~10-15 min practice` badges, honoring the invariant that exercise completion is self-reported practice without verified exercise XP.
   5. **Quiz Booster Interaction & Screen Readers:** Upgraded question stepper tabs with `role="tablist"` / `role="tab"`, accessible descriptive labels (`aria-label="Question N, answered/unanswered"`), semantic status dots, and wrapped options in `role="radiogroup"` / `role="radio"` with `aria-live="polite"` on explanation callouts.
-- **Risks:** None — all changes are UI/UX presentation and accessibility enhancements with zero breaking changes to routes, state, or APIs.
+- **Risks:** None, all changes are UI/UX presentation and accessibility enhancements with zero breaking changes to routes, state, or APIs.
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-28 typecheck (0 errors), lint (0 errors, 0 warnings), security tests (261/261 pass), and vitest suite (826/826 pass).
 
 ---
 
-## 2026-09-28 — Curriculum Clean Titles and Non-Redundant Subtitles Overhaul
+## 2026-09-28: Curriculum Clean Titles and Non-Redundant Subtitles Overhaul
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Clean up messy and duplicate titles and subtitles across all 72 lessons on the `/course` page (`http://localhost:3000/course`) per user-confirmed mapping. Keep titles unique and focused, and subtitles descriptive without repeating title words, method dumps, or redundant prefixes.
@@ -881,13 +962,13 @@ Template:
   2. **Non-redundant Subtitles:** Rewrote subtitles into clear single sentences that explain the core learning outcome and concepts without repeating the exact words of the title.
   3. **Pipeline Synchronization:** Synchronized `NEW_TITLES` in `script/update-lesson-titles.ts` so future pipeline executions will not overwrite the new titles with legacy ones. Recompiled `src/content/bundle.json` using `node script/content.mjs`.
   4. **Course Page Presentation:** Added `line-clamp-2` to `{lesson.summary}` in `src/app/course/page.tsx` ensuring uniform, clean card layouts across all viewport sizes.
-- **Risks:** None — data structures, quizzes, exercises, progress identifiers, and route parameters remain unchanged.
+- **Risks:** None, data structures, quizzes, exercises, progress identifiers, and route parameters remain unchanged.
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-28 typecheck (0 errors), lint (0 errors, 0 warnings), security tests (261/261 pass), and full vitest suite (826/826 pass).
 
 ---
 
-## 2026-09-28 — Reconfigure Study Timers, Quiz Budgets, and Lesson/Project Completion Economy
+## 2026-09-28: Reconfigure Study Timers, Quiz Budgets, and Lesson/Project Completion Economy
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Reconfigure study timers, quiz countdown budgets, lesson reading durations, and completion XP awards according to user requirements:
@@ -902,13 +983,13 @@ Template:
   3. **Quiz Timing:** Updated `attemptDurationMs` in `assessment.ts` to `Math.max(1, questionCount) * 15_000` (15s per question) and `quiz-runner.tsx` countdown timer and instructional copy to 15 seconds per question. Updated documentation copy in `docs-client.tsx` to 15 sec / question.
   4. **Lesson Reading Minutes:** Scaled 20 lessons previously listed at 45m down to 15m in `content/m1.json` through `m4.json` and their respective `content/lessons/*.json` files; regenerated `bundle.json`.
   5. **Completion XP Economy:** Defined `lessonCompletionXp(lessonId)` awarding +10 XP for projects (`project-*`) and +5 XP for regular lessons. Updated `recordLessonCompletionXp`, `touchLesson`, `lesson-client.tsx`, and `src/app/xp/page.tsx`.
-- **Risks:** None — all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain strictly enforced.
+- **Risks:** None, all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain strictly enforced.
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-28 typecheck (0 errors), lint (0 errors, 0 warnings), security tests (261/261 pass), and full vitest suite (826/826 pass).
 
 ---
 
-## 2026-09-28 — Enrich Lessons 1–3 with Guided Labs, Interactive Quiz Booster, and Topic FAQs
+## 2026-09-28: Enrich Lessons 1–3 with Guided Labs, Interactive Quiz Booster, and Topic FAQs
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Update the first 3 lessons (`what-is-python`, `first-program`, `syntax-comments`) to incorporate each lesson's 4 topic-specific FAQ questions, the 3 Guided Mini-Exercises (`enriched_content.exercises`), and the 7 Additional Multiple-Choice Questions (`additional_quiz_questions`, q11–q17) as an interactive Self-Check Knowledge Quiz Booster, while strictly isolating lesson-specific content.
@@ -920,37 +1001,37 @@ Template:
   4. **Emoji Removal & SVG Replacement:** Replaced raw `🟢`, `🟡`, `🔴` emoji characters with styled SVG round indicator dots (`h-2 w-2 rounded-full bg-emerald-500 / bg-amber-500 / bg-rose-500`) with matching semantic background and border tones across all lesson views.
   5. **Isolation:** Maintained strict topic isolation with zero leakage of lesson-specific content across lessons.
   6. **Security:** Preserved guest answer-key boundary invariants. Verified all 261 security tests pass.
-- **Risks:** None — all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain strictly enforced.
+- **Risks:** None, all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain strictly enforced.
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-28 typecheck, lint, security tests (261/261 pass), and full vitest suite (825/825 pass).
 
 ---
 
-## 2026-09-27 — Dedicated Bespoke UI for Lesson: Python Syntax, Indentation & Comments
+## 2026-09-27: Dedicated Bespoke UI for Lesson: Python Syntax, Indentation & Comments
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Build a dedicated, bespoke interactive lesson view for `/lesson/syntax-comments` ("Python Syntax, Indentation & Comments: Writing Clean Code") matching the layout, visual hierarchy, theme palettes, and interactive component standards of `/lesson/what-is-python` and `/lesson/first-program`.
 - **Files changed:** `src/app/lesson/[id]/syntax-comments-view.tsx` (created), `src/app/lesson/[id]/page.tsx` (routed `syntax-comments` to `SyntaxCommentsView`), `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
 - **Rationale:** The user requested that `syntax-comments` receive the exact high-fidelity UI treatment of "What is Python" and "Your First Program" (origin history with Peter van Rossum's indentation proposal & ABC language lineage, nested room/outline mental model, side-by-side C/Java/JS braces vs Python significant whitespace contrast, beginner's jargon decoder, clickable interactive syntax inspector for `if is_authorized:` block, 4-stage CPython PyTokenizer indentation stack stepper and complete flow diagram, layout rules matrix with card/table toggle, 6 essential syntax recipes, 3 sequential worked walkthroughs, 6 common pitfalls with side-by-side bug/fix cards, 4 real-world systems, Dropbox 4M-line Python codebase case study, 2 open-ended practice tasks with revealable solutions, concept review checklist, curated search hub with PEP 8/257 links, and practice/quiz action bridge).
-- **Risks:** None — all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain unchanged.
+- **Risks:** None, all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain unchanged.
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-27 typecheck, lint, security tests (261/261 pass), and vitest suite (825/825 pass).
 
 ---
 
-## 2026-09-27 — Dedicated Bespoke UI for Lesson: Your First Python Program
+## 2026-09-27: Dedicated Bespoke UI for Lesson: Your First Python Program
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Build a dedicated, bespoke interactive lesson view for `/lesson/first-program` ("Your First Python Program: Hello World and Beyond") matching the layout, visual hierarchy, theme palettes, and interactive component standards of `/lesson/what-is-python`.
 - **Files changed:** `src/app/lesson/[id]/first-program-view.tsx` (created), `src/app/lesson/[id]/page.tsx` (routed `first-program` to `FirstProgramView`), `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
 - **Rationale:** The user requested that "Your First Program" receive the exact high-fidelity UI treatment of "What is Python" (origin history, postal dispatch mental model, side-by-side Java/C++ vs Python contrast, clickable interactive syntax inspector for `print()`, 4-stage CPython execution stepper and connected flow diagram, output formatting matrix with card/table toggle, essential syntax recipes, 3 sequential worked walkthroughs, 7 common pitfalls with side-by-side bug/fix cards, 4 real-world systems, Netflix Titus case study, open-ended practice tasks with revealable solutions, concept review checklist, curated search hub, and practice/quiz action bridge) while omitting global topics specific to Lesson 1 (such as broad industry dominance and generic study tips).
-- **Risks:** None — all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain unchanged.
+- **Risks:** None, all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain unchanged.
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-27 typecheck and security tests (261/261 pass).
 
 ---
 
-## 2026-09-27 — Generalize Enriched Lesson View Across All 71 Lessons
+## 2026-09-27: Generalize Enriched Lesson View Across All 71 Lessons
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Unify the visual presentation, themes, color palettes, Lucide icons, sticky ScrollSpy navigation, tiered worked examples (Level 1 🟢, Level 2 🟡, Level 3 🔴), danger-styled common pitfalls, real-world systems, practice challenges with toggleable model solutions, key takeaways, and FAQ cards across all 71 other curriculum lessons to match `/lesson/what-is-python`.
@@ -962,19 +1043,19 @@ Template:
 
 ---
 
-## 2026-09-27 — Move lesson-v3-view into co-located route file and delete from components/
+## 2026-09-27: Move lesson-v3-view into co-located route file and delete from components/
 
 - **Agent:** Antigravity (Claude Opus 4.6), conversation `eb639176`.
 - **Goal:** Relocate the `LessonV3View` component from `src/components/lesson-v3-view.tsx` into the lesson route folder as `src/app/lesson/[id]/what-is-python-view.tsx`, rename the export to `WhatIsPythonView`, update the page import, and delete the old file.
 - **Files changed:** `src/components/lesson-v3-view.tsx` (deleted), `src/app/lesson/[id]/what-is-python-view.tsx` (created), `src/app/lesson/[id]/page.tsx` (import updated), `docs/AGENT_LOG.md`.
 - **Rationale:** The V3 view is only used by the `what-is-python` lesson route. Co-locating it with its consumer eliminates a stale top-level component and clarifies ownership. The JSON data import path was adjusted from `../../content/…` to `../../../../content/…` to match the new directory depth.
-- **Risks:** None — component, rendering and route are unchanged; only the file location and import path changed. TypeScript passes cleanly.
+- **Risks:** None, component, rendering and route are unchanged; only the file location and import path changed. TypeScript passes cleanly.
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** `npx tsc --noEmit` passed with 0 errors after the move.
 
 ---
 
-## 2026-09-27 — Canonicalize Lesson V3 and remove V1/V2 layouts
+## 2026-09-27: Canonicalize Lesson V3 and remove V1/V2 layouts
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Fully promote Lesson V3 to the canonical `/lesson/what-is-python` page; eliminate redundant V1 and V2 layout files and comparisons; redirect legacy demo routes.
@@ -984,7 +1065,7 @@ Template:
 - **Rollback:** `git revert HEAD`.
 - **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-27 typecheck, lint, and full test suite pass.
 
-## 2026-09-26 — Full codebase knowledge graph rebuild with graphify
+## 2026-09-26: Full codebase knowledge graph rebuild with graphify
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Execute `/graphify .` across the full repository (979 files, ~2.27M words) following user confirmation, updating AST and semantic extraction, community clustering, and visualizer outputs.
@@ -994,7 +1075,7 @@ Template:
 - **Rollback:** `git checkout HEAD~1 -- graphify-out/` to restore previous graph version.
 - **Evidence:** Graph health diagnostic verified, 9.1x average token reduction benchmark confirmed, and interactive HTML exported to `graphify-out/graph.html`.
 
-## 2026-09-26 — Promote skills to global scope and clean project skills
+## 2026-09-26: Promote skills to global scope and clean project skills
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Promote Cloudflare skills (`cloudflare`, `durable-objects`, `nextjs-on-cloudflare`, `turnstile-spin`, `web-perf`, `workers-best-practices`, `wrangler`, `cloudflare-email-service`) to global scope (`~/.agents/skills/`) and remove project-level skill duplicates and lockfile.
@@ -1004,7 +1085,7 @@ Template:
 - **Rollback:** Run `npx skills add https://github.com/cloudflare/skills --skill <name>` inside the project directory.
 - **Evidence:** Verified all 8 Cloudflare skills listed in `npx skills list -g` and local project skill list verified empty.
 
-## 2026-09-26 — Disable gemini-api and prune agents-sdk skill
+## 2026-09-26: Disable gemini-api and prune agents-sdk skill
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Disable `gemini-api` plugin (including `gemini-docs` tools) and prune the unused `agents-sdk` project skill.
@@ -1014,7 +1095,7 @@ Template:
 - **Rollback:** Run `agy plugin enable gemini-api` and `npx skills add https://github.com/cloudflare/skills --skill agents-sdk -y`.
 - **Evidence:** Verified `agents-sdk` removed from `skills-lock.json` and `gemini-api` disabled in `agy plugin list`.
 
-## 2026-09-26 — Optimize context: disable Tier 4 plugins and skills
+## 2026-09-26: Optimize context: disable Tier 4 plugins and skills
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Disable irrelevant Tier 4 plugins (`science`, `data-agent-kit-plugin`, `android-cli-plugin`, `google_maps_platform`, `firebase`) and prune unused project skills (`cloudflare-one`, `cloudflare-one-migrations`, `sandbox-stable`, `sandbox-next`, `sandbox-migrate-to-next`) to eliminate context token overhead.
@@ -1024,7 +1105,7 @@ Template:
 - **Rollback:** Re-add pruned skills with `npx skills add https://github.com/cloudflare/skills --skill <name> -y` and run `agy plugin enable <name>` for any disabled plugin.
 - **Evidence:** Verified 5 project skills removed cleanly from `skills-lock.json` and 5 global plugins disabled via `agy plugin disable`.
 
-## 2026-09-26 — Install Cloudflare skills bundle
+## 2026-09-26: Install Cloudflare skills bundle
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Install Cloudflare agent skills package from `https://github.com/cloudflare/skills`.
@@ -1034,7 +1115,7 @@ Template:
 - **Rollback:** Run `npx skills remove` for the added skills or delete the respective directories in `.agents/skills/` and revert `skills-lock.json`.
 - **Evidence:** Verified clean installation of 14 skills via `skills-lock.json` and agent directory inspection.
 
-## 2026-09-26 — Install Cloudflare security-audit skill
+## 2026-09-26: Install Cloudflare security-audit skill
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Install the Cloudflare security audit agent skill from `https://github.com/cloudflare/security-audit-skill`.
@@ -1044,7 +1125,7 @@ Template:
 - **Rollback:** Run `npx skills remove security-audit` or delete `.agents/skills/security-audit/` and `skills-lock.json`.
 - **Evidence:** Clean installation verified via `npx skills add` and inspection of `.agents/skills/security-audit/SKILL.md`.
 
-## 2026-09-26 — Knowledge graph update with graphify
+## 2026-09-26: Knowledge graph update with graphify
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
 - **Goal:** Execute `/graphify .` on the repository to update codebase knowledge graph artifacts and Antigravity workflow/rules.
@@ -1054,7 +1135,7 @@ Template:
 - **Rollback:** Revert changes to `graphify-out/` and remove `.agents/`.
 - **Evidence:** Executed graph pipeline and benchmark: 9.1x average query token reduction.
 
-## 2026-09-26 — Canonical address `pylabs.mahadi.net`
+## 2026-09-26: Canonical address `pylabs.mahadi.net`
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui`.
 - **Goal:** The owner chose `https://pylabs.mahadi.net` as the site's main address.
@@ -1064,7 +1145,7 @@ Template:
 - **Rollback:** Revert this commit and redeploy the app and runner.
 - **Evidence:** `deploy-preflight.mjs production` passes with the new build URLs; unit tests pass.
 
-## 2026-09-26 — Default branch `main`, repository `py-labs`
+## 2026-09-26: Default branch `main`, repository `py-labs`
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui`.
 - **Goal:** The owner is renaming the repository to `py-labs` and the default branch `production-hardening` to `main`.
@@ -1074,7 +1155,7 @@ Template:
 - **Rollback:** Revert this commit and rename the branch back on GitHub.
 - **Evidence:** None; configuration and wording only.
 
-## 2026-09-26 — Phase 4: phone width, header spacer, contrast, focus rings, type scale
+## 2026-09-26: Phase 4: phone width, header spacer, contrast, focus rings, type scale
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui` from `production-hardening` at `df478d3` (PR #14 merge), worktree `../py-labs-phase0`.
 - **Goal:** The five Phase 4 items the owner approved on 2026-09-26: no page wider than a phone, restore the header spacer lock, WCAG AA text contrast, visible focus rings, a formal type scale.
@@ -1084,7 +1165,7 @@ Template:
 - **Rollback:** Revert this branch's commit. No data or migration change.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "Phase 4".
 
-## 2026-09-26 — Phase 3 wrap-up on staging
+## 2026-09-26: Phase 3 wrap-up on staging
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-3-evidence` from `production-hardening` at `df478d3`, worktree `../py-labs-phase0`.
 - **Goal:** Finish Phase 3 with staging as the deploy target, as the owner asked, and load a copy of current production data into staging for the owner to review.
@@ -1094,7 +1175,7 @@ Template:
 - **Rollback:** Run `wipe-staging.sql` against `mahadi-labs-staging`, then `wrangler d1 migrations apply mahadi-labs-staging --remote --env staging`. Revert this commit for the docs.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "Phase 3 on staging".
 
-## 2026-09-26 — Phase 3: alerting and critical E2E in CI
+## 2026-09-26: Phase 3: alerting and critical E2E in CI
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-3-observability` from `production-hardening` after the Phase 2 merge (PR #13), worktree `../py-labs-phase0`.
 - **Goal:** Phase 3 of the approved plan: observability improvements and critical end-to-end tests running in CI.
@@ -1105,7 +1186,7 @@ Template:
 - **Rollback:** Revert this phase's commits; delete the `HEALTH_CHECK_TOKEN` repository secret if added. No migration or stored-data change.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "Phase 3" once the gates have run.
 
-## 2026-09-25 — Phase 2: independent security review and dependency upgrades
+## 2026-09-25: Phase 2: independent security review and dependency upgrades
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-2-security` from `production-hardening` after the Phase 1 merge (PR #12), worktree `../py-labs-phase0`.
 - **Goal:** The owner asked for a fresh review of sign-in, sessions, uploads and security headers, not relying on the 2026-09-24 audit, plus fixes for what is needed and the tiered dependency upgrades.
@@ -1126,7 +1207,7 @@ Template:
 - **Rollback:** Revert this phase's commits, then `pnpm install`. No migration or stored-data change; existing lock rows keep working with either version.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-09-25 Phase 2" once the owner has run the gates.
 
-## 2026-09-25 — Phase 1, step 2: CSS consolidation, dead code, SQL into domains
+## 2026-09-25: Phase 1, step 2: CSS consolidation, dead code, SQL into domains
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-1-design-system`, worktree `../py-labs-phase0`. Baselines were recorded by the owner before these changes.
 - **Goal:** The approved Phase 1 clean-up with no visible change: consolidate `globals.css`, delete unused UI code, and move Server Action SQL into the query domains.
@@ -1141,7 +1222,7 @@ Template:
 - **Rollback:** Revert this step's commit. No migration or data change.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-09-25 Phase 1 screenshot baselines" (post-change `pnpm test:visual` and gate rows).
 
-## 2026-09-25 — Phase 1, step 1: screenshot baselines and design-system guide
+## 2026-09-25: Phase 1, step 1: screenshot baselines and design-system guide
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-1-design-system` from `production-hardening` after the Phase 0 merge, worked in the worktree `../py-labs-phase0`.
 - **Goal:** Phase 1 of the approved plan consolidates styling and removes dead code with zero visual change. This step adds the proof tool first, so baselines are recorded on unchanged code, and documents the design system.
@@ -1151,7 +1232,7 @@ Template:
 - **Rollback:** Revert this step's commit. Nothing runs in CI or production.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-09-25 Phase 1 screenshot baselines".
 
-## 2026-09-25 — Central study-timer config; private-repo security policy
+## 2026-09-25: Central study-timer config; private-repo security policy
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-0-hygiene`, worked in the separate worktree `../py-labs-phase0` so the owner's checkout was not switched.
 - **Goal:** The owner asked for every lesson/timer duration to live in one place and be adjustable like an environment setting, while keeping the three test versions of lesson 1. The owner also reported the repository is private on GitHub Free.
@@ -1161,7 +1242,7 @@ Template:
 - **Rollback:** Revert this entry's commit. No migration or stored data depends on it.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-09-25 Phase 0" (study-time follow-up row).
 
-## 2026-09-25 — Phase 0: MVP foundation hygiene
+## 2026-09-25: Phase 0: MVP foundation hygiene
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-0-hygiene`. Discovery and plan were approved by the owner before any change.
 - **Goal:** Non-breaking hygiene from the approved MVP plan: make CI enforce the documented gates, stop tests writing into the checkout, add governance docs and this log, fix documentation drift, and close the timer XP exploit early because it was live.

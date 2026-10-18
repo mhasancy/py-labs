@@ -196,7 +196,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       step: 4,
       title: "__exit__() Guarantees Cleanup",
       badge: "close() & flush()",
-      whatHappens: "When the block ends—normally, via return, or via an unhandled exception—Python automatically calls f.__exit__(), closing the descriptor.",
+      whatHappens: "When the block ends, normally, via return, or via an unhandled exception, Python automatically calls f.__exit__(), closing the descriptor.",
       internals: "__exit__() flushes buffered bytes to disk and releases the OS file descriptor, preventing descriptor exhaustion even if an exception was raised inside the block.",
       sampleInput: "Block exits (normal or exception)",
       sampleOutput: "f.closed == True, FD released",
@@ -272,7 +272,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
       title: "seek() & tell()",
       question: "How do you jump to or query a byte position?",
       description: "tell() returns the current cursor byte offset; seek(offset) repositions it, enabling multi-pass reads.",
-      highlight: "seek(0) rewinds to the start without reopening the file — useful for re-reading headers after a scan.",
+      highlight: "seek(0) rewinds to the start without reopening the file, useful for re-reading headers after a scan.",
       example: "f.seek(0)\npos = f.tell()",
       tag: "Cursor Control",
       dotClass: "bg-success",
@@ -385,7 +385,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `with open('demo.txt', 'w', encoding='utf-8') as f:\n    f.write('Python Systems Programming\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as text_f:\n    print("Text stream type:", type(text_f).__name__)\n    print("File descriptor number:", text_f.fileno())\n\nwith open('demo.txt', 'rb') as bin_f:\n    print("Binary stream type:", type(bin_f).__name__)`}
-            caption="stream_inspection.py — Press 'Run Code' to execute in your browser"
+            caption="stream_inspection.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -507,7 +507,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   cursor: "Start (byte 0)",
                   exists: "Reads existing content",
                   missing: "Raises FileNotFoundError",
-                  pitfall: "Opening a file that doesn't exist yet — always create it first with 'w' or 'x', or catch FileNotFoundError.",
+                  pitfall: "Opening a file that doesn't exist yet, always create it first with 'w' or 'x', or catch FileNotFoundError.",
                 },
                 w: {
                   label: "'w'",
@@ -515,7 +515,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   cursor: "Start (byte 0)",
                   exists: "Truncates (erases) the file immediately",
                   missing: "Creates a new file",
-                  pitfall: "Opening an existing file in 'w' mode immediately erases it to 0 bytes — even before you write anything.",
+                  pitfall: "Opening an existing file in 'w' mode immediately erases it to 0 bytes, even before you write anything.",
                 },
                 a: {
                   label: "'a'",
@@ -523,7 +523,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   cursor: "End of file",
                   exists: "Appends new data to the end",
                   missing: "Creates a new file",
-                  pitfall: "Forgetting that seek() has no effect on writes in append mode — all writes always land at the end.",
+                  pitfall: "Forgetting that seek() has no effect on writes in append mode, all writes always land at the end.",
                 },
                 x: {
                   label: "'x'",
@@ -531,7 +531,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   cursor: "Start (byte 0)",
                   exists: "Raises FileExistsError",
                   missing: "Creates a new file",
-                  pitfall: "Assuming 'x' behaves like 'w' — it deliberately fails instead of overwriting, which is the whole point.",
+                  pitfall: "Assuming 'x' behaves like 'w', it deliberately fails instead of overwriting, which is the whole point.",
                 },
                 rplus: {
                   label: "'r+'",
@@ -547,7 +547,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   cursor: "Start (byte 0)",
                   exists: "Truncates (erases) the file immediately",
                   missing: "Creates a new file",
-                  pitfall: "Reading right after writing returns an empty string unless you seek(0) first — the cursor is at the end.",
+                  pitfall: "Reading right after writing returns an empty string unless you seek(0) first, the cursor is at the end.",
                 },
               } as const
             )[activeToken] &&
@@ -560,7 +560,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                       cursor: "Start (byte 0)",
                       exists: "Reads existing content",
                       missing: "Raises FileNotFoundError",
-                      pitfall: "Opening a file that doesn't exist yet — always create it first with 'w' or 'x', or catch FileNotFoundError.",
+                      pitfall: "Opening a file that doesn't exist yet, always create it first with 'w' or 'x', or catch FileNotFoundError.",
                     },
                     w: {
                       label: "'w'",
@@ -568,7 +568,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                       cursor: "Start (byte 0)",
                       exists: "Truncates (erases) the file immediately",
                       missing: "Creates a new file",
-                      pitfall: "Opening an existing file in 'w' mode immediately erases it to 0 bytes — even before you write anything.",
+                      pitfall: "Opening an existing file in 'w' mode immediately erases it to 0 bytes, even before you write anything.",
                     },
                     a: {
                       label: "'a'",
@@ -576,7 +576,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                       cursor: "End of file",
                       exists: "Appends new data to the end",
                       missing: "Creates a new file",
-                      pitfall: "Forgetting that seek() has no effect on writes in append mode — all writes always land at the end.",
+                      pitfall: "Forgetting that seek() has no effect on writes in append mode, all writes always land at the end.",
                     },
                     x: {
                       label: "'x'",
@@ -584,7 +584,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                       cursor: "Start (byte 0)",
                       exists: "Raises FileExistsError",
                       missing: "Creates a new file",
-                      pitfall: "Assuming 'x' behaves like 'w' — it deliberately fails instead of overwriting, which is the whole point.",
+                      pitfall: "Assuming 'x' behaves like 'w', it deliberately fails instead of overwriting, which is the whole point.",
                     },
                     rplus: {
                       label: "'r+'",
@@ -600,7 +600,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                       cursor: "Start (byte 0)",
                       exists: "Truncates (erases) the file immediately",
                       missing: "Creates a new file",
-                      pitfall: "Reading right after writing returns an empty string unless you seek(0) first — the cursor is at the end.",
+                      pitfall: "Reading right after writing returns an empty string unless you seek(0) first, the cursor is at the end.",
                     },
                   } as const
                 )[activeToken];
@@ -1039,7 +1039,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                 <tbody className="divide-y divide-border">
                   <tr className="hover:bg-muted">
                     <td className="p-4 font-mono font-bold text-primary-text">f.read()</td>
-                    <td className="p-4 text-danger-text font-medium">O(n) — entire file in RAM</td>
+                    <td className="p-4 text-danger-text font-medium">O(n), entire file in RAM</td>
                     <td className="p-4 text-muted-foreground">str</td>
                     <td className="p-4 text-muted-foreground">Small config/text files</td>
                   </tr>
@@ -1051,7 +1051,7 @@ export function FileHandlingView({ lesson }: { lesson: LessonSummary }) {
                   </tr>
                   <tr className="hover:bg-muted">
                     <td className="p-4 font-mono font-bold text-highlight-text">f.readlines()</td>
-                    <td className="p-4 text-danger-text font-medium">O(n) — all lines in a list</td>
+                    <td className="p-4 text-danger-text font-medium">O(n), all lines in a list</td>
                     <td className="p-4 text-muted-foreground">list[str]</td>
                     <td className="p-4 text-muted-foreground">Small files needing indexing</td>
                   </tr>

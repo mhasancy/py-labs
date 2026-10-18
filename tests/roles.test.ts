@@ -49,7 +49,7 @@ describe("roleForNewAccount", () => {
     expect(roleForNewAccount("admin@attacker.com", configured)).toBe("learner");
   });
 
-  it("never grants admin for being first — order of arrival is irrelevant", () => {
+  it("never grants admin for being first, order of arrival is irrelevant", () => {
     // The old bug: countUsers() === 0 made whoever signed in first an admin.
     expect(roleForNewAccount("random.visitor@gmail.com")).toBe("learner");
   });

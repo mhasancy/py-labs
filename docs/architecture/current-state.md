@@ -1,6 +1,6 @@
 > Historical discovery/audit snapshot, preserved as evidence of earlier code. This file does not describe v1.7 configuration, current dependencies or current test results. Use the [current architecture](../ARCHITECTURE.md), [security implementation summary](../SECURITY_AUDIT_SUMMARY.md) and [testing evidence](../TESTING_EVIDENCE.md) for present decisions.
 
-# PyLabs — Current State (Phase 0 Discovery)
+# PyLabs, Current State (Phase 0 Discovery)
 
 > Produced by static inspection **plus** executed verification (install, typecheck, lint,
 > unit tests, production build) of the uploaded `py-quest.zip` snapshot.
@@ -17,7 +17,7 @@
 | Language | `typescript` | `~6.0.3` | 6.0.3 | `strict: true` |
 | Styling | `tailwindcss` | `^4` | 4.3.3 | v4, `@theme inline`, no JS config |
 | ORM | `drizzle-orm` | `^0.45.2` | 0.45.2 | |
-| Driver | `better-sqlite3` | `^12.11.1` | 12.11.1 | **native addon — cannot run on Workers** |
+| Driver | `better-sqlite3` | `^12.11.1` | 12.11.1 | **native addon, cannot run on Workers** |
 | Validation | `zod` | `^4.5.4` | 4.5.4 | |
 | Password hash | `bcryptjs` | `^3.0.3` | 3.0.3 | pure JS (not native `bcrypt`) |
 | JWT/JWKS | `jose` | `^6.2.10` | 6.2.10 | Google ID-token verification |
@@ -66,7 +66,7 @@ Browser
 (6 modules, 29 lessons, 290 quiz questions, 53 exercises, 171 reference entries, 124 cheat-sheet
 rows) and emits `src/content/bundle.json` + typed accessors in `src/content/index.ts`. It is
 wired as `predev`/`prebuild`. Verified working: content build succeeds and reports those counts.
-Course content is therefore **static, versioned in git, and not in the database** — an important
+Course content is therefore **static, versioned in git, and not in the database**, an important
 and favourable fact for the D1 migration, because content needs no migration at all.
 
 ---
@@ -90,7 +90,7 @@ and favourable fact for the D1 migration, because content needs no migration at 
 
 Build output confirms every route is `ƒ` (dynamic/server-rendered) except a handful of static
 assets (`/icon`, `/robots.txt`, `/sitemap.xml`, `/apple-icon`). There is effectively **no static
-generation and no caching** today — see the performance audit.
+generation and no caching** today, see the performance audit.
 
 ---
 
@@ -113,7 +113,7 @@ Design notes observed:
   placeholder `<username>@pylabs.local`. `lib/recovery.ts` excludes placeholders from sign-in.
 - `users.username` is nullable at the column level, with uniqueness enforced by an index that is
   created **at runtime in `client.ts`** after a backfill, not in the DDL.
-- Partial unique index on `users(phone) WHERE phone_verified_at IS NOT NULL` — many unverified
+- Partial unique index on `users(phone) WHERE phone_verified_at IS NOT NULL`, many unverified
   numbers allowed, only one verified claimant. Correct.
 - Foreign keys use `ON DELETE CASCADE` throughout and `PRAGMA foreign_keys = ON` is set.
 
@@ -124,32 +124,32 @@ constant at `schema.ts:447`. There are no migration files; `drizzle-kit` is inst
 
 ## 5. Auth and authorization model
 
-**Sessions** — opaque 32-byte token (`node:crypto` `randomBytes`, base64url) in an httpOnly,
+**Sessions**, opaque 32-byte token (`node:crypto` `randomBytes`, base64url) in an httpOnly,
 `SameSite=Lax`, `Secure`-in-production cookie named `MahadiLabs_session`, backed by a `sessions`
 row with a 30-day expiry. Server-side revocation works (deleting the row kills the cookie
 immediately). `currentUser()` is wrapped in React `cache()` so one render pass hits the DB once.
 This is a sound model and **should be preserved**.
 
-**Passwords** — bcryptjs, cost 10, `hashSync`/`compareSync`. Empty hash (Google-only accounts) is
+**Passwords**, bcryptjs, cost 10, `hashSync`/`compareSync`. Empty hash (Google-only accounts) is
 explicitly treated as "no password", not passed to bcrypt.
 
-**Google OAuth** — implemented directly against Google's endpoints in `src/lib/google.ts`, with
+**Google OAuth**, implemented directly against Google's endpoints in `src/lib/google.ts`, with
 PKCE S256, a `state` check, a `nonce` echoed in the ID token, and **real JWKS signature
 verification via `jose`** (not a naive decode). This is correctly implemented and deliberately
 avoids introducing a second session model. Optional: without credentials the button is not
 rendered.
 
-**Recovery** — four paths, all present and coherent: linked Google, verified phone + OTP
+**Recovery**, four paths, all present and coherent: linked Google, verified phone + OTP
 (6 digits, 10-min TTL, 5 attempts, codes stored SHA-256-hashed), security questions (with a
 lockout table), and administrator-assisted reset. The admin-assisted flow is **browser-bound**:
 approval grants the *requesting browser* (via a hashed token) a 24-hour window, so the
 administrator never handles a secret code. Repeat requests face exponential cooldown
 (1, 2, 4, 8 … minutes, capped at 24 h). This is a thoughtful design.
 
-**Roles** — exactly one administrator, determined by `ADMIN_EMAIL` (`src/lib/roles.ts`), never by
+**Roles**, exactly one administrator, determined by `ADMIN_EMAIL` (`src/lib/roles.ts`), never by
 order of arrival. `roleForNewAccount()` returns `admin` only for that address.
 
-**Authorization placement** — verified by reading every action in `src/app/actions/`: each admin
+**Authorization placement**, verified by reading every action in `src/app/actions/`: each admin
 mutation calls `requireAdmin()` first, each file mutation re-fetches the row and compares
 `file.userId !== user.id`, and refusals return an identical message whether the row is missing or
 merely not owned (no enumeration oracle). `GET /api/files/[id]` returns 404 for every refusal and
@@ -158,7 +158,7 @@ typical.
 
 ---
 
-## 6. Current deployment model — **the central finding**
+## 6. Current deployment model, **the central finding**
 
 The brief describes the stack as "@opennextjs/cloudflare 1.20.4, Wrangler 4.x, D1 + R2 bindings".
 **The code does not match that description.** Executed evidence:
@@ -175,11 +175,11 @@ The brief describes the stack as "@opennextjs/cloudflare 1.20.4, Wrangler 4.x, D
 3. `deploy:cf` runs `wrangler pages deploy .next`. Publishing a raw `.next` directory as Pages
    static output does not produce a working Next.js server. This command cannot deploy this app.
 4. `wrangler.jsonc` declares `pages_build_output_dir: ".next"`, a `DB` D1 binding and a `BUCKET`
-   R2 binding — but **no code reads either binding**. `getD1Db()` in `src/db/client.ts` is
+   R2 binding, but **no code reads either binding**. `getD1Db()` in `src/db/client.ts` is
    exported and never imported anywhere (`grep -rn getD1Db src script` → one definition,
    zero call sites). The `BUCKET` binding is likewise unused; `storage.ts` reaches R2 over the
    S3 HTTP API with access keys instead.
-5. `compatibility_date` is `2024-09-23` — roughly two years stale.
+5. `compatibility_date` is `2024-09-23`, roughly two years stale.
 6. `src/db/client.ts` opens `better-sqlite3` **at module scope, unconditionally**, on the first
    import. `better-sqlite3` is a native Node addon; it cannot load in workerd under any
    compatibility flag. The D1-over-HTTP adapter that exists (`src/lib/cloudflare-d1.ts`) is
@@ -198,7 +198,7 @@ the whole plan.
 | ID | Risk | Evidence | Impact |
 |---|---|---|---|
 | **R-01** | Build is broken on a clean checkout | `pnpm build` → exit 1, TS2307 | Nothing ships until fixed |
-| **R-02** | **Live secrets shipped in the ZIP** | `.env.local` contains a real Google OAuth client secret, R2 access key + secret, and a Cloudflare D1 API token | Credential compromise. Must be rotated — see below |
+| **R-02** | **Live secrets shipped in the ZIP** | `.env.local` contains a real Google OAuth client secret, R2 access key + secret, and a Cloudflare D1 API token | Credential compromise. Must be rotated, see below |
 | **R-03** | Sync data layer vs async D1 | 105 sync query fns; D1 is async-only | Largest migration cost |
 | **R-04** | `better-sqlite3` at module scope | `src/db/client.ts` | Hard blocker for workerd |
 | **R-05** | Runtime DDL + backfill on every boot | `client.ts` `open()`/`addMissingColumns()` | Not viable on D1; needs real migrations |
@@ -217,7 +217,7 @@ the whole plan.
 - `pylabs.db` may contain real learner rows. I have excluded it and will not migrate it without
   explicit instruction.
 - The 19 `dangerouslySetInnerHTML` sites render **first-party course content** from
-  `content/*.json`, which is authored and version-controlled — not learner input. I verified the
+  `content/*.json`, which is authored and version-controlled, not learner input. I verified the
   call sites: they render lesson HTML, quiz stems, reference descriptions and cheat-sheet notes.
   This is therefore *lower* risk than it looks, but it is exactly why a CSP is worth having as
   defence in depth.
@@ -235,8 +235,8 @@ the whole plan.
 **Compatible as-is (no adaptation needed)**
 - The Drizzle *schema* itself. All 20 tables use SQLite types D1 supports: `INTEGER` PKs with
   `AUTOINCREMENT`, `TEXT`, epoch-ms integers, `ON DELETE CASCADE`, partial and unique indexes.
-- Course content — static JSON compiled at build time, never touches the database.
-- Session model — an opaque token in a table is exactly as workable on D1 as on SQLite.
+- Course content, static JSON compiled at build time, never touches the database.
+- Session model, an opaque token in a table is exactly as workable on D1 as on SQLite.
 - `jose` (Web Crypto based) and `zod` run in workerd unchanged.
 - The scoring/review/achievements logic is pure and dependency-free.
 
@@ -252,10 +252,10 @@ the whole plan.
   atomic statement groups. Two sites need rework.
 - `bcryptjs` is pure JS and *will* run in workerd, but cost-10 bcrypt is ~50–100 ms of pure CPU.
   Workers' CPU limit makes this the single most likely runtime failure. PBKDF2 via Web Crypto is
-  the boring, supported alternative — but changing it is an **auth change affecting every stored
+  the boring, supported alternative, but changing it is an **auth change affecting every stored
   password**, so it needs your explicit approval and a dual-verify migration strategy.
 - `src/lib/storage.ts` uses `node:fs`/`node:path` and lazy `require()` of the AWS SDK. On Workers
-  it should use the native `BUCKET` R2 binding — which also removes the S3 access keys entirely.
+  it should use the native `BUCKET` R2 binding, which also removes the S3 access keys entirely.
 - `src/app/api/online/route.ts` writes on every heartbeat from every tab. On D1 that is a
   write-amplification and cost problem, independent of the injection issue.
 
@@ -275,10 +275,10 @@ remove is genuinely small.
 | `pnpm lint` | ❌ **fail** | 17 errors, 12 warnings |
 | `pnpm test` (Vitest) | ✅ **pass** | **90/90 tests, 15 files, 13.3 s** |
 | `pnpm build` | ❌ **fail** | same TS2307 |
-| `pnpm build` (adapter file removed) | ✅ pass | 40 routes compiled in ~22 s — proves the app is sound |
+| `pnpm build` (adapter file removed) | ✅ pass | 40 routes compiled in ~22 s, proves the app is sound |
 | `pnpm test:e2e` | ⏸ not yet run | needs browser download + prod server; deferred to Phase 2 |
 | `pnpm test:cf` / `test:r2` / `test:d1` | ⏸ not run | require live credentials, which I will not supply or invent |
 
-**The headline**: the application logic is in good shape — 90/90 tests green and a clean
+**The headline**: the application logic is in good shape, 90/90 tests green and a clean
 40-route production compile. The failures are confined to the Cloudflare adapter layer, which was
 declared but never actually installed or wired.

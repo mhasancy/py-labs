@@ -11,6 +11,7 @@ import {
 } from "@/components/ui";
 import { getCheatSheet, getLesson, getReferenceEntry, searchContent, type SearchResult } from "@/content";
 import { currentUser } from "@/lib/session";
+import { lessonHref } from "@/lib/lesson-url";
 import { listBookmarks } from "@/db/queries/learning";
 
 export const metadata: Metadata = {
@@ -57,7 +58,7 @@ export default async function SearchPage({
           extraBookmarkResults.push({
             kind: "lesson",
             id: l.id,
-            href: `/lesson/${l.id}`,
+            href: lessonHref(l.id),
             title: l.title,
             subtitle: "Saved Lesson",
             haystack: l.title.toLowerCase(),

@@ -17,6 +17,7 @@ type NotesListProps = {
 };
 
 import { formatDateTime } from "@/lib/date";
+import { lessonHref } from "@/lib/lesson-url";
 
 const formatDate = (stamp: number) => formatDateTime(stamp);
 
@@ -56,7 +57,7 @@ export function NotesList({ notes }: NotesListProps) {
           {filteredNotes.map((note) => (
             <li key={note.id}>
               <Link
-                href={`/lesson/${note.lessonId}`}
+                href={lessonHref(note.lessonId)}
                 className="block rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-card)] transition-colors hover:border-primary-border hover:bg-muted sm:p-5"
                 data-testid={`link-note-${note.id}`}
               >

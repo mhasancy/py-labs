@@ -96,7 +96,7 @@ export function TypeAnnotationsView({ lesson }: { lesson: LessonSummary }) {
   const typingSteps: Record<"metadata" | "reflection" | "protocol", { label: string; code: string; desc: string; cls: string }> = {
     metadata: {
       label: "Non-Enforcing Metadata",
-      code: "x: int = 10\nx = \"ten\"\nprint(x)  # 'ten' — no TypeError, CPython never checked",
+      code: "x: int = 10\nx = \"ten\"\nprint(x)  # 'ten', no TypeError, CPython never checked",
       desc: "Type hints do not alter bytecode execution. CPython stores them and moves on; only static tools like mypy or pyright flag the mismatch before runtime.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
@@ -108,7 +108,7 @@ export function TypeAnnotationsView({ lesson }: { lesson: LessonSummary }) {
     },
     protocol: {
       label: "Structural Typing (Protocol)",
-      code: "@runtime_checkable\nclass Renderable(Protocol):\n    def render(self) -> str: ...\n\nisinstance(Button(), Renderable)  # True — no inheritance needed",
+      code: "@runtime_checkable\nclass Renderable(Protocol):\n    def render(self) -> str: ...\n\nisinstance(Button(), Renderable)  # True, no inheritance needed",
       desc: "A class satisfies a Protocol by matching its shape, not its ancestry. @runtime_checkable additionally enables isinstance() checks against that shape.",
       cls: "border-danger-border bg-danger-subtle text-danger-text",
     },
@@ -120,7 +120,7 @@ export function TypeAnnotationsView({ lesson }: { lesson: LessonSummary }) {
       icon: ShieldCheck,
       color: "text-primary-text",
       items: [
-        { sig: "list[int], dict[str, int]", desc: "Built-in generics since Python 3.9 — no typing.List/typing.Dict import needed." },
+        { sig: "list[int], dict[str, int]", desc: "Built-in generics since Python 3.9, no typing.List/typing.Dict import needed." },
         { sig: "int | str, str | None", desc: "Pipe union syntax since Python 3.10, replacing Union[...] and Optional[...]." },
       ],
     },
@@ -157,7 +157,7 @@ export function TypeAnnotationsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              Python is dynamically typed and supports <strong>gradual typing</strong> (PEP 484). Type annotations don&apos;t change how CPython executes bytecode — they&apos;re machine-readable documentation and contracts checked by static tools like {renderCodePills("`mypy`")} and {renderCodePills("`pyright`")}.
+              Python is dynamically typed and supports <strong>gradual typing</strong> (PEP 484). Type annotations don&apos;t change how CPython executes bytecode, they&apos;re machine-readable documentation and contracts checked by static tools like {renderCodePills("`mypy`")} and {renderCodePills("`pyright`")}.
             </p>
             <p>
               Modern syntax simplified things considerably: Python 3.9+ allows {renderCodePills("`list[int]`")} directly (PEP 585, no {renderCodePills("`typing.List`")} import), and Python 3.10+ adds the pipe union operator {renderCodePills("`int | str`")} and {renderCodePills("`str | None`")} (PEP 604).
@@ -190,7 +190,7 @@ export function TypeAnnotationsView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            Type hints are <strong>blueprint specifications in engineering</strong> — they tell the construction crew exactly what materials to expect, but the crew (CPython) will still build with whatever shows up on site unless an inspector (mypy) checks the delivery first.
+            Type hints are <strong>blueprint specifications in engineering</strong>, they tell the construction crew exactly what materials to expect, but the crew (CPython) will still build with whatever shows up on site unless an inspector (mypy) checks the delivery first.
           </p>
         </div>
 
@@ -213,7 +213,7 @@ export function TypeAnnotationsView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `def process_transaction(\n    account_id: str,\n    amount: float,\n    tags: list[str] | None = None\n) -> dict[str, str | float]:\n    active_tags = tags or []\n    return {"account_id": account_id, "balance_change": amount, "tag_count": len(active_tags)}\n\nprint(process_transaction("ACC-402", 150.75))`}
-            caption="type_annotations_intro.py — Press 'Run Code' to execute in your browser"
+            caption="type_annotations_intro.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -248,7 +248,7 @@ export function TypeAnnotationsView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="neutral" className="text-3xs">Structural</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Defines an interface satisfied by shape, not inheritance — &quot;static duck typing&quot;.
+                Defines an interface satisfied by shape, not inheritance, &quot;static duck typing&quot;.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">
@@ -565,7 +565,7 @@ export function TypeAnnotationsView({ lesson }: { lesson: LessonSummary }) {
                     <div className="space-y-1">
                       <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Recommended Practice:</span>
                       <div className="rounded-lg border border-border bg-muted px-3 py-2 text-xs text-foreground leading-relaxed">
-                        <span>Run mypy or pyright in CI — annotations alone never block a bad value at runtime.</span>
+                        <span>Run mypy or pyright in CI, annotations alone never block a bad value at runtime.</span>
                       </div>
                     </div>
                   </div>

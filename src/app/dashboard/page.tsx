@@ -3,6 +3,7 @@ import { ActivityHeatmap } from "@/components/dashboard/activity-heatmap";
 import { RecentQuizAttempts } from "@/components/dashboard/recent-quiz-attempts";
 import { DashboardSectionSkeleton } from "@/components/dashboard/section-skeleton";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
+import { lessonHref } from "@/lib/lesson-url";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import {
@@ -119,7 +120,7 @@ export default async function DashboardPage() {
         />
         <Stat
           label="Leaderboard rank"
-          value={userRank ? `#${userRank}` : "—"}
+          value={userRank ? `#${userRank}` : "-"}
           hint={
             userRank
               ? "Your current course rank"
@@ -163,7 +164,7 @@ export default async function DashboardPage() {
                 <span className="text-sm text-muted-foreground">
                   {nextLesson.minutes} minute lesson
                 </span>
-                <ButtonLink href={`/lesson/${nextLesson.id}`}>
+                <ButtonLink href={lessonHref(nextLesson.id)}>
                   Continue lesson <ArrowRight size={16} />
                 </ButtonLink>
               </div>

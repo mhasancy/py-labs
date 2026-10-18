@@ -10,17 +10,16 @@ import {
   KeyRound,
   Layers,
   LifeBuoy,
+  LogOut,
   School,
   Shield,
   ShieldAlert,
   ShieldCheck,
   ShieldQuestion,
   Smartphone,
-  Sparkles,
   Trash2,
   UserRound,
   Zap,
-  LogOut,
 } from "lucide-react";
 import { Button, ButtonLink, Card, PageHeader } from "@/components/ui";
 import { signOut } from "@/app/actions/sign-out";
@@ -150,7 +149,7 @@ export default async function AccountPage({
                 </h1>
                 {user.role === "admin" ? (
                   <span className="flex items-center gap-1 rounded-full border border-success-border bg-success-subtle px-2 py-0.5 text-2xs font-semibold text-success-text">
-                    <Sparkles size={11} />
+                    <ShieldCheck size={11} />
                     Admin
                   </span>
                 ) : (

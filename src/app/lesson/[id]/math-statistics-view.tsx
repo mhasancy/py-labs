@@ -95,19 +95,19 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
 
   const mathSteps: Record<"isclose" | "decimal" | "statistics", { label: string; code: string; desc: string; cls: string }> = {
     isclose: {
-      label: "math.isclose() — Safe Float Comparison",
+      label: "math.isclose(), Safe Float Comparison",
       code: 'a = 0.1 + 0.2\nb = 0.3\na == b               # False! (0.30000000000000004)\nmath.isclose(a, b)   # True',
       desc: "Binary floating-point cannot represent 0.1 or 0.2 exactly. Direct == comparison is a critical bug; math.isclose() checks equality within a tolerance instead.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     decimal: {
-      label: "decimal.Decimal — Exact Financial Arithmetic",
+      label: "decimal.Decimal, Exact Financial Arithmetic",
       code: 'item_price = Decimal("19.99")   # from string!\ntax = item_price * Decimal("0.0825")\ntax.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)',
       desc: "Decimal constructed from a string guarantees exact base-10 values. Passing a raw float copies its binary rounding error directly into the Decimal.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     statistics: {
-      label: "statistics — Central Tendency & Dispersion",
+      label: "statistics, Central Tendency & Dispersion",
       code: 'statistics.mean(latencies)     # skewed by outliers\nstatistics.median(latencies)   # resilient to outliers\nstatistics.stdev(latencies)    # sample spread',
       desc: "mean() is skewed by outliers; median() is resilient to them. stdev() quantifies the spread of a dataset around its mean.",
       cls: "border-danger-border bg-danger-subtle text-danger-text",
@@ -162,7 +162,7 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              Computers store numbers in binary. Just as {renderCodePills("`1/3`")} cannot be represented in finite decimal digits, fractions like {renderCodePills("`0.1`")} cannot be represented in finite binary digits. This means {renderCodePills("`0.1 + 0.2 == 0.3`")} evaluates to {renderCodePills("`False`")} — the actual stored value is {renderCodePills("`0.30000000000000004`")}.
+              Computers store numbers in binary. Just as {renderCodePills("`1/3`")} cannot be represented in finite decimal digits, fractions like {renderCodePills("`0.1`")} cannot be represented in finite binary digits. This means {renderCodePills("`0.1 + 0.2 == 0.3`")} evaluates to {renderCodePills("`False`")}, the actual stored value is {renderCodePills("`0.30000000000000004`")}.
             </p>
             <p>
               Comparing floats with {renderCodePills("`==`")} is a critical bug. Always use {renderCodePills("`math.isclose(a, b, rel_tol=1e-9)`")} to check equality within a numerical tolerance instead.
@@ -193,7 +193,7 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            The statistics module is <strong>an automated accountant</strong> — finding averages, medians, and variance across numbers in a single call, without manually tallying anything by hand.
+            The statistics module is <strong>an automated accountant</strong>, finding averages, medians, and variance across numbers in a single call, without manually tallying anything by hand.
           </p>
         </div>
 
@@ -216,7 +216,7 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `import math\n\na = 0.1 + 0.2\nb = 0.3\n\nprint("Direct equality (a == b):", a == b)\nprint("Actual evaluated value of a:", repr(a))\nprint("Safe comparison with math.isclose:", math.isclose(a, b))`}
-            caption="float_precision_intro.py — Press 'Run Code' to execute in your browser"
+            caption="float_precision_intro.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -260,7 +260,7 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="good" className="text-3xs">Robustness</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                The middle value of a dataset — resilient to outliers, unlike the mean.
+                The middle value of a dataset, resilient to outliers, unlike the mean.
               </p>
             </div>
           </div>
@@ -568,7 +568,7 @@ export function MathStatisticsView({ lesson }: { lesson: LessonSummary }) {
                     <div className="space-y-1">
                       <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Recommended Practice:</span>
                       <div className="rounded-lg border border-border bg-muted px-3 py-2 text-xs text-foreground leading-relaxed">
-                        <span>Never compare floats with ==, and never construct Decimal from a raw float — always pass a string.</span>
+                        <span>Never compare floats with ==, and never construct Decimal from a raw float, always pass a string.</span>
                       </div>
                     </div>
                   </div>

@@ -1,4 +1,4 @@
-# PyLabs documentation index — v1.9.0
+# PyLabs documentation index, v1.9.0
 
 Use the current implementation and measured evidence for decisions. Historical audits and pre-hardening reports remain available to explain the changes; their older test totals, resource placeholders and product claims are not current acceptance results.
 

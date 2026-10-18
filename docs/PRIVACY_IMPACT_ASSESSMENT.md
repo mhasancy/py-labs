@@ -1,4 +1,4 @@
-# Privacy impact assessment — P2 engineering record
+# Privacy impact assessment, P2 engineering record
 
 Audit reference: §10 “Student privacy, deletion, and sharing”; supporting §4, §6 and §8. This is a technical assessment for operator review, not a completed statutory DPIA or certification. Controller/processor roles, jurisdiction, purposes, lawful basis and institutional arrangements must be confirmed for the deployed service.
 

@@ -8,7 +8,7 @@
  *
  *   1. shadcn components are copied into the repo, so they get regenerated. An
  *      adapter means `shadcn add --overwrite` never touches call sites.
- *   2. The app's tones are semantic — good / warn / bad map to grading outcomes,
+ *   2. The app's tones are semantic, good / warn / bad map to grading outcomes,
  *      not to a design-system variant list. Keeping that mapping in one place
  *      stops it from drifting across 30 pages.
  *

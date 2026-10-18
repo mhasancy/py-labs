@@ -180,7 +180,7 @@ export default async function LeaderboardPage() {
                         {row.lessonsCompleted}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <span className="text-muted-foreground">-</span>
                     )}
                   </td>
                   {/* Exercises */}
@@ -190,7 +190,7 @@ export default async function LeaderboardPage() {
                         {row.exercisesPassed}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <span className="text-muted-foreground">-</span>
                     )}
                   </td>
                   {/* Quizzes taken */}
@@ -200,7 +200,7 @@ export default async function LeaderboardPage() {
                         {row.quizzesTaken}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <span className="text-muted-foreground">-</span>
                     )}
                   </td>
                   {/* Accuracy */}
@@ -216,7 +216,7 @@ export default async function LeaderboardPage() {
                         {row.accuracy}%
                       </span>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <span className="text-muted-foreground">-</span>
                     )}
                   </td>
                   {/* Platform XP */}
@@ -227,7 +227,7 @@ export default async function LeaderboardPage() {
                         <span className="text-3xs">XP</span>
                       </span>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <span className="text-muted-foreground">-</span>
                     )}
                   </td>
                 </tr>

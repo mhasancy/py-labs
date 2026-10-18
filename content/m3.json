@@ -17,7 +17,7 @@
         },
         {
           "type": "text",
-          "html": "<p>In Python, a <strong>list</strong> is an ordered, mutable sequence of arbitrary object references. Unlike primitive arrays in languages like C or Java—which require a fixed capacity and homogeneous data types—Python lists can dynamically grow or shrink at runtime and hold any combination of data types: integers, strings, floats, booleans, functions, and even other nested lists.</p>\n<p>Lists are defined syntactically using comma-separated elements enclosed in square brackets <code>[...]</code> or by invoking the built-in <code>list()</code> constructor on an iterable.</p>\n"
+          "html": "<p>In Python, a <strong>list</strong> is an ordered, mutable sequence of arbitrary object references. Unlike primitive arrays in languages like C or Java, which require a fixed capacity and homogeneous data types, Python lists can dynamically grow or shrink at runtime and hold any combination of data types: integers, strings, floats, booleans, functions, and even other nested lists.</p>\n<p>Lists are defined syntactically using comma-separated elements enclosed in square brackets <code>[...]</code> or by invoking the built-in <code>list()</code> constructor on an iterable.</p>\n"
         },
         {
           "type": "heading",
@@ -1441,7 +1441,7 @@
         },
         {
           "type": "text",
-          "html": "<p>In Python 3, a <strong>string</strong> (<code>str</code>) is an ordered, immutable sequence of Unicode characters. Unlike C strings—which are null-terminated ASCII byte buffers—Python strings store their length explicitly, can contain embedded null bytes (<code>\\x00</code>), and natively represent all human writing systems, symbols, and emojis through Unicode standards.</p>\n<p>Strings can be instantiated using single quotes (<code>'...'</code>), double quotes (<code>\"...\"</code>), or triple quotes (<code>'''...'''</code> or <code>\"\"\"...\"\"\"</code> for multi-line blocks and docstrings). Raw string literals (<code>r\"...\"</code>) disable backslash escape sequences, making them ideal for regular expressions and filesystem paths.</p>\n"
+          "html": "<p>In Python 3, a <strong>string</strong> (<code>str</code>) is an ordered, immutable sequence of Unicode characters. Unlike C strings, which are null-terminated ASCII byte buffers, Python strings store their length explicitly, can contain embedded null bytes (<code>\\x00</code>), and natively represent all human writing systems, symbols, and emojis through Unicode standards.</p>\n<p>Strings can be instantiated using single quotes (<code>'...'</code>), double quotes (<code>\"...\"</code>), or triple quotes (<code>'''...'''</code> or <code>\"\"\"...\"\"\"</code> for multi-line blocks and docstrings). Raw string literals (<code>r\"...\"</code>) disable backslash escape sequences, making them ideal for regular expressions and filesystem paths.</p>\n"
         },
         {
           "type": "heading",
@@ -1814,7 +1814,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> What is the difference between str.find() and str.index()?<br /><strong>A:</strong> Both methods search for a substring and return its first index. However, if the substring is absent, str.find() returns -1, whereas str.index() raises a ValueError. Note: because -1 evaluates to True in boolean contexts, never write if s.find('x'): — write if 'x' in s: instead.</p>"
+          "html": "<p><strong>Q:</strong> What is the difference between str.find() and str.index()?<br /><strong>A:</strong> Both methods search for a substring and return its first index. However, if the substring is absent, str.find() returns -1, whereas str.index() raises a ValueError. Note: because -1 evaluates to True in boolean contexts, never write if s.find('x'):, write if 'x' in s: instead.</p>"
         },
         {
           "type": "heading",

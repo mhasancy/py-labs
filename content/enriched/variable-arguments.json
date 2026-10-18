@@ -99,7 +99,7 @@
   "common_pitfalls": [
     {
       "title": "Placing **kwargs Before Other Parameters in Definition",
-      "explanation": "**kwargs must strictly be the final parameter in any Python function header. Placing any parameter—positional, default, *args, or keyword-only—after **kwargs causes a compile-time SyntaxError: invalid syntax.",
+      "explanation": "**kwargs must strictly be the final parameter in any Python function header. Placing any parameter, positional, default, *args, or keyword-only, after **kwargs causes a compile-time SyntaxError: invalid syntax.",
       "bad_code": "# SyntaxError: invalid syntax\n# def bad_func(**kwargs, *args):\n#     pass\n",
       "good_code": "# Correct: *args precedes **kwargs\ndef good_func(*args, **kwargs):\n    pass\n"
     },
@@ -521,7 +521,7 @@
     "common_pitfalls": [
       {
         "title": "Placing **kwargs Before Other Parameters in Definition",
-        "explanation": "**kwargs must strictly be the final parameter in any Python function header. Placing any parameter—positional, default, *args, or keyword-only—after **kwargs causes a compile-time SyntaxError: invalid syntax.",
+        "explanation": "**kwargs must strictly be the final parameter in any Python function header. Placing any parameter, positional, default, *args, or keyword-only, after **kwargs causes a compile-time SyntaxError: invalid syntax.",
         "bad_code": "# SyntaxError: invalid syntax\n# def bad_func(**kwargs, *args):\n#     pass\n",
         "good_code": "# Correct: *args precedes **kwargs\ndef good_func(*args, **kwargs):\n    pass\n",
         "name": "🟢 Beginner Pitfall: Placing **kwargs Before Other Parameters in Definition"

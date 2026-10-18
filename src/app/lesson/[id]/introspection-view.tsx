@@ -4,25 +4,25 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Server,
+  ArrowRight,
+  BookOpen,
+  Boxes,
   Bug,
-  Lightbulb,
-  Sparkles,
-  ListChecks,
+  CheckCircle2,
+  Cpu,
   Eye,
   EyeOff,
-  Cpu,
-  Boxes,
   FileText,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Server,
   ShieldCheck,
-  Workflow,
+  Terminal,
   Trophy,
-  ArrowRight,
+  Workflow,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -384,7 +384,7 @@ export function IntrospectionView({ lesson }: { lesson: LessonSummary }) {
       {/* 06 / Walkthroughs */}
       <section id="walkthroughs" className="space-y-6">
         <div className="flex items-center gap-2 border-b border-border pb-3">
-          <Sparkles className="text-primary-text" size={20} />
+          <BookOpen className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
             Tiered Code Walkthroughs &amp; Worked Examples
           </h2>

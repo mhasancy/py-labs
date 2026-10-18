@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 import { formatDateTime } from "@/lib/date";
 
-const dateTime = (stamp: number | null) => formatDateTime(stamp, "—");
+const dateTime = (stamp: number | null) => formatDateTime(stamp, "-");
 
 const tone = (status: string): "good" | "warn" | "bad" | "neutral" =>
   status === "approved" || status === "used"
@@ -89,7 +89,7 @@ export default async function AdminRecoveryPage() {
                 </div>
               </div>
 
-              {/* Dates — full card width */}
+              {/* Dates, full card width */}
               <dl className="mt-4 flex border-t border-border-subtle pt-3 text-xs text-muted-foreground">
                 <div className="flex-1">
                   <dt className="font-medium uppercase">Requested</dt>

@@ -43,7 +43,7 @@
   },
   "scope-recursion": {
     "example": {
-      "scenario": "Count down exam days with recursion — the function calls itself on a smaller problem until it hits the base case.",
+      "scenario": "Count down exam days with recursion, the function calls itself on a smaller problem until it hits the base case.",
       "code": "def countdown(days):\n    if days == 0:\n        return \"Exam day!\"\n    print(days)\n    return countdown(days - 1)\n\nprint(countdown(3))\n",
       "output": "3\n2\n1\nExam day!",
       "steps": [
@@ -78,7 +78,7 @@
   },
   "lambda-builtins": {
     "example": {
-      "scenario": "Sort students by marks without writing a def — a lambda supplies the sort key inline.",
+      "scenario": "Sort students by marks without writing a def, a lambda supplies the sort key inline.",
       "code": "students = [(\"Mim\", 78), (\"Rafi\", 64), (\"Joe\", 91)]\ntop_first = sorted(students, key=lambda pair: pair[1], reverse=True)\nprint(top_first[0])\n",
       "output": "('Joe', 91)",
       "steps": [
@@ -120,7 +120,7 @@
   },
   "modules-packages": {
     "example": {
-      "scenario": "Splitting a bill fairly per head needs ceiling maths — import it from the standard library instead of reinventing it.",
+      "scenario": "Splitting a bill fairly per head needs ceiling maths, import it from the standard library instead of reinventing it.",
       "code": "import math\n\ntotal = 1000\npeople = 3\nper_head = math.ceil(total / people)\nprint(per_head)\n",
       "output": "334",
       "steps": [
@@ -155,13 +155,13 @@
   },
   "errors-exceptions": {
     "example": {
-      "scenario": "Splitting a bill when someone types 0 people would crash — handle it gracefully with try/except.",
+      "scenario": "Splitting a bill when someone types 0 people would crash, handle it gracefully with try/except.",
       "code": "try:\n    total, people = 900, 0\n    print(total / people)\nexcept ZeroDivisionError:\n    print(\"People must be more than zero\")\n",
       "output": "People must be more than zero",
       "steps": [
         "Python tries the risky block first.",
         "ZeroDivisionError fires and jumps straight to except.",
-        "The program keeps running — no red traceback."
+        "The program keeps running, no red traceback."
       ]
     },
     "exercises": [
@@ -239,13 +239,13 @@
   },
   "oop-classes": {
     "example": {
-      "scenario": "Model a student once, then stamp out as many as needed — data (name, marks) plus behaviour (grade) live together.",
+      "scenario": "Model a student once, then stamp out as many as needed, data (name, marks) plus behaviour (grade) live together.",
       "code": "class Student:\n    def __init__(self, name, marks):\n        self.name = name\n        self.marks = marks\n\n    def grade(self):\n        return \"A\" if self.marks >= 80 else \"B\"\n\nprint(Student(\"Mim\", 84).grade())\n",
       "output": "A",
       "steps": [
         "__init__ runs automatically on creation, filling self.",
         "self.name / self.marks belong to THIS student.",
-        "Methods read attributes through self — grade() checks this object's marks."
+        "Methods read attributes through self, grade() checks this object's marks."
       ]
     },
     "exercises": [
@@ -281,12 +281,12 @@
   },
   "inheritance": {
     "example": {
-      "scenario": "Every vehicle honks, but buses charge fare. Bus inherits Vehicle and adds its own twist — code reuse plus specialisation.",
+      "scenario": "Every vehicle honks, but buses charge fare. Bus inherits Vehicle and adds its own twist, code reuse plus specialisation.",
       "code": "class Vehicle:\n    def describe(self):\n        return \"A vehicle\"\n\nclass Bus(Vehicle):\n    def fare(self, km):\n        return km * 2.5\n\nbus = Bus()\nprint(bus.describe(), bus.fare(10))\n",
       "output": "A vehicle 25.0",
       "steps": [
         "class Bus(Vehicle) means Bus gets everything Vehicle has.",
-        "describe() was never written twice — inheritance supplied it.",
+        "describe() was never written twice, inheritance supplied it.",
         "fare() exists only on Bus: specialisation."
       ]
     },
@@ -316,7 +316,7 @@
   },
   "iterators-generators": {
     "example": {
-      "scenario": "Hand out daily pocket money one day at a time with a generator — values appear lazily, none stored up front.",
+      "scenario": "Hand out daily pocket money one day at a time with a generator, values appear lazily, none stored up front.",
       "code": "def pocket_money(amount, days):\n    for _ in range(days):\n        yield amount\n\nwallet = pocket_money(20, 3)\nprint(next(wallet), next(wallet))\n",
       "output": "20 20",
       "steps": [
@@ -362,7 +362,7 @@
       "code": "import random\n\nrng = random.Random(42)\nsecret = rng.randint(1, 10)\nguesses = [5, secret]\nattempts = 0\nfor guess in guesses:\n    attempts += 1\n    if guess == secret:\n        break\nprint(secret, attempts)\n",
       "output": "2 2",
       "steps": [
-        "random.Random(42) is a seeded generator — same sequence everywhere, unlike random.randint directly.",
+        "random.Random(42) is a seeded generator, same sequence everywhere, unlike random.randint directly.",
         "The loop stands in for a player: keep guessing until the secret matches.",
         "attempts counts turns taken, the score of the game."
       ]
@@ -404,7 +404,7 @@
       "code": "bill = 2400\nservice = bill * 10 / 100\ntotal = bill + service\nshare = round(total / 4, 2)\nprint(total, share)\n",
       "output": "2640.0 660.0",
       "steps": [
-        "Percentage = multiply by 10 / 100 — or simply * 0.10.",
+        "Percentage = multiply by 10 / 100, or simply * 0.10.",
         "Grand total adds the charge to the original.",
         "Divide by heads and round for clean taka amounts."
       ]
@@ -442,12 +442,12 @@
   },
   "project-word-stats": {
     "example": {
-      "scenario": "Analyse a sentence from an essay: word count, longest word and vowel tally — the core of any text tool.",
+      "scenario": "Analyse a sentence from an essay: word count, longest word and vowel tally, the core of any text tool.",
       "code": "text = \"learning python opens doors\"\nwords = text.split()\nlongest = max(words, key=len)\nvowels = sum(1 for ch in text if ch in \"aeiou\")\nprint(len(words), longest, vowels)\n",
       "output": "4 learning 8",
       "steps": [
         "split() with no arguments cuts on any whitespace.",
-        "max(key=len) finds the longest WORD — ties go to the first seen, so 'learning' (8 letters).",
+        "max(key=len) finds the longest WORD, ties go to the first seen, so 'learning' (8 letters).",
         "A generator expression counts vowels in one pass."
       ]
     },
@@ -481,7 +481,7 @@
       "code": "tasks = [\n    {\"title\": \"Math homework\", \"done\": True},\n    {\"title\": \"Buy eggs\", \"done\": False},\n]\npending = [task[\"title\"] for task in tasks if not task[\"done\"]]\nprint(pending)\n",
       "output": "['Buy eggs']",
       "steps": [
-        "Each task is a dict — fields accessed by name.",
+        "Each task is a dict, fields accessed by name.",
         "The comprehension filters on the done flag.",
         "Only unfinished titles survive."
       ]

@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 import { formatDateTime } from "@/lib/date";
 
-const formatDue = (stamp: number | null) => formatDateTime(stamp, "—");
+const formatDue = (stamp: number | null) => formatDateTime(stamp, "-");
 
 export default async function ReviewPage() {
   let user;

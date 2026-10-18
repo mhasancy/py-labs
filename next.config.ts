@@ -65,6 +65,17 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+
+  // The lesson's reader-facing slug changed; keep old links and bookmarks alive.
+  redirects() {
+    return [
+      {
+        source: "/lesson/what-is-python",
+        destination: "/lesson/introduction-to-python",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

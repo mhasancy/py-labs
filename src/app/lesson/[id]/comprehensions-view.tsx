@@ -3,23 +3,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Server,
+  Boxes,
   Bug,
-  Lightbulb,
-  Sparkles,
-  ListChecks,
-  Eye,
-  EyeOff,
+  CheckCircle2,
   ChevronRight,
   Cpu,
-  Boxes,
-  FileText,
   Database,
+  Eye,
+  EyeOff,
+  FileText,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Server,
+  Terminal,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -101,7 +100,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
         <div className="rounded-xl border border-border bg-gradient-to-r from-success-subtle via-warning-subtle to-danger-subtle p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary-text" />
+              <Layers className="h-5 w-5 text-primary-text" />
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
                 3-Tier Learning Ladder
               </span>
@@ -245,14 +244,14 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-lg bg-muted p-3">
               <strong className="text-foreground font-mono">1. Trailing Filter (Discarding):</strong>
               <p className="mt-1">
-                <code>[x for x in nums if x % 2 == 0]</code> — The <code>if</code> evaluates per item.
+                <code>[x for x in nums if x % 2 == 0]</code>, The <code>if</code> evaluates per item.
                 If false, the item is dropped completely. Output length is $\le$ input length.
               </p>
             </div>
             <div className="rounded-lg bg-muted p-3">
               <strong className="text-foreground font-mono">2. Leading Ternary (Transforming):</strong>
               <p className="mt-1">
-                <code>[&apos;even&apos; if x % 2 == 0 else &apos;odd&apos; for x in nums]</code> — The ternary
+                <code>[&apos;even&apos; if x % 2 == 0 else &apos;odd&apos; for x in nums]</code>, The ternary
                 computes a substitute for every single element. Output length equals input length.
               </p>
             </div>
@@ -691,7 +690,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
         </div>
 
         <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-          Avoid these 6 common traps—from the misplaced filter syntax error to the dangerous 2D
+          Avoid these 6 common traps, from the misplaced filter syntax error to the dangerous 2D
           reference aliasing multiplier.
         </p>
 
@@ -1050,14 +1049,14 @@ inverted_index = {
             </h3>
             <div className="space-y-1.5 font-mono text-xs text-muted-foreground">
               {(enriched.cheat_sheet_reference || [
-                "[expr for item in iterable] — Standard list comprehension.",
-                "[expr for item in iterable if cond] — Filtered list comprehension.",
-                "[a if cond else b for item in iterable] — Conditional value transformation.",
-                "{expr for item in iterable} — Set comprehension (deduplicated).",
-                "{k: v for item in iterable} — Dict comprehension.",
-                "(expr for item in iterable) — Lazy generator expression (O(1) memory).",
-                "[item for row in matrix for item in row] — Flatten 2D matrix.",
-                "[[0 for _ in range(cols)] for _ in range(rows)] — Independent 2D grid initialization.",
+                "[expr for item in iterable], Standard list comprehension.",
+                "[expr for item in iterable if cond], Filtered list comprehension.",
+                "[a if cond else b for item in iterable], Conditional value transformation.",
+                "{expr for item in iterable}, Set comprehension (deduplicated).",
+                "{k: v for item in iterable}, Dict comprehension.",
+                "(expr for item in iterable), Lazy generator expression (O(1) memory).",
+                "[item for row in matrix for item in row], Flatten 2D matrix.",
+                "[[0 for _ in range(cols)] for _ in range(rows)], Independent 2D grid initialization.",
               ]).map((cs: string, i: number) => (
                 <div key={i} className="rounded bg-muted p-1.5">
                   {cs}

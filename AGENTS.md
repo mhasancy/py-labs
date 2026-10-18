@@ -2,13 +2,13 @@
 
 # This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+This version has breaking changes, APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+This block is written and re-added by `next dev`, verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 
-# PyLabs — v1.9 security and operations invariants
+# PyLabs, v1.9 security and operations invariants
 
 This is the operating manual for the hardened source release. The implementation record is docs/SECURITY_AUDIT_SUMMARY.md; deployment acceptance is docs/DEPLOYMENT_CHECKLIST.md. The original 42/100 audit remains a historical baseline, not a passing launch certificate.
 
@@ -99,6 +99,11 @@ This is the operating manual for the hardened source release. The implementation
 - Colour: choose the family by meaning (primary, success, warning, danger, highlight, info), then the step by job (bg-X solid, text-X-foreground on it, text-X-text coloured text, bg-X-subtle tint, border-X-border). Neutrals are background, muted, card, popover, border, border-subtle, foreground, muted-foreground. Code text uses text-syn-*.
 - Never write a colour value, a Tailwind default-palette class (bg-slate-100, text-emerald-600, bg-white), an opacity modifier on a colour token (bg-primary/10; bg-scrim is the one exception), a dark: colour class, or a pixel text size (text-[11px]). tests/theme-tokens.test.ts fails on each.
 - Colour values exist only in src/app/globals.css. A new colour or a new strength is a new named token in both :root and .dark and needs owner approval; do not edit token values to restyle one screen.
+
+## Icons and punctuation (notice for all AI agents)
+
+- Never use the lucide `Sparkles` icon (the AI-sparkle glyph), or any similar sparkle/stars/magic-wand SVG, anywhere in the UI, content or docs. It reads as generic AI decoration. Pick the icon that names the thing: `Rocket` for new features, `Zap` for XP, `Target` for challenges, `Layers` for tiers or flashcards, `GraduationCap` for beginner level, `Search` for lookups, and so on.
+- Never write an em dash (U+2014, including its JSON escape) in code, UI copy, content, comments or docs. Use a comma, colon, period or parentheses. Use `-` for an empty table or placeholder cell.
 
 ## Branches
 

@@ -4,24 +4,27 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import {
   BookOpen,
+  Camera,
   CheckCircle2,
   ChevronDown,
   Clock,
   Code2,
+  Database,
   GraduationCap,
   HardDrive,
   HelpCircle,
   Keyboard,
   Layers,
+  Lightbulb,
+  MessageSquare,
   Play,
+  Rocket,
   Search,
   ShieldCheck,
-  Sparkles,
+  Smartphone,
   Trophy,
-  Zap,
   Type,
-  MessageSquare,
-  Lightbulb,
+  Zap,
 } from "lucide-react";
 import { Badge, Button, ButtonLink, Card, Progress } from "@/components/ui";
 import { FAQ_ITEMS } from "@/lib/faq";
@@ -85,7 +88,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
       {
         id: "getting-started",
         title: "1. Getting Started & Account Creation",
-        icon: Sparkles,
+        icon: Rocket,
         badge: "Basics",
         description:
           "Learn how PyLabs works, how to create an ID without mandatory email, and how to configure your profile.",
@@ -535,7 +538,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                   <div className="flex items-center justify-between border-b border-border-subtle pb-3">
                     <div className="flex items-center gap-2.5">
                       <div className="flex size-9 items-center justify-center rounded-xl bg-success-subtle text-success-text">
-                        <Sparkles size={18} />
+                        <BookOpen size={18} />
                       </div>
                       <div>
                         <h4 className="font-bold text-foreground text-sm">Worked Examples</h4>
@@ -753,7 +756,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
               <div className="rounded-xl border border-border bg-muted p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <h4 className="font-semibold text-foreground text-sm flex items-center gap-2">
-                    <Sparkles size={16} className="text-primary-text" />
+                    <Smartphone size={16} className="text-primary-text" />
                     Verified Mobile Phone
                   </h4>
                   <Badge tone="good" className="text-3xs">+10 XP</Badge>
@@ -861,7 +864,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
               <div className="rounded-xl border border-border bg-muted p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <h4 className="font-semibold text-foreground text-sm flex items-center gap-2">
-                    <Sparkles size={16} className="text-success-text" />
+                    <Database size={16} className="text-success-text" />
                     Dual-Layer Persistence
                   </h4>
                   <Badge tone="good" className="text-3xs">Instant &amp; Synced</Badge>
@@ -913,7 +916,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
               <div className="rounded-xl border border-border bg-muted p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <h4 className="font-semibold text-foreground text-sm flex items-center gap-2">
-                    <Sparkles size={16} className="text-primary-text" />
+                    <Camera size={16} className="text-primary-text" />
                     Screenshot Attachment &amp; Paste
                   </h4>
                   <Badge tone="neutral" className="text-3xs">Visual Proof</Badge>
@@ -1011,7 +1014,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                   aria-live="polite"
                   className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2.5 py-0.5 text-xs font-semibold text-success-text animate-in fade-in"
                 >
-                  <Sparkles size={12} /> +{xpNotice} XP earned!
+                  <Zap size={12} /> +{xpNotice} XP earned!
                 </span>
               ) : (
                 <span className="text-muted-foreground">

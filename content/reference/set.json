@@ -15,7 +15,7 @@
           "desc": "The hashable object to add to the set."
         }
       ],
-      "returns": "<code>None</code> — the set is mutated in place.",
+      "returns": "<code>None</code>, the set is mutated in place.",
       "example": "tags = {\"python\", \"coding\"}\ntags.add(\"backend\")\ntags.add(\"python\")\nprint(sorted(tags))",
       "output": "['backend', 'coding', 'python']",
       "notes": [
@@ -35,7 +35,7 @@
       "summary": "Remove all elements from the set.",
       "description": "<p><code>set.clear()</code> removes every element from the set in place, leaving an empty set.</p>",
       "params": [],
-      "returns": "<code>None</code> — the set is cleared in place.",
+      "returns": "<code>None</code>, the set is cleared in place.",
       "example": "active_users = {\"user_1\", \"user_2\", \"user_3\"}\nactive_users.clear()\nprint(\"Contents:\", active_users)\nprint(\"Length:\", len(active_users))",
       "output": "Contents: set()\nLength: 0",
       "notes": [
@@ -102,7 +102,7 @@
           "desc": "One or more sets or iterables containing elements to strip from the set."
         }
       ],
-      "returns": "<code>None</code> — modifies the set in place.",
+      "returns": "<code>None</code>, modifies the set in place.",
       "example": "inventory = {\"apple\", \"banana\", \"cherry\", \"date\"}\nout_of_stock = {\"banana\", \"date\"}\ninventory.difference_update(out_of_stock)\nprint(sorted(inventory))",
       "output": "['apple', 'cherry']",
       "notes": [
@@ -126,7 +126,7 @@
           "desc": "The element to remove."
         }
       ],
-      "returns": "<code>None</code> — modifies the set in place.",
+      "returns": "<code>None</code>, modifies the set in place.",
       "example": "permissions = {\"read\", \"write\"}\npermissions.discard(\"write\")\npermissions.discard(\"admin\")\nprint(sorted(permissions))",
       "output": "['read']",
       "notes": [
@@ -174,7 +174,7 @@
           "desc": "One or more iterables to intersect with."
         }
       ],
-      "returns": "<code>None</code> — modifies the set in place.",
+      "returns": "<code>None</code>, modifies the set in place.",
       "example": "skills = {\"Python\", \"SQL\", \"HTML\", \"CSS\"}\nrequired = {\"Python\", \"SQL\", \"Docker\"}\nskills.intersection_update(required)\nprint(sorted(skills))",
       "output": "['Python', 'SQL']",
       "notes": [
@@ -289,7 +289,7 @@
           "desc": "The element to remove."
         }
       ],
-      "returns": "<code>None</code> — modifies the set in place.",
+      "returns": "<code>None</code>, modifies the set in place.",
       "example": "fruits = {\"apple\", \"banana\", \"cherry\"}\nfruits.remove(\"banana\")\nprint(sorted(fruits))",
       "output": "['apple', 'cherry']",
       "notes": [
@@ -337,7 +337,7 @@
           "desc": "An iterable to compute symmetric difference against."
         }
       ],
-      "returns": "<code>None</code> — modifies the set in place.",
+      "returns": "<code>None</code>, modifies the set in place.",
       "example": "data = {\"a\", \"b\", \"c\"}\ndata.symmetric_difference_update({\"b\", \"c\", \"d\"})\nprint(sorted(data))",
       "output": "['a', 'd']",
       "notes": [
@@ -385,7 +385,7 @@
           "desc": "One or more iterables containing elements to insert."
         }
       ],
-      "returns": "<code>None</code> — modifies the set in place.",
+      "returns": "<code>None</code>, modifies the set in place.",
       "example": "tags = {\"python\"}\ntags.update([\"fastapi\", \"django\"], {\"docker\", \"python\"})\nprint(sorted(tags))",
       "output": "['django', 'docker', 'fastapi', 'python']",
       "notes": [

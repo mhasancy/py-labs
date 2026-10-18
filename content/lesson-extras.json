@@ -34,15 +34,15 @@
     ],
     "docs": [
       {
-        "label": "Python 3 Official Tutorial — Input and Output",
+        "label": "Python 3 Official Tutorial, Input and Output",
         "url": "https://docs.python.org/3/tutorial/inputoutput.html"
       },
       {
-        "label": "PEP 3105 — Make print a Function",
+        "label": "PEP 3105, Make print a Function",
         "url": "https://peps.python.org/pep-3105/"
       },
       {
-        "label": "Python Documentation — builtins.print()",
+        "label": "Python Documentation, builtins.print()",
         "url": "https://docs.python.org/3/library/functions.html#print"
       }
     ]
@@ -82,15 +82,15 @@
     ],
     "docs": [
       {
-        "label": "PEP 8 — Style Guide for Python Code",
+        "label": "PEP 8, Style Guide for Python Code",
         "url": "https://peps.python.org/pep-0008/"
       },
       {
-        "label": "PEP 257 — Docstring Conventions",
+        "label": "PEP 257, Docstring Conventions",
         "url": "https://peps.python.org/pep-0257/"
       },
       {
-        "label": "Python Lexical Analysis — Indentation Reference",
+        "label": "Python Lexical Analysis, Indentation Reference",
         "url": "https://docs.python.org/3/reference/lexical_analysis.html#indentation"
       }
     ]
@@ -130,15 +130,15 @@
     ],
     "docs": [
       {
-        "label": "Python 3 Official Tutorial — Variables & Types",
+        "label": "Python 3 Official Tutorial, Variables & Types",
         "url": "https://docs.python.org/3/tutorial/introduction.html#using-python-as-a-calculator"
       },
       {
-        "label": "PEP 591 — Adding a Final Qualifier to typing",
+        "label": "PEP 591, Adding a Final Qualifier to typing",
         "url": "https://peps.python.org/pep-0591/"
       },
       {
-        "label": "Python Data Model — Objects, values, and types",
+        "label": "Python Data Model, Objects, values, and types",
         "url": "https://docs.python.org/3/reference/datamodel.html#objects-values-and-types"
       }
     ]
@@ -178,15 +178,15 @@
     ],
     "docs": [
       {
-        "label": "Python 3 Official Tutorial — Numbers & Conversions",
+        "label": "Python 3 Official Tutorial, Numbers & Conversions",
         "url": "https://docs.python.org/3/tutorial/introduction.html#numbers"
       },
       {
-        "label": "Python Library — Numeric Types (int, float, complex)",
+        "label": "Python Library, Numeric Types (int, float, complex)",
         "url": "https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex"
       },
       {
-        "label": "Python decimal Module — Floating Point Arithmetic",
+        "label": "Python decimal Module, Floating Point Arithmetic",
         "url": "https://docs.python.org/3/library/decimal.html"
       }
     ]
@@ -226,15 +226,15 @@
     ],
     "docs": [
       {
-        "label": "Python 3 Official Reference — Expressions & Operators",
+        "label": "Python 3 Official Reference, Expressions & Operators",
         "url": "https://docs.python.org/3/reference/expressions.html"
       },
       {
-        "label": "Python Library — operator Standard Module",
+        "label": "Python Library, operator Standard Module",
         "url": "https://docs.python.org/3/library/operator.html"
       },
       {
-        "label": "Python Data Model — Special Method Names (Dunders)",
+        "label": "Python Data Model, Special Method Names (Dunders)",
         "url": "https://docs.python.org/3/reference/datamodel.html#special-method-names"
       }
     ]
@@ -1314,11 +1314,11 @@
     ],
     "docs": [
       {
-        "label": "Python 3 Official Tutorial — Reading and Writing Files",
+        "label": "Python 3 Official Tutorial, Reading and Writing Files",
         "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"
       },
       {
-        "label": "Python Documentation — io module",
+        "label": "Python Documentation, io module",
         "url": "https://docs.python.org/3/library/io.html"
       }
     ]
@@ -1358,11 +1358,11 @@
     ],
     "docs": [
       {
-        "label": "Python Documentation — pathlib module",
+        "label": "Python Documentation, pathlib module",
         "url": "https://docs.python.org/3/library/pathlib.html"
       },
       {
-        "label": "Python 3 Official Tutorial — Reading and Writing Files",
+        "label": "Python 3 Official Tutorial, Reading and Writing Files",
         "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"
       }
     ]
@@ -1402,11 +1402,11 @@
     ],
     "docs": [
       {
-        "label": "Python Documentation — csv module",
+        "label": "Python Documentation, csv module",
         "url": "https://docs.python.org/3/library/csv.html"
       },
       {
-        "label": "RFC 4180 — Common Format for CSV Files",
+        "label": "RFC 4180, Common Format for CSV Files",
         "url": "https://www.rfc-editor.org/rfc/rfc4180"
       }
     ]
@@ -1446,11 +1446,11 @@
     ],
     "docs": [
       {
-        "label": "Python Documentation — json module",
+        "label": "Python Documentation, json module",
         "url": "https://docs.python.org/3/library/json.html"
       },
       {
-        "label": "RFC 8259 — The JSON Data Interchange Format",
+        "label": "RFC 8259, The JSON Data Interchange Format",
         "url": "https://www.rfc-editor.org/rfc/rfc8259"
       }
     ]
@@ -1490,11 +1490,11 @@
     ],
     "docs": [
       {
-        "label": "Python Documentation — Binary Sequence Types",
+        "label": "Python Documentation, Binary Sequence Types",
         "url": "https://docs.python.org/3/library/stdtypes.html#binary-sequence-types-bytes-bytearray-memoryview"
       },
       {
-        "label": "Python HOWTO — Unicode",
+        "label": "Python HOWTO, Unicode",
         "url": "https://docs.python.org/3/howto/unicode.html"
       }
     ]
@@ -1534,11 +1534,11 @@
     ],
     "docs": [
       {
-        "label": "Python Documentation — sorted()",
+        "label": "Python Documentation, sorted()",
         "url": "https://docs.python.org/3/library/functions.html#sorted"
       },
       {
-        "label": "Python Documentation — itertools",
+        "label": "Python Documentation, itertools",
         "url": "https://docs.python.org/3/library/itertools.html"
       }
     ]
@@ -1578,11 +1578,11 @@
     ],
     "docs": [
       {
-        "label": "Python Tutorial — Errors and Exceptions",
+        "label": "Python Tutorial, Errors and Exceptions",
         "url": "https://docs.python.org/3/tutorial/errors.html"
       },
       {
-        "label": "Python Documentation — Built-in Exceptions",
+        "label": "Python Documentation, Built-in Exceptions",
         "url": "https://docs.python.org/3/library/exceptions.html"
       }
     ]
@@ -1622,11 +1622,11 @@
     ],
     "docs": [
       {
-        "label": "Python Tutorial — Handling Exceptions",
+        "label": "Python Tutorial, Handling Exceptions",
         "url": "https://docs.python.org/3/tutorial/errors.html#handling-exceptions"
       },
       {
-        "label": "Python Language Reference — The try statement",
+        "label": "Python Language Reference, The try statement",
         "url": "https://docs.python.org/3/reference/compound_stmts.html#the-try-statement"
       }
     ]
@@ -1666,11 +1666,11 @@
     ],
     "docs": [
       {
-        "label": "Python Tutorial — User-defined Exceptions",
+        "label": "Python Tutorial, User-defined Exceptions",
         "url": "https://docs.python.org/3/tutorial/errors.html#user-defined-exceptions"
       },
       {
-        "label": "Python Docs — Exception Context & Chaining",
+        "label": "Python Docs, Exception Context & Chaining",
         "url": "https://docs.python.org/3/library/exceptions.html#exception-context"
       }
     ]
@@ -1710,11 +1710,11 @@
     ],
     "docs": [
       {
-        "label": "Python Language Reference — The assert statement",
+        "label": "Python Language Reference, The assert statement",
         "url": "https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement"
       },
       {
-        "label": "Python Docs — Command line -O / -OO options",
+        "label": "Python Docs, Command line -O / -OO options",
         "url": "https://docs.python.org/3/using/cmdline.html#cmdoption-O"
       }
     ]
@@ -1754,11 +1754,11 @@
     ],
     "docs": [
       {
-        "label": "Python Language Reference — The match statement",
+        "label": "Python Language Reference, The match statement",
         "url": "https://docs.python.org/3/reference/compound_stmts.html#the-match-statement"
       },
       {
-        "label": "PEP 636 — Structural Pattern Matching Tutorial",
+        "label": "PEP 636, Structural Pattern Matching Tutorial",
         "url": "https://peps.python.org/pep-0636/"
       }
     ]
@@ -1798,11 +1798,11 @@
     ],
     "docs": [
       {
-        "label": "Python Tutorial — Classes",
+        "label": "Python Tutorial, Classes",
         "url": "https://docs.python.org/3/tutorial/classes.html"
       },
       {
-        "label": "Python Docs — property()",
+        "label": "Python Docs, property()",
         "url": "https://docs.python.org/3/library/functions.html#property"
       }
     ]
@@ -1842,11 +1842,11 @@
     ],
     "docs": [
       {
-        "label": "Python Data Model — object.__init__",
+        "label": "Python Data Model, object.__init__",
         "url": "https://docs.python.org/3/reference/datamodel.html#object.__init__"
       },
       {
-        "label": "Python Data Model — object.__new__",
+        "label": "Python Data Model, object.__new__",
         "url": "https://docs.python.org/3/reference/datamodel.html#object.__new__"
       }
     ]
@@ -1886,11 +1886,11 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — classmethod()",
+        "label": "Python Docs, classmethod()",
         "url": "https://docs.python.org/3/library/functions.html#classmethod"
       },
       {
-        "label": "Python Docs — staticmethod()",
+        "label": "Python Docs, staticmethod()",
         "url": "https://docs.python.org/3/library/functions.html#staticmethod"
       }
     ]
@@ -1930,11 +1930,11 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — super()",
+        "label": "Python Docs, super()",
         "url": "https://docs.python.org/3/library/functions.html#super"
       },
       {
-        "label": "Python Tutorial — Inheritance",
+        "label": "Python Tutorial, Inheritance",
         "url": "https://docs.python.org/3/tutorial/classes.html#inheritance"
       }
     ]
@@ -1974,11 +1974,11 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — property()",
+        "label": "Python Docs, property()",
         "url": "https://docs.python.org/3/library/functions.html#property"
       },
       {
-        "label": "Python Docs — functools.cached_property",
+        "label": "Python Docs, functools.cached_property",
         "url": "https://docs.python.org/3/library/functools.html#functools.cached_property"
       }
     ]
@@ -2018,11 +2018,11 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — Data Model: Special Method Names",
+        "label": "Python Docs, Data Model: Special Method Names",
         "url": "https://docs.python.org/3/reference/datamodel.html#special-method-names"
       },
       {
-        "label": "Python Docs — repr()",
+        "label": "Python Docs, repr()",
         "url": "https://docs.python.org/3/library/functions.html#repr"
       }
     ]
@@ -2062,11 +2062,11 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — iter()",
+        "label": "Python Docs, iter()",
         "url": "https://docs.python.org/3/library/functions.html#iter"
       },
       {
-        "label": "Python Docs — enumerate()",
+        "label": "Python Docs, enumerate()",
         "url": "https://docs.python.org/3/library/functions.html#enumerate"
       }
     ]
@@ -2106,11 +2106,11 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — yield expressions",
+        "label": "Python Docs, yield expressions",
         "url": "https://docs.python.org/3/reference/expressions.html#yield-expressions"
       },
       {
-        "label": "Python Docs — next()",
+        "label": "Python Docs, next()",
         "url": "https://docs.python.org/3/library/functions.html#next"
       }
     ]
@@ -2150,11 +2150,11 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — contextlib",
+        "label": "Python Docs, contextlib",
         "url": "https://docs.python.org/3/library/contextlib.html"
       },
       {
-        "label": "Python Docs — Context Managers",
+        "label": "Python Docs, Context Managers",
         "url": "https://docs.python.org/3/reference/datamodel.html#context-managers"
       }
     ]
@@ -2194,11 +2194,11 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — itertools",
+        "label": "Python Docs, itertools",
         "url": "https://docs.python.org/3/library/itertools.html"
       },
       {
-        "label": "Python Docs — Itertools Recipes",
+        "label": "Python Docs, Itertools Recipes",
         "url": "https://docs.python.org/3/library/itertools.html#itertools-recipes"
       }
     ]
@@ -2238,11 +2238,11 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — typing",
+        "label": "Python Docs, typing",
         "url": "https://docs.python.org/3/library/typing.html"
       },
       {
-        "label": "PEP 484 — Type Hints",
+        "label": "PEP 484, Type Hints",
         "url": "https://peps.python.org/pep-0484/"
       }
     ]
@@ -2282,7 +2282,7 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — re",
+        "label": "Python Docs, re",
         "url": "https://docs.python.org/3/library/re.html"
       },
       {
@@ -2326,7 +2326,7 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — re",
+        "label": "Python Docs, re",
         "url": "https://docs.python.org/3/library/re.html"
       },
       {
@@ -2370,7 +2370,7 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — datetime",
+        "label": "Python Docs, datetime",
         "url": "https://docs.python.org/3/library/datetime.html"
       }
     ]
@@ -2410,7 +2410,7 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — strftime/strptime Behavior",
+        "label": "Python Docs, strftime/strptime Behavior",
         "url": "https://docs.python.org/3/library/datetime.html#strftime-and-strptime-behavior"
       }
     ]
@@ -2450,7 +2450,7 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — secrets Module (PEP 506)",
+        "label": "Python Docs, secrets Module (PEP 506)",
         "url": "https://docs.python.org/3/library/secrets.html"
       }
     ]
@@ -2490,7 +2490,7 @@
     ],
     "docs": [
       {
-        "label": "Python Docs — statistics Module",
+        "label": "Python Docs, statistics Module",
         "url": "https://docs.python.org/3/library/statistics.html"
       }
     ]

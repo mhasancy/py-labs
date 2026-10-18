@@ -23,7 +23,7 @@ export function UserHandle({
     handle = isPlaceholderEmail(email) ? "learner" : email;
   }
   if (!handle) {
-    return <span className="text-muted-foreground">—</span>;
+    return <span className="text-muted-foreground">-</span>;
   }
 
   const sizeClasses = {

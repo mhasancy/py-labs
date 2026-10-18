@@ -3,23 +3,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import {
-  Terminal,
-  Layers,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
-  Server,
+  BookOpen,
+  Boxes,
   Bug,
-  Lightbulb,
-  Sparkles,
-  ListChecks,
+  CheckCircle2,
+  Cpu,
   Eye,
   EyeOff,
-  Cpu,
-  Boxes,
   FileText,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  Server,
   ShieldCheck,
+  Terminal,
   Workflow,
+  Zap,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
@@ -425,7 +425,7 @@ print(calc_total(100, 0.15))   # 115.0`}
       {/* 06 / Walkthroughs */}
       <section id="walkthroughs" className="space-y-6">
         <div className="flex items-center gap-2 border-b border-border pb-3">
-          <Sparkles className="text-primary-text" size={20} />
+          <BookOpen className="text-primary-text" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-foreground">
             Tiered Code Walkthroughs &amp; Worked Examples
           </h2>
@@ -741,7 +741,7 @@ print(calc_total(100, 0.15))   # 115.0`}
             <div className="rounded-xl border border-border-subtle bg-background p-4 space-y-2">
               <span className="text-xs font-bold text-success-text">Comprehensions For Lists</span>
               <p className="text-xs text-muted-foreground">
-                If the goal is to create a list, prefer <code>[f(x) for x in it]</code> over <code>list(map(f, it))</code>—it is 15% faster and more readable.
+                If the goal is to create a list, prefer <code>[f(x) for x in it]</code> over <code>list(map(f, it))</code>, it is 15% faster and more readable.
               </p>
             </div>
             <div className="rounded-xl border border-border-subtle bg-background p-4 space-y-2">

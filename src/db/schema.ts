@@ -320,7 +320,7 @@ export const fileShares = sqliteTable(
 /**
  * One-time codes for password recovery over SMS. Only a hash of the code is
  * stored, each code is single-use and short-lived, and repeated wrong entries
- * burn the code — the same shape banks use.
+ * burn the code, the same shape banks use.
  */
 export const recoveryCodes = sqliteTable(
   "recovery_codes",

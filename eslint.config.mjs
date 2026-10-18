@@ -85,7 +85,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // OpenNext/Wrangler build output — generated, never hand-edited.
+    // OpenNext/Wrangler build output, generated, never hand-edited.
     ".open-next/**",
     ".wrangler/**",
     "runner/.wrangler/**",

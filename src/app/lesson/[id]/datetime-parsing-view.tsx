@@ -95,19 +95,19 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
 
   const parseSteps: Record<"strptime" | "isoformat" | "defensive", { label: string; code: string; desc: string; cls: string }> = {
     strptime: {
-      label: "strptime() — String to Object",
+      label: "strptime(), String to Object",
       code: 'dt = datetime.strptime("2026-09-17 18:45:00", "%Y-%m-%d %H:%M:%S")\ndt.strftime("%A, %B %d, %Y at %I:%M %p")',
       desc: "strptime (string-parse-time) decomposes a raw text string into a structured datetime object using directive codes; strftime (string-format-time) does the reverse.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     isoformat: {
-      label: "fromisoformat() — Fast ISO Parsing",
+      label: "fromisoformat(), Fast ISO Parsing",
       code: 'datetime.fromisoformat("2026-09-17T14:30:00Z")\n# 2026-09-17 14:30:00+00:00 (tz: UTC)',
       desc: "Writing manual %Y-%m-%dT%H:%M:%S%z directives is tedious. fromisoformat() parses standard ISO 8601 strings in compiled C code, with no format string needed.",
       cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     defensive: {
-      label: "try/except ValueError — Fault Tolerance",
+      label: "try/except ValueError, Fault Tolerance",
       code: 'try:\n    return datetime.strptime(cleaned, fmt).date()\nexcept ValueError:\n    continue  # try next candidate format',
       desc: "strptime() raises ValueError on any mismatch. Production pipelines wrap parsing in fallback try/except chains across multiple candidate formats.",
       cls: "border-danger-border bg-danger-subtle text-danger-text",
@@ -120,8 +120,8 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
       icon: CalendarClock,
       color: "text-primary-text",
       items: [
-        { sig: "dt.strftime(format)", desc: "Object to string — formats a datetime for display." },
-        { sig: "datetime.strptime(s, format)", desc: "String to object — parses text using a matching directive." },
+        { sig: "dt.strftime(format)", desc: "Object to string, formats a datetime for display." },
+        { sig: "datetime.strptime(s, format)", desc: "String to object, parses text using a matching directive." },
         { sig: "datetime.fromisoformat(s)", desc: "Fast, directive-free parsing of standard ISO 8601 strings." },
       ],
     },
@@ -160,7 +160,7 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
-              strptime is a translation dictionary for time: converting human date strings into computer timestamps, and vice-versa. When interacting with databases, web APIs, and CSV exports, temporal data always arrives as text — {renderCodePills("`strftime()`")} and {renderCodePills("`strptime()`")} are the two complementary functions that bridge that gap.
+              strptime is a translation dictionary for time: converting human date strings into computer timestamps, and vice-versa. When interacting with databases, web APIs, and CSV exports, temporal data always arrives as text, {renderCodePills("`strftime()`")} and {renderCodePills("`strptime()`")} are the two complementary functions that bridge that gap.
             </p>
             <p>
               {renderCodePills("`strftime(format)`")} converts a datetime object into a formatted string (object → string). {renderCodePills("`strptime(date_string, format)`")} parses an incoming text string into a structured datetime object using a matching format specification (string → object).
@@ -191,7 +191,7 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
             <Zap size={16} /> Think of it like this:
           </div>
           <p className="text-sm text-foreground leading-relaxed">
-            strftime and strptime are <strong>a translator working in two directions</strong> — one turns a structured thought into a sentence for the reader (format), and the other turns a sentence back into a structured thought for the computer (parse).
+            strftime and strptime are <strong>a translator working in two directions</strong>, one turns a structured thought into a sentence for the reader (format), and the other turns a sentence back into a structured thought for the computer (parse).
           </p>
         </div>
 
@@ -214,7 +214,7 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
           <CodeCard
             code={workedExamples[0]?.solution ||
               `from datetime import datetime\n\nraw_payload = "2026-09-17 18:45:00"\n\ndt = datetime.strptime(raw_payload, "%Y-%m-%d %H:%M:%S")\nprint("Parsed datetime object:", dt)\n\ncustom_output = dt.strftime("%A, %B %d, %Y at %I:%M %p")\nprint("Formatted for display:", custom_output)`}
-            caption="datetime_parsing_intro.py — Press 'Run Code' to execute in your browser"
+            caption="datetime_parsing_intro.py, Press 'Run Code' to execute in your browser"
             runnable={true}
             expectedOutput={workedExamples[0]?.output}
           />
@@ -258,7 +258,7 @@ export function DatetimeParsingView({ lesson }: { lesson: LessonSummary }) {
                 <Badge tone="good" className="text-3xs">Defense</Badge>
               </div>
               <p className="text-sm text-foreground leading-relaxed">
-                Raised by strptime() on any format mismatch — always catch it on untrusted input.
+                Raised by strptime() on any format mismatch, always catch it on untrusted input.
               </p>
             </div>
           </div>

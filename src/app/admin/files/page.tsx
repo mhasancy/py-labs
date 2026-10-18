@@ -93,7 +93,7 @@ export default async function AdminFilesPage() {
       </section>
 
       <div className="space-y-4">
-        {/* Cloudflare Storage Shield — compact full-width bar */}
+        {/* Cloudflare Storage Shield, compact full-width bar */}
         <Card className="border border-primary-border bg-card px-5 py-4" data-testid="card-storage-quota">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {/* Icon + title + backend */}
@@ -128,7 +128,7 @@ export default async function AdminFilesPage() {
               </div>
             </div>
 
-            {/* Quota metrics — inline */}
+            {/* Quota metrics, inline */}
             <div className="flex flex-1 flex-wrap gap-3 min-w-40">
               <div className="flex-1 min-w-[160px]">
                 <QuotaMetric
@@ -155,7 +155,7 @@ export default async function AdminFilesPage() {
           ) : null}
         </Card>
 
-        {/* Files table or empty state — full width */}
+        {/* Files table or empty state, full width */}
         {files.length ? (
           <Card className="p-5 sm:p-6">
             <div className="flex items-center gap-2">

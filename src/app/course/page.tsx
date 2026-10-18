@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Badge, ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { lessonHref } from "@/lib/lesson-url";
 import { CHEATSHEETS, LESSONS, MODULES, STATS } from "@/content";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
@@ -178,7 +179,7 @@ export default async function CoursePage() {
                   {courseModule.lessons.map((lesson, lessonIndex) => (
                     <li key={lesson.id}>
                       <Link
-                        href={`/lesson/${lesson.id}`}
+                        href={lessonHref(lesson.id)}
                         className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-primary-subtle"
                         data-testid={`link-lesson-${lesson.id}`}
                       >

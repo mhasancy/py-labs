@@ -12,6 +12,7 @@ import {
   sampleQuestions,
 } from "@/content";
 import { currentUser } from "@/lib/session";
+import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { lessonTimerOffIds } from "@/db/queries/learning";
 import { withTimerOff } from "@/lib/practice-lock";
@@ -66,7 +67,7 @@ export default async function ModuleExamPage({
     if (incompleteLessons.length > 0) {
       locked = true;
       lockedReason = `This module exam is locked. You must complete all ${courseModule.lessons.length} lessons in ${courseModule.title} before taking the exam (${courseModule.lessons.length - incompleteLessons.length}/${courseModule.lessons.length} completed).`;
-      lockedActionHref = `/lesson/${incompleteLessons[0].id}`;
+      lockedActionHref = lessonHref(incompleteLessons[0].id);
       lockedActionLabel = `Go to next lesson: ${incompleteLessons[0].title}`;
     } else if (incompleteQuizzes.length > 0) {
       locked = true;

@@ -1,4 +1,4 @@
-# API reference — v1.9
+# API reference, v1.9
 
 Audit reference: original production audit §4, §9 and §11, with learning and privacy contracts in §10. The original Markdown audit has no stable page numbers. This reference lists the implemented surface; it does not create a new third-party REST API.
 

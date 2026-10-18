@@ -157,7 +157,7 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
               What Is a Python String?
             </h3>
             <p>
-              In Python 3, a <strong className="text-foreground">string (`str`)</strong> is an ordered, immutable sequence of Unicode characters. Unlike C strings—which are null-terminated ASCII byte buffers—Python strings store their character count explicitly, can embed null bytes (<code className="text-foreground font-mono">\x00</code>), and natively represent all human writing systems and emojis through Unicode.
+              In Python 3, a <strong className="text-foreground">string (`str`)</strong> is an ordered, immutable sequence of Unicode characters. Unlike C strings, which are null-terminated ASCII byte buffers, Python strings store their character count explicitly, can embed null bytes (<code className="text-foreground font-mono">\x00</code>), and natively represent all human writing systems and emojis through Unicode.
             </p>
 
             <h3 className="text-base font-bold text-foreground pt-2">

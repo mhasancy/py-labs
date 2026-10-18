@@ -247,7 +247,7 @@ describe("ladder generator behavior", () => {
     const contentWithComment =
       "<p>Pure syntactic sugar:</p><pre><code>@announce\ndef task():\n    pass\n\n# Syntactically and semantically identical to:\ndef task():\n    pass</code></pre>";
     // Control: marked alone turns the in-code comment into a heading when the
-    // <pre> tag is glued to the closing </p> — the exact damage normalizeHtmlBlocks
+    // <pre> tag is glued to the closing </p>, the exact damage normalizeHtmlBlocks
     // prevents by giving every <pre> its own paragraph.
     expect(marked.parse(contentWithComment)).toMatch(/<h[1-6][\s>]/i);
 

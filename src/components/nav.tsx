@@ -6,23 +6,23 @@
  */
 import Link from "next/link";
 import {
-  Menu,
-  LogOut,
-  Shield,
-  HardDrive,
-  Code2,
-  TerminalSquare,
-  GraduationCap,
-  Zap,
+  Award,
   BookOpen,
-  Sparkles,
-  RotateCcw,
+  Code2,
   Compass,
   FileText,
-  Trophy,
-  Award,
+  GraduationCap,
+  HardDrive,
+  Layers,
+  LogOut,
   Medal,
+  Menu,
+  RotateCcw,
   Search,
+  Shield,
+  TerminalSquare,
+  Trophy,
+  Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
@@ -57,7 +57,7 @@ const LINK_PLAYGROUND: NavLinkItem = { href: "/playground", label: "Playground",
 const LINK_DOCS: NavLinkItem = { href: "/docs", label: "Docs", icon: Compass };
 const LINK_QUIZZES: NavLinkItem = { href: "/quizzes", label: "Quizzes", icon: BookOpen };
 const LINK_REVIEW: NavLinkItem = { href: "/review", label: "Review", icon: RotateCcw };
-const LINK_FLASHCARDS: NavLinkItem = { href: "/flashcards", label: "Flashcards", icon: Sparkles };
+const LINK_FLASHCARDS: NavLinkItem = { href: "/flashcards", label: "Flashcards", icon: Layers };
 const LINK_ACHIEVEMENTS: NavLinkItem = { href: "/achievements", label: "Achievements", icon: Medal };
 const LINK_REFERENCE: NavLinkItem = { href: "/reference", label: "Reference", icon: BookOpen };
 const LINK_CHEATSHEETS: NavLinkItem = { href: "/cheatsheets", label: "Cheat sheets", icon: FileText };
@@ -143,7 +143,7 @@ export async function Nav() {
       href: "/flashcards",
       label: "Flashcards",
       description: "Interactive bite-sized syntax memory cards",
-      iconName: "sparkles",
+      iconName: "layers",
       section: "Reinforce",
     },
   ];
