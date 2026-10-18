@@ -23,6 +23,36 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-19: Introduction lesson: no output-match notice, trade-off and fun fact kept small
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/catppuccin-theme
+- **Goal:** Stop showing "This matches the output shown in the lesson." after Run in this lesson's playground, and decide whether the lesson needs a trade-off part and a fun fact.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`: playground presets no longer carry `expectedOutput`, so `CodeCard` has nothing to compare (the notice stays in other lessons). The slow-Python myth now states the real trade-off (slower than C++, why 3D games use C++, why it rarely matters). The "Named after comedy" card is labelled "Fun fact".
+- **Rationale:** No guideline requires either section; the long section list in older log entries is the template for advanced module lessons. For grade 6 beginners an honest one-paragraph trade-off and one fun fact fit inside existing cards, so the removed full sections were not brought back.
+- **Risks:** None known beyond the lesson copy; other lessons still show the match notice by design.
+- **Rollback:** Revert the hunks in this file.
+- **Evidence:** `pnpm typecheck`, eslint on the file and `pnpm test` (987 passing) were run, and Run was clicked in the browser; not recorded in TESTING_EVIDENCE.md.
+
+## 2026-10-18: Introduction lesson teaches, not only tours (grade 6 and up)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/catppuccin-theme
+- **Goal:** The owner clarified the audience (beginners and students from grade 6) and that the lesson must make them learn, not only get interested.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`: each playground example has a "Your turn" task that asks the learner to change the code; practice questions grow from 4 to 6 (added quotes-versus-maths and the missing-quotes `NameError`), every answer says Correct or Not quite and the right option is highlighted, and the footer shows a score once all are answered; header says 6 practice questions.
+- **Rationale:** Guessing, seeing the right answer and changing code are what make the lesson stick. The new questions target the one rule the lesson keeps repeating (words need quotes). Reading level stays near grade 5, which is easy reading for grade 6 and up; the tone was not made more childish.
+- **Risks:** The score counts current answers, not first attempts. Learning gains are not measured; the CodeCard output check only applies to unedited code, so changed code from a task is never marked wrong.
+- **Rollback:** Revert the hunks in this file.
+- **Evidence:** `pnpm typecheck`, eslint on the file and `pnpm test` (987 passing) were run; not recorded in TESTING_EVIDENCE.md.
+
+## 2026-10-18: Robot board row and column numbers
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/catppuccin-theme
+- **Goal:** The owner noticed "Pi at (0, 0) / Target at (4, 0)" no longer matched anything on the board after the per-cell coordinates were removed.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`: the 5x5 board gets column numbers across the top and row numbers down the side; the status line reads "Pi: column x, row y" and "Star: column x, row y", matching the level 2 hint.
+- **Rationale:** Edge numbers keep the cells clean (the earlier per-cell labels were noise) while still letting the learner read positions off the board.
+- **Risks:** The board is about 22 px wider; at 375 px it still fits its card. Only the dark theme was viewed.
+- **Rollback:** Revert this commit.
+- **Evidence:** `pnpm typecheck`, eslint on the file and `pnpm test tests/theme-tokens.test.ts` were run; not recorded in TESTING_EVIDENCE.md.
+
 ## 2026-10-18: Introduction lesson reshaped as a motivating intro
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch feat/catppuccin-theme

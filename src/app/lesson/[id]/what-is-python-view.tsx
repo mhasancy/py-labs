@@ -27,6 +27,7 @@ import {
   ScrollText,
   ShieldAlert,
   Star,
+  Target,
   Terminal,
   Zap,
 } from "lucide-react";
@@ -48,7 +49,7 @@ const BEGINNER_PRESETS = [
     icon: Terminal,
     description: "Every coder's first program: tell Python to show a friendly message on your screen.",
     code: 'print("Hello, World!")\nprint("Welcome to your coding journey with Python!")',
-    expectedOutput: "Hello, World!\nWelcome to your coding journey with Python!",
+    task: "Change the second message so it says hello to you by name.",
   },
   {
     id: "calculator",
@@ -56,7 +57,7 @@ const BEGINNER_PRESETS = [
     icon: Zap,
     description: "Computers are lightning calculators. The last line works out how many hours are in a year.",
     code: "print(2 + 3)\nprint(10 * 5)\nprint(365 * 24)",
-    expectedOutput: "5\n50\n8760",
+    task: "Add a line that works out how many minutes are in a day.",
   },
   {
     id: "fun",
@@ -64,7 +65,7 @@ const BEGINNER_PRESETS = [
     icon: Repeat,
     description: "Multiply text strings just like numbers to repeat words in one clean line.",
     code: 'print("Python! " * 3)',
-    expectedOutput: "Python! Python! Python! ",
+    task: "Make Python print your own name 5 times.",
   },
   {
     id: "variables",
@@ -72,7 +73,7 @@ const BEGINNER_PRESETS = [
     icon: BookOpen,
     description: "A variable is a labelled box for a value. Change the name and age to yours, then press Run.",
     code: 'name = "Sam"\nage = 14\nprint("Hi", name)\nprint("Next year you will be", age + 1)',
-    expectedOutput: "Hi Sam\nNext year you will be 15",
+    task: "Add a line that prints how old you will be in 10 years.",
   },
   {
     id: "oops",
@@ -80,7 +81,7 @@ const BEGINNER_PRESETS = [
     icon: Bug,
     description: "Errors are helpful clues! Run this deliberate typo, read the hint, then change Print to lowercase print.",
     code: '# Deliberate typo: capital "Print" instead of lowercase "print"\nPrint("Hello, World!")',
-    expectedOutput: "Hello, World!",
+    task: "Once it works, delete one quote mark, run it, and read the new error.",
   },
 ];
 
@@ -193,13 +194,21 @@ const INSTINCT_QUESTIONS: {
     correctIdx: 0,
     explanation: (
       <>
-        No quotation marks means Python does the maths. With quotes it would print the text <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">2 + 3</code>.
+        With no quotation marks, Python treats <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">2 + 3</code> as maths and works it out.
       </>
     ),
   },
   {
+    id: 5,
+    title: "2. Now with quotes. What does this print?",
+    code: 'print("2 + 3")',
+    options: ["5", "2 + 3", "An error"],
+    correctIdx: 1,
+    explanation: "Quotes turn it into text, and Python shows text exactly as written. No maths happens.",
+  },
+  {
     id: 2,
-    title: "2. What does this print?",
+    title: "3. What does this print?",
     code: 'print("Hi" * 3)',
     options: ["Hi*3", "HiHiHi", "Hi 3 times"],
     correctIdx: 1,
@@ -210,8 +219,20 @@ const INSTINCT_QUESTIONS: {
     ),
   },
   {
+    id: 6,
+    title: "4. What happens when you run this?",
+    code: "print(Hello)",
+    options: ["It prints Hello", "It prints nothing", "An error"],
+    correctIdx: 2,
+    explanation: (
+      <>
+        Without quotes, Python looks for a stored value called <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">Hello</code>. There is none, so it stops with a <code className="px-1.5 py-0.5 rounded bg-primary-subtle text-primary-text font-mono text-xs font-semibold">NameError</code>. Words need quotes.
+      </>
+    ),
+  },
+  {
     id: 3,
-    title: "3. What does this program print?",
+    title: "5. What does this program print?",
     code: "x = 4\nx = x + 1\nprint(x)",
     options: ["4", "5", "x + 1"],
     correctIdx: 1,
@@ -223,7 +244,7 @@ const INSTINCT_QUESTIONS: {
   },
   {
     id: 4,
-    title: "4. Python was named after...",
+    title: "6. Python was named after...",
     code: null,
     options: ["A snake", "A comedy show", "Its inventor's pet"],
     correctIdx: 1,
@@ -250,7 +271,7 @@ const QUICK_MINDSET_MYTHS = [
   },
   {
     quote: '"Python is too slow to be useful."',
-    reply: "Python runs real AI and cloud systems. The heavy work happens in fast tools behind the scenes, and Python is the easy part you write.",
+    reply: "Python is slower than languages like C++, which is why big 3D games are built in C++. For most programs you will notice no difference, and in AI the heavy maths runs in fast tools behind the scenes. Python is the easy part you write.",
   },
 ];
 
@@ -678,7 +699,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         <p className="flex flex-wrap items-center justify-between gap-y-1 text-sm text-muted-foreground border-y border-border-subtle py-3">
           <span className="inline-flex items-center gap-1.5"><Clock size={14} className="text-primary-text" /> About 15 minutes</span>
           <span className="inline-flex items-center gap-1.5"><GraduationCap size={14} className="text-primary-text" /> Beginner friendly</span>
-          <span className="inline-flex items-center gap-1.5"><ListChecks size={14} className="text-primary-text" /> 4 practice questions, then a 15-question quiz</span>
+          <span className="inline-flex items-center gap-1.5"><ListChecks size={14} className="text-primary-text" /> 6 practice questions, then a 15-question quiz</span>
         </p>
 
       </header>
@@ -715,6 +736,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary-border transition-colors">
+            <span className="text-xs font-semibold text-primary-text">Fun fact</span>
             <h3 className="font-semibold text-foreground text-base">Named after comedy</h3>
             <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
               The name comes from the British comedy show Monty Python&apos;s Flying Circus, not from the snake. Coding should be fun.
@@ -910,13 +932,16 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           <Info size={13} className="text-primary-text shrink-0" />
           <span>{selectedPreset.description}</span>
         </p>
+        <p className="flex items-start gap-2 rounded-xl border border-primary-border bg-primary-subtle px-4 py-2.5 text-sm text-foreground">
+          <Target size={15} className="text-primary-text shrink-0 mt-0.5" />
+          <span><strong>Your turn:</strong> {selectedPreset.task}</span>
+        </p>
 
         {/* Live CodeCard Runner */}
         <div key={selectedPreset.id}>
           <CodeCard
             code={selectedPreset.code}
             caption={selectedPreset.label}
-            expectedOutput={selectedPreset.expectedOutput}
             runnable={true}
           />
           {selectedPreset.id === "oops" && (
@@ -980,7 +1005,12 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
           {/* 5x5 Board */}
           <div className="flex flex-col items-center space-y-3">
-            <div aria-hidden="true" className="grid grid-cols-5 gap-1.5 sm:gap-2 p-3 sm:p-4 rounded-2xl border border-border bg-muted w-fit">
+            {/* Column numbers across the top and row numbers down the side, so the positions below can be read off the board. */}
+            <div aria-hidden="true" className="grid grid-cols-[1rem_repeat(5,auto)] gap-1.5 sm:gap-2 p-3 sm:p-4 rounded-2xl border border-border bg-muted w-fit">
+              <span />
+              {Array.from({ length: 5 }, (_, c) => (
+                <span key={`c${c}`} className="text-center text-xs font-mono text-muted-foreground">{c}</span>
+              ))}
               {Array.from({ length: 25 }, (_, i) => {
                 const x = i % 5;
                 const y = Math.floor(i / 5);
@@ -988,8 +1018,11 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 const isGoal = currentGoal.x === x && currentGoal.y === y;
 
                 return (
+                  <React.Fragment key={i}>
+                  {x === 0 && (
+                    <span className="self-center text-xs font-mono text-muted-foreground">{y}</span>
+                  )}
                   <div
-                    key={i}
                     className={`relative flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl border text-base font-semibold transition-all ${
                       isRobot
                         ? "border-primary bg-primary text-primary-foreground shadow-md scale-105"
@@ -1013,6 +1046,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                       <Star size={18} className="text-primary-text fill-primary-text shrink-0" />
                     ) : null}
                   </div>
+                  </React.Fragment>
                 );
               })}
             </div>
@@ -1020,11 +1054,11 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             <div className="flex items-center gap-4 text-xs text-muted-foreground font-mono">
               <span role="status" aria-live="polite" className="flex items-center gap-1.5">
                 <Bot size={13} className="text-primary-text shrink-0" />
-                <span>Pi at ({botState.x}, {botState.y})</span>
+                <span>Pi: column {botState.x}, row {botState.y}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <Star size={13} className="text-primary-text fill-primary-text shrink-0" />
-                <span>Target at ({currentGoal.x}, {currentGoal.y})</span>
+                <span>Star: column {currentGoal.x}, row {currentGoal.y}</span>
               </span>
             </div>
           </div>
@@ -1330,10 +1364,11 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                       const isCorrect = oIdx === q.correctIdx;
 
                       let btnStyle = "border-border bg-card hover:border-primary-border text-foreground";
-                      if (isSelected) {
-                        btnStyle = isCorrect
-                          ? "border-success bg-success-subtle text-success-text font-semibold"
-                          : "border-danger bg-danger-subtle text-danger-text font-semibold";
+                      // After a guess, show the right answer too, so a wrong guess still teaches.
+                      if (hasAnswered && isCorrect) {
+                        btnStyle = "border-success bg-success-subtle text-success-text font-semibold";
+                      } else if (isSelected) {
+                        btnStyle = "border-danger bg-danger-subtle text-danger-text font-semibold";
                       }
 
                       return (
@@ -1353,6 +1388,9 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 {/* Instant Explanation */}
                 {hasAnswered && (
                   <p className="text-sm text-muted-foreground pt-2 border-t border-border-subtle leading-relaxed">
+                    <strong className={selectedOpt === q.correctIdx ? "text-success-text" : "text-danger-text"}>
+                      {selectedOpt === q.correctIdx ? "Correct! " : `Not quite. The answer is "${q.options[q.correctIdx]}". `}
+                    </strong>
                     {q.explanation}
                   </p>
                 )}
@@ -1363,7 +1401,9 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
 
         {/* Footer Answered Count */}
         <div className="pt-2 border-t border-border-subtle text-xs font-mono font-semibold text-foreground">
-          {answeredCount} of 4 answered
+          {answeredCount < INSTINCT_QUESTIONS.length
+            ? `${answeredCount} of ${INSTINCT_QUESTIONS.length} answered`
+            : `You got ${INSTINCT_QUESTIONS.filter((q) => quizAnswers[q.id] === q.correctIdx).length} of ${INSTINCT_QUESTIONS.length} right. Change any answer to try again.`}
         </div>
       </section>
 
