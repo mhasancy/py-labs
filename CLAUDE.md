@@ -55,6 +55,7 @@
 - Only public projected curriculum/static assets are publicly cached. Keep authenticated HTML, private files, mutations and errors private/no-store.
 - Report executed results and their scope honestly. Automated coverage, local workerd or axe results do not prove hosted capacity, regional replication, alert delivery, legal compliance or assistive-technology usability.
 - Before any work, write the list of tasks you will do in a relevant .md and update it after each finished task (see AGENTS.md "Agent task list"); pass this rule to subagents.
+- Subagent models: when spawning any subagent, set `model` to `haiku` (Haiku 5.5) whenever it is enough for the task; use `sonnet` (Sonnet 5.5) only where Haiku is not enough. Never use a pricier model, and keep subagents in default permission mode. Pass this rule to every subagent prompt so nested subagents follow it too.
 - Every session that changes files adds an entry to `docs/AGENT_LOG.md` (template inside) in the same change; results still go only to `docs/TESTING_EVIDENCE.md`.
 
 <!-- rtk-instructions v2 -->
