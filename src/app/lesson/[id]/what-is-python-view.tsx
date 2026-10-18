@@ -46,7 +46,7 @@ const BEGINNER_PRESETS = [
     id: "hello",
     label: "Hello World",
     icon: Terminal,
-    description: "The universal first step in programming: tell Python to display a friendly message on your screen.",
+    description: "Every coder's first program: tell Python to show a friendly message on your screen.",
     code: 'print("Hello, World!")\nprint("Welcome to your coding journey with Python!")',
     expectedOutput: "Hello, World!\nWelcome to your coding journey with Python!",
   },
@@ -1500,5 +1500,5 @@ const COURSE_JOURNEY = [
   { icon: Repeat, title: "Make programs decide", desc: "Ask the user questions, react with if and else, and repeat work with loops." },
   { icon: BookOpen, title: "Handle lists and text", desc: "Store many values, search and sort them, and clean up text." },
   { icon: Terminal, title: "Write your own tools", desc: "Build functions, read and save files, and design your own classes." },
-  { icon: Gamepad2, title: "Build real projects", desc: "A number guessing game, a Caesar cipher, a to-do manager and more, then a final exam for your certificate." },
+  { icon: Gamepad2, title: "Build real projects", desc: "Make a guessing game, a secret-code machine, a to-do list and more. Then pass the final exam to earn a certificate." },
 ];
