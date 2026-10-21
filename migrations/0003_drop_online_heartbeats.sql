@@ -18,12 +18,12 @@
 --     row and read one aggregate every 30 seconds, unauthenticated and
 --     unthrottled. On local SQLite that was a cheap local write. On D1 each
 --     beat is a billed remote write plus a remote read, from every tab, with no
---     upper bound on how many tabs exist — and the table is pure churn, since
+--     upper bound on how many tabs exist, and the table is pure churn, since
 --     rows older than 60 s are meaningless by construction.
 --
 -- No other feature reads this table: it was written only by the removed POST
 -- handler and read only by the removed GET handler. Dropping it therefore
--- destroys no learner data — a heartbeat row is an anonymous per-tab token and
+-- destroys no learner data, a heartbeat row is an anonymous per-tab token and
 -- a timestamp, and every row is stale within 60 seconds of being written.
 --
 -- Visible effect: the footer no longer shows a live "N online" figure. This was

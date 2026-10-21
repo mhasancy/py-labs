@@ -10,7 +10,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { lessonHref } from "@/lib/lesson-url";
+import { recordLessonProgress } from "@/lib/lesson-completion";
 import { AssessmentError, recordPractice, finalizeReview } from "@/lib/assessment";
 import { submitQuiz as submitIssuedQuiz } from "@/actions/quiz-submit";
 import type { AssessmentResult } from "@/lib/assessment-contract";
@@ -19,7 +19,7 @@ import {
   progressSchema,
 } from "@/lib/scoring";
 import type { ActionResult, ProgressSnapshot } from "@/lib/scoring";
-import { markLessonViewed, lessonTimerOffIds, logActivity, syncAchievements, saveNote, toggleBookmark, lessonsAndQuizzesComplete } from "@/db/queries/learning";
+import { lessonTimerOffIds, logActivity, syncAchievements, saveNote, toggleBookmark, lessonsAndQuizzesComplete } from "@/db/queries/learning";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { setDailyGoal } from "@/db/queries/users";
 import type { BookmarkKind } from "@/db/queries/learning";
@@ -32,7 +32,6 @@ import {
 } from "@/content";
 import {
   awardOneTimeReward,
-  recordLessonCompletionXp,
   recordExerciseAttempt,
   recordExerciseHintReveal,
   recordExerciseSolutionReveal,
@@ -42,7 +41,6 @@ import { exerciseDifficulty, findExercise, labModule } from "@/lib/exercise-proj
 import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
 import {
   ONE_TIME_REWARDS,
-  lessonCompletionXp,
   type OneTimeRewardKey,
 } from "@/lib/xp/contracts";
 
@@ -62,37 +60,9 @@ export async function touchLesson(
   if (!lesson || !courseModule)
     return { ok: false, message: "Unknown lesson." };
 
-  const becameCompleted = await markLessonViewed(
-    me.id,
-    parsed.data.lessonId,
-    parsed.data.completed,
-  );
-  // The transition above is the atomic exactly-once gate (conditional RETURNING
-  // on completed=0), so the award below runs only for the winning call.
-  // An admin-disabled timer means no lesson XP for this learner and lesson.
-  const timerOff = becameCompleted && (await lessonTimerOffIds(me.id)).includes(parsed.data.lessonId);
-  const completionAward = becameCompleted && !timerOff
-    ? await recordLessonCompletionXp(me.id, parsed.data.lessonId, lessonCompletionXp(parsed.data.lessonId))
-    : { awarded: false, xpAwarded: 0 };
-  if (becameCompleted) {
-    await logActivity(me.id, "lesson-complete", parsed.data.lessonId);
-    await syncAchievements(me.id);
-  }
-  if (parsed.data.completed) {
-    // Refresh every surface that displays lesson progress. The literal lesson
-    // path also refreshes its header badge in the same Server Action response.
-    revalidatePath(lessonHref(lesson.id));
-    revalidatePath(`/module/${courseModule.id}`);
-    revalidatePath("/course");
-    revalidatePath("/practice");
-    revalidatePath("/practice/[moduleId]", "page");
-    revalidatePath("/");
-    revalidatePath("/dashboard");
-    revalidatePath("/leaderboard");
-    revalidatePath("/achievements");
-  }
+  const xpAwarded = await recordLessonProgress(me.id, lesson.id, courseModule.id, parsed.data.completed);
   const snapshot = await progressSnapshot(me.id);
-  return { ok: true, data: { ...snapshot, xpAwarded: completionAward.xpAwarded } };
+  return { ok: true, data: { ...snapshot, xpAwarded } };
 }
 
 export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string; earnedXp?: number }>> {

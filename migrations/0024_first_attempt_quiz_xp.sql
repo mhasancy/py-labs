@@ -1,6 +1,6 @@
 -- 0024_first_attempt_quiz_xp.sql
 -- Quiz XP policy: +2 XP per correct answer, -2 XP per incorrect answer
--- (floored at zero), plus a +10 XP bonus when the attempt is perfect —
+-- (floored at zero), plus a +10 XP bonus when the attempt is perfect
 -- awarded once, on the learner's FIRST completed (verified) attempt for each
 -- scope/target. Later attempts, including improved or perfect retakes, earn
 -- nothing. Existing learners keep their already-earned XP totals: no backfill

@@ -509,7 +509,7 @@
     {
       "id": "first-program",
       "title": "Your First Python Program",
-      "summary": "Write and run your first script, master console output formatting, quote syntax, and custom separators.",
+      "summary": "Write your first real programs: make Python talk, print several things on one line, shape the output with sep and end, and fix the three most common mistakes.",
       "minutes": 15,
       "blocks": [
         {

@@ -8,14 +8,16 @@ import { revalidatePath } from "next/cache";
 import { invalidateLeaderboardCache, progressSnapshot } from "@/db/queries/analytics";
 import { isLessonCompleted, lessonTimerOffIds, syncAchievements } from "@/db/queries/learning";
 import { withTimerOff } from "@/lib/practice-lock";
-import { getModule, MODULES, exerciseIdsForModule } from "@/content";
+import { getModule, MODULES, exerciseIdsForModule, moduleForLesson } from "@/content";
+import { QUIZ_COMPLETED_LESSONS, passesLessonQuiz, recordLessonProgress } from "@/lib/lesson-completion";
 
 export async function beginQuiz(scope:AssessmentScope,targetId:string):Promise<ActionResult<IssuedAssessment>> {
   const user=await currentUser();
   if(!user) return {ok:false,message:"Sign in to save an assessment."};
   if(!await enforceRateLimit("learning", String(user.id))) return {ok:false,message:"Too many learning updates. Please try again later."};
   if (scope === "lesson") {
-    if (!await isLessonCompleted(user.id, targetId)) {
+    // Quiz-completed lessons have no complete button, so their quiz is open.
+    if (!QUIZ_COMPLETED_LESSONS.has(targetId) && !await isLessonCompleted(user.id, targetId)) {
       return { ok: false, message: "You must complete the lesson before attempting its quiz." };
     }
   } else if (scope === "module") {
@@ -65,6 +67,9 @@ export async function submitQuiz(input:unknown):Promise<ActionResult<AssessmentR
   if(!await enforceRateLimit("learning", String(user.id))) return {ok:false,message:"Too many learning updates. Please try again later."};
   try {
     const result=await finalizeQuizAttempt(user.id,input);
+    const courseModule=result.scope==="lesson"&&result.targetId&&QUIZ_COMPLETED_LESSONS.has(result.targetId)?moduleForLesson(result.targetId):undefined;
+    // Like achievements, a failed completion cannot roll back the committed attempt; a replayed submit retries it.
+    if(courseModule&&passesLessonQuiz(result.score,result.total)) { try { await recordLessonProgress(user.id,result.targetId!,courseModule.id,true); } catch { console.error("assessment.lesson-complete.failed"); } }
     invalidateLeaderboardCache();
     // Achievement failure cannot roll back an already committed assessment.
     try { await syncAchievements(user.id); } catch { console.error("assessment.achievements.failed"); }

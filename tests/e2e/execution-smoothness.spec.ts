@@ -127,14 +127,14 @@ test("lesson code cards preserve their output node and publish an exact large tr
 test("an exercise is runnable while its completed result is still being saved", async ({ page }) => {
   test.setTimeout(PYTHON_TIMEOUT * 2);
   await signUp(page, uniqueUsername("smoothsave"), GOOD_PASSWORD);
-  await page.goto("/lesson/first-program");
-  const exercise = page.locator("#exercise-first-program");
-  const source = 'print("red", "green", "blue", sep=" | ")\n# ASYNC_EXECUTION_UI\n';
+  await page.goto("/lesson/syntax-comments");
+  const exercise = page.locator("#exercise-syntax-comments");
+  const source = 'if True:\n    print("Indented correctly")\n# ASYNC_EXECUTION_UI\n';
   await replaceSource(exercise, source);
   let release: () => void = () => {};
   const pendingDelivery = new Promise<void>((resolve) => { release = resolve; });
   let persisted = false;
-  await page.route("**/lesson/first-program", async (route) => {
+  await page.route("**/lesson/syntax-comments", async (route) => {
     const request = route.request();
     if (request.method() !== "POST" || !request.headers()["next-action"] || !request.postData()?.includes("ASYNC_EXECUTION_UI")) {
       await route.continue(); return;
@@ -151,7 +151,7 @@ test("an exercise is runnable while its completed result is still being saved", 
     await expect.poll(() => persisted, { timeout: 30_000 }).toBe(true);
     await expect(exercise.getByTestId("button-check")).toBeEnabled();
     await expect(exercise.getByTestId("button-stop")).toBeDisabled();
-    await expect.poll(() => exercise.getByTestId("text-output").textContent()).toBe("red | green | blue\n");
+    await expect.poll(() => exercise.getByTestId("text-output").textContent()).toBe("Indented correctly\n");
     // A second execution must not wait behind a pending save of the first one.
     await replaceSource(exercise, 'print("SECOND EXECUTION")\n');
     await exercise.getByTestId("button-check").click();
