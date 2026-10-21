@@ -1,10 +1,10 @@
 {
   "first-program": {
     "learn": [
-      "Clean print() Syntax",
-      "sep & end Control",
-      "Escape Sequences",
-      "Stream Buffering"
+      "Show text with print()",
+      "Run lines in order",
+      "Change gaps with sep and end",
+      "Find and fix errors"
     ],
     "explore": [
       {

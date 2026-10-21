@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { FULL_LESSONS as LESSONS } from "../helpers/lessons";
 import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 
-const lesson = LESSONS.find(item => item.id === "first-program")!;
+const lesson = LESSONS.find(item => item.id === "syntax-comments")!;
 const quizPath = `/quiz/${lesson.id}`;
 
 /**

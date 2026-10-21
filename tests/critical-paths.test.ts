@@ -116,6 +116,24 @@ describe("complete critical application paths", () => {
     expect(await session.currentUser()).toBeNull();
   }, 30_000);
 
+  it("completes a quiz-completed lesson only by passing its quiz, and keeps the lock for other lessons", async () => {
+    const user = await signup("quizdone");
+    expect((await quizzes.beginQuiz("lesson", "syntax-comments")).ok).toBe(false);
+    // A failing attempt answers a valid wrong option for every question.
+    const failing = await quizzes.beginQuiz("lesson", "first-program");
+    if (!failing.ok || !failing.data) throw new Error("Expected issued lesson attempt");
+    const wrong = correctSelections(failing.data.attemptId).map((s) => {
+      const answer = Number(s.chosenOptionId.split(":").pop());
+      return { ...s, chosenOptionId: optionId(s.questionId, answer === 0 ? 1 : 0) };
+    });
+    expect((await learn.submitQuiz({ attemptId: failing.data.attemptId, selections: wrong })).ok).toBe(true);
+    expect((await queries.progressSnapshot(user.id)).lessons["first-program"]?.completed).toBeFalsy();
+    const passing = await quizzes.beginQuiz("lesson", "first-program");
+    if (!passing.ok || !passing.data) throw new Error("Expected issued lesson attempt");
+    expect((await learn.submitQuiz({ attemptId: passing.data.attemptId, selections: correctSelections(passing.data.attemptId) })).ok).toBe(true);
+    expect((await queries.progressSnapshot(user.id)).lessons["first-program"]?.completed).toBe(true);
+  }, 30_000);
+
   it("uploads bytes, grants a recipient, downloads with authorization, and immediately revokes access", async () => {
     const recipient = await signup("flowfriend");
     const owner = await signup("flowowner");

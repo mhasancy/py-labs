@@ -1,9 +1,12 @@
+import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
 import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
 import { QuizRunner } from "@/components/quiz-runner";
-import { LESSONS, getLesson, loadLesson, moduleForLesson } from "@/content";
+import { LESSONS, getLesson, loadLesson, moduleForLesson, nextLesson, previousLesson } from "@/content";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ButtonLink } from "@/components/ui";
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
@@ -40,7 +43,11 @@ export default async function LessonQuizPage({
   const user = await currentUser();
   const snapshot = user ? await progressSnapshot(user.id) : null;
   const best = snapshot?.quizzes[`lesson:${lesson.id}`] ?? null;
-  const lessonCompleted = Boolean(snapshot?.lessons[lesson.id]?.completed);
+  // Quiz-completed lessons have no complete button: the quiz itself completes them.
+  const lessonCompleted = QUIZ_COMPLETED_LESSONS.has(lesson.id) || Boolean(snapshot?.lessons[lesson.id]?.completed);
+
+  const prev = previousLesson(lesson.id);
+  const next = nextLesson(lesson.id);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -75,6 +82,35 @@ export default async function LessonQuizPage({
         lessonCompleted={lessonCompleted}
         lessonUrl={lessonHref(lesson.id)}
       />
+    <nav
+        aria-label="Quiz navigation"
+        className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"
+      >
+        {prev ? (
+          <ButtonLink href={`/quiz/${prev.id}`} variant="outline" className="max-w-[45%]" data-testid="button-prev-quiz">
+            <ArrowLeft size={16} className="shrink-0" />
+            <span className="truncate">Previous quiz: {prev.title}</span>
+          </ButtonLink>
+        ) : (
+          <span />
+        )}
+        <ButtonLink href={lessonHref(lesson.id)} variant="outline" data-testid="button-back-to-lesson">
+          Back to lesson
+        </ButtonLink>
+        {next ? (
+          <ButtonLink href={`/quiz/${next.id}`} className="max-w-[45%]" data-testid="button-next-quiz">
+            <span className="truncate">Next quiz: {next.title}</span>
+            <ArrowRight size={16} className="shrink-0" />
+          </ButtonLink>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <ButtonLink href={lessonHref(next.id)} variant="outline" className="basis-full justify-center" data-testid="button-next-lesson">
+            Next lesson: {next.title}
+          </ButtonLink>
+        ) : null}
+      </nav>
     </div>
   );
 }

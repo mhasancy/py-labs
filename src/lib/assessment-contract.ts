@@ -23,6 +23,8 @@ export type AssessmentResult = {
   xpEarned: number | null;
   answers: { questionId: string; chosen: number; correct: boolean }[];
   questions: QuizQuestion[];
+  /** Server-owned target of the finalized attempt (absent on results built elsewhere). */
+  scope?: AssessmentScope; targetId?: string;
 };
 export function publicQuestion(question: QuizQuestion): PublicQuestion {
   const { id, q, options, difficulty, kind } = question;

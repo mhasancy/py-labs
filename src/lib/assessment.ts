@@ -74,7 +74,7 @@ export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<A
   if (questions.length !== (JSON.parse(issued.questions_json) as string[]).length || !questions.length) throw new Error("Assessment snapshot incomplete");
   const scored = scoreSelections(questions,parsed.data.selections);
   const existing = await storedResult(userId,issued.id,questions);
-  if (existing) return existing;
+  if (existing) return {...existing,scope:issued.scope,targetId:issued.target_id};
   const stamp = Date.now();
   if (issued.expires_at <= stamp) throw new AssessmentError("This attempt expired. Start a fresh attempt.");
   // Snapshot keys remain authoritative across curriculum deployments. Record the
@@ -105,7 +105,7 @@ export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<A
   if (issued.scope !== "lesson") await queueExamReviewCards(userId,scored.answers);
   const result = await storedResult(userId,issued.id,questions);
   if (!result) throw new AssessmentError("This attempt could not be finalized. Start a fresh attempt.");
-  return result;
+  return {...result,scope:issued.scope,targetId:issued.target_id};
 }
 async function storedResult(userId:number,attemptId:string,questions:QuizQuestion[]):Promise<AssessmentResult|undefined> {
   const row = await rawGet<{score:number;total:number;seconds:number;answers:string;xp_earned:number|null}>("SELECT score,total,seconds,answers,xp_earned FROM quiz_attempts WHERE issued_attempt_id=? AND user_id=? AND verified=1",attemptId,userId);

@@ -14,8 +14,9 @@ import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 // Pyodide is downloaded and booted in the browser the first time Python runs.
 const PYTHON_TIMEOUT = 180_000;
 
-const LESSON = "/lesson/first-program";
-const QUIZ_LENGTH = LESSONS.find((lesson) => lesson.id === "first-program")!.quiz.length;
+// first-program is content-only (its quiz completes it), so the interactive lesson flow is tested on the next lesson.
+const LESSON = "/lesson/syntax-comments";
+const QUIZ_LENGTH = LESSONS.find((lesson) => lesson.id === "syntax-comments")!.quiz.length;
 
 /** Starts the lesson quiz and answers every question with the same option. */
 async function playQuiz(page: Page, option = 0): Promise<void> {
@@ -49,7 +50,7 @@ test("a lesson page carries the whole lesson without an account", async ({
     `/signin?next=${encodeURIComponent(LESSON)}`,
   );
   // Prev and next move through the 29 lessons in course order; the first lesson
-  // has no previous one, so this second lesson is the one that has both.
+  // has no previous one, so a later lesson has both.
   await expect(page.getByTestId("button-prev-lesson")).toBeVisible();
   await expect(page.getByTestId("button-next-lesson")).toBeVisible();
 
@@ -70,7 +71,7 @@ test("lesson practice uses the interactive coding workflow", async ({
   await expect(page.getByTestId("button-reveal-answer")).toHaveCount(0);
 
   await expect(page.getByRole("region", { name: "Practice exercise" })).toBeVisible();
-  const exercise = page.locator("#exercise-first-program");
+  const exercise = page.locator("#exercise-syntax-comments");
   await expect(exercise.getByTestId("button-check")).toBeVisible();
   await expect(exercise.getByTestId("button-hint")).toBeVisible();
   await expect(exercise.getByText("Reset code")).toBeVisible();
@@ -310,7 +311,7 @@ test("coding practice runs Python and persists self-reported completion without 
   await signUp(page, uniqueUsername("exercise"), GOOD_PASSWORD);
   await page.goto(LESSON);
 
-  const exercise = page.locator("#exercise-first-program");
+  const exercise = page.locator("#exercise-syntax-comments");
   await expect(exercise).toContainText("Not passed yet");
 
   // Hints are handed out one at a time, and the solution only unlocks once they
@@ -328,15 +329,15 @@ test("coding practice runs Python and persists self-reported completion without 
   // Typing into CodeMirror character by character is slow and flaky; its own API
   // is the supported way to replace the document.
   await page.waitForFunction(() =>
-    Boolean(document.querySelector("#exercise-first-program .CodeMirror")),
+    Boolean(document.querySelector("#exercise-syntax-comments .CodeMirror")),
   );
   await page.evaluate(() => {
     const host = document.querySelector(
-      "#exercise-first-program .CodeMirror",
+      "#exercise-syntax-comments .CodeMirror",
     ) as unknown as {
       CodeMirror: { setValue: (value: string) => void };
     };
-    host.CodeMirror.setValue('print("red", "green", "blue", sep=" | ")\n');
+    host.CodeMirror.setValue('if True:\n    print("Indented correctly")\n');
   });
 
   await page.getByTestId("button-check").click();
@@ -347,7 +348,7 @@ test("coding practice runs Python and persists self-reported completion without 
   // Practice completion persists, but browser output never earns assessment XP.
   await expect(exercise).toContainText("does not award assessment XP");
   await page.reload();
-  await expect(page.locator("#exercise-first-program")).toContainText("Practice complete");
+  await expect(page.locator("#exercise-syntax-comments")).toContainText("Practice complete");
 });
 
 test("a note is saved against the lesson and found again in the notebook", async ({

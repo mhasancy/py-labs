@@ -36,6 +36,7 @@ import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientExercise } from "@/lib/exercise-projection";
 import { lessonHref, lessonSlug } from "@/lib/lesson-url";
+import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
 
 /**
  * All 29 lessons are known at build time, so they are pre-rendered as static
@@ -144,7 +145,9 @@ export default async function LessonPage({
   const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
   if (!lesson || !courseModule) notFound();
 
-  const user = await currentUser();
+  // Content-only lessons read no learner data: the quiz and the lab are separate pages.
+  const contentOnly = QUIZ_COMPLETED_LESSONS.has(lesson.id);
+  const user = contentOnly ? null : await currentUser();
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
   const lessonState = progress.lessons[lesson.id];
   const exerciseState = progress.exercises[lesson.id];
@@ -250,12 +253,13 @@ export default async function LessonPage({
           <BespokeView lesson={summary} />
         </div>
 
-        {lesson.practice ? (
+        {lesson.practice && !contentOnly ? (
           <div className="mt-12">
             <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
           </div>
         ) : null}
 
+        {contentOnly ? null : (<>
         <NoteEditor
           lessonId={lesson.id}
           initialNote={initialNote}
@@ -285,6 +289,7 @@ export default async function LessonPage({
             (item) => progress.lessons[item.id]?.completed,
           ).length}
         />
+        </>)}
 
         {outro}
 
