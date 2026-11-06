@@ -39,7 +39,7 @@ Run the gates that match your change. The full list is in AGENTS.md, [Release an
 ## Conventions the tooling enforces
 
 - TypeScript runs in `strict` mode. `pnpm typecheck` also checks the Worker types through `tsconfig.worker.json`.
-- ESLint must report zero warnings. The type-aware promise rules in `eslint.config.mjs` (`no-floating-promises`, `no-misused-promises`, `await-thenable`, `require-await`) catch a missing `await` on the async data layer.
+- `vp lint` (Oxlint) must report zero warnings. The type-aware promise rules in the `lint` block of `vite.config.ts` (`no-floating-promises`, `no-misused-promises`, `await-thenable`, `require-await`) catch a missing `await` on the async data layer.
 - The coverage gate requires 70% lines, functions and statements, 60% branches and 95% for every metric in the password module. Do not lower thresholds or exclude files to pass; see [COVERAGE_POLICY.md](../docs/COVERAGE_POLICY.md).
 - `pnpm test:security` and `pnpm test:integration` run named file lists in `package.json`. Add a new security or integration test file to that list, or CI will not run it in that gate.
 - No formatter is configured. `.editorconfig` sets UTF-8, LF line endings, final newlines and indentation for editors; beyond that, match the surrounding style and do not reformat lines your change does not touch.

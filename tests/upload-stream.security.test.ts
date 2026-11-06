@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi } from "vite-plus/test";
 import { boundedUploadStream } from "@/lib/upload-stream";
 
 function body(value: string) { return new Blob([value]).stream(); }

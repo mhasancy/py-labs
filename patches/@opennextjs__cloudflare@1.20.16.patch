@@ -1,5 +1,5 @@
 diff --git a/dist/cli/build/build.js b/dist/cli/build/build.js
-index ff65e677da64fc73cb245ac83aad102afd5fb9ea..7235ee16cdd92f9bcae0d835a79f869ba11d6626 100644
+index 5f376b79e4ee23c8f5f9578fa420ae7cdcc9cf84..cf1ddc9de3ea8071868f456a7038b2d669d0f08d 100644
 --- a/dist/cli/build/build.js
 +++ b/dist/cli/build/build.js
 @@ -1,3 +1,5 @@
@@ -8,8 +8,8 @@ index ff65e677da64fc73cb245ac83aad102afd5fb9ea..7235ee16cdd92f9bcae0d835a79f869b
  import { buildNextjsApp, setStandaloneBuildMode } from "@opennextjs/aws/build/buildNextApp.js";
  import { compileCache } from "@opennextjs/aws/build/compileCache.js";
  import { createCacheAssets, createStaticAssets } from "@opennextjs/aws/build/createAssets.js";
-@@ -88,6 +90,43 @@ export async function build(options, config, projectOpts, wranglerConfig, allowU
-         }
+@@ -86,6 +88,43 @@ export async function build(options, config, projectOpts, wranglerConfig, allowU
+         createCacheAssets(options);
      }
      await createServerBundle(options);
 +    if (process.platform === "win32") {

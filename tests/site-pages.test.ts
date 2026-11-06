@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { APP_VERSION, getLatestRelease } from "../src/lib/version";
 import sitemap from "../src/app/sitemap";
 

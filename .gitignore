@@ -57,3 +57,4 @@ backups/
 
 # Generated knowledge graph (graphify); keep local, rebuild with `graphify update .`
 graphify-out/
+.vitest/

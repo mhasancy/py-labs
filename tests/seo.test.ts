@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { canonicalUrl, isNoIndexPath, serializeJsonLd } from "../src/lib/seo";
 
 const middleware = readFileSync(

@@ -5,7 +5,7 @@
  * the returned element tree is inspected, so child components are NOT expanded: this proves the
  * page function runs and chooses the right guest/signed-in branch, not browser output.
  */
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { queryFixture } from "./db/queries/fixture";
 
 const boundary = vi.hoisted(() => ({ values: new Map<string, string>() }));

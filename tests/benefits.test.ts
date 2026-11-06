@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 // `src/lib/storage.ts` is server-only, and the limit it exports is quoted in the
 // copy, so the guard has to be stubbed to read the constant here.

@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import { requireSeedPassword, syntheticSeedConfiguration, type SeedEnvironment } from "../script/seed-safety";
 import { seedSyntheticLearners } from "../script/seed-learners";
 const directories: string[] = [];

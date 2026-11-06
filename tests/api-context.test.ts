@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 vi.mock("server-only", () => ({}));
 const mocks = vi.hoisted(() => ({ scope: vi.fn(async (operation: () => Promise<Response>) => await operation()), session: vi.fn(), bookmark: vi.fn() }));
 vi.mock("@/db/client", () => ({ withDatabaseSession: mocks.scope, getRequestDatabaseSession: mocks.session }));

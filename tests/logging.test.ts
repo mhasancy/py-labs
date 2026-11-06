@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createLogger, currentLogContext, extractRequestContext, redactSensitiveData, runWithLogContext } from "@/lib/logging";
 import { logEvent } from "@/lib/observability";
 afterEach(() => vi.restoreAllMocks());

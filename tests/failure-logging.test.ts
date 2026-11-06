@@ -1,5 +1,5 @@
 /** Audit F019: failures are logged as fixed classes and named steps, never raw messages. */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 const jobs = vi.hoisted(() => ({
   leaderboard: vi.fn(async () => ({ status: "complete", rows: 0 })),

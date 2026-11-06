@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { feedbackRoute, feedbackTelemetry, normalizeFeedbackMessage, sanitizeFeedbackScreenshot } from "../../src/lib/feedback-validation";
 import { remainingUnread, safeNotificationLink } from "../../src/lib/notification-validation";
 vi.mock("server-only", () => ({}));
