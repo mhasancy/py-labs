@@ -10,3 +10,4 @@
 
 
 - [x] Restore inherited lesson answer-key boundary and adapt runner check to the pinned compiler API and current Node capability defaults.
+- [ ] Fix the inherited account-menu accessible-name mismatch and regenerate Cloudflare types exposed by browser/CI checks.

@@ -22,6 +22,12 @@ Run by Codex on `feat/three-courses`, in the existing `latest-branches-display-c
 | `pnpm benchmark:database` | Pass, in-memory SQLite fixture with 10,000 users and 500,000 practice attempts. See database-benchmark.json; not hosted capacity evidence. |
 | Initial critical production browser run | 71 passed, 2 failed: XP comparison mixed innerText with textContent and bookmark test still looked for First Program while visiting Syntax/Comments. Corrected both assertions; the full `pnpm test:e2e:critical` rerun passed all 73 tests in 5.0 minutes, including immediate completion, persistence, unchanged XP on repeat visits and bookmark persistence. |
 
+Additional executed checks:
+
+- `pnpm test:runner`: all 12 actual Chromium runner fixtures pass, including input continuation, cumulative execution deadline, isolation, Stop, fresh interpreters, prewarming, bounded output and stale-message rejection. No hosted claim.
+- Initial `pnpm test:a11y`: 8 passed, 2 dashboard tests failed on the account-menu avatar initial being included in visible text but absent from its accessible name. The decorative initial is now hidden from assistive technology; a rerun follows the Worker build.
+- Stacked PR [#28](https://github.com/mhasancy/py-labs/pull/28) created against `feat/catppuccin-theme`. Its first verification job stopped at stale generated Cloudflare types (the inherited Turnstile site-key binding was missing). `pnpm cf:types` regenerated the file and `pnpm cf:types:check` now passes locally. No checks were disabled.
+
 Initial attempts before prerequisites were ready failed on missing Python assets, Node 26's removed JSPI flag, the TypeScript 7 compiler-API import, and Node 24's newer default-JSPI behavior. The successful checks above use verified installed assets, the existing TypeScript 6 API package and explicitly isolated feature-absence simulation. No production runner implementation was changed.
 
 ## Addendum, 2026-11-07 Study timers removed (P0)
