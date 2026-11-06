@@ -1041,3 +1041,16 @@ Complete `DEPLOYMENT_CHECKLIST.md` with those operating results before making a 
 | Worker behavior (`pnpm build:cf`, `pnpm test:worker`), hosted CPU, edge-cache hit rate | Not run. The custom-worker.mjs change is unexecuted in workerd and unmeasured on the hosted Worker. |
 
 Source for the change: 15,217 rows of the `pylabs-logs` D1 `req_log` table (30 Sep to 3 Oct 2026): 1,273 `exceededCpu` outcomes, 1,200 of them in three scanner bursts on 2 Oct.
+
+## 2026-11-06 — Vite+ migration and dependency update
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` (`vp lint`, Oxlint, type-aware) | Pass. A probe file with an un-awaited promise was flagged `no-floating-promises`, then removed. |
+| `pnpm test` / `pnpm test:coverage:check` | Pass, 113 files, 875 tests; coverage gate passed over 104 modules |
+| `pnpm test:security`, `pnpm test:integration` | Pass on the final tree for integration (15 files, 120 tests); security passed except the 5 `release.test.ts` python3 tests, fixed afterwards and covered by the full run above |
+| `pnpm docs:validate`, `pnpm verify` | Pass |
+| `pnpm audit --audit-level=high` | Exit 0; 2 low and 6 moderate remain |
+| `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass |
+| Not run | Playwright (`test:a11y`, `test:runner`), `pnpm release`, hosted staging. The ESLint-only React Compiler rules (react-hooks v7) have no Oxlint equivalent and are no longer enforced. |

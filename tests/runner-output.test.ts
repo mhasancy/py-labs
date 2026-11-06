@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { createOutputBuffer, OUTPUT_FLUSH_INTERVAL_MS } from "../runner/src/output-buffer";
 import { MAX_OUTPUT_CHUNK_BYTES, MAX_OUTPUT_MESSAGES, validOutputChunk, type OutputChunk } from "../runner/src/protocol";
 

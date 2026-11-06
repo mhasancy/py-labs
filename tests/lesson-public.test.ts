@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { splitLesson } from "../script/lesson-public.mjs";
 
 const EXERCISE_KEYS = ["exercise", "exercises", "practice_tasks", "practice_exercises", "self_study_exercises"];

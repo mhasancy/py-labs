@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { pbkdf2Sync } from "node:crypto";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   hashPassword,
   passwordIterations,

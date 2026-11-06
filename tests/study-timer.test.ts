@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 const hook = readFileSync(new URL("../src/hooks/use-xp-timer.ts", import.meta.url), "utf8");
 const lesson = readFileSync(new URL("../src/components/lesson-client.tsx", import.meta.url), "utf8");

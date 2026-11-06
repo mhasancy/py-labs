@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { ExecuteResponse } from "../runner/src/protocol";
 
 const bridge = vi.hoisted(() => ({ execute: vi.fn(), stop: vi.fn(), prewarm: vi.fn(), prepared: vi.fn(), input: vi.fn(), report: vi.fn() }));

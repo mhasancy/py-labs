@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { debounce } from "../src/lib/debounce";
 import { useDebouncedValue } from "../src/hooks/use-debounced-value";
 

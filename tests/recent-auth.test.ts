@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 const admin = readFileSync(new URL("../src/app/actions/admin.ts", import.meta.url), "utf8");
 const files = readFileSync(new URL("../src/app/actions/files.ts", import.meta.url), "utf8");

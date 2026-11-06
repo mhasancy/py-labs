@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 // `src/lib/storage.ts` carries the server-only guard, and its upload limit is
 // what the body-size assertion below compares against.

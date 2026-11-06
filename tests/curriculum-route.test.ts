@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 vi.mock("server-only", () => ({}));
 vi.mock("@/db/client", () => ({
   withDatabaseSession: async (callback: () => Promise<Response>) => callback(),

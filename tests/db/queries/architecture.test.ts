@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import ts from "typescript";
 import legacyNames from "./legacy-export-contract.json";
 vi.mock("server-only", () => ({}));

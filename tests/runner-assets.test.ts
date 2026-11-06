@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import worker from "../runner/src/worker";
 
 const origin = "https://runner.mahadi.net";
