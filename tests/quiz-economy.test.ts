@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 const quiz = readFileSync(new URL("../src/components/quiz.tsx", import.meta.url), "utf8");
 const runner = readFileSync(new URL("../src/components/quiz-runner.tsx", import.meta.url), "utf8");

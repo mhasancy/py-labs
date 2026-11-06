@@ -4,7 +4,7 @@
  * These tests pin the fix for the bug where the first Google visitor on an
  * empty database was silently promoted to administrator.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
   isAdminEmail,
   operatorEmail,

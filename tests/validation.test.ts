@@ -2,7 +2,7 @@
  * The validation contracts every form action leans on. If these drift, the
  * server actions reject good input or accept bad input silently.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import {
   identifierSchema,
   loginSchema,

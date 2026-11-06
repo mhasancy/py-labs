@@ -1,5 +1,5 @@
 /** Real upload handlers and byte validation; auth and reserved storage are adapted locally. */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { StorageWrite } from "@/lib/storage-accounting";
 
 const boundary = vi.hoisted(() => ({

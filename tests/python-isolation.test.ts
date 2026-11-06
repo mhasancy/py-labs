@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { MAX_CODE_BYTES, MAX_INPUT_WAIT_MS, MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, MAX_OUTPUT_BYTES, MAX_OUTPUT_CHUNK_BYTES, MAX_OUTPUT_MESSAGES, PREPARED_IDLE_MS, PROTOCOL, REPLENISH_DELAY_MS, STARTUP_TIMEOUT_MS, runnerUrl, validInputPrompt, validInputAnswer, validOutputChunk, validRequest, validResponse } from "../runner/src/protocol";
 import runner from "../runner/src/worker";
 

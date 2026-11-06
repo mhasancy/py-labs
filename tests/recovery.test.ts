@@ -2,7 +2,7 @@
  * Pure rules behind the recovery flows. If any of these loosen, either
  * sign-up collisions or recovery abuse become possible.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import {
   ADMIN_RECOVERY_COOLDOWN_MAX_MS,
   adminRecoveryCooldownMs,
