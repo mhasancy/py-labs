@@ -1,5 +1,5 @@
 /** Detect accidental whole-curriculum runtime imports in the client module graph. */
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 function walk(root) {

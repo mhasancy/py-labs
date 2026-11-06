@@ -1054,3 +1054,14 @@ Source for the change: 15,217 rows of the `pylabs-logs` D1 `req_log` table (30 S
 | `pnpm audit --audit-level=high` | Exit 0; 2 low and 6 moderate remain |
 | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass |
 | Not run | Playwright (`test:a11y`, `test:runner`), `pnpm release`, hosted staging. The ESLint-only React Compiler rules (react-hooks v7) have no Oxlint equivalent and are no longer enforced. |
+
+## 2026-11-06 — TypeScript 7.0.2, @types/node 26.6.6, pnpm 12.18.0
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test`, `pnpm test:coverage:check` | Pass, 113 files, 875 tests; coverage gate passed |
+| `pnpm verify`, `pnpm test:runner:assets` (after `pnpm runner:assets`), `pnpm runner:build` | Pass |
+| `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass (15 checks pass, 0 fail) |
+| `pnpm audit --audit-level=high` | Exit 0; 2 low, 6 moderate |
+| Not run | Playwright suites, hosted staging |
