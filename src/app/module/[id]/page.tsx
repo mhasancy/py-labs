@@ -37,7 +37,6 @@ import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientLab } from "@/lib/exercise-projection";
 import { LAB_LOCKED_MESSAGE, modulePracticeLock } from "@/lib/practice-lock";
-import { lessonTimerOffIds } from "@/db/queries/learning";
 
 export function generateStaticParams() {
   return MODULES.map((courseModule) => ({ id: courseModule.id }));
@@ -63,10 +62,8 @@ export default async function ModulePage({
   const courseModule = getModule(id);
   if (!courseModule) notFound();
 
-  const [user, index] = await Promise.all([
-    currentUser(),
-    Promise.resolve(MODULES.findIndex((item) => item.id === courseModule.id)),
-  ]);
+  const user = await currentUser();
+  const index = MODULES.findIndex((item) => item.id === courseModule.id);
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
   const completed = courseModule.lessons.filter(
     (lesson) => progress.lessons[lesson.id]?.completed,
@@ -87,7 +84,7 @@ export default async function ModulePage({
   const passedExercises = exerciseIds.filter(
     (exerciseId) => progress.exercises[exerciseId]?.passed,
   ).length;
-  const practiceLock = modulePracticeLock(courseModule, progress, user ? await lessonTimerOffIds(user.id) : []);
+  const practiceLock = modulePracticeLock(courseModule, progress);
   const passedLabs = Object.fromEntries(
     (courseModule.practice?.labs ?? []).map((lab) => [
       lab.id,

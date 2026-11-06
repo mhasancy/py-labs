@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { cachedCurriculumResponse, cacheConfig, getCacheHeaders } from "@/lib/cache-strategy";
 vi.mock("server-only", () => ({}));
 import { curriculumVersion, getPublicCurriculum, isCurriculumVersion, sanitizeCurriculum } from "@/lib/public-curriculum";

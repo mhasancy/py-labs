@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { contentSecurityPolicy, webAnalyticsToken } from "@/lib/security-headers";
 import { matchesSecret } from "@/lib/observability";
 

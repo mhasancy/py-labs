@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 import { queryFixture } from "./fixture";
 vi.mock("server-only", () => ({}));
 const fixture = queryFixture("admin");

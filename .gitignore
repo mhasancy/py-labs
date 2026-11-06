@@ -54,3 +54,7 @@ artifacts/
 # storage, never in the repository.
 backups/
 .agents
+
+# Generated knowledge graph (graphify); keep local, rebuild with `graphify update .`
+graphify-out/
+.vitest/

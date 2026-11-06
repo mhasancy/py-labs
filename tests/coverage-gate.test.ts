@@ -3,7 +3,7 @@ import { globSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vite-plus/test";
 import { COVERAGE_INCLUDE, COVERAGE_EXCLUDE } from "../script/coverage-policy.mjs";
 
 const directory = mkdtempSync(join(tmpdir(), "pylabs-coverage-gate-"));

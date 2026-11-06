@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../../script/migrations";
 

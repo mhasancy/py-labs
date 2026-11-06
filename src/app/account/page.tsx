@@ -57,15 +57,7 @@ export default async function AccountPage({
   const user = await currentUser();
   if (!user) redirect(await signInPath("/account"));
   const currentToken = await currentSessionToken();
-  const [
-    passwordEnabled,
-    providers,
-    securityQuestions,
-    activeSessions,
-    progress,
-    storage,
-    resolvedParams,
-  ] = await Promise.all([
+  const [passwordEnabled, providers, securityQuestions, activeSessions, progress, storage, { link }] = await Promise.all([
     hasPassword(user.id),
     linkedProviders(user.id),
     listSecurityQuestions(user.id),
@@ -74,12 +66,12 @@ export default async function AccountPage({
     fileStorageSummary(user.id),
     searchParams,
   ]);
-  const { link } = resolvedParams;
   const googleLinked = providers.includes("google");
   const verifiedPhone = user.phoneVerifiedAt ? user.phone : null;
   const noRecoveryYet =
     !googleLinked && !verifiedPhone && securityQuestions.length < 2;
   const displayEmail = isPlaceholderEmail(user.email) ? null : user.email;
+
   const completedLessonsCount = Object.values(progress.lessons).filter(
     (l) => Boolean(l.completed),
   ).length;

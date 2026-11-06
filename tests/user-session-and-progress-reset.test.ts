@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
-import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, afterAll, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../script/migrations";
 vi.mock("server-only", () => ({}));
 
@@ -38,7 +38,7 @@ import { getSuggestedChange } from "../src/components/code";
 import fs from "node:fs";
 import path from "node:path";
 
-describe("User session persistence, progress reset, timer 90%, and bonus XP", () => {
+describe("User session persistence, progress reset, and bonus XP", () => {
   it("keeps a session through a month of inactivity", async () => {
     const token = "C".repeat(43);
     await queries.createSession(userId, token);
@@ -132,16 +132,6 @@ describe("User session persistence, progress reset, timer 90%, and bonus XP", ()
     );
     expect(fontControlFile).toContain("bg-primary");
     expect(fontControlFile).toContain("text-primary-foreground");
-  });
-
-  it("calculates lesson timer at 90% using Math.ceil with no floating minutes", () => {
-    const calc = (mins: number) => Math.max(1, Math.ceil(mins * 0.9));
-    expect(calc(5)).toBe(5);
-    expect(calc(3)).toBe(3);
-    expect(calc(10)).toBe(9);
-    expect(calc(7)).toBe(7);
-    expect(calc(4)).toBe(4);
-    expect(calc(1)).toBe(1);
   });
 
   it("verifies getSuggestedChange guides users on variable renames and print customizations", () => {

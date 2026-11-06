@@ -58,7 +58,7 @@ export function ActiveSessionsCard({
           <div>
             <h3 className="text-base font-semibold text-foreground">Active Logins & Sessions</h3>
             <p className="text-xs text-muted-foreground">
-              Manage devices signed into your PyLabs account. Logging out other devices resolves multi-device timer pauses.
+              Manage devices signed into your PyLabs account.
             </p>
           </div>
         </div>
@@ -130,11 +130,11 @@ export function ActiveSessionsCard({
         <div className="text-xs text-muted-foreground">
           {otherSessions.length > 0 ? (
             <span className="text-warning-text font-medium">
-              ⚠️ {otherSessions.length} other {otherSessions.length === 1 ? "device is" : "devices are"} active. Timer is paused until other devices are logged out.
+              ⚠️ {otherSessions.length} other {otherSessions.length === 1 ? "device is" : "devices are"} signed in. Sign them out if you do not recognise them.
             </span>
           ) : (
             <span className="text-success-text font-medium">
-              ✓ Only this device is active. Your learning timers can earn XP without restriction.
+              ✓ Only this device is signed in.
             </span>
           )}
         </div>

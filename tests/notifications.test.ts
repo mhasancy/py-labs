@@ -1,7 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, it, expect, beforeAll, vi } from "vitest";
+import { describe, it, expect, beforeAll, vi } from "vite-plus/test";
 import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../script/migrations";
 import { APP_VERSION, CHANGELOG, getVersionDetails } from "../src/lib/version";

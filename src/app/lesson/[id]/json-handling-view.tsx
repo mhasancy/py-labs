@@ -21,30 +21,11 @@ import {
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/json-handling.json";
+import lessonData from "@/content/lessons-public/json-handling.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { LessonHeader } from "@/components/lesson-frame";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
-
-function renderCodePills(text: string): React.ReactNode {
-  const parts = text.split(/(`[^`]+`)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("`") && part.endsWith("`")) {
-      const code = part.slice(1, -1);
-      return (
-        <code
-          key={i}
-          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
-        >
-          {code}
-        </code>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
-}
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { renderCodePills, focusRing, RevealNotice } from "./shared";
 
 type PyKey = "dict" | "list" | "str" | "int_float" | "bool" | "none";
 
@@ -57,7 +38,8 @@ const typeMap: Record<PyKey, { py: string; json: string; note: string; color: st
   none: { py: "None", json: "null", note: "JSON null maps strictly to Python None, nothing else.", color: "text-danger-text" },
 };
 
-export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
+export function JsonHandlingView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
@@ -65,6 +47,8 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
   const practiceTasks = (lessonData as any).practice_tasks || enriched.practice_tasks || [];
   const caseStudy = enriched.industry_case_study;
   const quizBooster = (lessonData as any).additional_quiz_questions || enriched.additional_quiz_questions || [];
+  // Secret path mirrors the array rendered above.
+  const boosterPath = (lessonData as any).additional_quiz_questions ? "additional_quiz_questions" : "enriched_content.additional_quiz_questions";
   const faqList = (lessonData as any).faq || enriched.faq || [];
 
   const [activeType, setActiveType] = useState<PyKey>("bool");
@@ -81,7 +65,8 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
     setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const handleSelectQuizAnswer = (qIdx: number, optIdx: number) => {
+  const handleSelectQuizAnswer = async (qIdx: number, optIdx: number) => {
+    if (!(await secrets.reveal(`${boosterPath}.${qIdx}.answer`, `${boosterPath}.${qIdx}.explain`))) return;
     setSelectedQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
   };
 
@@ -754,6 +739,7 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
             <HelpCircle size={14} />
             <span>Interactive Knowledge Check</span>
           </div>
+          <RevealNotice message={secrets.noticeFor(boosterPath)} />
           <div
             role="tablist"
             aria-label="Quiz booster questions"
@@ -761,7 +747,7 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
           >
             {quizBooster.map((item: any, qIdx: number) => {
               const hasAnswered = selectedQuizAnswers[qIdx] !== undefined;
-              const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === item.answer;
+              const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === secrets.get<number>(`${boosterPath}.${qIdx}.answer`);
               const isActive = activeQuizIndex === qIdx;
               return (
                 <button
@@ -790,14 +776,15 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
             if (!currentQ) return null;
             const selectedOpt = selectedQuizAnswers[activeQuizIndex];
             const hasAnswered = selectedOpt !== undefined;
-            const isCorrect = hasAnswered && selectedOpt === currentQ.answer;
+            const currentAnswer = secrets.get<number>(`${boosterPath}.${activeQuizIndex}.answer`);
+            const isCorrect = hasAnswered && selectedOpt === currentAnswer;
             return (
               <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <h3 className="text-base sm:text-lg font-bold text-foreground leading-snug">{currentQ.q}</h3>
                 <div role="radiogroup" className="grid grid-cols-1 gap-2.5">
                   {currentQ.options.map((opt: string, optIdx: number) => {
                     const isSelected = selectedOpt === optIdx;
-                    const isTargetCorrect = optIdx === currentQ.answer;
+                    const isTargetCorrect = optIdx === currentAnswer;
                     let btnClass = "border-border bg-muted hover:bg-card hover:border-primary-border text-foreground";
                     if (hasAnswered) {
                       if (isSelected) {
@@ -829,7 +816,7 @@ export function JsonHandlingView({ lesson }: { lesson: LessonSummary }) {
                 </div>
                 {hasAnswered && (
                   <div className={`rounded-2xl border p-4 sm:p-5 space-y-2 ${isCorrect ? "border-success-border bg-success-subtle" : "border-primary-border bg-primary-subtle"}`}>
-                    <p className="text-xs sm:text-sm leading-relaxed">{renderCodePills(currentQ.explain)}</p>
+                    <p className="text-xs sm:text-sm leading-relaxed">{renderCodePills(secrets.get<string>(`${boosterPath}.${activeQuizIndex}.explain`) ?? "")}</p>
                   </div>
                 )}
                 <div className="flex items-center justify-between border-t border-border pt-4">

@@ -1,5 +1,5 @@
 /**
- * Contracts, constants, and validation rules for the unified XP and Timer service.
+ * Contracts, constants, and validation rules for the unified XP service.
  */
 
 export const ONE_TIME_REWARDS = {
@@ -20,23 +20,10 @@ export const ONE_TIME_REWARDS = {
 
 export type OneTimeRewardKey = typeof ONE_TIME_REWARDS[keyof typeof ONE_TIME_REWARDS];
 
-/**
- * The only timers the UI runs. Each key is a separate once-per-user award, so
- * the action and the award path both reject any other string.
- */
-export const TIMER_KEYS = ["cheatsheet", "docs"] as const;
-export type TimerKey = typeof TIMER_KEYS[number];
-/** Clients submit their 180s target; this bound only rejects nonsense. */
-export const MAX_TIMER_ACTIVE_SECONDS = 3_600;
-
 export const XP_VALUES = {
   ONE_TIME_REWARD: 5,
   WORKED_EXAMPLE: 1,
   NOTIFICATION_VIEW: 2,
-  CHEAT_SHEET_TIMER: 3,
-  CHEAT_SHEET_MINUTES: 2,
-  DOCS_TIMER: 5,
-  DOCS_MINUTES: 2,
   LESSON_COMPLETION: 5,
   PROJECT_COMPLETION: 10,
   // Quiz awards live in the atomic finalization statement (assessment.ts:

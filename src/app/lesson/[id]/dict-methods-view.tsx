@@ -25,12 +25,11 @@ import {
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/dict-methods.json";
+import lessonData from "@/content/lessons-public/dict-methods.json";
+import { useLessonSecrets } from "./use-lesson-secrets";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { LessonHeader } from "@/components/lesson-frame";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
+import { focusRing, RevealNotice } from "./shared";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "Foundations" },
@@ -49,21 +48,31 @@ const NAV_ITEMS = [
   { id: "faq-reference", label: "Questions" },
 ];
 
-export function DictMethodsView({ lesson }: { lesson: LessonSummary }) {
+export function DictMethodsView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || (lessonData as any).worked_examples || [];
   const pitfalls = enriched.common_pitfalls || (lessonData as any).common_pitfalls || [];
   const realWorld = (lessonData as any).real_world_examples || enriched.real_world_examples || [];
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.quiz_questions || [];
+  // Secret paths mirror the arrays rendered above (enriched content wins).
+  const labsPath = enriched.exercises ? "enriched_content.exercises" : "exercises";
+  const boosterPath = "enriched_content.quiz_questions";
 
   // Syntax sandbox tab state
   const [syntaxTab, setSyntaxTab] = useState<"merging" | "setdefault" | "pop" | "copy" | "diffing">("merging");
 
   // Solution display state
   const [revealedSolutions, setRevealedSolutions] = useState<Record<string, boolean>>({});
-  const toggleSolution = (id: string) => {
+  const toggleSolution = async (id: string, idx: number) => {
+    if (!revealedSolutions[id] && !(await secrets.reveal(`${labsPath}.${idx}.solution`))) return;
     setRevealedSolutions((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+  const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
+  const toggleHints = async (id: string, idx: number) => {
+    if (!revealedHints[id] && !(await secrets.reveal(`${labsPath}.${idx}.hints`, `${labsPath}.${idx}.test_cases`))) return;
+    setRevealedHints((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   // Interactive Quiz State
@@ -75,7 +84,8 @@ export function DictMethodsView({ lesson }: { lesson: LessonSummary }) {
     setSelectedAnswers((prev) => ({ ...prev, [qId]: optIdx }));
   };
 
-  const handleCheckQuiz = (qId: string) => {
+  const handleCheckQuiz = async (qId: string, qIdx: number) => {
+    if (!(await secrets.reveal(`${boosterPath}.${qIdx}.answer`, `${boosterPath}.${qIdx}.explain`))) return;
     setQuizSubmitted((prev) => ({ ...prev, [qId]: true }));
   };
 
@@ -753,9 +763,14 @@ print("Deleted Keys:    ", deleted_keys)`}
           </h2>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(labsPath)} />
         <div className="space-y-6">
           {guidedExercises.map((ex: any, idx: number) => {
             const isRevealed = revealedSolutions[ex.id] || false;
+            const hintsShown = revealedHints[ex.id] || false;
+            const labHints = secrets.get<string[]>(`${labsPath}.${idx}.hints`) ?? [];
+            const labTests = secrets.get<{ input: string; expected: string }[]>(`${labsPath}.${idx}.test_cases`) ?? [];
+            const labSolution = secrets.get<string>(`${labsPath}.${idx}.solution`);
             return (
               <div
                 key={ex.id || idx}
@@ -777,15 +792,25 @@ print("Deleted Keys:    ", deleted_keys)`}
                   {ex.prompt}
                 </p>
 
+                {ex.hintCount > 0 && (
+                  <button
+                    onClick={() => toggleHints(ex.id, idx)}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-accent text-xs font-semibold text-foreground transition-colors ${focusRing}`}
+                  >
+                    <Lightbulb className="h-3.5 w-3.5" />
+                    {hintsShown ? "Hide Hints & Test Cases" : `Show Hints & Test Cases (${ex.hintCount} hints)`}
+                  </button>
+                )}
+
                 {/* Hints */}
-                {ex.hints && ex.hints.length > 0 && (
+                {hintsShown && labHints.length > 0 && (
                   <div className="rounded-xl border border-warning-border bg-warning-subtle p-4 space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-warning-text flex items-center gap-1.5">
                       <Lightbulb className="h-3.5 w-3.5" />
                       Implementation Hints
                     </span>
                     <ul className="space-y-1 text-xs text-muted-foreground">
-                      {ex.hints.map((hint: string, hIdx: number) => (
+                      {labHints.map((hint: string, hIdx: number) => (
                         <li key={hIdx} className="flex items-start gap-2">
                           <span className="h-1 w-1 rounded-full bg-warning mt-2 shrink-0" />
                           <span>{hint}</span>
@@ -807,13 +832,13 @@ print("Deleted Keys:    ", deleted_keys)`}
                 </div>
 
                 {/* Test Cases */}
-                {ex.test_cases && ex.test_cases.length > 0 && (
+                {hintsShown && labTests.length > 0 && (
                   <div className="rounded-xl border border-border-subtle bg-muted p-4 space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Verification Test Cases
                     </span>
                     <div className="space-y-1.5 text-xs font-mono">
-                      {ex.test_cases.map((tc: any, tIdx: number) => (
+                      {labTests.map((tc, tIdx) => (
                         <div key={tIdx} className="flex items-center justify-between text-muted-foreground border-b border-border-subtle pb-1 last:border-0 last:pb-0">
                           <span>{tc.input}</span>
                           <span className="text-primary-text font-semibold">&rarr; {tc.expected}</span>
@@ -826,7 +851,7 @@ print("Deleted Keys:    ", deleted_keys)`}
                 {/* Solution Toggle */}
                 <div className="pt-2">
                   <button
-                    onClick={() => toggleSolution(ex.id)}
+                    onClick={() => toggleSolution(ex.id, idx)}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-accent text-xs font-semibold text-foreground transition-colors ${focusRing}`}
                   >
                     {isRevealed ? (
@@ -842,13 +867,13 @@ print("Deleted Keys:    ", deleted_keys)`}
                     )}
                   </button>
 
-                  {isRevealed && (
+                  {isRevealed && labSolution !== undefined && (
                     <div className="mt-3 space-y-2">
                       <span className="text-xs font-semibold text-success-text">
                         Production Reference Implementation
                       </span>
                       <CodeCard
-                        code={ex.solution}
+                        code={labSolution}
                         caption={`Lab ${idx + 1} Solution`}
                         runnable={true}
                         lessonId="dict-methods"
@@ -977,11 +1002,14 @@ print("Deleted Keys:    ", deleted_keys)`}
           </div>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(boosterPath)} />
         <div className="space-y-6">
           {additionalQuizzes.map((qItem: any, qIdx: number) => {
             const isSubmitted = quizSubmitted[qItem.id] || false;
             const selectedOpt = selectedAnswers[qItem.id];
-            const isCorrect = selectedOpt === qItem.answer;
+            const answerKey = secrets.get<number>(`${boosterPath}.${qIdx}.answer`);
+            const explainText = secrets.get<string>(`${boosterPath}.${qIdx}.explain`);
+            const isCorrect = selectedOpt === answerKey;
 
             return (
               <div
@@ -1015,7 +1043,7 @@ print("Deleted Keys:    ", deleted_keys)`}
                       "border-border-subtle hover:border-primary-border hover:bg-accent text-foreground";
 
                     if (isSubmitted) {
-                      if (optIdx === qItem.answer) {
+                      if (optIdx === answerKey) {
                         optStyle = "border-success bg-success-subtle text-success-text font-semibold";
                       } else if (isSelected) {
                         optStyle = "border-danger bg-danger-subtle text-danger-text font-semibold";
@@ -1045,7 +1073,7 @@ print("Deleted Keys:    ", deleted_keys)`}
                 <div className="flex items-center justify-between pt-2">
                   {!isSubmitted ? (
                     <button
-                      onClick={() => handleCheckQuiz(qItem.id)}
+                      onClick={() => handleCheckQuiz(qItem.id, qIdx)}
                       disabled={selectedOpt === undefined}
                       className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${focusRing} ${
                         selectedOpt !== undefined
@@ -1084,10 +1112,10 @@ print("Deleted Keys:    ", deleted_keys)`}
                   )}
                 </div>
 
-                {isSubmitted && qItem.explain && (
+                {isSubmitted && explainText && (
                   <div className="rounded-xl border border-border-subtle bg-muted p-3 text-xs text-muted-foreground leading-relaxed">
                     <strong className="text-foreground">Explanation: </strong>
-                    {qItem.explain}
+                    {explainText}
                   </div>
                 )}
               </div>

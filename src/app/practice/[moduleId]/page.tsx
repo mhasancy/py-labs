@@ -22,7 +22,6 @@ import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientExercise, clientLab } from "@/lib/exercise-projection";
 import { modulePracticeLock } from "@/lib/practice-lock";
-import { lessonTimerOffIds } from "@/db/queries/learning";
 
 export function generateStaticParams() {
   return MODULES.map((courseModule) => ({ moduleId: courseModule.id }));
@@ -61,7 +60,7 @@ export default async function PracticeModulePage({
     (exerciseId) => progress.exercises[exerciseId]?.passed,
   ).length;
 
-  const { incompleteLessons, incompleteQuizzes, locked } = modulePracticeLock(courseModule, progress, user ? await lessonTimerOffIds(user.id) : []);
+  const { incompleteLessons, incompleteQuizzes, locked } = modulePracticeLock(courseModule, progress);
   const isPracticeLocked = Boolean(user) && locked;
 
   // Only lessons that have an exercise load their body.

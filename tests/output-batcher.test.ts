@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createOutputBatcher, scheduleOutputFrame, type OutputScheduler } from "@/lib/output-batcher";
 import { MAX_OUTPUT_BYTES } from "../runner/src/protocol";
 

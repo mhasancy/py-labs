@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
+import { splitLesson } from "./lesson-public.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -320,6 +321,22 @@ writeFileSync(
 
 // Counts alone, so signup/achievements do not import the multi-MB bundle for a few numbers.
 writeFileSync(join(dirname(outFile), "stats.json"), `${JSON.stringify(stats)}\n`);
+
+// Browser-safe lesson JSON for the bespoke views, plus the server-only secrets
+// that `revealLessonSecret` serves one item at a time to signed-in learners.
+const publicDir = join(root, "src", "content", "lessons-public");
+rmSync(publicDir, { recursive: true, force: true });
+mkdirSync(publicDir, { recursive: true });
+const lessonSecrets = {};
+for (const file of readdirSync(join(contentDir, "lessons")).filter((name) => name.endsWith(".json"))) {
+  const { publicLesson, secrets } = splitLesson(read("lessons", file));
+  const id = file.slice(0, -5);
+  writeFileSync(join(publicDir, file), `${JSON.stringify(publicLesson)}
+`);
+  if (Object.keys(secrets).length) lessonSecrets[id] = secrets;
+}
+writeFileSync(join(root, "src", "content", "lesson-secrets.json"), `${JSON.stringify(lessonSecrets)}
+`);
 
 console.log(
   `[content] ${stats.modules} modules · ${stats.lessons} lessons · ${stats.questions} quiz questions · ` +

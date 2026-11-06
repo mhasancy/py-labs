@@ -24,12 +24,11 @@ import {
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/scope-recursion.json";
+import lessonData from "@/content/lessons-public/scope-recursion.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { LessonHeader } from "@/components/lesson-frame";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { focusRing, RevealNotice } from "./shared";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "Foundations" },
@@ -51,7 +50,8 @@ const NAV_ITEMS = [
   { id: "takeaways-cheatsheet", label: "Cheatsheet & FAQ" },
 ];
 
-export function ScopeRecursionView({ lesson }: { lesson: LessonSummary }) {
+export function ScopeRecursionView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples =
     (lessonData as any).code_examples || enriched.worked_examples || [];
@@ -77,6 +77,8 @@ export function ScopeRecursionView({ lesson }: { lesson: LessonSummary }) {
 
   // Quiz Booster state
   const quizList: any[] = (lessonData as any).interactive_quiz || [];
+  const quizPath = "interactive_quiz";
+  const labsPath = "practice_exercises";
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [revealedExplanations, setRevealedExplanations] = useState<
     Record<number, boolean>
@@ -944,10 +946,12 @@ def handle_request():
           </span>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(quizPath)} />
+
         <div className="space-y-5">
           {quizList.map((qItem: any, idx: number) => {
             const selected = quizAnswers[idx];
-            const isCorrect = selected === qItem.answer;
+            const isCorrect = selected === secrets.get<number>(`${quizPath}.${idx}.answer`);
             const isRevealed = revealedExplanations[idx];
 
             return (
@@ -993,7 +997,8 @@ def handle_request():
                     return (
                       <button
                         key={optIdx}
-                        onClick={() => {
+                        onClick={async () => {
+                          if (!(await secrets.reveal(`${quizPath}.${idx}.answer`, `${quizPath}.${idx}.explain`))) return;
                           setQuizAnswers((prev) => ({
                             ...prev,
                             [idx]: optIdx,
@@ -1018,7 +1023,7 @@ def handle_request():
                 {isRevealed && (
                   <div className="rounded-xl border border-border-subtle bg-muted p-3.5 text-xs text-muted-foreground leading-relaxed">
                     <span className="font-semibold text-foreground">Explanation: </span>
-                    {qItem.explain}
+                    {secrets.get<string>(`${quizPath}.${idx}.explain`)}
                   </div>
                 )}
               </div>
@@ -1036,10 +1041,13 @@ def handle_request():
           </h2>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(labsPath)} />
+
         <div className="space-y-6">
           {((lessonData as any).practice_exercises || []).map((ex: any, idx: number) => {
             const isSolRevealed = revealedSolutions[idx];
             const isHintRevealed = revealedHints[idx];
+            const labTests = secrets.get<string>(`${labsPath}.${idx}.tests`);
 
             return (
               <div
@@ -1071,37 +1079,33 @@ def handle_request():
                 </div>
 
                 {/* Verification Suite */}
+                {isSolRevealed && labTests && (
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Automated Verification Assertions
                   </span>
                   <pre className="mt-1 overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs text-success-text">
-                    {ex.tests}
+                    {labTests}
                   </pre>
                 </div>
+                )}
 
                 {/* Hint & Solution Toggles */}
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {ex.hint && (
-                    <button
-                      onClick={() =>
-                        setRevealedHints((prev) => ({
-                          ...prev,
-                          [idx]: !prev[idx],
-                        }))
-                      }
+                                      <button
+                      onClick={async () => {
+                        if (!isHintRevealed && !(await secrets.reveal(`${labsPath}.${idx}.hint`))) return;
+                        setRevealedHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
+                      }}
                       className="rounded-lg border border-border px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                     >
                       {isHintRevealed ? "Hide Hint" : "Need a Hint?"}
                     </button>
-                  )}
                   <button
-                    onClick={() =>
-                      setRevealedSolutions((prev) => ({
-                        ...prev,
-                        [idx]: !prev[idx],
-                      }))
-                    }
+                    onClick={async () => {
+                      if (!isSolRevealed && !(await secrets.reveal(`${labsPath}.${idx}.solution_code`, `${labsPath}.${idx}.tests`))) return;
+                      setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
+                    }}
                     className="flex items-center gap-1 rounded-lg bg-primary-subtle px-3 py-1 text-xs font-medium text-primary-text hover:bg-primary-subtle"
                   >
                     {isSolRevealed ? (
@@ -1119,7 +1123,7 @@ def handle_request():
                 {isHintRevealed && (
                   <div className="rounded-xl border border-warning-border bg-warning-subtle p-3 text-xs text-warning-text">
                     <strong>Hint: </strong>
-                    {ex.hint}
+                    {secrets.get<string>(`${labsPath}.${idx}.hint`)}
                   </div>
                 )}
 
@@ -1129,7 +1133,7 @@ def handle_request():
                       Official Reference Solution
                     </span>
                     <pre className="overflow-x-auto font-mono text-xs text-success-text">
-                      {ex.solution_code}
+                      {secrets.get<string>(`${labsPath}.${idx}.solution_code`)}
                     </pre>
                   </div>
                 )}
