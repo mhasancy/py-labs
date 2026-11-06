@@ -29,10 +29,14 @@ export const metadata: Metadata = {
 
 export default async function XpTrackerPage() {
   const user = await currentUser();
-  const snapshot = user ? await progressSnapshot(user.id) : null;
-  const rank = user ? await rankForUser(user.id) : null;
-  const events = user ? await getUserXpEvents(user.id, 50) : [];
-  const breakdown = user ? await getUserXpBreakdown(user.id) : {};
+  const [snapshot, rank, events, breakdown] = user
+    ? await Promise.all([
+        progressSnapshot(user.id),
+        rankForUser(user.id),
+        getUserXpEvents(user.id, 50),
+        getUserXpBreakdown(user.id),
+      ])
+    : [null, null, [], {}];
 
   return (
     <div className="mx-auto max-w-5xl space-y-10" data-testid="xp-tracker-page">

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/api-context", () => ({ withApiContext: (_route: string, handler: unknown) => handler }));
 const mocks = vi.hoisted(() => ({ query: vi.fn(), r2: vi.fn(), password: vi.fn(), metrics: vi.fn() }));

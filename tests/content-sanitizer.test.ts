@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { marked } from "marked";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import {
   buildLadderConceptExplanation,
   isLadderText,

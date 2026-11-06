@@ -42,9 +42,9 @@ The runner coalesces tiny Python writes into bounded UTF-8 messages, and the sha
 | Expected bytes | 58,890 | 58,890 |
 | Final output exact | Yes | Yes |
 
-The current sample used about 94% fewer output messages and delivered all output before completion. Timed batching makes message counts schedule-dependent. The actual historical runtime was extracted from the prior source ZIP and rebuilt using the same compiler; source/runtime hashes and the one-sample execution timings are documented in [V1_7_5_UPDATE.md](V1_7_5_UPDATE.md) and `evidence/v175-runner-input-native.json`. This Node worker-thread harness is not a browser, network, FPS or hosted timing test. Startup still takes initialization time, and no Python engine or dependency version changed.
+The current sample used about 94% fewer output messages and delivered all output before completion. Timed batching makes message counts schedule-dependent. The actual historical runtime was extracted from the prior source ZIP and rebuilt using the same compiler; source/runtime hashes and the one-sample execution timings are documented in [V1_7_5_UPDATE.md](V1_7_5_UPDATE.md) and `archive/evidence/v175-runner-input-native.json`. This Node worker-thread harness is not a browser, network, FPS or hosted timing test. Startup still takes initialization time, and no Python engine or dependency version changed.
 
-An independent deterministic-frame test executes the production UI batching helper: 6,000 chunks over 120 synthetic frames produce 120 publications instead of 6,000, with exact output. The Unicode/input-boundary case also retains exact text. `pnpm benchmark:execution` reproduces `evidence/v175-output-batching.json`; it does not render React or measure a browser display.
+An independent deterministic-frame test executes the production UI batching helper: 6,000 chunks over 120 synthetic frames produce 120 publications instead of 6,000, with exact output. The Unicode/input-boundary case also retains exact text. `pnpm benchmark:execution` reproduces `archive/evidence/v175-output-batching.json`; it does not render React or measure a browser display.
 
 Shared CodeMirror cards now render only a bounded viewport for long snippets and clear one previous error marker by line identity. Prior output and reserved Run/Stop/status regions avoid deliberate empty-panel transitions. Practice execution releases its busy state before server persistence completes; successful practice saves no longer request an active route refresh. Progress is refreshed on subsequent relevant navigation with bounded same-tab metadata, not a polling loop.
 
@@ -56,7 +56,7 @@ The Playground preserves the prior output until the new run supplies content and
 
 Quiz finalization now stores its actual incremental XP using a single indexed join to the existing learner/scope/target best-score row inside the atomic insert. It adds no global history scan or separate XP balance write. Migration 0017 has a one-time constraint-validation cost that must be rehearsed on the real database size. No current hosted daily-read measurement or 10,000-learner result is claimed. Current checks and build sizes are recorded in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
 
-The current production build emits a **13,028,812-byte (12.43 MiB)** deployable Worker; all browser JavaScript totals 2,013,071 bytes (607,381 gzip), not a single-route payload. Native built-Worker smoke passed 15 checks with all 17 migrations. The nine real Node/Pyodide runtime checks also passed; neither execution proves a browser timing or hosted load result. See `evidence/v174-bundle.json` and `evidence/v174-worker-smoke.json`.
+The current production build emits a **13,028,812-byte (12.43 MiB)** deployable Worker; all browser JavaScript totals 2,013,071 bytes (607,381 gzip), not a single-route payload. Native built-Worker smoke passed 15 checks with all 17 migrations. The nine real Node/Pyodide runtime checks also passed; neither execution proves a browser timing or hosted load result. See `archive/evidence/v174-bundle.json` and `archive/evidence/v174-worker-smoke.json`.
 
 ## Historical v1.7.3 continuous input
 
@@ -68,15 +68,15 @@ Authenticated playground accounting runs once on execution start. Input answers 
 
 No numerical input-latency speedup, universal JSPI support, hosted capacity or new browser measurement is asserted here. Current executed checks and any unavailable browser validation are recorded in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md). Read [V1_7_3_UPDATE.md](V1_7_3_UPDATE.md) for behavioral changes and protocol-v3 deployment.
 
-The current production Next/OpenNext build passed. Its actual Wrangler dry-run Worker is **13,016,269 bytes (12.41 MiB)**. All emitted browser JavaScript totals **1,999,721 bytes**, or **601,577 bytes gzip**; these totals are not a single route's initial payload. See `evidence/v173-bundle.json`. Nine real Node/Pyodide execution checks validate continuous input, and 15 native built-Worker checks pass; neither is a browser startup benchmark or hosted capacity test.
+The current production Next/OpenNext build passed. Its actual Wrangler dry-run Worker is **13,016,269 bytes (12.41 MiB)**. All emitted browser JavaScript totals **1,999,721 bytes**, or **601,577 bytes gzip**; these totals are not a single route's initial payload. See `archive/evidence/v173-bundle.json`. Nine real Node/Pyodide execution checks validate continuous input, and 15 native built-Worker checks pass; neither is a browser startup benchmark or hosted capacity test.
 
 ## Historical v1.7.2 activation change
 
 Python initialization now begins on the first explicit Run. An initial editor visit, final unmount/remount or BFCache return does not fetch runner assets. Later runs can still use a prepared, unused interpreter while the activated editor remains visible. This trades first-run startup latency for quiet page visits; it does not make Python computation faster. The standard library uses an internally mapped, inline, extensionless URL with unchanged pinned bytes.
 
-The native asset and real Node/Pyodide loader checks are recorded in `evidence/v172-runner-assets.json`. Current Windows/IDM behavior and browser timing have not been measured; the browser download was unavailable in this repair environment. The medians below describe v1.7.1 and must not be advertised as new v1.7.2 timings. Database queries and migrations are unchanged by this patch. See [V1_7_2_UPDATE.md](V1_7_2_UPDATE.md) and [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
+The native asset and real Node/Pyodide loader checks are recorded in `archive/evidence/v172-runner-assets.json`. Current Windows/IDM behavior and browser timing have not been measured; the browser download was unavailable in this repair environment. The medians below describe v1.7.1 and must not be advertised as new v1.7.2 timings. Database queries and migrations are unchanged by this patch. See [V1_7_2_UPDATE.md](V1_7_2_UPDATE.md) and [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
 
-The v1.7.2 production OpenNext build passed. Its actual Wrangler dry-run Worker is **13,000,491 bytes (12.40 MiB)**; the sum of all emitted browser JavaScript chunks is 1,992,837 bytes (599,562 gzip), not the initial payload of one route. See `evidence/v172-bundle.json`. No new browser timing or D1 query benchmark is claimed.
+The v1.7.2 production OpenNext build passed. Its actual Wrangler dry-run Worker is **13,000,491 bytes (12.40 MiB)**; the sum of all emitted browser JavaScript chunks is 1,992,837 bytes (599,562 gzip), not the initial payload of one route. See `archive/evidence/v172-bundle.json`. No new browser timing or D1 query benchmark is claimed.
 
 ## Historical v1.7.1 local runner and native D1 evidence
 

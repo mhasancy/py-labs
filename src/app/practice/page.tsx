@@ -28,8 +28,9 @@ export const metadata: Metadata = {
 
 export default async function PracticePage() {
   const user = await currentUser();
-  const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
-  const timerOff = user ? await lessonTimerOffIds(user.id) : [];
+  const [progress, timerOff] = user
+    ? await Promise.all([progressSnapshot(user.id), lessonTimerOffIds(user.id)])
+    : [EMPTY_PROGRESS, []];
   const allExerciseIds = MODULES.flatMap(exerciseIdsForModule);
   const totalPassed = allExerciseIds.filter(
     (exerciseId) => progress.exercises[exerciseId]?.passed,

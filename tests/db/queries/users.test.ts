@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 import { queryFixture } from "./fixture";
 import { sessionTokenHash } from "@/lib/auth-security";
 vi.mock("server-only", () => ({}));
