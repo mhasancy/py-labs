@@ -1041,3 +1041,15 @@ Complete `DEPLOYMENT_CHECKLIST.md` with those operating results before making a 
 | Worker behavior (`pnpm build:cf`, `pnpm test:worker`), hosted CPU, edge-cache hit rate | Not run. The custom-worker.mjs change is unexecuted in workerd and unmeasured on the hosted Worker. |
 
 Source for the change: 15,217 rows of the `pylabs-logs` D1 `req_log` table (30 Sep to 3 Oct 2026): 1,273 `exceededCpu` outcomes, 1,200 of them in three scanner bursts on 2 Oct.
+
+## 2026-11-06 — Lazy-load OpenNext handler in custom-worker.mjs
+
+| Check | Result |
+|---|---|
+| `pnpm test tests/scanner-paths.test.ts` | Pass, 26 tests (adds `/wp`, `/wp/`, `/wordpress`) |
+| ESLint on the three changed files, `--max-warnings=0` | Pass |
+| `pnpm build:cf` | Pass |
+| `pnpm verify:bundle` | Pass, 1888 files |
+| `pnpm test:worker` | Pass, 15 checks, none failed or skipped (includes hourly and midnight Cron paths through the custom Worker) |
+| `pnpm typecheck`, full `pnpm test`, `pnpm verify` | Not run |
+| Hosted cold-start CPU, `/robots.txt` and scanner-404 CPU after deploy | Not measured. Not deployed. Before-change baseline from `pylabs-logs`, 3–6 Nov 2026: `/robots.txt` avg 213 ms, scanner 404s avg 53 ms. |

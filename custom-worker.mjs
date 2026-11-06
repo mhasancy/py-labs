@@ -1,8 +1,18 @@
 // OpenNext's documented custom entrypoint preserves fetch and adds real Cron handling.
-import handler from "./.open-next/worker.js";
 import { runInDatabaseRequest } from "./src/lib/database-request-context.ts";
 import { isScannerPath } from "./src/lib/scanner-paths.ts";
-export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
+// The ~24 MB OpenNext bundle is imported lazily so scanner probes and cached robots.txt never pay its
+// isolate-startup CPU. A static import or `export ... from` would evaluate it before fetch() runs.
+// DOQueueHandler/DOShardedTagCache/BucketCachePurge are deliberately not re-exported: wrangler.jsonc
+// binds no Durable Object, queue or tag cache (see open-next.config.ts), so nothing references them.
+let handlerPromise;
+function loadHandler() {
+  handlerPromise ??= import("./.open-next/worker.js").then((module) => module.default).catch((error) => {
+    handlerPromise = undefined;
+    throw error;
+  });
+  return handlerPromise;
+}
 
 function syncProcessEnv(env) {
   if (!env) return;
@@ -32,6 +42,7 @@ const worker = {
     syncProcessEnv(env);
     // Cheap public liveness/catalog can respond without D1. Data operations
     // still fail closed in the driver if the production binding is missing.
+    const handler = await loadHandler();
     if (!env.DB) return await handler.fetch(request, env, ctx);
     return await runInDatabaseRequest(env.DB, async () => await handler.fetch(request, env, ctx));
   },

@@ -25,6 +25,19 @@ Template:
 
 ---
 
+## 2026-11-06 — Lazy-load the OpenNext handler so scanner shortcuts skip bundle startup
+
+- **Agent:** Claude Code (Sonnet 5.5), branch agent/cloudflare-cpu-limit-f99bb0
+- **Task list:** [x] read pylabs-logs (Nov 3–6: 323 exceededCpu, mostly scanner bursts; /robots.txt avg 213 ms, scanner 404s avg 53 ms despite the 2026-10-03 fix, deployed through 2026-10-14) · [x] find cause in custom-worker.mjs · [x] lazy-import handler, drop unused DO re-exports, add exact `/wp` · [x] run scanner-paths test, `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` · [ ] deploy and re-read tail-logger CPU (operator step)
+- **Goal:** Make the 2026-10-03 scanner and robots.txt shortcuts actually avoid cold-start CPU.
+- **Files changed:** custom-worker.mjs (static `import handler` and `export … from ".open-next/worker.js"` replaced by a memoized dynamic `import()` after the shortcuts); src/lib/scanner-paths.ts (`wp` exact/prefix); tests/scanner-paths.test.ts.
+- **Rationale:** A static import or re-export evaluates the whole ~24 MB bundle at isolate start, before `fetch()` runs, so early 404s still paid cold-start CPU. DOQueueHandler, DOShardedTagCache and BucketCachePurge are removed from the entry exports because wrangler.jsonc binds no Durable Object, queue or tag cache. Cause is inferred from logs and code, not measured.
+- **Risks:** Not deployed. If a Durable Object or queue binding is added later, the exports must come back. First real request on a cold isolate still pays the full import. Benefit is unmeasured until tail-logger data is re-read after deploy.
+- **Rollback:** `git revert` the commit, then redeploy.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) addendum dated 2026-11-06, "Lazy-load OpenNext handler in custom-worker.mjs".
+
+---
+
 ## 2026-10-06 — Clear new audit advisories (proxy-addr, source-map-js, sharp)
 
 - **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture, PR 19 Auto-fix

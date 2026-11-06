@@ -3,7 +3,7 @@ import { isScannerPath } from "@/lib/scanner-paths";
 
 describe("isScannerPath", () => {
   it.each(["/.env", "/.git/config", "/v1/graphql", "/userfiles/x", "/tmp/pylabs_file_q4.txt", "/api/config",
-    "/api/proc/self/environ", "/api/fs/read", "/archive.zip", "/wp-login.php", "/x/backup.sql"])("blocks %s", p => {
+    "/api/proc/self/environ", "/api/fs/read", "/archive.zip", "/wp-login.php", "/x/backup.sql", "/wp", "/wp/", "/wordpress"])("blocks %s", p => {
     expect(isScannerPath(p)).toBe(true);
   });
   it.each(["/", "/signin", "/lesson/input-output", "/files", "/.well-known/security.txt", "/robots.txt", "/api/auth/google",
