@@ -1,69 +1,69 @@
 {
   "release": "1.9.0",
   "label": "current",
-  "measuredAt": "2026-10-03T12:02:56.644Z",
+  "measuredAt": "2026-11-06T16:37:18.112Z",
   "source": "local generated artifacts; not a hosted latency benchmark",
   "worker": {
-    "bytes": 28872756,
+    "bytes": 27250349,
     "limitBytes": 67108864,
-    "remainingBytes": 38236108,
+    "remainingBytes": 39858515,
     "files": 1,
     "largest": [
       {
         "path": "custom-worker.js",
-        "bytes": 28872756
+        "bytes": 27250349
       }
     ]
   },
   "openNext": {
-    "totalBytes": 76453977,
-    "files": 1864,
+    "totalBytes": 83912228,
+    "files": 2301,
     "largest": [
       {
         "path": "server-functions/default/handler.mjs",
-        "bytes": 24347731
+        "bytes": 23045336
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/server/capsize-font-metrics.json",
+        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_7b1a0aa11d8b17c58ad2a4b42d82ef13/node_modules/next/dist/server/capsize-font-metrics.json",
         "bytes": 4301622
       },
       {
-        "path": "server-functions/default/.next/server/chunks/ssr/src_content_20kbil2._.js",
-        "bytes": 3775082
+        "path": "server-functions/default/.next/server/chunks/ssr/src_content_20kbil2stxl7l._.js",
+        "bytes": 3774859
       },
       {
-        "path": "server-functions/default/.next/server/chunks/src_content_0wqrn5-._.js",
-        "bytes": 3772854
+        "path": "server-functions/default/.next/server/chunks/src_content_0wqrn5-irau99._.js",
+        "bytes": 3772853
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-profiling.development.js",
+        "bytes": 1199917
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom/cjs/react-dom-client.development.js",
+        "bytes": 1182785
       },
       {
         "path": "server-functions/default/handler.mjs.meta.json",
-        "bytes": 897108
+        "bytes": 1088136
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
+        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_7b1a0aa11d8b17c58ad2a4b42d82ef13/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
         "bytes": 800754
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js",
-        "bytes": 704689
+        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_7b1a0aa11d8b17c58ad2a4b42d82ef13/node_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js",
+        "bytes": 718573
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",
-        "bytes": 695669
-      },
-      {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/edge-runtime/index.js",
-        "bytes": 525791
-      },
-      {
-        "path": "middleware/handler.mjs",
-        "bytes": 409992
+        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_7b1a0aa11d8b17c58ad2a4b42d82ef13/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",
+        "bytes": 707211
       }
     ]
   },
   "browser": {
-    "allEmittedJavaScriptBytes": 10248818,
-    "allEmittedJavaScriptGzipBytes": 2579440,
+    "allEmittedJavaScriptBytes": 9708669,
+    "allEmittedJavaScriptGzipBytes": 2437226,
     "note": "Sum of all emitted chunks, not the initial payload of one route."
   },
   "limitSource": "https://developers.cloudflare.com/workers/platform/limits/#worker-size"
