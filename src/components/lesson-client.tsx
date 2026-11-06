@@ -20,12 +20,10 @@ import { Badge, Button, ButtonLink, Progress } from "@/components/ui";
 import { prewarmPython } from "@/lib/python";
 import { markLearningDirty } from "@/lib/learning-refresh";
 import { touchLesson, submitExercise } from "@/app/actions/learn";
-import { useXpTimer } from "@/hooks/use-xp-timer";
-import { XpTimerBanner } from "@/components/xp-timer-banner";
 import { emitXpToast } from "@/components/xp-toast";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import type { PublicQuestion } from "@/lib/assessment-contract";
-import { lessonCompletionXp, lessonRequiredSeconds } from "@/lib/xp/study-time";
+import { lessonCompletionXp } from "@/lib/xp/contracts";
 
 type Props = {
   lessonId: string;
@@ -36,15 +34,12 @@ type Props = {
   exercisePassed: boolean;
   exerciseEarnedXp?: number;
   exerciseInitialStatus?: string;
-  requiredMinutes?: number;
   questions: PublicQuestion[];
   quizBest: { best: number; total: number } | null;
   completed: boolean;
   hasCheatSheet: boolean;
   moduleLessonIds: string[];
   initialModuleCompleted: number;
-  /** An admin turned this learner's study timer off for this lesson: no wait, no lesson XP. */
-  timerOff?: boolean;
 };
 
 export function LessonClient({
@@ -52,7 +47,6 @@ export function LessonClient({
   lessonTitle,
   moduleId,
   signedIn,
-  timerOff = false,
   exercise,
   exercisePassed,
   exerciseEarnedXp,
@@ -72,11 +66,6 @@ export function LessonClient({
     initialModuleCompleted,
   );
   const moduleCompleted = Math.max(initialModuleCompleted, locallyCompletedCount);
-  const doneRef = useRef(done);
-  useEffect(() => {
-    doneRef.current = done;
-  }, [done]);
-
   const markComplete = useCallback(async () => {
     if (!signedIn) {
       setNote("Sign in to keep track of finished lessons.");
@@ -90,8 +79,6 @@ export function LessonClient({
         const awarded = res.data?.xpAwarded ?? 0;
         if (awarded > 0) {
           emitXpToast(awarded, "Lesson completed");
-          setNote(null);
-        } else if (timerOff) {
           setNote(null);
         } else {
           // The transition was already recorded (e.g. a retried click after a
@@ -111,7 +98,7 @@ export function LessonClient({
     } finally {
       setSaving(false);
     }
-  }, [signedIn, lessonId, moduleLessonIds, timerOff]);
+  }, [signedIn, lessonId, moduleLessonIds]);
 
   const exerciseSave = useRef({ sequence: 0 });
   const mounted = useRef(true);
@@ -124,33 +111,7 @@ export function LessonClient({
     };
   }, [lessonId]);
 
-  const lessonXp = timerOff ? 0 : lessonCompletionXp(lessonId);
-  const requiredSeconds = lessonRequiredSeconds();
-  const {
-    progressPercent,
-    isCompleted: timerCompleted,
-    isPaused,
-    pauseReason,
-    formattedActive,
-    formattedRequired,
-  } = useXpTimer({
-    feature: "lesson",
-    requiredSeconds,
-    resetOnReload: true,
-    // A completed lesson must not tick or publish the global study timer.
-    // Reopening a finished lesson previously kept "Lesson active study" on the
-    // active-timer bar and fought with the quiz's own active-timer entry.
-    enabled: signedIn && !done && !timerOff,
-    // Reaching the study target completes the lesson by itself: learners asked
-    // why waiting out the timer did nothing until they found the button.
-    onComplete: () => {
-      if (!doneRef.current) {
-        setTimeout(() => {
-          if (!doneRef.current) void markComplete();
-        }, 0);
-      }
-    },
-  });
+  const lessonXp = lessonCompletionXp(lessonId);
 
   // Prepare one unused isolated interpreter while reading; release it on navigation.
   useEffect(() => prewarmPython(), []);
@@ -263,7 +224,7 @@ export function LessonClient({
             scope="lesson"
             targetId={lessonId}
             signedIn={signedIn}
-            lessonCompleted={done || timerOff}
+            lessonCompleted={done}
             lessonUrl={lessonHref(lessonId)}
           />
         </div>
@@ -278,24 +239,6 @@ export function LessonClient({
         data-testid="lesson-completion-panel"
         aria-live="polite"
       >
-        {!done && signedIn && !timerOff && (
-          <div className="mb-4">
-            <XpTimerBanner isPaused={isPaused} reason={pauseReason} />
-            <div className="mt-3 rounded-lg border border-border bg-muted p-3 text-xs">
-              <div className="flex items-center justify-between font-medium">
-                <span>Active study timer (required to complete)</span>
-                <span className="tabular-nums font-semibold text-primary-text">
-                  {formattedActive} / {formattedRequired}
-                </span>
-              </div>
-              <Progress value={progressPercent} label="Lesson study timer" className="mt-2" />
-              <p className="mt-1.5 text-2xs text-muted-foreground">
-                Timer pauses if inactive, multiple tabs are open, or 2+ devices are active. Resets on reload.
-              </p>
-            </div>
-          </div>
-        )}
-
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -313,13 +256,9 @@ export function LessonClient({
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
               {done
-                ? `Saved to your progress.${timerOff ? "" : ` You earned ${lessonXp} XP for this lesson.`}`
+                ? `Saved to your progress. You earned ${lessonXp} XP for this lesson.`
                 : signedIn
-                  ? !timerCompleted && !timerOff
-                    ? `Study for ${formattedRequired} active time to unlock completion.`
-                    : timerOff
-                    ? "No study timer for this lesson. Completing it earns no lesson XP."
-                    : "Required study time reached! You can now mark this lesson complete."
+                  ? "Finished reading? Mark the lesson complete to save your progress."
                   : "Create an ID or sign in to save lesson completion across devices."}
             </p>
           </div>
@@ -327,17 +266,11 @@ export function LessonClient({
             <Button
               type="button"
               onClick={markComplete}
-              disabled={saving || (!timerCompleted && !timerOff)}
+              disabled={saving}
               data-testid="button-complete"
             >
               <CircleCheck size={16} />
-              {saving
-                ? "Saving…"
-                : !timerCompleted && !timerOff
-                ? `Study ${formattedRequired} (${formattedActive})`
-                : timerOff
-                  ? "Mark lesson complete"
-                  : `Mark lesson complete (+${lessonXp} XP)`}
+              {saving ? "Saving…" : `Mark lesson complete (+${lessonXp} XP)`}
             </Button>
           ) : (
             <ButtonLink

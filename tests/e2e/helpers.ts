@@ -114,21 +114,14 @@ export function uniqueUsername(prefix = "learner"): string {
 }
 
 /**
- * Meets the lesson's active-study requirement, which completes the lesson and
- * unlocks its quiz.
- *
- * The timer needs up to three minutes of active time and pauses after 60 s
- * without input, so the test must call `page.clock.install()` before loading
- * the lesson. This then runs the clock in 30 s steps with a mouse move before
- * each one.
+ * Explicitly completes a lesson and waits for the saved state that unlocks its quiz.
  */
 export async function studyLesson(page: Page): Promise<void> {
   const panel = page.getByTestId("lesson-completion-panel");
   await expect(panel).toContainText("Lesson incomplete");
-  for (let step = 0; step < 8; step++) {
-    await page.mouse.move(200 + step, 200 + step);
-    await page.clock.runFor(30_000);
-  }
+  const complete = panel.getByTestId("button-complete");
+  await expect(complete).toBeEnabled();
+  await complete.click();
   await expect(panel).toContainText("Lesson complete");
 }
 

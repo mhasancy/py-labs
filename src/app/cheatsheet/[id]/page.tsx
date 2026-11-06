@@ -8,7 +8,6 @@ import { Crumbs } from "@/components/crumbs";
 import { SaveButton } from "@/components/save-button";
 import { currentUser } from "@/lib/session";
 import { isBookmarked } from "@/db/queries/learning";
-import { CheatSheetTimer } from "@/components/cheatsheet-timer";
 
 export function generateStaticParams() {
   return CHEATSHEETS.map((sheet) => ({ id: sheet.moduleId }));
@@ -72,7 +71,6 @@ export default async function CheatSheetPage({
           </>
         }
       />
-      <CheatSheetTimer signedIn={Boolean(user)} />
       <div className="space-y-7">
         {sheet.sections.map((section) => (
           <section key={section.heading}>

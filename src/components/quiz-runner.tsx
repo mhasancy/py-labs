@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Clock, Lock, Play, RotateCcw, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Lock, Play, RotateCcw, Trophy } from "lucide-react";
 import { beginQuiz, submitQuiz } from "@/actions/quiz-submit";
 import { withTimeout } from "@/lib/with-timeout";
 import { QuizOptionButton, QuizReview, QuizXpAward } from "@/components/quiz";
@@ -9,7 +9,6 @@ import { Button, ButtonLink, Card, Progress, Badge } from "@/components/ui";
 import { optionId, FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { emitXpToast } from "@/components/xp-toast";
 import { lessonHref } from "@/lib/lesson-url";
-import { updateActiveTimerBar, clearActiveTimerBar } from "@/components/active-timer-bar";
 import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion } from "@/lib/assessment-contract";
 
 type QuizRunnerProps = {
@@ -50,10 +49,8 @@ export function QuizRunner({
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const requestPending = useRef(false);
   const resultHeading = useRef<HTMLHeadingElement>(null);
-  const finishRef = useRef<() => void>(() => {});
   const questionLabelId = useId();
 
   useEffect(() => {
@@ -72,7 +69,6 @@ export function QuizRunner({
         setPicked({});
         setIndex(0);
         setResult(null);
-        setSecondsLeft(response.data.questions.length * 15);
       } else setMessage(response.message);
     } catch {
       setMessage("Could not start the assessment. Check your connection and retry.");
@@ -97,7 +93,6 @@ export function QuizRunner({
       }));
       if (response.ok) {
         setResult(response.data);
-        clearActiveTimerBar();
         if (response.data.xpEarned !== null && response.data.xpEarned !== 0) {
           emitXpToast(response.data.xpEarned, "Quiz completed");
         }
@@ -109,49 +104,6 @@ export function QuizRunner({
       setBusy(false);
     }
   }
-
-  useEffect(() => {
-    finishRef.current = finish;
-  });
-
-  useEffect(() => {
-    if (!attempt || result) {
-      clearActiveTimerBar();
-      return;
-    }
-    // 15 seconds per question for assessment countdown and dev cap
-    const totalSeconds = attempt.questions.length * 15;
-    // The countdown anchors on this device's monotonic clock, not on
-    // expiresAt − Date.now(): a device clock running ahead of the server by
-    // more than the quiz budget must never display an instant-expiry countdown
-    // or auto-submit a fresh attempt. The server-side expiry stays the
-    // authoritative gate when the answers are submitted.
-    const receivedAtMs = performance.now();
-    const updateCountdown = () => {
-      const elapsedSeconds = Math.floor((performance.now() - receivedAtMs) / 1000);
-      const remaining = Math.max(0, totalSeconds - elapsedSeconds);
-      setSecondsLeft(remaining);
-
-      const elapsed = Math.max(0, totalSeconds - remaining);
-      updateActiveTimerBar({
-        elapsedSeconds: elapsed,
-        totalSeconds,
-        label: `Quiz: ${title}`,
-        paused: false,
-      });
-
-      if (remaining <= 0) {
-        finishRef.current();
-      }
-    };
-
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
-    return () => {
-      clearInterval(interval);
-      clearActiveTimerBar();
-    };
-  }, [attempt, result, title]);
 
   if (!signedIn) {
     const nextPath = lessonUrl || (scope === "lesson" ? lessonHref(targetId) : scope === "module" ? `/exam/module/${targetId}` : "/quizzes");
@@ -189,7 +141,7 @@ export function QuizRunner({
 
   if (isLocked) {
     const defaultReason = scope === "lesson"
-      ? "This quiz is locked until the lesson is complete, this is not an error. Scroll to the lesson completion panel, wait out the active study timer, then press \"Mark lesson complete\" and return here."
+      ? "This quiz is locked until the lesson is complete, this is not an error. Scroll to the lesson completion panel, press \"Mark lesson complete\" and return here."
       : scope === "module"
       ? "This module exam is locked. You must complete all lessons, lesson quizzes, and coding practice in this module before taking the exam."
       : "This final exam is locked. You must complete all modules, quizzes, coding practice, and module exams before taking the final exam.";
@@ -258,7 +210,7 @@ export function QuizRunner({
             <div>
               <h2 ref={resultHeading} tabIndex={-1} className="text-xl font-semibold outline-none">{result.score} / {result.total} correct ({percent}%)</h2>
               <QuizXpAward earnedXp={result.xpEarned} />
-              <p className="mt-2 text-sm text-muted-foreground">Finished in {Math.floor(result.seconds / 60)}:{String(result.seconds % 60).padStart(2, "0")}. {result.xpEarned === null ? "Your result was saved." : "Your result and XP award were saved."}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{result.xpEarned === null ? "Your result was saved." : "Your result and XP award were saved."}</p>
             </div>
           </div>
           <Progress value={percent} label="Assessment score" />
@@ -275,12 +227,6 @@ export function QuizRunner({
               <h2 className="font-semibold">{title}</h2>
               <p role="status" aria-live="polite" className="text-xs text-muted-foreground">Question {index + 1} of {attempt.questions.length}</p>
             </div>
-            {secondsLeft !== null ? (
-              <div className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium tabular-nums ${secondsLeft <= 60 ? "bg-danger-subtle text-danger-text animate-pulse" : "bg-muted text-foreground"}`}>
-                <Clock size={15} />
-                <span>{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}</span>
-              </div>
-            ) : null}
           </div>
           <Progress value={answered / attempt.questions.length * 100} label="Answered questions" />
           <div id={questionLabelId} className="quiz-prompt text-lg" dangerouslySetInnerHTML={{ __html: question.q }} />

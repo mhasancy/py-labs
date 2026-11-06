@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   CircleCheck,
   CircleX,
-  Clock,
   RotateCcw,
   Trophy,
   ArrowRight,
@@ -26,7 +25,6 @@ export type QuizAnswer = {
 export type QuizOutcome = {
   score: number;
   total: number;
-  seconds: number;
   answers: QuizAnswer[];
 };
 
@@ -52,12 +50,6 @@ const KIND_LABEL: Record<QuizQuestion["kind"], string> = {
   "spot-the-bug": "Spot the bug",
   syntax: "Syntax",
 };
-
-function formatClock(seconds: number) {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${mins}:${String(secs).padStart(2, "0")}`;
-}
 
 /**
  * Renders quiz option text with visible whitespace tokens (␣) when leading,
@@ -218,17 +210,7 @@ export function Quiz({
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const [seconds, setSeconds] = useState(0);
   const finishedRef = useRef(false);
-
-  useEffect(() => {
-    if (!started || done) return;
-    const timer = window.setInterval(
-      () => setSeconds((value) => value + 1),
-      1000,
-    );
-    return () => window.clearInterval(timer);
-  }, [started, done]);
 
   const question = activeQuestions[index];
   const answeredCount = Object.keys(picked).length;
@@ -242,10 +224,9 @@ export function Quiz({
     return {
       score: answers.filter((answer) => answer.correct).length,
       total: activeQuestions.length,
-      seconds,
       answers,
     };
-  }, [activeQuestions, picked, seconds, finalOutcome]);
+  }, [activeQuestions, picked, finalOutcome]);
 
   const finish = useCallback(() => {
     setDone(true);
@@ -272,8 +253,7 @@ export function Quiz({
     setPicked({});
     setRevealed({});
     setDone(false);
-    setSeconds(0);
-    // "Try again" is itself an explicit start, the clock runs immediately.
+    // "Try again" is itself an explicit start.
     setStarted(true);
   };
 
@@ -295,8 +275,8 @@ export function Quiz({
         <p className="mx-auto mt-2 max-w-prose text-sm text-muted-foreground">
           {questions.length} questions.{" "}
           {mode === "exam"
-            ? "Answers stay hidden until you finish, and the timer starts the moment you press the button."
-            : "You get instant feedback per question, and the timer starts when you press the button."}
+            ? "Answers stay hidden until you finish."
+            : "You get instant feedback per question."}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
           Scoring: <span className="font-medium text-success-text">+2 XP correct</span>,{" "}
@@ -363,7 +343,7 @@ export function Quiz({
             </h3>
             <QuizXpAward earnedXp={0} guest />
             <p className="mt-1 mb-0 text-sm text-muted-foreground">
-              {verdict} Finished in {formatClock(outcome.seconds)}.
+              {verdict}
               {best && best.best > outcome.score
                 ? ` Your best is still ${best.best}/${best.total}.`
                 : ""}
@@ -414,9 +394,6 @@ export function Quiz({
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {title}
-        </span>
-        <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
-          <Clock className="h-3.5 w-3.5" /> {formatClock(seconds)}
         </span>
       </div>
 

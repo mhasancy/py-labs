@@ -1,11 +1,11 @@
 {
   "release": "1.9.0",
-  "recordedAt": "2026-10-09T05:18:20.793Z",
-  "runtime": "v24.19.0",
+  "recordedAt": "2026-11-06T20:33:46.033Z",
+  "runtime": "v24.22.1",
   "pyodide": "314.0.5",
   "protocol": "pylabs-python-v3",
   "runtimeSha256": "33082ea486896de515ede6cb9a78f1563e43b78ce85100122b55fcc0e7ba893f",
-  "scope": "Actual emitted runtime.mjs and pinned Pyodide in Node worker_threads with experimental JSPI; unsupported-feature cases use a separate Node process without the JSPI flag. Only message transport and pinned asset locations are adapted. Standard library fetches native Miniflare/workerd ASSETS over loopback HTTP. No browser, application-origin, Windows, CSP or frame watchdog claim.",
+  "scope": "Actual emitted runtime.mjs and pinned Pyodide in Node worker_threads with JSPI; unsupported-feature cases simulate absent WebAssembly JSPI APIs in a separate Node process and retain the real suspension probe. Message transport and pinned asset locations are adapted. Standard library fetches native Miniflare/workerd ASSETS over loopback HTTP. No browser, application-origin, Windows-browser, CSP or frame watchdog claim.",
   "browserTest": false,
   "windowsTest": false,
   "hosted": false,
@@ -13,60 +13,60 @@
     {
       "name": "two live prompts preserve one interpreter, random state and pre-input effects; stale/duplicate answers are ignored",
       "status": "pass",
-      "durationMs": 1687
+      "durationMs": 1745
     },
     {
       "name": "batch stdin and follow-up checks work without live prompts",
       "status": "pass",
-      "durationMs": 1495
+      "durationMs": 1537
     },
     {
       "name": "sys.stdin.read receives exact UTF-8 bytes including the final newline",
       "status": "pass",
-      "durationMs": 1593
+      "durationMs": 1658
     },
     {
       "name": "unsupported JSPI reports input unavailability without replay",
       "status": "pass",
-      "durationMs": 1543
+      "durationMs": 1666
     },
     {
       "name": "unsupported JSPI still supports supplied stdin",
       "status": "pass",
-      "durationMs": 1434
+      "durationMs": 1891
     },
     {
       "name": "UTF-8 answers share a bounded aggregate byte budget",
       "status": "pass",
-      "durationMs": 1434
+      "durationMs": 1612
     },
     {
       "name": "prompts are byte bounded, empty answers work and prompt count cannot exceed policy",
       "status": "pass",
-      "durationMs": 1476
+      "durationMs": 3044
     },
     {
       "name": "actual interpreter output remains bounded across streamed and final text",
       "status": "pass",
-      "durationMs": 1389
+      "durationMs": 1549
     },
     {
       "name": "6,000 printed lines stream completely in coalesced messages before final result",
       "status": "pass",
-      "durationMs": 1439
+      "durationMs": 1534
     },
     {
       "name": "terminating an input-suspended Worker stops it and the next interpreter is fresh",
       "status": "pass",
-      "durationMs": 2787
+      "durationMs": 3049
     }
   ],
   "outputBenchmarks": [
     {
       "name": "current",
       "runtimeSha256": "33082ea486896de515ede6cb9a78f1563e43b78ce85100122b55fcc0e7ba893f",
-      "startupMs": 1404.13,
-      "executionMs": 22.21,
+      "startupMs": 1498.05,
+      "executionMs": 24.87,
       "outputMessages": 30,
       "streamedBytes": 58890,
       "expectedBytes": 58890,

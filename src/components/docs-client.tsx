@@ -26,17 +26,8 @@ import {
   Type,
   Zap,
 } from "lucide-react";
-import { Badge, Button, ButtonLink, Card, Progress } from "@/components/ui";
+import { Badge, Button, ButtonLink, Card } from "@/components/ui";
 import { FAQ_ITEMS } from "@/lib/faq";
-import { useXpTimer } from "@/hooks/use-xp-timer";
-import { submitTimerCompletion } from "@/app/actions/timer";
-import { XpTimerBanner } from "@/components/xp-timer-banner";
-import { emitXpToast } from "@/components/xp-toast";
-import { XP_VALUES } from "@/lib/xp/contracts";
-import { studyTimeLabel, timerRequiredSeconds } from "@/lib/xp/study-time";
-
-const DOCS_SECONDS = timerRequiredSeconds("docs");
-const CHEAT_SHEET_SECONDS = timerRequiredSeconds("cheatsheet");
 
 type DocSection = {
   id: string;
@@ -47,37 +38,10 @@ type DocSection = {
   content: React.ReactNode;
 };
 
-export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
+export function DocsClient() {
   const [search, setSearch] = useState("");
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
-  const [xpNotice, setXpNotice] = useState<number | null>(null);
 
-  const {
-    formattedActive,
-    formattedRequired,
-    progressPercent,
-    isCompleted,
-    isPaused,
-    pauseReason,
-  } = useXpTimer({
-    feature: "docs",
-    requiredSeconds: DOCS_SECONDS,
-    resetOnReload: true,
-    enabled: signedIn,
-    onComplete: async (secs) => {
-      if (!signedIn) return;
-      try {
-        const result = await submitTimerCompletion("docs", secs);
-        if (result.ok && result.xpAwarded > 0) {
-          setXpNotice(result.xpAwarded);
-          emitXpToast(result.xpAwarded, "Docs study time completed");
-          window.setTimeout(() => setXpNotice(null), 4000);
-        }
-      } catch {
-        // Silently handle network errors
-      }
-    },
-  });
 
   const toggleFaq = (id: string) => {
     setExpandedFaq((prev) => (prev === id ? null : id));
@@ -294,11 +258,12 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
                     <span className="text-3xs uppercase font-bold tracking-wider text-muted-foreground block">Time Budget</span>
-                    <span className="font-semibold text-foreground">15 sec / question</span>
+                    <span className="font-semibold text-foreground">No countdown</span>
+                    <span className="mt-1 block text-muted-foreground">Submit within one hour of starting.</span>
                   </div>
                   <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
                     <span className="text-3xs uppercase font-bold tracking-wider text-muted-foreground block">Prerequisite</span>
-                    <span className="font-semibold text-foreground">Complete lesson timer</span>
+                    <span className="font-semibold text-foreground">Complete the lesson</span>
                   </div>
                 </div>
 
@@ -324,9 +289,6 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                   <strong className="text-foreground">First attempt only:</strong> XP is awarded once, on your first completed attempt at each quiz or exam. Retakes are for practice.
                 </p>
 
-                <p className="text-2xs text-muted-foreground bg-muted rounded-lg p-2.5 border border-border-subtle">
-                  <strong className="text-foreground">Auto-Submit:</strong> Quizzes automatically lock and grade on the server when the per-question countdown (15 seconds each) expires.
-                </p>
               </div>
 
               {/* Card 2: Comprehensive Final Exam */}
@@ -603,7 +565,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
         icon: Trophy,
         badge: "Gamification",
         description:
-          "Earn XP across study time, exercises, quizzes, and exploration. View full mechanics on the XP Tracker.",
+          "Earn XP across lessons, exercises, quizzes, and exploration. View full mechanics on the XP Tracker.",
         content: (
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
@@ -618,22 +580,14 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
               <div className="rounded-xl border border-border bg-muted p-3.5 space-y-2">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                   <span className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Clock size={14} className="text-primary-text" /> Active Reading &amp; Study
+                    <Clock size={14} className="text-primary-text" /> Lessons &amp; Projects
                   </span>
-                  <Badge tone="neutral" className="text-3xs">Time-Based</Badge>
+                  <Badge tone="neutral" className="text-3xs">Completion</Badge>
                 </div>
                 <div className="space-y-1.5 text-muted-foreground">
                   <div className="flex justify-between items-center">
                     <span>Lesson Completion:</span>
                     <span className="font-semibold text-success-text tabular-nums">+5 XP (+10 for projects)</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span>Cheat Sheet Study ({studyTimeLabel(CHEAT_SHEET_SECONDS)}):</span>
-                    <span className="font-semibold text-success-text tabular-nums">+{XP_VALUES.CHEAT_SHEET_TIMER} XP</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span>Documentation Study ({studyTimeLabel(DOCS_SECONDS)}):</span>
-                    <span className="font-semibold text-success-text tabular-nums">+{XP_VALUES.DOCS_TIMER} XP</span>
                   </div>
                 </div>
               </div>
@@ -992,41 +946,6 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
 
   return (
     <div className="w-full space-y-8">
-      {/* Active Study Timer */}
-      {signedIn ? (
-        <div className="space-y-2.5" data-testid="docs-study-timer">
-          <XpTimerBanner isPaused={isPaused} reason={pauseReason} />
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs">
-            <div className="flex items-center gap-2">
-              <Clock size={15} className={isPaused ? "text-warning-text" : "text-primary-text"} />
-              <span className="font-semibold text-foreground">Active Study Timer</span>
-              <Badge tone={isCompleted ? "good" : "neutral"} className="text-2xs">
-                {isCompleted ? "3m target reached" : `${formattedActive} / ${formattedRequired}`}
-              </Badge>
-              {isPaused && (
-                <Badge tone="warn" className="text-2xs">Paused</Badge>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              {xpNotice ? (
-                <span
-                  role="status"
-                  aria-live="polite"
-                  className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2.5 py-0.5 text-xs font-semibold text-success-text animate-in fade-in"
-                >
-                  <Zap size={12} /> +{xpNotice} XP earned!
-                </span>
-              ) : (
-                <span className="text-muted-foreground">
-                  +{XP_VALUES.DOCS_TIMER} XP for {studyTimeLabel(DOCS_SECONDS)} active study
-                </span>
-              )}
-            </div>
-          </div>
-          <Progress value={progressPercent} label="Docs study progress" />
-        </div>
-      ) : null}
-
       {/* Hero Header */}
       <header className="rounded-2xl border border-border bg-gradient-to-br from-card via-muted to-card p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">

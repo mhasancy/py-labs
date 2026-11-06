@@ -27,7 +27,7 @@ async function finishWithCorrectCount(page: Page, correctCount: number) {
 test("selected quiz colors persist through navigation and review shows authoritative incremental XP", async ({ page }) => {
   await page.clock.install();
   await signUp(page, uniqueUsername("quizcolour"), GOOD_PASSWORD);
-  // A lesson quiz unlocks once the lesson's study time has been met.
+  // A lesson quiz unlocks once the learner marks the lesson complete.
   await page.goto(`/lesson/${lesson.id}`);
   await studyLesson(page);
   await page.goto(quizPath);

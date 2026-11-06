@@ -259,7 +259,7 @@ export default async function QuizzesPage() {
                             size="sm"
                             variant="outline"
                             className="shrink-0 gap-1.5"
-                            title="Complete lesson reading & study time to unlock"
+                            title="Complete the lesson to unlock"
                           >
                             <Lock size={13} /> Locked
                           </ButtonLink>

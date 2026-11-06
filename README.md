@@ -75,7 +75,6 @@ Local values go in `.env.local` (from `.env.example`). On Workers, non-secret va
 | `ADMIN_EMAIL` | Yes, for an operator | The one administrator address. A reserved placeholder address never qualifies. |
 | `RECOVERY_PEPPER`, `RATE_LIMIT_SECRET`, `CRON_SECRET`, `HEALTH_CHECK_TOKEN` | Yes in production (secrets) | Independent random values of at least 32 characters; readiness returns `error` if any is shorter. `CRON_SECRET` authorizes scheduled maintenance and `HEALTH_CHECK_TOKEN` authorizes `/api/health?ready=1`. |
 | `PBKDF2_ITERATIONS`, `PBKDF2_VALIDATED_ITERATIONS` | Yes in production | Password work factor, 100,000–600,000 (default target 600,000). Production refuses to hash unless both match; set them from `pnpm password:probe`. |
-| `NEXT_PUBLIC_STUDY_TIMER_MAX_SECONDS` | Optional | Caps every study timer (lessons, cheat sheets, docs) and the matching server XP check, in seconds; empty means 180, `0` means the full targets. A build input. All durations live in `src/lib/xp/study-time.ts`; each lesson's own minutes are in the curriculum content. |
 | `STORAGE_PAUSED` | Optional | `true` pauses uploads (`PAUSE_STORAGE` and `STORAGE_LOCKED` are accepted aliases). |
 | `ALIAS_HOSTS` | Optional | Comma-separated extra hostnames that redirect to the canonical origin. Every non-canonical route must be listed. |
 | `PUBLIC_EMBED_ORIGINS` | Optional | Exact HTTPS parent origins allowed to embed `/playground`, `/reference` and `/cheatsheets`; empty means same origin only. |
