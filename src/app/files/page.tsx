@@ -39,8 +39,14 @@ export default async function FilesPage() {
   // page redirects with a useful status rather than throwing.
   const user = await currentUser();
   if (!user) redirect(await signInPath("/files"));
-  const shares = await listFileSharesForOwner(user.id);
-  const files = (await listFiles(user.id)).map((file) => ({
+  const [shares, ownedFiles, sharedFiles, used, globalStatus] = await Promise.all([
+    listFileSharesForOwner(user.id),
+    listFiles(user.id),
+    listFilesSharedWithUser(user.id, user.role),
+    storageUsed(user.id),
+    globalStorageStatus(),
+  ]);
+  const files = ownedFiles.map((file) => ({
     id: file.id,
     name: file.name,
     kind: file.kind as FileKind,
@@ -56,16 +62,12 @@ export default async function FilesPage() {
         recipientUsername: share.recipientUsername,
       })),
   }));
-  const sharedWithMe = (await listFilesSharedWithUser(user.id, user.role)).map(
-    (file) => ({
-      ...file,
-      sizeLabel: formatBytes(file.size),
-    }),
-  );
-  const used = await storageUsed(user.id);
+  const sharedWithMe = sharedFiles.map((file) => ({
+    ...file,
+    sizeLabel: formatBytes(file.size),
+  }));
   const remaining = Math.max(0, MAX_TOTAL_BYTES - used);
   const usedPercent = (used / MAX_TOTAL_BYTES) * 100;
-  const globalStatus = await globalStorageStatus();
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">

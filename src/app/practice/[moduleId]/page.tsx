@@ -52,7 +52,9 @@ export default async function PracticeModulePage({
   if (!courseModule) notFound();
 
   const user = await currentUser();
-  const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
+  const [progress, timerOffIds] = user
+    ? await Promise.all([progressSnapshot(user.id), lessonTimerOffIds(user.id)])
+    : [EMPTY_PROGRESS, []];
   const moduleIndex = MODULES.findIndex((item) => item.id === courseModule.id);
   const previous = MODULES[moduleIndex - 1];
   const next = MODULES[moduleIndex + 1];
@@ -61,7 +63,7 @@ export default async function PracticeModulePage({
     (exerciseId) => progress.exercises[exerciseId]?.passed,
   ).length;
 
-  const { incompleteLessons, incompleteQuizzes, locked } = modulePracticeLock(courseModule, progress, user ? await lessonTimerOffIds(user.id) : []);
+  const { incompleteLessons, incompleteQuizzes, locked } = modulePracticeLock(courseModule, progress, timerOffIds);
   const isPracticeLocked = Boolean(user) && locked;
 
   // Only lessons that have an exercise load their body.

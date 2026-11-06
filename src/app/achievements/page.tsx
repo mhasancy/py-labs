@@ -264,9 +264,11 @@ export default async function AchievementsPage() {
 
   // Rechecking here repairs badges earned before a new definition was added.
   await syncAchievements(user.id);
-  const { all, earned } = await achievementStatsFor(user.id);
+  const [{ all, earned }, stats] = await Promise.all([
+    achievementStatsFor(user.id),
+    achievementProgressStats(user.id),
+  ]);
   const earnedByCode = new Map(earned.map((row) => [row.code, row.earnedAt]));
-  const stats = await achievementProgressStats(user.id);
   const earnedCount = earnedByCode.size;
 
   const earnedList: Achievement[] = [];

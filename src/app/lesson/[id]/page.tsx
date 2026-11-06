@@ -68,7 +68,7 @@ export async function generateMetadata({
 }
 
 /** Lessons with their own hand-built view; everything else uses the generic layout below. */
-const BESPOKE_VIEWS: Record<string, ComponentType<{ lesson: LessonSummary }>> = {
+const BESPOKE_VIEWS: Record<string, ComponentType<{ lesson: LessonSummary; signedIn?: boolean }>> = {
   "what-is-python": WhatIsPythonView,
   "introduction-to-python": WhatIsPythonView,
   "first-program": FirstProgramView,
@@ -148,13 +148,18 @@ export default async function LessonPage({
   // Content-only lessons read no learner data: the quiz and the lab are separate pages.
   const contentOnly = QUIZ_COMPLETED_LESSONS.has(lesson.id);
   const user = contentOnly ? null : await currentUser();
-  const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
+  const [progress, timerOffIds, initialNote, isSaved] = user
+    ? await Promise.all([
+        progressSnapshot(user.id),
+        lessonTimerOffIds(user.id),
+        getNote(user.id, lesson.id),
+        isBookmarked(user.id, "lesson", lesson.id),
+      ])
+    : [EMPTY_PROGRESS, [], "", false];
   const lessonState = progress.lessons[lesson.id];
   const exerciseState = progress.exercises[lesson.id];
   const quizBest = progress.quizzes[`lesson:${lesson.id}`] ?? null;
-  const timerOff = user ? (await lessonTimerOffIds(user.id)).includes(lesson.id) : false;
-  const initialNote = user ? await getNote(user.id, lesson.id) : "";
-  const isSaved = user ? await isBookmarked(user.id, "lesson", lesson.id) : false;
+  const timerOff = timerOffIds.includes(lesson.id);
 
   const prev = previousLesson(lesson.id);
   const next = nextLesson(lesson.id);
@@ -250,7 +255,7 @@ export default async function LessonPage({
         ) : null}
 
         <div className="mt-6">
-          <BespokeView lesson={summary} />
+          <BespokeView lesson={summary} signedIn={Boolean(user)} />
         </div>
 
         {lesson.practice && !contentOnly ? (
