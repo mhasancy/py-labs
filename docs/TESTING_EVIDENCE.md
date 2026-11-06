@@ -1076,3 +1076,14 @@ Source for the change: 15,217 rows of the `pylabs-logs` D1 `req_log` table (30 S
 | `pnpm test:worker` with @opennextjs/cloudflare 1.20.16 | Pass, 15 checks |
 | `pnpm test:coverage:check`, `pnpm docs:validate`, `pnpm verify`, `pnpm analyze:bundle`, `pnpm test:a11y`, `pnpm test:runner` | Not run in this change |
 | Hosted behavior on Next 16.4.5 | Not measured. Not deployed. |
+
+## 2026-11-06 — Staging deploy of lazy-loaded handler and Next 16.4.5
+
+| Check | Result |
+|---|---|
+| `pnpm deploy:cf:staging` (all gates, then upload) | Pass, `pylabs-staging` version 812dd0bf-c448-44f1-a8b7-3d1ecbcfcae5. First attempt stopped at `cf:types:check`; regenerated and retried. |
+| curl on pylabs-staging.mhasancy.workers.dev: `/`, `/signin`, `/course`, `/lesson/what-is-python`, `/playground`, `/api/health` | All 200 (0.4 to 3.0 s, one request each, cold and warm mixed) |
+| `/robots.txt` twice | 200 both; second response `CF-Cache-Status: HIT`, `Cache-Control: public, max-age=3600` |
+| `/wp`, `/wordpress`, `/.env` | 404 |
+| Staging CPU per request | Not measured. `tail_consumers` is not set on `env.staging`. |
+| Production | Not deployed. |
