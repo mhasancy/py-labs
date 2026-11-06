@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { sql } from "drizzle-orm";
 vi.mock("server-only", () => ({}));
 import { DatabaseSession, validBookmark } from "@/db/database-session";

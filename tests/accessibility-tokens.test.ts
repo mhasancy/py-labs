@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 /** WCAG relative luminance; tests actual CSS values rather than fixed hex text. */
 function luminance(hex: string): number {

@@ -1,4 +1,4 @@
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 const root = new URL("../", import.meta.url);
 await mkdir(new URL("public/", root), { recursive: true });

@@ -9,7 +9,7 @@ import Database from "better-sqlite3";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { upgradeLegacySqliteForImport } from "../script/sqlite-import-core";
 
 // A fresh directory per run: a database left over from a previous run would

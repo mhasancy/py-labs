@@ -2,7 +2,7 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { Readable } from "node:stream";
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 const root = new URL("../", import.meta.url);
 const compiled = ts.transpileModule(await readFile(new URL("src/worker.ts", root), "utf8"), {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 const cookieValue = vi.hoisted(() => ({ value: undefined as string | undefined }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: () => Promise.resolve({ get: () => cookieValue.value ? { value: cookieValue.value } : undefined }) }));

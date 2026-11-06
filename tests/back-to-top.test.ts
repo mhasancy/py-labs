@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { BACK_TO_TOP_AFTER_PX } from "../src/components/back-to-top";
 
 const island = readFileSync(
