@@ -1053,3 +1053,12 @@ Source for the change: 15,217 rows of the `pylabs-logs` D1 `req_log` table (30 S
 | `pnpm test:worker` | Pass, 15 checks, none failed or skipped (includes hourly and midnight Cron paths through the custom Worker) |
 | `pnpm typecheck`, full `pnpm test`, `pnpm verify` | Not run |
 | Hosted cold-start CPU, `/robots.txt` and scanner-404 CPU after deploy | Not measured. Not deployed. Before-change baseline from `pylabs-logs`, 3–6 Nov 2026: `/robots.txt` avg 213 ms, scanner 404s avg 53 ms. |
+
+## 2026-11-06 — Release tests on Windows
+
+| Check | Result |
+|---|---|
+| `pnpm test tests/security/release.test.ts` before | 5 failed (`python3` not found, status 9009) |
+| `pnpm test tests/security/release.test.ts` after | Pass, 5 tests |
+| ESLint on the file, `--max-warnings=0` | Pass |
+| Full `pnpm verify`, Linux CI | Not run |
