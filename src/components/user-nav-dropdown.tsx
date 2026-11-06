@@ -56,7 +56,7 @@ export function UserNavDropdown({ user, displayEmail }: UserNavDropdownProps) {
         data-testid="link-account"
         aria-label={`Account menu for ${user.name}`}
       >
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-2xs font-extrabold text-primary-text">
+        <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-2xs font-extrabold text-primary-text">
           {initial}
         </span>
         <span className="hidden xl:inline max-w-[80px] truncate">{firstName}</span>
