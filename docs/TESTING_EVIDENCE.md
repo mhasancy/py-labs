@@ -1062,3 +1062,17 @@ Source for the change: 15,217 rows of the `pylabs-logs` D1 `req_log` table (30 S
 | `pnpm test tests/security/release.test.ts` after | Pass, 5 tests |
 | ESLint on the file, `--max-warnings=0` | Pass |
 | Full `pnpm verify`, Linux CI | Not run |
+
+## 2026-11-06 — Audit advisories and Next 16.4.5
+
+| Check | Result |
+|---|---|
+| `pnpm audit --audit-level=high` before | Fail: 40 advisories (2 critical, 9 high) |
+| `pnpm audit --audit-level=high` after | Pass (exit 0); 4 low and 9 moderate remain, plus the accepted GHSA-vfj7-8cjw-p6xm |
+| `pnpm test:worker` with Next 16.4.5 and @opennextjs/cloudflare 1.20.6 | Fail: `Unexpected loadManifest(/.next/server/preview-props.json)`, status 500 |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | Pass, 878 tests in 113 files |
+| `pnpm build:cf`, `pnpm verify:bundle` | Pass, 2321 files |
+| `pnpm test:worker` with @opennextjs/cloudflare 1.20.16 | Pass, 15 checks |
+| `pnpm test:coverage:check`, `pnpm docs:validate`, `pnpm verify`, `pnpm analyze:bundle`, `pnpm test:a11y`, `pnpm test:runner` | Not run in this change |
+| Hosted behavior on Next 16.4.5 | Not measured. Not deployed. |
