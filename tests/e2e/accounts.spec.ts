@@ -53,7 +53,7 @@ test("a new ID needs only a username, a name and a password", async ({
   await expect(page.getByTestId("text-account-email")).not.toContainText(
     /pylabs\.local|accounts\.invalid/,
   );
-  const accountTrigger = page.getByRole("button", { name: "Account menu for Olivia Brown" });
+  const accountTrigger = page.getByRole("button", { name: "Account menu for O Olivia Brown" });
   await expect(accountTrigger).toBeVisible();
 
   // Dashboard and profile live in the account dropdown at every viewport.

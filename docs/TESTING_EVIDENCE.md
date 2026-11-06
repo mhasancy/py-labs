@@ -2,7 +2,7 @@
 
 ## Addendum, 2026-11-07 P0 completion follow-up
 
-Run by Codex on `feat/three-courses`, in the existing `latest-branches-display-cb8ebe` working copy. Windows; Node 26.13.0 for unit/integration/coverage tools, Node 24.22.1 for emitted runner and production browser fixtures. Tests use disposable local databases only; no persistent or hosted migration applied.
+Run by Codex on `feat/three-courses`, in the existing `latest-branches-display-cb8ebe` working copy. Windows; Node 26.13.0 for unit/integration/coverage tools, Node 24.22.1 for emitted runner and production browser fixtures. Final CI/merge status is recorded by [stacked PR #28](https://github.com/mhasancy/py-labs/pull/28); no green final-head result is inferred from an earlier head. Tests use disposable local databases only; no persistent or hosted migration applied.
 
 | Executed check | Result |
 |---|---|
@@ -25,8 +25,14 @@ Run by Codex on `feat/three-courses`, in the existing `latest-branches-display-c
 Additional executed checks:
 
 - `pnpm test:runner`: all 12 actual Chromium runner fixtures pass, including input continuation, cumulative execution deadline, isolation, Stop, fresh interpreters, prewarming, bounded output and stale-message rejection. No hosted claim.
-- Initial `pnpm test:a11y`: 8 passed, 2 dashboard tests failed on the account-menu avatar initial being included in visible text but absent from its accessible name. The decorative initial is now hidden from assistive technology; a rerun follows the Worker build.
+- Initial `pnpm test:a11y`: 8 passed, 2 dashboard tests failed on the account-menu avatar initial being included in visible text but absent from its accessible name. Hiding the decorative initial alone did not fix the visible-label check (the next run also had 8 passed, 2 failed). The final account label includes its visible initial and name with explicit separation. The final `pnpm test:a11y` run passes all 10 desktop/mobile fixtures in 38.6 seconds. This is automated browser evidence, not an assistive-technology compliance claim.
 - Stacked PR [#28](https://github.com/mhasancy/py-labs/pull/28) created against `feat/catppuccin-theme`. Its first verification job stopped at stale generated Cloudflare types (the inherited Turnstile site-key binding was missing). `pnpm cf:types` regenerated the file and `pnpm cf:types:check` now passes locally. No checks were disabled.
+
+- `pnpm build:cf`: passed on Windows under Node 24.22.1, Next 16.4.5, OpenNext Cloudflare 1.20.16. The adapter prints its Windows-support warning; native smoke tests below ran against its actual emitted bundle.
+- `pnpm verify:bundle`: passed, 2,501 generated files inspected; no native addon, S3 client or R2 credential path. Built browser secret scan passes again (2,035 strings, 150 files).
+- `pnpm analyze:bundle`: passed; actual Wrangler output is 28,686,778 uncompressed bytes (Wrangler reports 6,066.99 KiB gzip), below the repository's 64 MiB uncompressed gate. All emitted browser JavaScript totals 8,271,326 bytes, 2,064,439 gzip bytes; not one route's initial payload. Updated p2-bundle-after.json is current local evidence, not hosted latency evidence.
+- `pnpm test:worker`: all 15 native local Miniflare/workerd checks pass against the actual generated Worker, including 29 migrations, primary readiness, private IDs/bookmarks, nonce-bearing HTML, static-asset CORS and scheduled summary jobs. Nothing was deployed. After the final account-label correction, build:cf, verify:bundle, analyze:bundle and all 15 Worker smoke checks were repeated successfully against the final markup.
+- Linux CI run [42291055895](https://github.com/mhasancy/py-labs/actions/runs/42291055895): the `secrets` job passed, including the required current-tree pinned scan. The full-history command remains the repository's existing advisory/triage step; no claim that historical findings were erased. The same run's verify job also passed its complete application/Worker verification sequence.
 
 Initial attempts before prerequisites were ready failed on missing Python assets, Node 26's removed JSPI flag, the TypeScript 7 compiler-API import, and Node 24's newer default-JSPI behavior. The successful checks above use verified installed assets, the existing TypeScript 6 API package and explicitly isolated feature-absence simulation. No production runner implementation was changed.
 
