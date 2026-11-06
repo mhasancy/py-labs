@@ -8,9 +8,10 @@ import type { AssessmentScope, IssuedAssessment, AssessmentResult, QuizSubmissio
 import { MASTERED_BOX, schedule } from "@/lib/review";
 
 const issueSchema = z.object({scope:z.enum(["lesson","module","final"]),targetId:z.string().min(1).max(100)}).strict();
-export function attemptDurationMs(questionCount: number): number {
-  return Math.max(1, questionCount) * 15_000;
-}
+/**
+ * Issued attempts expire after a fixed hour. This is an integrity bound on a
+ * stale attempt, not a countdown: the UI shows no timer and never auto-submits.
+ */
 export const MAX_ATTEMPT_MS = 60 * 60_000;
 const storedRevisions = new Map<string, Promise<void>>();
 export class AssessmentError extends Error {}
@@ -40,7 +41,7 @@ export async function createQuizAttempt(userId: number, scope: AssessmentScope, 
     storedRevisions.set(revision, snapshotWrite);
   }
   try { await snapshotWrite; } catch (error) { storedRevisions.delete(revision); throw error; }
-  const expiresAt = stamp + attemptDurationMs(questions.length);
+  const expiresAt = stamp + MAX_ATTEMPT_MS;
   // Atomic bounded issue budget, including abandoned attempts. No read/count race.
   const created = await rawRun(`INSERT INTO issued_assessment_attempts(id,user_id,scope,target_id,curriculum_revision,questions_json,created_at,expires_at)
     SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM issued_assessment_attempts WHERE user_id=? AND created_at>?) < 30`,

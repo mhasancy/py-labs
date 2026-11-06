@@ -60,7 +60,7 @@ The ten route handlers under `src/app/api` match the paths in `openapi.yaml`; co
 | Operations | `GET /api/health`, `POST /api/internal/maintenance` | Liveness is public; readiness (`?ready=1`) needs `HEALTH_CHECK_TOKEN` and maintenance needs `CRON_SECRET` as a bearer. |
 | Telemetry | `POST /api/telemetry` | Same-origin, rate-limited client error counts. |
 
-Server Actions live in `src/app/actions/` (`admin`, `auth`, `feedback`, `files`, `font-size`, `learn`, `notifications`, `playground`, `theme`, `timer`) and `src/actions/quiz-submit.ts`. Middleware does not protect them; session checks and rate budgets are enforced inside the actions. The preference modules are lighter: `theme` only sets a cookie, and `font-size` sets a cookie and saves the scale for a signed-in learner without a rate budget. `openapi.yaml` lists them under `x-next-server-actions`, not as REST paths.
+Server Actions live in `src/app/actions/` (`admin`, `auth`, `feedback`, `files`, `font-size`, `learn`, `notifications`, `playground`, `theme`) and `src/actions/quiz-submit.ts`. Middleware does not protect them; session checks and rate budgets are enforced inside the actions. The preference modules are lighter: `theme` only sets a cookie, and `font-size` sets a cookie and saves the scale for a signed-in learner without a rate budget. `openapi.yaml` lists them under `x-next-server-actions`, not as REST paths.
 
 ## Server data domains
 
@@ -97,7 +97,7 @@ Some server-only subsystems own their tables and SQL instead of calling a query 
 
 | File | Owns |
 | --- | --- |
-| `src/lib/xp/service.ts` | The `user_xp_events` ledger, one-time rewards, exercise, worked-example, timer and notification-view records, and name-change penalties. Its writes fire the triggers that maintain `user_learning_stats`. |
+| `src/lib/xp/service.ts` | The `user_xp_events` ledger, one-time rewards, exercise, worked-example and notification-view records, and name-change penalties. Its writes fire the triggers that maintain `user_learning_stats`. |
 | `src/lib/assessment.ts` | Issued assessments and question snapshots, one-time finalization into `quiz_attempts`, practice `exercise_attempts` and the `review_items` schedule. Shared contract types are in `src/lib/assessment-contract.ts`. |
 | `src/lib/rate-limit.ts` | `rate_limit_buckets`: per-IP and per-account budgets keyed by an HMAC with `RATE_LIMIT_SECRET`, one conditional UPSERT per check, and `pruneRateLimits`. |
 | `src/lib/storage-accounting.ts` | Upload reservation and completion, deletion with reconciliation and monthly operation counters (`storage_reservations`, `storage_objects`, `storage_months`, `orphan_cleanup_queue`). No transaction spans R2. |

@@ -1,6 +1,6 @@
 allowBuilds:
   # better-sqlite3 v13 ships bundled N-API prebuilds (prebuilds/*.node); no
-  # node-gyp build is needed or wanted, a build attempt fails on machines
+  # node-gyp build is needed or wanted — a build attempt fails on machines
   # without a C++ toolchain and the prebuild is authoritative.
   better-sqlite3: false
   esbuild: true
@@ -9,32 +9,51 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@opennextjs/aws@4.1.4'
-  - '@opennextjs/cloudflare@1.20.9'
+  - '@opennextjs/cloudflare@1.20.16'
+  - '@opennextjs/aws@4.1.15'
   - react-dom@19.3.0
   - react@19.3.0
   - scheduler@0.28.0
   - miniflare@5.20260926.1-alpha
-  - wrangler@4.143.1
+  - wrangler@4.158.0
+  - miniflare@5.20261104.0-beta
 
 overrides:
   esbuild: ">=0.25.0"
   # GHSA-g89c-p67h-r497 / GHSA-2jg2-4ch7-h545: miniflare (via wrangler) pinned a
-  # vulnerable sharp. next already resolves the patched build; force the same
+  # vulnerable sharp. next already resolves the patched 0.35.4; force the same
   # patched build for every consumer so `pnpm audit --audit-level=high` passes.
   sharp@<0.35.5: "0.35.5"
-  # GHSA proxy-addr IPv4-mapped IPv6 trust-subnet spoofing (via express in @opennextjs/aws) and
-  # source-map-js indexed source-map DoS (via tailwind): patched releases, same API.
   proxy-addr@<2.0.8: "2.0.8"
   source-map-js@<1.2.2: "1.2.2"
   brace-expansion@<1.1.20: "1.1.21"
   brace-expansion@>=2.0.0 <2.1.6: "2.1.7"
   brace-expansion@>=4.0.0 <5.0.11: "5.0.12"
+  # Audit 2026-11-06 (high): fixed releases exist; force them for transitive consumers.
+  body-parser@>=2.0.0 <2.4.0: "2.4.0"
+  undici@>=7.0.0 <7.30.1: "7.30.1"
+  zod@>=4.0.0 <4.6.6: "4.6.7"
+  glob@>=10.2.0 <10.5.0: "10.5.0"
+  vite@*: 'catalog:'
+  vitest@*: 'catalog:'
 
 patchedDependencies:
-  '@opennextjs/cloudflare@1.20.9': patches/@opennextjs__cloudflare@1.20.9.patch
+  '@opennextjs/cloudflare@1.20.16': patches/@opennextjs__cloudflare@1.20.16.patch
 auditConfig:
   ignoreGhsas:
     # braces <=3.0.3 ReDoS-style stack exhaustion: no patched release exists. Reached only via
     # eslint-config-next > fast-glob > micromatch (lint-time), never bundled into the Worker.
     # Accepted by owner 2026-10-03; remove when braces publishes a fix.
     - GHSA-vfj7-8cjw-p6xm
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.0
+  vitest: 5.1.0
+  vite-plus: 1.5.0
+  '@vitest/coverage-v8': 5.1.0
+peerDependencyRules:
+  allowAny:
+    - vite
+    - vitest
+  allowedVersions:
+    vite: '*'
+    vitest: '*'

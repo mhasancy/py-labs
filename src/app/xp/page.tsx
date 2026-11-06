@@ -29,10 +29,14 @@ export const metadata: Metadata = {
 
 export default async function XpTrackerPage() {
   const user = await currentUser();
-  const snapshot = user ? await progressSnapshot(user.id) : null;
-  const rank = user ? await rankForUser(user.id) : null;
-  const events = user ? await getUserXpEvents(user.id, 50) : [];
-  const breakdown = user ? await getUserXpBreakdown(user.id) : {};
+  const [snapshot, rank, events, breakdown] = user
+    ? await Promise.all([
+        progressSnapshot(user.id),
+        rankForUser(user.id),
+        getUserXpEvents(user.id, 50),
+        getUserXpBreakdown(user.id),
+      ])
+    : [null, null, [], {}];
 
   return (
     <div className="mx-auto max-w-5xl space-y-10" data-testid="xp-tracker-page">
@@ -188,16 +192,16 @@ export default async function XpTrackerPage() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          {/* Section 1: Reading & Study Time */}
+          {/* Section 1: Lessons */}
           <Card className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-info-subtle text-info-text">
                   <Clock className="h-4 w-4" />
                 </div>
-                <h3 className="font-semibold text-base">1. Reading & Study Timers</h3>
+                <h3 className="font-semibold text-base">1. Lessons &amp; Projects</h3>
               </div>
-              <Badge tone="neutral" className="text-2xs">Time-Based</Badge>
+              <Badge tone="neutral" className="text-2xs">Completion</Badge>
             </div>
             <div className="space-y-2.5 text-xs">
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
@@ -208,29 +212,6 @@ export default async function XpTrackerPage() {
                   </p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+5 / +10 XP</Badge>
-              </div>
-
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
-                <div className="space-y-0.5">
-                  <p className="font-medium text-foreground">Cheat Sheets</p>
-                  <p className="text-muted-foreground leading-relaxed">Awarded after completing 2 minutes of focused study.</p>
-                </div>
-                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+3 XP</Badge>
-              </div>
-
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
-                <div className="space-y-0.5">
-                  <p className="font-medium text-foreground">Documentation</p>
-                  <p className="text-muted-foreground leading-relaxed">Awarded after completing 2 minutes of active reading.</p>
-                </div>
-                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+5 XP</Badge>
-              </div>
-
-              <div className="flex items-center gap-2 rounded-lg border border-warning-border bg-warning-subtle p-2.5 text-2xs text-muted-foreground">
-                <Info className="h-4 w-4 shrink-0 text-warning-text" />
-                <span>
-                  <strong className="text-foreground">Anti-Abuse Rule:</strong> Timers automatically pause when you switch tabs, leave the window, or have multiple sessions open across devices.
-                </span>
               </div>
             </div>
           </Card>

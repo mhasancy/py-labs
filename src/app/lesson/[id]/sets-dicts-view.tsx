@@ -23,12 +23,11 @@ import {
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/sets-dicts.json";
+import lessonData from "@/content/lessons-public/sets-dicts.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { LessonHeader } from "@/components/lesson-frame";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { focusRing, RevealNotice } from "./shared";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "Foundations" },
@@ -47,13 +46,17 @@ const NAV_ITEMS = [
   { id: "faq-reference", label: "Questions" },
 ];
 
-export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
+export function SetsDictsView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || (lessonData as any).worked_examples || [];
   const pitfalls = enriched.common_pitfalls || (lessonData as any).common_pitfalls || [];
   const realWorld = (lessonData as any).real_world_examples || enriched.real_world_examples || [];
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.quiz_questions || [];
+  // Secret paths mirror the arrays rendered above.
+  const labsPath = enriched.exercises ? "enriched_content.exercises" : "exercises";
+  const quizPath = "enriched_content.quiz_questions";
 
   // Sandbox Category State
   const [activeCategory, setActiveCategory] = useState<
@@ -64,8 +67,9 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [revealedQuiz, setRevealedQuiz] = useState<Record<number, boolean>>({});
 
-  const handleSelectQuizOption = (qIdx: number, optIdx: number) => {
+  const handleSelectQuizOption = async (qIdx: number, optIdx: number) => {
     if (revealedQuiz[qIdx]) return;
+    if (!(await secrets.reveal(`${quizPath}.${qIdx}.answer`, `${quizPath}.${qIdx}.explain`))) return;
     setQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
     setRevealedQuiz((prev) => ({ ...prev, [qIdx]: true }));
   };
@@ -73,6 +77,14 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
   // Exercises Solution Toggle
   const [showSolution, setShowSolution] = useState<Record<number, boolean>>({});
   const [showHint, setShowHint] = useState<Record<number, boolean>>({});
+  const toggleHint = async (idx: number) => {
+    if (!showHint[idx] && !(await secrets.reveal(`${labsPath}.${idx}.hints`))) return;
+    setShowHint((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+  const toggleSolution = async (idx: number) => {
+    if (!showSolution[idx] && !(await secrets.reveal(`${labsPath}.${idx}.solution`, `${labsPath}.${idx}.test_cases`))) return;
+    setShowSolution((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
 
   // Collapsible Pitfalls & Walkthroughs
   const [expandedPitfall, setExpandedPitfall] = useState<Record<number, boolean>>({
@@ -895,10 +907,14 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
           </h2>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(labsPath)} />
         <div className="space-y-6">
           {guidedExercises.map((ex: any, idx: number) => {
             const hasSolution = showSolution[idx] ?? false;
             const hasHint = showHint[idx] ?? false;
+            const labHints = secrets.get<string[]>(`${labsPath}.${idx}.hints`) ?? [];
+            const labSolution = secrets.get<string>(`${labsPath}.${idx}.solution`);
+            const labTests = secrets.get<{ expected?: string }[]>(`${labsPath}.${idx}.test_cases`);
 
             return (
               <div key={ex.id || idx} className="rounded-xl border border-border bg-card p-5 space-y-4">
@@ -930,7 +946,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                 <div className="flex flex-wrap items-center gap-2 pt-2">
                   <button
                     type="button"
-                    onClick={() => setShowHint((prev) => ({ ...prev, [idx]: !hasHint }))}
+                    onClick={() => toggleHint(idx)}
                     className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
                   >
                     <Lightbulb className="h-3.5 w-3.5 text-warning-text" />
@@ -939,7 +955,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
 
                   <button
                     type="button"
-                    onClick={() => setShowSolution((prev) => ({ ...prev, [idx]: !hasSolution }))}
+                    onClick={() => toggleSolution(idx)}
                     className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
                   >
                     {hasSolution ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -947,13 +963,13 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                   </button>
                 </div>
 
-                {hasHint && ex.hints && (
+                {hasHint && labHints.length > 0 && (
                   <div className="rounded-lg border border-warning-border bg-warning-subtle p-3 text-xs space-y-1.5 text-muted-foreground">
                     <span className="font-mono font-bold text-warning-text">
                       Implementation Clues:
                     </span>
                     <ul className="list-inside list-disc space-y-1">
-                      {ex.hints.map((hint: string, hIdx: number) => (
+                      {labHints.map((hint: string, hIdx: number) => (
                         <li key={hIdx}>{hint}</li>
                       ))}
                     </ul>
@@ -968,8 +984,8 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                     </div>
                     <CodeCard
                       caption={`Solution for Lab ${idx + 1}: ${ex.title}`}
-                      code={ex.solution}
-                      expectedOutput={ex.test_cases?.[0]?.expected}
+                      code={labSolution ?? ""}
+                      expectedOutput={labTests?.[0]?.expected}
                       runnable={true}
                     />
                   </div>
@@ -1110,11 +1126,13 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
           feedback explains each question.
         </p>
 
+        <RevealNotice message={secrets.noticeFor(quizPath)} />
         <div className="space-y-4">
           {additionalQuizzes.map((quiz: any, qIdx: number) => {
             const selectedOpt = quizAnswers[qIdx];
             const isAnswered = revealedQuiz[qIdx] ?? false;
-            const isCorrect = selectedOpt === quiz.answer;
+            const quizAnswer = secrets.get<number>(`${quizPath}.${qIdx}.answer`);
+            const isCorrect = selectedOpt === quizAnswer;
 
             return (
               <div
@@ -1154,7 +1172,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                       "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground";
 
                     if (isAnswered) {
-                      if (optIdx === quiz.answer) {
+                      if (optIdx === quizAnswer) {
                         optStyle =
                           "border-success-border bg-success-subtle text-success-text font-semibold";
                       } else if (optIdx === selectedOpt) {
@@ -1172,7 +1190,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                         className={`flex items-center justify-between rounded-lg border p-2.5 text-left font-mono text-xs transition-all ${optStyle} ${focusRing}`}
                       >
                         <span>{opt}</span>
-                        {isAnswered && optIdx === quiz.answer && (
+                        {isAnswered && optIdx === quizAnswer && (
                           <CheckCircle2 className="h-4 w-4 shrink-0 text-success-text" />
                         )}
                       </button>
@@ -1183,7 +1201,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                 {isAnswered && (
                   <div className="rounded-lg border border-border bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
                     <strong className="text-foreground">Explanation: </strong>
-                    {quiz.explain}
+                    {secrets.get<string>(`${quizPath}.${qIdx}.explain`)}
                   </div>
                 )}
               </div>

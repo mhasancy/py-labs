@@ -45,8 +45,6 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | Action | Arguments |
 |---|---|
 | `updateRole` | `(userId,role)` |
-| `setLessonTimer` | `(userId,lessonId,timerOn)`: administrator turns one learner's study timer off or on for one lesson |
-| `setLessonTimers` | `(userId,lessonIds,timerOn)`: same, for many lessons at once (one module or all) |
 | `updateActive` | `(userId,active)` |
 | `removeUser` | `(userId)` |
 | `adminDeleteFile` | `(fileId)` |
@@ -136,6 +134,12 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `updateDailyGoal` | `(goal:integer1..10)` |
 | `logPlaygroundRun` | `()` |
 
+### src/app/actions/lesson-reveal.ts
+
+| Action | Arguments |
+|---|---|
+| `revealLessonSecret` | `(lessonId, paths: 1..6 dotted paths such as exercises.0.solution)`: signed in; `learning` rate budget; returns the requested hint, solution, test or quiz-answer values from the server-only `lesson-secrets.json`, `null` for a path with nothing to reveal, and fails for an unknown lesson. Records no XP or progress |
+
 ### src/app/actions/notifications.ts
 
 | Action | Arguments |
@@ -163,13 +167,6 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 |---|---|
 | `toggleTheme` | `()` |
 | `setThemeCookieAction` | `(next:light / dark)` |
-
-### src/app/actions/timer.ts
-
-| Action | Arguments |
-|---|---|
-| `checkTimerSession` | `()`: guests receive `{eligible:true,reason:"guest",activeSessions:0}`; a signed-in learner with two or more unexpired sessions is ineligible with `reason:"multi_device"`. `{eligible,reason?,activeSessions}` |
-| `submitTimerCompletion` | `(timerKey: cheatsheet / docs, activeSeconds)`: signed in; `timer` rate budget; refused while the learner has two or more unexpired sessions. Browser-reported `activeSeconds` of at least 180 earns the timer's one-time award, 5 XP (cheatsheet) or 15 XP (docs). `{ok,xpAwarded,message?}` |
 
 ## Validation, results and safe retries
 

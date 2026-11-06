@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { Quiz, QuizOptionButton, QuizReview, QuizXpAward } from "../src/components/quiz";
 import { QuizRunner } from "../src/components/quiz-runner";
 import { publicQuestion } from "../src/lib/assessment-contract";

@@ -107,7 +107,12 @@ This is the operating manual for the hardened source release. The implementation
 
 ## Branches
 
-- Never commit to main. Work on a branch and merge through a PR with green CI; the e2e job runs only on PRs. script/git-hooks/pre-commit enforces this locally (install once per clone: `cp script/git-hooks/pre-commit .git/hooks/pre-commit`); graphify-out/-only commits are allowed. Do not bypass it with --no-verify.
+- Never commit to main. Work on a branch and merge through a PR with green CI; the e2e job runs only on PRs. script/git-hooks/pre-commit enforces this locally (install once per clone: `cp script/git-hooks/pre-commit .git/hooks/pre-commit`). Do not bypass it with --no-verify.
+
+## Agent task list
+
+- Before starting any work, an agent or AI first writes the list of tasks it will do, in a relevant .md (for example the MVP checklist, the session handoff or docs/AGENT_LOG.md), and updates that list after each task it finishes. Add newly found tasks as they appear.
+- Include this rule in every subagent prompt.
 
 ## Agent change log
 

@@ -23,30 +23,11 @@ import {
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/input-output.json";
+import lessonData from "@/content/lessons-public/input-output.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { LessonHeader } from "@/components/lesson-frame";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
-
-function renderCodePills(text: string): React.ReactNode {
-  const parts = text.split(/(`[^`]+`)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("`") && part.endsWith("`")) {
-      const code = part.slice(1, -1);
-      return (
-        <code
-          key={i}
-          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
-        >
-          {code}
-        </code>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
-}
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { renderCodePills, focusRing, RevealNotice } from "./shared";
 
 function stripCodeFences(code?: string): string {
   if (!code) return "";
@@ -75,7 +56,8 @@ const NAV_ITEMS = [
   { id: "faq-reference", label: "Questions" },
 ];
 
-export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
+export function InputOutputView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
@@ -84,6 +66,10 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
   const caseStudy = enriched.industry_case_study;
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.additional_quiz_questions || [];
+  // Secret paths mirror the arrays rendered above.
+  const labsPath = enriched.exercises ? "enriched_content.exercises" : "exercises";
+  const tasksPath = (lessonData as any).practice_tasks ? "practice_tasks" : "enriched_content.practice_tasks";
+  const boosterPath = "enriched_content.additional_quiz_questions";
 
   // Section 02 - Syntax Anatomy State
   const [selectedTokenIdx, setSelectedTokenIdx] = useState(0);
@@ -254,16 +240,19 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
   const [userQuizAnswers, setUserQuizAnswers] = useState<Record<number, number>>({});
   const [revealedQuizAnswers, setRevealedQuizAnswers] = useState<Record<number, boolean>>({});
 
-  const handleSelectQuizOption = (qIdx: number, optionIdx: number) => {
+  const handleSelectQuizOption = async (qIdx: number, optionIdx: number) => {
     if (revealedQuizAnswers[qIdx]) return;
+    if (!(await secrets.reveal(`${boosterPath}.${qIdx}.answer`, `${boosterPath}.${qIdx}.explain`))) return;
     setUserQuizAnswers((prev) => ({ ...prev, [qIdx]: optionIdx }));
     setRevealedQuizAnswers((prev) => ({ ...prev, [qIdx]: true }));
   };
 
+  const activeQuizAnswer = secrets.get<number>(`${boosterPath}.${activeQuizQuestion}.answer`);
+
   const calculateQuizScore = () => {
     let score = 0;
     additionalQuizzes.forEach((q: any, i: number) => {
-      if (userQuizAnswers[i] === q.answer) score++;
+      if (userQuizAnswers[i] === secrets.get<number>(`${boosterPath}.${i}.answer`)) score++;
     });
     return score;
   };
@@ -1234,29 +1223,39 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
                 />
               </div>
 
-              {guidedExercises[activeExerciseIdx].hints && (
+              {guidedExercises[activeExerciseIdx].hintCount > 0 && (
                 <div className="rounded-xl border border-border bg-card p-4 space-y-2 text-xs">
                   <div className="flex items-center gap-1.5 font-bold text-primary-text">
                     <Lightbulb size={14} />
                     <span>Hints &amp; Clues</span>
                   </div>
                   <ul className="list-disc list-inside space-y-1 text-2xs text-muted-foreground">
-                    {guidedExercises[activeExerciseIdx].hints.map((hint: string, hIdx: number) => (
+                    {(secrets.get<string[]>(`${labsPath}.${activeExerciseIdx}.hints`) ?? []).map((hint: string, hIdx: number) => (
                       <li key={hIdx}>{renderCodePills(hint)}</li>
                     ))}
                   </ul>
+                  {!secrets.get<string[]>(`${labsPath}.${activeExerciseIdx}.hints`) && (
+                    <button
+                      onClick={() => secrets.reveal(`${labsPath}.${activeExerciseIdx}.hints`)}
+                      className={`inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline ${focusRing}`}
+                    >
+                      Show {guidedExercises[activeExerciseIdx].hintCount} hints
+                    </button>
+                  )}
                 </div>
               )}
 
+              <RevealNotice message={secrets.noticeFor(labsPath)} />
               {/* Solution Drawer */}
               <div className="space-y-3 pt-2">
                 <button
-                  onClick={() =>
+                  onClick={async () => {
+                    if (!showSolutionForExercise[activeExerciseIdx] && !(await secrets.reveal(`${labsPath}.${activeExerciseIdx}.solution`))) return;
                     setShowSolutionForExercise((prev) => ({
                       ...prev,
                       [activeExerciseIdx]: !prev[activeExerciseIdx],
-                    }))
-                  }
+                    }));
+                  }}
                   className={`inline-flex items-center gap-2 text-xs font-bold text-primary-text hover:underline ${focusRing}`}
                 >
                   {showSolutionForExercise[activeExerciseIdx] ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -1274,7 +1273,7 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
                       <span>Verified Reference Solution</span>
                     </div>
                     <CodeCard
-                      code={stripCodeFences(guidedExercises[activeExerciseIdx].solution)}
+                      code={stripCodeFences(secrets.get<string>(`${labsPath}.${activeExerciseIdx}.solution`) ?? "")}
                       runnable={true}
                     />
                   </div>
@@ -1299,6 +1298,7 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
           </p>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(tasksPath)} />
         <div className="space-y-4">
           {practiceTasks.map((task: any, idx: number) => {
             const isExpanded = expandedTaskIdx === idx;
@@ -1379,12 +1379,13 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
 
                     <div className="space-y-3 pt-2">
                       <button
-                        onClick={() =>
+                        onClick={async () => {
+                          if (!isSolRevealed && !(await secrets.reveal(`${tasksPath}.${idx}.solution`))) return;
                           setShowTaskSolution((prev) => ({
                             ...prev,
                             [idx]: !prev[idx],
-                          }))
-                        }
+                          }));
+                        }}
                         className={`inline-flex items-center gap-2 text-xs font-bold text-primary-text hover:underline ${focusRing}`}
                       >
                         {isSolRevealed ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -1397,7 +1398,7 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
                             <CheckCircle2 size={14} />
                             <span>Engineered Model Solution</span>
                           </div>
-                          <CodeCard code={stripCodeFences(task.solution)} runnable={true} />
+                          <CodeCard code={stripCodeFences(secrets.get<string>(`${tasksPath}.${idx}.solution`) ?? "")} runnable={true} />
                         </div>
                       )}
                     </div>
@@ -1580,12 +1581,13 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
           </p>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(boosterPath)} />
         <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-6 shadow-xs">
           {/* Question Selector Tabs */}
           <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3">
             {additionalQuizzes.map((_: any, qIdx: number) => {
               const isAnswered = revealedQuizAnswers[qIdx];
-              const isCorrect = userQuizAnswers[qIdx] === additionalQuizzes[qIdx].answer;
+              const isCorrect = userQuizAnswers[qIdx] === secrets.get<number>(`${boosterPath}.${qIdx}.answer`);
               const isActive = activeQuizQuestion === qIdx;
 
               return (
@@ -1631,7 +1633,7 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
                 {additionalQuizzes[activeQuizQuestion].options.map((opt: string, optIdx: number) => {
                   const isSelected = userQuizAnswers[activeQuizQuestion] === optIdx;
                   const isRevealed = revealedQuizAnswers[activeQuizQuestion];
-                  const isCorrect = additionalQuizzes[activeQuizQuestion].answer === optIdx;
+                  const isCorrect = activeQuizAnswer === optIdx;
 
                   let optionStyle =
                     "border-border bg-muted text-foreground hover:bg-card hover:border-border";
@@ -1665,14 +1667,13 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
               {revealedQuizAnswers[activeQuizQuestion] && (
                 <div
                   className={`rounded-xl border p-4 space-y-2 text-xs transition-all ${
-                    userQuizAnswers[activeQuizQuestion] === additionalQuizzes[activeQuizQuestion].answer
+                    userQuizAnswers[activeQuizQuestion] === activeQuizAnswer
                       ? "border-success-border bg-success-subtle text-success-text"
                       : "border-danger-border bg-danger-subtle text-danger-text"
                   }`}
                 >
                   <div className="font-bold flex items-center gap-1.5">
-                    {userQuizAnswers[activeQuizQuestion] ===
-                    additionalQuizzes[activeQuizQuestion].answer ? (
+                    {userQuizAnswers[activeQuizQuestion] === activeQuizAnswer ? (
                       <>
                         <CheckCircle2 size={15} className="text-success-text" />
                         <span>Correct! Well reasoned.</span>
@@ -1685,7 +1686,7 @@ export function InputOutputView({ lesson }: { lesson: LessonSummary }) {
                     )}
                   </div>
                   <p className="text-foreground leading-relaxed">
-                    {renderCodePills(additionalQuizzes[activeQuizQuestion].explain)}
+                    {renderCodePills(secrets.get<string>(`${boosterPath}.${activeQuizQuestion}.explain`) ?? "")}
                   </p>
                 </div>
               )}

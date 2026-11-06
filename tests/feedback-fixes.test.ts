@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 import { XP } from "../src/lib/scoring";
 import { renderQuizOptionText } from "../src/components/quiz";

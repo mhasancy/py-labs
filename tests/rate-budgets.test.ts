@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
-import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, afterAll, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../script/migrations";
 
 vi.mock("server-only", () => ({}));
@@ -29,7 +29,6 @@ describe("admin/files/notifications/timer budgets", () => {
       { action: "admin", budget: 120 },
       { action: "files", budget: 300 },
       { action: "notifications", budget: 120 },
-      { action: "timer", budget: 60 },
     ] as const;
     for (const [index, { action, budget }] of cases.entries()) {
       // One account bucket per action: the first `budget` attempts pass, the

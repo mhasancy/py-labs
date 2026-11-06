@@ -150,9 +150,6 @@ export default async function AdminLearnerPage({
         }
         actions={
           <>
-            <ButtonLink href={`/admin/users/${user.id}/timers`} variant="outline" data-testid="link-lesson-timers">
-              Lesson timers
-            </ButtonLink>
             <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
             <ArrowLeft size={16} />
             Admin console

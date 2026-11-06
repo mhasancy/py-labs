@@ -25,30 +25,11 @@ import {
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/tuples.json";
+import lessonData from "@/content/lessons-public/tuples.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { LessonHeader } from "@/components/lesson-frame";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
-
-function renderCodePills(text: string): React.ReactNode {
-  const parts = text.split(/(`[^`]+`)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("`") && part.endsWith("`")) {
-      const code = part.slice(1, -1);
-      return (
-        <code
-          key={i}
-          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
-        >
-          {code}
-        </code>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
-}
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { renderCodePills, focusRing, RevealNotice } from "./shared";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "Foundations" },
@@ -67,7 +48,8 @@ const NAV_ITEMS = [
   { id: "faq-reference", label: "Questions" },
 ];
 
-export function TuplesView({ lesson }: { lesson: LessonSummary }) {
+export function TuplesView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
@@ -76,6 +58,9 @@ export function TuplesView({ lesson }: { lesson: LessonSummary }) {
   const caseStudy = enriched.industry_case_study;
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.additional_quiz_questions || [];
+  // Secret paths mirror the arrays rendered above.
+  const labsPath = enriched.exercises ? "enriched_content.exercises" : "exercises";
+  const boosterPath = "enriched_content.additional_quiz_questions";
 
   // Section 02 Anatomy Token Toggle
   const [selectedToken, setSelectedToken] = useState<number | null>(null);
@@ -93,6 +78,11 @@ export function TuplesView({ lesson }: { lesson: LessonSummary }) {
   // Section 10 Guided Labs
   const [revealedSolutions, setRevealedSolutions] = useState<Record<number, boolean>>({});
 
+  const toggleSolution = async (idx: number) => {
+    if (!revealedSolutions[idx] && !(await secrets.reveal(`${labsPath}.${idx}.solution`, `${labsPath}.${idx}.expected_output`))) return;
+    setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
   // Section 13 Quiz Booster State
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState<Record<string, boolean>>({});
@@ -102,8 +92,9 @@ export function TuplesView({ lesson }: { lesson: LessonSummary }) {
     setQuizAnswers((prev) => ({ ...prev, [qId]: optIdx }));
   };
 
-  const handleQuizSubmit = (qId: string) => {
+  const handleQuizSubmit = async (qId: string, qIdx: number) => {
     if (quizAnswers[qId] !== undefined) {
+      if (!(await secrets.reveal(`${boosterPath}.${qIdx}.answer`, `${boosterPath}.${qIdx}.explain`))) return;
       setQuizSubmitted((prev) => ({ ...prev, [qId]: true }));
     }
   };
@@ -936,8 +927,13 @@ Result: Zero OS malloc/free syscall overhead!`}
           Step-by-step programming tasks to master waypoint unpacking, composite tuple dictionary caching, and starred outlier trimming.
         </p>
 
+        <RevealNotice message={secrets.noticeFor(labsPath)} />
         <div className="space-y-6">
-          {guidedExercises.map((ex: any, idx: number) => (
+          {guidedExercises.map((ex: any, idx: number) => {
+            const labSolution = secrets.get<string>(`${labsPath}.${idx}.solution`);
+            const labExpected = secrets.get<string>(`${labsPath}.${idx}.expected_output`);
+            const labHints = secrets.get<string[]>(`${labsPath}.${idx}.hints`);
+            return (
             <div
               key={idx}
               className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
@@ -976,27 +972,32 @@ Result: Zero OS malloc/free syscall overhead!`}
                 </div>
               )}
 
-              {ex.hints && ex.hints.length > 0 && (
+              {ex.hintCount > 0 && (
                 <div className="rounded-lg border border-warning-border bg-warning-subtle p-3 space-y-1">
                   <span className="font-mono text-xs font-bold text-warning-text uppercase">
                     Hints & Guardrails
                   </span>
-                  <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
-                    {ex.hints.map((hint: string, hIdx: number) => (
-                      <li key={hIdx}>{renderCodePills(hint)}</li>
-                    ))}
-                  </ul>
+                  {labHints ? (
+                    <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
+                      {labHints.map((hint: string, hIdx: number) => (
+                        <li key={hIdx}>{renderCodePills(hint)}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => void secrets.reveal(`${labsPath}.${idx}.hints`)}
+                      className={`block rounded-lg border border-border bg-muted px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
+                    >
+                      Reveal {ex.hintCount} hint{ex.hintCount === 1 ? "" : "s"}
+                    </button>
+                  )}
                 </div>
               )}
 
               <div className="flex items-center justify-between border-t border-border pt-3">
                 <button
-                  onClick={() =>
-                    setRevealedSolutions((prev) => ({
-                      ...prev,
-                      [idx]: !prev[idx],
-                    }))
-                  }
+                  onClick={() => toggleSolution(idx)}
                   className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-border ${focusRing}`}
                 >
                   {revealedSolutions[idx] ? (
@@ -1010,7 +1011,7 @@ Result: Zero OS malloc/free syscall overhead!`}
                   )}
                 </button>
 
-                {ex.expected_output && (
+                {labExpected && (
                   <span className="font-mono text-xs text-muted-foreground">
                     Expected output verified
                   </span>
@@ -1023,22 +1024,23 @@ Result: Zero OS malloc/free syscall overhead!`}
                     Verified Reference Solution
                   </span>
                   <pre className="overflow-x-auto rounded bg-card p-3 font-mono text-xs text-foreground border border-border">
-                    {ex.solution}
+                    {labSolution}
                   </pre>
-                  {ex.expected_output && (
+                  {labExpected && (
                     <div className="space-y-1">
                       <span className="font-mono text-3xs font-semibold text-muted-foreground uppercase">
                         Standard Output
                       </span>
                       <pre className="overflow-x-auto rounded bg-muted p-2 font-mono text-2xs text-muted-foreground border border-border-subtle">
-                        {ex.expected_output}
+                        {labExpected}
                       </pre>
                     </div>
                   )}
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -1152,12 +1154,15 @@ Result: Zero OS malloc/free syscall overhead!`}
           Validate your understanding of singleton comma syntax, starred unpacking types, augmented assignment edge cases, and dictionary hashability.
         </p>
 
+        <RevealNotice message={secrets.noticeFor(boosterPath)} />
         <div className="space-y-6">
           {additionalQuizzes.map((q: any, idx: number) => {
+            const quizAnswer = secrets.get<number>(`${boosterPath}.${idx}.answer`);
+            const quizExplain = secrets.get<string>(`${boosterPath}.${idx}.explain`);
             const isAnswered = quizAnswers[q.id] !== undefined;
             const isSubmitted = quizSubmitted[q.id];
             const selectedIdx = quizAnswers[q.id];
-            const isCorrect = selectedIdx === q.answer;
+            const isCorrect = selectedIdx === quizAnswer;
 
             return (
               <div
@@ -1194,7 +1199,7 @@ Result: Zero OS malloc/free syscall overhead!`}
                       "border-border bg-muted text-foreground hover:bg-border";
 
                     if (isSubmitted) {
-                      if (optIdx === q.answer) {
+                      if (optIdx === quizAnswer) {
                         optStyle = "border-success-border bg-success-subtle text-success-text font-bold";
                       } else if (isSelected) {
                         optStyle = "border-danger-border bg-danger-subtle text-danger-text";
@@ -1224,7 +1229,7 @@ Result: Zero OS malloc/free syscall overhead!`}
                 <div className="flex items-center justify-between border-t border-border pt-3">
                   {!isSubmitted ? (
                     <button
-                      onClick={() => handleQuizSubmit(q.id)}
+                      onClick={() => handleQuizSubmit(q.id, idx)}
                       disabled={!isAnswered}
                       className={`rounded-lg bg-primary px-4 py-1.5 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary disabled:opacity-50 ${focusRing}`}
                     >
@@ -1233,7 +1238,7 @@ Result: Zero OS malloc/free syscall overhead!`}
                   ) : (
                     <div className="space-y-1">
                       <span className="font-mono text-xs font-bold text-foreground">Explanation:</span>
-                      <p className="text-xs text-muted-foreground">{q.explain}</p>
+                      <p className="text-xs text-muted-foreground">{quizExplain}</p>
                     </div>
                   )}
                 </div>

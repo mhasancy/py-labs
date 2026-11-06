@@ -28,30 +28,11 @@ import {
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/for-loop.json";
+import lessonData from "@/content/lessons-public/for-loop.json";
+import { useLessonSecrets } from "./use-lesson-secrets";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { LessonHeader } from "@/components/lesson-frame";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
-
-function renderCodePills(text: string): React.ReactNode {
-  const parts = text.split(/(`[^`]+`)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("`") && part.endsWith("`")) {
-      const code = part.slice(1, -1);
-      return (
-        <code
-          key={i}
-          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
-        >
-          {code}
-        </code>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
-}
+import { renderCodePills, focusRing, RevealNotice } from "./shared";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "Foundations" },
@@ -70,7 +51,8 @@ const NAV_ITEMS = [
   { id: "faq-reference", label: "Questions" },
 ];
 
-export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
+export function ForLoopView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
@@ -79,6 +61,10 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
   const caseStudy = enriched.industry_case_study;
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.additional_quiz_questions || [];
+  // Secret paths mirror the arrays rendered above.
+  const labsPath = enriched.exercises ? "enriched_content.exercises" : "exercises";
+  const tasksPath = (lessonData as any).practice_tasks ? "practice_tasks" : "enriched_content.practice_tasks";
+  const boosterPath = "enriched_content.additional_quiz_questions";
 
   // Section 02 - Syntax Anatomy State
   const [selectedTokenIdx, setSelectedTokenIdx] = useState(0);
@@ -349,6 +335,15 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
   // Section 10 - Guided Exercises State
   const [activeExerciseIdx, setActiveExerciseIdx] = useState(0);
   const [showSolutionForExercise, setShowSolutionForExercise] = useState<Record<number, boolean>>({});
+  const [showHintsForExercise, setShowHintsForExercise] = useState<Record<number, boolean>>({});
+  const toggleExerciseHints = async (idx: number) => {
+    if (!showHintsForExercise[idx] && !(await secrets.reveal(`${labsPath}.${idx}.hints`))) return;
+    setShowHintsForExercise((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+  const toggleExerciseSolution = async (idx: number) => {
+    if (!showSolutionForExercise[idx] && !(await secrets.reveal(`${labsPath}.${idx}.solution`, `${labsPath}.${idx}.expected_output`, `${labsPath}.${idx}.test_cases`))) return;
+    setShowSolutionForExercise((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const handleCopyCode = (text: string, key: string) => {
@@ -360,22 +355,27 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
   // Section 11 - Practice Tasks State
   const [expandedTaskIdx, setExpandedTaskIdx] = useState<number | null>(0);
   const [showTaskSolution, setShowTaskSolution] = useState<Record<number, boolean>>({});
+  const toggleTaskSolution = async (idx: number) => {
+    if (!showTaskSolution[idx] && !(await secrets.reveal(`${tasksPath}.${idx}.solution`, `${tasksPath}.${idx}.test_cases`))) return;
+    setShowTaskSolution((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
 
   // Section 13 - Quiz Booster State
   const [activeQuizQuestion, setActiveQuizQuestion] = useState(0);
   const [userQuizAnswers, setUserQuizAnswers] = useState<Record<number, number>>({});
   const [revealedQuizAnswers, setRevealedQuizAnswers] = useState<Record<number, boolean>>({});
 
-  const handleSelectQuizOption = (qIdx: number, optionIdx: number) => {
+  const handleSelectQuizOption = async (qIdx: number, optionIdx: number) => {
     if (revealedQuizAnswers[qIdx]) return;
+    if (!(await secrets.reveal(`${boosterPath}.${qIdx}.answer`, `${boosterPath}.${qIdx}.explain`))) return;
     setUserQuizAnswers((prev) => ({ ...prev, [qIdx]: optionIdx }));
     setRevealedQuizAnswers((prev) => ({ ...prev, [qIdx]: true }));
   };
 
   const calculateQuizScore = () => {
     let score = 0;
-    additionalQuizzes.forEach((q: any, i: number) => {
-      if (userQuizAnswers[i] === q.answer) score++;
+    additionalQuizzes.forEach((_: any, i: number) => {
+      if (userQuizAnswers[i] === secrets.get<number>(`${boosterPath}.${i}.answer`)) score++;
     });
     return score;
   };
@@ -1210,14 +1210,28 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Hints Accordion */}
-            {guidedExercises[activeExerciseIdx].hints && (
+            <RevealNotice message={secrets.noticeFor(labsPath)} />
+            {guidedExercises[activeExerciseIdx].hintCount > 0 && (
+              <button
+                onClick={() => toggleExerciseHints(activeExerciseIdx)}
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline ${focusRing}`}
+              >
+                <Lightbulb size={14} />
+                <span>
+                  {showHintsForExercise[activeExerciseIdx]
+                    ? "Hide Hints"
+                    : `Show Hints (${guidedExercises[activeExerciseIdx].hintCount})`}
+                </span>
+              </button>
+            )}
+            {showHintsForExercise[activeExerciseIdx] && (
               <div className="rounded-xl border border-warning-border bg-warning-subtle p-3 space-y-1.5 text-xs">
                 <div className="flex items-center gap-1.5 font-bold text-warning-text">
                   <Lightbulb size={14} />
                   <span>Strategic Hints</span>
                 </div>
                 <ul className="list-disc list-inside space-y-1 text-foreground">
-                  {guidedExercises[activeExerciseIdx].hints.map((hint: string, hIdx: number) => (
+                  {(secrets.get<string[]>(`${labsPath}.${activeExerciseIdx}.hints`) ?? []).map((hint: string, hIdx: number) => (
                     <li key={hIdx}>{renderCodePills(hint)}</li>
                   ))}
                 </ul>
@@ -1229,12 +1243,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-foreground">Verified Solution</span>
                 <button
-                  onClick={() =>
-                    setShowSolutionForExercise((prev) => ({
-                      ...prev,
-                      [activeExerciseIdx]: !prev[activeExerciseIdx],
-                    }))
-                  }
+                  onClick={() => toggleExerciseSolution(activeExerciseIdx)}
                   className={`inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text hover:underline ${focusRing}`}
                 >
                   {showSolutionForExercise[activeExerciseIdx] ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -1244,11 +1253,11 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
 
               {showSolutionForExercise[activeExerciseIdx] && (
                 <div className="space-y-3 pt-2">
-                  <CodeCard code={guidedExercises[activeExerciseIdx].solution} />
-                  {guidedExercises[activeExerciseIdx].expected_output && (
+                  <CodeCard code={secrets.get<string>(`${labsPath}.${activeExerciseIdx}.solution`) ?? ""} />
+                  {secrets.get<string>(`${labsPath}.${activeExerciseIdx}.expected_output`) && (
                     <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-muted-foreground border border-border">
                       <span className="font-bold text-foreground">Expected Terminal Output: </span>
-                      {guidedExercises[activeExerciseIdx].expected_output}
+                      {secrets.get<string>(`${labsPath}.${activeExerciseIdx}.expected_output`)}
                     </div>
                   )}
                 </div>
@@ -1272,6 +1281,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
           </div>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(tasksPath)} />
         <div className="space-y-4">
           {practiceTasks.map((task: any, idx: number) => {
             const isExpanded = expandedTaskIdx === idx;
@@ -1319,12 +1329,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-foreground">Solution Implementation</span>
                         <button
-                          onClick={() =>
-                            setShowTaskSolution((prev) => ({
-                              ...prev,
-                              [idx]: !prev[idx],
-                            }))
-                          }
+                          onClick={() => toggleTaskSolution(idx)}
                           className={`inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text hover:underline ${focusRing}`}
                         >
                           {showSolution ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -1334,7 +1339,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
 
                       {showSolution && (
                         <div className="space-y-2 pt-2">
-                          <CodeCard code={task.solution} />
+                          <CodeCard code={secrets.get<string>(`${tasksPath}.${idx}.solution`) ?? ""} />
                         </div>
                       )}
                     </div>
@@ -1413,6 +1418,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
           </div>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(boosterPath)} />
         {additionalQuizzes.length > 0 && (
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-5 shadow-2xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
@@ -1433,7 +1439,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
               {additionalQuizzes[activeQuizQuestion].options.map((opt: string, oIdx: number) => {
                 const isSelected = userQuizAnswers[activeQuizQuestion] === oIdx;
                 const isRevealed = revealedQuizAnswers[activeQuizQuestion];
-                const isCorrect = oIdx === additionalQuizzes[activeQuizQuestion].answer;
+                const isCorrect = oIdx === secrets.get<number>(`${boosterPath}.${activeQuizQuestion}.answer`);
 
                 let btnStyles = "border-border bg-card text-foreground hover:bg-muted";
                 if (isRevealed) {
@@ -1463,7 +1469,7 @@ export function ForLoopView({ lesson }: { lesson: LessonSummary }) {
             {revealedQuizAnswers[activeQuizQuestion] && (
               <div className="rounded-xl border border-primary-border bg-primary-subtle p-3.5 space-y-1 text-xs">
                 <span className="font-bold text-primary-text">Explanation: </span>
-                <p className="text-foreground leading-relaxed">{additionalQuizzes[activeQuizQuestion].explain}</p>
+                <p className="text-foreground leading-relaxed">{secrets.get<string>(`${boosterPath}.${activeQuizQuestion}.explain`)}</p>
               </div>
             )}
 

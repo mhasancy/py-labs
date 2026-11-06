@@ -14,8 +14,6 @@ import {
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
-import { lessonTimerOffIds } from "@/db/queries/learning";
-import { withTimerOff } from "@/lib/practice-lock";
 
 export function generateStaticParams() {
   return MODULES.map((courseModule) => ({ id: courseModule.id }));
@@ -45,7 +43,7 @@ export default async function ModuleExamPage({
   const courseModule = getModule(id);
   if (!courseModule) notFound();
   const user = await currentUser();
-  const progress = user ? withTimerOff(await progressSnapshot(user.id), await lessonTimerOffIds(user.id)) : null;
+  const progress = user ? await progressSnapshot(user.id) : null;
   const best = progress ? (progress.quizzes[`module:${courseModule.id}`] ?? null) : null;
 
   let locked = false;

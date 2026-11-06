@@ -23,6 +23,46 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: Complete P0 cleanup and restore verification
+
+- **Agent:** Codex, branch feat/three-courses, stacked on feat/catppuccin-theme by owner choice.
+- **Goal:** Finish the prior agent's timer removal, update browser completion flows and close verification gaps.
+- **Files changed:** Existing P0 timer removals and migration 0029; browser helpers/specs, migration regression test, obsolete timer configuration/test references, terminal accessibility markup, lesson page smoke tests, lesson views' public projection and reveal handling, runner-input test adapter, learning documentation, plans and verification inventories.
+- **Rationale:** Completion now uses the explicit control. Preserve historical XP deduplication and primary-side prerequisite checks. Restore the existing public lesson/reveal boundary lost in the inherited theme merge without replacing the redesigned lesson layouts. Keep real supported JSPI execution and clearly label absent-feature simulation in the isolated test adapter.
+- **Risks:** Migration 0029 permanently removes timer records and needs a separately approved rollout/archive decision. Former timer-waiver learners need actual completion. Browser tests and local builds do not establish hosted deployment or assistive-technology acceptance.
+- **Rollback:** Revert this session's commit(s) before applying migration 0029. After rollout, restore the timer tables from the operator's approved export and restore the old schema from migrations 0018 and 0028 before running old application code; never reverse surviving XP events.
+- **Evidence:** [P0 completion follow-up](TESTING_EVIDENCE.md#addendum-2026-11-07-p0-completion-follow-up).
+
+## 2026-11-07: Remove study timers (P0)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/three-courses
+- **Goal:** Remove every study timer feature: lesson study timer, cheat-sheet and docs timers, the active timer bar, the admin per-lesson timer switch, and the quiz countdown.
+- **Files changed:** Deleted `src/app/actions/timer.ts`, `src/lib/timer/`, `src/hooks/use-xp-timer.ts`, `src/lib/xp/study-time.ts`, `active-timer-bar`, `xp-timer-banner`, `cheatsheet-timer`, `admin-lesson-timer-toggle`, `src/app/admin/users/[id]/timers/` and four timer test files. Edited lesson completion (`lesson-client.tsx`, `lesson-completion.ts`), Lab lock (`practice-lock.ts`), `learn.ts`, `quiz-submit.ts`, `quiz-runner.tsx`, `quiz.tsx`, `assessment.ts`, XP service and contracts, learning queries and schema, rate-limit budgets, admin actions and user page, layout, lesson, module, exam, practice, cheat sheet, docs, XP, privacy and quizzes pages, `openapi.yaml`, `.env.example`, README, CLAUDE.md and live docs. Added `migrations/0029_drop_study_timers.sql`.
+- **Rationale:** Owner asked for all timer functionality removed. Lessons now complete with Mark complete at once and keep the existing 5/10 XP once per lesson. Quiz attempts no longer count down or auto-submit; the server keeps a fixed one-hour expiry (`MAX_ATTEMPT_MS`) so stale attempts still die. The `lesson_timer` XP source name stays so the once-per-lesson guard matches old awards. Runner watchdogs, debounce, request timeouts and the OTP resend clock are not study timers and were left alone.
+- **Risks:** The admin waiver that let a timer-off lesson count as complete for Lab, module exam and final gates is gone; those learners now need real completion. Learners can mark a lesson complete without reading it. 0029 permanently deletes timer rows once applied. XP rules on the XP and docs pages are still the old ones until the XP rewrite.
+- **Rollback:** Revert the commit. If 0029 was applied, the two tables are gone; recreate them from 0018 section 4 and 0028 before running old code.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-11-07 Study timers removed](TESTING_EVIDENCE.md)
+
+## 2026-11-07: Three-course curriculum plan
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/three-courses (cut from feat/catppuccin-theme at 159418e)
+- **Goal:** Review the Python lesson content and plan three prerequisite-linked courses with per-course certificates and leaderboards, Practice renamed to Lab, full Lab task and quiz kind coverage per lesson, a full site redesign, removal of study timers, and an XP rewrite with 4-month leaderboard seasons.
+- **Files changed:** Added `docs/THREE_COURSE_PLAN.md`, `docs/REDESIGN_PLAN.md`, `docs/XP_SEASONS_PLAN.md`. No code or content changed.
+- **Rationale:** The plan reuses `certificate_issuance(user_id, course_id)` and the existing `scope='final'` attempts with a per-course `target_id`, so the first phase needs no migration. The legacy course id stays verifiable instead of being reused, because issued certificate hashes include it.
+- **Risks:** Lesson counts and word figures in the plan were measured on this branch and will drift as content changes.
+- **Rollback:** Delete `docs/THREE_COURSE_PLAN.md` and this entry.
+- **Evidence:** None; documentation only.
+
+## 2026-11-07: Align feat/catppuccin-theme with main
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/catppuccin-theme
+- **Goal:** Remove agent and skill tooling that is not on main, and merge main into the branch while keeping the lesson views as the branch has them.
+- **Files changed:** Removed `.10x/`, `.serena/`, `graphify-out/`, `.claude/launch.json`, `.claude/skills/` and the per-agent skill folders, `GLOSSARY.md`, `docs/agents/`, `docs/adr/`. Merged main: package.json, lockfile, workspace file, patches and cloudflare-env.d.ts taken from main, plus jsdom, @testing-library/react and `tests/turnstile.test.ts` in `test:security`. AGENTS.md and CLAUDE.md are main's text with the branch's design-token and icon rules; the em dash edits are kept.
+- **Rationale:** Merge instead of reset so no branch rule is lost. All `src/app/lesson/[id]/*-view.tsx` conflicts resolved to the branch version at the owner's request.
+- **Risks:** Kept lesson views do not use main's reveal hook or the new `signedIn` prop, so `tests/lesson-public.test.ts`, `tests/page-smoke.test.tsx` and `tests/theme-tokens.test.ts` fail until they are reworked. `docs/adr/0003-uniform-ui-tokens.md` is gone but still cited by `src/app/globals.css`.
+- **Rollback:** `git reset --hard ad95bf8` on the branch (pre-merge tip).
+- **Evidence:** `pnpm typecheck` passed; `pnpm test` ran 1009 passed, 6 failed (above); not recorded in TESTING_EVIDENCE.md.
+
 ## 2026-10-19: First program lesson is content-only; its quiz completes it
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch feat/catppuccin-theme
@@ -243,6 +283,210 @@ Template:
 - **Risks:** Visible changes listed in ADR 0003; merged hues can remove a distinction a lesson relied on; only a sample of pages was checked by eye. Deviations from the spec: faded borders at 70% or more stayed `border` rather than becoming `border-subtle`; hand-coloured code inside lesson views was not moved to `text-syn-*` (it cannot be identified by script); the pixel-size test bans `px` only, and seven one-off `rem`/`em` sizes remain. Left alone: Google and WhatsApp brand marks; the pre-existing undefined `text-secondary-fg` / `bg-bg-subtle-foreground` classes.
 - **Rollback:** `git revert` the commits on `feat/catppuccin-theme`, or do not merge the branch.
 - **Evidence:** [TESTING_EVIDENCE.md, addendum 2026-10-10 Uniform UI tokens](TESTING_EVIDENCE.md).
+---
+## 2026-11-06 — Migrate to Vite+ (vite-plus) and update dependencies
+- **Agent:** Claude Code (Sonnet 5.5), branch agent/viteplus-migration-deps-f8fd29
+- **Goal:** Convert test/lint/format/check tooling to Vite+ (`vp`, oxlint replaces ESLint) and update packages to latest stable. Next.js/OpenNext build stays.
+- **Task list:** all done (bump packages, vp migrate, Oxlint, gates, evidence).
+- **Files changed:** package.json, pnpm-workspace.yaml (catalog, overrides, OpenNext 1.20.16 patch reused from agent/cloudflare-cpu-limit-f99bb0), pnpm-lock.yaml, vitest.config.mts renamed to vite.config.ts (now holds the lint block), eslint.config.mjs removed, vitest imports in tests/ switched to vite-plus/test, tests/security/release.test.ts python selection, terminal-typing.tsx (dropped ignored aria-label on role=presentation), CONTRIBUTING.md.
+- **Rationale:** Next build/dev stay on Next. Follow-up the same day (owner asked for latest): typescript 7.0.2, @types/node 26.6.6, pnpm 12.18.0 (packageManager and global). TS 7 has no classic JS compiler API, so the 7 files that parse source with ts.createSourceFile (2 tests, 2 scripts, 3 runner scripts) now import @typescript/typescript6. vp migrate also reformatted every test file with Oxfmt; that was reverted to keep the diff reviewable.
+- **Risks:** Oxlint lacks eslint-config-next's react-hooks v7 compiler rules and the full jsx-a11y parity; 66 files still carry eslint-disable comments that are now inert. @shadcn/lint runs as an Oxlint JS plugin (alpha).
+- **Rollback:** git revert the branch commits, then pnpm install.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-11-06 Vite+ section
+
+
+## 2026-10-06 — Clear new audit advisories (proxy-addr, source-map-js, sharp)
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture, PR 19 Auto-fix
+- **Goal:** `verify` failed at `pnpm audit:deps` on new high/critical advisories.
+- **Files changed:** `pnpm-workspace.yaml` (overrides: proxy-addr 2.0.8, source-map-js 1.2.2, sharp 0.35.5), `pnpm-lock.yaml`.
+- **Rationale:** Patched releases exist; overrides follow the existing sharp pattern.
+- **Risks:** Transitive bumps untested beyond a local audit; CI rerun is the check.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** none added.
+
+---
+
+## 2026-10-06 — Restore lesson-public support files deleted by 7eeed44
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture
+- **Goal:** Fix CI: `pnpm typecheck` and `pnpm test:e2e:critical` failed because commit 7eeed44 deleted files the lesson views and `script/content.mjs` still import.
+- **Tasks:** [x] restore deleted code from 18f4e67; [x] typecheck and `node script/content.mjs` locally; [ ] owner commits and pushes.
+- **Files changed:** `script/lesson-public.mjs`, `script/verify-client-secrets.mjs`, `src/app/actions/lesson-reveal.ts`, `src/app/lesson/[id]/shared.tsx`, `src/app/lesson/[id]/use-lesson-secrets.ts`, `src/content/lesson-secrets.json`, `src/content/lessons-public/*`, `tests/lesson-public.test.ts`, `tests/lesson-reveal.test.ts`, `tests/page-smoke.test.tsx` (checked out from 18f4e67). The docs/archive and docs/review deletions in 7eeed44 were left alone.
+- **Rationale:** The views and content script were not reverted, so restoring the support files is the smallest consistent fix; the alternative of reverting all views was rejected as larger.
+- **Risks:** Full test suite and e2e not run locally.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** none added.
+
+---
+
+## 2026-10-05 — Phase 2 cleanup: graphify untrack, archive old evidence and version docs, stale lines
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture (not committed)
+- **Goal:** Phase 2 of docs/review/tech-debt.md as the owner scoped it: stop tracking graphify-out/, archive old evidence and version docs, fix stale CLAUDE.md lines, add the CodeMirror cache header.
+- **Tasks:** [x] .gitignore graphify-out/ and drop the pre-commit exception (also AGENTS.md sentence); [ ] owner runs `git rm -r -q --cached graphify-out` and refreshes the installed hook; [x] CLAUDE.md stale raw-SQL sentence; [x] `/codemirror/5.65.16/*` immutable cache rule in public/_headers; [x] `git mv` v171-v176 evidence (36 files) to docs/archive/evidence; [x] `git mv` V1_7_1..6 and V1_9_0 update docs to docs/archive, relink CHANGELOG, INDEX, PERFORMANCE_IMPROVEMENTS, TESTING_EVIDENCE and the moved docs' own links; [ ] owner confirms.
+- **Files changed:** `.gitignore`, `script/git-hooks/pre-commit`, `AGENTS.md`, `CLAUDE.md`, `public/_headers`, `CHANGELOG.md`, `docs/INDEX.md`, `docs/PERFORMANCE_IMPROVEMENTS.md`, `docs/TESTING_EVIDENCE.md` (paths only), moved files under `docs/archive/`.
+- **Rationale:** `docs:validate` lints only openapi.yaml, so moves are safe for gates; generated manifests (CHANGED_FILES, COMPLETE_UPDATED_FILES, RELEASE_SHA256.json) keep old paths on purpose, they are release-time records. Left alone: the four stub docs, p2-*/v190-* evidence, the evidence zips for p2.
+- **Risks:** Not run. `docs/evidence/v17x` paths that dynamic scripts write (`smoke-runner-assets`, `benchmark-output-batching`) still produce new files there, which is intended. The public `_headers` rule is untested on a deploy.
+- **Rollback:** `git revert` the commit; moves are plain renames.
+- **Evidence:** none added; no gate was run.
+
+---
+
+## 2026-10-05 — Lesson-secrets follow-up: run the build-output scan in CI
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture (not committed)
+- **Goal:** Close the open item from the lesson-secrets rollout: decide on `verify:client-secrets` in CI. Owner chose "finish open items".
+- **Tasks:** [x] add `pnpm verify:client-secrets` after `verify:bundle` in `.github/workflows/ci.yml` (the OpenNext build leaves `.next/static`); [ ] owner runs `pnpm build` then `pnpm verify:client-secrets` once locally; [ ] owner commits the untracked lesson-secrets files (script/lesson-public.mjs, script/verify-client-secrets.mjs, src/app/actions/lesson-reveal.ts, shared.tsx, use-lesson-secrets.ts, src/content/lesson-secrets.json, src/content/lessons-public/, tests/lesson-*.test.ts).
+- **Files changed:** `.github/workflows/ci.yml`; this entry.
+- **Rationale:** A guard that is not in CI regresses silently. It reads only `.next/static`, so it adds seconds, not a second build.
+- **Risks:** Not yet run; if build:cf clears `.next/static`, the step fails with "Run pnpm build first" and needs a different placement.
+- **Rollback:** remove the two added lines from ci.yml and this entry.
+- **Evidence:** none yet; owner's local run goes to TESTING_EVIDENCE.md.
+
+---
+
+## 2026-10-05 — OpenNext on Cloudflare review (report only)
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture
+- **Goal:** Review the pinned OpenNext adapter, Edge middleware, caching and build output; report only.
+- **Tasks:** [x] adapter pin/peers/patch; [x] middleware and adapter Node-middleware handling; [x] caching surface; [x] inspect existing .open-next; [x] write docs/review/nextjs-cloudflare.md; [ ] owner rebuilds and re-measures.
+- **Files changed:** new `docs/review/nextjs-cloudflare.md`; this entry. No source edited, no build run.
+- **Rationale:** Read-only against the existing 3 Oct build output; no Cloudflare plan or live-header check.
+- **Risks:** Size and header claims describe stale artifacts or are marked unverified in the report.
+- **Rollback:** delete `docs/review/nextjs-cloudflare.md` and this entry.
+- **Evidence:** none added to TESTING_EVIDENCE.md.
+
+---
+
+## 2026-10-05 — Cloudflare Workers config review (report only)
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture
+- **Goal:** Review wrangler config, D1/R2/ASSETS bindings, secrets handling, compatibility flags, the generated Worker and the runner Worker; report only.
+- **Tasks:** [x] read configs, entrypoint, generated worker, deploy scripts; [x] secrets and flag checks; [x] write docs/review/cloudflare-workers.md; [ ] owner verifies hosted secrets/vars and acts on findings.
+- **Files changed:** new `docs/review/cloudflare-workers.md`; this entry. No source edited.
+- **Rationale:** Read-only. Cloudflare MCP was not authorised, so hosted state and resolved per-env config were not checked.
+- **Risks:** Inheritance claims (tail consumer in staging) come from the schema, not a dry-run.
+- **Rollback:** delete `docs/review/cloudflare-workers.md` and this entry.
+- **Evidence:** none added to TESTING_EVIDENCE.md.
+
+---
+
+## 2026-10-05 — Web performance review (report only)
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture
+- **Goal:** Audit caching headers, static assets, Core Web Vitals, runner iframe and Pyodide loading; report only.
+- **Tasks:** [x] header/config read; [x] live GET/HEAD of app and runner as a guest; [x] browser-pane timing; [x] write docs/review/web-perf.md; [ ] owner runs Lighthouse/CrUX on a visible tab.
+- **Files changed:** new `docs/review/web-perf.md`; this entry. No source edited.
+- **Rationale:** Read-only requests to the deployed site. The pane tab was hidden, so no LCP/FCP/INP was captured and no rating is given.
+- **Risks:** Single-sample timings from one network; signed-in pages not measured.
+- **Rollback:** delete `docs/review/web-perf.md` and this entry.
+- **Evidence:** none added to TESTING_EVIDENCE.md; figures are in the report.
+
+---
+
+## 2026-10-05 — Performance review (report only)
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture
+- **Goal:** Audit bundle size, client/server split, Suspense streaming, D1 rows read and Worker size; report only.
+- **Tasks:** [x] analyze:bundle; [x] benchmark:database and benchmark:d1:reads; [x] view/split/streaming reads; [x] write docs/review/performance.md; [ ] owner rebuilds and re-measures before acting.
+- **Files changed:** new `docs/review/performance.md`; this entry. No source edited. The benchmark scripts rewrote three `docs/evidence/*.json` files; I restored them with `git checkout`.
+- **Rationale:** Used the repo's own scripts. `analyze:bundle` measured the existing 3 Oct build, not a fresh one.
+- **Risks:** Bundle figures are stale relative to the dirty tree; all numbers are local, not hosted.
+- **Rollback:** delete `docs/review/performance.md` and this entry.
+- **Evidence:** none added to TESTING_EVIDENCE.md; figures are in the report.
+
+---
+
+## 2026-10-05 — Page smoke tests (guest vs signed-in vs admin)
+
+- **Agent:** Claude Code test-engineer subagent (Sonnet 5.5), branch codebase-architecture
+- **Goal:** Smoke-test guest and signed-in render of /lesson/[id], /files, /account, /xp, /practice and /admin (guest/non-admin denied).
+- **Tasks:** [x] locate real routes (all exist; /xp is src/app/xp); [x] read fixture/session/mock patterns; [x] write tests/page-smoke.test.tsx; [x] add to test:security and test:integration; [x] this entry; [ ] owner runs the tests (not run by the agent).
+- **Files changed:** new `tests/page-smoke.test.tsx`; `package.json` (file added to `test:security` and `test:integration` strings); this entry.
+- **Rationale:** Real migrated SQLite, real session module and real queries; only `next/headers`, `next/navigation` and `next/cache` are adapted. Pages are called as functions and the returned element tree is inspected (as in tests/security/answer-key-boundary.test.tsx), so child components are not expanded and it is not an HTML or browser render.
+- **Risks:** Written without running; selectors may need adjusting on first run. Tree inspection does not prove client-component output or hydration.
+- **Rollback:** delete `tests/page-smoke.test.tsx`, revert the two script strings in `package.json`, delete this entry.
+- **Evidence:** none yet; owner runs `pnpm test tests/page-smoke.test.tsx`.
+
+---
+
+## 2026-10-05 — Testing strategy review (report only)
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture
+- **Goal:** Assess test coverage and quality against the AGENTS.md gates; rank the minimum new tests; report only.
+- **Tasks:** [x] inventory pages/routes/actions vs tests; [x] CI gate check; [x] weak-file coverage; [x] write docs/review/testing.md; [ ] owner picks which ranked tests to implement.
+- **Files changed:** new `docs/review/testing.md`; this entry. No source or test edited.
+- **Rationale:** Findings come from grep and an existing local coverage report; nothing was executed.
+- **Risks:** Coverage figures are from a report of unknown age; name-grep can miss tests that call actions indirectly.
+- **Rollback:** delete `docs/review/testing.md` and this entry.
+- **Evidence:** none; reads only.
+
+---
+
+## 2026-10-05 — Technical debt inventory (report only)
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture
+- **Goal:** Inventory and rank technical debt by risk and cost to fix; report only.
+- **Tasks:** [x] shims; [x] raw SQL at action/route boundary; [x] script/; [x] overlapping docs; [x] graphify-out and docs/evidence; [x] write docs/review/tech-debt.md; [ ] owner picks which phase A items to apply.
+- **Files changed:** new `docs/review/tech-debt.md`; this entry. No source edited.
+- **Rationale:** Findings come from `git ls-files`, grep counts and commit dates, not execution; unverified items are marked in the report.
+- **Risks:** Dynamic references could hide a user of a flagged script or doc.
+- **Rollback:** delete `docs/review/tech-debt.md` and this entry.
+- **Evidence:** none; reads only.
+
+---
+
+## 2026-10-05 — Ponytail whole-repo review (report only)
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture
+- **Goal:** Review src, script, content, docs and root files for over-engineering; report only.
+- **Tasks:** [x] survey sizes and references; [x] write docs/review/ponytail.md; [ ] owner decides which *verify* items to cut.
+- **Files changed:** new `docs/review/ponytail.md`; this entry. No source edited.
+- **Rationale:** Findings come from `git grep` reference counts, not execution; unverified items are marked.
+- **Risks:** Dynamic references could hide a user of a flagged file.
+- **Rollback:** delete `docs/review/ponytail.md` and this entry.
+- **Evidence:** none; reads only.
+
+---
+
+## 2026-10-05 — Phase 3: stop lesson answer keys and solutions shipping to the browser
+
+- **Agent:** Claude Code (Sonnet 5.5) lead session on branch codebase-architecture (not committed). Six Claude Code Sonnet 5.5 subagents migrated 10 views each (batches 1-6, task lists in docs/review/phase3-batch*.md); batch 6 was stopped by a session restart and finished by a second session, which also extended the generator to strip `solution_code` and `tests` and removed the guard's pending list.
+- **Goal:** Close the client-chunk leak found in docs/review/architecture.md (quiz answer keys, exercise solutions, hints and test cases embedded in the 61 lesson views). Owner decisions: reveals go through a signed-in-only server action, one item at a time; worked examples, FAQ answers and explanation prose stay public.
+- **Tasks:** [x] generator: public lesson JSON + server-only secrets file (script/lesson-public.mjs, wired in content.mjs); [x] unit test that no protected field survives in public JSON; [x] server action lesson-reveal (sign-in required, rate limited), catalogued in openapi.yaml and docs/API_REFERENCE.md; [x] shared client hook; [x] pilot: operators-view migrated; [x] guard in script/verify-assessment-boundary.mjs (raw lesson JSON from a client module fails unless the view is on the shrinking PENDING list); [x] roll out to the other 60 views (all 61 now import content/lessons-public; 34 use useLessonSecrets, 27 only needed the import swap); [x] guard in script/verify-assessment-boundary.mjs made unconditional (pending list removed); [x] build-output scan script/verify-client-secrets.mjs (pnpm verify:client-secrets, needs a build; not yet in CI); [ ] decide whether to add verify:client-secrets to .github/workflows/ci.yml after build:cf.
+- **Files changed:** new script/lesson-public.mjs, src/app/actions/lesson-reveal.ts, src/app/lesson/[id]/use-lesson-secrets.ts, tests/lesson-public.test.ts, tests/lesson-reveal.test.ts, generated src/content/lessons-public/ and src/content/lesson-secrets.json; edited script/content.mjs, script/verify-assessment-boundary.mjs, package.json (test:security list), openapi.yaml, docs/API_REFERENCE.md, src/app/lesson/[id]/page.tsx (passes signedIn), src/app/lesson/[id]/shared.tsx (RevealNotice), src/app/lesson/[id]/operators-view.tsx (pilot).
+- **Rationale:** A shared projection plus per-item reveal matches the existing flashcard and clientExercise patterns and keeps all 61 bespoke views. Rejected: client-side overlays that bulk-download secrets for signed-in users (violates the invariant), proxy getters (security by hope).
+- **Risks:** Learner-visible behaviour change for hints, solutions and Self-Check in migrated views; guests see a sign-in lock. Quiz booster grading moves to the server.
+- **Rollback:** Revert the files listed above; generated files are reproducible with pnpm content.
+- **Evidence:** docs/TESTING_EVIDENCE.md, addendum 2026-10-05 "all 61 bespoke views".
+
+---
+
+## 2026-10-04 — Dedupe lesson-view helpers, delete dead reports
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture (not committed)
+- **Goal:** Apply the safe mechanical cuts from the ponytail review.
+- **Tasks:** [x] move `focusRing` + `renderCodePills` from 61/43 lesson views into `src/app/lesson/[id]/shared.tsx`; [x] delete CONVERSION_REPORT.md and MERGE_REPORT.md; [x] delete duplicate agent skill folders .commandcode, .grok, .hermes, .minimax, .openhands, .qwen (owner-confirmed, 18 files, no tracked references); [ ] owner decisions left open: single lesson content source (owner: keep bespoke views), docs/evidence pruning, untracking graphify-out.
+- **Files changed:** `src/app/lesson/[id]/*-view.tsx` (local helper removed, import added), new `shared.tsx`, two root reports deleted.
+- **Also:** `src/app/lesson/[id]/page.tsx` runs its four per-user reads with `Promise.all` (vercel async-parallel) instead of in sequence; same for account, files, module, practice, practice-hub, xp, achievements (stats pair after sync), admin overview, admin timers and exam-module pages (independent awaits batched). Skipped: server actions (mutation order matters), `@/components/ui` (one 413-line module, not a re-export barrel), lucide (Next optimizes by default).
+- **Rationale:** Helpers were byte-identical copies. Bespoke views and content sources left alone: product decision.
+- **Risks:** Import-order or unused-import lint; check with typecheck and lint.
+- **Rollback:** `git checkout -- "src/app/lesson/[id]"`, delete shared.tsx, restore the reports from git.
+- **Evidence:** none recorded; see session message.
+
+---
+
+## 2026-10-04 — Agent task-list rule
+
+- **Agent:** Claude Code (Sonnet 5.5), working tree on main (not committed)
+- **Goal:** Owner asked that any agent first lists what it will do and updates the list after each task.
+- **Files changed:** AGENTS.md (new "Agent task list" section); CLAUDE.md (one Critical reminders bullet); this log.
+- **Rationale:** Visible, auditable progress across concurrent agents. Kept to two short rules rather than a new tracking file; the list lives in any relevant .md. The owner said to delete the rule if asked.
+- **Risks:** Docs only; agents that do not read AGENTS.md will not follow it.
+- **Rollback:** Delete the "Agent task list" section in AGENTS.md, the matching CLAUDE.md bullet and this entry.
+- **Evidence:** none; documentation change, nothing executed.
+
 ---
 
 ## 2026-10-10: Move Python definition sentence from lesson header to Meet Python section

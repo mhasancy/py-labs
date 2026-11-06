@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 vi.mock("server-only", () => ({}));
 const mocks = vi.hoisted(() => ({ allowed: vi.fn(async () => true), record: vi.fn(async () => undefined), log: vi.fn() }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: mocks.allowed }));

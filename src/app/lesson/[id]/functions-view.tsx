@@ -26,11 +26,10 @@ import {
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/functions.json";
+import lessonData from "@/content/lessons-public/functions.json";
 import { LessonHeader } from "@/components/lesson-frame";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { focusRing, RevealNotice } from "./shared";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "Foundations" },
@@ -51,7 +50,8 @@ const NAV_ITEMS = [
   { id: "takeaways-cheatsheet", label: "Cheatsheet & FAQ" },
 ];
 
-export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
+export function FunctionsView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples =
     (lessonData as any).code_examples || enriched.worked_examples || [];
@@ -66,6 +66,9 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
     (lessonData as any).practice_exercises || enriched.exercises || [];
   const additionalQuizzes =
     (lessonData as any).interactive_quiz || enriched.quiz_questions || [];
+  // Secret paths mirror the arrays rendered above.
+  const labsPath = (lessonData as any).practice_exercises ? "practice_exercises" : "enriched_content.exercises";
+  const quizPath = (lessonData as any).interactive_quiz ? "interactive_quiz" : "enriched_content.quiz_questions";
   const bestPractices = (lessonData as any).best_practices || [];
   const keyTakeaways =
     (lessonData as any).key_takeaways || enriched.key_takeaways || [];
@@ -98,8 +101,9 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
     Record<number, boolean>
   >({});
 
-  const handleQuizSelect = (qIdx: number, optIdx: number) => {
+  const handleQuizSelect = async (qIdx: number, optIdx: number) => {
     if (selectedAnswers[qIdx] !== undefined) return;
+    if (!(await secrets.reveal(`${quizPath}.${qIdx}.answer`, `${quizPath}.${qIdx}.explain`))) return;
     setSelectedAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
     setRevealedExplanations((prev) => ({ ...prev, [qIdx]: true }));
   };
@@ -110,15 +114,21 @@ export function FunctionsView({ lesson }: { lesson: LessonSummary }) {
   };
 
   const quizScore = Object.entries(selectedAnswers).filter(
-    ([qIdx, ans]) => additionalQuizzes[Number(qIdx)]?.answer === ans
+    ([qIdx, ans]) => secrets.get<number>(`${quizPath}.${qIdx}.answer`) === ans
   ).length;
 
   // Section 14 Guided Exercises Revealed Solutions
   const [revealedSolutions, setRevealedSolutions] = useState<
     Record<number, boolean>
   >({});
-  const toggleSolution = (idx: number) => {
+  const toggleSolution = async (idx: number) => {
+    if (!revealedSolutions[idx] && !(await secrets.reveal(`${labsPath}.${idx}.solution_code`, `${labsPath}.${idx}.tests`))) return;
     setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+  const [revealedHints, setRevealedHints] = useState<Record<number, boolean>>({});
+  const toggleHint = async (idx: number) => {
+    if (!revealedHints[idx] && !(await secrets.reveal(`${labsPath}.${idx}.hint`))) return;
+    setRevealedHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
   // Section 16 FAQ State
@@ -1162,11 +1172,13 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
           </div>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(quizPath)} />
         <div className="space-y-4">
           {additionalQuizzes.map((quizItem: any, qIdx: number) => {
             const userChoice = selectedAnswers[qIdx];
             const isAnswered = userChoice !== undefined;
-            const isCorrect = userChoice === quizItem.answer;
+            const quizAnswer = secrets.get<number>(`${quizPath}.${qIdx}.answer`);
+            const isCorrect = userChoice === quizAnswer;
 
             return (
               <div
@@ -1195,7 +1207,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                     let optStyle =
                       "border-border bg-muted text-foreground hover:bg-muted";
                     if (isAnswered) {
-                      if (optIdx === quizItem.answer) {
+                      if (optIdx === quizAnswer) {
                         optStyle =
                           "border-success bg-success-subtle text-success-text font-semibold";
                       } else if (optIdx === userChoice) {
@@ -1214,12 +1226,12 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                         className={`flex items-center justify-between rounded-lg border p-3 text-left font-mono text-xs transition-all ${optStyle} ${focusRing}`}
                       >
                         <span>{opt}</span>
-                        {isAnswered && optIdx === quizItem.answer && (
+                        {isAnswered && optIdx === quizAnswer && (
                           <CheckCircle2 className="h-4 w-4 shrink-0 text-success-text" />
                         )}
                         {isAnswered &&
                           optIdx === userChoice &&
-                          optIdx !== quizItem.answer && (
+                          optIdx !== quizAnswer && (
                             <AlertTriangle className="h-4 w-4 shrink-0 text-danger-text" />
                           )}
                       </button>
@@ -1236,7 +1248,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                     }`}
                   >
                     <strong>{isCorrect ? "Correct!" : "Explanation:"}</strong>{" "}
-                    {quizItem.explain}
+                    {secrets.get<string>(`${quizPath}.${qIdx}.explain`)}
                   </div>
                 )}
               </div>
@@ -1254,9 +1266,12 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
           </h2>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(labsPath)} />
         <div className="space-y-6">
           {guidedExercises.map((exercise: any, idx: number) => {
             const isRevealed = revealedSolutions[idx];
+            const labTests = secrets.get<string>(`${labsPath}.${idx}.tests`);
+            const exerciseHint = secrets.get<string>(`${labsPath}.${idx}.hint`);
             return (
               <div
                 key={exercise.id || idx}
@@ -1280,12 +1295,26 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                   {exercise.problem}
                 </p>
 
-                {exercise.hint && (
+                <button
+
+                  onClick={() => toggleHint(idx)}
+
+                  className={`flex items-center gap-1.5 rounded-md border border-border bg-muted px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
+
+                >
+
+                  <Lightbulb className="h-3.5 w-3.5 text-warning-text" />
+
+                  <span>{revealedHints[idx] ? "Hide Hint" : "Show Hint"}</span>
+
+                </button>
+
+                {revealedHints[idx] && exerciseHint && (
                   <div className="flex items-start gap-2 rounded-lg bg-muted p-3 text-xs text-muted-foreground border border-border">
                     <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-warning-text" />
                     <span>
                       <strong>Hint: </strong>
-                      {exercise.hint}
+                      {exerciseHint}
                     </span>
                   </div>
                 )}
@@ -1316,7 +1345,7 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                   <CodeCard
                     code={
                       isRevealed
-                        ? exercise.solution_code || exercise.solution || ""
+                        ? secrets.get<string>(`${labsPath}.${idx}.solution_code`) || ""
                         : exercise.starter_code || ""
                     }
                     caption={
@@ -1329,13 +1358,13 @@ Documentation: Calculate shipping cost and service tier based on weight and dist
                   />
                 </div>
 
-                {exercise.tests && (
+                {isRevealed && labTests && (
                   <div className="space-y-1">
                     <span className="font-mono text-2xs font-bold text-muted-foreground">
                       Verification Test Assertions:
                     </span>
                     <pre className="rounded bg-muted p-2.5 font-mono text-2xs text-foreground border border-border overflow-x-auto">
-                      {exercise.tests}
+                      {labTests}
                     </pre>
                   </div>
                 )}

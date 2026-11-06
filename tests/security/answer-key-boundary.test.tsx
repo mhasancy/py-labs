@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/session", () => ({ currentUser: async () => null }));
