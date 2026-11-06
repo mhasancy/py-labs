@@ -1,6 +1,6 @@
 # Three courses, Labs, quiz types and redesign: plan
 
-Status: proposal awaiting owner approval. Branch `feat/three-courses`, cut from `feat/catppuccin-theme` at `159418e` (that branch is left unchanged). Owner decisions are marked **Decision**. This file is also the task list for the work (AGENTS.md "Agent task list"); tick items as they land.
+Status: P0 implementation and local verification complete; PR acceptance is tracked below. P1 and later phases remain proposals awaiting owner approval. Branch `feat/three-courses`, cut from `feat/catppuccin-theme` at `159418e` (that branch is left unchanged). Owner decisions are marked **Decision**. This file is also the task list for the work (AGENTS.md "Agent task list"); tick items as they land.
 
 ## 1. Why
 
@@ -149,8 +149,8 @@ All UI uses tokens only (`docs/DESIGN_SYSTEM.md` "Rules for agents"); no Sparkle
 
 Companion plans: [REDESIGN_PLAN.md](REDESIGN_PLAN.md) owns sections 9 and the page work in P4; [XP_SEASONS_PLAN.md](XP_SEASONS_PLAN.md) owns XP and replaces P5.
 
-- [ ] **P0 Remove study timers.** Delete the timer actions, coordinator, hook, study-time helpers, timer bar and banner, cheat-sheet timer, admin timer page and toggle, timer tests; remove timer gates from lesson completion, Lab and quiz paths, the multi-device timer check, XP and privacy page copy, OpenAPI and docs. Migration `0029_drop_study_timers.sql` drops `user_timer_records` and `user_lesson_timer_off` (permanent; needs owner confirmation). Past timer XP stays. Runner watchdogs, debounce and timeouts are not timers and stay.
-  Implementation and local acceptance follow-up: [P0_COMPLETION_TASKS.md](P0_COMPLETION_TASKS.md). Keep this phase open until the stacked PR has green CI. Hosted migration rollout is separate.
+- [x] **P0 Remove study timers (implementation and local verification).** Delete the timer actions, coordinator, hook, study-time helpers, timer bar and banner, cheat-sheet timer, admin timer page and toggle, timer tests; remove timer gates from lesson completion, Lab and quiz paths, the multi-device timer check, XP and privacy page copy, OpenAPI and docs. Migration `0029_drop_study_timers.sql` drops `user_timer_records` and `user_lesson_timer_off` (permanent; needs owner confirmation). Past timer XP stays. Runner watchdogs, debounce and timeouts are not timers and stay.
+  Implementation and local acceptance follow-up: [P0_COMPLETION_TASKS.md](P0_COMPLETION_TASKS.md). [PR #28](https://github.com/mhasancy/py-labs/pull/28) tracks final acceptance: merge only after all current-head CI checks pass. The owner selected stacking on feat/catppuccin-theme. Hosted migration rollout is separate.
 - [ ] **P1 Course structure and certificates.** `course` on modules, `COURSES` in the bundle, per-course final, certificate queries, legacy id, unlock helper on primary, tests (gating, bypass, legacy verification).
 - [ ] **P2 One lesson renderer.** Move the 61 bespoke views onto the generic renderer the 11 project and generator lessons already use. Confirm in a built bundle that no client chunk ships quiz answer keys.
 - [ ] **P3 One content source.** `content/lessons/<id>.json` only; `m*.json` keeps module metadata and order; retire `content/enriched/` and `script/merge-enriched.ts`.
