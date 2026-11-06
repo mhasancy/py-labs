@@ -25,6 +25,19 @@ Template:
 
 ---
 
+## 2026-11-06 — Release tests: use `python` on Windows
+
+- **Agent:** Claude Code (Sonnet 5.5), branch agent/cloudflare-cpu-limit-f99bb0
+- **Task list:** [x] find why 5 tests in tests/security/release.test.ts fail on Windows · [x] pick the interpreter by platform · [x] rerun that file
+- **Goal:** `pnpm verify` failed locally on Windows because the tests spawned `python3`, which Windows does not provide.
+- **Files changed:** tests/security/release.test.ts (`PYTHON` constant: `python` on win32, `python3` elsewhere, used in the three `spawnSync` calls).
+- **Rationale:** Smallest change; Linux CI behavior is unchanged. Rejected: a `python3` shim, which only helps one machine.
+- **Risks:** None known on Linux. A Windows machine without `python` on PATH still fails.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) addendum dated 2026-11-06, "Release tests on Windows".
+
+---
+
 ## 2026-11-06 — Lazy-load the OpenNext handler so scanner shortcuts skip bundle startup
 
 - **Agent:** Claude Code (Sonnet 5.5), branch agent/cloudflare-cpu-limit-f99bb0
