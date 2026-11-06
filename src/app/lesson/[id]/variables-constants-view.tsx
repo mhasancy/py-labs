@@ -29,30 +29,11 @@ import {
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/variables-constants.json";
+import lessonData from "@/content/lessons-public/variables-constants.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { LessonHeader, scrollToSection } from "@/components/lesson-frame";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
-
-function renderCodePills(text: string): React.ReactNode {
-  const parts = text.split(/(`[^`]+`)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("`") && part.endsWith("`")) {
-      const code = part.slice(1, -1);
-      return (
-        <code
-          key={i}
-          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
-        >
-          {code}
-        </code>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
-}
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { renderCodePills, focusRing, RevealNotice } from "./shared";
 
 function stripCodeFences(code?: string): string {
   if (!code) return "";
@@ -64,7 +45,8 @@ function stripCodeFences(code?: string): string {
   return c.trim();
 }
 
-export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
+export function VariablesConstantsView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
@@ -74,6 +56,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
   const guidedExercises = (lessonData as any).exercises || enriched.exercises || [];
   const quizBooster = (lessonData as any).additional_quiz_questions || enriched.additional_quiz_questions || [];
   const faqList = (lessonData as any).faq || enriched.faq || [];
+  // Secret paths mirror the arrays rendered above.
+  const labsPath = (lessonData as any).exercises ? "exercises" : "enriched_content.exercises";
+  const tasksPath = (lessonData as any).practice_tasks ? "practice_tasks" : "enriched_content.practice_tasks";
+  const boosterPath = (lessonData as any).additional_quiz_questions ? "additional_quiz_questions" : "enriched_content.additional_quiz_questions";
   const keyTakeaways = (lessonData as any).key_takeaways || enriched.key_takeaways || [];
 
   const [activeToken, setActiveToken] = useState<"identifier" | "annotation" | "assign" | "literal" | "reassign">("identifier");
@@ -89,19 +75,23 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
   const [activeQuizIndex, setActiveQuizIndex] = useState<number>(0);
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
 
-  const toggleSolution = (idx: number) => {
+  const toggleSolution = async (idx: number) => {
+    if (!revealedSolutions[idx] && !(await secrets.reveal(`${tasksPath}.${idx}.solution`, `${tasksPath}.${idx}.test_cases`))) return;
     setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const toggleExerciseSolution = (idx: number) => {
+  const toggleExerciseSolution = async (idx: number) => {
+    if (!revealedExerciseSolutions[idx] && !(await secrets.reveal(`${labsPath}.${idx}.solution`, `${labsPath}.${idx}.expected_output`, `${labsPath}.${idx}.test_cases`))) return;
     setRevealedExerciseSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const toggleHint = (idx: number) => {
+  const toggleHint = async (idx: number) => {
+    if (!revealedHints[idx] && !(await secrets.reveal(`${labsPath}.${idx}.hints`))) return;
     setRevealedHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const handleSelectQuizAnswer = (qIdx: number, optIdx: number) => {
+  const handleSelectQuizAnswer = async (qIdx: number, optIdx: number) => {
+    if (!(await secrets.reveal(`${boosterPath}.${qIdx}.answer`, `${boosterPath}.${qIdx}.explain`))) return;
     setSelectedQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
   };
 
@@ -1540,10 +1530,14 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
+          <RevealNotice message={secrets.noticeFor(labsPath)} />
           <div className="space-y-8">
             {guidedExercises.map((ex: any, idx: number) => {
               const isSolutionRevealed = Boolean(revealedExerciseSolutions[idx]);
               const areHintsRevealed = Boolean(revealedHints[idx]);
+              const labSolution = secrets.get<string>(`${labsPath}.${idx}.solution`);
+              const labExpected = secrets.get<string>(`${labsPath}.${idx}.expected_output`);
+              const labHints = secrets.get<string[]>(`${labsPath}.${idx}.hints`) ?? [];
               const parsed = parseTierHeading(ex.title);
               const tierBadge =
                 idx === 0
@@ -1592,7 +1586,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     </div>
                   ) : null}
 
-                  {ex.hints?.length ? (
+                  {ex.hintCount ? (
                     <div className="space-y-2">
                       <button
                         type="button"
@@ -1603,7 +1597,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       >
                         <Lightbulb size={13} className="text-warning-text" />
                         <span>
-                          {areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hints.length} available)`}
+                          {areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hintCount} available)`}
                         </span>
                       </button>
 
@@ -1616,7 +1610,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                             Helpful Clues:
                           </span>
                           <ul className="space-y-1.5 list-disc pl-5 text-foreground">
-                            {ex.hints.map((hint: string, hIdx: number) => (
+                            {labHints.map((hint: string, hIdx: number) => (
                               <li key={hIdx} className="leading-relaxed">
                                 {renderCodePills(hint)}
                               </li>
@@ -1639,7 +1633,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                         code={stripCodeFences(ex.starter_code)}
                         caption={`${(parsed.cleanTitle || ex.title).toLowerCase().replace(/[^a-z0-9]+/g, "_")}.py`}
                         runnable={true}
-                        expectedOutput={ex.expected_output}
+                        expectedOutput={labExpected}
                       />
                     </div>
                   ) : null}
@@ -1657,7 +1651,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     </div>
                   ) : null}
 
-                  {ex.solution ? (
+                  {(
                     <div className="space-y-3 pt-1 border-t border-border-subtle">
                       <div className="flex items-center justify-between">
                         <button
@@ -1698,7 +1692,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                             <button
                               type="button"
                               aria-label="Copy solution code"
-                              onClick={() => handleCopy(ex.solution || "", `lab-sol-${idx}`)}
+                              onClick={() => handleCopy(labSolution ?? "", `lab-sol-${idx}`)}
                               className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                             >
                               {copiedSnippet === `lab-sol-${idx}` ? (
@@ -1715,15 +1709,15 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                             </button>
                           </div>
                           <CodeCard
-                            code={stripCodeFences(ex.solution)}
+                            code={stripCodeFences((labSolution ?? ""))}
                             caption={`${(parsed.cleanTitle || ex.title).toLowerCase().replace(/[^a-z0-9]+/g, "_")}_solution.py`}
                             runnable={true}
-                            expectedOutput={ex.expected_output}
+                            expectedOutput={labExpected}
                           />
                         </div>
                       )}
                     </div>
-                  ) : null}
+                  )}
                 </div>
               );
             })}
@@ -1746,9 +1740,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
+          <RevealNotice message={secrets.noticeFor(tasksPath)} />
           <div className="space-y-8">
             {practiceTasks.map((task: any, idx: number) => {
               const isSolutionRevealed = Boolean(revealedSolutions[idx]);
+            const taskSolution = secrets.get<string>(`${tasksPath}.${idx}.solution`);
 
               return (
                 <div
@@ -1819,7 +1815,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     </div>
                   ) : null}
 
-                  {task.solution ? (
+                  {(
                     <div className="space-y-3 pt-1 border-t border-border-subtle">
                       <div className="flex items-center justify-between">
                         <button
@@ -1860,7 +1856,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                             <button
                               type="button"
                               aria-label="Copy solution code"
-                              onClick={() => handleCopy(task.solution || "", `task-sol-${idx}`)}
+                              onClick={() => handleCopy(taskSolution ?? "", `task-sol-${idx}`)}
                               className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                             >
                               {copiedSnippet === `task-sol-${idx}` ? (
@@ -1877,14 +1873,14 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                             </button>
                           </div>
                           <CodeCard
-                            code={stripCodeFences(task.solution)}
+                            code={stripCodeFences((taskSolution ?? ""))}
                             caption={`${task.title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_solution.py`}
                             runnable={true}
                           />
                         </div>
                       )}
                     </div>
-                  ) : null}
+                  )}
                 </div>
               );
             })}
@@ -1996,6 +1992,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Stepper Tabs Bar for Questions */}
+          <RevealNotice message={secrets.noticeFor(boosterPath)} />
           <div
             role="tablist"
             aria-label="Quiz booster questions"
@@ -2003,7 +2000,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           >
             {quizBooster.map((item: any, qIdx: number) => {
               const hasAnswered = selectedQuizAnswers[qIdx] !== undefined;
-              const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === item.answer;
+              const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === secrets.get<number>(`${boosterPath}.${qIdx}.answer`);
               const isActive = activeQuizIndex === qIdx;
 
               return (
@@ -2052,7 +2049,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             if (!currentQ) return null;
             const selectedOpt = selectedQuizAnswers[activeQuizIndex];
             const hasAnswered = selectedOpt !== undefined;
-            const isCorrect = hasAnswered && selectedOpt === currentQ.answer;
+            const quizAnswer = secrets.get<number>(`${boosterPath}.${activeQuizIndex}.answer`);
+            const quizExplain = secrets.get<string>(`${boosterPath}.${activeQuizIndex}.explain`);
+            const isCorrect = hasAnswered && selectedOpt === quizAnswer;
 
             const preMatch = currentQ.q.match(/^(.*?)<pre>([\s\S]*?)<\/pre>$/);
             const promptText = preMatch ? preMatch[1] : currentQ.q;
@@ -2107,7 +2106,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 >
                   {currentQ.options.map((opt: string, optIdx: number) => {
                     const isSelected = selectedOpt === optIdx;
-                    const isTargetCorrect = optIdx === currentQ.answer;
+                    const isTargetCorrect = optIdx === quizAnswer;
 
                     let btnClass = "border-border bg-muted hover:bg-card hover:border-primary-border text-foreground";
                     let badgeClass = "border-border bg-card text-muted-foreground";
@@ -2175,9 +2174,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                         </>
                       )}
                     </div>
-                    {currentQ.explain && (
+                    {quizExplain && (
                       <p className="text-xs sm:text-sm text-foreground leading-relaxed pl-6">
-                        {renderCodePills(currentQ.explain)}
+                        {renderCodePills(quizExplain ?? "")}
                       </p>
                     )}
                   </div>

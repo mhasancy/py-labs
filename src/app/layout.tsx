@@ -10,7 +10,6 @@ import { NavigationProgress } from "@/components/navigation-progress";
 import { LearningRefresh } from "@/components/learning-refresh";
 import { FeedbackButton } from "@/components/feedback-button";
 import { XpToastContainer } from "@/components/xp-toast";
-import { ActiveTimerBar } from "@/components/active-timer-bar";
 import { Toaster } from "@/components/ui/toaster";
 import { ForcePasswordChangeModal } from "@/components/force-password-change-modal";
 import { ForceNameChangeBanner } from "@/components/force-name-change-banner";
@@ -215,7 +214,6 @@ export default async function RootLayout({
           <BackToTop />
           <FontSizeControl variant="floating" />
           <XpToastContainer />
-          {user ? <ActiveTimerBar /> : null}
           <Toaster />
           <ForcePasswordChangeModal />
           <ForceNameChangeBanner

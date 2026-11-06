@@ -1190,16 +1190,6 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/admin.ts
-  name: setLessonTimer
-  arguments: (userId,lessonId,timerOn)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/admin.ts
-  name: setLessonTimers
-  arguments: (userId,lessonIds,timerOn)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/admin.ts
   name: updateActive
   arguments: (userId,active)
   transport: Next.js Server Action; no stable REST URL
@@ -1571,16 +1561,6 @@ x-next-server-actions:
 - module: src/app/actions/theme.ts
   name: setThemeCookieAction
   arguments: (next:light|dark)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/timer.ts
-  name: checkTimerSession
-  arguments: ()
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/timer.ts
-  name: submitTimerCompletion
-  arguments: (timerKey, activeSeconds)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 x-user-schema:

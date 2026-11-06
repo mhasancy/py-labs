@@ -7,10 +7,9 @@ Date: 2026-09-14. This milestone hardens physical touch targets, native mobile g
 | Accessibility Area | Implemented Behavior | Device Target |
 | --- | --- | --- |
 | **Scroll-Safe Centering** | Direct children of `.page-center` use `margin: auto`. Mathematically centers cards on 1080p/1440p displays while collapsing to 0 on short displays and high browser zoom (125%–150%), preventing irrecoverable top-clipping above `y = 0`. | Laptops, netbooks, mobile landscape, zoomed desktop |
-| **Mobile Gesture Clearances** | Floating bottom action elements (`ActiveTimerBar`, `FeedbackButton`, `FontSizeControl`) incorporate `env(safe-area-inset-bottom)` to guarantee clearance from iOS Home bars and Android gesture handles. | Modern iOS (iPhones with Home bar) and gesture-based Android phones |
+| **Mobile Gesture Clearances** | Floating bottom action elements (`FeedbackButton`, `FontSizeControl`) incorporate `env(safe-area-inset-bottom)` to guarantee clearance from iOS Home bars and Android gesture handles. | Modern iOS (iPhones with Home bar) and gesture-based Android phones |
 | **Touch Hit Targets** | Interactive buttons, steppers, and pill controls enforce a minimum 44×44px hit area to comply with WCAG 2.5.5 (Target Size). | Touchscreens (phones, tablets, touch laptops) |
 | **High-Fidelity Skeletons** | Skeleton screens duplicate the actual layout geometry of components (badges, filter pills, multi-column tables), eliminating visual jumpiness and Cumulative Layout Shift (CLS = 0). | All devices during route loading |
-| **Guest Timer Boundary** | Active study countdown timers and floating activity pills unmount for anonymous visitors, eliminating cognitive noise for non-authenticated readers. | All devices browsing unauthenticated |
 
 ---
 

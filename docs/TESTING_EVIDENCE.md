@@ -1,5 +1,44 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P0 completion follow-up
+
+Run by Codex on `feat/three-courses`, in the existing `latest-branches-display-cb8ebe` working copy. Windows; Node 26.13.0 for unit/integration/coverage tools, Node 24.22.1 for emitted runner and production browser fixtures. Tests use disposable local databases only; no persistent or hosted migration applied.
+
+| Executed check | Result |
+|---|---|
+| `pnpm typecheck` | Pass for application and Worker configurations. |
+| Installed `vp.cmd lint --max-warnings=0` with complete output capture | Pass, exit 0. Some pnpm/RTK invocations emitted an empty-output parser error; the directly invoked installed tool completed successfully. |
+| `pnpm test` | Pass, 117 files, 986 tests. Includes a populated pre-0029 migration fixture proving timer table deletion preserves XP events, authoritative totals and lesson progress, including repeat execution. |
+| `pnpm test:security` | Pass, 21 files, 294 tests. |
+| `pnpm test:integration` | Pass, 15 files, 124 tests, including native local D1 fixtures. |
+| `pnpm test:coverage:check` | Pass, 986 tests. Lines 82.66%, functions 88.94%, branches 73.93%, statements 79.23%. Password lines/functions 100%, branches 97.29%, statements 98.21%. Thresholds and exclusions unchanged. |
+| `pnpm verify`, `pnpm docs:validate` | Pass; 153 client graphs satisfy the protected curriculum boundary; OpenAPI valid. |
+| `pnpm verify:client-secrets` after local production browser build | Pass, 2,035 protected lesson strings absent from 150 shipped browser files. |
+| `pnpm runner:assets`, `pnpm runner:build`, `pnpm test:runner:assets` | Pass; all manifest assets verified. Native ASSETS serves the extensionless standard library inline and the pinned Node loader runs Python 3.14. |
+| `pnpm test:runner:input` under Node 24.22.1 | Pass, 10 emitted-runtime checks. Includes same-interpreter prompts, bounded input/output, Stop and fresh execution. Unsupported cases explicitly simulate absent JSPI APIs in a separate process; supported cases use actual JSPI and Pyodide. This is not browser coverage. |
+| `pnpm audit:deps` | Exit 0 at high-severity threshold; 2 low and 6 moderate advisories remain. No clean-all-severities claim. |
+| `pnpm sbom:generate` through Git Bash with python3 mapped to the installed Python for temporary cleanup | Pass; validated CycloneDX 1.7 production inventory (179 components) and all-dependency inventory (724 components). |
+| `pnpm scan:secrets`, direct Python scanner and installer | Not passing locally: python3 is a Windows Store alias, and the pinned scanner installer requires Linux x86_64. Current-tree secret scanning remains a required Linux CI gate; no old clean report is substituted. |
+| `pnpm benchmark:database` | Pass, in-memory SQLite fixture with 10,000 users and 500,000 practice attempts. See database-benchmark.json; not hosted capacity evidence. |
+| Initial critical production browser run | 71 passed, 2 failed: XP comparison mixed innerText with textContent and bookmark test still looked for First Program while visiting Syntax/Comments. Corrected both assertions; the full `pnpm test:e2e:critical` rerun passed all 73 tests in 5.0 minutes, including immediate completion, persistence, unchanged XP on repeat visits and bookmark persistence. |
+
+Initial attempts before prerequisites were ready failed on missing Python assets, Node 26's removed JSPI flag, the TypeScript 7 compiler-API import, and Node 24's newer default-JSPI behavior. The successful checks above use verified installed assets, the existing TypeScript 6 API package and explicitly isolated feature-absence simulation. No production runner implementation was changed.
+
+## Addendum, 2026-11-07 Study timers removed (P0)
+
+Branch `feat/three-courses`, Windows, Node 24. Run by Claude Code (Opus 5.5) on the working tree, before commit.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass, no errors (after deleting stale generated `.next/dev/types`). |
+| `pnpm lint --max-warnings=0` | Fail: one warning, `src/components/terminal-typing.tsx:208` `jsx-a11y(role-supports-aria-props)`. That file is unchanged by this work; the warning predates it. |
+| `pnpm test` | 114/116 files, 982/985 tests. Failures: `tests/lesson-public.test.ts` (reveal hook in 30 bespoke views) and two `/lesson/[id]` cases in `tests/page-smoke.test.tsx`. Both predate this work on this branch. |
+| `pnpm test:security` | 19/21 files, 290/293 tests; same three failures. |
+| `pnpm test:integration` | 14/15 files, 121/123 tests; the two `page-smoke` failures. |
+| `pnpm docs:validate` | Pass. |
+
+Migration `0029_drop_study_timers.sql` applied cleanly in the migrated SQLite test databases. Not run: `pnpm verify`, coverage, browser, a11y, Worker build or bundle checks.
+
 ## Addendum, 2026-10-11 Shared lesson frame
 
 Branch `feat/catppuccin-theme`, Windows, Node 24. Run by Claude Code (Opus 5.5) on the working tree.

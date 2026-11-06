@@ -1,10 +1,7 @@
 import "server-only";
-import { z } from "zod";
 import { rawAll, rawBatch, rawGet, rawRun } from "@/db/client";
 import {
   EXERCISE_BASE_XP,
-  MAX_TIMER_ACTIVE_SECONDS,
-  TIMER_KEYS,
   XP_VALUES,
   calculateExerciseAvailableXp,
   lessonCompletionXp,
@@ -12,12 +9,10 @@ import {
   type ExerciseDifficulty,
   type ExerciseSubmissionResult,
   type OneTimeRewardKey,
-  type TimerKey,
 } from "./contracts";
-import { timerRequiredSeconds } from "./study-time";
 
 /**
- * Central Server-Side XP, Timer and Completion Service.
+ * Central Server-Side XP and Completion Service.
  * Ensures strict atomicity, single-source of truth in user_learning_stats,
  * permanent idempotency, and anti-abuse validation across all features.
  */
@@ -158,8 +153,6 @@ export async function recordExerciseAttempt(
     code: string;
     passed: boolean;
     difficulty?: ExerciseDifficulty;
-    /** An admin turned the timer off for this work: it is recorded but earns 0 XP. */
-    noXp?: boolean;
   },
 ): Promise<ExerciseSubmissionResult> {
   const existing = await getExerciseRecord(userId, params.exerciseId);
@@ -167,7 +160,7 @@ export async function recordExerciseAttempt(
   const startingXp = EXERCISE_BASE_XP[difficulty] ?? 15;
   const hintsUsed = Math.max(params.hintsUsed ?? 0, existing?.hintsUsed ?? 0);
   const solutionViewed = params.solutionViewed || Boolean(existing?.solutionRevealed);
-  const availableXp = params.noXp ? 0 : calculateExerciseAvailableXp(startingXp, hintsUsed, solutionViewed);
+  const availableXp = calculateExerciseAvailableXp(startingXp, hintsUsed, solutionViewed);
 
   // If already solved, return immutable achieved state
   if (existing?.solved) {
@@ -324,7 +317,9 @@ export async function recordWorkedExampleRun(
  *
  * The award is paid once per learner and lesson. Un-completing a lesson and
  * completing it again wins the 0→1 write a second time, so one conditional
- * insert refuses a second `lesson_timer` event for the same lesson.
+ * insert refuses a second `lesson_timer` event for the same lesson. The source
+ * name is historical (lessons once had a study timer); it stays so the
+ * once-per-lesson guard still matches awards made before timers were removed.
  */
 export async function recordLessonCompletionXp(
   userId: number,
@@ -349,55 +344,6 @@ export async function recordLessonCompletionXp(
   );
 
   return inserted === 1 ? { awarded: true, xpAwarded: xpAmount } : { awarded: false, xpAwarded: 0 };
-}
-
-// Accepting any other key would mint fresh leaderboard XP per invented key.
-const timerCompletionSchema = z.object({
-  timerKey: z.enum(TIMER_KEYS),
-  activeSeconds: z.number().int().min(0).max(MAX_TIMER_ACTIVE_SECONDS),
-});
-
-/** Awards Cheat Sheet or Docs timer XP (+5 or +15) once per user upon reaching required active time. */
-export async function recordTimerCompletion(
-  userId: number,
-  timerKey: TimerKey,
-  activeSeconds: number,
-): Promise<{ awarded: boolean; xpAwarded: number }> {
-  // The award path does not trust its caller to have validated the input.
-  if (!timerCompletionSchema.safeParse({ timerKey, activeSeconds }).success) {
-    return { awarded: false, xpAwarded: 0 };
-  }
-  const requiredSeconds = timerRequiredSeconds(timerKey);
-  const xpAmount = timerKey === "cheatsheet" ? XP_VALUES.CHEAT_SHEET_TIMER : XP_VALUES.DOCS_TIMER;
-
-  if (activeSeconds < requiredSeconds) {
-    return { awarded: false, xpAwarded: 0 };
-  }
-
-  const stamp = Date.now();
-  const inserted = await rawRun(
-    `INSERT INTO user_timer_records (user_id, timer_key, active_seconds, completed, xp_awarded, completed_at, updated_at)
-     VALUES (?, ?, ?, 1, ?, ?, ?)
-     ON CONFLICT(user_id, timer_key) DO NOTHING`,
-    userId,
-    timerKey,
-    activeSeconds,
-    xpAmount,
-    stamp,
-    stamp,
-  );
-
-  if (inserted === 1) {
-    await recordXpEvent(userId, {
-      amount: xpAmount,
-      source: `${timerKey}_timer`,
-      targetId: timerKey,
-      detail: `${timerKey === "cheatsheet" ? "Cheat Sheet" : "Docs"} active timer completed`,
-    });
-    return { awarded: true, xpAwarded: xpAmount };
-  }
-
-  return { awarded: false, xpAwarded: 0 };
 }
 
 /** Awards +2 XP for viewing/reading a notification (one-time per notification). */
@@ -571,27 +517,6 @@ export async function applyDailyNamePenalties(now = Date.now(), limit = 500): Pr
     },
   ]);
   return penalized.changes;
-}
-
-/** Validates whether user is allowed to run active timers (checking 2+ concurrent sessions). */
-export async function checkTimerSessionEligibility(userId: number): Promise<{
-  eligible: boolean;
-  reason?: "multi_device" | "unauthorized";
-  activeSessions: number;
-}> {
-  const now = Date.now();
-  const row = await rawGet<{ count: number }>(
-    `SELECT COUNT(*) AS count FROM sessions WHERE user_id = ? AND expires_at > ?`,
-    userId,
-    now,
-  );
-
-  const activeSessions = row?.count ?? 0;
-  if (activeSessions >= 2) {
-    return { eligible: false, reason: "multi_device", activeSessions };
-  }
-
-  return { eligible: true, activeSessions };
 }
 
 export type XpEventRecord = {

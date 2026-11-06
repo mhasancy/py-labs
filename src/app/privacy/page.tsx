@@ -111,7 +111,7 @@ export default function PrivacyPolicyPage() {
                 <span>Learning Progress &amp; Records</span>
               </div>
               <ul className="space-y-1.5 text-muted-foreground leading-relaxed">
-                <li>• Completed lessons, reading duration timer verifications, and streak counters.</li>
+                <li>• Completed lessons and streak counters.</li>
                 <li>• Quiz answers, server-scored final exam submissions, and earned XP.</li>
                 <li>• Cryptographically verified graduation certificates issued to your name.</li>
               </ul>

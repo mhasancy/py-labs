@@ -78,7 +78,7 @@ test("lesson practice uses the interactive coding workflow", async ({
   await expect(page.getByRole("link", { name: /More coding practice/i })).toBeVisible();
 });
 
-test("a lesson quiz unlocks after study, waits to be started, and keeps answers hidden until it is finished", async ({
+test("a lesson quiz unlocks after completion, waits to be started, and keeps answers hidden until it is finished", async ({
   page,
 }) => {
   await page.clock.install();
@@ -87,8 +87,7 @@ test("a lesson quiz unlocks after study, waits to be started, and keeps answers 
   await expect(page.getByTestId("quiz-locked")).toBeVisible();
   await studyLesson(page);
 
-  // Nothing is shown and no clock runs until the learner asks for it, so reading
-  // time is not counted against them.
+  // Questions appear only when the learner explicitly starts the quiz.
   await expect(page.getByTestId("quiz")).toHaveCount(0);
   await page.getByTestId("button-start-quiz").click();
   await expect(page.getByTestId("quiz")).toBeVisible();
@@ -258,15 +257,15 @@ test("a review session shows every card it opened with", async ({
   await expect(page.getByLabel("Review session")).toHaveCount(0);
 });
 
-test("meeting the study time completes a lesson and earns XP", async ({ page }) => {
+test("marking a lesson complete saves immediately and earns XP once", async ({ page }) => {
   const name = "Completing Learner";
   await page.clock.install();
   await signUp(page, uniqueUsername("complete"), GOOD_PASSWORD, name);
   await page.goto(LESSON);
 
   const completion = page.getByTestId("lesson-completion-panel");
-  // Completion waits for the active-study timer rather than accepting a click.
-  await expect(page.getByTestId("button-complete")).toBeDisabled();
+  // Reading time is not a prerequisite; the first click saves completion.
+  await expect(page.getByTestId("button-complete")).toBeEnabled();
   await studyLesson(page);
   await expect(completion).toContainText("1/5 complete");
   await expect(page.getByTestId("button-complete")).toHaveCount(0);
@@ -277,9 +276,17 @@ test("meeting the study time completes a lesson and earns XP", async ({ page }) 
     "Lesson complete",
   );
 
-  // A finished lesson is worth 10 XP, which is what puts a learner on the board.
+  // The XP total is persisted and does not increase on repeated visits.
   await page.goto("/leaderboard");
-  await expect(page.getByRole("table")).toContainText(name);
+  const row = page.getByRole("row").filter({ hasText: name });
+  await expect(row).toBeVisible();
+  const earned = await row.getByRole("cell").nth(2).textContent();
+  expect(earned).toMatch(/\d+XP/);
+  await page.goto(LESSON);
+  await expect(page.getByTestId("lesson-completion-panel")).toContainText("Lesson complete");
+  await expect(page.getByTestId("button-complete")).toHaveCount(0);
+  await page.goto("/leaderboard");
+  await expect(page.getByRole("row").filter({ hasText: name }).getByRole("cell").nth(2)).toHaveText(earned!);
 
   // The dashboard is the other place progress has to appear, or a learner has no
   // reason to believe the click did anything.
@@ -387,10 +394,11 @@ test("a lesson can be bookmarked and unbookmarked", async ({ page }) => {
   await expect(save).toHaveAttribute("aria-pressed", "false");
   await save.click();
   await expect(save).toHaveAttribute("aria-pressed", "true");
+  await expect(save).toBeEnabled();
 
   await page.goto("/saved");
   await expect(page.getByRole("heading", { name: "Bookmarks", level: 1 })).toBeVisible();
-  const savedLesson = page.getByRole("link", { name: /first python program/i });
+  const savedLesson = page.locator(`a[href="${LESSON}"]`);
   await expect(savedLesson.first()).toBeVisible();
 
   // Toggling it off has to empty the library again, not leave a dead entry.
@@ -400,9 +408,10 @@ test("a lesson can be bookmarked and unbookmarked", async ({ page }) => {
     "aria-pressed",
     "false",
   );
+  await expect(page.getByTestId("button-save")).toBeEnabled();
   await page.goto("/saved");
   await expect(
-    page.getByRole("link", { name: /first python program/i }),
+    page.locator(`a[href="${LESSON}"]`),
   ).toHaveCount(0);
 });
 

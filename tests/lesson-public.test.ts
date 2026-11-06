@@ -82,9 +82,13 @@ describe("public lesson JSON", () => {
     const missing = readdirSync(viewDir)
       .filter((name) => name.endsWith("-view.tsx"))
       .filter((name) => {
+        const source = readFileSync(`${viewDir}/${name}`, "utf8");
+        // Content-only views have their own published examples and do not read
+        // the authored exercise/quiz bank. They need no secret-reveal hook.
+        if (!/import\s+lessonData\s+from/.test(source)) return false;
         const { publicLesson } = splitLesson(JSON.parse(readFileSync(`content/lessons/${name.replace("-view.tsx", ".json")}`, "utf8")));
         const hasItems = RENDERED.some((key) => publicLesson[key]?.length || publicLesson.enriched_content?.[key]?.length);
-        return hasItems && !readFileSync(`${viewDir}/${name}`, "utf8").includes("useLessonSecrets(");
+        return hasItems && !source.includes("useLessonSecrets(");
       });
     expect(missing).toEqual([]);
   });

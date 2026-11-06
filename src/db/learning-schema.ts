@@ -68,20 +68,6 @@ export const userWorkedExampleRecords = sqliteTable("user_worked_example_records
   index("worked_example_user_idx").on(table.userId, table.lessonId),
 ]);
 
-export const userTimerRecords = sqliteTable("user_timer_records", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  timerKey: text("timer_key").notNull(),
-  activeSeconds: integer("active_seconds").notNull().default(0),
-  completed: integer("completed").notNull().default(0),
-  xpAwarded: integer("xp_awarded").notNull().default(0),
-  completedAt: integer("completed_at"),
-  updatedAt: integer("updated_at").notNull(),
-}, (table) => [
-  uniqueIndex("timer_records_unique").on(table.userId, table.timerKey),
-  index("timer_records_user_idx").on(table.userId, table.timerKey),
-]);
-
 export const userNotificationXp = sqliteTable("user_notification_xp", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

@@ -22,30 +22,11 @@ import {
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/operators.json";
+import lessonData from "@/content/lessons-public/operators.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { LessonHeader } from "@/components/lesson-frame";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
-
-function renderCodePills(text: string): React.ReactNode {
-  const parts = text.split(/(`[^`]+`)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("`") && part.endsWith("`")) {
-      const code = part.slice(1, -1);
-      return (
-        <code
-          key={i}
-          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
-        >
-          {code}
-        </code>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
-}
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { renderCodePills, focusRing, RevealNotice } from "./shared";
 
 function stripCodeFences(code?: string): string {
   if (!code) return "";
@@ -57,7 +38,8 @@ function stripCodeFences(code?: string): string {
   return c.trim();
 }
 
-export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
+export function OperatorsView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
@@ -68,6 +50,10 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
   const quizBooster = (lessonData as any).additional_quiz_questions || enriched.additional_quiz_questions || [];
   const faqList = (lessonData as any).faq || enriched.faq || [];
   const keyTakeaways = (lessonData as any).key_takeaways || enriched.key_takeaways || [];
+  // Hints, solutions, test cases and quiz answers are not in the public JSON; they come from revealLessonSecret.
+  const labsPath = (lessonData as any).exercises ? "exercises" : "enriched_content.exercises";
+  const tasksPath = (lessonData as any).practice_tasks ? "practice_tasks" : "enriched_content.practice_tasks";
+  const boosterPath = (lessonData as any).additional_quiz_questions ? "additional_quiz_questions" : "enriched_content.additional_quiz_questions";
 
   const [activeToken, setActiveToken] = useState<"target" | "chained" | "conjunction" | "relational" | "membership">("chained");
   const [activeStage, setActiveStage] = useState<number>(1);
@@ -86,15 +72,23 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
     setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const toggleExerciseSolution = (idx: number) => {
+  const toggleExerciseSolution = async (idx: number) => {
+    if (!revealedExerciseSolutions[idx] && !(await secrets.reveal(`${labsPath}.${idx}.solution`, `${labsPath}.${idx}.expected_output`, `${labsPath}.${idx}.test_cases`))) return;
     setRevealedExerciseSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const toggleHint = (idx: number) => {
+  const toggleTaskSolution = async (idx: number) => {
+    if (!revealedSolutions[100 + idx] && !(await secrets.reveal(`${tasksPath}.${idx}.solution`, `${tasksPath}.${idx}.test_cases`))) return;
+    setRevealedSolutions((prev) => ({ ...prev, [100 + idx]: !prev[100 + idx] }));
+  };
+
+  const toggleHint = async (idx: number) => {
+    if (!revealedHints[idx] && !(await secrets.reveal(`${labsPath}.${idx}.hints`))) return;
     setRevealedHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const handleSelectQuizAnswer = (qIdx: number, optIdx: number) => {
+  const handleSelectQuizAnswer = async (qIdx: number, optIdx: number) => {
+    if (!(await secrets.reveal(`${boosterPath}.${qIdx}.answer`, `${boosterPath}.${qIdx}.explain`))) return;
     setSelectedQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
   };
 
@@ -1475,11 +1469,16 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               {guidedExercises.length} Hands-on Labs
             </span>
           </div>
+          <RevealNotice message={secrets.noticeFor(labsPath)} />
 
           <div className="space-y-6">
             {guidedExercises.map((lab: any, lIdx: number) => {
               const isSolutionRevealed = revealedExerciseSolutions[lIdx] ?? false;
               const isHintRevealed = revealedHints[lIdx] ?? false;
+              const labSolution = secrets.get<string>(`${labsPath}.${lIdx}.solution`);
+              const labExpected = secrets.get<string>(`${labsPath}.${lIdx}.expected_output`);
+              const labTests = secrets.get<string>(`${labsPath}.${lIdx}.test_cases`);
+              const labHints = secrets.get<string[]>(`${labsPath}.${lIdx}.hints`) ?? [];
 
               return (
                 <div
@@ -1542,7 +1541,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   {/* Hints Accordion */}
-                  {lab.hints && lab.hints.length > 0 && (
+                  {lab.hintCount > 0 && (
                     <div className="space-y-2">
                       <button
                         type="button"
@@ -1554,12 +1553,12 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                         }`}
                       >
                         <Lightbulb size={14} className={isHintRevealed ? "text-warning-text" : ""} />
-                        <span>{isHintRevealed ? "Hide Hints" : `View Hints (${lab.hints.length})`}</span>
+                        <span>{isHintRevealed ? "Hide Hints" : `View Hints (${lab.hintCount})`}</span>
                       </button>
 
                       {isHintRevealed && (
                         <div className="rounded-2xl border border-warning-border bg-warning-subtle p-4 space-y-2 animate-in fade-in-50 duration-200">
-                          {lab.hints.map((hint: string, hIdx: number) => (
+                          {labHints.map((hint: string, hIdx: number) => (
                             <div key={hIdx} className="flex items-start gap-2 text-xs text-foreground">
                               <span className="h-1.5 w-1.5 rounded-full bg-warning mt-1.5 shrink-0" />
                               <span>{renderCodePills(hint)}</span>
@@ -1571,13 +1570,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   )}
 
                   {/* Test Cases / Validation Requirements */}
-                  {lab.test_cases && (
+                  {labTests && (
                     <div className="rounded-xl border border-border-subtle bg-muted p-3.5 space-y-1.5">
                       <span className="text-3xs font-mono font-bold uppercase tracking-wider text-muted-foreground block">
                         Automated Test Verifications:
                       </span>
                       <pre className="font-mono text-2xs text-muted-foreground whitespace-pre-wrap">
-                        {lab.test_cases}
+                        {labTests}
                       </pre>
                     </div>
                   )}
@@ -1603,17 +1602,17 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                     <div className="space-y-3 pt-2 animate-in fade-in-50 duration-200">
                       <CodeCard
                         caption={`lab_${lIdx + 1}_solution.py`}
-                        code={stripCodeFences(lab.solution)}
+                        code={stripCodeFences(labSolution)}
                         runnable={true}
-                        expectedOutput={lab.expected_output}
+                        expectedOutput={labExpected}
                       />
-                      {lab.expected_output && (
+                      {labExpected && (
                         <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
                           <span className="text-3xs font-mono uppercase tracking-wider text-muted-foreground block">
                             Expected Output
                           </span>
                           <pre className="font-mono text-xs text-foreground whitespace-pre-wrap">
-                            {lab.expected_output}
+                            {labExpected}
                           </pre>
                         </div>
                       )}
@@ -1641,10 +1640,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
               Self-Directed Practice
             </span>
           </div>
+          <RevealNotice message={secrets.noticeFor(tasksPath)} />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {practiceTasks.map((task: any, tIdx: number) => {
               const isSolutionRevealed = revealedSolutions[100 + tIdx] ?? false;
+              const taskSolution = secrets.get<string>(`${tasksPath}.${tIdx}.solution`);
+              const taskTests = secrets.get<string>(`${tasksPath}.${tIdx}.test_cases`);
               return (
                 <div
                   key={tIdx}
@@ -1696,13 +1698,13 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                       </div>
                     )}
 
-                    {task.test_cases && (
+                    {taskTests && (
                       <div className="rounded-xl border border-border-subtle bg-muted p-3 space-y-1">
                         <span className="text-3xs font-mono uppercase tracking-wider text-muted-foreground block">
                           Test Verification:
                         </span>
                         <pre className="font-mono text-2xs text-muted-foreground whitespace-pre-wrap">
-                          {task.test_cases}
+                          {taskTests}
                         </pre>
                       </div>
                     )}
@@ -1711,7 +1713,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                   <div className="pt-3 border-t border-border-subtle">
                     <button
                       type="button"
-                      onClick={() => toggleSolution(100 + tIdx)}
+                      onClick={() => toggleTaskSolution(tIdx)}
                       className={`w-full py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 ${focusRing} ${
                         isSolutionRevealed
                           ? "border-primary-border bg-primary-subtle text-primary-text"
@@ -1722,11 +1724,11 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                       <span>{isSolutionRevealed ? "Hide Task Solution" : "Inspect Task Solution"}</span>
                     </button>
 
-                    {isSolutionRevealed && task.solution && (
+                    {isSolutionRevealed && taskSolution && (
                       <div className="mt-3 space-y-2 animate-in fade-in-50 duration-200">
                         <CodeCard
                           caption={`task_${tIdx + 1}_solution.py`}
-                          code={stripCodeFences(task.solution)}
+                          code={stripCodeFences(taskSolution)}
                           runnable={true}
                         />
                       </div>
@@ -1864,6 +1866,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Test your understanding with these practice questions before moving to the scored exam. Select an answer to reveal instant feedback and detailed explanations:
             </p>
+            <RevealNotice message={secrets.noticeFor(boosterPath)} />
           </div>
 
           {/* Stepper Tabs Bar for Questions */}
@@ -1874,7 +1877,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
           >
             {quizBooster.map((item: any, qIdx: number) => {
               const hasAnswered = selectedQuizAnswers[qIdx] !== undefined;
-              const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === item.answer;
+              const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === secrets.get<number>(`${boosterPath}.${qIdx}.answer`);
               const isActive = activeQuizIndex === qIdx;
 
               return (
@@ -1923,7 +1926,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
             if (!currentQ) return null;
             const selectedOpt = selectedQuizAnswers[activeQuizIndex];
             const hasAnswered = selectedOpt !== undefined;
-            const isCorrect = hasAnswered && selectedOpt === currentQ.answer;
+            const answerKey = secrets.get<number>(`${boosterPath}.${activeQuizIndex}.answer`);
+            const explainText = secrets.get<string>(`${boosterPath}.${activeQuizIndex}.explain`);
+            const isCorrect = hasAnswered && selectedOpt === answerKey;
 
             const preMatch = currentQ.q.match(/^(.*?)<pre>([\s\S]*?)<\/pre>$/);
             const promptText = preMatch ? preMatch[1] : currentQ.q;
@@ -1978,7 +1983,7 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                 >
                   {currentQ.options.map((opt: string, optIdx: number) => {
                     const isSelected = selectedOpt === optIdx;
-                    const isTargetCorrect = optIdx === currentQ.answer;
+                    const isTargetCorrect = optIdx === answerKey;
 
                     let btnClass = "border-border bg-muted hover:bg-card hover:border-primary-border text-foreground";
                     let badgeClass = "border-border bg-card text-muted-foreground";
@@ -2046,9 +2051,9 @@ export function OperatorsView({ lesson }: { lesson: LessonSummary }) {
                         </>
                       )}
                     </div>
-                    {currentQ.explain && (
+                    {explainText && (
                       <p className="text-xs sm:text-sm text-foreground leading-relaxed pl-6">
-                        {renderCodePills(currentQ.explain)}
+                        {renderCodePills(explainText)}
                       </p>
                     )}
                   </div>

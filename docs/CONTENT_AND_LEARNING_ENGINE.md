@@ -2,6 +2,12 @@
 
 The source of curriculum truth is `content/`; `pnpm content` compiles it to `src/content/bundle.json` and typed accessors. Current inventory is 12 modules, 72 lessons, 1080 questions and 120 exercises. Treat `STATS` in the compiled bundle as authoritative when content changes.
 
+## Lesson completion without study timers
+
+Interactive lesson pages save completion when a signed-in learner selects **Mark lesson complete**. Reading time and other active devices do not delay that control. The content-only First Program lesson completes through its passing lesson quiz. Replays do not issue another lesson-completion award. Module Labs and exams still require their existing completion and verified-quiz prerequisites on primary; the removed administrator timer waiver no longer bypasses them.
+
+Migration `0029_drop_study_timers.sql` removes the timer tables. It leaves existing XP events, XP totals and lesson progress intact. The historical `lesson_timer` event name remains solely for award deduplication. Export timer tables before an approved rollout if they need to be retained. No hosted migration is part of source validation.
+
 ## Assessments
 
 `src/actions/quiz-submit.ts` exposes authenticated `beginQuiz(scope, targetId)` and `submitQuiz({attemptId,selections})`. Each selection contains only `questionId` and `chosenOptionId`. Client scores, total counts, elapsed times and correctness flags are rejected.

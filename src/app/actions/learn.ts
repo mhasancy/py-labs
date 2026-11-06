@@ -19,7 +19,7 @@ import {
   progressSchema,
 } from "@/lib/scoring";
 import type { ActionResult, ProgressSnapshot } from "@/lib/scoring";
-import { lessonTimerOffIds, logActivity, syncAchievements, saveNote, toggleBookmark, lessonsAndQuizzesComplete } from "@/db/queries/learning";
+import { logActivity, syncAchievements, saveNote, toggleBookmark, lessonsAndQuizzesComplete } from "@/db/queries/learning";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { setDailyGoal } from "@/db/queries/users";
 import type { BookmarkKind } from "@/db/queries/learning";
@@ -80,10 +80,6 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     // A module lab stays locked until that module's lessons and lesson quizzes
     // are done; the pages only hide it, so the rule is enforced here too.
     const lockedBy = typeof raw.lessonId === "string" ? labModule(raw.lessonId) : undefined;
-    // Work in a lesson (or a lab whose module has a lesson) with its timer
-    // turned off by an admin is saved but earns no XP.
-    const timerOff = await lessonTimerOffIds(me.id);
-    const noXp = timerOff.includes(raw.lessonId) || Boolean(lockedBy?.lessons.some((lesson) => timerOff.includes(lesson.id)));
     if (lockedBy && !await lessonsAndQuizzesComplete(me.id, lockedBy.lessons.map((lesson) => lesson.id))) {
       return { ok: false, message: LAB_LOCKED_MESSAGE };
     }
@@ -102,7 +98,6 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
       code: raw.code,
       passed,
       difficulty,
-      noXp,
     });
 
     const snapshot = await progressSnapshot(me.id);

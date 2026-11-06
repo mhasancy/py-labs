@@ -928,7 +928,7 @@ export async function signOutAllDevices(): Promise<void> {
 
 /**
  * Signs out of all sessions except the current browser session.
- * Fixes multi-device timer pauses while keeping the learner signed in.
+ * Keeps the learner signed in on this browser.
  */
 export async function signOutOtherDevices(): Promise<{ ok: boolean; count?: number; message?: string }> {
   try {

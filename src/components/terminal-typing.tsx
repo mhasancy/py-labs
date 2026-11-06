@@ -205,7 +205,6 @@ export function TerminalTyping() {
   return (
     <div
       className="terminal-window w-full h-full min-h-[260px] flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-left shadow-xl shadow-scrim/5 dark:shadow-2xl transition-all hover:border-primary-border card-glow-top"
-      aria-label="Interactive Python terminal simulation"
       role="presentation"
     >
       {/* Terminal Title Bar */}

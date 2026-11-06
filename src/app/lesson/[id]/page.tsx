@@ -31,7 +31,7 @@ import {
   getCheatSheet,
 } from "@/content";
 import { currentUser } from "@/lib/session";
-import { getNote, isBookmarked, lessonTimerOffIds } from "@/db/queries/learning";
+import { getNote, isBookmarked } from "@/db/queries/learning";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientExercise } from "@/lib/exercise-projection";
@@ -148,18 +148,16 @@ export default async function LessonPage({
   // Content-only lessons read no learner data: the quiz and the lab are separate pages.
   const contentOnly = QUIZ_COMPLETED_LESSONS.has(lesson.id);
   const user = contentOnly ? null : await currentUser();
-  const [progress, timerOffIds, initialNote, isSaved] = user
+  const [progress, initialNote, isSaved] = user
     ? await Promise.all([
         progressSnapshot(user.id),
-        lessonTimerOffIds(user.id),
         getNote(user.id, lesson.id),
         isBookmarked(user.id, "lesson", lesson.id),
       ])
-    : [EMPTY_PROGRESS, [], "", false];
+    : [EMPTY_PROGRESS, "", false];
   const lessonState = progress.lessons[lesson.id];
   const exerciseState = progress.exercises[lesson.id];
   const quizBest = progress.quizzes[`lesson:${lesson.id}`] ?? null;
-  const timerOff = timerOffIds.includes(lesson.id);
 
   const prev = previousLesson(lesson.id);
   const next = nextLesson(lesson.id);
@@ -281,7 +279,6 @@ export default async function LessonPage({
           exercisePassed={Boolean(exerciseState?.passed)}
           exerciseEarnedXp={exerciseState?.xpEarned}
           exerciseInitialStatus={exerciseState?.status}
-          requiredMinutes={lesson.minutes}
           questions={lesson.quiz.map(publicQuestion)}
           quizBest={
             quizBest ? { best: quizBest.best, total: quizBest.total } : null
@@ -289,7 +286,6 @@ export default async function LessonPage({
           completed={Boolean(lessonState?.completed)}
           hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
           moduleLessonIds={courseModule.lessons.map((item) => item.id)}
-          timerOff={timerOff}
           initialModuleCompleted={courseModule.lessons.filter(
             (item) => progress.lessons[item.id]?.completed,
           ).length}
@@ -372,7 +368,6 @@ export default async function LessonPage({
           exercisePassed={Boolean(exerciseState?.passed)}
           exerciseEarnedXp={exerciseState?.xpEarned}
           exerciseInitialStatus={exerciseState?.status}
-          requiredMinutes={lesson.minutes}
           questions={lesson.quiz.map(publicQuestion)}
           quizBest={
             quizBest ? { best: quizBest.best, total: quizBest.total } : null
@@ -380,7 +375,6 @@ export default async function LessonPage({
           completed={Boolean(lessonState?.completed)}
           hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
           moduleLessonIds={courseModule.lessons.map((item) => item.id)}
-          timerOff={timerOff}
           initialModuleCompleted={courseModule.lessons.filter(
             (item) => progress.lessons[item.id]?.completed,
           ).length}
@@ -506,7 +500,6 @@ export default async function LessonPage({
         exercisePassed={Boolean(exerciseState?.passed)}
         exerciseEarnedXp={exerciseState?.xpEarned}
         exerciseInitialStatus={exerciseState?.status}
-        requiredMinutes={lesson.minutes}
         questions={lesson.quiz.map(publicQuestion)}
         quizBest={
           quizBest ? { best: quizBest.best, total: quizBest.total } : null
@@ -514,7 +507,6 @@ export default async function LessonPage({
         completed={Boolean(lessonState?.completed)}
         hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
         moduleLessonIds={courseModule.lessons.map((item) => item.id)}
-        timerOff={timerOff}
         initialModuleCompleted={courseModule.lessons.filter(
           (item) => progress.lessons[item.id]?.completed,
         ).length}

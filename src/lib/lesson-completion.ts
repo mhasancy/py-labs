@@ -6,12 +6,12 @@
 import { revalidatePath } from "next/cache";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { lessonHref } from "@/lib/lesson-url";
-import { markLessonViewed, lessonTimerOffIds, logActivity, syncAchievements } from "@/db/queries/learning";
+import { markLessonViewed, logActivity, syncAchievements } from "@/db/queries/learning";
 import { recordLessonCompletionXp } from "@/lib/xp/service";
 import { lessonCompletionXp } from "@/lib/xp/contracts";
 
 /**
- * Lessons whose page carries no per-user state (no timer, no complete button).
+ * Lessons whose page carries no per-user state (no complete button).
  * Passing the lesson quiz completes them instead.
  */
 export const QUIZ_COMPLETED_LESSONS: ReadonlySet<string> = new Set(["first-program"]);
@@ -24,9 +24,7 @@ export async function recordLessonProgress(userId: number, lessonId: string, mod
   const becameCompleted = await markLessonViewed(userId, lessonId, completed);
   // The transition above is the atomic exactly-once gate (conditional RETURNING
   // on completed=0), so the award below runs only for the winning call.
-  // An admin-disabled timer means no lesson XP for this learner and lesson.
-  const timerOff = becameCompleted && (await lessonTimerOffIds(userId)).includes(lessonId);
-  const completionAward = becameCompleted && !timerOff
+  const completionAward = becameCompleted
     ? await recordLessonCompletionXp(userId, lessonId, lessonCompletionXp(lessonId))
     : { awarded: false, xpAwarded: 0 };
   if (becameCompleted) {

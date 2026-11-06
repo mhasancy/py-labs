@@ -1,0 +1,180 @@
+# Three courses, Labs, quiz types and redesign: plan
+
+Status: proposal awaiting owner approval. Branch `feat/three-courses`, cut from `feat/catppuccin-theme` at `159418e` (that branch is left unchanged). Owner decisions are marked **Decision**. This file is also the task list for the work (AGENTS.md "Agent task list"); tick items as they land.
+
+## 1. Why
+
+The single course is 12 modules, 72 lessons and about 408,000 words. The median lesson is about 4,900 words (about 35 minutes of reading) while lessons claim 15 to 30 minutes. The spec targets absolute beginners, yet every lesson carries a beginner/intermediate/advanced ladder. Content lives in three overlapping sources (`content/m*.json`, `content/lessons/`, `content/enriched/`), and 61 lessons have a bespoke view in `src/app/lesson/[id]/*-view.tsx` (about 70,000 lines). Three short linked courses, one lesson renderer and one content source fix size, difficulty and maintenance together.
+
+## 2. What the owner asked for
+
+1. Three courses with prerequisites: Beginner, Intermediate (needs Beginner), Advanced (needs Intermediate).
+2. A certificate for each course.
+3. A leaderboard for each course.
+4. "Practice" renamed to **Lab** everywhere.
+5. Every lesson has a Lab covering every kind of code practice.
+6. Every lesson quiz covers every kind of question.
+7. Labs and quizzes reachable from their own menus.
+8. Front page and the affected pages redesigned.
+
+## 3. Courses
+
+| Order | Id | Name | Badge | Prerequisite |
+|---|---|---|---|---|
+| 1 | `python-foundations-v1` | Python Foundations | Beginner | none |
+| 2 | `practical-python-v1` | Practical Python | Intermediate | Foundations |
+| 3 | `python-in-depth-v1` | Python in Depth | Advanced | Practical Python |
+| legacy | `python-from-scratch-v1` | PyLabs, Python from scratch | retired | not issuable |
+
+**Decision:** course names. Ids are permanent once a certificate is issued; names can change.
+
+The legacy id stays valid for verification only. Its certificates cover the full 72-lesson course and their verification hash includes the course id, so it must never be renamed or reused. A legacy holder unlocks all three courses and keeps the legacy certificate.
+
+### Unlocking
+
+A course unlocks when the learner holds the previous course's certificate (or the legacy one), or passed the previous course's placement exam. The check runs on primary in every server action that serves or grades that course's Labs, quizzes and exams, not only in the page.
+
+Placement exam: `quiz_attempts` with `scope='final'` and `target_id='<courseId>:placement'`; no lesson gates; unlocks the next course only and never issues a certificate; bounded through the existing distributed budget (proposal: one attempt per 24 hours per course); same 80% `FINAL_PASS_RATIO`.
+
+**Decision:** allow test out at all, and the retry interval.
+
+## 4. Lesson map
+
+Lesson ids never change; lessons move between courses, so progress rows stay valid. In a merge the first id survives, the second is hidden, and completion of either counts for the survivor. Progress rows are never deleted.
+
+**Python Foundations (about 24 lessons):** what-is-python; first-program (+ syntax-comments); variables-constants; data-types-conversion; operators (+ operator-precedence); input-output; if-else; for-loop; while-break-continue; lists (+ the sort vs sorted part of list-algorithms); tuples; strings; string-methods; dictionaries (+ dict-methods); sets (+ sets-dicts); nested-data-structures; specialized-collections; functions; function-arguments (+ variable-arguments); recursion (+ scope-recursion). Projects: guessing-game, tip-calculator, todo-list.
+
+**Practical Python (about 16 lessons):** lambda-builtins; comprehensions; modules-packages; file-handling; pathlib-files; json-handling; csv-processing; errors-exceptions; try-except-blocks; custom-exceptions; oop-classes; init-self-attributes; inheritance; regex-basics; datetime-dates (+ datetime-parsing); random-module. Projects: word-stats, expense-tracker, bank-account.
+
+**Python in Depth (about 15 lessons):** iterators-generators; generator-expressions; generators-yield; decorators; context-managers; itertools-tools; dunder-methods; methods-class-static; encapsulation-property; type-annotations; pattern-matching; assert-defensive; regex-advanced; encodings-binary; data-pipeline. Projects: log-analyzer, caesar-cipher, password-generator.
+
+**Hidden (kept in `content/`):** introspection, math-statistics, project-credit-card, list-algorithms after its sort section moves. **Decision:** whether project-credit-card returns as an optional extra.
+
+**Lesson budget**, enforced by `content/validate_content.py`: 1,200 to 1,800 prose words in Foundations, up to 2,500 in In Depth; one concept section, 2 worked examples, 3 pitfalls, 1 relatable real-world example; no in-lesson Level 3 tier in Foundations; stated minutes within 25% of words / 150; no emoji, no em dash.
+
+## 5. Certificates (one per course)
+
+`certificate_issuance` already has `UNIQUE(user_id, course_id)`.
+
+- Each course has its own final exam at `/exam/final/[courseId]`, saved as `scope='final'`, `target_id=<courseId>`. The gate checks only that course's modules.
+- `issueCertificate(userId, courseId)` and `certificateForUser(userId, courseId)` take a course id. Verification accepts every known course id, including the legacy one.
+- `/certificate` lists all three courses with state: locked, in progress, ready for final, earned (with verify link). Public lookup still returns minimal fields.
+
+## 6. Leaderboards (one per course)
+
+Today `/leaderboard` ranks `user_learning_stats` (global verified XP) with a frozen 2-hour top 20.
+
+- Superseded by [XP_SEASONS_PLAN.md](XP_SEASONS_PLAN.md) (season and course leaderboards from one XP ledger). Original idea: new migration `0029_course_learning_stats.sql`: table `user_course_stats(user_id, course_id, xp, lessons_completed, updated_at, PRIMARY KEY(user_id, course_id))`, rank index `(course_id, xp DESC, lessons_completed DESC, user_id)`, `ON DELETE CASCADE` from users.
+- `user_learning_stats` stays the verified XP authority. Course rows are derived: the existing atomic quiz-award batch adds one conditional UPSERT for the lesson's course, using the lesson-to-course map from the content bundle. No XP is invented for history.
+- Backfill: a bounded, idempotent lease job sums existing `quiz_attempts.xp_earned` by course. NULL `xp_earned` stays unknown and is skipped.
+- Eligibility, exclusion overrides and current names still come from primary at read time, as now.
+- `/leaderboard` gets one tab per course, plus **Decision:** keep an "All courses" tab or drop it.
+
+## 7. Lab (replaces "Practice")
+
+### Naming and routes
+
+- UI copy: Practice becomes Lab everywhere (nav, lesson, module, dashboard, achievements, docs).
+- Routes: `/lab` (hub), `/lab/[lessonId]` (lesson Lab), `/lab/module/[moduleId]` (module capstone Lab). `/practice` and `/practice/[moduleId]` permanently redirect to the new paths.
+- Code identifiers and stored exercise ids keep their current names so progress rows stay valid. Only labels and routes change.
+
+### Lab task types (every lesson gets each type that fits the topic)
+
+| Type | Learner does | Checked by |
+|---|---|---|
+| Write it | Solve from a prompt with empty starter | expected output and test cases |
+| Complete it | Fill marked gaps in starter code | expected output |
+| Fix it | Repair buggy code | expected output |
+| Predict, then run | Type the expected output, then run to compare | typed prediction vs real output |
+| Trace it | Fill a variable table step by step | table vs real trace |
+| Refactor it | Rewrite working code to a stated rule (for example, use a comprehension) | same output plus a source check |
+| Mini challenge | Short multi-part task using this lesson and earlier ones | test cases |
+
+Target per lesson: 6 to 8 tasks, at least one of each fitting type, ordered easy to hard. Module capstone Labs keep the current module-lab gate (all lessons complete, every lesson quiz has a verified attempt).
+
+### Lab rules
+
+Unchanged by the redesign: sign-in required; Lab completion is self-reported practice with zero verified XP; browser output never proves mastery; Python runs only in the separate runner origin. Every task solution must run on CPython 3.12 and match its expected output, enforced by the validator.
+
+## 8. Quizzes with every question type
+
+Current banks: 15 multiple-choice questions per lesson in 4 kinds (concept 607, predict-output 328, syntax 73, spot-the-bug 72).
+
+| Kind | Format | New? |
+|---|---|---|
+| concept | single choice | existing |
+| predict-output | single choice on code | existing |
+| syntax | which snippet is valid | existing |
+| spot-the-bug | which line is wrong | existing |
+| true-false | two options | new |
+| multi-select | choose all that apply | new |
+| fill-blank | type a short token into code | new |
+| order-lines | drag lines into a working program (Parsons) | new |
+| match-output | pair snippets with outputs | new |
+
+Target per lesson: 12 questions, at least one of each kind, 5 easy / 5 medium / 2 hard. Every predict-output, fill-blank, order-lines and match-output answer is verified by running real Python.
+
+Trust rules stay: answer keys never reach the browser before finalization; grading is server-side on a server-issued, owned, unexpired attempt; finalization is atomic and one-time. New kinds need typed answer shapes in `src/lib/assessment-contract.ts`, server grading with exact normalization rules (fill-blank trims surrounding whitespace only; multi-select is exact-set; order-lines compares line ids), and accessible keyboard controls (order-lines must work without drag).
+
+**Decision:** keep 15 per lesson or move to 12.
+
+### Menus
+
+- **Lab menu:** course, then module, then lesson Lab; filter by task type; shows done/total per lesson.
+- **Quiz menu:** course, then module, then lesson quiz, module exam and final; filter by question kind for review practice. The existing `/quizzes`, `/review` and `/flashcards` stay under this menu.
+
+## 9. Redesign
+
+All UI uses tokens only (`docs/DESIGN_SYSTEM.md` "Rules for agents"); no Sparkles icon, no em dash.
+
+| Page | Route | Change |
+|---|---|---|
+| Home | `/` | Course-first: three course cards (level, lesson count, hours, prerequisite, learner progress), one primary call to action, Lab and Quiz highlights, playground teaser. Drop the single-course stat wall. |
+| Course picker | `/courses` (new) | Three courses with lock state and how to unlock. |
+| Course page | `/course/[courseId]` (replaces `/course`) | Modules, progress, final exam and certificate state. `/course` redirects to the learner's current course. |
+| Module | `/module/[id]` | Course breadcrumb, lesson list with Lab and Quiz status per lesson, capstone Lab. |
+| Lesson | `/lesson/[id]` | One generic renderer for every lesson; end-of-lesson block links to its Lab and Quiz. |
+| Lab hub | `/lab` (new) | Menu described above. |
+| Lesson Lab | `/lab/[lessonId]` (new) | Task list by type with editor and terminal. |
+| Quiz hub | `/quizzes` | Reorganised by course and kind. |
+| Lesson quiz | `/quiz/[lessonId]` | Renders all nine kinds. |
+| Leaderboard | `/leaderboard` | Course tabs. |
+| Certificates | `/certificate` | Three-course list. |
+| Dashboard | `/dashboard` | Per-course progress, next lesson, next Lab task. |
+| Navigation | `src/components/nav.tsx` | Top level: Courses, Lab, Quiz, Playground, Reference; secondary menu for the rest. |
+
+**Decision:** visual direction. I will share a mockup of Home and Lesson Lab for approval before building the other pages.
+
+## 10. Phases (each is a PR with green CI)
+
+Companion plans: [REDESIGN_PLAN.md](REDESIGN_PLAN.md) owns sections 9 and the page work in P4; [XP_SEASONS_PLAN.md](XP_SEASONS_PLAN.md) owns XP and replaces P5.
+
+- [ ] **P0 Remove study timers.** Delete the timer actions, coordinator, hook, study-time helpers, timer bar and banner, cheat-sheet timer, admin timer page and toggle, timer tests; remove timer gates from lesson completion, Lab and quiz paths, the multi-device timer check, XP and privacy page copy, OpenAPI and docs. Migration `0029_drop_study_timers.sql` drops `user_timer_records` and `user_lesson_timer_off` (permanent; needs owner confirmation). Past timer XP stays. Runner watchdogs, debounce and timeouts are not timers and stay.
+  Implementation and local acceptance follow-up: [P0_COMPLETION_TASKS.md](P0_COMPLETION_TASKS.md). Keep this phase open until the stacked PR has green CI. Hosted migration rollout is separate.
+- [ ] **P1 Course structure and certificates.** `course` on modules, `COURSES` in the bundle, per-course final, certificate queries, legacy id, unlock helper on primary, tests (gating, bypass, legacy verification).
+- [ ] **P2 One lesson renderer.** Move the 61 bespoke views onto the generic renderer the 11 project and generator lessons already use. Confirm in a built bundle that no client chunk ships quiz answer keys.
+- [ ] **P3 One content source.** `content/lessons/<id>.json` only; `m*.json` keeps module metadata and order; retire `content/enriched/` and `script/merge-enriched.ts`.
+- [ ] **P4 Navigation, Lab rename and redesign shell.** Nav, Home, `/courses`, `/course/[courseId]`, module page, redirects from `/practice` and `/course`.
+- [ ] **P5 Per-course leaderboards.** Replaced by XP_SEASONS_PLAN.md phases X1 to X3 (per course, per season).
+- [ ] **P6 Lab engine.** Task types, `/lab` hub, `/lab/[lessonId]`, validator that runs every solution.
+- [ ] **P7 Quiz kinds.** Contract types, server grading, accessible UI, quiz hub filters.
+- [ ] **P8 Foundations content.** Lesson trims and merges, full Labs and quiz banks for about 24 lessons; validator gates the PR.
+- [ ] **P9 Practical Python content and release**, with its placement exam.
+- [ ] **P10 Python in Depth content and release.**
+- [ ] Docs per phase: `docs/CONTENT_AND_LEARNING_ENGINE.md`, `docs/DATABASE_AND_MIGRATIONS.md` (P5), `openapi.yaml` only if a REST route changes, `docs/TESTING_EVIDENCE.md` for executed results.
+
+P2 and P3 come before the redesign so pages are rebuilt once on one renderer and one content source. Content authoring (P8 to P10) is the largest part: about 55 lessons with 6 to 8 Lab tasks and 12 questions each, roughly 400 Lab tasks and 660 questions, every runnable one verified.
+
+## 11. Branch and merge
+
+`feat/three-courses` sits on top of `feat/catppuccin-theme` because the redesign uses its tokens. **Decision:** merge the Catppuccin PR into main first, then rebase this branch on main (recommended), or keep stacking on Catppuccin.
+
+## 12. Risks
+
+- A wrong unlock check lets learners skip prerequisites or bypass the module-lab gate; enforce on primary and test bypasses.
+- Changing the certificate hash input or the legacy id invalidates every issued certificate.
+- Course XP must stay derived; a second writable XP total that drifts from `user_learning_stats` breaks the leaderboard and violates the XP invariant.
+- New quiz kinds widen the grading surface; answer keys must stay server-side until finalization.
+- Route renames break bookmarks and shared links without redirects.
+- Hiding a half-finished lesson must not erase progress.
+- Content volume is large; unverified Python in Labs or quizzes misleads learners, so the validator must run everything.

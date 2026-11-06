@@ -86,7 +86,7 @@ afterAll(() => fixture.close());
 // Cold page imports pull in the whole curriculum.
 describe("page smoke renders", { timeout: 60_000 }, () => {
   describe("/lesson/[id]", () => {
-    const render = async (id = "what-is-python") => {
+    const render = async (id = "syntax-comments") => {
       const { default: LessonPage } = await import("@/app/lesson/[id]/page");
       return inspect(await LessonPage({ params: Promise.resolve({ id }) }));
     };
@@ -95,7 +95,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const { getLesson } = await import("@/content");
       asGuest();
       const tree = await render();
-      expect(tree.text).toContain(getLesson("what-is-python")!.title);
+      expect(tree.text).toContain(getLesson("syntax-comments")!.title);
       expect(find(tree, "kind", "initialSaved")).toBeUndefined();
       expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ signedIn: false });
       expect(find(tree, "lessonId", "initialNote")).toMatchObject({ signedIn: false });
@@ -104,9 +104,18 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     it("renders the lesson for a signed-in learner with save button and signed-in editors", async () => {
       await asUser(1);
       const tree = await render();
-      expect(find(tree, "kind", "initialSaved")).toMatchObject({ kind: "lesson", targetId: "what-is-python" });
+      expect(find(tree, "kind", "initialSaved")).toMatchObject({ kind: "lesson", targetId: "syntax-comments" });
       expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ signedIn: true });
       expect(find(tree, "lessonId", "initialNote")).toMatchObject({ signedIn: true });
+    });
+
+    it("keeps the introductory and quiz-completed lessons content-only", async () => {
+      for (const id of ["what-is-python", "first-program"]) {
+        await asUser(1);
+        const tree = await render(id);
+        expect(find(tree, "lessonId", "moduleLessonIds")).toBeUndefined();
+        expect(find(tree, "lessonId", "initialNote")).toBeUndefined();
+      }
     });
 
     it("answers an unknown lesson with not-found", async () => {

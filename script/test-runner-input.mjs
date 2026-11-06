@@ -18,6 +18,14 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 async function workerAdapter(configuration) {
   const { assets, stdLibURL, runtimeURL } = configuration;
+  if (configuration.unsupported) {
+    // Recent Node 24 releases enable JSPI by default, even without the flag.
+    // Model absent feature APIs only in this isolated adapter process; the
+    // emitted runtime still runs its real Pyodide suspension probe.
+    for (const feature of ["Suspending", "promising", "Suspender", "Function"]) {
+      assert.equal(Reflect.deleteProperty(WebAssembly, feature), true);
+    }
+  }
   const transport = parentPort ?? process;
   const originalModule = pathToFileURL(resolve(assets, "pyodide.mjs")).href;
   const adapterURL = "pylabs-native-test:asset-locations";
@@ -55,8 +63,8 @@ class RuntimeClient {
   waiters = new Set();
   error;
   constructor(configuration) {
-    // A genuine separate Node process without the flag proves the unsupported
-    // runtime path without replacing or mocking WebAssembly feature objects.
+    // Feature-absence simulation is confined to a separate process; supported
+    // checks use the real engine APIs and interpreter in worker threads.
     this.child = configuration.unsupported ? fork(fileURLToPath(import.meta.url), ["--native-worker-adapter"], { execArgv: [], serialization: "advanced", stdio: ["ignore", "inherit", "inherit", "ipc"] }) : undefined;
     this.worker = this.child ?? new Worker(new URL(import.meta.url), { workerData: configuration });
     this.worker.on("message", (message) => {
@@ -115,7 +123,7 @@ async function main() {
   if (baselineIndex >= 0 && (!baselinePath || baselinePath.startsWith("--"))) throw new Error("--baseline-runtime requires an extracted historical runtime.mjs with its matching protocol.mjs alongside it");
   const protocol = await import(pathToFileURL(resolve("runner/public/protocol.mjs")).href);
   assert.equal(protocol.PROTOCOL, "pylabs-python-v3", "Compile current v3 runner with pnpm runner:build first");
-  const ts = (await import("typescript")).default;
+  const ts = (await import("@typescript/typescript6")).default;
   const require = createRequire(import.meta.url);
   const { Miniflare, convertV4MiniflareOptions } = createRequire(require.resolve("wrangler/package.json"))("miniflare");
   const script = ts.transpileModule(await readFile("runner/src/worker.ts", "utf8"), {
@@ -298,7 +306,7 @@ async function main() {
       release: JSON.parse(await readFile("package.json", "utf8")).version,
       recordedAt: new Date().toISOString(), runtime: process.version, pyodide: manifest.version,
       protocol: protocol.PROTOCOL, runtimeSha256: sha256(await readFile("runner/public/runtime.mjs")),
-      scope: "Actual emitted runtime.mjs and pinned Pyodide in Node worker_threads with experimental JSPI; unsupported-feature cases use a separate Node process without the JSPI flag. Only message transport and pinned asset locations are adapted. Standard library fetches native Miniflare/workerd ASSETS over loopback HTTP. No browser, application-origin, Windows, CSP or frame watchdog claim.",
+      scope: "Actual emitted runtime.mjs and pinned Pyodide in Node worker_threads with JSPI; unsupported-feature cases simulate absent WebAssembly JSPI APIs in a separate Node process and retain the real suspension probe. Message transport and pinned asset locations are adapted. Standard library fetches native Miniflare/workerd ASSETS over loopback HTTP. No browser, application-origin, Windows-browser, CSP or frame watchdog claim.",
       browserTest: false, windowsTest: false, hosted: false, checks, outputBenchmarks,
     };
     await mkdir("docs/evidence", { recursive: true });

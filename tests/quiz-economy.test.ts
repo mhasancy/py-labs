@@ -29,17 +29,15 @@ describe("quiz economy copy matches the atomic finalization rules", () => {
     expect(docs).not.toContain("Per Improved");
     expect(docs).not.toContain("First Perfect</span>");
   });
-  it("states the real 15-second per-question budget", () => {
-    expect(runner).toContain("15 seconds per question");
-    expect(runner).not.toContain("1 min per question");
-    expect(docs).toContain("15 sec / question");
+  it("shows no quiz timer and never auto-submits", () => {
+    expect(runner).not.toContain("setInterval");
+    expect(runner).not.toContain("secondsLeft");
+    expect(runner).not.toContain("active-timer-bar");
+    expect(docs).toContain("No countdown");
+    expect(docs).toContain("Submit within one hour of starting.");
     expect(docs).toContain("30 Qs");
-    expect(docs).not.toContain("10-minute countdown");
+    expect(docs).not.toContain("15 sec / question");
     expect(docs).not.toContain("50 Qs");
-  });
-  it("counts down on the monotonic clock so device clock skew cannot expire a fresh attempt", () => {
-    expect(runner).toContain("performance.now()");
-    expect(runner).not.toContain("attempt.expiresAt - Date.now()");
   });
   it("explains locked lesson quizzes as a prerequisite, not breakage", () => {
     expect(runner).toContain("locked until the lesson is complete");

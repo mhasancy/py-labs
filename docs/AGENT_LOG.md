@@ -23,6 +23,36 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: Complete P0 cleanup and restore verification
+
+- **Agent:** Codex, branch feat/three-courses, stacked on feat/catppuccin-theme by owner choice.
+- **Goal:** Finish the prior agent's timer removal, update browser completion flows and close verification gaps.
+- **Files changed:** Existing P0 timer removals and migration 0029; browser helpers/specs, migration regression test, obsolete timer configuration/test references, terminal accessibility markup, lesson page smoke tests, lesson views' public projection and reveal handling, runner-input test adapter, learning documentation, plans and verification inventories.
+- **Rationale:** Completion now uses the explicit control. Preserve historical XP deduplication and primary-side prerequisite checks. Restore the existing public lesson/reveal boundary lost in the inherited theme merge without replacing the redesigned lesson layouts. Keep real supported JSPI execution and clearly label absent-feature simulation in the isolated test adapter.
+- **Risks:** Migration 0029 permanently removes timer records and needs a separately approved rollout/archive decision. Former timer-waiver learners need actual completion. Browser tests and local builds do not establish hosted deployment or assistive-technology acceptance.
+- **Rollback:** Revert this session's commit(s) before applying migration 0029. After rollout, restore the timer tables from the operator's approved export and restore the old schema from migrations 0018 and 0028 before running old application code; never reverse surviving XP events.
+- **Evidence:** [P0 completion follow-up](TESTING_EVIDENCE.md#addendum-2026-11-07-p0-completion-follow-up).
+
+## 2026-11-07: Remove study timers (P0)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/three-courses
+- **Goal:** Remove every study timer feature: lesson study timer, cheat-sheet and docs timers, the active timer bar, the admin per-lesson timer switch, and the quiz countdown.
+- **Files changed:** Deleted `src/app/actions/timer.ts`, `src/lib/timer/`, `src/hooks/use-xp-timer.ts`, `src/lib/xp/study-time.ts`, `active-timer-bar`, `xp-timer-banner`, `cheatsheet-timer`, `admin-lesson-timer-toggle`, `src/app/admin/users/[id]/timers/` and four timer test files. Edited lesson completion (`lesson-client.tsx`, `lesson-completion.ts`), Lab lock (`practice-lock.ts`), `learn.ts`, `quiz-submit.ts`, `quiz-runner.tsx`, `quiz.tsx`, `assessment.ts`, XP service and contracts, learning queries and schema, rate-limit budgets, admin actions and user page, layout, lesson, module, exam, practice, cheat sheet, docs, XP, privacy and quizzes pages, `openapi.yaml`, `.env.example`, README, CLAUDE.md and live docs. Added `migrations/0029_drop_study_timers.sql`.
+- **Rationale:** Owner asked for all timer functionality removed. Lessons now complete with Mark complete at once and keep the existing 5/10 XP once per lesson. Quiz attempts no longer count down or auto-submit; the server keeps a fixed one-hour expiry (`MAX_ATTEMPT_MS`) so stale attempts still die. The `lesson_timer` XP source name stays so the once-per-lesson guard matches old awards. Runner watchdogs, debounce, request timeouts and the OTP resend clock are not study timers and were left alone.
+- **Risks:** The admin waiver that let a timer-off lesson count as complete for Lab, module exam and final gates is gone; those learners now need real completion. Learners can mark a lesson complete without reading it. 0029 permanently deletes timer rows once applied. XP rules on the XP and docs pages are still the old ones until the XP rewrite.
+- **Rollback:** Revert the commit. If 0029 was applied, the two tables are gone; recreate them from 0018 section 4 and 0028 before running old code.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-11-07 Study timers removed](TESTING_EVIDENCE.md)
+
+## 2026-11-07: Three-course curriculum plan
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/three-courses (cut from feat/catppuccin-theme at 159418e)
+- **Goal:** Review the Python lesson content and plan three prerequisite-linked courses with per-course certificates and leaderboards, Practice renamed to Lab, full Lab task and quiz kind coverage per lesson, a full site redesign, removal of study timers, and an XP rewrite with 4-month leaderboard seasons.
+- **Files changed:** Added `docs/THREE_COURSE_PLAN.md`, `docs/REDESIGN_PLAN.md`, `docs/XP_SEASONS_PLAN.md`. No code or content changed.
+- **Rationale:** The plan reuses `certificate_issuance(user_id, course_id)` and the existing `scope='final'` attempts with a per-course `target_id`, so the first phase needs no migration. The legacy course id stays verifiable instead of being reused, because issued certificate hashes include it.
+- **Risks:** Lesson counts and word figures in the plan were measured on this branch and will drift as content changes.
+- **Rollback:** Delete `docs/THREE_COURSE_PLAN.md` and this entry.
+- **Evidence:** None; documentation only.
+
 ## 2026-11-07: Align feat/catppuccin-theme with main
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/catppuccin-theme
