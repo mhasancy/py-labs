@@ -1,1 +1,0 @@
-{"nodes": [{"id": "$graphify-root$_migrations_0003_drop_online_heartbeats_sql", "label": "0003_drop_online_heartbeats.sql", "file_type": "code", "source_file": "migrations/0003_drop_online_heartbeats.sql", "source_location": null}], "edges": []}
