@@ -29,7 +29,7 @@ Template:
 - **Goal:** Convert test/lint/format/check tooling to Vite+ (`vp`, oxlint replaces ESLint) and update packages to latest stable. Next.js/OpenNext build stays.
 - **Task list:** all done (bump packages, vp migrate, Oxlint, gates, evidence).
 - **Files changed:** package.json, pnpm-workspace.yaml (catalog, overrides, OpenNext 1.20.16 patch reused from agent/cloudflare-cpu-limit-f99bb0), pnpm-lock.yaml, vitest.config.mts renamed to vite.config.ts (now holds the lint block), eslint.config.mjs removed, vitest imports in tests/ switched to vite-plus/test, tests/security/release.test.ts python selection, terminal-typing.tsx (dropped ignored aria-label on role=presentation), CONTRIBUTING.md.
-- **Rationale:** Next build/dev stay on Next. Kept @types/node 24 and typescript 6.x (majors 26/7 not taken). vp migrate also reformatted every test file with Oxfmt; that was reverted to keep the diff reviewable.
+- **Rationale:** Next build/dev stay on Next. Follow-up the same day (owner asked for latest): typescript 7.0.2, @types/node 26.6.6, pnpm 12.18.0 (packageManager and global). TS 7 has no classic JS compiler API, so the 7 files that parse source with ts.createSourceFile (2 tests, 2 scripts, 3 runner scripts) now import @typescript/typescript6. vp migrate also reformatted every test file with Oxfmt; that was reverted to keep the diff reviewable.
 - **Risks:** Oxlint lacks eslint-config-next's react-hooks v7 compiler rules and the full jsx-a11y parity; 66 files still carry eslint-disable comments that are now inert. @shadcn/lint runs as an Oxlint JS plugin (alpha).
 - **Rollback:** git revert the branch commits, then pnpm install.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-11-06 Vite+ section

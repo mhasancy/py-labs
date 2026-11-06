@@ -1,7 +1,7 @@
 /** Local-only browser fixture. Does not start PyLabs, read its database or receive real credentials. */
 import http from "node:http";
 import { readFile } from "node:fs/promises";
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 const root = new URL("../../", import.meta.url);
 let privateRequests = 0;
 const bridge = ts.transpileModule(await readFile(new URL("src/lib/python-worker-bridge.ts", root), "utf8"), {
