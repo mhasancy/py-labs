@@ -23,7 +23,7 @@ import { touchLesson, submitExercise } from "@/app/actions/learn";
 import { emitXpToast } from "@/components/xp-toast";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import type { PublicQuestion } from "@/lib/assessment-contract";
-import { lessonCompletionXp } from "@/lib/xp/contracts";
+import { XP_RULES } from "@/lib/xp/contracts";
 
 type Props = {
   lessonId: string;
@@ -32,7 +32,6 @@ type Props = {
   signedIn: boolean;
   exercise?: ClientExercise;
   exercisePassed: boolean;
-  exerciseEarnedXp?: number;
   exerciseInitialStatus?: string;
   questions: PublicQuestion[];
   quizBest: { best: number; total: number } | null;
@@ -49,7 +48,6 @@ export function LessonClient({
   signedIn,
   exercise,
   exercisePassed,
-  exerciseEarnedXp,
   exerciseInitialStatus,
   questions,
   quizBest,
@@ -111,7 +109,7 @@ export function LessonClient({
     };
   }, [lessonId]);
 
-  const lessonXp = lessonCompletionXp(lessonId);
+  const lessonXp = XP_RULES.lesson;
 
   // Prepare one unused isolated interpreter while reading; release it on navigation.
   useEffect(() => prewarmPython(), []);
@@ -145,12 +143,7 @@ export function LessonClient({
         });
         // A completed write remains relevant to other views even after this
         // editor unmounts. Only the latest save may change this editor's status.
-        if (res.ok) {
-          markLearningDirty();
-          if (res.data?.earnedXp && res.data.earnedXp > 0) {
-            emitXpToast(res.data.earnedXp, "Practice exercise solved");
-          }
-        }
+        if (res.ok) markLearningDirty();
         if (!mounted.current || save !== exerciseSave.current.sequence) return;
         // The card already explains practice and zero assessment XP. Inserting
         // a success banner above its editor would move the next run on screen.
@@ -188,7 +181,6 @@ export function LessonClient({
             exerciseId={lessonId}
             title={`${lessonTitle} practice`}
             passed={exercisePassed}
-            earnedXp={exerciseEarnedXp}
             initialStatus={exerciseInitialStatus}
             signedIn={signedIn}
             onResult={onExerciseResult}

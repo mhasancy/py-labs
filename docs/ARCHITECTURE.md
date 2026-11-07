@@ -97,7 +97,7 @@ Some server-only subsystems own their tables and SQL instead of calling a query 
 
 | File | Owns |
 | --- | --- |
-| `src/lib/xp/service.ts` | The `user_xp_events` ledger, one-time rewards, exercise, worked-example and notification-view records, and name-change penalties. Its writes fire the triggers that maintain `user_learning_stats`. |
+| `src/lib/xp/service.ts` | Lesson-completion XP (a `xp_ledger` insert), exercise hint/solution/attempt records (0 XP) and the XP history and breakdown reads. The ledger's apply trigger is the only writer of `user_learning_stats.xp`, daily XP and season boards. Quiz awards live in `src/lib/assessment.ts`; seasons in `src/lib/seasons.ts`. |
 | `src/lib/assessment.ts` | Issued assessments and question snapshots, one-time finalization into `quiz_attempts`, practice `exercise_attempts` and the `review_items` schedule. Shared contract types are in `src/lib/assessment-contract.ts`. |
 | `src/lib/rate-limit.ts` | `rate_limit_buckets`: per-IP and per-account budgets keyed by an HMAC with `RATE_LIMIT_SECRET`, one conditional UPSERT per check, and `pruneRateLimits`. |
 | `src/lib/storage-accounting.ts` | Upload reservation and completion, deletion with reconciliation and monthly operation counters (`storage_reservations`, `storage_objects`, `storage_months`, `orphan_cleanup_queue`). No transaction spans R2. |

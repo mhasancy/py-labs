@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
-import { XP } from "../src/lib/scoring";
+import { XP_RULES } from "../src/lib/xp/contracts";
 import { renderQuizOptionText } from "../src/components/quiz";
 import fs from "node:fs";
 import path from "node:path";
@@ -24,17 +24,15 @@ describe("feedback fixes regression test suite", () => {
   });
 
   it("verifies quiz start card and finish show XP earned (#33, item 2)", () => {
-    expect(XP.quizCorrect).toBe(2);
-    expect(XP.quizIncorrect).toBe(2);
-    expect(XP.perfectQuizBonus).toBe(10);
+    expect(XP_RULES.quizPerCorrect).toBe(2);
+    expect(XP_RULES.quizPerfect).toBe(6);
     const quizFile = fs.readFileSync(
       path.resolve(__dirname, "../src/components/quiz.tsx"),
       "utf-8",
     );
     expect(quizFile).toContain("Your best so far:");
-    expect(quizFile).toContain("XP.quizCorrect");
-    expect(quizFile).toContain("XP.quizIncorrect");
-    expect(quizFile).toContain("XP.perfectQuizBonus");
+    expect(quizFile).toContain("XP_RULES.quizPerCorrect");
+    expect(quizFile).toContain("XP_RULES.quizPerfect");
     expect(quizFile).toContain("<QuizXpAward earnedXp={0} guest />");
     expect(quizFile).toContain("Guest practice awards no XP.");
   });

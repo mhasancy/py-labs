@@ -66,7 +66,7 @@ export default async function PracticePage() {
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Coding drills and labs need a free ID, which also stores passes,
-              attempts, XP and your place across devices. Lessons, examples and
+              attempts and your progress across devices. Lessons, examples and
               the playground stay open without one.
             </p>
           </div>

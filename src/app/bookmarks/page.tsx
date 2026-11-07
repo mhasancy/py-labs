@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { Bookmark, Cloud } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { SavedList } from "@/components/saved-list";
-import { PageVisitTracker } from "@/components/page-visit-tracker";
 import { getCheatSheet, getLesson, getReferenceEntry } from "@/content";
 import { listBookmarks } from "@/db/queries/learning";
 import type { BookmarkKind } from "@/db/queries/learning";
@@ -109,7 +108,6 @@ export default async function BookmarksPage() {
         </div>
       </div>
       <SavedList groups={groups} />
-      <PageVisitTracker rewardKey="first_bookmarks_visit" />
     </div>
   );
 }

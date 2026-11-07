@@ -3,7 +3,6 @@ import { PageHeader } from "@/components/ui";
 import { PlaygroundClient } from "@/components/playground-client";
 import { currentUser } from "@/lib/session";
 import { loadPlaygroundFile } from "@/app/actions/playground";
-import { PageVisitTracker } from "@/components/page-visit-tracker";
 
 export const metadata: Metadata = {
   title: "Python playground",
@@ -37,7 +36,6 @@ export default async function PlaygroundPage({
         user={user ? { id: user.id, name: user.name, email: user.email } : null}
         initialFile={initialFile}
       />
-      <PageVisitTracker rewardKey="first_playground" />
     </div>
   );
 }

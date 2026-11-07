@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Input } from "@/components/ui";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";
-import { emitXpToast } from "@/components/xp-toast";
 import { updateDailyGoal } from "@/app/actions/learn";
 
 type DailyGoalFormProps = {
@@ -39,9 +38,6 @@ export function DailyGoalForm({
       if (!result.ok) {
         setStatus({ ok: false, message: result.message });
         return;
-      }
-      if (result.data?.xpAwarded && result.data.xpAwarded > 0) {
-        emitXpToast(result.data.xpAwarded, "Daily goal set");
       }
       setGoal(String(parsedGoal));
       setStatus({ ok: true, message: "Goal updated." });

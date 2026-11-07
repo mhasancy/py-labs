@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: XP ledger, award switch and seasons (P5, XP_SEASONS_PLAN X1 to X3)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p5-xp-seasons, stacked on feat/p4-r3-shell (PR #33).
+- **Goal:** One append-only `xp_ledger` as the only XP writer, new XP rules (lesson 5; lesson quiz 2 per correct above the previous best, +6 first perfect; module exam pass 40, perfect +20; course final pass 150; everything else 0, no penalties), and per-course plus overall season leaderboards with a UTC calendar (Season 0 to 31 December 2026).
+- **Files changed:** `migrations/0030_xp_ledger_and_seasons.sql`; `src/lib/seasons.ts`, `src/lib/xp/contracts.ts`, `src/lib/xp/service.ts`, `src/lib/assessment.ts`, `src/lib/lesson-completion.ts`, `src/lib/scoring.ts`, `src/lib/exercise-projection.ts`; `src/db/queries/analytics.ts` (season boards, season rank), `notifications.ts`; XP award paths removed from the auth, files, learn and notification actions, the Google callback, upload and maintenance routes; `PageVisitTracker` and client XP toasts deleted; leaderboard, XP, account, lab, module, lesson, privacy, terms and other pages and components for new copy; `openapi.yaml` and `recordPageVisit` removed; tests rewritten for the ledger (`xp-ledger`, `lesson-xp`, `assessment-security`, `leaderboard-admin`, `query-efficiency`, `database-*`, `p2-database-summaries`, `db/queries/*`) and new `seasons.test.ts`; docs (`AGENTS.md`, `ARCHITECTURE`, `CONTENT_AND_LEARNING_ENGINE`, `MIGRATION_RUNBOOK`, `SYSTEM_DESIGN`, `DEVELOPER_GUIDE`, plan ticks, `P5_XP_SEASONS_TASKS.md`).
+- **Rationale:** a single path removes double counting between triggers and service writes. Previous best includes pre-ledger attempts so nobody is paid twice. The season close job and archive tables are left for X4.
+- **Risks:** `user_xp_events` is now read-only history; the legacy import script no longer recreates XP from progress rows. New attempts store `xp_earned` NULL, so an older attempt written without a ledger row now replays as 0 XP rather than "unknown". Hosted D1 row-write cost of the extra ledger and season rows is not measured.
+- **Rollback:** revert the PR. Migration 0030 is not reversible in place: restore the D1 backup taken before applying it.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "P5 XP ledger, award switch and seasons".
+
 ## 2026-11-07: Navigation, Lab rename, course pages and redesign shell (P4 + R3)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch feat/p4-r3-shell, cut from feat/three-courses at 0ebb800.

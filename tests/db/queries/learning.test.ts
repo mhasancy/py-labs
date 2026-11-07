@@ -29,9 +29,12 @@ describe("learning domain authority and learner-owned state", () => {
   it("keeps repeated completion idempotent and synchronizes achievements without duplicate awards", async () => {
     expect(await learning.markLessonViewed(1, "what-is-python", true)).toBe(true);
     expect(await learning.markLessonViewed(1, "what-is-python", true)).toBe(false);
+const xpService = await import("@/lib/xp/service");
+expect((await xpService.recordLessonCompletionXp(1, "what-is-python")).awarded).toBe(true);
+expect((await xpService.recordLessonCompletionXp(1, "what-is-python")).awarded).toBe(false);
     await learning.syncAchievements(1);
     expect(await learning.syncAchievements(1)).toEqual([]);
     expect((await learning.achievementStatsFor(1)).earned.length).toBeGreaterThan(0);
-    expect(await analytics.getUserTotalXP(1)).toBe(10);
+    expect(await analytics.getUserTotalXP(1)).toBe(5);
   });
 });
