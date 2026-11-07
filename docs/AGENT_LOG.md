@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: Home page in Direction A (R4, page 1 of 10)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/r4-home, stacked on feat/p7-quiz-kinds (PR #36).
+- **Goal:** REDESIGN_PLAN R4 first page: rebuild Home in Direction A (Terminal Native) with the signed-in "today" layer, one PR per page.
+- **Files changed:** `src/app/page.tsx` (rewritten); `tests/page-smoke.test.tsx` (Home for a guest and a learner), `tests/accessibility.test.ts` (Home axe and overflow test); `docs/R4_HOME_TASKS.md`, `docs/REDESIGN_PLAN.md`.
+- **Rationale:** the old Home had floating orbs, a glass card with a spinning gradient border and a typewriter h1 that was empty until JavaScript ran. The new h1 is static server text. The today panel reads three per-learner counts only for signed-in learners, and guests still cause no database read. Fake leaderboard rows from the mockup are not shown; the season panel uses the season calendar.
+- **Risks:** Only automated checks ran; the screenshots could not be viewed in this session, so spacing, hierarchy and dark-theme balance are unreviewed by eye. The four feature cards and the bottom call-to-action card are gone; their facts moved into the lead and the Lab panel. `TypewriterHeading` and `GlyphField` are now unused by Home but remain in the repo.
+- **Rollback:** revert the PR.
+- **Evidence:** [R4 Home](TESTING_EVIDENCE.md#addendum-2026-11-07-r4-home).
+
 ## 2026-11-07: Quiz kinds (P7)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p7-quiz-kinds, stacked on feat/p6-lab-engine (PR #35).

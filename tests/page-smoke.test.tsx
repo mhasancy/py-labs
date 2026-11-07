@@ -285,6 +285,32 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/", () => {
+    const render = async () => {
+      const { default: HomePage } = await import("@/app/page");
+      return inspect(await HomePage());
+    };
+
+    it("pitches the site to a guest and keeps the sign-up path", async () => {
+      asGuest();
+      const tree = await render();
+      expect(tree.text).toContain("Learn Python by running it.");
+      expect(tree.text).toContain("Start module 1");
+      expect(tree.text).toContain("What an ID Gets You");
+      expect(tree.elements.some((props) => props["data-testid"] === "button-signup-benefits")).toBe(true);
+      expect(tree.text).not.toContain("[streak]");
+    });
+
+    it("shows a signed-in learner their day instead of the pitch", async () => {
+      await asUser(7);
+      const tree = await render();
+      expect(tree.text).toContain("Welcome back, Operator.");
+      for (const label of ["[streak]", "[goal]", "[review]", "[next]", "[inbox]"]) expect(tree.text).toContain(label);
+      expect(tree.text).not.toContain("What an ID Gets You");
+      expect(tree.elements.some((props) => props["data-testid"] === "button-up-next")).toBe(true);
+    });
+  });
+
   describe("/course/[courseId]", () => {
     const render = async (courseId: string) => {
       const { default: CoursePage } = await import("@/app/course/[courseId]/page");
