@@ -15,6 +15,8 @@ import {
   MODULES,
   STATS,
 } from "@/content";
+import { LessonLabList } from "@/components/lesson-lab-list";
+import { isLabTaskKind } from "@/lib/lab-kinds";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
@@ -25,7 +27,8 @@ export const metadata: Metadata = {
     "Write and run module-wise Python exercises with checks, hints, reset controls, solutions and saved completion progress.",
 };
 
-export default async function PracticePage() {
+export default async function PracticePage({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
+  const { kind } = await searchParams;
   const user = await currentUser();
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
   const allExerciseIds = MODULES.flatMap(exerciseIdsForModule);
@@ -187,6 +190,7 @@ export default async function PracticePage() {
           body="Coding exercises will appear here as course modules are added."
         />
       )}
+      <LessonLabList kind={isLabTaskKind(kind) ? kind : undefined} progress={progress} signedIn={Boolean(user)} />
     </div>
   );
 }

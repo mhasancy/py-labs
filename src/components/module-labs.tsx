@@ -9,7 +9,9 @@ import Link from "next/link";
 import { ArrowRight, Code2, FlaskConical } from "lucide-react";
 import { submitExercise } from "@/app/actions/learn";
 import { ExerciseCard } from "@/components/code";
+import { KindBadge, PredictInput, TraceTask } from "@/components/lab-task-parts";
 import { ButtonLink } from "@/components/ui";
+import type { LabTaskKind } from "@/content";
 import { markLearningDirty } from "@/lib/learning-refresh";
 import type { ClientExercise, ClientLab } from "@/lib/exercise-projection";
 const practiceLabProgressId = (labId: string) => `practice:${labId}`;
@@ -18,6 +20,10 @@ export type ExerciseCollectionItem = {
   progressId: string;
   title: string;
   exercise: ClientExercise;
+  /** Lesson Lab task kind; absent for plain lesson exercises and module labs. */
+  kind?: LabTaskKind;
+  /** trace tasks render a table instead of an editor. */
+  trace?: { columns: string[]; rowCount: number };
 };
 
 export function ExerciseCollection({
@@ -51,6 +57,9 @@ export function ExerciseCollection({
     Boolean(initialPassed[item.progressId] || localPassed[item.progressId]),
   ]));
   const [note, setNote] = useState<string | null>(null);
+  const [predictions, setPredictions] = useState<Record<string, string>>({});
+  const latestPredictions = useRef(predictions);
+  latestPredictions.current = predictions;
   const saveSequence = useRef(0);
   const latestSaves = useRef(new Map<string, number>());
   const mounted = useRef(true);
@@ -120,9 +129,33 @@ export function ExerciseCollection({
         </p>
       ) : null}
 
-      {items.map((item) => (
+      {items.map((item) => item.trace ? (
+        <div key={item.progressId} className="space-y-3 rounded-lg border border-border bg-card p-4 sm:p-5" id={`exercise-${item.progressId.replace(/[^a-z0-9_-]/gi, "-")}`}>
+          <h2 className="m-0 text-xl font-semibold">{item.title}</h2>
+          {item.kind ? <KindBadge kind={item.kind} /> : null}
+          <div className="prose-lesson text-md" dangerouslySetInnerHTML={{ __html: item.exercise.prompt }} />
+          <TraceTask
+            progressId={item.progressId}
+            code={item.exercise.starter}
+            columns={item.trace.columns}
+            rowCount={item.trace.rowCount}
+            signedIn={signedIn}
+            passed={Boolean(passed[item.progressId])}
+            onPassed={() => setPassed((previous) => ({ ...previous, [item.progressId]: true }))}
+          />
+        </div>
+      ) : (
+        <div key={item.progressId}>
+          {item.kind ? <KindBadge kind={item.kind} /> : null}
+          {item.kind === "predict" && signedIn ? (
+            <div className="mt-3">
+              <PredictInput
+                value={predictions[item.progressId] ?? ""}
+                onChange={(value) => setPredictions((previous) => ({ ...previous, [item.progressId]: value }))}
+              />
+            </div>
+          ) : null}
         <ExerciseCard
-          key={item.progressId}
           exercise={item.exercise}
           exerciseId={item.progressId}
           title={item.title}
@@ -148,6 +181,7 @@ export function ExerciseCollection({
                 hintsUsed: result.hintsUsed,
                 reportedOutput: result.reportedOutput,
                 solutionViewed: result.solutionViewed,
+                ...(item.kind === "predict" ? { prediction: latestPredictions.current[item.progressId] ?? "" } : {}),
               });
             } catch {
               if (mounted.current && save === saveSequence.current) {
@@ -174,6 +208,7 @@ export function ExerciseCollection({
             }));
           }}
         />
+        </div>
       ))}
     </section>
   );

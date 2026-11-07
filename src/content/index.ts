@@ -23,6 +23,25 @@ export type Exercise = {
   tests?: string;
 };
 
+export const LAB_TASK_KINDS = ["write", "complete", "fix", "predict", "trace", "refactor", "challenge"] as const;
+export type LabTaskKind = (typeof LAB_TASK_KINDS)[number];
+
+/**
+ * One Lab task on a lesson (content/lessons/<id>.json `labTasks`). Same shape
+ * as the graded exercise plus an id unique within the lesson, a kind and a
+ * title. Progress id: `lab:<lessonId>:<taskId>` (see labTaskProgressId).
+ */
+export type LabTask = Exercise & {
+  id: string;
+  kind: LabTaskKind;
+  title: string;
+  /** refactor: source substrings the solution must contain / must not contain. Server-side only. */
+  requires?: string[];
+  forbids?: string[];
+  /** trace: variable table checked cell by cell against the real trace. Rows are server-side only. */
+  trace?: { columns: string[]; rows: string[][] };
+};
+
 /**
  * A worked example anchored in a real-life situation: the scenario, runnable
  * code, its exact output, and the reasoning steps between the two.
@@ -168,6 +187,8 @@ export type LessonMeta = {
   summary: string;
   minutes: number;
   hasExercise: boolean;
+  /** Task kinds of the lesson Lab, in order; empty when the lesson has no Lab tasks. */
+  labKinds: LabTaskKind[];
   quizCount: number;
   /** SHA-256 of JSON.stringify(quiz); lets review code match stored rows without loading the body. */
   quizRevision: string;
@@ -186,6 +207,7 @@ export type LessonExtras = {
 export type LessonBody = {
   quiz: QuizQuestion[];
   exercise?: Exercise;
+  labTasks?: LabTask[];
   practice?: PracticeSet;
   enriched?: EnrichedContent;
   extras?: LessonExtras;
@@ -253,6 +275,8 @@ export type CourseStats = {
   questions: number;
   lessonExercises: number;
   practiceLabs: number;
+  /** Lesson Lab tasks (content/lessons/<id>.json labTasks). */
+  labTasks: number;
   exercises: number;
   minutes: number;
   referenceEntries: number;
@@ -368,6 +392,9 @@ export const previousLesson = (id: string) => {
  * module page, the Practice area, or a future deep link.
  */
 export const practiceLabProgressId = (labId: string) => `practice:${labId}`;
+
+/** Progress id of one lesson Lab task. Lesson and task ids never contain ":". */
+export const labTaskProgressId = (lessonId: string, taskId: string) => `lab:${lessonId}:${taskId}`;
 
 /** Every saved exercise id in one module, used by practice progress cards. */
 export function exerciseIdsForModule(courseModule: Module): string[] {

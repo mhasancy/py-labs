@@ -160,7 +160,7 @@ Companion plans: [REDESIGN_PLAN.md](REDESIGN_PLAN.md) owns sections 9 and the pa
 - [x] **P4 Navigation, Lab rename and redesign shell.** Nav, Home, `/courses`, `/course/[courseId]`, module page, redirects from `/practice` and `/course`.
   Owner decisions 2026-11-07: legacy course live, the three new courses shown as locked "Coming soon" cards, `/course` redirects to the legacy course; Home and module page get content changes only (visual rebuild in R4). Shipped with REDESIGN_PLAN R3. Tasks: [P4_R3_TASKS.md](P4_R3_TASKS.md).
 - [x] **P5 Per-course leaderboards.** Replaced by XP_SEASONS_PLAN.md phases X1 to X3 (per course, per season).
-- [ ] **P6 Lab engine.** Task types, `/lab` hub, `/lab/[lessonId]`, validator that runs every solution.
+- [x] **P6 Lab engine.** Task types, `/lab` hub, `/lab/[lessonId]`, validator that runs every solution. Tasks: [P6_LAB_ENGINE_TASKS.md](P6_LAB_ENGINE_TASKS.md). Seven sample tasks (one per kind); bulk task authoring belongs to the course phases P8 to P10.
 - [ ] **P7 Quiz kinds.** Contract types, server grading, accessible UI, quiz hub filters.
 - [ ] **P8 Foundations content.** Lesson trims and merges, full Labs and quiz banks for about 24 lessons; validator gates the PR.
 - [ ] **P9 Practical Python content and release**, with its placement exam.

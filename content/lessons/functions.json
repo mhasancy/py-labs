@@ -564,5 +564,22 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "fill-area",
+      "kind": "complete",
+      "title": "Complete the function",
+      "prompt": "<p>Replace each <code>___</code> so the program prints <code>12</code>.</p>",
+      "starter": "def area(width, height):\n    return ___ * ___\n\nprint(area(3, 4))\n",
+      "solution": "def area(width, height):\n    return width * height\n\nprint(area(3, 4))\n",
+      "expectedOutput": "12",
+      "hints": [
+        "Use the parameter names.",
+        "The area of a rectangle is width times height.",
+        "return width * height"
+      ],
+      "tests": "assert OUTPUT.strip() == \"12\", \"Make area(3, 4) print 12.\"\n"
+    }
+  ]
 }
