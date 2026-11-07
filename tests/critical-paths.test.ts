@@ -11,6 +11,7 @@ import { applyLocalMigrations } from "../script/migrations";
 import { MODULES, exerciseIdsForModule, type QuizQuestion } from "@/content";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 import { optionId } from "@/lib/assessment-contract";
+import { selectionsFor } from "./helpers/quiz-selection";
 
 const boundary = vi.hoisted(() => ({
   values: new Map<string, string>(),
@@ -61,10 +62,7 @@ function correctSelections(attemptId: string) {
   const rows = sqlite.prepare(`SELECT s.question_json FROM issued_assessment_attempts a,json_each(a.questions_json) q
     JOIN assessment_question_snapshots s ON s.curriculum_revision=a.curriculum_revision AND s.question_id=q.value
     WHERE a.id=? ORDER BY CAST(q.key AS INTEGER)`).all(attemptId) as { question_json: string }[];
-  return rows.map(({ question_json }) => {
-    const question = JSON.parse(question_json) as QuizQuestion;
-    return { questionId: question.id, chosenOptionId: optionId(question.id, question.answer) };
-  });
+  return selectionsFor(rows.map(({ question_json }) => JSON.parse(question_json) as QuizQuestion));
 }
 beforeAll(async () => {
   sqlite = new Database(process.env.PYLABS_DB);
@@ -123,7 +121,7 @@ describe("complete critical application paths", () => {
     const failing = await quizzes.beginQuiz("lesson", "first-program");
     if (!failing.ok || !failing.data) throw new Error("Expected issued lesson attempt");
     const wrong = correctSelections(failing.data.attemptId).map((s) => {
-      const answer = Number(s.chosenOptionId.split(":").pop());
+      const answer = Number(String(s.chosenOptionId).split(":").pop());
       return { ...s, chosenOptionId: optionId(s.questionId, answer === 0 ? 1 : 0) };
     });
     expect((await learn.submitQuiz({ attemptId: failing.data.attemptId, selections: wrong })).ok).toBe(true);

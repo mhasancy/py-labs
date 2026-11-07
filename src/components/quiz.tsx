@@ -14,12 +14,16 @@ import {
 } from "lucide-react";
 import { Button, ButtonLink, Badge, Progress } from "@/components/ui";
 import { XP_RULES, xpRuleSummary } from "@/lib/xp/contracts";
-import type { QuizQuestion } from "@/content";
+import { isChoiceQuestion } from "@/content/kinds";
+import type { ChoiceQuestion, QuizQuestion } from "@/content";
+import { NonChoiceReview } from "@/components/quiz-kinds";
+import { QUIZ_KIND_LABEL as KIND_LABEL, type KindResponse } from "@/lib/quiz-kinds";
 
 export type QuizAnswer = {
   questionId: string;
   chosen: number;
   correct: boolean;
+  response?: KindResponse;
 };
 
 export type QuizOutcome = {
@@ -29,7 +33,7 @@ export type QuizOutcome = {
 };
 
 type QuizProps = {
-  questions: QuizQuestion[];
+  questions: ChoiceQuestion[];
   title: string;
   /** Exams reveal answers only at the end; lesson quizzes give instant feedback. */
   mode?: "practice" | "exam";
@@ -44,12 +48,6 @@ const DIFFICULTY_TONE = {
   hard: "bad",
 } as const;
 
-const KIND_LABEL: Record<QuizQuestion["kind"], string> = {
-  concept: "Concept",
-  "predict-output": "Predict the output",
-  "spot-the-bug": "Spot the bug",
-  syntax: "Syntax",
-};
 
 /**
  * Renders quiz option text with visible whitespace tokens (␣) when leading,
@@ -153,20 +151,24 @@ export function QuizReview({ questions, answers }: { questions: QuizQuestion[]; 
           <li key={item.id} data-testid={`review-${item.id}`} data-answer-state={correct ? "correct" : "incorrect"} className={`rounded-md border-l-4 border p-3 ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}>
             <div className={`mb-2 flex items-center gap-2 text-sm font-semibold ${correct ? "text-success-text" : "text-danger-text"}`}>
               {correct ? <CircleCheck aria-hidden="true" className="h-5 w-5 shrink-0" /> : <CircleX aria-hidden="true" className="h-5 w-5 shrink-0" />}
-              <span>{correct ? "Correct" : chosen < 0 ? "Unanswered" : "Incorrect"}</span>
+              <span>{correct ? "Correct" : answer?.response === undefined && chosen < 0 ? "Unanswered" : "Incorrect"}</span>
               {!correct && <span className="sr-only">Incorrect or unanswered</span>}
             </div>
             <div className="quiz-prompt mb-2 min-w-0 text-sm font-medium" dangerouslySetInnerHTML={{ __html: `${position + 1}. ${item.q}` }} />
-            <p className="m-0 text-sm">
-              <span className="font-medium text-success-text">Correct answer: </span>
-              <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[item.answer])}</span>
-            </p>
-            {chosen >= 0 ? (
-              <p className="mt-1 mb-0 text-sm">
-                <span className={`font-medium ${correct ? "text-success-text" : "text-danger-text"}`}>You chose: </span>
-                <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[chosen] ?? "Unavailable option")}</span>
-              </p>
-            ) : <p className="mt-1 mb-0 text-sm text-danger-text">No answer selected. This counts as incorrect.</p>}
+            {isChoiceQuestion(item) ? (
+              <>
+                <p className="m-0 text-sm">
+                  <span className="font-medium text-success-text">Correct answer: </span>
+                  <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[item.answer])}</span>
+                </p>
+                {chosen >= 0 ? (
+                  <p className="mt-1 mb-0 text-sm">
+                    <span className={`font-medium ${correct ? "text-success-text" : "text-danger-text"}`}>You chose: </span>
+                    <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[chosen] ?? "Unavailable option")}</span>
+                  </p>
+                ) : <p className="mt-1 mb-0 text-sm text-danger-text">No answer selected. This counts as incorrect.</p>}
+              </>
+            ) : <NonChoiceReview question={item} response={answer?.response} />}
             <p className="mt-2 mb-0 text-sm text-muted-foreground">{item.explain}</p>
           </li>
         );
@@ -199,7 +201,7 @@ export function Quiz({
 }: QuizProps) {
   const [done, setDone] = useState(false);
   const [started, setStarted] = useState(false);
-  const [activeQuestions, setActiveQuestions] = useState<QuizQuestion[]>(questions);
+  const [activeQuestions, setActiveQuestions] = useState<ChoiceQuestion[]>(questions);
   const [prevQuestions, setPrevQuestions] = useState(questions);
   if (questions !== prevQuestions && !started && !done) {
     setPrevQuestions(questions);

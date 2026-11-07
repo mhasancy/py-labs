@@ -1,9 +1,12 @@
 /** Shared wire types contain no answer keys until a result is finalized. */
 import { z } from "zod";
-import type { Lesson, QuizQuestion } from "@/content";
+import { isChoiceQuestion } from "@/content/kinds";
+import type { ChoiceQuestion, Lesson, QuizQuestion } from "@/content";
+import { FILL_BLANK_MAX, publicNonChoice, type KindResponse, type PublicNonChoice } from "@/lib/quiz-kinds";
 export const FINAL_PASS_RATIO = 0.8;
 export type AssessmentScope = "lesson" | "module" | "final";
-export type PublicQuestion = Omit<QuizQuestion, "answer" | "explain">;
+export type PublicChoiceQuestion = Omit<ChoiceQuestion, "answer" | "explain">;
+export type PublicQuestion = PublicChoiceQuestion | PublicNonChoice;
 export type IssuedAssessment = {
   attemptId: string; expiresAt: number; questions: PublicQuestion[];
 };
@@ -11,7 +14,12 @@ export const quizSubmissionSchema = z.object({
   attemptId: z.uuid(),
   selections: z.array(z.object({
     questionId: z.string().min(1).max(120),
-    chosenOptionId: z.string().min(1).max(160),
+    // Which field is read depends on the question's own kind, never on the client.
+    chosenOptionId: z.string().min(1).max(160).optional(),
+    chosenOptionIds: z.array(z.string().min(1).max(160)).max(12).optional(),
+    text: z.string().max(FILL_BLANK_MAX).optional(),
+    order: z.array(z.string().min(1).max(160)).max(20).optional(),
+    pairs: z.array(z.object({ snippetId: z.string().min(1).max(160), outputId: z.string().min(1).max(160) }).strict()).max(12).optional(),
   }).strict()).max(100),
 }).strict();
 export type QuizSubmission = z.infer<typeof quizSubmissionSchema>;
@@ -19,14 +27,18 @@ export type AssessmentResult = {
   attemptId: string; score: number; total: number; seconds: number;
   /** Actual XP added by this committed attempt; null for historical unrecorded awards. */
   xpEarned: number | null;
-  answers: { questionId: string; chosen: number; correct: boolean }[];
+  /** `chosen` is the option index for single choice and -1 for other kinds, whose true-terms answer is in `response`. */
+  answers: { questionId: string; chosen: number; correct: boolean; response?: KindResponse }[];
   questions: QuizQuestion[];
   /** Server-owned target of the finalized attempt (absent on results built elsewhere). */
   scope?: AssessmentScope; targetId?: string;
 };
-export function publicQuestion(question: QuizQuestion): PublicQuestion {
+export function publicChoiceQuestion(question: ChoiceQuestion): PublicChoiceQuestion {
   const { id, q, options, difficulty, kind } = question;
   return { id, q, options, difficulty, kind };
+}
+export function publicQuestion(question: QuizQuestion): PublicQuestion {
+  return isChoiceQuestion(question) ? publicChoiceQuestion(question) : publicNonChoice(question);
 }
 export const optionId = (questionId: string, index: number) => `${questionId}:${index}`;
 

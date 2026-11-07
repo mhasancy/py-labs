@@ -5,12 +5,14 @@ import { ArrowLeft, ArrowRight, Lock, Play, RotateCcw, Trophy } from "lucide-rea
 import { beginQuiz, submitQuiz } from "@/actions/quiz-submit";
 import { withTimeout } from "@/lib/with-timeout";
 import { QuizOptionButton, QuizReview, QuizXpAward } from "@/components/quiz";
+import { hasAnswer, NonChoiceInput } from "@/components/quiz-kinds";
 import { Button, ButtonLink, Card, Progress, Badge } from "@/components/ui";
 import { optionId, FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { xpRuleSummary } from "@/lib/xp/contracts";
 import { emitXpToast } from "@/components/xp-toast";
 import { lessonHref } from "@/lib/lesson-url";
 import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion } from "@/lib/assessment-contract";
+import type { KindAnswer } from "@/lib/quiz-kinds";
 
 type QuizRunnerProps = {
   questions: PublicQuestion[];
@@ -45,7 +47,7 @@ export function QuizRunner({
   lockedActionLabel,
 }: QuizRunnerProps) {
   const [attempt, setAttempt] = useState<IssuedAssessment | null>(null);
-  const [picked, setPicked] = useState<Record<string, number>>({});
+  const [picked, setPicked] = useState<Record<string, KindAnswer>>({});
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -87,10 +89,10 @@ export function QuizRunner({
     try {
       const response = await withTimeout(submitQuiz({
         attemptId: attempt.attemptId,
-        selections: Object.entries(picked).map(([questionId, chosen]) => ({
-          questionId,
-          chosenOptionId: optionId(questionId, chosen),
-        })),
+        selections: Object.entries(picked).filter(([questionId, answer]) => {
+          const asked = attempt.questions.find((item) => item.id === questionId);
+          return asked ? hasAnswer(asked, answer) : false;
+        }).map(([questionId, answer]) => ({ questionId, ...answer })),
       }));
       if (response.ok) {
         setResult(response.data);
@@ -168,7 +170,7 @@ export function QuizRunner({
 
   const question = attempt?.questions[index];
   const percent = result && result.total > 0 ? Math.round(result.score / result.total * 100) : 0;
-  const answered = Object.keys(picked).length;
+  const answered = attempt ? attempt.questions.filter((item) => hasAnswer(item, picked[item.id])).length : 0;
 
   return (
     <div className="space-y-4">
@@ -226,17 +228,24 @@ export function QuizRunner({
           <Progress value={answered / attempt.questions.length * 100} label="Answered questions" />
           <div id={questionLabelId} className="quiz-prompt text-lg" dangerouslySetInnerHTML={{ __html: question.q }} />
           <div role="group" aria-labelledby={questionLabelId} className="space-y-2">
-            {question.options.map((option, optionIndex) => (
+            {"options" in question && question.kind !== "multi-select" ? question.options.map((option, optionIndex) => (
               <QuizOptionButton
                 key={optionId(question.id, optionIndex)}
                 option={option}
                 index={optionIndex}
-                selected={picked[question.id] === optionIndex}
-                state={picked[question.id] === optionIndex ? "selected" : "unselected"}
+                selected={picked[question.id]?.chosenOptionId === optionId(question.id, optionIndex)}
+                state={picked[question.id]?.chosenOptionId === optionId(question.id, optionIndex) ? "selected" : "unselected"}
                 disabled={busy}
-                onChoose={() => setPicked(previous => ({ ...previous, [question.id]: optionIndex }))}
+                onChoose={() => setPicked(previous => ({ ...previous, [question.id]: { chosenOptionId: optionId(question.id, optionIndex) } }))}
               />
-            ))}
+            )) : question.kind === "multi-select" || question.kind === "fill-blank" || question.kind === "order-lines" || question.kind === "match-output" ? (
+              <NonChoiceInput
+                question={question}
+                answer={picked[question.id]}
+                disabled={busy}
+                onChange={(next) => setPicked(previous => ({ ...previous, [question.id]: next }))}
+              />
+            ) : null}
           </div>
           <div className="flex gap-3">
             <Button variant="ghost" disabled={index === 0 || busy} onClick={() => setIndex(value => value - 1)}><ArrowLeft aria-hidden="true" className="h-4 w-4" />Back</Button>

@@ -8,6 +8,7 @@ import { COURSES, MODULES, getCourse } from "../src/content";
 import type { QuizQuestion } from "../src/content";
 import { optionId } from "../src/lib/assessment-contract";
 import { COURSE_LOCKED_MESSAGE, resolveFinalTarget } from "../src/lib/courses";
+import { selectionsFor } from "./helpers/quiz-selection";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
@@ -59,7 +60,7 @@ function keys(attemptId: string): QuizQuestion[] {
 }
 async function takeFinal(userId: number, targetId: string, correct: number) {
   const issued = await assessment.createQuizAttempt(userId, "final", targetId);
-  const selections = keys(issued.attemptId).map((q, i) => ({ questionId: q.id, chosenOptionId: optionId(q.id, i < correct ? q.answer : (q.answer + 1) % q.options.length) }));
+  const selections = selectionsFor(keys(issued.attemptId), correct);
   return { issued, result: await assessment.finalizeQuizAttempt(userId, { attemptId: issued.attemptId, selections }) };
 }
 function completeModule(userId: number, moduleId: string) {
