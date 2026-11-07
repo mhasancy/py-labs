@@ -211,5 +211,127 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "write-read",
+      "kind": "write",
+      "title": "Write then read",
+      "prompt": "<p>Write the text <code>hello file</code> to <code>notes.txt</code>, then read it back and print it.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"hello file\")\nwith open(\"notes.txt\") as f:\n    print(f.read())\n",
+      "expectedOutput": "hello file",
+      "hints": [
+        "open(\"notes.txt\", \"w\") opens for writing.",
+        "Use with so the file closes by itself.",
+        "Open it again with the default mode to read."
+      ]
+    },
+    {
+      "id": "complete-mode",
+      "kind": "complete",
+      "title": "Complete the mode",
+      "prompt": "<p>Replace <code>___</code> with the mode that reads a file, so the program prints the number of lines.</p>",
+      "starter": "with open(\"data.txt\", \"w\") as f:\n    f.write(\"a\\nb\\nc\\n\")\nwith open(\"data.txt\", \"___\") as f:\n    print(len(f.readlines()))\n",
+      "solution": "with open(\"data.txt\", \"w\") as f:\n    f.write(\"a\\nb\\nc\\n\")\nwith open(\"data.txt\", \"r\") as f:\n    print(len(f.readlines()))\n",
+      "expectedOutput": "3",
+      "hints": [
+        "One letter picks the mode.",
+        "w writes, a appends, and r reads.",
+        "\"r\""
+      ]
+    },
+    {
+      "id": "fix-append",
+      "kind": "fix",
+      "title": "Fix the overwrite",
+      "prompt": "<p>The file should end up with both lines, but the second block wipes the first. Fix the mode.</p>",
+      "starter": "with open(\"log.txt\", \"w\") as f:\n    f.write(\"one\\n\")\nwith open(\"log.txt\", \"w\") as f:\n    f.write(\"two\\n\")\nwith open(\"log.txt\") as f:\n    print(f.read().split())\n",
+      "solution": "with open(\"log.txt\", \"w\") as f:\n    f.write(\"one\\n\")\nwith open(\"log.txt\", \"a\") as f:\n    f.write(\"two\\n\")\nwith open(\"log.txt\") as f:\n    print(f.read().split())\n",
+      "expectedOutput": "['one', 'two']",
+      "hints": [
+        "w empties the file when it opens.",
+        "Which mode adds to the end?",
+        "open(\"log.txt\", \"a\")"
+      ]
+    },
+    {
+      "id": "predict-read",
+      "kind": "predict",
+      "title": "Predict the reads",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "with open(\"t.txt\", \"w\") as f:\n    f.write(\"x\\ny\\n\")\nwith open(\"t.txt\") as f:\n    print(f.readline().strip())\n    print(f.read().strip())\nwith open(\"t.txt\", \"a\") as f:\n    f.write(\"z\\n\")\nwith open(\"t.txt\") as f:\n    print(len(f.readlines()))\n",
+      "solution": "with open(\"t.txt\", \"w\") as f:\n    f.write(\"x\\ny\\n\")\nwith open(\"t.txt\") as f:\n    print(f.readline().strip())\n    print(f.read().strip())\nwith open(\"t.txt\", \"a\") as f:\n    f.write(\"z\\n\")\nwith open(\"t.txt\") as f:\n    print(len(f.readlines()))\n",
+      "expectedOutput": "x\ny\n3",
+      "hints": [
+        "readline reads one line, read reads the rest.",
+        "The file position moves forward as you read.",
+        "Append adds a third line."
+      ]
+    },
+    {
+      "id": "trace-lines",
+      "kind": "trace",
+      "title": "Trace the file",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "with open(\"n.txt\", \"w\") as f:\n    f.write(\"a\\nb\\nc\\n\")\nwith open(\"n.txt\") as f:\n    lines = f.readlines()\ncount = len(lines)\nprint(count)\n",
+      "solution": "with open(\"n.txt\", \"w\") as f:\n    f.write(\"a\\nb\\nc\\n\")\nwith open(\"n.txt\") as f:\n    lines = f.readlines()\ncount = len(lines)\nprint(count)\n",
+      "expectedOutput": "3",
+      "hints": [
+        "readlines returns a list of lines with their newline.",
+        "Each line keeps its \\n.",
+        "count is the length of that list."
+      ],
+      "trace": {
+        "columns": [
+          "lines",
+          "count"
+        ],
+        "rows": [
+          [
+            "['a\\n', 'b\\n', 'c\\n']",
+            "-"
+          ],
+          [
+            "['a\\n', 'b\\n', 'c\\n']",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "with-refactor",
+      "kind": "refactor",
+      "title": "Use with",
+      "prompt": "<p>Rewrite the code with <code>with open(</code> so the file closes by itself. The output stays the same and the code must not call <code>.close()</code>.</p>",
+      "starter": "f = open(\"r.txt\", \"w\")\nf.write(\"hi\")\nf.close()\nf = open(\"r.txt\")\nprint(f.read())\nf.close()\n",
+      "solution": "with open(\"r.txt\", \"w\") as f:\n    f.write(\"hi\")\nwith open(\"r.txt\") as f:\n    print(f.read())\n",
+      "expectedOutput": "hi",
+      "hints": [
+        "with closes the file when its block ends.",
+        "Indent the work under with.",
+        "with open(\"r.txt\", \"w\") as f:"
+      ],
+      "requires": [
+        "with open("
+      ],
+      "forbids": [
+        ".close()"
+      ]
+    },
+    {
+      "id": "upper-lines",
+      "kind": "challenge",
+      "title": "Fruit in capitals",
+      "prompt": "<p>Write <code>apple</code>, <code>banana</code> and <code>cherry</code> to <code>fruit.txt</code>, one per line. Then read the file line by line and print each line in uppercase.</p>",
+      "starter": "# Write the file, then read it line by line\n",
+      "solution": "with open(\"fruit.txt\", \"w\") as f:\n    f.write(\"apple\\nbanana\\ncherry\\n\")\nwith open(\"fruit.txt\") as f:\n    for line in f:\n        print(line.strip().upper())\n",
+      "expectedOutput": "APPLE\nBANANA\nCHERRY",
+      "hints": [
+        "Write three lines, each ending with \\n.",
+        "A file object can be looped over, one line at a time.",
+        "strip() removes the newline before you print."
+      ]
+    }
+  ]
 }

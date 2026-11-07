@@ -143,73 +143,84 @@
     },
     {
       "id": "file-handling-q11",
-      "q": "What exception is raised when trying to open a non-existent file in 'r' mode?",
-      "options": [
-        "FileExistsError",
-        "FileNotFoundError",
-        "PermissionError",
-        "EOFError"
-      ],
-      "answer": 1,
-      "explain": "Attempting to open a missing file in read mode ('r') raises a FileNotFoundError.",
+      "kind": "true-false",
       "difficulty": "easy",
-      "kind": "concept"
+      "q": "True or false: opening a file with mode <code>\"w\"</code> keeps its existing contents.",
+      "explain": "w truncates the file to empty as soon as it opens. Use a to keep the contents and add to the end.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1
     },
     {
       "id": "file-handling-q12",
-      "q": "Why is 'for line in file:' preferred over 'file.readlines()' when processing large files?",
-      "options": [
-        "file.readlines() is deprecated in Python 3",
-        "Iterating directly over file streams lines lazily in O(1) memory without buffering the entire file into a list",
-        "file.readlines() does not preserve newlines",
-        "'for line in file:' automatically parses CSV headers"
-      ],
-      "answer": 1,
-      "explain": "Iterating over the file object directly streams one line at a time into memory, preventing Out-Of-Memory errors on massive files.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which modes let you write to a file?",
+      "explain": "r only reads. w, a and x all write.",
+      "options": [
+        "\"r\"",
+        "\"w\"",
+        "\"a\"",
+        "\"x\""
+      ],
+      "answers": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "file-handling-q13",
-      "q": "What does file.tell() return?",
-      "options": [
-        "The total number of lines in the file",
-        "The current byte position cursor in the file stream",
-        "The file size in megabytes",
-        "The file encoding format"
-      ],
-      "answer": 1,
-      "explain": "file.tell() returns an integer representing the current byte position offset within the open file stream.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints hi!.",
+      "explain": "Append mode adds to the end instead of replacing the text.",
+      "code": "with open(\"a.txt\", \"w\") as f:\n    f.write(\"hi\")\nwith open(\"a.txt\", \"___\") as f:\n    f.write(\"!\")\nwith open(\"a.txt\") as f:\n    print(f.read())",
+      "accept": [
+        "a"
+      ],
+      "expectedOutput": "hi!"
     },
     {
       "id": "file-handling-q14",
-      "q": "What does file.seek(0) accomplish?",
-      "options": [
-        "Deletes the first line of the file",
-        "Resets the read/write stream cursor back to the beginning (byte 0) of the file",
-        "Closes the file handle",
-        "Flushes buffers to the physical disk"
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put these lines in order so the program prints 42.",
+      "explain": "Open for writing, write, close, then read the file back.",
+      "lines": [
+        "f = open(\"n.txt\", \"w\")",
+        "f.write(\"42\")",
+        "f.close()",
+        "print(open(\"n.txt\").read())"
       ],
-      "answer": 1,
-      "explain": "file.seek(0) repositions the file pointer back to the start of the file, allowing contents to be read or overwritten from byte 0.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "expectedOutput": "42"
     },
     {
       "id": "file-handling-q15",
-      "q": "Why should encoding='utf-8' always be explicitly passed to open() for text files?",
-      "options": [
-        "Python refuses to compile open() without an encoding argument",
-        "It ensures cross-platform consistency and prevents platform-dependent default encodings (e.g. cp1252) from causing decode errors",
-        "It speeds up file writes by 50%",
-        "It enables binary byte reading"
-      ],
-      "answer": 1,
-      "explain": "Without an explicit encoding, Python defaults to the OS-dependent system locale (which varies between Windows, Linux, and macOS), leading to decoding errors.",
+      "kind": "match-output",
       "difficulty": "hard",
-      "kind": "concept"
+      "q": "Match each snippet with the output it prints.",
+      "explain": "write returns the number of characters written, mode reports the mode string, closed is True after close, and readlines counts the lines.",
+      "pairs": [
+        {
+          "snippet": "f = open('m.txt', 'w'); print(f.write('hello'))",
+          "output": "5"
+        },
+        {
+          "snippet": "f = open('m.txt', 'w'); f.close(); print(f.closed)",
+          "output": "True"
+        },
+        {
+          "snippet": "f = open('m.txt', 'w'); print(f.mode)",
+          "output": "w"
+        },
+        {
+          "snippet": "f = open('m.txt', 'w'); f.write('a\\nb'); f.close(); print(len(open('m.txt').readlines()))",
+          "output": "2"
+        }
+      ]
     }
   ]
 }
