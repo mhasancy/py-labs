@@ -39,6 +39,33 @@ for (const theme of ["light", "dark"]) {
   });
 }
 
+/** Scrolls to the end so scroll-reveal sections finish their fade before axe measures contrast. */
+async function revealEverything(page: Page) {
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(600);
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
+for (const theme of ["light", "dark"]) {
+  test(`home has no automated WCAG2.1AA violations for a guest and a learner in ${theme} theme`, async ({ page, baseURL }, testInfo) => {
+    await page.context().addCookies([{ name: "MahadiLabs_theme", value: theme, url: baseURL! }]);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Learn Python by running it." })).toBeVisible();
+    await revealEverything(page);
+    await scan(page, testInfo);
+    // A phone must not scroll sideways on Home.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+    await signUp(page, uniqueUsername("axehome"), GOOD_PASSWORD, "Maria Garcia");
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Welcome back, Maria." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "today" })).toBeVisible();
+    await revealEverything(page);
+    await scan(page, testInfo);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
 test("playground is labelled, announces state and exposes all image alternatives", async ({ page }, testInfo) => {
   await page.goto("/playground");
   await expect(page.locator(".CodeMirror" )).toBeVisible();

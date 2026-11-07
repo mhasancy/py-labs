@@ -78,7 +78,9 @@ Navigation: top level Courses, Lab, Quiz, Leaderboard, Playground; secondary men
   Owner decisions 2026-11-07: Direction A timing (120/160/200ms), A's primitive set (no magnetic or tilt), no animation library. Merged in PR #32; tasks: [R2_TASKS.md](R2_TASKS.md).
 - [x] **R3 Shell.** Navigation, footer, page transition, layout grid.
   Shipped with THREE_COURSE_PLAN P4 in one PR; tasks and owner decisions: [P4_R3_TASKS.md](P4_R3_TASKS.md). Mobile bottom tab bar from the mockup is not built.
-- [ ] **R4 Tier 1 pages**, in this order: Home, courses, course, module, lesson, Lab, quiz, exams, leaderboard, dashboard. Each page lands with its visual test update.
+- [ ] **R4 Tier 1 pages**, in this order: Home, courses, course, module, lesson, Lab, quiz, exams, leaderboard, dashboard. Each page lands with its visual test update. One PR per page (owner decision 2026-11-07).
+  - [x] Home: [R4_HOME_TASKS.md](R4_HOME_TASKS.md).
+  - [ ] Courses, course, module, lesson, Lab, quiz, exams, leaderboard, dashboard.
 - [ ] **R5 Tier 2 pages.**
 - [ ] **R6 Tier 3 pages.**
 - [ ] **R7 Verification.** `pnpm test:a11y`, visual tests, Lighthouse on Home and lesson, reduced-motion pass, keyboard pass, mobile pass; results recorded in `docs/TESTING_EVIDENCE.md`.
