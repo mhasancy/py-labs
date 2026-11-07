@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: Redesign foundations: motion tokens and interaction primitives (R2)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/r2-foundations, cut from feat/three-courses at 62f2246.
+- **Goal:** REDESIGN_PLAN R2: motion tokens, shared interaction primitives, reduced-motion handling and tests.
+- **Files changed:** `src/app/globals.css` (motion tokens, `fx-` effect classes, reduced-motion end states), added `src/components/fx/` (`use-reduced-motion.ts`, `spotlight.tsx`, `ripple.ts`, `counter.tsx`, `reveal.tsx`, `feedback.tsx`), `tests/fx-primitives.test.tsx`, `docs/DESIGN_SYSTEM.md` (motion tokens, primitives), `docs/R2_TASKS.md`.
+- **Rationale:** Owner decisions: Direction A timing (120/160/200ms, one ease-out curve, no overshoot), Direction A's primitive set (no magnetic or tilt, which A excludes; pass/fail feedback added), and no animation library yet, since these effects need only CSS and small hooks. Effects adapt the R1 mockup code to tokens; pointer position is written through the CSSOM to stay inside the style CSP; server HTML always carries final content so nothing depends on JavaScript or motion.
+- **Risks:** No page uses the primitives yet, so browser, visual and a11y behaviour is unverified until R3/R4. The reduced-motion block now also zeroes the motion tokens, which only affects `fx-` effects. `docs/REDESIGN_PLAN.md` R2 is not ticked here because the `feat/three-courses` working copy holds uncommitted R1 edits to it.
+- **Rollback:** Revert the branch commit(s).
+- **Evidence:** [R2 foundations](TESTING_EVIDENCE.md#addendum-2026-11-07-r2-foundations-of-the-system).
+
 ## 2026-11-07: One content source (P3)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch feat/p3-one-source, cut from feat/p2-one-renderer at 9b3103f.

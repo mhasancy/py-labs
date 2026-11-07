@@ -145,8 +145,35 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `flashcard-surface`, `flashcard-perspective`, `flashcard-face-in` | Flashcard flip |
 | `terminal-window`, `terminal-titlebar`, `terminal-cursor` | Home-page terminal and the heading cursor |
 | `page-center` | Vertically centered sparse pages (sign-in, errors) |
+| `fx-spotlight`, `fx-ripple` (+ `fx-ripple-wave`), `fx-reveal`, `fx-shake`, `fx-pulse`, `fx-check-draw` | Interaction primitives; use them through `src/components/fx` (below) |
 
 `prefers-reduced-motion: reduce` shortens every animation and transition to near zero and stops the cursors blinking. A new animation needs nothing extra to respect it.
+
+### Motion tokens
+
+Direction A (Terminal Native): crisp and fast, ease-out, no overshoot. Time new effects with these instead of literal durations.
+
+| Token | Value | Use |
+|---|---|---|
+| `--motion-fast` | 120ms | Press feedback, small state flips, delays |
+| `--motion-base` | 160ms | Hover glows, colour and opacity changes |
+| `--motion-slow` | 200ms | Entrances and reveals; multiples of it for ripples, shakes, pulses and the check draw |
+| `--motion-ease` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | The only easing; no spring or overshoot curve |
+
+Reduced motion sets the three durations to 0ms and every `fx-` class to its end state.
+
+### Interaction primitives (`src/components/fx`)
+
+Client islands with no animation library. Pointer effects respond to a mouse only and show only where `(hover: hover) and (pointer: fine)`; no information is hover-only. Server HTML always contains the final content, so pages read correctly with JavaScript or motion off. Not yet used on pages: R3 and R4 adopt them.
+
+| Primitive | Does | Accessibility and motion |
+|---|---|---|
+| `Spotlight` | Card surface with a pointer-following glow and border light | Mouse only; decorative |
+| `useRipple()` + `fx-ripple` host | Click ripple from the press point | Wave is `aria-hidden`; skipped under reduced motion |
+| `Counter` | Number rolls up (600ms) to its value, then from its old value on change | Screen readers read the final value; reduced motion shows it at once |
+| `Reveal` | Fades and lifts content in when it scrolls into view | Never hides content on screen at mount, without JavaScript, or under reduced motion |
+| `TypeIn` | Types text in character by character | Screen readers read the whole text; reduced motion shows it at once |
+| `playFeedback(el, "pass" or "fail")`, `PassCheck` | Pass pulse, fail shake, self-drawing check | Apply to the result card, never the editor or terminal; skipped under reduced motion |
 
 ## Accessibility baseline
 
