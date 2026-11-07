@@ -385,5 +385,131 @@
     ]
   },
   "readingTime": 15,
-  "module": "flow"
+  "module": "flow",
+  "labTasks": [
+    {
+      "id": "remainder",
+      "kind": "write",
+      "title": "Remainder",
+      "prompt": "<p>Print the remainder when 17 is divided by 5.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "print(17 % 5)\n",
+      "expectedOutput": "2",
+      "hints": [
+        "% gives the remainder.",
+        "17 divided by 5 leaves what?",
+        "print(17 % 5)"
+      ]
+    },
+    {
+      "id": "fill-compare",
+      "kind": "complete",
+      "title": "Complete the comparison",
+      "prompt": "<p>Replace <code>___</code> so the program prints <code>True</code>.</p>",
+      "starter": "age = 18\nprint(age ___ 18)\n",
+      "solution": "age = 18\nprint(age >= 18)\n",
+      "expectedOutput": "True",
+      "hints": [
+        "Which comparison is true when equal?",
+        ">= means greater than or equal.",
+        "age >= 18"
+      ]
+    },
+    {
+      "id": "fix-equals",
+      "kind": "fix",
+      "title": "Fix the comparison",
+      "prompt": "<p>This should print <code>True</code> but a single = is an assignment, not a test. Fix it.</p>",
+      "starter": "x = 4\nprint(x = 4)\n",
+      "solution": "x = 4\nprint(x == 4)\n",
+      "expectedOutput": "True",
+      "hints": [
+        "= stores a value.",
+        "== compares two values.",
+        "print(x == 4)"
+      ]
+    },
+    {
+      "id": "predict-precedence",
+      "kind": "predict",
+      "title": "Predict the maths",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "print(2 + 3 * 4)\nprint((2 + 3) * 4)\nprint(2 ** 3)\nprint(7 // 2)\n",
+      "solution": "print(2 + 3 * 4)\nprint((2 + 3) * 4)\nprint(2 ** 3)\nprint(7 // 2)\n",
+      "expectedOutput": "14\n20\n8\n3",
+      "hints": [
+        "Multiplication happens before addition.",
+        "Brackets go first.",
+        "** is power, // drops the remainder."
+      ]
+    },
+    {
+      "id": "augmented",
+      "kind": "trace",
+      "title": "Trace the updates",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "n = 10\nn += 5\nn *= 2\nn -= 4\nprint(n)\n",
+      "solution": "n = 10\nn += 5\nn *= 2\nn -= 4\nprint(n)\n",
+      "expectedOutput": "26",
+      "hints": [
+        "+= adds to n.",
+        "*= multiplies n.",
+        "-= subtracts from n."
+      ],
+      "trace": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            "10"
+          ],
+          [
+            "15"
+          ],
+          [
+            "30"
+          ],
+          [
+            "26"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "shorter-update",
+      "kind": "refactor",
+      "title": "Use augmented assignment",
+      "prompt": "<p>Rewrite the two updates with <code>+=</code> and <code>*=</code> so the output stays the same.</p>",
+      "starter": "total = 4\ntotal = total + 6\ntotal = total * 2\nprint(total)\n",
+      "solution": "total = 4\ntotal += 6\ntotal *= 2\nprint(total)\n",
+      "expectedOutput": "20",
+      "hints": [
+        "total = total + 6 can be shortened.",
+        "Put the operator before =.",
+        "total += 6 and total *= 2"
+      ],
+      "requires": [
+        "+=",
+        "*="
+      ],
+      "forbids": [
+        "total = total"
+      ]
+    },
+    {
+      "id": "even-check",
+      "kind": "challenge",
+      "title": "Even or odd",
+      "prompt": "<p>Using one expression, print <code>True</code> if 42 is even and <code>False</code> for 7, one per line.</p>",
+      "starter": "# Print whether 42 is even, then whether 7 is even\n",
+      "solution": "print(42 % 2 == 0)\nprint(7 % 2 == 0)\n",
+      "expectedOutput": "True\nFalse",
+      "hints": [
+        "Even numbers have remainder 0 when divided by 2.",
+        "Compare the remainder with ==.",
+        "print(42 % 2 == 0)"
+      ]
+    }
+  ]
 }

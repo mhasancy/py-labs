@@ -1,5 +1,21 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P8 Foundations batch 1
+
+Run by Claude Code on `feat/p8-foundations-1` (worktree `py-labs-p6`), Windows, local only, Python 3.14.7.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 124 files, 1056 tests passed |
+| `pnpm test:security` | 24 files, 339 tests passed |
+| `pnpm test:integration` | 15 files, 133 tests passed |
+| `pnpm verify` | passed, including `validate-labs: 42 lab task(s)` and `validate-quiz-kinds: 18 code question(s)` |
+| `pnpm verify:client-secrets` | 1173 lesson secret strings absent from 64 shipped files |
+
+Scope: not run here are the browser suites, `pnpm build:cf` and `pnpm test:worker`. No teacher or editorial review of the new tasks.
+
 ## Addendum, 2026-11-07 R4 Home
 
 Run by Claude Code on `feat/r4-home` (worktree `py-labs-p6`), Windows, local only. Chromium headless shell was installed for this run (`playwright install`).

@@ -386,5 +386,135 @@
     ]
   },
   "readingTime": 15,
-  "module": "basics"
+  "module": "basics",
+  "labTasks": [
+    {
+      "id": "type-of-pi",
+      "kind": "write",
+      "title": "Print a type",
+      "prompt": "<p>Print the type of the value <code>3.14</code>. The output should be <code>&lt;class 'float'&gt;</code>.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "print(type(3.14))\n",
+      "expectedOutput": "<class 'float'>",
+      "hints": [
+        "type() tells you the type of a value.",
+        "Print what type returns.",
+        "print(type(3.14))"
+      ]
+    },
+    {
+      "id": "fill-int",
+      "kind": "complete",
+      "title": "Complete the conversion",
+      "prompt": "<p>Replace <code>___</code> so the text <code>\"7\"</code> is added to 3 as numbers and the program prints <code>10</code>.</p>",
+      "starter": "text = \"7\"\nprint(___(text) + 3)\n",
+      "solution": "text = \"7\"\nprint(int(text) + 3)\n",
+      "expectedOutput": "10",
+      "hints": [
+        "Text must become a number first.",
+        "Whole numbers use int.",
+        "int(text) + 3"
+      ]
+    },
+    {
+      "id": "fix-concat",
+      "kind": "fix",
+      "title": "Fix the join",
+      "prompt": "<p>This crashes because a number is joined to text. Fix it so it prints <code>Age: 30</code>.</p>",
+      "starter": "age = 30\nprint(\"Age: \" + age)\n",
+      "solution": "age = 30\nprint(\"Age: \" + str(age))\n",
+      "expectedOutput": "Age: 30",
+      "hints": [
+        "+ needs text on both sides here.",
+        "Convert the number with str().",
+        "print(\"Age: \" + str(age))"
+      ]
+    },
+    {
+      "id": "predict-types",
+      "kind": "predict",
+      "title": "Predict the conversions",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "print(int(\"5\") + 1)\nprint(\"5\" + \"1\")\nprint(float(2))\n",
+      "solution": "print(int(\"5\") + 1)\nprint(\"5\" + \"1\")\nprint(float(2))\n",
+      "expectedOutput": "6\n51\n2.0",
+      "hints": [
+        "int turns text into a number.",
+        "Adding two texts joins them.",
+        "float(2) is 2.0."
+      ]
+    },
+    {
+      "id": "convert",
+      "kind": "trace",
+      "title": "Trace the conversion",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "raw = \"4\"\nnumber = int(raw)\ndouble = number * 2\nprint(double)\n",
+      "solution": "raw = \"4\"\nnumber = int(raw)\ndouble = number * 2\nprint(double)\n",
+      "expectedOutput": "8",
+      "hints": [
+        "raw is text.",
+        "number is the same value as a number.",
+        "double is number times two."
+      ],
+      "trace": {
+        "columns": [
+          "raw",
+          "number",
+          "double"
+        ],
+        "rows": [
+          [
+            "'4'",
+            "-",
+            "-"
+          ],
+          [
+            "'4'",
+            "4",
+            "-"
+          ],
+          [
+            "'4'",
+            "4",
+            "8"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "round-once",
+      "kind": "refactor",
+      "title": "Round with a function",
+      "prompt": "<p>This program rounds by hand. Rewrite it with the built-in <code>round</code> so the output stays the same.</p>",
+      "starter": "value = 3.14159\nprint(int(value * 100 + 0.5) / 100)\n",
+      "solution": "value = 3.14159\nprint(round(value, 2))\n",
+      "expectedOutput": "3.14",
+      "hints": [
+        "round takes a value and digits.",
+        "Two digits after the point.",
+        "round(value, 2)"
+      ],
+      "requires": [
+        "round("
+      ],
+      "forbids": [
+        "+ 0.5"
+      ]
+    },
+    {
+      "id": "average",
+      "kind": "challenge",
+      "title": "Average of text numbers",
+      "prompt": "<p>The list holds numbers as text. Convert them and print their average, <code>Average: 4.0</code>.</p>",
+      "starter": "values = [\"2\", \"4\", \"6\"]\n# Convert, then print the average\n",
+      "solution": "values = [\"2\", \"4\", \"6\"]\ntotal = int(values[0]) + int(values[1]) + int(values[2])\nprint(\"Average:\", total / 3)\n",
+      "expectedOutput": "Average: 4.0",
+      "hints": [
+        "Convert each text with int().",
+        "Add the three numbers.",
+        "/ always gives a float."
+      ]
+    }
+  ]
 }

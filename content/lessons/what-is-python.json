@@ -377,5 +377,131 @@
     "prerequisites": []
   },
   "readingTime": 15,
-  "module": "basics"
+  "module": "basics",
+  "labTasks": [
+    {
+      "id": "hello",
+      "kind": "write",
+      "title": "Say hello",
+      "prompt": "<p>Print the text <code>Hello, Python!</code> exactly.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "print(\"Hello, Python!\")\n",
+      "expectedOutput": "Hello, Python!",
+      "hints": [
+        "print() shows text on the screen.",
+        "Text goes inside quotes.",
+        "print(\"Hello, Python!\")"
+      ]
+    },
+    {
+      "id": "fill-print",
+      "kind": "complete",
+      "title": "Complete the call",
+      "prompt": "<p>Replace <code>___</code> so the program prints <code>Python runs me</code>.</p>",
+      "starter": "message = \"Python runs me\"\n___(message)\n",
+      "solution": "message = \"Python runs me\"\nprint(message)\n",
+      "expectedOutput": "Python runs me",
+      "hints": [
+        "Which built-in function shows a value?",
+        "It is called print.",
+        "print(message)"
+      ]
+    },
+    {
+      "id": "fix-name",
+      "kind": "fix",
+      "title": "Fix the typo",
+      "prompt": "<p>This program should print <code>It works</code> but crashes. Fix it.</p>",
+      "starter": "Print(\"It works\")\n",
+      "solution": "print(\"It works\")\n",
+      "expectedOutput": "It works",
+      "hints": [
+        "Python is case sensitive.",
+        "Function names are written in lowercase.",
+        "print(\"It works\")"
+      ]
+    },
+    {
+      "id": "predict-sum",
+      "kind": "predict",
+      "title": "Number or text",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "print(2 + 3)\nprint(\"2 + 3\")\n",
+      "solution": "print(2 + 3)\nprint(\"2 + 3\")\n",
+      "expectedOutput": "5\n2 + 3",
+      "hints": [
+        "Quotes make text.",
+        "Without quotes Python calculates.",
+        "The first line is a sum, the second is text."
+      ]
+    },
+    {
+      "id": "swap-names",
+      "kind": "trace",
+      "title": "Trace the assignments",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "x = 2\ny = x + 3\nx = y\nprint(x)\n",
+      "solution": "x = 2\ny = x + 3\nx = y\nprint(x)\n",
+      "expectedOutput": "5",
+      "hints": [
+        "The first line creates x.",
+        "y is computed from x.",
+        "x = y copies y into x."
+      ],
+      "trace": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "2",
+            "-"
+          ],
+          [
+            "2",
+            "5"
+          ],
+          [
+            "5",
+            "5"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "one-print",
+      "kind": "refactor",
+      "title": "One print instead of three",
+      "prompt": "<p>These three prints work. Rewrite them as one <code>print</code> call that uses <code>sep=</code> so the output stays the same.</p>",
+      "starter": "print(\"Python\")\nprint(\"is\")\nprint(\"fun\")\n",
+      "solution": "print(\"Python\", \"is\", \"fun\", sep=\"\\n\")\n",
+      "expectedOutput": "Python\nis\nfun",
+      "hints": [
+        "print takes several values.",
+        "sep sets what goes between them.",
+        "sep=\"\\n\" puts each on its own line."
+      ],
+      "requires": [
+        "sep="
+      ],
+      "forbids": [
+        "print(\"is\")"
+      ]
+    },
+    {
+      "id": "rectangle",
+      "kind": "challenge",
+      "title": "Rectangle facts",
+      "prompt": "<p>A rectangle is 5 wide and 3 high. Print <code>Area: 15</code> and then <code>Perimeter: 16</code>, calculating both values in code.</p>",
+      "starter": "width = 5\nheight = 3\n# Print the area and the perimeter\n",
+      "solution": "width = 5\nheight = 3\nprint(\"Area:\", width * height)\nprint(\"Perimeter:\", 2 * (width + height))\n",
+      "expectedOutput": "Area: 15\nPerimeter: 16",
+      "hints": [
+        "Area is width times height.",
+        "Perimeter is 2 times (width + height).",
+        "print accepts text and numbers together."
+      ]
+    }
+  ]
 }
