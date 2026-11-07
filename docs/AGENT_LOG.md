@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: Foundations content batch 1 (P8)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p8-foundations-1, stacked on feat/r4-home (PR #37).
+- **Goal:** First P8 batch (owner chose about 5 lessons per PR): Labs and full quiz-kind coverage for what-is-python, first-program, variables-constants, data-types-conversion and operators.
+- **Files changed:** `content/lessons/<5 lessons>.json` (`labTasks`), `content/quizzes/<5 lessons>.json` (q11 to q15), `tests/content-coverage.test.ts`, `tests/assessment-security.test.ts` (one expectation), `docs/P8_FOUNDATIONS_TASKS.md`, `docs/THREE_COURSE_PLAN.md`.
+- **Rationale:** q11 to q15 in these banks were filler ("which statement best characterizes the core invariant of ..."), so replacing them keeps the bank at 15 and adds real coverage of the five new kinds. Authoring is additive, so the live legacy course keeps working. Prose trims, merges and the module move were deliberately not done; see the open question in the tasks file.
+- **Risks:** The five lessons' quiz revisions changed, so their review rows become historical. what-is-python is the first lesson in the course, so every module or final exam that samples it can now show the new kinds. Task quality was checked by running code, not by a teacher's review; wording and difficulty ordering need an editorial pass. Validation ran on Python 3.14 while the spec targets 3.12.
+- **Rollback:** revert the PR.
+- **Evidence:** [P8 batch 1](TESTING_EVIDENCE.md#addendum-2026-11-07-p8-foundations-batch-1).
+
 ## 2026-11-07: Home page in Direction A (R4, page 1 of 10)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/r4-home, stacked on feat/p7-quiz-kinds (PR #36).

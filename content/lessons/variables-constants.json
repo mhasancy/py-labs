@@ -384,5 +384,145 @@
     ]
   },
   "readingTime": 15,
-  "module": "basics"
+  "module": "basics",
+  "labTasks": [
+    {
+      "id": "store-age",
+      "kind": "write",
+      "title": "Store and print",
+      "prompt": "<p>Create a variable <code>age</code> set to <code>12</code> and print it.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "age = 12\nprint(age)\n",
+      "expectedOutput": "12",
+      "hints": [
+        "Use = to give a name a value.",
+        "Then print the name.",
+        "age = 12 then print(age)"
+      ]
+    },
+    {
+      "id": "fill-update",
+      "kind": "complete",
+      "title": "Complete the update",
+      "prompt": "<p>Replace <code>___</code> so the score ends at <code>15</code>.</p>",
+      "starter": "score = 10\nscore = ___ + 5\nprint(score)\n",
+      "solution": "score = 10\nscore = score + 5\nprint(score)\n",
+      "expectedOutput": "15",
+      "hints": [
+        "You can use the old value to make the new one.",
+        "Which name holds 10?",
+        "score = score + 5"
+      ]
+    },
+    {
+      "id": "fix-name-error",
+      "kind": "fix",
+      "title": "Fix the name",
+      "prompt": "<p>This program should print <code>Kim</code> but fails. Fix it.</p>",
+      "starter": "user_name = \"Kim\"\nprint(username)\n",
+      "solution": "user_name = \"Kim\"\nprint(user_name)\n",
+      "expectedOutput": "Kim",
+      "hints": [
+        "Names must match exactly.",
+        "Compare the underscore in both lines.",
+        "print(user_name)"
+      ]
+    },
+    {
+      "id": "predict-copy",
+      "kind": "predict",
+      "title": "Copies",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "a = 5\nb = a\na = 9\nprint(a)\nprint(b)\n",
+      "solution": "a = 5\nb = a\na = 9\nprint(a)\nprint(b)\n",
+      "expectedOutput": "9\n5",
+      "hints": [
+        "b gets the value a has at that moment.",
+        "Changing a later does not change b.",
+        "b stays 5."
+      ]
+    },
+    {
+      "id": "swap",
+      "kind": "trace",
+      "title": "Trace a swap",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "a = 1\nb = 2\ntemp = a\na = b\nb = temp\nprint(a, b)\n",
+      "solution": "a = 1\nb = 2\ntemp = a\na = b\nb = temp\nprint(a, b)\n",
+      "expectedOutput": "2 1",
+      "hints": [
+        "temp holds a safe copy of a.",
+        "a takes the value of b.",
+        "b takes the saved value."
+      ],
+      "trace": {
+        "columns": [
+          "a",
+          "b",
+          "temp"
+        ],
+        "rows": [
+          [
+            "1",
+            "-",
+            "-"
+          ],
+          [
+            "1",
+            "2",
+            "-"
+          ],
+          [
+            "1",
+            "2",
+            "1"
+          ],
+          [
+            "2",
+            "2",
+            "1"
+          ],
+          [
+            "2",
+            "1",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "swap-pythonic",
+      "kind": "refactor",
+      "title": "Swap in one line",
+      "prompt": "<p>This swap uses a helper variable. Rewrite it with tuple swapping (<code>a, b = b, a</code>) so the output stays the same.</p>",
+      "starter": "a = 1\nb = 2\ntemp = a\na = b\nb = temp\nprint(a, b)\n",
+      "solution": "a = 1\nb = 2\na, b = b, a\nprint(a, b)\n",
+      "expectedOutput": "2 1",
+      "hints": [
+        "Python can assign two names at once.",
+        "Put the new values on the right side.",
+        "a, b = b, a"
+      ],
+      "requires": [
+        "a, b = b, a"
+      ],
+      "forbids": [
+        "temp"
+      ]
+    },
+    {
+      "id": "price-total",
+      "kind": "challenge",
+      "title": "Price with tax",
+      "prompt": "<p>A book costs 20 and tax is 10 percent. Use variables to print <code>Total: 22.0</code>.</p>",
+      "starter": "price = 20\ntax_rate = 0.10\n# Print the total\n",
+      "solution": "price = 20\ntax_rate = 0.10\ntotal = price + price * tax_rate\nprint(\"Total:\", total)\n",
+      "expectedOutput": "Total: 22.0",
+      "hints": [
+        "Tax is price times rate.",
+        "Add it to the price.",
+        "print(\"Total:\", total)"
+      ]
+    }
+  ]
 }

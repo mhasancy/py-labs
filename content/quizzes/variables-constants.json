@@ -143,73 +143,83 @@
     },
     {
       "id": "variables-constants-q11",
-      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>2nd_place = 5</code> is a valid variable assignment.",
+      "explain": "A variable name cannot start with a digit.",
       "options": [
-        "Valid conceptual rule for variables-constants (Option A)",
-        "Alternative rule for variables-constants (Option B)",
-        "Secondary property of variables-constants (Option C)",
-        "Standard behavior in variables-constants (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "variables-constants-q12",
-      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
-      "options": [
-        "Valid conceptual rule for variables-constants (Option A)",
-        "Alternative rule for variables-constants (Option B)",
-        "Secondary property of variables-constants (Option C)",
-        "Standard behavior in variables-constants (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which of these are valid variable names?",
+      "explain": "Names may contain letters, digits and underscores, but cannot start with a digit or contain spaces or hyphens.",
+      "options": [
+        "total_score",
+        "_hidden",
+        "my-score",
+        "9lives"
+      ],
+      "answers": [
+        0,
+        1
+      ]
     },
     {
       "id": "variables-constants-q13",
-      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
-      "options": [
-        "Valid conceptual rule for variables-constants (Option A)",
-        "Alternative rule for variables-constants (Option B)",
-        "Secondary property of variables-constants (Option C)",
-        "Standard behavior in variables-constants (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints 8.",
+      "explain": "count + 3 is 5 + 3, which is 8.",
+      "code": "count = 5\nprint(count + ___)",
+      "accept": [
+        "3"
+      ],
+      "expectedOutput": "8"
     },
     {
       "id": "variables-constants-q14",
-      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
-      "options": [
-        "Valid conceptual rule for variables-constants (Option A)",
-        "Alternative rule for variables-constants (Option B)",
-        "Secondary property of variables-constants (Option C)",
-        "Standard behavior in variables-constants (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 12.",
+      "explain": "Create both names, combine them, then print the result.",
+      "lines": [
+        "width = 3",
+        "height = 4",
+        "area = width * height",
+        "print(area)"
+      ],
+      "expectedOutput": "12"
     },
     {
       "id": "variables-constants-q15",
-      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
-      "options": [
-        "Valid conceptual rule for variables-constants (Option A)",
-        "Alternative rule for variables-constants (Option B)",
-        "Secondary property of variables-constants (Option C)",
-        "Standard behavior in variables-constants (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "Assignments copy values; reassigning one name does not change another that already took its value.",
+      "pairs": [
+        {
+          "snippet": "x = 1\nx = x + 1\nprint(x)",
+          "output": "2"
+        },
+        {
+          "snippet": "x = 1\ny = x\nx = 5\nprint(y)",
+          "output": "1"
+        },
+        {
+          "snippet": "x = y = 3\nprint(x + y)",
+          "output": "6"
+        },
+        {
+          "snippet": "x = \"a\"\nx = x * 3\nprint(x)",
+          "output": "aaa"
+        }
+      ]
     }
   ]
 }

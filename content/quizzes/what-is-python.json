@@ -143,73 +143,83 @@
     },
     {
       "id": "what-is-python-q11",
-      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: Python needs to be turned into a separate program file before it can run.",
+      "explain": "Python is run by an interpreter that reads your code directly, so no separate build step is needed.",
       "options": [
-        "Valid conceptual rule for what-is-python (Option A)",
-        "Alternative rule for what-is-python (Option B)",
-        "Secondary property of what-is-python (Option C)",
-        "Standard behavior in what-is-python (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "what-is-python-q12",
-      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
-      "options": [
-        "Valid conceptual rule for what-is-python (Option A)",
-        "Alternative rule for what-is-python (Option B)",
-        "Secondary property of what-is-python (Option C)",
-        "Standard behavior in what-is-python (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which of these lines print the word <code>Hi</code> on its own line?",
+      "explain": "Strings may use single or double quotes. Without quotes Hi is a name, and without print nothing is shown.",
+      "options": [
+        "print(\"Hi\")",
+        "print('Hi')",
+        "print(Hi)",
+        "\"Hi\""
+      ],
+      "answers": [
+        0,
+        1
+      ]
     },
     {
       "id": "what-is-python-q13",
-      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
-      "options": [
-        "Valid conceptual rule for what-is-python (Option A)",
-        "Alternative rule for what-is-python (Option B)",
-        "Secondary property of what-is-python (Option C)",
-        "Standard behavior in what-is-python (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints 7.",
+      "explain": "Python calculates 3 + 4 before printing the result.",
+      "code": "print(3 + ___)",
+      "accept": [
+        "4"
+      ],
+      "expectedOutput": "7"
     },
     {
       "id": "what-is-python-q14",
-      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
-      "options": [
-        "Valid conceptual rule for what-is-python (Option A)",
-        "Alternative rule for what-is-python (Option B)",
-        "Secondary property of what-is-python (Option C)",
-        "Standard behavior in what-is-python (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 10.",
+      "explain": "A name must be given a value before it is used, and printing comes last.",
+      "lines": [
+        "a = 4",
+        "b = 6",
+        "total = a + b",
+        "print(total)"
+      ],
+      "expectedOutput": "10"
     },
     {
       "id": "what-is-python-q15",
-      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
-      "options": [
-        "Valid conceptual rule for what-is-python (Option A)",
-        "Alternative rule for what-is-python (Option B)",
-        "Secondary property of what-is-python (Option C)",
-        "Standard behavior in what-is-python (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "Quotes make text, so the sum in quotes is printed as written. Multiplying text repeats it.",
+      "pairs": [
+        {
+          "snippet": "print(2 + 2)",
+          "output": "4"
+        },
+        {
+          "snippet": "print(\"2 + 2\")",
+          "output": "2 + 2"
+        },
+        {
+          "snippet": "print(\"ab\" * 2)",
+          "output": "abab"
+        },
+        {
+          "snippet": "print(10 - 3)",
+          "output": "7"
+        }
+      ]
     }
   ]
 }
