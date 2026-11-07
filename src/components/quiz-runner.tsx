@@ -7,6 +7,7 @@ import { withTimeout } from "@/lib/with-timeout";
 import { QuizOptionButton, QuizReview, QuizXpAward } from "@/components/quiz";
 import { Button, ButtonLink, Card, Progress, Badge } from "@/components/ui";
 import { optionId, FINAL_PASS_RATIO } from "@/lib/assessment-contract";
+import { xpRuleSummary } from "@/lib/xp/contracts";
 import { emitXpToast } from "@/components/xp-toast";
 import { lessonHref } from "@/lib/lesson-url";
 import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion } from "@/lib/assessment-contract";
@@ -177,10 +178,8 @@ export function QuizRunner({
           <h2 className="text-xl font-semibold">{title}</h2>
           <p>{questions.length} questions. You have 15 seconds per question. Answers and explanations appear after final submission.</p>
           <p className="text-xs text-muted-foreground">
-            Scoring: <span className="font-medium text-success-text">+2 XP correct</span>,{" "}
-            <span className="font-medium text-danger-text">-2 XP incorrect</span>,{" "}
-            <span className="font-medium text-primary-text">+10 XP perfect bonus</span>.{" "}
-            XP is awarded only on your first completed attempt; retakes earn nothing.
+            {/* Placement targets end in ":placement" (see PLACEMENT_SUFFIX in lib/courses). */}
+            {xpRuleSummary(scope, targetId.endsWith(":placement"))}
           </p>
           {best ? (
             <div className="mt-2 space-y-1">
@@ -190,14 +189,10 @@ export function QuizRunner({
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground">
-                You have already completed this quiz. Retakes are for practice without re-awarding XP.
+                You have already completed this quiz. Retakes earn XP only when you beat your best result.
               </p>
             </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Earn XP on your first completed attempt.
-            </p>
-          )}
+          ) : null}
           <Button onClick={start} disabled={busy || questions.length === 0} data-testid="button-start-quiz">
             <Play aria-hidden="true" className="h-4 w-4" />
             {busy ? "Preparing…" : best ? "Retake quiz for practice" : "Start quiz"}

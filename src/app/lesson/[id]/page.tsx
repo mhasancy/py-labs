@@ -160,9 +160,8 @@ export default async function LessonPage({
           lessonTitle={lesson.title}
           moduleId={courseModule.id}
           signedIn={Boolean(user)}
-          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercise={lesson.exercise ? clientExercise(lesson.exercise) : undefined}
           exercisePassed={Boolean(exerciseState?.passed)}
-          exerciseEarnedXp={exerciseState?.xpEarned}
           exerciseInitialStatus={exerciseState?.status}
           questions={lesson.quiz.map(publicQuestion)}
           quizBest={

@@ -2,54 +2,33 @@
  * Contracts, constants, and validation rules for the unified XP service.
  */
 
-export const ONE_TIME_REWARDS = {
-  FIRST_BOOKMARK: "first_bookmark",
-  FIRST_BOOKMARKS_VISIT: "first_bookmarks_visit",
-  FIRST_XP_TRACKER: "first_xp_tracker",
-  FIRST_NOTE: "first_note",
-  FIRST_FILE_UPLOAD: "first_file_upload",
-  FIRST_PLAYGROUND: "first_playground",
-  FIRST_GOAL: "first_goal",
-  FIRST_REFERENCE: "first_reference",
-  FIRST_PRIVACY: "first_privacy",
-  FIRST_TERMS: "first_terms",
-  ACTION_SECURITY_QUESTIONS: "action_security_questions",
-  ACTION_GOOGLE_LOGIN: "action_google_login",
-  ACTION_PHONE_VERIFIED: "action_phone_verified",
+/**
+ * XP rules (XP_SEASONS_PLAN section 3). Awards are written as xp_ledger rows
+ * (migration 0030) by src/lib/xp/service.ts and src/lib/assessment.ts. Lab
+ * tasks, streaks, achievements and placement exams earn no XP.
+ */
+export const XP_RULES = {
+  /** Completing a lesson, once per lesson. */
+  lesson: 5,
+  /** Per correct answer on a lesson quiz, paid only for improving the best score. */
+  quizPerCorrect: 2,
+  /** First perfect lesson quiz, once per lesson. */
+  quizPerfect: 6,
+  /** Passing a module exam (80% or more), once per module. */
+  examPass: 40,
+  /** First perfect module exam, once per module. */
+  examPerfect: 20,
+  /** Passing a course final (80% or more), once per course. */
+  finalPass: 150,
 } as const;
 
-export type OneTimeRewardKey = typeof ONE_TIME_REWARDS[keyof typeof ONE_TIME_REWARDS];
-
-export const XP_VALUES = {
-  ONE_TIME_REWARD: 5,
-  NOTIFICATION_VIEW: 2,
-  LESSON_COMPLETION: 5,
-  PROJECT_COMPLETION: 10,
-  // Quiz awards live in the atomic finalization statement (assessment.ts:
-  // first completed attempt only, +2 per correct, -2 per incorrect floored
-  // at zero, +10 first perfect) and reach user_learning_stats.xp through the
-  // migration 0024 receipt trigger, so no QUIZ_* keys belong here.
-  ACCOUNT_ACTION: 10,
-  MEANINGFUL_NAME_REWARD: 20,
-  NON_MEANINGFUL_NAME_PENALTY: -20,
-  DAILY_NAME_PENALTY: -5,
-} as const;
-
-/** Calculates completion XP: +10 XP for projects, +5 XP for regular lessons. */
-export function lessonCompletionXp(lessonId: string): number {
-  return lessonId.startsWith("project-")
-    ? XP_VALUES.PROJECT_COMPLETION
-    : XP_VALUES.LESSON_COMPLETION;
+/** One-line XP rule for an assessment, shown before it starts. */
+export function xpRuleSummary(scope: "lesson" | "module" | "final", placement = false): string {
+  if (scope === "lesson") return `+${XP_RULES.quizPerCorrect} XP for each correct answer above your best score, and +${XP_RULES.quizPerfect} XP the first time you score 100%. Retakes earn only the improvement.`;
+  if (scope === "module") return `+${XP_RULES.examPass} XP the first time you pass (80% or more), and +${XP_RULES.examPerfect} XP the first time you score 100%.`;
+  if (placement) return "Placement exams earn no XP. Passing unlocks the next course.";
+  return `+${XP_RULES.finalPass} XP and your certificate the first time you pass (80% or more).`;
 }
-
-export type ExerciseDifficulty = "easy" | "medium" | "hard" | "very_hard";
-
-export const EXERCISE_BASE_XP: Record<ExerciseDifficulty, number> = {
-  easy: 5,
-  medium: 10,
-  hard: 15,
-  very_hard: 20,
-};
 
 const KNOWN_REAL_NAMES = new Set([
   // Bengali / South Asian given names & surnames
@@ -847,30 +826,6 @@ export function isMeaningfulName(name: string): boolean {
 export type ExerciseSubmissionResult = {
   exerciseId: string;
   status: "solved" | "solution_revealed" | "unsolved";
-  xpAwarded: number;
-  availableXp: number;
   hintsUsed: number;
   alreadySolved: boolean;
 };
-
-/**
- * Calculates the XP penalty per hint based on proportional scaling:
- * Math.max(1, Math.round(startingXp * 0.10)) (10% of starting XP, minimum 1 XP).
- */
-export function calculateHintPenalty(startingXp: number): number {
-  return Math.max(1, Math.round(startingXp * 0.1));
-}
-
-/**
- * Calculates available XP for an exercise based on hints used and solution revelation.
- * Floor at 0.
- */
-export function calculateExerciseAvailableXp(
-  startingXp: number,
-  hintsUsed: number,
-  solutionRevealed = false,
-): number {
-  if (solutionRevealed) return 0;
-  const penaltyPerHint = calculateHintPenalty(startingXp);
-  return Math.max(0, startingXp - hintsUsed * penaltyPerHint);
-}

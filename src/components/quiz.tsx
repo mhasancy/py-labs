@@ -13,7 +13,7 @@ import {
   Play,
 } from "lucide-react";
 import { Button, ButtonLink, Badge, Progress } from "@/components/ui";
-import { XP } from "@/lib/scoring";
+import { XP_RULES, xpRuleSummary } from "@/lib/xp/contracts";
 import type { QuizQuestion } from "@/content";
 
 export type QuizAnswer = {
@@ -183,7 +183,7 @@ export function QuizXpAward({ earnedXp, guest = false }: { earnedXp: number | nu
         {earnedXp === null ? "XP award unavailable" : earnedXp > 0 ? `+${earnedXp} XP earned` : earnedXp < 0 ? `${earnedXp} XP` : "+0 XP earned"}
       </Badge>
       <span className="text-xs text-muted-foreground">
-        {guest ? "Guest practice awards no XP. Sign in and complete an assessment to earn XP." : earnedXp === null ? "This older attempt has no recorded XP award. Your saved total is unchanged." : earnedXp > 0 ? "Added to your saved XP for this attempt." : earnedXp < 0 ? "XP deducted based on incorrect answers." : "No additional XP. Only an improved best result earns more or retakes are for practice."}
+        {guest ? "Guest practice awards no XP. Sign in and complete an assessment to earn XP." : earnedXp === null ? "This older attempt has no recorded XP award. Your saved total is unchanged." : earnedXp > 0 ? "Added to your saved XP for this attempt." : earnedXp < 0 ? "XP deducted based on incorrect answers." : "No additional XP. Only beating your best result earns more."}
       </span>
     </div>
   );
@@ -279,10 +279,7 @@ export function Quiz({
             : "You get instant feedback per question."}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Scoring: <span className="font-medium text-success-text">+2 XP correct</span>,{" "}
-          <span className="font-medium text-danger-text">-2 XP incorrect</span>,{" "}
-          <span className="font-medium text-primary-text">+10 XP perfect bonus</span>.{" "}
-          XP is awarded only on your first completed attempt.
+          {xpRuleSummary("lesson")}
         </p>
         {best ? (
           <div className="mt-2 space-y-1">
@@ -293,16 +290,16 @@ export function Quiz({
               </span>
             </p>
             <p className="text-xs text-muted-foreground">
-              You have already completed this quiz. XP was awarded on your first attempt; retakes are for practice only.
+              You have already completed this quiz. Retakes earn XP only when you beat your best score.
             </p>
           </div>
         ) : (
           <p className="mt-1 text-xs text-muted-foreground">
             Sign in to earn up to{" "}
             <span className="font-semibold text-primary-text">
-              +{Math.max(0, questions.length * XP.quizCorrect - questions.length * XP.quizIncorrect) + XP.perfectQuizBonus} XP
+              +{questions.length * XP_RULES.quizPerCorrect + XP_RULES.quizPerfect} XP
             </span>{" "}
-            on your first completed attempt.
+            on this quiz.
           </p>
         )}
         <Button

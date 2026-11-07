@@ -70,6 +70,16 @@ beforeAll(async () => {
     )
     .run(adminUser.id, now, now);
 
+  // XP comes only from the ledger (migration 0030), so award the lesson explicitly.
+  for (const user of [learnerOne, adminUser]) {
+    sqlite
+      .prepare(
+        `INSERT INTO xp_ledger (user_id, amount, source, target_id, idempotency_key, created_at)
+         VALUES (?, 5, 'lesson', 'm1-01', ?, ?)`,
+      )
+      .run(user.id, `lesson:${user.id}:m1-01`, now);
+  }
+
   queries = await import("@/lib/queries");
 });
 

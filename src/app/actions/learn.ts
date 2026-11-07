@@ -30,19 +30,14 @@ import {
   moduleForLesson,
 } from "@/content";
 import {
-  awardOneTimeReward,
   recordExerciseAttempt,
   recordExerciseHintReveal,
   recordExerciseSolutionReveal,
 } from "@/lib/xp/service";
-import { exerciseDifficulty, findExercise, labModule } from "@/lib/exercise-projection";
+import { findExercise, labModule } from "@/lib/exercise-projection";
 import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
 import { COURSE_LOCKED_MESSAGE } from "@/lib/courses";
 import { courseUnlocked } from "@/db/queries/certificates";
-import {
-  ONE_TIME_REWARDS,
-  type OneTimeRewardKey,
-} from "@/lib/xp/contracts";
 
 const GUEST = "Sign in to save this to your progress.";
 
@@ -65,7 +60,7 @@ export async function touchLesson(
   return { ok: true, data: { ...snapshot, xpAwarded } };
 }
 
-export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string; earnedXp?: number }>> {
+export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -88,11 +83,9 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     if (lockedBy && !await lessonsAndQuizzesComplete(me.id, lockedBy.lessons.map((lesson) => lesson.id))) {
       return { ok: false, message: LAB_LOCKED_MESSAGE };
     }
-    // recordPractice validates the payload shape and exercise id first. The
-    // difficulty (and so the XP value) is curriculum-owned; any client value is
-    // ignored, and hint/solution reveals recorded by the server still apply.
+    // recordPractice validates the payload shape and exercise id first. Lab
+    // tasks earn no XP; hint/solution reveals recorded by the server still apply.
     await recordPractice(me.id, input);
-    const difficulty = exerciseDifficulty(raw.lessonId);
     const exercise = await findExercise(raw.lessonId);
     const passed = Boolean(exercise && exercise.expectedOutput !== undefined && raw.reportedOutput?.trim() === exercise.expectedOutput.trim());
 
@@ -102,16 +95,13 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
       solutionViewed: Boolean(raw.solutionViewed),
       code: raw.code,
       passed,
-      difficulty,
     });
 
     const snapshot = await progressSnapshot(me.id);
     return {
       ok: true,
-      data: { ...snapshot, xpAwarded: 0, status: xpResult.status, earnedXp: xpResult.xpAwarded },
-      message: xpResult.xpAwarded > 0
-        ? `Practice complete! +${xpResult.xpAwarded} XP earned.`
-        : xpResult.alreadySolved
+      data: { ...snapshot, xpAwarded: 0, status: xpResult.status },
+      message: xpResult.alreadySolved
         ? "Practice saved. Already completed."
         : "Practice saved.",
     };
@@ -179,35 +169,6 @@ export async function revealFlashcardAnswer(
   return { ok: true, data: { answer: question.options[question.answer], explain: question.explain } };
 }
 
-export async function recordPageVisit(
-  rewardKey:
-    | "first_playground"
-    | "first_reference"
-    | "first_privacy"
-    | "first_terms"
-    | "first_bookmarks_visit"
-    | "first_xp_tracker",
-): Promise<ActionResult<{ awarded: boolean; xpAwarded: number }>> {
-  const me = await currentUser();
-  if (!me) return { ok: false, message: GUEST };
-  const validKeys: Record<string, OneTimeRewardKey> = {
-    first_playground: ONE_TIME_REWARDS.FIRST_PLAYGROUND,
-    first_reference: ONE_TIME_REWARDS.FIRST_REFERENCE,
-    first_privacy: ONE_TIME_REWARDS.FIRST_PRIVACY,
-    first_terms: ONE_TIME_REWARDS.FIRST_TERMS,
-    first_bookmarks_visit: ONE_TIME_REWARDS.FIRST_BOOKMARKS_VISIT,
-    first_xp_tracker: ONE_TIME_REWARDS.FIRST_XP_TRACKER,
-  };
-  const key = validKeys[rewardKey];
-  if (!key) return { ok: false, message: "Invalid reward key" };
-  const res = await awardOneTimeReward(me.id, key, 5);
-  if (res.awarded) {
-    revalidatePath("/dashboard");
-    revalidatePath("/leaderboard");
-  }
-  return { ok: true, data: res };
-}
-
 /** Compatibility action name; the old client-score payload is rejected. */
 export async function submitQuiz(input: unknown): Promise<ActionResult<AssessmentResult>> {
   return submitIssuedQuiz(input);
@@ -235,7 +196,7 @@ export async function submitReview(input: unknown): Promise<ActionResult<{ corre
 export async function updateNote(
   lessonId: string,
   body: string,
-): Promise<ActionResult<{ xpAwarded?: number }>> {
+): Promise<ActionResult> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -243,20 +204,15 @@ export async function updateNote(
     return { ok: false, message: "Notes are capped at 8,000 characters." };
 
   await saveNote(me.id, lessonId, body);
-  let xpAwarded = 0;
-  if (body.trim().length >= 3) {
-    const res = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_NOTE, 5);
-    xpAwarded = res.xpAwarded;
-  }
   await syncAchievements(me.id);
   revalidatePath("/notes");
-  return { ok: true, data: { xpAwarded } };
+  return { ok: true };
 }
 
 export async function toggleSaved(
   kind: BookmarkKind,
   targetId: string,
-): Promise<ActionResult<{ saved: boolean; xpAwarded?: number }>> {
+): Promise<ActionResult<{ saved: boolean }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -264,28 +220,22 @@ export async function toggleSaved(
   const parsed = z.object({ kind: z.enum(["lesson", "reference", "cheatsheet"]), targetId: z.string().min(1).max(100) }).safeParse({kind, targetId});
   if (!parsed.success || !(kind === "lesson" ? getLesson(targetId) : kind === "reference" ? getReferenceEntry(targetId) : getCheatSheet(targetId))) return { ok: false, message: "Unknown saved item." };
   const saved = await toggleBookmark(me.id, kind, targetId);
-  let xpAwarded = 0;
-  if (saved) {
-    const reward = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_BOOKMARK, 5);
-    xpAwarded = reward.xpAwarded;
-  }
   revalidatePath("/bookmarks");
   revalidatePath("/saved");
   revalidatePath("/dashboard");
-  return { ok: true, data: { saved, xpAwarded } };
+  return { ok: true, data: { saved } };
 }
 
-export async function updateDailyGoal(goal: number): Promise<ActionResult<{ xpAwarded?: number }>> {
+export async function updateDailyGoal(goal: number): Promise<ActionResult> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
 
   if (!Number.isInteger(goal) || goal < 1 || goal > 10) return { ok: false, message: "Choose a daily goal from 1 to 10." };
   await setDailyGoal(me.id, goal);
-  const reward = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_GOAL, 5, "Daily goal set");
   revalidatePath("/dashboard");
   revalidatePath("/account");
-  return { ok: true, data: { xpAwarded: reward.xpAwarded } };
+  return { ok: true };
 }
 
 /**

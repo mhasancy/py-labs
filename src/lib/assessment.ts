@@ -1,12 +1,16 @@
 import "server-only";
 import { z } from "zod";
-import { rawAll, rawGet, rawRun } from "@/db/client";
+import { rawAll, rawBatch, rawGet, rawRun, type RawStatement } from "@/db/client";
 import { resolveFinalTarget } from "@/lib/courses";
-import { LESSONS, MODULE_EXAM_SIZE, FINAL_EXAM_SIZE, courseQuestions, getModule, loadLesson, moduleQuestions, sampleQuestions, MODULES } from "@/content";
+import { LESSONS, MODULE_EXAM_SIZE, FINAL_EXAM_SIZE, courseQuestions, getModule, loadLesson, moduleForLesson, moduleQuestions, sampleQuestions, MODULES } from "@/content";
 import type { QuizQuestion } from "@/content";
-import { publicQuestion, optionId, quizSubmissionSchema } from "@/lib/assessment-contract";
+import { FINAL_PASS_RATIO, publicQuestion, optionId, quizSubmissionSchema } from "@/lib/assessment-contract";
+import { seasonAt } from "@/lib/seasons";
+import { XP_RULES } from "@/lib/xp/contracts";
 import type { AssessmentScope, IssuedAssessment, AssessmentResult, QuizSubmission } from "@/lib/assessment-contract";
 import { MASTERED_BOX, schedule } from "@/lib/review";
+/** The shared 80% pass bar as an exact integer percentage for SQL. */
+const PASS_PERCENT = Math.round(FINAL_PASS_RATIO * 100);
 
 const issueSchema = z.object({scope:z.enum(["lesson","module","final"]),targetId:z.string().min(1).max(100)}).strict();
 /**
@@ -86,29 +90,21 @@ export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<A
   if (existing) return {...existing,scope:issued.scope,targetId:issued.target_id};
   const stamp = Date.now();
   if (issued.expires_at <= stamp) throw new AssessmentError("This attempt expired. Start a fresh attempt.");
-  // Snapshot keys remain authoritative across curriculum deployments. Record the
-  // exact award in the same statement, before summary triggers advance this
-  // target's best-score statistics and add the receipt to the XP total
-  // (migration 0024). The PK join cannot sweep history or confuse another
-  // target's concurrent XP with this attempt's award.
-  //
-  // Policy: XP is awarded once, on the learner's first completed attempt for
-  // this scope/target, +2 per correct, -2 per incorrect (floored at zero),
-  // plus +10 when the attempt is perfect. Later attempts earn nothing.
-  // learning_quiz_best.attempts counts committed verified attempts only, so
-  // the second of two concurrent finalizations sees attempts >= 1 and the
-  // first-attempt award can never be claimed twice.
-  await rawRun(`INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at,verified,issued_attempt_id,xp_earned)
-    SELECT a.user_id,a.scope,a.target_id,?,?,?,?,?,1,a.id,
-      CASE WHEN COALESCE(b.attempts,0)=0 THEN
-        MAX(2*(2*?-?),0)
-        + CASE WHEN ?=? THEN 10 ELSE 0 END
-      ELSE 0 END
+  // Snapshot keys remain authoritative across curriculum deployments. XP is
+  // written as xp_ledger rows in the same atomic batch as the attempt, before
+  // the attempt's summary trigger advances learning_quiz_best, so "previous
+  // best" below never includes this attempt. Each award re-checks the issued
+  // attempt is still open; a concurrent second finalization finds it closed
+  // (or the idempotency key taken) and awards nothing.
+  await rawBatch([
+    ...quizAwards(userId,issued,scored.score,scored.total,stamp),
+    {sql:`INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at,verified,issued_attempt_id)
+    SELECT a.user_id,a.scope,a.target_id,?,?,?,?,?,1,a.id
     FROM issued_assessment_attempts a
-    LEFT JOIN learning_quiz_best b ON b.user_id=a.user_id AND b.scope=a.scope AND b.target_id=a.target_id
     WHERE a.id=? AND a.user_id=? AND a.finalized_at IS NULL AND a.expires_at>?
-    ON CONFLICT(issued_attempt_id) DO NOTHING`,scored.score,scored.total,Math.floor((stamp-issued.created_at)/1000),JSON.stringify(scored.answers),stamp,
-    scored.score,scored.total,scored.score,scored.total,issued.id,userId,stamp);
+    ON CONFLICT(issued_attempt_id) DO NOTHING`,params:[scored.score,scored.total,Math.floor((stamp-issued.created_at)/1000),JSON.stringify(scored.answers),stamp,
+    issued.id,userId,stamp]},
+  ]);
 
   // The trigger queues lesson-scope mistakes; module and final exams need this.
   if (issued.scope !== "lesson") await queueExamReviewCards(userId,scored.answers);
@@ -116,8 +112,49 @@ export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<A
   if (!result) throw new AssessmentError("This attempt could not be finalized. Start a fresh attempt.");
   return {...result,scope:issued.scope,targetId:issued.target_id};
 }
+/**
+ * XP rules (XP_SEASONS_PLAN section 3) as ledger inserts. "Previous best" is
+ * learning_quiz_best, which includes attempts made before the ledger, so a
+ * score, pass or perfect reached earlier is never paid again. Lesson quizzes
+ * pay 2 XP per correct answer above the previous best; placement exams pay 0.
+ */
+function quizAwards(userId:number,issued:IssuedRow,score:number,total:number,stamp:number):RawStatement[] {
+  const final = issued.scope === "final" ? resolveFinalTarget(issued.target_id) : undefined;
+  const courseId = issued.scope === "lesson" ? moduleForLesson(issued.target_id)?.course
+    : issued.scope === "module" ? getModule(issued.target_id)?.course
+    : final && !final.placement ? final.course.id : undefined;
+  if (!courseId) return [];
+  const season = seasonAt(stamp).id;
+  const passes = score*100 >= total*PASS_PERCENT;
+  const notPassedBefore = "(b.best_score IS NULL OR b.best_score*100 < b.total*?)";
+  const award = (source:string,amountSql:string,amountParams:unknown[],key:string,condition:string,conditionParams:unknown[]=[]):RawStatement => ({
+    sql:`INSERT INTO xp_ledger(user_id,amount,source,target_id,course_id,season_id,attempt_id,idempotency_key,created_at)
+      SELECT a.user_id,${amountSql},?,a.target_id,?,?,a.id,?,?
+      FROM issued_assessment_attempts a
+      LEFT JOIN learning_quiz_best b ON b.user_id=a.user_id AND b.scope=a.scope AND b.target_id=a.target_id
+      WHERE a.id=? AND a.user_id=? AND a.finalized_at IS NULL AND a.expires_at>? AND ${condition}
+      ON CONFLICT(idempotency_key) DO NOTHING`,
+    params:[...amountParams,source,courseId,season,key,stamp,issued.id,userId,stamp,...conditionParams],
+  });
+  const awards:RawStatement[] = [];
+  const target = `${issued.scope}:${issued.target_id}`;
+  if (issued.scope === "lesson") {
+    awards.push(award("quiz_score","?*(?-COALESCE(b.best_score,0))",[XP_RULES.quizPerCorrect,score],`quiz_score:${issued.id}`,"?>COALESCE(b.best_score,0)",[score]));
+    if (score === total) awards.push(award("quiz_perfect","?",[XP_RULES.quizPerfect],`quiz_perfect:${userId}:${target}`,"COALESCE(b.perfect,0)=0"));
+  } else if (issued.scope === "module") {
+    if (passes) awards.push(award("exam_pass","?",[XP_RULES.examPass],`exam_pass:${userId}:${target}`,notPassedBefore,[PASS_PERCENT]));
+    if (score === total) awards.push(award("exam_perfect","?",[XP_RULES.examPerfect],`exam_perfect:${userId}:${target}`,"COALESCE(b.perfect,0)=0"));
+  } else if (passes) {
+    awards.push(award("final_pass","?",[XP_RULES.finalPass],`final_pass:${userId}:${courseId}`,notPassedBefore,[PASS_PERCENT]));
+  }
+  return awards;
+}
 async function storedResult(userId:number,attemptId:string,questions:QuizQuestion[]):Promise<AssessmentResult|undefined> {
-  const row = await rawGet<{score:number;total:number;seconds:number;answers:string;xp_earned:number|null}>("SELECT score,total,seconds,answers,xp_earned FROM quiz_attempts WHERE issued_attempt_id=? AND user_id=? AND verified=1",attemptId,userId);
+  // Attempts finalized before the ledger keep their immutable xp_earned
+  // receipt; later ones report the ledger awards made for this attempt.
+  const row = await rawGet<{score:number;total:number;seconds:number;answers:string;xp_earned:number|null}>(`SELECT score,total,seconds,answers,
+    COALESCE(xp_earned,(SELECT COALESCE(SUM(l.amount),0) FROM xp_ledger l WHERE l.attempt_id=q.issued_attempt_id AND l.user_id=q.user_id)) AS xp_earned
+    FROM quiz_attempts q WHERE issued_attempt_id=? AND user_id=? AND verified=1`,attemptId,userId);
   return row ? {attemptId,score:row.score,total:row.total,seconds:row.seconds,xpEarned:row.xp_earned,answers:JSON.parse(row.answers) as AssessmentResult["answers"],questions} : undefined;
 }
 

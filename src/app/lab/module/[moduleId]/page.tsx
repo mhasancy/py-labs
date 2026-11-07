@@ -73,7 +73,7 @@ export default async function PracticeModulePage({
               {
                 progressId: lesson.id,
                 title: `Lesson ${index + 1}: ${lesson.title}`,
-                exercise: clientExercise(lesson.id, lesson.exercise),
+                exercise: clientExercise(lesson.exercise),
               },
             ]
           : [];
@@ -86,22 +86,10 @@ export default async function PracticeModulePage({
       Boolean(progress.exercises[item.progressId]?.passed),
     ]),
   );
-  const lessonXp = Object.fromEntries(
-    lessonItems.map((item) => [
-      item.progressId,
-      progress.exercises[item.progressId]?.xpEarned ?? 0,
-    ]),
-  );
   const labPassed = Object.fromEntries(
     (courseModule.practice?.labs ?? []).map((lab) => [
       practiceLabProgressId(lab.id),
       Boolean(progress.exercises[practiceLabProgressId(lab.id)]?.passed),
-    ]),
-  );
-  const labXp = Object.fromEntries(
-    (courseModule.practice?.labs ?? []).map((lab) => [
-      practiceLabProgressId(lab.id),
-      progress.exercises[practiceLabProgressId(lab.id)]?.xpEarned ?? 0,
     ]),
   );
 
@@ -145,7 +133,7 @@ export default async function PracticeModulePage({
           <div className="space-y-1.5 max-w-lg mx-auto">
             <h2 className="text-xl font-semibold text-foreground">Lab locked</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Sign in to unlock interactive Python coding drills and labs for <strong className="text-foreground">{courseModule.title}</strong>, run automated checks, and earn XP.
+              Sign in to unlock interactive Python coding drills and labs for <strong className="text-foreground">{courseModule.title}</strong>, and run automated checks.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
@@ -192,7 +180,6 @@ export default async function PracticeModulePage({
             items={lessonItems}
             signedIn={Boolean(user)}
             initialPassed={lessonPassed}
-            initialXp={lessonXp}
             sectionId="lesson-exercises"
           />
 
@@ -202,7 +189,6 @@ export default async function PracticeModulePage({
             labs={(courseModule.practice?.labs ?? []).map(clientLab)}
             signedIn={Boolean(user)}
             initialPassed={labPassed}
-            initialXp={labXp}
             showPracticeLink={false}
           />
         </>

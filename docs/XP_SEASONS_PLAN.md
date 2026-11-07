@@ -74,9 +74,9 @@ Every award is one atomic batch: the quiz finalization or completion write, plus
 
 ## 7. Phases
 
-- [ ] **X1 Ledger and authority.** Migration 0030, ledger writer, idempotency keys, triggers, legacy rows, tests: replay, double submit, retake delta cap, no negative amounts, erasure cascade.
-- [ ] **X2 Switch award paths.** Lesson completion, quizzes, module exams and finals write through the ledger. Remove exercise, notification, name, timer, worked example and one-time XP writes. Achievements become badge-only.
-- [ ] **X3 Seasons.** Season calendar helper, per-course season summary, leaderboard query per course and season on primary, frozen top-20 window kept.
+- [x] **X1 Ledger and authority.** Migration 0030, ledger writer, idempotency keys, triggers, legacy rows, tests: replay, double submit, retake delta cap, no negative amounts, erasure cascade.
+- [x] **X2 Switch award paths.** Lesson completion, quizzes, module exams and finals write through the ledger. Remove exercise, notification, name, timer, worked example and one-time XP writes. Achievements become badge-only.
+- [x] **X3 Seasons.** Season calendar helper, per-course season summary, leaderboard query per course and season on primary, frozen top-20 window kept.
 - [ ] **X4 Season close job.** Lease, archive, idempotency, `closed_at`, alerting on failure, catch-up for a missed close.
 - [ ] **X5 UI.** XP page (lifetime, level, ledger history), leaderboard with course tabs and season picker, season badges, XP gain and level-up moments (see the redesign plan).
 - [ ] **X6 Docs.** AGENTS.md XP invariants, `docs/DATABASE_AND_MIGRATIONS.md`, privacy page (archive retention), `docs/TESTING_EVIDENCE.md` for executed results.

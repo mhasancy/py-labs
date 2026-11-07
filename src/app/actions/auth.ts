@@ -103,8 +103,7 @@ import {
   securityQuestionPrompt,
   validSecurityAnswer,
 } from "@/lib/security-questions";
-import { awardOneTimeReward, checkAndApplyNameChange } from "@/lib/xp/service";
-import { ONE_TIME_REWARDS, validateNameMeaningfulness } from "@/lib/xp/contracts";
+import { validateNameMeaningfulness } from "@/lib/xp/contracts";
 
 const firstIssue = (error: { issues: { message: string }[] }) =>
   error.issues[0]?.message ?? "Please check the form and try again.";
@@ -424,13 +423,11 @@ export async function confirmPhoneVerification(
     };
   }
   await logActivity(me.id, "phone-verified", "");
-  const phoneXp = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.ACTION_PHONE_VERIFIED, 10, "Phone number verified");
   revalidatePath("/account");
   revalidatePath("/dashboard");
   return {
     ok: true,
     message: `Verified. Recovery codes can now go to ${maskPhone(record.phone)}.`,
-    xpAwarded: phoneXp.awarded ? 10 : 0,
   };
 }
 
@@ -454,7 +451,7 @@ export async function removeMyPhone(): Promise<FormResult> {
 export async function updateMyProfile(
   _prev: unknown,
   formData: FormData,
-): Promise<FormResult & { requiresConfirmation?: boolean; xpDelta?: number }> {
+): Promise<FormResult & { requiresConfirmation?: boolean }> {
   const me = await requireUser();
   if (!await enforceRateLimit("profile", String(me.id))) return { ok: false, message: "Please wait before trying again." };
   const name = normalizeDisplayName(String(formData.get("name") ?? ""));
@@ -470,12 +467,20 @@ export async function updateMyProfile(
     return { ok: false, message: "School names can be up to 60 characters." };
   }
 
-  const nameCheck = await checkAndApplyNameChange(me.id, { name, forceProceed });
-  if (!nameCheck.ok) {
+  // Names carry no XP. Forbidden names are refused; a name that does not look
+  // like a real first and last name needs an explicit confirmation.
+  const nameCheck = validateNameMeaningfulness(name);
+  if (!nameCheck.valid && nameCheck.isForbidden) {
     return {
       ok: false,
-      requiresConfirmation: nameCheck.requiresConfirmation,
-      message: nameCheck.message ?? "Changing to a non-meaningful name will deduct 20 XP immediately plus an ongoing -5 XP/day penalty.",
+      message: nameCheck.reason ?? "Names cannot contain dictionary words, keyboard patterns, or numbers.",
+    };
+  }
+  if (!nameCheck.valid && !forceProceed) {
+    return {
+      ok: false,
+      requiresConfirmation: true,
+      message: "This does not look like a real first and last name. Confirm to save it anyway.",
     };
   }
 
@@ -487,12 +492,7 @@ export async function updateMyProfile(
   revalidatePath("/", "layout");
   return {
     ok: true,
-    xpDelta: nameCheck.xpDelta,
-    message: nameCheck.xpDelta > 0
-      ? `Profile updated! You earned +${nameCheck.xpDelta} XP for setting a meaningful name.`
-      : nameCheck.xpDelta < 0
-        ? `Profile updated. ${nameCheck.xpDelta} XP was deducted for a non-meaningful name.`
-        : "Profile updated.",
+    message: "Profile updated.",
   };
 }
 
@@ -550,13 +550,11 @@ export async function updateMySecurityQuestions(
   ]);
   await clearSecurityRecoveryFailures(me.id);
   await logActivity(me.id, "security-questions-set", "2 questions");
-  const secXp = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.ACTION_SECURITY_QUESTIONS, 10, "Security questions configured");
   revalidatePath("/account");
   revalidatePath("/dashboard");
   return {
     ok: true,
     message: "Two security questions are ready for recovery.",
-    xpAwarded: secXp.awarded ? 10 : 0,
   };
 }
 

@@ -34,6 +34,7 @@ For an existing v1.7.3 installation, **apply 0017 before starting v1.7.4**. Keep
 | 27 | `0027_xp_ledger_completeness.sql` | Adds `user_learning_stats.other_xp` (backfilled once from events) for the leaderboard, and records ledger events for quiz receipts and lesson completion from then on without applying them twice (audit F016). Earlier awards are not backfilled. |
 | 28 | `0028_lesson_timer_off.sql` | Admin per-learner lesson timer switch (removed by 0029). |
 | 29 | `0029_drop_study_timers.sql` | **Irreversible:** drops `user_timer_records` and `user_lesson_timer_off`. Export them first if an archive is wanted. Timer XP already earned stays in `user_xp_events`. |
+| 30 | `0030_xp_ledger_and_seasons.sql` | Adds `xp_ledger` and `user_season_course_xp`; inserts one `legacy` ledger row per learner with XP so totals do not change; drops the old XP triggers. Apply before the new app: the new app writes XP only through the ledger. Not reversible without a restore. |
 
 ```bash
 pnpm db:migrate:local

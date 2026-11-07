@@ -175,7 +175,7 @@ Drizzle schema is the single source; mirrored by SQL migrations. All user-owned 
 | `learning_target_analytics` | per kind/scope/target_id: attempts, completions, percentage_sum |
 | `summary_job_leases` | name, holder, expires_at, completed_at — bounded job leases |
 
-### 4.3 Migration Sequence (0001–0029)
+### 4.3 Migration Sequence (0001–0030)
 
 Migrations are immutable once applied. No runtime DDL. New migrations use unique numeric sequence names; 0010/0011 are never reused.
 
@@ -197,6 +197,7 @@ Migrations are immutable once applied. No runtime DDL. New migrations use unique
 | 0027 | `xp_ledger_completeness.sql` | `other_xp` column; `user_xp_events` ledger triggers for quiz/lesson completions |
 | 0028 | `lesson_timer_off.sql` | Admin per-learner lesson timer switch (removed by 0029) |
 | 0029 | `drop_study_timers.sql` | **Irreversible:** drops `user_timer_records` and `user_lesson_timer_off`; study timers removed |
+| 0030 | `xp_ledger_and_seasons.sql` | Append-only `xp_ledger` (single XP writer), `user_season_course_xp` season boards; retires the lesson, quiz and event XP triggers |
 
 Rollback scripts exist in `migrations/rollback/` for 0011 and 0015.
 

@@ -7,7 +7,7 @@
  * The stored name is a single field, so the two visible name inputs feed one
  * hidden `name` value rather than changing the persistence contract.
  */
-import { useEffect, useActionState, useState } from "react";
+import { useActionState, useState } from "react";
 import { AlertCircle, AlertTriangle, Loader2, Zap } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
 import { UserHandle } from "@/components/user-handle";
@@ -15,7 +15,6 @@ import { useAutoDismiss } from "@/lib/use-auto-dismiss";
 import type { FormResult } from "@/lib/scoring";
 import { updateMyProfile } from "@/app/actions/auth";
 import { validateNameMeaningfulness } from "@/lib/xp/contracts";
-import { emitXpToast } from "@/components/xp-toast";
 
 export function ProfileNameForm({
   currentName,
@@ -50,16 +49,6 @@ export function ProfileNameForm({
     setLastName(p.slice(1).join(" "));
   }
 
-  useEffect(() => {
-    if (state?.ok && (state as { xpDelta?: number }).xpDelta) {
-      const delta = (state as { xpDelta?: number }).xpDelta;
-      if (delta && delta > 0) {
-        emitXpToast(delta, "Profile name updated");
-      } else if (delta && delta < 0) {
-        emitXpToast(delta, "Profile name changed");
-      }
-    }
-  }, [state]);
 
   return (
     <form action={submit} className="space-y-4">
@@ -122,18 +111,18 @@ export function ProfileNameForm({
           </div>
         ) : isMeaningful ? (
           <p className="mt-1.5 flex items-center gap-1.5 text-xs text-success-text font-medium">
-            <Zap size={13} /> Meaningful first &amp; last name (+20 XP award on first set)
+            <Zap size={13} /> Meaningful first &amp; last name
           </p>
         ) : fullName.length >= 4 ? (
           <div className="mt-2 rounded-lg border border-warning-border bg-warning-subtle p-3 text-xs text-foreground space-y-2">
             <div className="flex items-start gap-2 font-semibold text-warning-text">
               <AlertTriangle size={15} className="shrink-0 mt-0.5" />
-              <span>Non-meaningful name penalty warning</span>
+              <span>This does not look like a real name</span>
             </div>
             <p className="text-muted-foreground leading-relaxed">
               Meaningful names require a realistic first and last name (e.g. &quot;Ada Lovelace&quot;).
-              Saving a non-meaningful or single-word handle will deduct <strong>20 XP immediately</strong>,
-              plus an ongoing <strong>-5 XP per day</strong> penalty until a meaningful name is set.
+              Your name appears on the leaderboard and on certificates. Confirm below to save
+              this name anyway.
             </p>
             <label className="flex items-center gap-2 font-medium cursor-pointer pt-1 text-foreground">
               <input
@@ -143,7 +132,7 @@ export function ProfileNameForm({
                 className="rounded border-border text-primary-text focus:ring-primary-border"
                 data-testid="checkbox-confirm-penalty"
               />
-              <span>I understand and accept the 20 XP deduction and -5 XP/day penalty</span>
+              <span>Save this name anyway</span>
             </label>
           </div>
         ) : null}

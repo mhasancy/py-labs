@@ -8,6 +8,7 @@ import type { ProgressSnapshot, LeaderboardRow } from "@/lib/scoring";
 import { eq } from "drizzle-orm";
 import { DAY } from "./shared";
 import { getUserById } from "./users";
+import { seasonAt } from "@/lib/seasons";
 
 const xpForUserCached = cache(async (userId: number): Promise<number> => {
   return (await getUserLearningTotals(userId)).totalXp;
@@ -210,6 +211,69 @@ export async function leaderboardSnapshot(now = Date.now()) {
     nextRefreshAt: (bucket + 1) * LEADERBOARD_REFRESH_MS,
     msUntilRefresh: (bucket + 1) * LEADERBOARD_REFRESH_MS - now,
   };
+}
+
+export type SeasonBoardRow = { position: number; userId: number; name: string; xp: number; lessonsCompleted: number };
+
+/** Season XP per course; courseId ALL_COURSES ('*') is the overall board. */
+const SEASON_BOARD_SQL = `SELECT x.user_id AS userId, s.name, x.xp, x.lessons_completed AS lessonsCompleted
+ FROM user_season_course_xp x JOIN user_learning_stats s ON s.user_id = x.user_id
+ WHERE x.season_id = ? AND x.course_id = ? AND s.eligible = 1 AND x.xp > 0
+ ORDER BY x.xp DESC, x.lessons_completed DESC, x.reached_at, x.user_id LIMIT ?`;
+
+export async function seasonLeaderboard(seasonId: string, courseId: string, limit = 50): Promise<SeasonBoardRow[]> {
+  // Current names and eligibility are a privacy boundary: never use a replica.
+  const rows = await rawAll<Omit<SeasonBoardRow, "position">>(
+    SEASON_BOARD_SQL, seasonId, courseId, Math.min(1000, Math.max(1, Math.trunc(limit))),
+  );
+  return rows.map((row, index) => ({ ...row, position: index + 1 }));
+}
+
+let seasonSnapshots: { seasonId: string; boards: Map<string, { bucket: number; rows: SeasonBoardRow[] }> } | null = null;
+
+/**
+ * Current-season board for one course (or all courses), with the same frozen
+ * top-20 window as the all-time board: order and XP are frozen per UTC 2-hour
+ * window, while eligibility and names are re-read on primary for those rows.
+ */
+export async function seasonLeaderboardSnapshot(courseId: string, now = Date.now()) {
+  const season = seasonAt(now);
+  const bucket = Math.floor(now / LEADERBOARD_REFRESH_MS);
+  if (seasonSnapshots?.seasonId !== season.id) seasonSnapshots = { seasonId: season.id, boards: new Map() };
+  let board = seasonSnapshots.boards.get(courseId);
+  if (board?.bucket !== bucket) {
+    board = { bucket, rows: await seasonLeaderboard(season.id, courseId, LEADERBOARD_TOP) };
+    seasonSnapshots.boards.set(courseId, board);
+  }
+  const { rows } = board;
+  const live = rows.length
+    ? await rawAll<{ userId: number; name: string }>(
+        `SELECT user_id AS userId, name FROM user_learning_stats WHERE eligible=1 AND user_id IN (${rows.map(() => "?").join(",")})`,
+        ...rows.map((row) => row.userId))
+    : [];
+  const names = new Map(live.map((row) => [row.userId, row.name] as const));
+  return {
+    season,
+    rows: rows.filter((row) => names.has(row.userId)).map((row) => ({ ...row, name: names.get(row.userId)! })),
+    updatedAt: bucket * LEADERBOARD_REFRESH_MS,
+    nextRefreshAt: (bucket + 1) * LEADERBOARD_REFRESH_MS,
+    msUntilRefresh: (bucket + 1) * LEADERBOARD_REFRESH_MS - now,
+  };
+}
+
+/** Live rank on one season board, over every eligible learner on it. */
+export async function seasonRankForUser(userId: number, seasonId: string, courseId: string): Promise<number | null> {
+  const row = await rawGet<{ position: number }>(
+    `SELECT 1+(SELECT COUNT(*) FROM user_season_course_xp o JOIN user_learning_stats s ON s.user_id=o.user_id
+      WHERE o.season_id=t.season_id AND o.course_id=t.course_id AND s.eligible=1 AND o.xp>0 AND
+      (o.xp>t.xp OR (o.xp=t.xp AND o.lessons_completed>t.lessons_completed) OR
+       (o.xp=t.xp AND o.lessons_completed=t.lessons_completed AND o.reached_at<t.reached_at) OR
+       (o.xp=t.xp AND o.lessons_completed=t.lessons_completed AND o.reached_at=t.reached_at AND o.user_id<t.user_id))) AS position
+     FROM user_season_course_xp t JOIN user_learning_stats u ON u.user_id=t.user_id
+     WHERE t.user_id=? AND t.season_id=? AND t.course_id=? AND u.eligible=1 AND t.xp>0`,
+    userId, seasonId, courseId,
+  );
+  return row?.position ?? null;
 }
 
 /** Indexed rank over summaries includes learners beyond the first 1,000 rows. */
