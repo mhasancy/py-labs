@@ -15,6 +15,7 @@ let assessment:typeof import("../src/lib/assessment");
 let certificates:typeof import("../src/lib/certificates");
 let closeDb:()=>void;
 const first=LESSONS[0];
+const LEGACY="python-from-scratch-v1";
 beforeAll(async()=>{
  db=new Database(process.env.PYLABS_DB);db.pragma("foreign_keys = ON");applyLocalMigrations(db);
  assessment=await import("../src/lib/assessment");certificates=await import("../src/lib/certificates");closeDb=(await import("../src/db/client")).closeLocalDb;
@@ -182,14 +183,14 @@ describe("practice and review integrity",()=>{
 describe("certificate issuance",()=>{
  it("rejects legacy forged marks and incomplete lessons",async()=>{
   db.prepare("INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,created_at) VALUES(8,'final','all',999,1,0,?)").run(Date.now());completeLessons(8);
-  expect(await certificates.issueCertificate(8)).toBeUndefined();
+  expect(await certificates.issueCertificate(8,LEGACY)).toBeUndefined();
   const issued=await assessment.createQuizAttempt(9,"final","all");await assessment.finalizeQuizAttempt(9,{attemptId:issued.attemptId,selections:selections(issued.attemptId)});
-  expect(await certificates.issueCertificate(9)).toBeUndefined();
+  expect(await certificates.issueCertificate(9,LEGACY)).toBeUndefined();
  });
  it("enforces 80%, commits a single issuance and exposes only minimal verified fields",async()=>{
-  completeLessons(10);const low=await assessment.createQuizAttempt(10,"final","all");await assessment.finalizeQuizAttempt(10,{attemptId:low.attemptId,selections:selections(low.attemptId,21)});expect(await certificates.issueCertificate(10)).toBeUndefined();
+  completeLessons(10);const low=await assessment.createQuizAttempt(10,"final","all");await assessment.finalizeQuizAttempt(10,{attemptId:low.attemptId,selections:selections(low.attemptId,21)});expect(await certificates.issueCertificate(10,LEGACY)).toBeUndefined();
   const high=await assessment.createQuizAttempt(10,"final","all");await assessment.finalizeQuizAttempt(10,{attemptId:high.attemptId,selections:selections(high.attemptId,24)});
-  const records=await Promise.all(Array.from({length:5},()=>certificates.issueCertificate(10)));const record=records[0]!;
+  const records=await Promise.all(Array.from({length:5},()=>certificates.issueCertificate(10,LEGACY)));const record=records[0]!;
   expect(new Set(records.map(r=>r?.id)).size).toBe(1);expect(record.verification_hash).toMatch(/^[a-f0-9]{64}$/);
   const verification=await certificates.verifyCertificate(record.id);expect(verification).toEqual({valid:true,courseName:"PyLabs | Python from scratch",recipientName:"Learner 10",issuedAt:record.issued_at,revoked:false});
   db.prepare("UPDATE certificate_issuance SET revoked=1 WHERE id=?").run(record.id);expect(await certificates.verifyCertificate(record.id)).toMatchObject({valid:false,revoked:true});

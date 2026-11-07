@@ -7,7 +7,7 @@ import { ArrowRight, Award, BookOpen, CheckCircle2, GraduationCap } from "lucide
 import { Logo } from "@/components/logo";
 import { PrintCertificateButton } from "@/components/print-certificate-button";
 import { ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
-import { LESSONS } from "@/content";
+import { LEGACY_COURSE, LESSONS } from "@/content";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { currentUser, signInPath } from "@/lib/session";
 
@@ -35,7 +35,7 @@ export default async function CertificatePage() {
     (lesson) => snapshot.lessons[lesson.id]?.completed,
   );
   const finalPassed = finalRatio >= FINAL_PASS_RATIO;
-  const issuance = courseComplete && finalPassed ? await issueCertificate(user.id) : undefined;
+  const issuance = courseComplete && finalPassed ? await issueCertificate(user.id, LEGACY_COURSE.id) : undefined;
   const eligible = Boolean(issuance && issuance.revoked === 0);
 
   const nextIncompleteLesson = LESSONS.find(

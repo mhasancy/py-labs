@@ -1,5 +1,22 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P1 course structure
+
+Run by Claude Code on `feat/p1-course-structure` (worktree `.claude/worktrees/p1-course-structure`), Windows, local only, disposable SQLite databases. No migration, no hosted deployment.
+
+| Command | Result |
+|---|---|
+| `pnpm content` | 12 modules, 72 lessons, 1080 quiz questions; registry and module `course` validation passed |
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 118 files, 999 tests passed |
+| `pnpm test:security` (now includes `tests/course-unlock.test.ts`) | 22 files, 307 tests passed |
+| `pnpm test:integration` | 15 files, 124 tests passed |
+| `pnpm test:coverage:check` | passed: lines 82.82%, functions 89.05%, branches 74.33%, statements 79.44%; password module lines 100%, functions 100%, branches 97.29%, statements 98.21% |
+| `pnpm docs:validate` | openapi.yaml valid |
+
+`tests/course-unlock.test.ts` releases two courses and moves one module into each inside its own worker, then covers: registry shape, final/placement target resolution, unlock through prerequisite, legacy, revoked and wrong-course certificates, forged versus verified placement passes, placement 24-hour limit and course-only question pool, placement never issuing a certificate, per-course issuance and verification name, legacy verification, and direct `beginQuiz`/`submitExercise` calls against a locked course. Not run here: `pnpm verify`, browser (`test:a11y`, `test:runner`, e2e), `build:cf`, `verify:bundle`, `test:worker`.
+
 ## Addendum, 2026-11-07 P0 completion follow-up
 
 Run by Codex on `feat/three-courses`, in the existing `latest-branches-display-cb8ebe` working copy. Windows; Node 26.13.0 for unit/integration/coverage tools, Node 24.22.1 for emitted runner and production browser fixtures. Final CI/merge status is recorded by [stacked PR #28](https://github.com/mhasancy/py-labs/pull/28); no green final-head result is inferred from an earlier head. Tests use disposable local databases only; no persistent or hosted migration applied.

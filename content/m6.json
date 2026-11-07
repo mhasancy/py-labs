@@ -1,6 +1,7 @@
 {
   "module": {
     "id": "functional-python",
+    "course": "python-from-scratch-v1",
     "title": "Functional Python and Modules",
     "blurb": "Harness lambdas, higher-order functions, modular architecture, decorators, and generator expressions."
   },

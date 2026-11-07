@@ -1,6 +1,7 @@
 {
   "module": {
     "id": "projects",
+    "course": "python-from-scratch-v1",
     "title": "Capstone Projects",
     "blurb": "Build complete, real-world Python applications end-to-end with clear architectural milestones."
   },
