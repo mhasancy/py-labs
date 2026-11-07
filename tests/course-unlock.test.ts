@@ -4,7 +4,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../script/migrations";
-import { COURSES, MODULES, getCourse } from "../src/content";
+import { COURSES, courseModules, getCourse } from "../src/content";
 import type { QuizQuestion } from "../src/content";
 import { optionId } from "../src/lib/assessment-contract";
 import { COURSE_LOCKED_MESSAGE, resolveFinalTarget } from "../src/lib/courses";
@@ -17,14 +17,12 @@ let signedIn: { id: number } | undefined;
 vi.mock("@/lib/session", () => ({ currentUser: async () => signedIn }));
 process.env.PYLABS_DB = join(mkdtempSync(join(tmpdir(), "pylabs-courses-")), "test.db");
 
-const LEGACY = "python-from-scratch-v1";
 const FOUNDATIONS = "python-foundations-v1";
 const PRACTICAL = "practical-python-v1";
 const IN_DEPTH = "python-in-depth-v1";
-// Every shipped module is legacy until content lands (P8 to P10). These tests
-// release two courses and move one module into each, in this worker only.
-const foundationsModule = MODULES[0];
-const practicalModule = MODULES[1];
+// Foundations is released; these tests release Practical Python in this worker only.
+const foundationsModules = courseModules(FOUNDATIONS);
+const practicalModule = courseModules(PRACTICAL)[0];
 
 let db: Database.Database;
 let closeDb: () => void;
@@ -34,10 +32,7 @@ let quizzes: typeof import("../src/actions/quiz-submit");
 let learn: typeof import("../src/app/actions/learn");
 
 beforeAll(async () => {
-  getCourse(FOUNDATIONS)!.released = true;
   getCourse(PRACTICAL)!.released = true;
-  foundationsModule.course = FOUNDATIONS;
-  practicalModule.course = PRACTICAL;
   db = new Database(process.env.PYLABS_DB);
   db.pragma("foreign_keys = ON");
   applyLocalMigrations(db);
@@ -63,11 +58,13 @@ async function takeFinal(userId: number, targetId: string, correct: number) {
   const selections = selectionsFor(keys(issued.attemptId), correct);
   return { issued, result: await assessment.finalizeQuizAttempt(userId, { attemptId: issued.attemptId, selections }) };
 }
-function completeModule(userId: number, moduleId: string) {
-  const courseModule = MODULES.find((m) => m.id === moduleId)!;
-  for (const lesson of courseModule.lessons) {
-    db.prepare("INSERT INTO lesson_progress(user_id,lesson_id,module_id,viewed_at,completed,completed_at) VALUES(?,?,?,?,1,?)")
-      .run(userId, lesson.id, moduleId, Date.now(), Date.now());
+/** Completes every lesson of a course (the certificate needs the whole course). */
+function completeCourse(userId: number, courseId: string) {
+  for (const courseModule of courseModules(courseId)) {
+    for (const lesson of courseModule.lessons) {
+      db.prepare("INSERT INTO lesson_progress(user_id,lesson_id,module_id,viewed_at,completed,completed_at) VALUES(?,?,?,?,1,?)")
+        .run(userId, lesson.id, courseModule.id, Date.now(), Date.now());
+    }
   }
 }
 function grantCertificate(userId: number, courseId: string, revoked = 0) {
@@ -78,15 +75,14 @@ function grantCertificate(userId: number, courseId: string, revoked = 0) {
 }
 
 describe("course registry", () => {
-  it("ships the legacy course plus three unreleased courses with a prerequisite chain", () => {
-    expect(COURSES.map((c) => [c.id, c.prerequisite])).toEqual([[LEGACY, null], [FOUNDATIONS, null], [PRACTICAL, FOUNDATIONS], [IN_DEPTH, PRACTICAL]]);
-    expect(COURSES.filter((c) => c.legacy).map((c) => c.id)).toEqual([LEGACY]);
+  it("ships three courses with a prerequisite chain and no legacy course", () => {
+    expect(COURSES.map((c) => [c.id, c.prerequisite])).toEqual([[FOUNDATIONS, null], [PRACTICAL, FOUNDATIONS], [IN_DEPTH, PRACTICAL]]);
+    expect(getCourse("python-from-scratch-v1")).toBeUndefined();
     expect(getCourse(IN_DEPTH)!.released).toBe(false);
   });
   it("resolves only canonical, released final and placement targets", () => {
-    expect(resolveFinalTarget("all")).toMatchObject({ course: { id: LEGACY }, placement: false });
-    expect(resolveFinalTarget(LEGACY)).toBeUndefined();
-    expect(resolveFinalTarget(`${LEGACY}:placement`)).toBeUndefined();
+    expect(resolveFinalTarget("all")).toBeUndefined();
+    expect(resolveFinalTarget("python-from-scratch-v1")).toBeUndefined();
     expect(resolveFinalTarget(FOUNDATIONS)).toMatchObject({ course: { id: FOUNDATIONS }, placement: false });
     expect(resolveFinalTarget(`${FOUNDATIONS}:placement`)).toMatchObject({ course: { id: FOUNDATIONS }, placement: true });
     expect(resolveFinalTarget(IN_DEPTH)).toBeUndefined();
@@ -97,17 +93,16 @@ describe("course registry", () => {
 
 describe("courseUnlocked on primary", () => {
   it("opens prerequisite-free courses and refuses unreleased or unknown ones", async () => {
-    expect(await certificates.courseUnlocked(1, LEGACY)).toBe(true);
     expect(await certificates.courseUnlocked(1, FOUNDATIONS)).toBe(true);
     expect(await certificates.courseUnlocked(1, PRACTICAL)).toBe(false);
     expect(await certificates.courseUnlocked(1, IN_DEPTH)).toBe(false);
     expect(await certificates.courseUnlocked(1, "invented-course")).toBe(false);
   });
-  it("unlocks through the prerequisite or legacy certificate, never a revoked one", async () => {
+  it("unlocks through the prerequisite certificate, never a revoked or retired one", async () => {
     grantCertificate(2, FOUNDATIONS);
     expect(await certificates.courseUnlocked(2, PRACTICAL)).toBe(true);
-    grantCertificate(3, LEGACY);
-    expect(await certificates.courseUnlocked(3, PRACTICAL)).toBe(true);
+    grantCertificate(3, "python-from-scratch-v1");
+    expect(await certificates.courseUnlocked(3, PRACTICAL)).toBe(false);
     grantCertificate(4, FOUNDATIONS, 1);
     expect(await certificates.courseUnlocked(4, PRACTICAL)).toBe(false);
     grantCertificate(5, PRACTICAL);
@@ -127,7 +122,7 @@ describe("courseUnlocked on primary", () => {
 
 describe("placement exam", () => {
   it("draws only from its course and allows one issue per 24 hours per learner", async () => {
-    const lessonIds = new Set(foundationsModule.lessons.map((l) => l.id));
+    const lessonIds = new Set(foundationsModules.flatMap((m) => m.lessons.map((l) => l.id)));
     const issued = await assessment.createQuizAttempt(9, "final", `${FOUNDATIONS}:placement`);
     expect(keys(issued.attemptId).every((q) => [...lessonIds].some((id) => q.id.startsWith(id)))).toBe(true);
     await expect(assessment.createQuizAttempt(9, "final", `${FOUNDATIONS}:placement`)).rejects.toThrow("once every 24 hours");
@@ -136,7 +131,7 @@ describe("placement exam", () => {
     await expect(assessment.createQuizAttempt(9, "final", `${FOUNDATIONS}:placement`)).resolves.toMatchObject({ attemptId: expect.any(String) });
   });
   it("never issues a certificate", async () => {
-    completeModule(8, foundationsModule.id);
+    completeCourse(8, FOUNDATIONS);
     expect(await certificates.issueCertificate(8, FOUNDATIONS)).toBeUndefined();
   });
 });
@@ -145,10 +140,10 @@ describe("per-course certificates", () => {
   it("issues for one course from its own final and lessons, and verifies with its name", async () => {
     await takeFinal(11, FOUNDATIONS, 100);
     expect(await certificates.issueCertificate(11, FOUNDATIONS)).toBeUndefined();
-    completeModule(11, foundationsModule.id);
+    completeCourse(11, FOUNDATIONS);
     const record = await certificates.issueCertificate(11, FOUNDATIONS);
     expect(record?.course_id).toBe(FOUNDATIONS);
-    expect(await certificates.issueCertificate(11, LEGACY)).toBeUndefined();
+    expect(await certificates.issueCertificate(11, "python-from-scratch-v1")).toBeUndefined();
     expect(await certificates.verifyCertificate(record!.id)).toMatchObject({ valid: true, courseName: "Python Foundations" });
     expect(await certificates.courseUnlocked(11, PRACTICAL)).toBe(true);
   });
@@ -156,12 +151,12 @@ describe("per-course certificates", () => {
     expect(await certificates.issueCertificate(11, IN_DEPTH)).toBeUndefined();
     expect(await certificates.issueCertificate(11, "invented-course")).toBeUndefined();
   });
-  it("still verifies a legacy-course certificate", async () => {
-    grantCertificate(12, LEGACY);
+  it("no longer verifies a certificate of the retired course id", async () => {
+    grantCertificate(12, "python-from-scratch-v1");
     const row = db.prepare("SELECT * FROM certificate_issuance WHERE user_id=12").get() as { id: string; user_id: number; course_id: string; qualifying_attempt_id: number; issued_at: number; recipient_name: string };
     const hash = await assessment.sha256(JSON.stringify([1, row.id, row.user_id, row.course_id, row.qualifying_attempt_id, row.issued_at, row.recipient_name]));
     db.prepare("UPDATE certificate_issuance SET verification_hash=? WHERE id=?").run(hash, row.id);
-    expect(await certificates.verifyCertificate(row.id)).toMatchObject({ valid: true, courseName: "PyLabs | Python from scratch" });
+    expect(await certificates.verifyCertificate(row.id)).toEqual({ valid: false });
   });
 });
 
@@ -174,7 +169,7 @@ describe("server actions enforce the course lock (bypass attempts)", () => {
     expect(await quizzes.beginQuiz("final", PRACTICAL)).toEqual({ ok: false, message: COURSE_LOCKED_MESSAGE });
     expect(await quizzes.beginQuiz("final", `${PRACTICAL}:placement`)).toEqual({ ok: false, message: COURSE_LOCKED_MESSAGE });
     expect(await quizzes.beginQuiz("final", IN_DEPTH)).toEqual({ ok: false, message: "Unknown assessment." });
-    expect(await quizzes.beginQuiz("final", LEGACY)).toEqual({ ok: false, message: "Unknown assessment." });
+    expect(await quizzes.beginQuiz("final", "all")).toEqual({ ok: false, message: "Unknown assessment." });
   });
   it("rejects Lab saves in a locked course", async () => {
     signedIn = { id: 13 };

@@ -1,6 +1,6 @@
 import "server-only";
 import { rawGet, rawRun } from "@/db/client";
-import { LEGACY_COURSE, courseModules, getCourse } from "@/content";
+import { courseModules, getCourse } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { sha256 } from "@/lib/assessment";
 import { finalTargetId, placementTargetId } from "@/lib/courses";
@@ -37,21 +37,20 @@ export async function issueCertificate(userId:number,courseId:string):Promise<Ce
 }
 /**
  * Primary-only course unlock decision. A course with a prerequisite opens when
- * the learner holds an unrevoked certificate for that prerequisite or for the
- * legacy course, or has a verified passing placement exam for the prerequisite.
+ * the learner holds an unrevoked certificate for that prerequisite or has a verified passing placement exam for the prerequisite.
  */
 export async function courseUnlocked(userId:number,courseId:string):Promise<boolean> {
   const course=getCourse(courseId);
   if(!course?.released) return false;
   if(course.prerequisite===null) return true;
   const prerequisite=getCourse(course.prerequisite)!;
-  const row=await rawGet<{ok:number}>(`SELECT 1 AS ok WHERE EXISTS(SELECT 1 FROM certificate_issuance WHERE user_id=? AND revoked=0 AND course_id IN (?,?))
+  const row=await rawGet<{ok:number}>(`SELECT 1 AS ok WHERE EXISTS(SELECT 1 FROM certificate_issuance WHERE user_id=? AND revoked=0 AND course_id=?)
     OR EXISTS(SELECT 1 FROM quiz_attempts WHERE user_id=? AND verified=1 AND scope='final' AND target_id=? AND total>0 AND score*1.0/total>=?)`,
-    userId,prerequisite.id,LEGACY_COURSE.id,userId,placementTargetId(prerequisite),FINAL_PASS_RATIO);
+    userId,prerequisite.id,userId,placementTargetId(prerequisite),FINAL_PASS_RATIO);
   return row?.ok===1;
 }
 export type CertificateVerification = {valid:false} | {valid:boolean;courseName:string;recipientName:string;issuedAt:number;revoked:boolean};
-/** Verification accepts every known course id, released or not, including the legacy one. */
+/** Verification accepts every known course id, released or not. Certificates of a retired course id no longer verify. */
 export async function verifyCertificate(id:string):Promise<CertificateVerification> {
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return {valid:false};
   const record=await rawGet<CertificateRecord>("SELECT * FROM certificate_issuance WHERE id=?",id);

@@ -1,16 +1,13 @@
 {
   "module": {
-    "id": "oop",
-    "course": "python-from-scratch-v1",
-    "title": "Object-Oriented Programming",
-    "blurb": "Model real-world systems using classes, constructors, methods, inheritance, properties, and dunder protocols."
+    "id": "next-steps",
+    "course": "practical-python-v1",
+    "title": "Error Handling and Robust Code",
+    "blurb": "Handle runtime exceptions gracefully, craft custom error types, write defensive code, and match patterns."
   },
   "lessons": [
-    "oop-classes",
-    "init-self-attributes",
-    "methods-class-static",
-    "inheritance",
-    "encapsulation-property",
-    "dunder-methods"
+    "errors-exceptions",
+    "try-except-blocks",
+    "custom-exceptions"
   ]
 }

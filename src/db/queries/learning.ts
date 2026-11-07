@@ -12,6 +12,7 @@ import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { now } from "./shared";
 import { progressSnapshot } from "./analytics";
 import { getPlaygroundRunCount } from "@/db/summary-queries";
+import { bestFinalRatio } from "@/lib/courses";
 
 /** lessonId → moduleId, built once from the content bundle. */
 const LESSON_MODULE = new Map<string, string>(
@@ -268,12 +269,7 @@ export async function syncAchievements(userId: number): Promise<string[]> {
     perfectQuizzes: quizzes.filter((q) => q.best > 0 && q.best === q.total)
       .length,
     modulesCompleted,
-    finalExamPassed: Boolean(
-      snapshot.quizzes["final:all"] &&
-      snapshot.quizzes["final:all"].best /
-        snapshot.quizzes["final:all"].total >=
-        FINAL_PASS_RATIO,
-    ),
+    finalExamPassed: bestFinalRatio(snapshot.quizzes) >= FINAL_PASS_RATIO,
     streak: snapshot.streak,
     xp: snapshot.xp,
     reviewsCleared: reviews.reviewsCleared,

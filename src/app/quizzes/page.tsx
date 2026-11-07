@@ -16,6 +16,7 @@ import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
+import { bestFinal } from "@/lib/courses";
 
 export const metadata: Metadata = {
   title: "Quizzes & Examinations",
@@ -31,7 +32,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
   const lessonQuizzesTaken = Object.keys(progress.quizzes).filter((key) =>
     key.startsWith("lesson:"),
   ).length;
-  const finalBest = progress.quizzes["final:all"];
+  const finalBest = bestFinal(progress.quizzes);
   const isFinalExamLocked = Boolean(user) && MODULES.some((m) => {
     const incLessons = m.lessons.some((l) => !progress.lessons[l.id]?.completed);
     const incQuizzes = m.lessons.some((l) => !progress.quizzes["lesson:" + l.id]);

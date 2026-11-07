@@ -15,8 +15,8 @@ import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 const PYTHON_TIMEOUT = 180_000;
 
 // first-program is content-only (its quiz completes it), so the interactive lesson flow is tested on the next lesson.
-const LESSON = "/lesson/syntax-comments";
-const QUIZ_LENGTH = LESSONS.find((lesson) => lesson.id === "syntax-comments")!.quiz.length;
+const LESSON = "/lesson/if-else";
+const QUIZ_LENGTH = LESSONS.find((lesson) => lesson.id === "if-else")!.quiz.length;
 
 /** Starts the lesson quiz and answers every question with the same option. */
 async function playQuiz(page: Page, option = 0): Promise<void> {
@@ -71,7 +71,7 @@ test("lesson practice uses the interactive coding workflow", async ({
   await expect(page.getByTestId("button-reveal-answer")).toHaveCount(0);
 
   await expect(page.getByRole("region", { name: "Practice exercise" })).toBeVisible();
-  const exercise = page.locator("#exercise-syntax-comments");
+  const exercise = page.locator("#exercise-if-else");
   await expect(exercise.getByTestId("button-check")).toBeVisible();
   await expect(exercise.getByTestId("button-hint")).toBeVisible();
   await expect(exercise.getByText("Reset code")).toBeVisible();
@@ -318,7 +318,7 @@ test("coding practice runs Python and persists self-reported completion without 
   await signUp(page, uniqueUsername("exercise"), GOOD_PASSWORD);
   await page.goto(LESSON);
 
-  const exercise = page.locator("#exercise-syntax-comments");
+  const exercise = page.locator("#exercise-if-else");
   await expect(exercise).toContainText("Not passed yet");
 
   // Hints are handed out one at a time, and the solution only unlocks once they
@@ -336,15 +336,15 @@ test("coding practice runs Python and persists self-reported completion without 
   // Typing into CodeMirror character by character is slow and flaky; its own API
   // is the supported way to replace the document.
   await page.waitForFunction(() =>
-    Boolean(document.querySelector("#exercise-syntax-comments .CodeMirror")),
+    Boolean(document.querySelector("#exercise-if-else .CodeMirror")),
   );
   await page.evaluate(() => {
     const host = document.querySelector(
-      "#exercise-syntax-comments .CodeMirror",
+      "#exercise-if-else .CodeMirror",
     ) as unknown as {
       CodeMirror: { setValue: (value: string) => void };
     };
-    host.CodeMirror.setValue('if True:\n    print("Indented correctly")\n');
+    host.CodeMirror.setValue('number = 7\nif number % 2 == 1:\n    print("odd")\nelse:\n    print("even")\n');
   });
 
   await page.getByTestId("button-check").click();
@@ -355,7 +355,7 @@ test("coding practice runs Python and persists self-reported completion without 
   // Practice completion persists, but browser output never earns assessment XP.
   await expect(exercise).toContainText("does not award assessment XP");
   await page.reload();
-  await expect(page.locator("#exercise-syntax-comments")).toContainText("Practice complete");
+  await expect(page.locator("#exercise-if-else")).toContainText("Practice complete");
 });
 
 test("a note is saved against the lesson and found again in the notebook", async ({

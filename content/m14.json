@@ -1,0 +1,15 @@
+{
+  "module": {
+    "id": "object-model",
+    "course": "python-in-depth-v1",
+    "title": "The Python Object Model",
+    "blurb": "Decorators, context managers and the special methods behind Python's behavior."
+  },
+  "lessons": [
+    "decorators",
+    "context-managers",
+    "dunder-methods",
+    "methods-class-static",
+    "encapsulation-property"
+  ]
+}

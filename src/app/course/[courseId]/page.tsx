@@ -209,11 +209,10 @@ export default async function CoursePage({ params }: { params: Params }) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-          {/* Only the legacy course is released; per-course finals land with the new courses (P8 to P10). */}
-          <ButtonLink href="/exam/final" variant="outline" size="sm">
+          <ButtonLink href={`/exam/final/${course.id}`} variant="outline" size="sm">
             <GraduationCap size={15} /> Final exam
           </ButtonLink>
-          <ButtonLink href="/certificate" size="sm">
+          <ButtonLink href={`/certificate/${course.id}`} size="sm">
             <Award size={15} /> View certificate
           </ButtonLink>
         </div>

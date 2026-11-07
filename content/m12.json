@@ -1,20 +1,13 @@
 {
   "module": {
-    "id": "projects",
-    "course": "python-from-scratch-v1",
-    "title": "Capstone Projects",
-    "blurb": "Build complete, real-world Python applications end-to-end with clear architectural milestones."
+    "id": "projects-practical",
+    "course": "practical-python-v1",
+    "title": "Practical Projects",
+    "blurb": "Three real programs: counting words, tracking money and a bank account."
   },
   "lessons": [
-    "project-guessing-game",
-    "project-tip-calculator",
-    "project-todo-list",
     "project-word-stats",
-    "project-caesar-cipher",
-    "project-credit-card",
-    "project-bank-account",
-    "project-log-analyzer",
-    "project-password-generator",
-    "project-expense-tracker"
+    "project-expense-tracker",
+    "project-bank-account"
   ]
 }

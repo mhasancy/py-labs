@@ -24,7 +24,7 @@ function targetLabel(scope: string, targetId: string) {
 /** Category icon and retake destination for each quiz scope. */
 function scopeMeta(scope: string, targetId: string) {
   if (scope === "final") {
-    return { Icon: Trophy, label: "Final exam", retake: "/exam/final" };
+    return { Icon: Trophy, label: "Final exam", retake: `/exam/final/${targetId.replace(/:placement$/, "")}` };
   }
   if (scope === "module") {
     return {

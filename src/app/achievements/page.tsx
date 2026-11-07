@@ -71,6 +71,7 @@ const ACHIEVEMENT_ICONS = {
 type AchievementIconName = keyof typeof ACHIEVEMENT_ICONS;
 
 import { formatDateTime } from "@/lib/date";
+import { bestFinalRatio } from "@/lib/courses";
 
 const formatDate = (stamp: number) => formatDateTime(stamp);
 
@@ -103,19 +104,8 @@ async function achievementProgressStats(userId: number): Promise<AchievementStat
         (lesson) => snapshot.lessons[lesson.id]?.completed,
       ),
     ).length,
-    finalExamPassed: Boolean(
-      snapshot.quizzes["final:all"] &&
-      snapshot.quizzes["final:all"].best /
-        snapshot.quizzes["final:all"].total >=
-        FINAL_PASS_RATIO,
-    ),
-    finalExamScore: snapshot.quizzes["final:all"]
-      ? Math.round(
-          (snapshot.quizzes["final:all"].best /
-            snapshot.quizzes["final:all"].total) *
-            100,
-        )
-      : 0,
+    finalExamPassed: bestFinalRatio(snapshot.quizzes) >= FINAL_PASS_RATIO,
+    finalExamScore: Math.round(bestFinalRatio(snapshot.quizzes) * 100),
     streak: snapshot.streak,
     xp: snapshot.xp,
     reviewsCleared: reviews.reviewsCleared,

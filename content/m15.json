@@ -1,0 +1,16 @@
+{
+  "module": {
+    "id": "robust-python",
+    "course": "python-in-depth-v1",
+    "title": "Robust and Typed Python",
+    "blurb": "Type hints, pattern matching, defensive code and data pipelines."
+  },
+  "lessons": [
+    "type-annotations",
+    "pattern-matching",
+    "assert-defensive",
+    "regex-advanced",
+    "encodings-binary",
+    "data-pipeline"
+  ]
+}

@@ -24,15 +24,15 @@ The single course is 12 modules, 72 lessons and about 408,000 words. The median 
 | 1 | `python-foundations-v1` | Python Foundations | Beginner | none |
 | 2 | `practical-python-v1` | Practical Python | Intermediate | Foundations |
 | 3 | `python-in-depth-v1` | Python in Depth | Advanced | Practical Python |
-| legacy | `python-from-scratch-v1` | PyLabs, Python from scratch | retired | not issuable |
+| retired | `python-from-scratch-v1` | PyLabs, Python from scratch | removed 2026-11-07 | none |
 
 **Decision:** course names. Ids are permanent once a certificate is issued; names can change.
 
-The legacy id stays valid for verification only. Its certificates cover the full 72-lesson course and their verification hash includes the course id, so it must never be renamed or reused. A legacy holder unlocks all three courses and keeps the legacy certificate.
+**Decision 2026-11-07:** no legacy course. The old single course, its final exam (`final:all`) and its certificates are retired: the id is not in `content/courses.json`, so certificates issued under it no longer verify (`verifyCertificate` returns invalid) and they no longer unlock anything. Rows stay in `certificate_issuance` untouched; nothing was deleted. Never reuse the id.
 
 ### Unlocking
 
-A course unlocks when the learner holds the previous course's certificate (or the legacy one), or passed the previous course's placement exam. The check runs on primary in every server action that serves or grades that course's Labs, quizzes and exams, not only in the page.
+A course unlocks when the learner holds the previous course's certificate , or passed the previous course's placement exam. The check runs on primary in every server action that serves or grades that course's Labs, quizzes and exams, not only in the page.
 
 Placement exam: `quiz_attempts` with `scope='final'` and `target_id='<courseId>:placement'`; no lesson gates; unlocks the next course only and never issues a certificate; bounded through the existing distributed budget (proposal: one attempt per 24 hours per course); same 80% `FINAL_PASS_RATIO`.
 
@@ -57,7 +57,7 @@ Lesson ids never change; lessons move between courses, so progress rows stay val
 `certificate_issuance` already has `UNIQUE(user_id, course_id)`.
 
 - Each course has its own final exam at `/exam/final/[courseId]`, saved as `scope='final'`, `target_id=<courseId>`. The gate checks only that course's modules.
-- `issueCertificate(userId, courseId)` and `certificateForUser(userId, courseId)` take a course id. Verification accepts every known course id, including the legacy one.
+- `issueCertificate(userId, courseId)` and `certificateForUser(userId, courseId)` take a course id. Verification accepts every known course id.
 - `/certificate` lists all three courses with state: locked, in progress, ready for final, earned (with verify link). Public lookup still returns minimal fields.
 
 ## 6. Leaderboards (one per course)
@@ -162,7 +162,7 @@ Companion plans: [REDESIGN_PLAN.md](REDESIGN_PLAN.md) owns sections 9 and the pa
 - [x] **P5 Per-course leaderboards.** Replaced by XP_SEASONS_PLAN.md phases X1 to X3 (per course, per season).
 - [x] **P6 Lab engine.** Task types, `/lab` hub, `/lab/[lessonId]`, validator that runs every solution. Tasks: [P6_LAB_ENGINE_TASKS.md](P6_LAB_ENGINE_TASKS.md). Seven sample tasks (one per kind); bulk task authoring belongs to the course phases P8 to P10.
 - [x] **P7 Quiz kinds.** Contract types, server grading, accessible UI, quiz hub filters. Tasks: [P7_QUIZ_KINDS_TASKS.md](P7_QUIZ_KINDS_TASKS.md). Five sample questions (one per new kind) in the `for-loop` bank; bulk authoring belongs to P8 to P10.
-- [ ] **P8 Foundations content.** Lesson trims and merges, full Labs and quiz banks for about 24 lessons; validator gates the PR. Batches of about 5 lessons per PR ([P8_FOUNDATIONS_TASKS.md](P8_FOUNDATIONS_TASKS.md)); batch 1 (5 lessons: Labs and quiz kinds only) is in review, trims, merges and the module move are open.
+- [ ] **P8 Foundations content.** The legacy course is gone (owner decision 2026-11-07): the 12 old modules were reshaped into 16 modules across the three courses, Foundations is released, Practical Python and In Depth stay unreleased until their content is done. Per-course final `/exam/final/[courseId]` and certificate `/certificate/[courseId]`. Lesson trims and merges, full Labs and quiz banks for about 24 lessons; validator gates the PR. Batches of about 5 lessons per PR ([P8_FOUNDATIONS_TASKS.md](P8_FOUNDATIONS_TASKS.md)); batch 1 (5 lessons: Labs and quiz kinds only) is in review, trims, merges and the module move are open.
 - [ ] **P9 Practical Python content and release**, with its placement exam.
 - [ ] **P10 Python in Depth content and release.**
 - [ ] Docs per phase: `docs/CONTENT_AND_LEARNING_ENGINE.md`, `docs/DATABASE_AND_MIGRATIONS.md` (P5), `openapi.yaml` only if a REST route changes, `docs/TESTING_EVIDENCE.md` for executed results.
@@ -176,7 +176,7 @@ P2 and P3 come before the redesign so pages are rebuilt once on one renderer and
 ## 12. Risks
 
 - A wrong unlock check lets learners skip prerequisites or bypass the module-lab gate; enforce on primary and test bypasses.
-- Changing the certificate hash input or the legacy id invalidates every issued certificate.
+- Changing the certificate hash input invalidates every issued certificate. Certificates of the retired course id are already invalid.
 - Course XP must stay derived; a second writable XP total that drifts from `user_learning_stats` breaks the leaderboard and violates the XP invariant.
 - New quiz kinds widen the grading surface; answer keys must stay server-side until finalization.
 - Route renames break bookmarks and shared links without redirects.

@@ -3,7 +3,7 @@ import type { ChoiceQuestion } from "../../src/content";
 import { FULL_LESSONS as LESSONS } from "../helpers/lessons";
 import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 
-const lesson = LESSONS.find(item => item.id === "syntax-comments")!;
+const lesson = LESSONS.find(item => item.id === "if-else")!;
 const quizPath = `/quiz/${lesson.id}`;
 
 /**

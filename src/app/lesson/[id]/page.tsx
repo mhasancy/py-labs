@@ -202,7 +202,7 @@ export default async function LessonPage({
               <ArrowRight size={16} className="shrink-0" />
             </ButtonLink>
           ) : (
-            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+            <ButtonLink href={`/exam/final/${courseModule.course}`}>Take the final exam</ButtonLink>
           )}
         </nav>
       </article>

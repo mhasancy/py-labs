@@ -1,5 +1,22 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P8 retire the legacy course
+
+Run by Claude Code on `feat/p8-retire-legacy` (worktree `py-labs-p6`), Windows, local only.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 124 files, 1056 tests passed |
+| `pnpm test:security` | 24 files, 339 tests passed |
+| `pnpm test:integration` | 15 files, 133 tests passed |
+| `pnpm test:coverage:check`, `pnpm verify`, `pnpm verify:client-secrets`, `pnpm docs:validate`, `pnpm build` | passed |
+| Playwright desktop: `learning.spec.ts` (first 7 tests reached) | passed; the run was stopped before `public`, `practice` and `quiz-feedback` finished |
+| Playwright desktop: `execution-smoothness.spec.ts` (3 Python-runner tests) | failed after 3 minute timeouts; these need the Python runner and were not investigated, so unproven either way |
+
+Scope: the e2e suites were not completed, the accounts, admin, files and mobile specs were not run, visual baselines are stale, `build:cf` and `test:worker` were not run.
+
 ## Addendum, 2026-11-07 P8 Foundations batch 1
 
 Run by Claude Code on `feat/p8-foundations-1` (worktree `py-labs-p6`), Windows, local only, Python 3.14.7.

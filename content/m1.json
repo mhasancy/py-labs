@@ -1,15 +1,15 @@
 {
   "module": {
     "id": "basics",
-    "course": "python-from-scratch-v1",
+    "course": "python-foundations-v1",
     "title": "Python Basics",
     "blurb": "Start writing and running clear Python programs with confidence."
   },
   "lessons": [
     "what-is-python",
     "first-program",
-    "syntax-comments",
     "variables-constants",
-    "data-types-conversion"
+    "data-types-conversion",
+    "operators"
   ]
 }

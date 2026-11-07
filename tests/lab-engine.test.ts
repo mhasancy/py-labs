@@ -23,6 +23,8 @@ beforeAll(async () => {
   db = new Database(process.env.PYLABS_DB);
   db.pragma("foreign_keys = ON");
   applyLocalMigrations(db);
+  // comprehensions belongs to Practical Python (not released yet); treat it as released Foundations for this suite.
+  moduleForLesson("comprehensions")!.course = "python-foundations-v1";
   learn = await import("../src/app/actions/learn");
   closeDb = (await import("../src/db/client")).closeLocalDb;
   for (let id = 1; id <= 3; id++) {
