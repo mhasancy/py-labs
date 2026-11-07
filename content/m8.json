@@ -1,15 +1,14 @@
 {
   "module": {
-    "id": "next-steps",
-    "course": "python-from-scratch-v1",
-    "title": "Error Handling and Robust Code",
-    "blurb": "Handle runtime exceptions gracefully, craft custom error types, write defensive code, and match patterns."
+    "id": "files-data",
+    "course": "practical-python-v1",
+    "title": "File Handling and Data Formats",
+    "blurb": "Read and write files, manipulate modern paths with pathlib, and parse CSV and JSON data."
   },
   "lessons": [
-    "errors-exceptions",
-    "try-except-blocks",
-    "custom-exceptions",
-    "assert-defensive",
-    "pattern-matching"
+    "file-handling",
+    "pathlib-files",
+    "json-handling",
+    "csv-processing"
   ]
 }

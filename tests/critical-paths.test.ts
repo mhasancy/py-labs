@@ -8,7 +8,7 @@ import { NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { applyLocalMigrations } from "../script/migrations";
-import { MODULES, exerciseIdsForModule, type QuizQuestion } from "@/content";
+import { courseModules, exerciseIdsForModule, type QuizQuestion } from "@/content";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 import { optionId } from "@/lib/assessment-contract";
 import { selectionsFor } from "./helpers/quiz-selection";
@@ -86,17 +86,19 @@ afterAll(async () => {
 describe("complete critical application paths", () => {
   it("signs up, completes lessons, finalizes an issued exam and verifies an immutable certificate", async () => {
     const user = await signup("learnflow");
-    for (const lesson of LESSONS) expect((await learn.touchLesson(lesson.id, true)).ok).toBe(true);
-    for (const lesson of LESSONS) {
+    const foundations = "python-foundations-v1";
+    const courseLessons = courseModules(foundations).flatMap((courseModule) => courseModule.lessons);
+    for (const lesson of courseLessons) expect((await learn.touchLesson(lesson.id, true)).ok).toBe(true);
+    for (const lesson of courseLessons) {
       sqlite.prepare("INSERT INTO learning_quiz_best (user_id, scope, target_id, best_score, total, perfect, attempts) VALUES (?, 'lesson', ?, 10, 10, 1, 1)").run(user.id, lesson.id);
     }
-    for (const mod of MODULES) {
+    for (const mod of courseModules(foundations)) {
       for (const exId of exerciseIdsForModule(mod)) {
         sqlite.prepare("INSERT INTO user_exercise_records (user_id, exercise_id, status, xp_awarded, created_at) VALUES (?, ?, 'solved', 5, ?)").run(user.id, exId, Date.now());
       }
       sqlite.prepare("INSERT INTO learning_quiz_best (user_id, scope, target_id, best_score, total, perfect, attempts) VALUES (?, 'module', ?, 10, 10, 1, 1)").run(user.id, mod.id);
     }
-    const first = await quizzes.beginQuiz("final", "all");
+    const first = await quizzes.beginQuiz("final", foundations);
     expect(first.ok).toBe(true);
     if (!first.ok || !first.data) throw new Error("Expected issued final attempt");
     const submission = { attemptId: first.data.attemptId, selections: correctSelections(first.data.attemptId) };
@@ -106,7 +108,7 @@ describe("complete critical application paths", () => {
     expect((await learn.submitQuiz(submission)).ok).toBe(true);
     expect((await queries.progressSnapshot(user.id)).xp).toBe(beforeReplay.xp);
     const certificates = await import("@/lib/certificates");
-    const issued = await certificates.issueCertificate(user.id, "python-from-scratch-v1");
+    const issued = await certificates.issueCertificate(user.id, foundations);
     expect(issued).toBeDefined();
     expect(await certificates.verifyCertificate(issued!.id)).toMatchObject({ valid: true, recipientName: "Flow Learner", revoked: false });
     expect((await session.currentUser())?.id).toBe(user.id);
@@ -116,7 +118,7 @@ describe("complete critical application paths", () => {
 
   it("completes a quiz-completed lesson only by passing its quiz, and keeps the lock for other lessons", async () => {
     const user = await signup("quizdone");
-    expect((await quizzes.beginQuiz("lesson", "syntax-comments")).ok).toBe(false);
+    expect((await quizzes.beginQuiz("lesson", "variables-constants")).ok).toBe(false);
     // A failing attempt answers a valid wrong option for every question.
     const failing = await quizzes.beginQuiz("lesson", "first-program");
     if (!failing.ok || !failing.data) throw new Error("Expected issued lesson attempt");

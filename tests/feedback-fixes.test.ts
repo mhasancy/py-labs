@@ -72,9 +72,9 @@ describe("feedback fixes regression test suite", () => {
   });
 
   it("verifies sets-dicts-q7 has valid Python options with colors |= {'green'} (#31, item 5)", () => {
-    const lesson = LESSONS.find((l) => l.id === "sets-dicts");
-    expect(lesson).toBeDefined();
-    const q7 = lesson?.quiz.find((q) => q.id === "sets-dicts-q7") as import("../src/content").ChoiceQuestion | undefined;
+    // sets-dicts is merged into sets in the course rebuild, so its bank is read from the content file.
+    const bank = JSON.parse(fs.readFileSync(path.join(process.cwd(), "content/quizzes/sets-dicts.json"), "utf8")) as { questions: import("../src/content").ChoiceQuestion[] };
+    const q7 = bank.questions.find((q) => q.id === "sets-dicts-q7");
     expect(q7).toBeDefined();
     expect(q7?.options).toContain("colors |= {'green'}");
     expect(q7?.options).not.toContain("colors = {'green'}");

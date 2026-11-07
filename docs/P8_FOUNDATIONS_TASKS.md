@@ -12,7 +12,13 @@ Lessons: what-is-python, first-program, variables-constants, data-types-conversi
 - [x] Fix the one test that assumed every quiz question is single choice.
 - [ ] Not done in this batch: prose trims (1,200 to 1,800 words), merges (syntax-comments into first-program, operator-precedence into operators), moving lessons into `python-foundations-v1` modules, the content budget validator. These change what the live legacy course shows and need the release plan (below).
 
-## Open question for the owner
+## Owner decision (2026-11-07): rebuild, no legacy
+
+The legacy course is retired, lesson by lesson trims and the module move go ahead, old certificates stop verifying, and Foundations releases when its lessons are done. Done in `feat/p8-retire-legacy` (stacked on batch 1): the 12 modules became 16 modules in three courses (`content/m1.json` to `m16.json`), hidden and merged lessons left the modules (introspection, math-statistics, project-credit-card, list-algorithms, map-filter-reduce, syntax-comments, operator-precedence, sets-dicts, dict-methods, variable-arguments, scope-recursion; their files stay in `content/`), the legacy plumbing was removed, finals and certificates are per course.
+
+Still open: Foundations is released with lesson prose not yet trimmed; hidden lessons' unique content is not yet merged into the surviving lessons; completion of a hidden lesson does not count for its survivor (no aliasing was built); modules `projects-practical`, `object-model`, `robust-python`, `projects-in-depth` have no module Labs yet.
+
+## Superseded question
 
 A lesson belongs to one module and one course. Moving lessons into Foundations modules empties the legacy modules while the legacy course is still released and issuing. Prose trims also change the live lessons. Decide before the next batch whether trims and the module move happen lesson by lesson now (legacy shrinks as we go) or in one switch when Foundations releases.
 

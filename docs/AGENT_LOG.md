@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: Retire the legacy course, rebuild into three courses (P8)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p8-retire-legacy, stacked on feat/p8-foundations-1 (PR #38).
+- **Goal:** Owner decision: no legacy anything, rebuild as the three courses; old certificates retire; Foundations releases when done.
+- **Files changed:** `content/m1.json` to `m16.json` (16 modules, 60 lessons, three courses), `content/courses.json` (legacy removed, only Foundations released); `src/content/index.ts` (`legacy`, `LEGACY_COURSE` removed), `script/content.mjs`, `src/lib/courses.ts` (`finalTargetId` is the course id, `defaultCourse`, `bestFinal`, `bestFinalRatio`), `src/db/queries/certificates.ts`; `/exam/final/[courseId]` and `/certificate/[courseId]` (moved pages, index routes redirect to the first released course), final links in lesson, module, course, dashboard attempts and sitemap; `next.config.ts` (`/course`); achievements, quizzes and learning stats read `bestFinal*`; tests and e2e fixtures updated off hidden lessons.
+- **Rationale:** a lesson belongs to one module in one course, so the rebuild had to move lessons and drop the legacy modules at once. Hidden lessons left the modules but their files remain. No migration and no row deletion: old certificate rows become inert because their course id is unknown.
+- **Risks:** Irreversible for holders: certificates under `python-from-scratch-v1` no longer verify. Learners with progress only on hidden lessons lose that credit toward the new courses. Practical Python and In Depth lessons are not reachable until those courses are released. Foundations is released while its prose is untrimmed. Existing `final:all` quiz history is no longer counted by the final-exam views. Visual baselines are stale. Only some e2e specs were rerun.
+- **Rollback:** revert the PR; rows were not changed.
+- **Evidence:** [P8 retire legacy](TESTING_EVIDENCE.md#addendum-2026-11-07-p8-retire-the-legacy-course).
+
 ## 2026-11-07: Foundations content batch 1 (P8)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p8-foundations-1, stacked on feat/r4-home (PR #37).

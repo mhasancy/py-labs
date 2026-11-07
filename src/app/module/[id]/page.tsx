@@ -266,7 +266,7 @@ export default async function ModulePage({
             <ArrowRight size={16} />
           </ButtonLink>
         ) : (
-          <ButtonLink href="/exam/final">Final exam</ButtonLink>
+          <ButtonLink href={`/exam/final/${courseModule.course}`}>Final exam</ButtonLink>
         )}
       </nav>
     </div>

@@ -1,16 +1,13 @@
 {
   "module": {
-    "id": "files-data",
-    "course": "python-from-scratch-v1",
-    "title": "File Handling and Data Formats",
-    "blurb": "Read and write files, manipulate modern paths with pathlib, and parse CSV and JSON data."
+    "id": "functional-python",
+    "course": "practical-python-v1",
+    "title": "Functions in Practice and Modules",
+    "blurb": "Small functions, comprehensions and splitting code into modules."
   },
   "lessons": [
-    "file-handling",
-    "pathlib-files",
-    "csv-processing",
-    "json-handling",
-    "encodings-binary",
-    "data-pipeline"
+    "lambda-builtins",
+    "comprehensions",
+    "modules-packages"
   ]
 }

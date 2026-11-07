@@ -1,0 +1,13 @@
+{
+  "module": {
+    "id": "projects-in-depth",
+    "course": "python-in-depth-v1",
+    "title": "Advanced Projects",
+    "blurb": "Log analysis, ciphers and secure password generation."
+  },
+  "lessons": [
+    "project-log-analyzer",
+    "project-caesar-cipher",
+    "project-password-generator"
+  ]
+}

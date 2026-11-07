@@ -100,7 +100,7 @@ describe("lesson completion XP", () => {
   it("un-completing and completing again does not pay twice", async () => {
     const xp = () =>
       (sqlite.prepare("SELECT xp FROM user_learning_stats WHERE user_id = ?").get(testUser.id) as { xp: number }).xp;
-    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
+    const { RELEASED_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lessonId = LESSONS.find((item) => !["what-is-python", "variables-constants"].includes(item.id))!.id;
     const start = xp();
     const first = await learn.touchLesson(lessonId, true);
@@ -141,7 +141,7 @@ describe("exercise practice earns no XP", () => {
 
   it("records server-side hints even when the client reports none", async () => {
     const { findExercise } = await import("@/lib/exercise-projection");
-    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
+    const { RELEASED_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.find((item) => item.id !== easyLesson && (item.exercise?.hints.length ?? 0) >= 2)!;
     const hint = await learn.revealExerciseHint(lesson.id, 1);
     expect(hint).toEqual({ ok: true, data: { hint: (await findExercise(lesson.id))!.hints[1] } });
@@ -161,7 +161,7 @@ describe("exercise practice earns no XP", () => {
   });
 
   it("keeps a server-recorded solution reveal, whatever the client claims", async () => {
-    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
+    const { RELEASED_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.filter((item) => item.exercise && item.id !== easyLesson).at(-1)!;
     const revealed = await learn.revealExerciseSolution(lesson.id);
     expect(revealed).toEqual({ ok: true, data: { solution: lesson.exercise!.solution } });
@@ -178,7 +178,7 @@ describe("exercise practice earns no XP", () => {
   it("never ships solutions or hint text in the client projection", async () => {
     const { clientExercise, clientLab } = await import("@/lib/exercise-projection");
     const { MODULES } = await import("@/content");
-    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
+    const { RELEASED_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.find((item) => item.exercise)!;
     const projected = clientExercise(lesson.exercise!);
     expect(projected).not.toHaveProperty("solution");
