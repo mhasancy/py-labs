@@ -117,7 +117,7 @@ describe("feedback fixes regression test suite", () => {
       path.resolve(__dirname, "../src/components/nav.tsx"),
       "utf-8",
     );
-    expect(file).toContain('LINK_COURSE: NavLinkItem = { href: "/course", label: "Course", icon: GraduationCap }');
+    expect(file).toContain('LINK_COURSES: NavLinkItem = { href: "/courses", label: "Courses", icon: GraduationCap }');
     expect(file).toContain('LINK_ACHIEVEMENTS: NavLinkItem = { href: "/achievements", label: "Achievements", icon: Medal }');
     expect(file).toContain('LINK_LEADERBOARD: NavLinkItem = { href: "/leaderboard", label: "Leaderboard", icon: Trophy }');
   });

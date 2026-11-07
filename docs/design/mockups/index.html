@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyLabs redesign, pick a direction</title>
+<link rel="stylesheet" href="tokens.css">
+<script src="fx.js"></script>
+<style>
+  main { max-width: 64rem; margin: 0 auto; padding: 4rem 1.5rem; }
+  h1 { font-size: var(--text-4xl); font-weight: 700; }
+  .lead { color: var(--muted-foreground); margin: 0.75rem 0 2.5rem; max-width: 42rem; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .card { border-radius: 1rem; background: var(--card); border: 1px solid var(--border); padding: 1.5rem; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 0.75rem; }
+  .card img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+  .card > a { padding: 0; border: 0; background: none; border-radius: var(--radius); }
+  .card h2 { font-size: var(--text-xl); }
+  .card p { font-size: var(--text-sm); color: var(--muted-foreground); }
+  .card .links { display: flex; gap: 0.5rem; margin-top: auto; }
+  .card a { font-size: var(--text-sm); font-weight: 600; text-decoration: none; padding: 0.5rem 0.875rem; border-radius: 999px; border: 1px solid var(--primary-border); background: var(--primary-subtle); }
+  .tag { font-size: var(--text-2xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-foreground); font-weight: 600; }
+  .notes { margin-top: 2.5rem; font-size: var(--text-sm); color: var(--muted-foreground); display: grid; gap: 0.5rem; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<aside class="prototype-notice" aria-label="Prototype notice">Design preview: sample learner data and proposed curriculum. Lab results are simulated; no code runs or progress saves.</aside>
+<main>
+  <h1>Pick a direction</h1>
+  <p class="lead">Three directions for the PyLabs redesign, each shown as Home and a lesson Lab. All use the existing colour tokens only. Use the Theme button on any page to switch light and dark. In the Lab, press Run; tick "Failing run" to see the failure state.</p>
+  <div class="grid">
+    <div class="card fx-spotlight"><span class="tag">Direction A</span><a href="a-home.html" aria-label="Preview Terminal Native Home"><img src="../screenshots/a-home-dark.jpg" alt="Terminal Native Home layout" width="1280" height="900"></a><h2>Terminal Native</h2><p>A well-made developer tool. Mono labels, prompt headings, a live terminal hero, an IDE-style Lab. Crisp, fast motion. Smallest change from today.</p><div class="links"><a href="a-home.html">Home</a><a href="a-home-signed-in.html">Signed-in Home</a><a href="a-lab.html">Lab</a></div></div>
+    <div class="card fx-spotlight"><span class="tag">Direction B</span><a href="b-home.html" aria-label="Preview Field Notes Home"><img src="../screenshots/b-home-light.jpg" alt="Field Notes Home layout" width="1280" height="900"></a><h2>Field Notes</h2><p>A calm editorial study space. Big type, lots of air, a numbered syllabus, the Lab reads like a notebook page. Scroll-led, quiet motion.</p><div class="links"><a href="b-home.html">Home</a><a href="b-lab.html">Lab</a></div></div>
+    <div class="card fx-spotlight"><span class="tag">Direction C</span><a href="c-home.html" aria-label="Preview Quest Board Home"><img src="../screenshots/c-home-dark.jpg" alt="Quest Board Home layout" width="1280" height="900"></a><h2>Quest Board</h2><p>Learning as missions. Bento layout, level ring, streaks, season ladder, tilt and magnetic buttons, a mission-style Lab. Springy motion.</p><div class="links"><a href="c-home.html">Home</a><a href="c-lab.html">Lab</a></div></div>
+  </div>
+  <div class="notes">
+    <p>Pointer effects (spotlight, tilt, magnetic) run only with a mouse or trackpad. With reduced motion turned on in your system, movement stops and states still change.</p>
+    <p>Lab results are practice and never award XP; XP moments come from quizzes. Pick A, B or C in the chat after reviewing both pages. The selection is not saved by this preview.</p>
+  </div>
+</main>
+<nav class="mock-bar" aria-label="Prototype controls"><button data-theme-toggle aria-pressed="true">Theme</button><button data-motion-toggle aria-pressed="false">Reduce motion</button></nav>
+</body>
+</html>

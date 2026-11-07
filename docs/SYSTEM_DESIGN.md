@@ -22,9 +22,9 @@ The release carries P0/P1 security fixes, P2 operations/performance work, v1.9.0
 PyLabs is a course platform where learners progress through modules of lessons with worked examples, lesson quizzes, module exams, and a final exam. The server issues and scores every assessment; client scores are rejected. Certified learners (80%+ on the verified final) receive certificates with a public verification page.
 
 Core features:
-- **Course:** modules, lessons, worked examples, quizzes, exams (`/course`, `/lesson/[id]`, `/quiz/[lessonId]`, `/exam/module/[id]`, `/exam/final`)
+- **Course:** modules, lessons, worked examples, quizzes, exams (`/courses`, `/course/[courseId]`, `/lesson/[id]`, `/quiz/[lessonId]`, `/exam/module/[id]`, `/exam/final`)
 - **Certificates:** verified final exam at 80%+, public verification page (`/certificate`, `/certificate/verify/[id]`)
-- **Coding practice:** lesson exercises, module labs, practice hub (`/practice`) — sign-in required; XP is practice, not verified mastery
+- **Lab (coding practice):** lesson exercises, module Labs, Lab hub (`/lab`, `/lab/module/[moduleId]`) — sign-in required; XP is practice, not verified mastery
 - **Playground** (`/playground`): open to guests, programs run in a fresh interpreter per Run with live `input()` where supported
 - **Study tools:** spaced review (`/review`), flashcards, reference library, cheat sheets, notes, bookmarks, search, user guide (`/docs`)
 - **Progress:** dashboard, XP history (`/xp`), achievements, leaderboard, notifications, per-page text size saved to account
@@ -75,10 +75,10 @@ src/app/
 
 | Route | Purpose |
 |---|---|
-| `/course` | Module/lesson catalog with server-rendered progress bars |
+| `/courses`, `/course/[courseId]` | Course picker; per-course module/lesson catalog with server-rendered progress bars |
 | `/lesson/[id]` | Lesson view with worked examples, CodeMirror snippets, quizzes |
 | `/quiz/[lessonId]`, `/exam/module/[id]`, `/exam/final` | Server-issued assessments |
-| `/practice` | Coding practice hub (sign-in required) |
+| `/lab` | Lab hub (sign-in required); `/practice` redirects here |
 | `/playground` | Guest-open Python playground |
 | `/review` | Spaced-repetition review queue / flashcards |
 | `/files` | Private file storage in R2 |
@@ -446,7 +446,7 @@ Catppuccin Latte (light) / Mocha (dark): `syn-fg`, `syn-keyword`, `syn-string`, 
 | `EmptyState` | title, body, action |
 
 ### Effects catalog (unlayered classes)
-`dot-grid-bg`, `glass-card`, `nav-glass`, `glow-card`, `hover-lift`, `card-glow-top`, `gradient-heading`, `float-up`, `slide-up`, `pop-in`, `stagger-grid`, `pulse-ring`, `gradient-border-spin`, `progress-shimmer`, `row-sweep`, `heatmap-pop`, `earned-badge-glow`, `nav-scroll-hide`, `flashcard-*`, `terminal-*`, `page-center`.
+`dot-grid-bg`, `glass-card`, `shell-header`, `shell-page-enter`, `glow-card`, `hover-lift`, `card-glow-top`, `gradient-heading`, `float-up`, `slide-up`, `pop-in`, `stagger-grid`, `pulse-ring`, `gradient-border-spin`, `progress-shimmer`, `row-sweep`, `heatmap-pop`, `earned-badge-glow`, `nav-scroll-hide`, `flashcard-*`, `terminal-*`, `page-center`.
 
 `prefers-reduced-motion: reduce` shortens all animations to near zero.
 

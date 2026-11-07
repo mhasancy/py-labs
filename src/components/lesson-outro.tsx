@@ -112,7 +112,7 @@ export function LessonOutro({
             kicker="Lab"
             title="Try it in the lab"
             text="Write and run code for this module. The lab opens once every lesson and quiz in the module is done."
-            href={`/practice/${moduleId}`}
+            href={`/lab/module/${moduleId}`}
             cta="Open the lab"
           />
           {next ? (

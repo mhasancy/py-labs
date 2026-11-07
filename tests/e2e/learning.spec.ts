@@ -75,7 +75,7 @@ test("lesson practice uses the interactive coding workflow", async ({
   await expect(exercise.getByTestId("button-check")).toBeVisible();
   await expect(exercise.getByTestId("button-hint")).toBeVisible();
   await expect(exercise.getByText("Reset code")).toBeVisible();
-  await expect(page.getByRole("link", { name: /More coding practice/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Open the module Lab/i })).toBeVisible();
 });
 
 test("a lesson quiz unlocks after completion, waits to be started, and keeps answers hidden until it is finished", async ({

@@ -73,8 +73,8 @@ and favourable fact for the D1 migration, because content needs no migration at 
 
 ## 3. Route map (40 routes)
 
-**Public / marketing**: `/`, `/course`, `/module/[id]`, `/lesson/[id]`, `/quiz/[lessonId]`,
-`/quizzes`, `/practice`, `/practice/[moduleId]`, `/reference`, `/reference/[category]`,
+**Public / marketing**: `/`, `/courses`, `/course/[courseId]`, `/module/[id]`, `/lesson/[id]`, `/quiz/[lessonId]`,
+`/quizzes`, `/lab`, `/lab/module/[moduleId]`, `/reference`, `/reference/[category]`,
 `/reference/[category]/[id]`, `/cheatsheets`, `/cheatsheet/[id]`, `/flashcards`, `/playground`,
 `/search`, `/leaderboard`, `/exam/module/[id]`, `/exam/final`, `/signin`, `/signup`, `/forgot`,
 `/not-found`, `/robots.txt`, `/sitemap.xml`, `/icon`, `/icon.svg`, `/apple-icon`.

@@ -5,7 +5,7 @@ export default function PracticeLoading() {
     <div
       className="mx-auto max-w-5xl space-y-8"
       role="status"
-      aria-label="Loading practice exercises"
+      aria-label="Loading Labs"
       aria-live="polite"
     >
       {/* PageHeader Skeleton */}
@@ -28,7 +28,7 @@ export default function PracticeLoading() {
         ))}
       </div>
 
-      {/* Module Practice Cards Grid */}
+      {/* Module Lab cards grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
           <div
@@ -56,7 +56,7 @@ export default function PracticeLoading() {
         ))}
       </div>
 
-      <span className="sr-only">Loading practice exercises…</span>
+      <span className="sr-only">Loading Labs…</span>
     </div>
   );
 }

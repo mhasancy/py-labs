@@ -1,0 +1,182 @@
+[
+  {
+    "path": "docs/design/directions.md",
+    "sha256": "26beb87c6f0d0d3830edfc5d9640eab9c6100be4b59957a3b65290463a376bed"
+  },
+  {
+    "path": "docs/design/mockups/a-home-signed-in.html",
+    "sha256": "91a158d7059b31a2c0eed5ccbe0f9edf1b9886d77e014cd9e6c86061fb8d4d49"
+  },
+  {
+    "path": "docs/design/mockups/a-home.html",
+    "sha256": "1b0608f9a0d95c47db874e8de6fc816029006a8b1f796d62b5670e39a5767032"
+  },
+  {
+    "path": "docs/design/mockups/a-lab.html",
+    "sha256": "697d9ec2805a3009166653d84407270d7bfd9bebc5488c3d7daa9a606cf2eae3"
+  },
+  {
+    "path": "docs/design/mockups/b-home.html",
+    "sha256": "4c6a19f84aee99003035ac3e5cbd1f681873d1b2dfe3f99ffb82daed3d5f2565"
+  },
+  {
+    "path": "docs/design/mockups/b-lab.html",
+    "sha256": "eb1c6e538ed7a2379751fa5a068c33d7b826d5557c67e9d67c0cd62632c4c663"
+  },
+  {
+    "path": "docs/design/mockups/c-home.html",
+    "sha256": "a98c9a515edc2b4b14870f7179eea1214d47815808a8f749eb3713788c1c5246"
+  },
+  {
+    "path": "docs/design/mockups/c-lab.html",
+    "sha256": "c1d2e52f1aa9fa262154253bea100e4639e7f26062b463383b3ce3d5b0dbd7a4"
+  },
+  {
+    "path": "docs/design/mockups/fx.js",
+    "sha256": "9f4292208edd62e6682da08746994a39fe44f8a7b4f4fce7bb30b4acf04e80da"
+  },
+  {
+    "path": "docs/design/mockups/index.html",
+    "sha256": "6b68fbcb9269f00431dacc82688e74f801603cdba5bab6ca2cca12da7faa6e5f"
+  },
+  {
+    "path": "docs/design/mockups/quest.js",
+    "sha256": "e0627b2d6fc775a543416e2fc7820463f03df8ec3ffb5d75bb7dff46868bbfd4"
+  },
+  {
+    "path": "docs/design/mockups/tokens.css",
+    "sha256": "771a0fec035716f32c24f185afe22181c2d63985aeddf805927506de0225ae53"
+  },
+  {
+    "path": "docs/design/moodboard.md",
+    "sha256": "8ba5911455b5e7722d153bd76f511b88a2f369df36decc77b82edf46edc7a1cb"
+  },
+  {
+    "path": "docs/design/R1_TASKS.md",
+    "sha256": "db2281dfceac808c6220033bc00a019aca10128c627e5905515f78ec48a01601"
+  },
+  {
+    "path": "docs/design/screenshots/a-home-dark.jpg",
+    "sha256": "340b6631a378df16654fc3ac5f45df7356a947277be8c5774c49db7ae1ab431c"
+  },
+  {
+    "path": "docs/design/screenshots/a-home-light.jpg",
+    "sha256": "386580cd1d424f35269cee3f44c89d6c43bd9f7dc8730b92276bc420dac4a125"
+  },
+  {
+    "path": "docs/design/screenshots/a-home-mobile.jpg",
+    "sha256": "a3b3d6fdd654c99bb3049f89e54efbd6c5fea8b26b2e4b8bb14500f192e6f052"
+  },
+  {
+    "path": "docs/design/screenshots/a-home-signed-in-dark.jpg",
+    "sha256": "a910e0f895bfb6e9452a22a6079b33a04c651458d3bbe45040abc03e8fc46d2b"
+  },
+  {
+    "path": "docs/design/screenshots/a-home-signed-in-light.jpg",
+    "sha256": "0ebbd14d2cdf7482f2c1c7be99cd26f35026b7a2666cc2819fa317c5e8f9cf34"
+  },
+  {
+    "path": "docs/design/screenshots/a-home-signed-in-mobile.jpg",
+    "sha256": "501ccb6c3f7c6c645a5b1e1fa2958f24106df67d36102772b55ba0da4e39cdf7"
+  },
+  {
+    "path": "docs/design/screenshots/a-lab-fail.jpg",
+    "sha256": "da52c38a33080a1b6c08e4509b82b005de33fdbb04cef65e9ee325bf6a1a7313"
+  },
+  {
+    "path": "docs/design/screenshots/a-lab-light.jpg",
+    "sha256": "dde81fbcff08d34690f38134b9f6d05a5167f977f6145b98a1591bf19a8e024b"
+  },
+  {
+    "path": "docs/design/screenshots/a-lab-mobile.jpg",
+    "sha256": "5849ed8393043f7f7a2019bc51750a63e93a1d80423d253566e6bba7bfb9f126"
+  },
+  {
+    "path": "docs/design/screenshots/a-lab-pass.jpg",
+    "sha256": "90c2e72dbfe29eed2521979e64b082042afc8491e50329a73767880288b91a78"
+  },
+  {
+    "path": "docs/design/screenshots/b-home-dark.jpg",
+    "sha256": "9ab9b8883821cae8db67577dffc15c48797ec9b04ef728fb1cc580fb7de84f58"
+  },
+  {
+    "path": "docs/design/screenshots/b-home-light.jpg",
+    "sha256": "ab4ee010c14b160e6d166c8cd2712e7847e2293fa2d562f668715ea978489c45"
+  },
+  {
+    "path": "docs/design/screenshots/b-home-mobile.jpg",
+    "sha256": "a3b3d6fdd654c99bb3049f89e54efbd6c5fea8b26b2e4b8bb14500f192e6f052"
+  },
+  {
+    "path": "docs/design/screenshots/b-lab-fail.jpg",
+    "sha256": "04792ed2163d166d095d02d78afff5164e78f86a9e31950cf1053b110313e9e5"
+  },
+  {
+    "path": "docs/design/screenshots/b-lab-light.jpg",
+    "sha256": "79e8e3982682b022da808b98e705895999554b6ab66551ae157dae6cd3234192"
+  },
+  {
+    "path": "docs/design/screenshots/b-lab-mobile.jpg",
+    "sha256": "3aa8a977f975a7dc84dc5d5ccf778d6def0aabb1499be53f1de4baf3565cf92f"
+  },
+  {
+    "path": "docs/design/screenshots/b-lab-pass.jpg",
+    "sha256": "825a3294cfd34340cd73657f5f428dbbcb11cdb6356ae81e24bde6ebb5b7c4c4"
+  },
+  {
+    "path": "docs/design/screenshots/c-home-dark.jpg",
+    "sha256": "9f649b25e79d09bd24e09c699f393318315c9ea118fcca793bb3af8997975ab0"
+  },
+  {
+    "path": "docs/design/screenshots/c-home-light.jpg",
+    "sha256": "14f30e1ac9575cbbcf98622776af83812033282f2cded5c0b210d37bdb75163b"
+  },
+  {
+    "path": "docs/design/screenshots/c-home-mobile.jpg",
+    "sha256": "a508bb4e9a5780af0fa4260b1ab8e340d9051888a08fc831182f788b1dc5d372"
+  },
+  {
+    "path": "docs/design/screenshots/c-lab-fail.jpg",
+    "sha256": "16d221bcc838627afd8c4babb44ece21889fcc1a4f0c3c819a7ccebafedccc59"
+  },
+  {
+    "path": "docs/design/screenshots/c-lab-light.jpg",
+    "sha256": "f3988612e253cbd28b1fde3bcfc3f7b6402da669d32cfef7cad94fa9e7e92a29"
+  },
+  {
+    "path": "docs/design/screenshots/c-lab-mobile.jpg",
+    "sha256": "6f033a39c43be703ea9e15fd19f5e24ef45a05e82588e2d49f7beb42ef14a7e9"
+  },
+  {
+    "path": "docs/design/screenshots/c-lab-pass.jpg",
+    "sha256": "8ec94ea6d973ddc7ee8823c89318dc644a1e3d01cbd451c5377e25c3c4bd1b2a"
+  },
+  {
+    "path": "docs/design/screenshots/directions-gallery.jpg",
+    "sha256": "579c2a3e6c4e3dc7ff795b8858cdef201dc5788dbecd3dc6b775d2e71ee6f777"
+  },
+  {
+    "path": "docs/design/screenshots/reference-framer.jpg",
+    "sha256": "2bf17f88fd1a170ea1a47078b01078fc5764efd9193536c9b38bc30035375c5b"
+  },
+  {
+    "path": "docs/design/screenshots/reference-gsap.jpg",
+    "sha256": "a124427fc02da796bfafb4019794f0621ddd016a97875093c8a0819b8f6c65e0"
+  },
+  {
+    "path": "docs/design/screenshots/reference-motion.jpg",
+    "sha256": "9d6fef329293372faac2fd579719ddc9f6531497f0763ecaf5d3b2a50499db6e"
+  },
+  {
+    "path": "docs/design/screenshots/reference-shadcn.jpg",
+    "sha256": "89f68fe8a0280904fe298c1048f2459e2603da506c8d3824f5ca3c8e76939e48"
+  },
+  {
+    "path": "docs/design/screenshots/reference-skillclass.jpg",
+    "sha256": "4261188ad980b79780feae8c041106a5a5a5448adeb6613509a27b022645ea35"
+  },
+  {
+    "path": "docs/design/SOURCES.md",
+    "sha256": "1c9d116cfb5226ed977f384c0e572f22ca1dc28b96cf4a4c5c6c044739b6c46c"
+  }
+]
