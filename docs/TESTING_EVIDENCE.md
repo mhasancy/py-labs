@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 R4 Home
+
+Run by Claude Code on `feat/r4-home` (worktree `py-labs-p6`), Windows, local only. Chromium headless shell was installed for this run (`playwright install`).
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 123 files, 1046 tests passed |
+| `pnpm test:a11y -g home` | 4 passed: guest and learner Home, light and dark, desktop and phone, no WCAG2.1AA axe violations, no sideways scroll |
+| `playwright test --project=desktop tests/e2e/public.spec.ts tests/e2e/signup-benefits.spec.ts` | 17 passed, 1 failed: "the highlighted Create ID button reveals the full benefits section" (header stays hidden after the wheel scroll); the same test fails with `src/app/page.tsx` reverted, so it is not caused by this change |
+| `pnpm test:visual:update -g "(light\|dark) /$"` | wrote local baselines only; not viewed |
+
+Scope: not run here are the full a11y and e2e suites beyond the files above, `pnpm test:runner`, `pnpm build:cf`, `pnpm test:worker`, the mobile e2e project and a visual review by eye. Visual baselines are local and are not a CI gate.
+
 ## Addendum, 2026-11-07 P7 Quiz kinds
 
 Run by Claude Code on `feat/p7-quiz-kinds` (worktree `py-labs-p6`), Windows, local only, Python 3.14.7. No hosted deployment.
