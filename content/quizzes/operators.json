@@ -143,73 +143,83 @@
     },
     {
       "id": "operators-q11",
-      "q": "Which statement best characterizes the core invariant of Python Operators?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>10 / 2</code> evaluates to the integer <code>5</code>.",
+      "explain": "The / operator always returns a float, so the result is 5.0.",
       "options": [
-        "Valid conceptual rule for operators (Option A)",
-        "Alternative rule for operators (Option B)",
-        "Secondary property of operators (Option C)",
-        "Standard behavior in operators (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "operators-q12",
-      "q": "Which statement best characterizes the core invariant of Python Operators?",
-      "options": [
-        "Valid conceptual rule for operators (Option A)",
-        "Alternative rule for operators (Option B)",
-        "Secondary property of operators (Option C)",
-        "Standard behavior in operators (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which expressions evaluate to <code>True</code>?",
+      "explain": "== compares values, and `and` needs both sides true. 3 != 3 is False.",
+      "options": [
+        "3 == 3",
+        "3 != 3",
+        "2 < 3 and 5 > 4",
+        "not (1 < 2)"
+      ],
+      "answers": [
+        0,
+        2
+      ]
     },
     {
       "id": "operators-q13",
-      "q": "Which statement best characterizes the core invariant of Python Operators?",
-      "options": [
-        "Valid conceptual rule for operators (Option A)",
-        "Alternative rule for operators (Option B)",
-        "Secondary property of operators (Option C)",
-        "Standard behavior in operators (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints 1.",
+      "explain": "17 % 4 is the remainder of 17 divided by 4, which is 1.",
+      "code": "print(17 % ___)",
+      "accept": [
+        "4"
+      ],
+      "expectedOutput": "1"
     },
     {
       "id": "operators-q14",
-      "q": "Which statement best characterizes the core invariant of Python Operators?",
-      "options": [
-        "Valid conceptual rule for operators (Option A)",
-        "Alternative rule for operators (Option B)",
-        "Secondary property of operators (Option C)",
-        "Standard behavior in operators (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 15.",
+      "explain": "Start the total, update it twice, then print it.",
+      "lines": [
+        "total = 5",
+        "total += 4",
+        "total += 6",
+        "print(total)"
+      ],
+      "expectedOutput": "15"
     },
     {
       "id": "operators-q15",
-      "q": "Which statement best characterizes the core invariant of Python Operators?",
-      "options": [
-        "Valid conceptual rule for operators (Option A)",
-        "Alternative rule for operators (Option B)",
-        "Secondary property of operators (Option C)",
-        "Standard behavior in operators (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "// floors, % is the remainder, ** is power, and not flips a boolean.",
+      "pairs": [
+        {
+          "snippet": "print(9 // 2)",
+          "output": "4"
+        },
+        {
+          "snippet": "print(9 % 2)",
+          "output": "1"
+        },
+        {
+          "snippet": "print(2 ** 5)",
+          "output": "32"
+        },
+        {
+          "snippet": "print(not True)",
+          "output": "False"
+        }
+      ]
     }
   ]
 }

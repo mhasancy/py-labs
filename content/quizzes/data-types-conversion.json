@@ -143,73 +143,84 @@
     },
     {
       "id": "data-types-conversion-q11",
-      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>int(\"3.7\")</code> returns 3.",
+      "explain": "int cannot read text with a decimal point; it raises ValueError. Convert with float first.",
       "options": [
-        "Valid conceptual rule for data-types-conversion (Option A)",
-        "Alternative rule for data-types-conversion (Option B)",
-        "Secondary property of data-types-conversion (Option C)",
-        "Standard behavior in data-types-conversion (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "data-types-conversion-q12",
-      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
-      "options": [
-        "Valid conceptual rule for data-types-conversion (Option A)",
-        "Alternative rule for data-types-conversion (Option B)",
-        "Secondary property of data-types-conversion (Option C)",
-        "Standard behavior in data-types-conversion (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which expressions evaluate to the integer <code>3</code>?",
+      "explain": "int() truncates a float, and // floors a division. round(2.6) is 3 too, but 7 / 2 is 3.5.",
+      "options": [
+        "int(3.9)",
+        "7 // 2",
+        "7 / 2",
+        "round(2.6)"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ]
     },
     {
       "id": "data-types-conversion-q13",
-      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
-      "options": [
-        "Valid conceptual rule for data-types-conversion (Option A)",
-        "Alternative rule for data-types-conversion (Option B)",
-        "Secondary property of data-types-conversion (Option C)",
-        "Standard behavior in data-types-conversion (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints 5.5.",
+      "explain": "float turns the text into a number that can be added.",
+      "code": "print(float(\"4.5\") + ___)",
+      "accept": [
+        "1"
+      ],
+      "expectedOutput": "5.5"
     },
     {
       "id": "data-types-conversion-q14",
-      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
-      "options": [
-        "Valid conceptual rule for data-types-conversion (Option A)",
-        "Alternative rule for data-types-conversion (Option B)",
-        "Secondary property of data-types-conversion (Option C)",
-        "Standard behavior in data-types-conversion (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 9.",
+      "explain": "Convert the text first, then use the number, then print.",
+      "lines": [
+        "text = \"3\"",
+        "number = int(text)",
+        "result = number * number",
+        "print(result)"
+      ],
+      "expectedOutput": "9"
     },
     {
       "id": "data-types-conversion-q15",
-      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
-      "options": [
-        "Valid conceptual rule for data-types-conversion (Option A)",
-        "Alternative rule for data-types-conversion (Option B)",
-        "Secondary property of data-types-conversion (Option C)",
-        "Standard behavior in data-types-conversion (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "bool of an empty string is False, int truncates toward zero, and str of a number is text.",
+      "pairs": [
+        {
+          "snippet": "print(bool(''))",
+          "output": "False"
+        },
+        {
+          "snippet": "print(int(-2.9))",
+          "output": "-2"
+        },
+        {
+          "snippet": "print(str(5) + '5')",
+          "output": "55"
+        },
+        {
+          "snippet": "print(type(5) == int)",
+          "output": "True"
+        }
+      ]
     }
   ]
 }

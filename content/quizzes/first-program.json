@@ -143,73 +143,82 @@
     },
     {
       "id": "first-program-q11",
-      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: Python runs the lines of a program from top to bottom.",
+      "explain": "A script runs one statement after another, starting at the first line.",
       "options": [
-        "Valid conceptual rule for first-program (Option A)",
-        "Alternative rule for first-program (Option B)",
-        "Secondary property of first-program (Option C)",
-        "Standard behavior in first-program (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 0
     },
     {
       "id": "first-program-q12",
-      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
-      "options": [
-        "Valid conceptual rule for first-program (Option A)",
-        "Alternative rule for first-program (Option B)",
-        "Secondary property of first-program (Option C)",
-        "Standard behavior in first-program (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which lines are comments that Python ignores?",
+      "explain": "Only text after a hash sign is a comment. Strings with # inside quotes are still text.",
+      "options": [
+        "# remember this",
+        "print(\"hi\")  # greet",
+        "// not python",
+        "# TODO: fix"
+      ],
+      "answers": [
+        0,
+        3
+      ]
     },
     {
       "id": "first-program-q13",
-      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
-      "options": [
-        "Valid conceptual rule for first-program (Option A)",
-        "Alternative rule for first-program (Option B)",
-        "Secondary property of first-program (Option C)",
-        "Standard behavior in first-program (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints Ready.",
+      "explain": "print needs the quoted text to show Ready.",
+      "code": "print(\"___\")",
+      "accept": [
+        "Ready"
+      ],
+      "expectedOutput": "Ready"
     },
     {
       "id": "first-program-q14",
-      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
-      "options": [
-        "Valid conceptual rule for first-program (Option A)",
-        "Alternative rule for first-program (Option B)",
-        "Secondary property of first-program (Option C)",
-        "Standard behavior in first-program (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints Hello, Ada.",
+      "explain": "The name must exist before it is used in the message.",
+      "lines": [
+        "name = \"Ada\"",
+        "message = \"Hello, \" + name",
+        "print(message)"
+      ],
+      "expectedOutput": "Hello, Ada"
     },
     {
       "id": "first-program-q15",
-      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
-      "options": [
-        "Valid conceptual rule for first-program (Option A)",
-        "Alternative rule for first-program (Option B)",
-        "Secondary property of first-program (Option C)",
-        "Standard behavior in first-program (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "print adds a newline at the end, end= changes it, and a comma separates values with a space.",
+      "pairs": [
+        {
+          "snippet": "print(\"a\", \"b\")",
+          "output": "a b"
+        },
+        {
+          "snippet": "print(\"a\", \"b\", sep=\"-\")",
+          "output": "a-b"
+        },
+        {
+          "snippet": "print(\"a\" + \"b\")",
+          "output": "ab"
+        },
+        {
+          "snippet": "print(\"a\", end=\"!\")",
+          "output": "a!"
+        }
+      ]
     }
   ]
 }
