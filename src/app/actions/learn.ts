@@ -14,7 +14,7 @@ import { recordLessonProgress } from "@/lib/lesson-completion";
 import { AssessmentError, recordPractice, finalizeReview } from "@/lib/assessment";
 import { submitQuiz as submitIssuedQuiz } from "@/actions/quiz-submit";
 import type { AssessmentResult } from "@/lib/assessment-contract";
-import { getReferenceEntry, getCheatSheet } from "@/content";
+import { getReferenceEntry, getCheatSheet, isChoiceQuestion } from "@/content";
 import {
   progressSchema,
 } from "@/lib/scoring";
@@ -212,7 +212,7 @@ export async function revealFlashcardAnswer(
     return { ok: false, message: "Too many cards flipped. Please try again later." };
   }
   const question = await findQuestion(parsed.data);
-  if (!question) return { ok: false, message: "Unknown card." };
+  if (!question || !isChoiceQuestion(question)) return { ok: false, message: "Unknown card." };
   return { ok: true, data: { answer: question.options[question.answer], explain: question.explain } };
 }
 

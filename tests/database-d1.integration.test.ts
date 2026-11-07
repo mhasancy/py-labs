@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+import { selectionsFor } from "./helpers/quiz-selection";
 
 vi.mock("server-only", () => ({}));
 
@@ -134,7 +135,7 @@ expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=1")).toEqua
    if(sql.startsWith("INSERT INTO quiz_attempts"))inserts.push({rowsRead:result.meta.rows_read,changes:result.meta.changes});
   });
   const lesson=LESSONS[0];
-  const answers=(count:number)=>lesson.quiz.map((q,i)=>({questionId:q.id,chosenOptionId:optionId(q.id,i<count?q.answer:(q.answer+1)%q.options.length)}));
+  const answers=(count:number)=>selectionsFor(lesson.quiz,count);
   await runWithDatabaseBinding(binding,async()=>{
    const initial=await createQuizAttempt(201,"lesson",lesson.id);
    const first=await finalizeQuizAttempt(201,{attemptId:initial.attemptId,selections:answers(lesson.quiz.length)});

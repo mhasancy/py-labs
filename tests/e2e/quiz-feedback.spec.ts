@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { ChoiceQuestion } from "../../src/content";
 import { FULL_LESSONS as LESSONS } from "../helpers/lessons";
 import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 
@@ -15,7 +16,7 @@ function firstAttemptXp(correct: number, total: number): number {
 }
 
 async function finishWithCorrectCount(page: Page, correctCount: number) {
-  for (const [index, question] of lesson.quiz.entries()) {
+  for (const [index, question] of (lesson.quiz as ChoiceQuestion[]).entries()) {
     const chosen = index < correctCount ? question.answer : (question.answer + 1) % question.options.length;
     await page.getByTestId(`option-${chosen}`).click();
     if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();

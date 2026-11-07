@@ -65,6 +65,34 @@ function resolveReferences(scope, id) {
   });
 }
 
+const QUIZ_CHOICE_KINDS = ["concept", "predict-output", "spot-the-bug", "syntax", "true-false"];
+const QUIZ_KINDS = [...QUIZ_CHOICE_KINDS, "multi-select", "fill-blank", "order-lines", "match-output"];
+/** Shape rules for quiz bank questions of every kind; script/validate-quiz-kinds.mjs additionally runs the code kinds. */
+function checkQuizBank(lessonId, questions) {
+  const ids = new Set();
+  for (const q of questions) {
+    const where = `quizzes/${lessonId}.json ${q?.id}`;
+    if (!QUIZ_KINDS.includes(q?.kind)) throw new Error(`${where}: unknown kind ${q?.kind}`);
+    if (ids.has(q.id)) throw new Error(`${where}: duplicate id`);
+    ids.add(q.id);
+    for (const key of ["q", "explain"]) if (typeof q[key] !== "string" || !q[key].trim()) throw new Error(`${where}: ${key} must be text`);
+    if (!["easy", "medium", "hard"].includes(q.difficulty)) throw new Error(`${where}: difficulty`);
+    const strings = (value, min, max) => Array.isArray(value) && value.length >= min && value.length <= max && value.every((v) => typeof v === "string" && v.length > 0) && new Set(value).size === value.length;
+    if (QUIZ_CHOICE_KINDS.includes(q.kind)) {
+      const count = q.kind === "true-false" ? 2 : 4;
+      if (!strings(q.options, count, count) || !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= count) throw new Error(`${where}: needs ${count} distinct options and an answer index`);
+    } else if (q.kind === "multi-select") {
+      if (!strings(q.options, 3, 6) || !Array.isArray(q.answers) || !q.answers.length || new Set(q.answers).size !== q.answers.length || q.answers.some((i) => !Number.isInteger(i) || i < 0 || i >= q.options.length)) throw new Error(`${where}: multi-select needs 3 to 6 options and a set of answer indexes`);
+    } else if (q.kind === "fill-blank") {
+      if (typeof q.code !== "string" || q.code.split("___").length !== 2 || !strings(q.accept, 1, 6) || q.accept.some((a) => a !== a.trim() || a.length > 200) || typeof q.expectedOutput !== "string") throw new Error(`${where}: fill-blank needs code with one ___ gap, trimmed accept entries and expectedOutput`);
+    } else if (q.kind === "order-lines") {
+      if (!strings(q.lines, 3, 10) || typeof q.expectedOutput !== "string") throw new Error(`${where}: order-lines needs 3 to 10 distinct lines and expectedOutput`);
+    } else if (!Array.isArray(q.pairs) || q.pairs.length < 3 || q.pairs.length > 6 || new Set(q.pairs.map((p) => p.output)).size !== q.pairs.length || q.pairs.some((p) => typeof p.snippet !== "string" || typeof p.output !== "string")) {
+      throw new Error(`${where}: match-output needs 3 to 6 pairs with distinct outputs`);
+    }
+  }
+}
+
 const LAB_TASK_KINDS = ["write", "complete", "fix", "predict", "trace", "refactor", "challenge"];
 /** Shape rules for lesson Lab tasks; script/validate-labs.mjs additionally runs every solution. */
 function checkLabTasks(lessonId, tasks) {
@@ -261,6 +289,7 @@ for (const moduleFile of moduleFiles) {
     if (labTasks) checkLabTasks(lessonId, labTasks);
     const lesson = { id, title, summary, minutes, ...(exercise ? { exercise } : {}), ...(labTasks?.length ? { labTasks } : {}) };
     const bank = read("quizzes", `${lesson.id}.json`);
+    checkQuizBank(lesson.id, bank.questions);
     lessonIndex.push({ id: lesson.id, moduleId: doc.module.id, title: lesson.title });
     if (practicePacks[lesson.id] || relatedReferences.lessons[lesson.id]) {
       lesson.practice = {
@@ -456,7 +485,7 @@ const indexModules = modules.map((module) => ({
     });
     // Same digest assessment.ts used to compute at runtime over the full quiz; stored review rows match on it.
     const quizRevision = createHash("sha256").update(JSON.stringify(quiz)).digest("hex");
-    return { ...meta, hasExercise: Boolean(exercise), labKinds: (labTasks ?? []).map((task) => task.kind), quizCount: quiz.length, quizRevision };
+    return { ...meta, hasExercise: Boolean(exercise), quizKinds: [...new Set(quiz.map((question) => question.kind))], labKinds: (labTasks ?? []).map((task) => task.kind), quizCount: quiz.length, quizRevision };
   }),
 }));
 

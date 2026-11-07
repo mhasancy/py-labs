@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
+import type { ChoiceQuestion } from "../../src/content";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/session", () => ({ currentUser: async () => null }));
@@ -57,7 +58,7 @@ describe("answer-key boundary for guest pages", { timeout: 30_000 }, () => {
 
   it("reveals one flashcard answer on request and rejects unknown cards", async () => {
     const { FULL_LESSONS: LESSONS } = await import("../helpers/lessons");
-    const question = LESSONS[0].quiz[0];
+    const question = LESSONS[0].quiz[0] as ChoiceQuestion;
     const rateLimit = await import("@/lib/rate-limit");
     const spy = vi.spyOn(rateLimit, "enforceRateLimit").mockResolvedValue(true);
     const { revealFlashcardAnswer } = await import("@/app/actions/learn");
