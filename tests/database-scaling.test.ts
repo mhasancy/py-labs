@@ -4,7 +4,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../script/migrations";
-import { XP } from "@/lib/scoring";
+import { XP_RULES } from "@/lib/xp/contracts";
 
 vi.mock("server-only", () => ({}));
 const directory=mkdtempSync(join(tmpdir(),"pylabs-scaling-"));
@@ -24,21 +24,24 @@ describe("database scaling and notification integrity",()=>{
   const completions=await Promise.all(Array.from({length:20},async()=>await queries.markLessonViewed(1,"what-is-python",true)));
   expect(completions.filter(Boolean)).toHaveLength(1);
   await Promise.all(Array.from({length:20},async()=>await queries.markLessonViewed(1,"what-is-python")));
-  expect(await queries.xpForUser(1)).toBe(XP.lessonCompleted);
+  const xpService=await import("@/lib/xp/service");
+  await Promise.all(Array.from({length:20},async()=>await xpService.recordLessonCompletionXp(1,"what-is-python")));
+  expect(await queries.xpForUser(1)).toBe(XP_RULES.lesson);
   expect((await queries.progressSnapshot(1)).lessons["what-is-python"].completed).toBe(true);
   await expect(queries.markLessonViewed(1,"invented-lesson",true)).rejects.toThrow("Unknown curriculum");
  });
  it("does not grant mastery XP for old forged quizzes or browser practice flags",async()=>{
   sqlite.prepare("INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at) VALUES(1,'final','invented',99999,1,0,'[]',?)").run(Date.now());
   sqlite.prepare("INSERT INTO exercise_attempts(user_id,lesson_id,passed,hints_used,code,created_at,practice_completed) VALUES(1,'what-is-python',1,0,'',?,1)").run(Date.now());
-  expect(await queries.xpForUser(1)).toBe(XP.lessonCompleted);
+  expect(await queries.xpForUser(1)).toBe(XP_RULES.lesson);
   expect((await queries.progressSnapshot(1)).quizzes).toEqual({});
   expect((await queries.leaderboard())[0].exercisesPassed).toBe(0);
  });
  it("returns an exact rank beyond the old 1,000-row cutoff",async()=>{
   const add=sqlite.prepare("INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(?,?,?,?, '',0)");
   const complete=sqlite.prepare("INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at) VALUES(?,'what-is-python','basics',1,0,0)");
-  sqlite.transaction(()=>{for(let id=10;id<1015;id+=1){add.run(id,`u${id}@example.invalid`,`user${id}`,id===1014?"ZZ Last Learner":`Learner ${String(id).padStart(5,"0")}`);complete.run(id);}})();
+const award=sqlite.prepare("INSERT INTO xp_ledger(user_id,amount,source,target_id,idempotency_key,created_at) VALUES(?,5,'lesson','what-is-python',?,0)");
+  sqlite.transaction(()=>{for(let id=10;id<1015;id+=1){add.run(id,`u${id}@example.invalid`,`user${id}`,id===1014?"ZZ Last Learner":`Learner ${String(id).padStart(5,"0")}`);complete.run(id);award.run(id,`lesson:${id}:what-is-python`);}})();
   expect(await queries.rankForUser(1014)).toBe(1006);
   expect(await queries.leaderboard(50)).toHaveLength(50);
   const plan=sqlite.prepare("EXPLAIN QUERY PLAN SELECT user_id FROM user_learning_stats WHERE eligible=1 AND xp>0 ORDER BY xp DESC,lessons_completed DESC,name COLLATE NOCASE,user_id LIMIT 50").all() as Array<{detail:string}>;

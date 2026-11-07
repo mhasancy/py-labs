@@ -36,7 +36,7 @@ A comprehensive architectural, operational, and development guide for PyLabs, an
 | Cloudflare D1 Database             |  | Cloudflare R2 Storage                     |
 |                                    |  |                                           |
 | - Primary SQLite DB Binding        |  | - Private Bucket for Cloud Drive files    |
-| - Migrations 0001–0029             |  | - 10 MiB per file / 100 MiB per user cap  |
+| - Migrations 0001–0030             |  | - 10 MiB per file / 100 MiB per user cap  |
 | - Read Sessions Replication        |  | - 56 Approved File Extensions             |
 | - Indexed XP & Spaced Review State |  | - Authenticated Range & Download Handlers |
 +------------------------------------+  +-------------------------------------------+
@@ -126,6 +126,7 @@ The database layer runs on Cloudflare D1 in production and `better-sqlite3` in l
 | `0027` | `xp_ledger_completeness.sql` | Ledger events for quiz receipts and lesson completion; backfilled `other_xp` counter for the leaderboard (audit F016) |
 | `0028` | `lesson_timer_off.sql` | Admin per-learner lesson timer switch (removed by 0029) |
 | `0029` | `drop_study_timers.sql` | **Irreversible:** drops the study timer tables; timers removed from the product |
+| `0030` | `xp_ledger_and_seasons.sql` | `xp_ledger` is the only XP writer; season boards per course; retires old XP triggers |
 
 ---
 

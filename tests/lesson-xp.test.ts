@@ -71,49 +71,40 @@ describe("practice submission validation", () => {
 });
 
 describe("lesson completion XP", () => {
-  it("awards minutes-based XP on the first completion only", async () => {
+  it("awards 5 XP on the first completion only", async () => {
     const first = await learn.touchLesson("what-is-python", true);
     expect(first.ok).toBe(true);
-    const awarded = (first as { data: { xpAwarded: number } }).data.xpAwarded;
-    expect(awarded).toBeGreaterThan(0);
+    expect((first as { data: { xpAwarded: number } }).data.xpAwarded).toBe(5);
 
     const bySource = () => Object.fromEntries((sqlite
-      .prepare("SELECT source, SUM(amount) AS total FROM user_xp_events WHERE user_id = ? GROUP BY source")
+      .prepare("SELECT source, SUM(amount) AS total FROM xp_ledger WHERE user_id = ? GROUP BY source")
       .all(testUser.id) as { source: string; total: number }[]).map((row) => [row.source, row.total]));
-    // The timer award, plus the ledger entry for the completion's +10 (F016).
-    expect(bySource()).toEqual({ lesson_timer: awarded, lesson: 10 });
+    expect(bySource()).toEqual({ lesson: 5 });
 
     const second = await learn.touchLesson("what-is-python", true);
     expect(second.ok).toBe(true);
     expect((second as { data: { xpAwarded: number } }).data.xpAwarded).toBe(0);
-
-    expect(bySource()).toEqual({ lesson_timer: awarded, lesson: 10 });
+    expect(bySource()).toEqual({ lesson: 5 });
   });
 
-  it("recordLessonCompletionXp awards for a fresh transition", async () => {
-    const res = await xpService.recordLessonCompletionXp(101, "variables-constants", 12);
-    expect(res).toEqual({ awarded: true, xpAwarded: 12 });
+  it("recordLessonCompletionXp awards only for a completed lesson, once", async () => {
+    expect(await xpService.recordLessonCompletionXp(101, "variables-constants")).toEqual({ awarded: false, xpAwarded: 0 });
+    const { moduleForLesson } = await import("@/content");
+    sqlite
+      .prepare("INSERT INTO lesson_progress (user_id, lesson_id, module_id, completed, completed_at, viewed_at) VALUES (?, ?, ?, 1, ?, ?)")
+      .run(101, "variables-constants", moduleForLesson("variables-constants")!.id, Date.now(), Date.now());
+    expect(await xpService.recordLessonCompletionXp(101, "variables-constants")).toEqual({ awarded: true, xpAwarded: 5 });
+    expect(await xpService.recordLessonCompletionXp(101, "variables-constants")).toEqual({ awarded: false, xpAwarded: 0 });
   });
 
-  it("awards +5 XP for regular lesson and +10 XP for project completion", async () => {
-    const regularRes = await xpService.recordLessonCompletionXp(101, "for-loop");
-    expect(regularRes).toEqual({ awarded: true, xpAwarded: 5 });
-
-    const projectRes = await xpService.recordLessonCompletionXp(101, "project-todo-list");
-    expect(projectRes).toEqual({ awarded: true, xpAwarded: 10 });
-  });
-
-  it("un-completing and completing again does not pay the timer award twice (F006)", async () => {
+  it("un-completing and completing again does not pay twice", async () => {
     const xp = () =>
       (sqlite.prepare("SELECT xp FROM user_learning_stats WHERE user_id = ?").get(testUser.id) as { xp: number }).xp;
-    const timerEvents = (lessonId: string) =>
-      (sqlite.prepare("SELECT COUNT(*) AS n FROM user_xp_events WHERE user_id = ? AND source = 'lesson_timer' AND target_id = ?")
-        .get(testUser.id, lessonId) as { n: number }).n;
     const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lessonId = LESSONS.find((item) => !["what-is-python", "variables-constants"].includes(item.id))!.id;
     const start = xp();
     const first = await learn.touchLesson(lessonId, true);
-    expect((first as { data: { xpAwarded: number } }).data.xpAwarded).toBeGreaterThan(0);
+    expect((first as { data: { xpAwarded: number } }).data.xpAwarded).toBe(5);
     const afterFirst = xp();
 
     for (let cycle = 0; cycle < 3; cycle++) {
@@ -121,26 +112,22 @@ describe("lesson completion XP", () => {
       const again = await learn.touchLesson(lessonId, true);
       expect((again as { data: { xpAwarded: number } }).data.xpAwarded).toBe(0);
     }
-    expect(timerEvents(lessonId)).toBe(1);
-    // Net XP equals a single completion, however many cycles were made.
     expect(xp()).toBe(afterFirst);
-    expect(afterFirst).toBeGreaterThan(start);
+    expect(afterFirst).toBe(start + 5);
   });
 });
 
-describe("exercise XP is server-authoritative", () => {
+describe("exercise practice earns no XP", () => {
   const easyLesson = "what-is-python";
   const expectedOutputFor = async (id: string) => {
     const { findExercise } = await import("@/lib/exercise-projection");
     return (await findExercise(id))!.expectedOutput!;
   };
-  const xpEvents = (exerciseId: string) =>
-    sqlite.prepare("SELECT amount FROM user_xp_events WHERE user_id = ? AND source = 'exercise' AND target_id = ?")
-      .all(testUser.id, exerciseId) as { amount: number }[];
+  const exerciseLedgerRows = () =>
+    (sqlite.prepare("SELECT COUNT(*) AS n FROM xp_ledger WHERE user_id = ? AND source NOT IN ('legacy','lesson')")
+      .get(testUser.id) as { n: number }).n;
 
-  it("ignores a client difficulty and awards the curriculum value", async () => {
-    const { exerciseDifficulty } = await import("@/lib/exercise-projection");
-    const { EXERCISE_BASE_XP } = await import("@/lib/xp/contracts");
+  it("passes server-checked output with zero XP", async () => {
     const result = await learn.submitExercise({
       lessonId: easyLesson,
       code: "print('x')",
@@ -148,15 +135,12 @@ describe("exercise XP is server-authoritative", () => {
       difficulty: "very_hard",
     });
     expect(result.ok).toBe(true);
-    const expected = EXERCISE_BASE_XP[exerciseDifficulty(easyLesson)];
-    expect(expected).toBeLessThan(EXERCISE_BASE_XP.very_hard);
-    expect((result as { data: { earnedXp: number } }).data.earnedXp).toBe(expected);
-    expect(xpEvents(easyLesson)).toEqual([{ amount: expected }]);
+    expect((result as { data: { xpAwarded: number } }).data.xpAwarded).toBe(0);
+    expect(exerciseLedgerRows()).toBe(0);
   });
 
-  it("charges hints recorded by the server even when the client reports none", async () => {
-    const { findExercise, clientExercise } = await import("@/lib/exercise-projection");
-    const { calculateExerciseAvailableXp } = await import("@/lib/xp/contracts");
+  it("records server-side hints even when the client reports none", async () => {
+    const { findExercise } = await import("@/lib/exercise-projection");
     const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.find((item) => item.id !== easyLesson && (item.exercise?.hints.length ?? 0) >= 2)!;
     const hint = await learn.revealExerciseHint(lesson.id, 1);
@@ -169,11 +153,14 @@ describe("exercise XP is server-authoritative", () => {
       reportedOutput: await expectedOutputFor(lesson.id),
       hintsUsed: 0,
     });
-    const base = clientExercise(lesson.id, lesson.exercise!).baseXp;
-    expect((result as { data: { earnedXp: number } }).data.earnedXp).toBe(calculateExerciseAvailableXp(base, 2));
+    expect((result as { data: { xpAwarded: number } }).data.xpAwarded).toBe(0);
+    const record = sqlite
+      .prepare("SELECT hints_used FROM user_exercise_records WHERE user_id = ? AND exercise_id = ?")
+      .get(testUser.id, lesson.id) as { hints_used: number };
+    expect(record.hints_used).toBe(2);
   });
 
-  it("awards nothing after a server-recorded solution reveal, whatever the client claims", async () => {
+  it("keeps a server-recorded solution reveal, whatever the client claims", async () => {
     const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.filter((item) => item.exercise && item.id !== easyLesson).at(-1)!;
     const revealed = await learn.revealExerciseSolution(lesson.id);
@@ -184,8 +171,8 @@ describe("exercise XP is server-authoritative", () => {
       reportedOutput: await expectedOutputFor(lesson.id),
       solutionViewed: false,
     });
-    expect((result as { data: { earnedXp: number } }).data.earnedXp).toBe(0);
-    expect(xpEvents(lesson.id)).toEqual([]);
+    expect((result as { data: { status: string } }).data.status).toBe("solution_revealed");
+    expect(exerciseLedgerRows()).toBe(0);
   });
 
   it("never ships solutions or hint text in the client projection", async () => {
@@ -193,7 +180,7 @@ describe("exercise XP is server-authoritative", () => {
     const { MODULES } = await import("@/content");
     const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.find((item) => item.exercise)!;
-    const projected = clientExercise(lesson.id, lesson.exercise!);
+    const projected = clientExercise(lesson.exercise!);
     expect(projected).not.toHaveProperty("solution");
     expect(projected).not.toHaveProperty("hints");
     expect(projected.hintCount).toBe(lesson.exercise!.hints.length);

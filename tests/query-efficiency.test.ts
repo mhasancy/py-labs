@@ -32,6 +32,15 @@ beforeAll(async () => {
   insertUser.run(learnerB.id, learnerB.email, "bob", learnerB.name, now);
   insertUser.run(learnerC.id, learnerC.email, "charlie", learnerC.name, now);
 
+  // XP comes only from the ledger (migration 0030).
+  const award = (userId: number, lessonId: string) =>
+    sqlite
+      .prepare(
+        `INSERT INTO xp_ledger (user_id, amount, source, target_id, idempotency_key, created_at)
+         VALUES (?, 5, 'lesson', ?, ?, ?)`,
+      )
+      .run(userId, lessonId, `lesson:${userId}:${lessonId}`, now);
+
   // Alice completes 2 lessons
   sqlite
     .prepare(
@@ -39,6 +48,8 @@ beforeAll(async () => {
        VALUES (?, ?, 'm1', 1, ?, ?), (?, ?, 'm1', 1, ?, ?)`,
     )
     .run(learnerA.id, "m1-l1", now, now, learnerA.id, "m1-l2", now, now);
+  award(learnerA.id, "m1-l1");
+  award(learnerA.id, "m1-l2");
 
   // Bob completes 1 lesson
   sqlite
@@ -47,6 +58,7 @@ beforeAll(async () => {
        VALUES (?, ?, 'm1', 1, ?, ?)`,
     )
     .run(learnerB.id, "m1-l1", now, now);
+  award(learnerB.id, "m1-l1");
 
   // Charlie has 0 progress
 
@@ -92,6 +104,11 @@ describe("Query Efficiency and Optimization", () => {
          VALUES (?, 'm1-l2', 'm1', 1, ?, ?), (?, 'm1-l3', 'm1', 1, ?, ?)`,
       )
       .run(learnerB.id, now, now, learnerB.id, now, now);
+    for (const lessonId of ["m1-l2", "m1-l3"]) {
+      sqlite
+        .prepare("INSERT INTO xp_ledger (user_id, amount, source, target_id, idempotency_key, created_at) VALUES (?, 5, 'lesson', ?, ?, ?)")
+        .run(learnerB.id, lessonId, `lesson:${learnerB.id}:${lessonId}`, now);
+    }
 
     // Database triggers maintain the shared summary across Worker isolates.
     const secondCall = await queries.leaderboard(10);

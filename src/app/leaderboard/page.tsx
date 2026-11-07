@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Award, Crown, Medal } from "lucide-react";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
-import { LEADERBOARD_TOP, leaderboardSnapshot, rankForUser } from "@/db/queries/analytics";
+import Link from "next/link";
+import { COURSES } from "@/content";
+import { LEADERBOARD_TOP, leaderboardSnapshot, rankForUser, seasonLeaderboardSnapshot, seasonRankForUser } from "@/db/queries/analytics";
+import { ALL_COURSES } from "@/lib/seasons";
 import { currentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -21,19 +24,54 @@ function untilLabel(ms: number) {
 }
 const utcClock = (ms: number) => `${new Date(ms).toISOString().slice(11, 16)} UTC`;
 
-export default async function LeaderboardPage() {
+/** Season boards: all courses, then each released course; plus lifetime XP. */
+const BOARDS = [
+  { id: "season", label: "This season", courseId: ALL_COURSES },
+  ...COURSES.filter((course) => course.released).map((course) => ({ id: course.id, label: course.name, courseId: course.id })),
+  { id: "all-time", label: "All time", courseId: null },
+];
+
+type SeasonRow = { userId: number; name: string; xp: number; lessonsCompleted: number };
+type AllTimeRow = SeasonRow & { exercisesPassed: number; quizzesTaken: number; accuracy: number; otherXp: number };
+
+export default async function LeaderboardPage({ searchParams }: { searchParams: Promise<{ board?: string }> }) {
+  const requested = (await searchParams).board;
+  const active = BOARDS.find((candidate) => candidate.id === requested) ?? BOARDS[0];
+  const allTime = active.courseId === null;
   const [user, board] = await Promise.all([
     currentUser(),
-    leaderboardSnapshot(),
+    active.courseId === null ? leaderboardSnapshot() : seasonLeaderboardSnapshot(active.courseId),
   ]);
-  const rows = board.rows.map((row, index) => ({
+  const season = "season" in board ? board.season : null;
+  const rows = (board.rows as Array<SeasonRow & Partial<AllTimeRow>>).map((row, index) => ({
+    exercisesPassed: 0,
+    quizzesTaken: 0,
+    accuracy: 0,
+    otherXp: 0,
     ...row,
     position: index + 1,
     isYou: row.userId === user?.id,
   }));
-  const refreshNote = `Top ${LEADERBOARD_TOP}, refreshed every 2 hours. Last updated ${utcClock(board.updatedAt)}; next refresh in ${untilLabel(board.msUntilRefresh)} (${utcClock(board.nextRefreshAt)}).`;
+  const refreshNote = `${season ? `${season.label}, ends ${new Date(season.endsAt - 1).toISOString().slice(0, 10)} UTC. ` : ""}Top ${LEADERBOARD_TOP}, refreshed every 2 hours. Last updated ${utcClock(board.updatedAt)}; next refresh in ${untilLabel(board.msUntilRefresh)} (${utcClock(board.nextRefreshAt)}).`;
   // Outside the top 20 a learner would otherwise never see their own standing.
-  const yourRank = user && !rows.some((row) => row.isYou) ? await rankForUser(user.id) : null;
+  const yourRank = user && !rows.some((row) => row.isYou)
+    ? season && active.courseId !== null ? await seasonRankForUser(user.id, season.id, active.courseId) : await rankForUser(user.id)
+    : null;
+  const tabs = (
+    <nav aria-label="Leaderboards" className="flex flex-wrap gap-2" data-testid="leaderboard-tabs">
+      {BOARDS.map((candidate) => (
+        <Link
+          key={candidate.id}
+          href={candidate.id === "season" ? "/leaderboard" : `/leaderboard?board=${candidate.id}`}
+          aria-current={candidate.id === active.id ? "page" : undefined}
+          data-testid={`link-board-${candidate.id}`}
+          className={`rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${candidate.id === active.id ? "border-primary-border bg-primary-subtle text-primary-text" : "border-border text-muted-foreground hover:text-foreground"}`}
+        >
+          {candidate.label}
+        </Link>
+      ))}
+    </nav>
+  );
 
   if (!rows.length)
     return (
@@ -43,9 +81,10 @@ export default async function LeaderboardPage() {
           title="Leaderboard"
           lead="See how learning momentum is building across the community."
         />
+        {tabs}
         <EmptyState
           title="No learners on the board yet"
-          body="Complete a lesson, exercise, or quiz to become one of the first learners here."
+          body={allTime ? "Complete a lesson or quiz to become one of the first learners here." : "Nobody has earned XP this season yet. Complete a lesson or quiz to lead the board."}
         />
       </div>
     );
@@ -55,8 +94,9 @@ export default async function LeaderboardPage() {
       <PageHeader
         eyebrow="Community progress"
         title="Leaderboard"
-        lead="Ranked by XP, then lessons completed and learner name."
+        lead={allTime ? "Lifetime XP, then lessons completed and learner name." : "XP earned this season, then lessons completed this season. Boards reset every four months."}
       />
+      {tabs}
       <p className="text-sm text-muted-foreground" data-testid="leaderboard-refresh-note">
         {refreshNote}
         {yourRank ? ` Your current rank: #${yourRank.toLocaleString()}.` : ""}
@@ -109,13 +149,12 @@ export default async function LeaderboardPage() {
                   ) : null}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground font-medium">
-                  {plural(row.lessonsCompleted, "lesson")} ·{" "}
-                  {plural(row.exercisesPassed, "exercise")}
-                  {row.otherXp > 0 ? ` · ${row.otherXp.toLocaleString()} other` : ""}
+                  {plural(row.lessonsCompleted, "lesson")}{allTime ? ` · ${plural(row.exercisesPassed, "exercise")}` : " this season"}
+                  {allTime && row.otherXp > 0 ? ` · ${row.otherXp.toLocaleString()} other` : ""}
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-border-subtle flex items-center justify-between">
-                <span className="text-xs text-muted-foreground font-medium">Total Score</span>
+                <span className="text-xs text-muted-foreground font-medium">{allTime ? "Total Score" : "Season XP"}</span>
                 <span className="text-xl font-bold tabular-nums text-foreground">
                   {row.xp.toLocaleString()} <span className="text-xs text-primary-text font-semibold">XP</span>
                 </span>
@@ -126,28 +165,36 @@ export default async function LeaderboardPage() {
       </section>
       <Card className="overflow-hidden p-0">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm border-collapse">
+          <table className={`w-full ${allTime ? "min-w-[860px]" : ""} text-left text-sm border-collapse`}>
             <thead className="bg-muted text-xs text-muted-foreground">
               {/* Group header row */}
               <tr className="border-b border-border-subtle">
                 <th className="px-4 pt-3 pb-0 font-semibold" rowSpan={2}>Rank</th>
                 <th className="px-4 pt-3 pb-0 font-semibold" rowSpan={2}>Name</th>
-                <th className="px-4 pt-3 pb-0 font-semibold tabular-nums text-right" rowSpan={2}>Total XP</th>
+                <th className="px-4 pt-3 pb-0 font-semibold tabular-nums text-right" rowSpan={2}>{allTime ? "Total XP" : "Season XP"}</th>
                 {/* Activity group */}
                 <th
-                  colSpan={3}
+                  colSpan={allTime ? 3 : 1}
                   className="px-4 pt-2 pb-0 text-center text-3xs font-bold uppercase tracking-wider text-muted-foreground border-b border-border-subtle"
                 >
                   Activity
                 </th>
-                <th className="px-3 pt-3 pb-0 font-semibold text-center" rowSpan={2}>Accuracy</th>
-                <th className="px-4 pt-3 pb-0 font-semibold text-right" rowSpan={2}>Platform XP</th>
+                {allTime ? (
+                  <>
+                    <th className="px-3 pt-3 pb-0 font-semibold text-center" rowSpan={2}>Accuracy</th>
+                    <th className="px-4 pt-3 pb-0 font-semibold text-right" rowSpan={2}>Platform XP</th>
+                  </>
+                ) : null}
               </tr>
               {/* Sub-header row */}
               <tr className="border-b border-border">
                 <th className="px-3 py-1.5 font-medium text-center whitespace-nowrap">Lessons</th>
-                <th className="px-3 py-1.5 font-medium text-center whitespace-nowrap">Exercises</th>
-                <th className="px-3 py-1.5 font-medium text-center whitespace-nowrap">Quizzes</th>
+                {allTime ? (
+                  <>
+                    <th className="px-3 py-1.5 font-medium text-center whitespace-nowrap">Exercises</th>
+                    <th className="px-3 py-1.5 font-medium text-center whitespace-nowrap">Quizzes</th>
+                  </>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -183,53 +230,57 @@ export default async function LeaderboardPage() {
                       <span className="text-muted-foreground">-</span>
                     )}
                   </td>
-                  {/* Exercises */}
-                  <td className="px-3 py-3 tabular-nums text-center">
-                    {row.exercisesPassed > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">
-                        {row.exercisesPassed}
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground">-</span>
-                    )}
-                  </td>
-                  {/* Quizzes taken */}
-                  <td className="px-3 py-3 tabular-nums text-center">
-                    {row.quizzesTaken > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">
-                        {row.quizzesTaken}
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground">-</span>
-                    )}
-                  </td>
-                  {/* Accuracy */}
-                  <td className="px-3 py-3 tabular-nums text-center">
-                    {row.quizzesTaken > 0 ? (
-                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold tabular-nums ${
-                        row.accuracy >= 80
-                          ? "bg-success-subtle text-success-text"
-                          : row.accuracy >= 50
-                            ? "bg-warning-subtle text-warning-text"
-                            : "bg-muted text-muted-foreground"
-                      }`}>
-                        {row.accuracy}%
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground">-</span>
-                    )}
-                  </td>
-                  {/* Platform XP */}
-                  <td className="px-4 py-3 tabular-nums text-right">
-                    {row.otherXp > 0 ? (
-                      <span className="inline-flex items-center gap-0.5 rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                        {row.otherXp.toLocaleString()}
-                        <span className="text-3xs">XP</span>
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground">-</span>
-                    )}
-                  </td>
+                  {allTime ? (
+                    <>
+                      {/* Exercises */}
+                      <td className="px-3 py-3 tabular-nums text-center">
+                        {row.exercisesPassed > 0 ? (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">
+                            {row.exercisesPassed}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                      </td>
+                      {/* Quizzes taken */}
+                      <td className="px-3 py-3 tabular-nums text-center">
+                        {row.quizzesTaken > 0 ? (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">
+                            {row.quizzesTaken}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                      </td>
+                      {/* Accuracy */}
+                      <td className="px-3 py-3 tabular-nums text-center">
+                        {row.quizzesTaken > 0 ? (
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold tabular-nums ${
+                            row.accuracy >= 80
+                              ? "bg-success-subtle text-success-text"
+                              : row.accuracy >= 50
+                                ? "bg-warning-subtle text-warning-text"
+                                : "bg-muted text-muted-foreground"
+                          }`}>
+                            {row.accuracy}%
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                      </td>
+                      {/* Platform XP */}
+                      <td className="px-4 py-3 tabular-nums text-right">
+                        {row.otherXp > 0 ? (
+                          <span className="inline-flex items-center gap-0.5 rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                            {row.otherXp.toLocaleString()}
+                            <span className="text-3xs">XP</span>
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                      </td>
+                    </>
+                  ) : null}
                 </tr>
               ))}
             </tbody>

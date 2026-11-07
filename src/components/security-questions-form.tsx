@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useActionState } from "react";
+import { useActionState } from "react";
 import { Loader2, ShieldQuestion } from "lucide-react";
 import { updateMySecurityQuestions } from "@/app/actions/auth";
 import { Button, Field, Input, Select } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
 import { SECURITY_QUESTIONS } from "@/lib/security-questions";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";
-import { emitXpToast } from "@/components/xp-toast";
 import type { FormResult } from "@/lib/scoring";
 
 export function SecurityQuestionsForm({
@@ -25,14 +24,6 @@ export function SecurityQuestionsForm({
   const second = configuredKeys[1] ?? SECURITY_QUESTIONS[1].key;
   const showSuccess = useAutoDismiss(state?.ok ? state : null);
 
-  useEffect(() => {
-    if (state?.ok && (state as { xpAwarded?: number }).xpAwarded) {
-      const xp = (state as { xpAwarded?: number }).xpAwarded;
-      if (xp && xp > 0) {
-        emitXpToast(xp, "Security questions added");
-      }
-    }
-  }, [state]);
 
   return (
     <form action={submit} className="space-y-4">

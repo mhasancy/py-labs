@@ -8,7 +8,6 @@ import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { lessonHref } from "@/lib/lesson-url";
 import { markLessonViewed, logActivity, syncAchievements } from "@/db/queries/learning";
 import { recordLessonCompletionXp } from "@/lib/xp/service";
-import { lessonCompletionXp } from "@/lib/xp/contracts";
 
 /**
  * Lessons whose page carries no per-user state (no complete button).
@@ -25,7 +24,7 @@ export async function recordLessonProgress(userId: number, lessonId: string, mod
   // The transition above is the atomic exactly-once gate (conditional RETURNING
   // on completed=0), so the award below runs only for the winning call.
   const completionAward = becameCompleted
-    ? await recordLessonCompletionXp(userId, lessonId, lessonCompletionXp(lessonId))
+    ? await recordLessonCompletionXp(userId, lessonId)
     : { awarded: false, xpAwarded: 0 };
   if (becameCompleted) {
     await logActivity(userId, "lesson-complete", lessonId);

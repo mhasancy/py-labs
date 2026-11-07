@@ -173,11 +173,12 @@ try {
  for(const [id,name,stamp]of [[101,"Smoke Alpha",todayStart-3_600_000],[102,"Smoke Beta",todayStart+1]]){
   await fixtureSql("INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(?,?,?,?,?,?)",id,`smoke${id}@example.invalid`,`smoke${id}`,name,"",stamp);
   await fixtureSql("INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at) VALUES(?,?,?,1,?,?)",id,"what-is-python","basics",stamp,stamp);
+  await fixtureSql("INSERT INTO xp_ledger(user_id,amount,source,target_id,idempotency_key,created_at) VALUES(?,5,'lesson','what-is-python',?,?)",id,`lesson:${id}:what-is-python`,stamp);
  }
  const maintenance=await runtime.dispatchFetch("https://mahadi.net/api/internal/maintenance",{method:"POST",headers:{authorization:`Bearer ${secret}`}});
  assert.equal(maintenance.status,200,await maintenance.clone().text());const maintenanceBody=await maintenance.json();
  assert.equal(maintenanceBody.leaderboard.status,"complete");assert.equal(maintenanceBody.daily.status,"complete");
- assert.deepEqual(await fixtureSql("SELECT rank,user_id,total_xp FROM leaderboard_cache ORDER BY rank"),[{rank:1,user_id:101,total_xp:10},{rank:2,user_id:102,total_xp:10}]);
+ assert.deepEqual(await fixtureSql("SELECT rank,user_id,total_xp FROM leaderboard_cache ORDER BY rank"),[{rank:1,user_id:101,total_xp:5},{rank:2,user_id:102,total_xp:5}]);
  const [currentStats]=await fixtureSql("SELECT active_users,lessons,completions FROM daily_activity_stats WHERE date=?",today);
  assert.deepEqual(currentStats,{active_users:1,lessons:1,completions:1});
  passed("authorized maintenance publishes bounded native D1 leaderboard and current-day summaries");
