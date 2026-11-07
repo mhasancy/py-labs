@@ -201,8 +201,22 @@ export type LessonBody = {
 
 export type Lesson = LessonMeta & LessonBody;
 
+/** A course from content/courses.json. Ids are permanent once a certificate is issued. */
+export type Course = {
+  id: string;
+  name: string;
+  badge: string;
+  prerequisite: string | null;
+  /** Unreleased courses serve no assessments and issue no certificates. */
+  released: boolean;
+  /** The original single course; its final keeps the historical target id "all". */
+  legacy: boolean;
+};
+
 export type Module = {
   id: string;
+  /** Id of the owning course in content/courses.json. */
+  course: string;
   title: string;
   blurb: string;
   lessons: LessonMeta[];
@@ -253,6 +267,7 @@ export type CourseStats = {
 };
 
 type Bundle = {
+  courses: Course[];
   modules: Module[];
   cheatsheets: CheatSheet[];
   reference: ReferenceGroup[];
@@ -261,6 +276,7 @@ type Bundle = {
 
 const data = bundle as unknown as Bundle;
 
+export const COURSES: Course[] = data.courses;
 export const MODULES: Module[] = data.modules;
 export const CHEATSHEETS: CheatSheet[] = data.cheatsheets;
 export const REFERENCE: ReferenceGroup[] = data.reference;
@@ -281,6 +297,13 @@ for (const courseModule of MODULES) {
     moduleOfLesson.set(lesson.id, courseModule);
   }
 }
+
+const courseById = new Map(COURSES.map((course) => [course.id, course]));
+export const getCourse = (id: string): Course | undefined => courseById.get(id);
+/** The build validates exactly one legacy course. */
+export const LEGACY_COURSE: Course = COURSES.find((course) => course.legacy)!;
+export const courseModules = (courseId: string): Module[] =>
+  MODULES.filter((courseModule) => courseModule.course === courseId);
 
 let referenceById: Map<string, { entry: ReferenceEntry; group: ReferenceGroup }> | undefined;
 function getReferenceByIdMap(): Map<string, { entry: ReferenceEntry; group: ReferenceGroup }> {
@@ -382,6 +405,11 @@ export const moduleQuestions = async (moduleId: string): Promise<QuizQuestion[]>
 /** Every quiz question in the course (loads all lesson bodies; exam/finalization paths only). */
 export const allQuestions = async (): Promise<QuizQuestion[]> => {
   const lessons = await Promise.all(LESSONS.map((lesson) => loadLesson(lesson.id)));
+  return lessons.flatMap((lesson) => lesson?.quiz ?? []);
+};
+/** Every quiz question in one course's modules (final and placement exams). */
+export const courseQuestions = async (courseId: string): Promise<QuizQuestion[]> => {
+  const lessons = await Promise.all(courseModules(courseId).flatMap((courseModule) => courseModule.lessons).map((lesson) => loadLesson(lesson.id)));
   return lessons.flatMap((lesson) => lesson?.quiz ?? []);
 };
 
