@@ -30,4 +30,4 @@ Implementation choices (not owner decisions):
 - [x] User-facing XP copy (docs, XP page, account page; no FAQ page exists) matches the new rules.
 - [x] Docs: AGENTS.md XP invariants, DATABASE_AND_MIGRATIONS, XP_SEASONS_PLAN and THREE_COURSE_PLAN ticks, AGENT_LOG, TESTING_EVIDENCE.
 - [x] Gates: typecheck, lint, test, test:security, test:integration, coverage, docs:validate, build, client-secret check.
-- [ ] Commit, push, open PR.
+- [x] Commit, push, open PR: https://github.com/mhasancy/py-labs/pull/34
