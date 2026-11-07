@@ -1,6 +1,7 @@
 import "server-only";
 import { rawGet, rawRun } from "@/db/client";
 import { courseModules, getCourse } from "@/content";
+import { completionIds } from "@/content/lesson-aliases";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { sha256 } from "@/lib/assessment";
 import { finalTargetId, placementTargetId } from "@/lib/courses";
@@ -30,9 +31,9 @@ export async function issueCertificate(userId:number,courseId:string):Promise<Ce
     SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=? AND active=1 AND name=?)
       AND EXISTS(SELECT 1 FROM quiz_attempts WHERE id=? AND user_id=? AND verified=1 AND scope='final' AND target_id=? AND total>0 AND score*1.0/total>=?)
       AND NOT EXISTS(SELECT 1 FROM json_each(?) expected WHERE NOT EXISTS(
-        SELECT 1 FROM lesson_progress lp WHERE lp.user_id=? AND lp.lesson_id=expected.value AND lp.completed=1))
+        SELECT 1 FROM lesson_progress lp WHERE lp.user_id=? AND lp.completed=1 AND lp.lesson_id IN (SELECT value FROM json_each(expected.value))))
     ON CONFLICT(user_id,course_id) DO NOTHING`,record.id,userId,courseId,candidate.id,record.issued_at,record.recipient_name,hash,
-    userId,candidate.name,candidate.id,userId,target,FINAL_PASS_RATIO,JSON.stringify(lessonIds),userId);
+    userId,candidate.name,candidate.id,userId,target,FINAL_PASS_RATIO,JSON.stringify(lessonIds.map(id=>JSON.stringify(completionIds(id)))),userId);
   return certificateForUser(userId,courseId);
 }
 /**

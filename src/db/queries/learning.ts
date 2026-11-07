@@ -8,6 +8,7 @@ import { assessmentReviewStats } from "@/lib/assessment";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import type { AchievementStats } from "@/lib/achievements";
 import { MODULES } from "@/content";
+import { completionIds } from "@/content/lesson-aliases";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { now } from "./shared";
 import { progressSnapshot } from "./analytics";
@@ -89,9 +90,10 @@ export async function recordQuiz(_input: unknown): Promise<QuizAttempt> {
  */
 /** Primary read: it gates a lesson quiz, so it never comes from a read replica. */
 export async function isLessonCompleted(userId: number, lessonId: string): Promise<boolean> {
+  const ids = completionIds(lessonId);
   const row = await rawGet<{ completed: number }>(
-    "SELECT completed FROM lesson_progress WHERE user_id = ? AND lesson_id = ?",
-    userId, lessonId,
+    `SELECT 1 AS completed FROM lesson_progress WHERE user_id = ? AND completed = 1 AND lesson_id IN (${ids.map(() => "?").join(",")}) LIMIT 1`,
+    userId, ...ids,
   );
   return row?.completed === 1;
 }
@@ -100,13 +102,18 @@ export async function lessonsAndQuizzesComplete(userId: number, lessonIds: reado
   if (lessonIds.length === 0) return true;
   if (lessonIds.length > 40) throw new RangeError("Too many lessons for one check");
   const marks = lessonIds.map(() => "?").join(",");
-  const row = await rawGet<{ lessons: number; quizzes: number }>(
-    `SELECT
-       (SELECT COUNT(DISTINCT lesson_id) FROM lesson_progress WHERE user_id = ? AND completed = 1 AND lesson_id IN (${marks})) AS lessons,
-       (SELECT COUNT(*) FROM learning_quiz_best WHERE user_id = ? AND scope = 'lesson' AND target_id IN (${marks})) AS quizzes`,
-    userId, ...lessonIds, userId, ...lessonIds,
+  const withAliases = [...new Set(lessonIds.flatMap(completionIds))];
+  const done = await rawAll<{ lesson_id: string }>(
+    `SELECT DISTINCT lesson_id FROM lesson_progress WHERE user_id = ? AND completed = 1 AND lesson_id IN (${withAliases.map(() => "?").join(",")})`,
+    userId, ...withAliases,
   );
-  return row?.lessons === lessonIds.length && row?.quizzes === lessonIds.length;
+  const completed = new Set(done.map((row) => row.lesson_id));
+  if (!lessonIds.every((id) => completionIds(id).some((alias) => completed.has(alias)))) return false;
+  const row = await rawGet<{ quizzes: number }>(
+    `SELECT COUNT(*) AS quizzes FROM learning_quiz_best WHERE user_id = ? AND scope = 'lesson' AND target_id IN (${marks})`,
+    userId, ...lessonIds,
+  );
+  return row?.quizzes === lessonIds.length;
 }
 
 export async function getNote(userId: number, lessonId: string): Promise<string> {

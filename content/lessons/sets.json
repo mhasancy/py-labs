@@ -2,7 +2,7 @@
   "id": "sets",
   "title": "Set Creation & Deduplication",
   "summary": "Eliminate duplicate items, enforce element uniqueness, and achieve fast O(1) membership checks.",
-  "minutes": 20,
+  "minutes": 9,
   "exercise": {
     "prompt": "<p>Given a raw list of user IDs <code>raw_ids = [101, 102, 101, 103, 104, 102]</code>, convert it to a set <code>unique_ids</code>, discard ID <code>101</code>, and print the sorted list of remaining IDs: <code>[102, 103, 104]</code>.</p>",
     "starter": "raw_ids = [101, 102, 101, 103, 104, 102]\n# Convert to set, discard 101, and print sorted list\n",
@@ -17,7 +17,7 @@
   },
   "module": "dictionaries-sets",
   "moduleId": "dictionaries-sets",
-  "estimatedMinutes": 20,
+  "estimatedMinutes": 9,
   "difficulty": "intermediate",
   "relatedReferences": [
     "set-add",
@@ -527,95 +527,64 @@
   ],
   "lesson_id": "sets",
   "module_id": "dictionaries-sets",
-  "readingTime": 20,
+  "readingTime": 9,
   "enriched_content": {
     "title": "Sets: Unordered Collections and Uniqueness",
     "prerequisites": [
       "dictionaries"
     ],
-    "time_estimate_minutes": 20,
-    "concept_explanation": "> 💡 **Prerequisites**: `dictionaries`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Sets & Uniqueness?\nA set is like a VIP guest list: no duplicate names allowed, and checking if someone is on the list takes less than a millisecond.\n\nThink of a Python set as a mathematical Venn diagram implemented as an open-addressed hash table without values. While a dictionary stores key-value associations (mapping a key to an arbitrary object), a set stores only the keys. Because each element must be hashable, the set computes hash(item) to determine its unique bucket slot in memory. Duplicates cannot exist because inserting an element that already evaluates as equal (hash(a) == hash(b) and a == b) simply lands on the existing slot and is discarded. This architecture gives sets O(1) constant-time membership testing, insertion, and deletion, while providing native operations for pure set algebra: union, intersection, difference, and symmetric difference.\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntags = {\"python\", \"cloud\", \"python\", \"backend\"}\nprint(\"Unique tags:\", tags)  # \"python\" appears only once\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\nMastering Sets & Uniqueness requires understanding both standard syntax patterns and common operational workflows.\n\n#### Practical Best Practices\n- Always use set() rather than {} when creating an empty set.\n- Use s.discard(elem) instead of s.remove(elem) when the item might already be absent to avoid boilerplate try/except blocks.\n- Use frozenset when you need a set as a dictionary key or as an element of another set.\n- Prefer in-place methods like s.update(iterable) or s.intersection_update() in tight loops to avoid allocating intermediate set objects.\n- Never mutate a set while iterating over it; iterate over list(s) or compute set differences instead.\n- Remember that True/1 and False/0 collide in sets because their values and hashes are identical.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### CPython Internals & Virtual Machine\nUnder the hood in CPython (see setobject.c), a set is represented by a PySetObject struct that contains a table of setentry structs. Each setentry consists of two pointers/values: a PyObject *key and a Py_hash_t hash. Unlike Python 3.6+ dictionaries (which use a split compact array with a dense entry table), sets use a direct sparse open-addressed table with quadratic pseudo-random perturbation: i = (5 * i + 1 + perturb) & mask, where perturb is shifted right by 5 bits on each collision (perturb >>= 5).\n\nKey CPython internal mechanisms include:\n1. Table Allocation: Sets start with an initial small table of 8 slots (PySet_MINSIZE). As elements are added, when the table becomes 2/3 full (load factor >= 0.66), CPython allocates a new table (doubling or quadrupling the size based on current occupancy) and re-indexes all active entries.\n2. Dummy (Tombstone) Entries: When an element is deleted, CPython cannot simply mark the slot NULL/empty because that would break collision probe sequences for other items. Instead, the slot is replaced with a sentinel dummy entry. Resizing flushes out all dummy entries.\n3. Hash Caching: Each entry stores the computed 64-bit Py_hash_t hash alongside the key object pointer. During probing, CPython compares the stored hash first before invoking PyObject_RichCompareBool (the Python __eq__ method), dramatically accelerating lookups and membership checks.\n4. frozenset: CPython implements frozenset using the exact same underlying PySetObject struct, but with its mutating methods removed and its type definition flagged as Py_TPFLAGS_IMMUTABLE. Because frozenset instances are immutable, they define __hash__ and can themselves be stored inside other sets or used as dictionary keys.\n\n#### Enterprise Scale Context\nFraud detection engines use sets to deduplicate millions of incoming credit card authorization attempts per second.",
+    "time_estimate_minutes": 9,
+    "concept_explanation": "> **Prerequisites**: `dictionaries`\n> **Learning Ladder**: Level 1 (Foundation) Level 2 (Building Up) Level 3 (Mastery)\n\n### Foundation: What is Sets & Uniqueness?\nA set is like a VIP guest list: no duplicate names allowed, and checking if someone is on the list takes less than a millisecond.\n\nThink of a Python set as a mathematical Venn diagram implemented as an open-addressed hash table without values. While a dictionary stores key-value associations (mapping a key to an arbitrary object), a set stores only the keys. Because each element must be hashable, the set computes hash(item) to determine its unique bucket slot in memory. Duplicates cannot exist because inserting an element that already evaluates as equal (hash(a) == hash(b) and a == b) simply lands on the existing slot and is discarded. This architecture gives sets O(1) constant-time membership testing, insertion, and deletion, while providing native operations for pure set algebra: union, intersection, difference, and symmetric difference.\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### Simple Foundation Example:\n```python\ntags = {\"python\", \"cloud\", \"python\", \"backend\"}\nprint(\"Unique tags:\", tags) # \"python\" appears only once\n```\n\n### Building Up: How It Works & Core Mechanics\nMastering Sets & Uniqueness requires understanding both standard syntax patterns and common operational workflows.\n\n#### Practical Best Practices\n- Always use set() rather than {} when creating an empty set.\n- Use s.discard(elem) instead of s.remove(elem) when the item might already be absent to avoid boilerplate try/except blocks.\n- Use frozenset when you need a set as a dictionary key or as an element of another set.\n- Prefer in-place methods like s.update(iterable) or s.intersection_update() in tight loops to avoid allocating intermediate set objects.\n- Never mutate a set while iterating over it; iterate over list(s) or compute set differences instead.\n- Remember that True/1 and False/0 collide in sets because their values and hashes are identical.\n\n### Mastery: Advanced Patterns & Deep Dive\n#### CPython Internals & Virtual Machine\nUnder the hood in CPython (see setobject.c), a set is represented by a PySetObject struct that contains a table of setentry structs. Each setentry consists of two pointers/values: a PyObject *key and a Py_hash_t hash. Unlike Python 3.6+ dictionaries (which use a split compact array with a dense entry table), sets use a direct sparse open-addressed table with quadratic pseudo-random perturbation: i = (5 * i + 1 + perturb) & mask, where perturb is shifted right by 5 bits on each collision (perturb >>= 5).\n\nKey CPython internal mechanisms include:\n1. Table Allocation: Sets start with an initial small table of 8 slots (PySet_MINSIZE). As elements are added, when the table becomes 2/3 full (load factor >= 0.66), CPython allocates a new table (doubling or quadrupling the size based on current occupancy) and re-indexes all active entries.\n2. Dummy (Tombstone) Entries: When an element is deleted, CPython cannot simply mark the slot NULL/empty because that would break collision probe sequences for other items. Instead, the slot is replaced with a sentinel dummy entry. Resizing flushes out all dummy entries.\n3. Hash Caching: Each entry stores the computed 64-bit Py_hash_t hash alongside the key object pointer. During probing, CPython compares the stored hash first before invoking PyObject_RichCompareBool (the Python __eq__ method), dramatically accelerating lookups and membership checks.\n4. frozenset: CPython implements frozenset using the exact same underlying PySetObject struct, but with its mutating methods removed and its type definition flagged as Py_TPFLAGS_IMMUTABLE. Because frozenset instances are immutable, they define __hash__ and can themselves be stored inside other sets or used as dictionary keys.\n\n#### Enterprise Scale Context\nFraud detection engines use sets to deduplicate millions of incoming credit card authorization attempts per second.\n\n### What a set is for\n\nA set is an unordered collection of unique items. Two properties matter in practice. First, adding an item that is already there changes nothing, so a set removes duplicates without any extra code. Second, checking whether an item is in a set is very fast, because Python finds it through its hash instead of walking through every item as it does for a list. When a program asks \"have I seen this before?\" many times, a set is usually the right tool.\n\n### What a set cannot do\n\nBecause a set has no order, it has no index. Writing `my_set[0]` is an error, and the order in which you see the items when you print or loop is not something to rely on. If you need the items in order, call `sorted()` on the set, which gives you a new list. Items in a set must be hashable, so numbers, strings and tuples are fine but lists and dictionaries are not.\n\n### Small details that catch people out\n\nAn empty pair of curly brackets `{}` creates an empty dictionary, not a set. Write `set()` for an empty set. The method `remove()` raises a `KeyError` when the item is missing, while `discard()` quietly does nothing, so pick the one that matches what you want. The operators `|`, `&`, `-` and `^` give the union, the intersection, the difference and the items that are in exactly one of the two sets. Each one returns a new set and leaves the originals alone.\n\n### Sets or lists\n\nUse a list when order or repeated items matter. Use a set when you only care about which items exist. Turning a list into a set and back into a list is a quick way to remove duplicates, but the original order is lost unless you sort the result.\n\n### Checking your understanding\n\nTry to predict the result before you run a set expression. If `a` holds 1, 2 and 3 and `b` holds 3 and 4, then `a | b` has four items, `a & b` has only 3, and `a - b` has 1 and 2. Printing a set shows curly brackets, and an empty set prints as `set()`. A good habit is to sort a set before you print it when someone else will read the output, so the order is the same on every run.",
     "syntax_reference": "",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Creating Sets and Deduplicating Iterables",
+        "title": "Level 1 (Foundation): Creating Sets and Deduplicating Iterables",
         "difficulty": "Beginner",
         "problem": "Constructing sets via curly literals and the set() constructor, demonstrating automatic duplicate elimination and order destruction.",
-        "solution": "# Literal construction vs set() constructor\nprimes = {2, 3, 5, 7, 11, 13}\nempty_set = set()  # NOTE: {} creates an empty dict!\n\n# Deduplicating a list of visitor IP addresses\nraw_ips = [\n    '192.168.1.1', '10.0.0.2', '192.168.1.1',\n    '172.16.0.5', '10.0.0.2', '192.168.1.1'\n]\nunique_ips = set(raw_ips)\nprint('Raw count:', len(raw_ips))\nprint('Unique count:', len(unique_ips))\nprint('Sorted unique IPs:', sorted(unique_ips))\nprint('Is empty_set a set?', type(empty_set) is set)\nprint('Is {} a set?', type({}) is set)\n",
+        "solution": "# Literal construction vs set() constructor\nprimes = {2, 3, 5, 7, 11, 13}\nempty_set = set() # NOTE: {} creates an empty dict!\n\n# Deduplicating a list of visitor IP addresses\nraw_ips = [\n '192.168.1.1', '10.0.0.2', '192.168.1.1',\n '172.16.0.5', '10.0.0.2', '192.168.1.1'\n]\nunique_ips = set(raw_ips)\nprint('Raw count:', len(raw_ips))\nprint('Unique count:', len(unique_ips))\nprint('Sorted unique IPs:', sorted(unique_ips))\nprint('Is empty_set a set?', type(empty_set) is set)\nprint('Is {} a set?', type({}) is set)\n",
         "output": "Raw count: 6\nUnique count: 3\nSorted unique IPs: ['10.0.0.2', '172.16.0.5', '192.168.1.1']\nIs empty_set a set? True\nIs {} a set? False\n",
         "explanation": "Constructing sets via curly literals and the set() constructor, demonstrating automatic duplicate elimination and order destruction."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Adding, Removing, and Discarding Elements",
+        "title": "Level 2 (Building Up): Adding, Removing, and Discarding Elements",
         "difficulty": "Intermediate",
         "problem": "Demonstrating safe element elimination with discard() vs remove() and atomic updates with add().",
-        "solution": "active_sessions = {'sess_01', 'sess_02', 'sess_03'}\n\n# Adding elements\nactive_sessions.add('sess_04')\nactive_sessions.add('sess_01')  # Adding duplicate has zero effect\nprint('After additions:', sorted(active_sessions))\n\n# Discarding vs Removing\nactive_sessions.discard('sess_02')      # Exists -> removed\nactive_sessions.discard('non_existent')  # Missing -> safe no-op (no error!)\nprint('After safe discard:', sorted(active_sessions))\n\n# remove() raises KeyError if element is absent\ntry:\n    active_sessions.remove('non_existent')\nexcept KeyError as exc:\n    print(f'remove() raised KeyError for missing key: {exc}')\n",
+        "solution": "active_sessions = {'sess_01', 'sess_02', 'sess_03'}\n\n# Adding elements\nactive_sessions.add('sess_04')\nactive_sessions.add('sess_01') # Adding duplicate has zero effect\nprint('After additions:', sorted(active_sessions))\n\n# Discarding vs Removing\nactive_sessions.discard('sess_02') # Exists -> removed\nactive_sessions.discard('non_existent') # Missing -> safe no-op (no error!)\nprint('After safe discard:', sorted(active_sessions))\n\n# remove() raises KeyError if element is absent\ntry:\n active_sessions.remove('non_existent')\nexcept KeyError as exc:\n print(f'remove() raised KeyError for missing key: {exc}')\n",
         "output": "After additions: ['sess_01', 'sess_02', 'sess_03', 'sess_04']\nAfter safe discard: ['sess_01', 'sess_03', 'sess_04']\nremove() raised KeyError for missing key: 'non_existent'\n",
         "explanation": "Demonstrating safe element elimination with discard() vs remove() and atomic updates with add()."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Real-World Role-Based Access Control (RBAC) Engine",
-        "difficulty": "Advanced",
-        "problem": "Implementing an authorization verification engine using set union, intersection, and subset checks.",
-        "solution": "role_hierarchy = {\n    'anonymous': {'view_public'},\n    'author': {'view_public', 'create_post', 'edit_own_post'},\n    'editor': {'view_public', 'edit_own_post', 'edit_any_post', 'publish'},\n    'admin': {'view_public', 'create_post', 'edit_any_post', 'publish', 'delete_post', 'manage_users'}\n}\n\ndef compute_user_permissions(assigned_roles):\n    perms = set()\n    for role in assigned_roles:\n        perms.update(role_hierarchy.get(role, set()))\n    return perms\n\ndef can_perform_action(user_perms, required_action):\n    return required_action in user_perms\n\ndef can_execute_workflow(user_perms, required_workflow_perms):\n    return required_workflow_perms <= user_perms\n\nuser_roles = ['author', 'editor']\neffective = compute_user_permissions(user_roles)\nprint('Effective permissions:', sorted(effective))\nprint('Can publish?', can_perform_action(effective, 'publish'))\nprint('Can delete post?', can_perform_action(effective, 'delete_post'))\nprint('Can publish & edit any?', can_execute_workflow(effective, {'publish', 'edit_any_post'}))\n",
-        "output": "Effective permissions: ['create_post', 'edit_any_post', 'edit_own_post', 'publish', 'view_public']\nCan publish? True\nCan delete post? False\nCan publish & edit any? True\n",
-        "explanation": "Implementing an authorization verification engine using set union, intersection, and subset checks."
       }
     ],
     "common_pitfalls": [
       {
         "title": "Using {} Instead of set() to Create an Empty Set",
         "explanation": "Because dictionaries were introduced in Python long before sets, curly braces {} without colons was reserved for empty dictionaries. Writing s = {} creates an empty dict, not a set. Subsequent attempts to call set-specific methods like s.add(10) will fail with AttributeError: 'dict' object has no attribute 'add'.",
-        "bad_code": "# Bug: unintended dictionary creation\nvisited = {}\ntry:\n    visited.add('node_1')\nexcept AttributeError as e:\n    print('Error:', e)  # 'dict' object has no attribute 'add'\n",
+        "bad_code": "# Bug: unintended dictionary creation\nvisited = {}\ntry:\n visited.add('node_1')\nexcept AttributeError as e:\n print('Error:', e) # 'dict' object has no attribute 'add'\n",
         "good_code": "# Correct: explicit set() constructor\nvisited = set()\nvisited.add('node_1')\nprint('Visited nodes:', visited)\n",
-        "name": "🟢 Beginner Pitfall: Using {} Instead of set() to Create an Empty Set"
+        "name": "Beginner Pitfall: Using {} Instead of set() to Create an Empty Set"
       },
       {
         "title": "Calling remove() on a Missing Key Instead of discard()",
         "explanation": "Unlike discard(), which silently ignores missing elements, remove() raises a KeyError if the element does not exist. In production cleanup pipelines or event handlers where elements might have already been processed, calling remove() forces an unnecessary try/except block or causes crashes.",
-        "bad_code": "unsubscribed = {'user_10', 'user_20'}\n# Crashes if user_30 is not in the set\ntry:\n    unsubscribed.remove('user_30')\nexcept KeyError:\n    print('Crashed due to remove()!')\n",
-        "good_code": "unsubscribed = {'user_10', 'user_20'}\n# discard() is completely safe and idiomatic for optional removals\nunsubscribed.discard('user_30')  # No error raised\nprint('Safely discarded.')\n",
-        "name": "🟢 Beginner Pitfall: Calling remove() on a Missing Key Instead of discard()"
+        "bad_code": "unsubscribed = {'user_10', 'user_20'}\n# Crashes if user_30 is not in the set\ntry:\n unsubscribed.remove('user_30')\nexcept KeyError:\n print('Crashed due to remove()!')\n",
+        "good_code": "unsubscribed = {'user_10', 'user_20'}\n# discard() is completely safe and idiomatic for optional removals\nunsubscribed.discard('user_30') # No error raised\nprint('Safely discarded.')\n",
+        "name": "Beginner Pitfall: Calling remove() on a Missing Key Instead of discard()"
       },
       {
         "title": "Mutating a Set While Iterating Over It",
         "explanation": "Modifying a set's underlying hash table (by adding or removing items) changes its internal entry count and can trigger a table resize or alter probe chains. CPython detects this mutation during iteration and raises RuntimeError: Set changed size during iteration.",
-        "bad_code": "active_ids = {10, 20, 30, 40}\ntry:\n    for item in active_ids:\n        if item % 20 == 0:\n            active_ids.remove(item)  # Raises RuntimeError\nexcept RuntimeError as e:\n    print('Iteration error:', e)\n",
-        "good_code": "active_ids = {10, 20, 30, 40}\n# Method A: Iterate over a copy\nfor item in list(active_ids):\n    if item % 20 == 0:\n        active_ids.remove(item)\n# Method B: Set difference\n# to_remove = {item for item in active_ids if item % 20 == 0}\n# active_ids -= to_remove\nprint('Remaining IDs:', active_ids)\n",
-        "name": "🟡 Intermediate Pitfall: Mutating a Set While Iterating Over It"
-      },
-      {
-        "title": "Assuming Set Operators Accept Arbitrary Iterables",
-        "explanation": "Binary set operators (|, &, -, ^) strictly require BOTH operands to be set (or frozenset) instances. Passing a list, tuple, or generator to an operator raises TypeError. Conversely, set methods (.union(), .intersection(), .difference()) accept any iterable.",
-        "bad_code": "s = {1, 2, 3}\nincoming_list = [3, 4, 5]\ntry:\n    result = s | incoming_list  # TypeError: unsupported operand type(s) for |\nexcept TypeError as e:\n    print('Operator error:', e)\n",
-        "good_code": "s = {1, 2, 3}\nincoming_list = [3, 4, 5]\n# Approach 1: Convert list to set for operator\nres1 = s | set(incoming_list)\n# Approach 2: Use method which accepts any iterable directly\nres2 = s.union(incoming_list)\nprint('Results match:', res1 == res2 == {1, 2, 3, 4, 5})\n",
-        "name": "🟡 Intermediate Pitfall: Assuming Set Operators Accept Arbitrary Iterables"
+        "bad_code": "active_ids = {10, 20, 30, 40}\ntry:\n for item in active_ids:\n if item % 20 == 0:\n active_ids.remove(item) # Raises RuntimeError\nexcept RuntimeError as e:\n print('Iteration error:', e)\n",
+        "good_code": "active_ids = {10, 20, 30, 40}\n# Method A: Iterate over a copy\nfor item in list(active_ids):\n if item % 20 == 0:\n active_ids.remove(item)\n# Method B: Set difference\n# to_remove = {item for item in active_ids if item % 20 == 0}\n# active_ids -= to_remove\nprint('Remaining IDs:', active_ids)\n",
+        "name": "Intermediate Pitfall: Mutating a Set While Iterating Over It"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
+        "title": "Simple Script: Local Developer Automation Tool",
         "industry": "Developer Productivity",
         "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "tags = {\"python\", \"cloud\", \"python\", \"backend\"}\nprint(\"Unique tags:\", tags)  # \"python\" appears only once",
+        "code": "tags = {\"python\", \"cloud\", \"python\", \"backend\"}\nprint(\"Unique tags:\", tags) # \"python\" appears only once",
         "output": "",
         "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "Fraud detection engines use sets to deduplicate millions of incoming credit card authorization attempts per second.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "Fraud detection engines use sets to deduplicate millions of incoming credit card authorization attempts per second."
       }
     ],
     "key_takeaways": [

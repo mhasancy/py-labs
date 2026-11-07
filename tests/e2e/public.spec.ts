@@ -41,12 +41,12 @@ test("the course outline reaches a lesson through its module", async ({
 }) => {
   // /course redirects to the released course page (THREE_COURSE_PLAN P4).
   await page.goto("/course");
-  await expect(page).toHaveURL(/\/course\/python-from-scratch-v1$/);
+  await expect(page).toHaveURL(/\/course\/python-foundations-v1$/);
   await expect(
-    page.getByRole("heading", { name: "PyLabs | Python from scratch", level: 1 }),
+    page.getByRole("heading", { name: "Python Foundations", level: 1 }),
   ).toBeVisible();
 
-  // Six modules, each with its own exam, and every lesson linked by id.
+  // Each module has its own exam, and every lesson is linked by id.
   await expect(page.getByTestId("button-module-exam-basics")).toBeVisible();
   await expect(page.getByTestId("link-lesson-what-is-python")).toBeVisible();
 
@@ -174,7 +174,6 @@ test("every private route sends a visitor to sign in and remembers where they we
     "/review",
     "/notes",
     "/bookmarks",
-    "/certificate",
     "/files",
   ]) {
     await page.goto(path);

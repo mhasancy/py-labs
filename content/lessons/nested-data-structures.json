@@ -2,7 +2,7 @@
   "id": "nested-data-structures",
   "title": "Nested Data Structures",
   "summary": "Navigate and construct multi-layered JSON trees, nested lists, and deep copying workflows.",
-  "minutes": 20,
+  "minutes": 8,
   "exercise": {
     "prompt": "<p>Given a list of student records <code>students = [{\"name\": \"Amina\", \"scores\": [80, 90, 100]}, {\"name\": \"Bilal\", \"scores\": [70, 75, 80]}]</code>, compute each student's average score rounded to 1 decimal place, and print: <code>Amina: 90.0\\nBilal: 75.0</code>.</p>",
     "starter": "students = [\n    {\"name\": \"Amina\", \"scores\": [80, 90, 100]},\n    {\"name\": \"Bilal\", \"scores\": [70, 75, 80]}\n]\n# Calculate and print each student's average\n",
@@ -17,7 +17,7 @@
   },
   "module": "dictionaries-sets",
   "moduleId": "dictionaries-sets",
-  "estimatedMinutes": 25,
+  "estimatedMinutes": 8,
   "difficulty": "intermediate",
   "relatedReferences": [
     "dict-copy",
@@ -467,96 +467,65 @@
   ],
   "lesson_id": "nested-data-structures",
   "module_id": "dictionaries-sets",
-  "readingTime": 20,
+  "readingTime": 8,
   "enriched_content": {
     "title": "Nested JSON Modeling: APIs, Config Files, and Complex Data",
     "prerequisites": [
       "dictionaries",
       "specialized-collections"
     ],
-    "time_estimate_minutes": 20,
-    "concept_explanation": "> 💡 **Prerequisites**: `dictionaries`, `specialized-collections`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Nested Data Structures & JSON?\nNested data is like a chest of drawers containing labeled boxes: you open the drawer, find the box, and retrieve the item inside.\n\nIn real software systems, data is rarely a flat sequence of numbers or strings. Application states, HTTP API payloads, database records, and configuration trees are almost universally modeled as nested hierarchies, trees composed of dictionaries, lists, sets, and primitives. Think of a nested data structure as an object directed graph: each container holds memory addresses (references) pointing to child containers. Navigating this tree requires following pointer chains layer by layer. Understanding how Python handles these references is critical: duplicating a container with a shallow copy only clones the top-level pointer array, leaving all child branches shared in memory. Truly isolated cloning requires deep copying, which traverses and duplicates the entire object graph.\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\npayload = {\n    \"status\": \"ok\",\n    \"data\": {\"users\": [{\"name\": \"Sara\", \"id\": 1}]}\n}\nprint(\"User 0 name:\", payload[\"data\"][\"users\"][0][\"name\"])\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\nMastering Nested Data Structures & JSON requires understanding both standard syntax patterns and common operational workflows.\n\n#### Practical Best Practices\n- Never initialize a 2D matrix using list multiplication like [[0] * n] * m; always use a list comprehension.\n- Use copy.deepcopy() when cloning configurations or templates containing nested mutable containers (lists, dicts).\n- Guard against optional null values in JSON APIs with (d.get('key') or {}).get('sub_key') rather than naive chained indexing.\n- Remember that tuples become lists when serialized and deserialized through JSON.\n- Provide a custom serializer function (default=...) to json.dumps() when dealing with sets, datetimes, or custom classes.\n- Keep nesting depth reasonable (<= 3-4 levels) to maintain code readability and reduce dereferencing indirection.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### CPython Internals & Virtual Machine\nUnder the hood in CPython, all Python variables and collection entries are pointers to PyObject structs. When you create a nested structure such as data = {'users': [{'name': 'Ali', 'scores': [80, 90]}]}:\n\n1. Reference Graph & Memory Layout:\nThe outer PyDictObject allocates a hash table storing a pointer to the string 'users' as a key, and a pointer to a PyListObject as its value. That list contains a pointer to an inner PyDictObject, which in turn stores pointers to strings and an inner PyListObject of PyLongObject integers. No child collection is stored inline inside its parent; containers hold only 64-bit pointers.\n\n2. Shallow Copy Mechanics (dict.copy(), list.copy(), slice [:]):\nWhen you invoke original.copy(), CPython allocates a new PyDictObject with a fresh hash table, but populates each slot with the exact same PyObject* pointers as the original (incrementing their reference counts with Py_INCREF). Consequently, original['scores'] and copy['scores'] point to the EXACT same memory address (id(a) == id(b)). Mutating that child list mutates it for every outer dictionary that references it!\n\n3. Deep Copy Algorithm (copy.deepcopy and the Memo Dict):\nThe copy.deepcopy() function performs a recursive graph traversal. Crucially, it maintains an internal memo dictionary (memo = {}) mapping id(original_object) -> copied_object. Before cloning any object, it checks whether its id is already in memo. If present, it returns the previously copied instance. This mechanism prevents infinite recursion when copying cyclic data structures (e.g. an object that references itself) and preserves shared internal references.\n\n4. JSON Serialization Mapping (json.dumps / json.loads):\nCPython's _json C extension translates Python structures into standard RFC 8259 JSON:\n- Python dict -> JSON object {}\n- Python list or tuple -> JSON array []\n- Python str -> JSON string \"\"\n- Python int or float -> JSON number\n- Python True / False -> JSON true / false\n- Python None -> JSON null\nBecause JSON has no representation for tuples, deserializing a JSON array always produces a Python list. Sets, datetimes, and complex numbers have no native JSON equivalent and raise TypeError unless converted or handled by a custom encoder.\n\n#### Enterprise Scale Context\nEvery REST and GraphQL API response in cloud computing passes through nested dictionary and list hierarchies.",
+    "time_estimate_minutes": 8,
+    "concept_explanation": "> **Prerequisites**: `dictionaries`, `specialized-collections`\n> **Learning Ladder**: Level 1 (Foundation) Level 2 (Building Up) Level 3 (Mastery)\n\n### Foundation: What is Nested Data Structures & JSON?\nNested data is like a chest of drawers containing labeled boxes: you open the drawer, find the box, and retrieve the item inside.\n\nIn real software systems, data is rarely a flat sequence of numbers or strings. Application states, HTTP API payloads, database records, and configuration trees are almost universally modeled as nested hierarchies, trees composed of dictionaries, lists, sets, and primitives. Think of a nested data structure as an object directed graph: each container holds memory addresses (references) pointing to child containers. Navigating this tree requires following pointer chains layer by layer. Understanding how Python handles these references is critical: duplicating a container with a shallow copy only clones the top-level pointer array, leaving all child branches shared in memory. Truly isolated cloning requires deep copying, which traverses and duplicates the entire object graph.\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### Simple Foundation Example:\n```python\npayload = {\n \"status\": \"ok\",\n \"data\": {\"users\": [{\"name\": \"Sara\", \"id\": 1}]}\n}\nprint(\"User 0 name:\", payload[\"data\"][\"users\"][0][\"name\"])\n```\n\n### Building Up: How It Works & Core Mechanics\nMastering Nested Data Structures & JSON requires understanding both standard syntax patterns and common operational workflows.\n\n#### Practical Best Practices\n- Never initialize a 2D matrix using list multiplication like [[0] * n] * m; always use a list comprehension.\n- Use copy.deepcopy() when cloning configurations or templates containing nested mutable containers (lists, dicts).\n- Guard against optional null values in JSON APIs with (d.get('key') or {}).get('sub_key') rather than naive chained indexing.\n- Remember that tuples become lists when serialized and deserialized through JSON.\n- Provide a custom serializer function (default=...) to json.dumps() when dealing with sets, datetimes, or custom classes.\n- Keep nesting depth reasonable (<= 3-4 levels) to maintain code readability and reduce dereferencing indirection.\n\n### Mastery: Advanced Patterns & Deep Dive\n#### CPython Internals & Virtual Machine\nUnder the hood in CPython, all Python variables and collection entries are pointers to PyObject structs. When you create a nested structure such as data = {'users': [{'name': 'Ali', 'scores': [80, 90]}]}:\n\n1. Reference Graph & Memory Layout:\nThe outer PyDictObject allocates a hash table storing a pointer to the string 'users' as a key, and a pointer to a PyListObject as its value. That list contains a pointer to an inner PyDictObject, which in turn stores pointers to strings and an inner PyListObject of PyLongObject integers. No child collection is stored inline inside its parent; containers hold only 64-bit pointers.\n\n2. Shallow Copy Mechanics (dict.copy(), list.copy(), slice [:]):\nWhen you invoke original.copy(), CPython allocates a new PyDictObject with a fresh hash table, but populates each slot with the exact same PyObject* pointers as the original (incrementing their reference counts with Py_INCREF). Consequently, original['scores'] and copy['scores'] point to the EXACT same memory address (id(a) == id(b)). Mutating that child list mutates it for every outer dictionary that references it!\n\n3. Deep Copy Algorithm (copy.deepcopy and the Memo Dict):\nThe copy.deepcopy() function performs a recursive graph traversal. Crucially, it maintains an internal memo dictionary (memo = {}) mapping id(original_object) -> copied_object. Before cloning any object, it checks whether its id is already in memo. If present, it returns the previously copied instance. This mechanism prevents infinite recursion when copying cyclic data structures (e.g. an object that references itself) and preserves shared internal references.\n\n4. JSON Serialization Mapping (json.dumps / json.loads):\nCPython's _json C extension translates Python structures into standard RFC 8259 JSON:\n- Python dict -> JSON object {}\n- Python list or tuple -> JSON array []\n- Python str -> JSON string \"\"\n- Python int or float -> JSON number\n- Python True / False -> JSON true / false\n- Python None -> JSON null\nBecause JSON has no representation for tuples, deserializing a JSON array always produces a Python list. Sets, datetimes, and complex numbers have no native JSON equivalent and raise TypeError unless converted or handled by a custom encoder.\n\n#### Enterprise Scale Context\nEvery REST and GraphQL API response in cloud computing passes through nested dictionary and list hierarchies.\n\n### Structures inside structures\n\nReal data is rarely flat. A list can hold dictionaries, a dictionary can hold lists, and those can hold more of the same. Python treats every level exactly like the ordinary version, so there is nothing new to learn about the containers themselves. What is new is reading and changing a value that lives several levels down.\n\n### Reading deep values\n\nTo reach a value, apply one index or key per level, from the outside in. For a variable `data` that holds `{\"users\": [{\"name\": \"Ada\"}]}`, the expression `data[\"users\"][0][\"name\"]` first takes the list, then its first item, then the name. When you are not sure a level exists, read it with `get()` and a default, or check with `in`, because a missing key or an index past the end stops the program with an error.\n\n### Changing a deep value\n\nAssigning to a deep position works the same way: `data[\"users\"][0][\"name\"] = \"Grace\"` changes the name inside the structure. Remember that the inner lists and dictionaries are objects that other variables may also point to. If two variables name the same inner list, a change made through one of them is visible through the other.\n\n### Copies and the shared inner object\n\nA shallow copy, made with `copy()`, a slice or `list()`, copies only the outer container. The inner objects are shared between the original and the copy, so changing an inner list changes it in both. Use `copy.deepcopy()` when you need a fully independent copy. The same idea explains the trap in `[[0] * 3] * 3`: it repeats one inner list three times, so all three rows are the same list. Build each row separately, for example with a list comprehension.\n\n### Looping through nested data\n\nUse one loop per level and give each loop variable a clear name. A loop over `data[\"users\"]` that calls its variable `user` reads much better than one that calls it `x`. When the depth is not fixed, as in a folder tree, a recursive function is the usual approach.\n\n### Keeping nested data readable\n\nDeep structures get hard to follow fast. Give the intermediate pieces names: write `user = data[\"users\"][0]` once and then use `user[\"name\"]` and `user[\"email\"]`, instead of repeating the whole path on every line. If you find yourself writing four or five brackets in a row, that is a sign to name a middle level. Printing a structure with `pprint` or with `json.dumps(data, indent=2)` shows its shape clearly and makes mistakes easy to spot.\n\n### Building nested data safely\n\nWhen you create the structure from other data, make each inner list or dictionary fresh. A common pattern is `groups.setdefault(key, []).append(item)`, which creates the inner list the first time a key appears and reuses it afterwards. Another is a dictionary comprehension that builds one new list per key. Both avoid the shared-object trap.",
     "syntax_reference": "",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Navigating Deep Nested Structures Safely",
+        "title": "Level 1 (Foundation): Navigating Deep Nested Structures Safely",
         "difficulty": "Beginner",
         "problem": "Traversing hierarchical API responses using chained indexing and safe fallback patterns with .get().",
-        "solution": "response = {\n    'status': 'success',\n    'data': {\n        'organization': 'FinTech Corp',\n        'teams': [\n            {\n                'name': 'Core Banking',\n                'lead': {'name': 'Fatima', 'email': 'fatima@fintech.io'},\n                'services': ['ledger', 'payments']\n            }\n        ]\n    }\n}\n\n# Direct subscript navigation (assumes all keys and indices exist)\nlead_email = response['data']['teams'][0]['lead']['email']\nprint('Lead email:', lead_email)\n\n# Defensive navigation with chained .get() to prevent KeyError\nmeta_region = (\n    response.get('data', {})\n            .get('metadata', {})\n            .get('region', 'us-east-1')\n)\nprint('Region (with fallback):', meta_region)\n",
+        "solution": "response = {\n 'status': 'success',\n 'data': {\n 'organization': 'FinTech Corp',\n 'teams': [\n {\n 'name': 'Core Banking',\n 'lead': {'name': 'Fatima', 'email': 'fatima@fintech.io'},\n 'services': ['ledger', 'payments']\n }\n ]\n }\n}\n\n# Direct subscript navigation (assumes all keys and indices exist)\nlead_email = response['data']['teams'][0]['lead']['email']\nprint('Lead email:', lead_email)\n\n# Defensive navigation with chained .get() to prevent KeyError\nmeta_region = (\n response.get('data', {})\n .get('metadata', {})\n .get('region', 'us-east-1')\n)\nprint('Region (with fallback):', meta_region)\n",
         "output": "Lead email: fatima@fintech.io\nRegion (with fallback): us-east-1\n",
         "explanation": "Traversing hierarchical API responses using chained indexing and safe fallback patterns with .get()."
       },
       {
-        "title": "🟡 Level 2 (Building Up): The Infamous 2D Matrix Multiplication Trap",
+        "title": "Level 2 (Building Up): The Infamous 2D Matrix Multiplication Trap",
         "difficulty": "Intermediate",
         "problem": "Demonstrating how list multiplication shallow-copies row pointers, and how list comprehension correctly allocates independent rows.",
-        "solution": "# DANGEROUS ANTI-PATTERN: repeating an inner list\nflawed_matrix = [[0] * 3] * 3\nflawed_matrix[0][0] = 99\nprint('Flawed matrix (modifying [0][0] changed all rows!):')\nfor row in flawed_matrix:\n    print(' ', row)\nprint('Are row 0 and row 1 the same object?', flawed_matrix[0] is flawed_matrix[1])\n\n# CORRECT PATTERN: independent list comprehension\nclean_matrix = [[0] * 3 for _ in range(3)]\nclean_matrix[0][0] = 99\nprint('Clean matrix (only [0][0] updated):')\nfor row in clean_matrix:\n    print(' ', row)\nprint('Are row 0 and row 1 the same object?', clean_matrix[0] is clean_matrix[1])\n",
-        "output": "Flawed matrix (modifying [0][0] changed all rows!):\n  [99, 0, 0]\n  [99, 0, 0]\n  [99, 0, 0]\nAre row 0 and row 1 the same object? True\nClean matrix (only [0][0] updated):\n  [99, 0, 0]\n  [0, 0, 0]\n  [0, 0, 0]\nAre row 0 and row 1 the same object? False\n",
+        "solution": "# DANGEROUS ANTI-PATTERN: repeating an inner list\nflawed_matrix = [[0] * 3] * 3\nflawed_matrix[0][0] = 99\nprint('Flawed matrix (modifying [0][0] changed all rows!):')\nfor row in flawed_matrix:\n print(' ', row)\nprint('Are row 0 and row 1 the same object?', flawed_matrix[0] is flawed_matrix[1])\n\n# CORRECT PATTERN: independent list comprehension\nclean_matrix = [[0] * 3 for _ in range(3)]\nclean_matrix[0][0] = 99\nprint('Clean matrix (only [0][0] updated):')\nfor row in clean_matrix:\n print(' ', row)\nprint('Are row 0 and row 1 the same object?', clean_matrix[0] is clean_matrix[1])\n",
+        "output": "Flawed matrix (modifying [0][0] changed all rows!):\n [99, 0, 0]\n [99, 0, 0]\n [99, 0, 0]\nAre row 0 and row 1 the same object? True\nClean matrix (only [0][0] updated):\n [99, 0, 0]\n [0, 0, 0]\n [0, 0, 0]\nAre row 0 and row 1 the same object? False\n",
         "explanation": "Demonstrating how list multiplication shallow-copies row pointers, and how list comprehension correctly allocates independent rows."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Deep Dictionary Merging for Cascading Overlays",
-        "difficulty": "Advanced",
-        "problem": "Recursively merging configuration overlays without clobbering unmentioned nested keys.",
-        "solution": "import copy\n\ndefault_config = {\n    'database': {'host': '127.0.0.1', 'port': 5432, 'pool': {'min': 2, 'max': 10}},\n    'cache': {'ttl': 300, 'cluster': False}\n}\n\nenvironment_override = {\n    'database': {'host': 'prod-db.internal', 'pool': {'max': 50}}\n}\n\ndef deep_merge(target, source):\n    result = copy.deepcopy(target)\n    for key, value in source.items():\n        if key in result and isinstance(result[key], dict) and isinstance(value, dict):\n            result[key] = deep_merge(result[key], value)\n        else:\n            result[key] = copy.deepcopy(value)\n    return result\n\nmerged = deep_merge(default_config, environment_override)\nprint('Merged host:', merged['database']['host'])\nprint('Preserved port:', merged['database']['port'])\nprint('Preserved pool.min:', merged['database']['pool']['min'])\nprint('Updated pool.max:', merged['database']['pool']['max'])\n",
-        "output": "Merged host: prod-db.internal\nPreserved port: 5432\nPreserved pool.min: 2\nUpdated pool.max: 50\n",
-        "explanation": "Recursively merging configuration overlays without clobbering unmentioned nested keys."
       }
     ],
     "common_pitfalls": [
       {
         "title": "Creating 2D Matrices via List Multiplication [[0] * n] * m",
         "explanation": "Writing [[0] * 3] * 3 creates an outer list containing three pointers to the EXACT SAME inner list. Modifying grid[0][0] = 5 mutates the single shared list, causing all three rows to reflect the change. Always use a list comprehension [[0] * n for _ in range(m)] to ensure independent row allocations.",
-        "bad_code": "# Anti-pattern: shared row reference\nmatrix = [[0] * 3] * 3\nmatrix[0][1] = 7\nprint(matrix)  # [[0, 7, 0], [0, 7, 0], [0, 7, 0]]\n",
-        "good_code": "# Idiomatic pattern: independent allocations\nmatrix = [[0] * 3 for _ in range(3)]\nmatrix[0][1] = 7\nprint(matrix)  # [[0, 7, 0], [0, 0, 0], [0, 0, 0]]\n",
-        "name": "🟢 Beginner Pitfall: Creating 2D Matrices via List Multiplication [[0] * n] * m"
+        "bad_code": "# Anti-pattern: shared row reference\nmatrix = [[0] * 3] * 3\nmatrix[0][1] = 7\nprint(matrix) # [[0, 7, 0], [0, 7, 0], [0, 7, 0]]\n",
+        "good_code": "# Idiomatic pattern: independent allocations\nmatrix = [[0] * 3 for _ in range(3)]\nmatrix[0][1] = 7\nprint(matrix) # [[0, 7, 0], [0, 0, 0], [0, 0, 0]]\n",
+        "name": "Beginner Pitfall: Creating 2D Matrices via List Multiplication [[0] * n] * m"
       },
       {
         "title": "Assuming dict.copy() or list.copy() Isolates Nested Data",
         "explanation": "dict.copy() and list.copy() only perform a shallow copy. The outer container is new, but every nested list, dict, or object inside it points to the original memory address. Updating a nested list in the copy modifies the original dataset. Use copy.deepcopy() for genuine isolation.",
-        "bad_code": "user = {'name': 'Alice', 'tags': ['admin']}\nclone = user.copy()\nclone['tags'].append('billing')\nprint('Original mutated:', user['tags'])  # ['admin', 'billing']!\n",
-        "good_code": "import copy\nuser = {'name': 'Alice', 'tags': ['admin']}\nclone = copy.deepcopy(user)\nclone['tags'].append('billing')\nprint('Original protected:', user['tags'])  # ['admin']\n",
-        "name": "🟢 Beginner Pitfall: Assuming dict.copy() or list.copy() Isolates Nested Data"
+        "bad_code": "user = {'name': 'Alice', 'tags': ['admin']}\nclone = user.copy()\nclone['tags'].append('billing')\nprint('Original mutated:', user['tags']) # ['admin', 'billing']!\n",
+        "good_code": "import copy\nuser = {'name': 'Alice', 'tags': ['admin']}\nclone = copy.deepcopy(user)\nclone['tags'].append('billing')\nprint('Original protected:', user['tags']) # ['admin']\n",
+        "name": "Beginner Pitfall: Assuming dict.copy() or list.copy() Isolates Nested Data"
       },
       {
         "title": "Attempting Direct JSON Serialization of Sets",
         "explanation": "The standard json.dumps() encoder only understands dict, list, tuple, str, int, float, bool, and None. Passing a set raises TypeError: Object of type set is not JSON serializable. You must provide a custom encoder or convert sets to lists prior to serialization.",
-        "bad_code": "import json\npayload = {'id': 1, 'tags': {'python', 'backend'}}\ntry:\n    json.dumps(payload)  # Raises TypeError\nexcept TypeError as e:\n    print('JSON error:', e)\n",
+        "bad_code": "import json\npayload = {'id': 1, 'tags': {'python', 'backend'}}\ntry:\n json.dumps(payload) # Raises TypeError\nexcept TypeError as e:\n print('JSON error:', e)\n",
         "good_code": "import json\npayload = {'id': 1, 'tags': {'python', 'backend'}}\n# Convert sets with default serializer hook\nresult = json.dumps(payload, default=lambda o: sorted(list(o)) if isinstance(o, set) else str(o))\nprint('Valid JSON:', result)\n",
-        "name": "🟡 Intermediate Pitfall: Attempting Direct JSON Serialization of Sets"
-      },
-      {
-        "title": "Unchecked Chaining Over Missing Nested Keys",
-        "explanation": "Writing payload['user']['address']['zip'] crashes with a KeyError if any intermediate key is missing. Even worse, if payload['user'] is None (e.g. from an optional JSON field), calling payload['user']['address'] raises TypeError: 'NoneType' object is not subscriptable.",
-        "bad_code": "payload = {'user': None}\ntry:\n    zipcode = payload['user']['address']  # Raises TypeError\nexcept TypeError as e:\n    print('Crashed:', e)\n",
-        "good_code": "payload = {'user': None}\nuser_obj = payload.get('user') or {}\nzipcode = (user_obj.get('address') or {}).get('zip', '00000')\nprint('Safely handled:', zipcode)\n",
-        "name": "🟡 Intermediate Pitfall: Unchecked Chaining Over Missing Nested Keys"
+        "name": "Intermediate Pitfall: Attempting Direct JSON Serialization of Sets"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
+        "title": "Simple Script: Local Developer Automation Tool",
         "industry": "Developer Productivity",
         "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "payload = {\n    \"status\": \"ok\",\n    \"data\": {\"users\": [{\"name\": \"Sara\", \"id\": 1}]}\n}\nprint(\"User 0 name:\", payload[\"data\"][\"users\"][0][\"name\"])",
+        "code": "payload = {\n \"status\": \"ok\",\n \"data\": {\"users\": [{\"name\": \"Sara\", \"id\": 1}]}\n}\nprint(\"User 0 name:\", payload[\"data\"][\"users\"][0][\"name\"])",
         "output": "",
         "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "Every REST and GraphQL API response in cloud computing passes through nested dictionary and list hierarchies.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "Every REST and GraphQL API response in cloud computing passes through nested dictionary and list hierarchies."
       }
     ],
     "key_takeaways": [

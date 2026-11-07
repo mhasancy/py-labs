@@ -4,6 +4,7 @@ import { cache } from "react";
 import { getDb, rawAll, rawGet, rawReadAll, rawReadGet } from "@/db/client";
 import { getUserLearningTotals, getPracticeProgress, getCurrentStreak, getDailyGoalCount, getActivityDayCounts, getPlaygroundRunCount } from "@/db/summary-queries";
 import { lessonProgress } from "@/db/schema";
+import { LESSON_ALIASES } from "@/content/lesson-aliases";
 import type { ProgressSnapshot, LeaderboardRow } from "@/lib/scoring";
 import { eq } from "drizzle-orm";
 import { DAY } from "./shared";
@@ -66,6 +67,14 @@ const progressSnapshotCached = cache(
         completed: row.completed === 1,
         viewedAt: row.viewedAt,
       };
+    }
+
+    // A completed hidden lesson counts for the lesson it was merged into.
+    for (const [survivor, hidden] of Object.entries(LESSON_ALIASES)) {
+      const viaAlias = hidden.map((id) => lessons[id]).find((entry) => entry?.completed);
+      if (viaAlias && !lessons[survivor]?.completed) {
+        lessons[survivor] = { completed: true, viewedAt: Math.max(lessons[survivor]?.viewedAt ?? 0, viaAlias.viewedAt) };
+      }
     }
 
     const exercises: ProgressSnapshot["exercises"] = {};

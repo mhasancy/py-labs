@@ -1,5 +1,25 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-08 P8 complete
+
+Run by Claude Code on `feat/p8-foundations-2` (worktree `py-labs-p8b`), Windows, local only, Python 3.14.7.
+
+| Command | Result |
+|---|---|
+| `node script/validate-lesson-budget.mjs` | 20 Foundations lessons within budget |
+| `node script/validate-labs.mjs` | 162 lab tasks ran, no problems |
+| `node script/validate-quiz-kinds.mjs` | 69 code questions ran, no problems |
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 125 files, 1094 tests passed |
+| `pnpm test:security` | 24 files, 339 tests passed |
+| `pnpm test:integration` | 15 files, 133 tests passed |
+| `pnpm test:coverage:check` | exit 0 |
+| `pnpm docs:validate` | valid |
+| Playwright desktop: `public.spec.ts:39`, `public.spec.ts:164`, `learning.spec.ts:260` | 3 passed (these were the failing specs on PR #39) |
+
+Scope: the rest of the e2e suite (including the flaky `accounts.spec.ts:104`), a11y, visual, runner, `build:cf` and worker tests were not run. Labs ran on CPython, not in the browser runner.
+
 ## Addendum, 2026-11-08 P8 Foundations batches 2 to 5
 
 Run by Claude Code on `feat/p8-foundations-2` (worktree `py-labs-p8b`), Windows, local only, Python 3.14.7.
