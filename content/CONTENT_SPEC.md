@@ -4,6 +4,7 @@ All content lives in `/home/user/workspace/pylabs-app/content/`.
 
 - `m1.json` … `m12.json`, course modules: module metadata (`id`, `course`, `title`, `blurb`) and the ordered list of lesson ids, nothing else.
 - `lessons/<lessonId>.json`, the single source for each lesson: `id`, `title`, `summary`, `minutes`, optional `exercise`, and the lesson content (`enriched_content` plus any extra authored sections).
+- Optional `labTasks[]` in a lesson file: Lab tasks (`id`, `kind`, `title`, `prompt`, `starter`, `solution`, `expectedOutput`, `hints`, optional `tests`; `refactor` adds `requires`/`forbids`, `trace` adds `trace: {columns, rows}`). Checked by `script/content.mjs` and run on CPython by `pnpm validate:labs`.
 - `cheatsheets.json`, per-module cheat sheets (existing).
 - `quizzes/<lessonId>.json`, NEW expanded quiz banks, one file per lesson.
 - `reference/<category>.json`, NEW Python reference library.

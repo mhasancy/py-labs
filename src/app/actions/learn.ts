@@ -34,7 +34,7 @@ import {
   recordExerciseHintReveal,
   recordExerciseSolutionReveal,
 } from "@/lib/xp/service";
-import { findExercise, labModule } from "@/lib/exercise-projection";
+import { findExercise, findLabTask, labModule, labTaskPassed, parseLabTaskId } from "@/lib/exercise-projection";
 import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
 import { COURSE_LOCKED_MESSAGE } from "@/lib/courses";
 import { courseUnlocked } from "@/db/queries/certificates";
@@ -71,12 +71,15 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
       hintsUsed?: number;
       reportedOutput?: string;
       solutionViewed?: boolean;
+      prediction?: string;
     };
     // A module lab stays locked until that module's lessons and lesson quizzes
     // are done; the pages only hide it, so the rule is enforced here too.
     const lockedBy = typeof raw.lessonId === "string" ? labModule(raw.lessonId) : undefined;
     // The owning course must be unlocked on primary before any Lab is served or graded.
-    const courseId = (lockedBy ?? (typeof raw.lessonId === "string" ? moduleForLesson(raw.lessonId) : undefined))?.course;
+    // A `lab:<lessonId>:<taskId>` task belongs to its lesson's course.
+    const owningLessonId = typeof raw.lessonId === "string" ? (parseLabTaskId(raw.lessonId)?.lessonId ?? raw.lessonId) : undefined;
+    const courseId = (lockedBy ?? (owningLessonId ? moduleForLesson(owningLessonId) : undefined))?.course;
     if (courseId && !await courseUnlocked(me.id, courseId)) {
       return { ok: false, message: COURSE_LOCKED_MESSAGE };
     }
@@ -87,7 +90,7 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     // tasks earn no XP; hint/solution reveals recorded by the server still apply.
     await recordPractice(me.id, input);
     const exercise = await findExercise(raw.lessonId);
-    const passed = Boolean(exercise && exercise.expectedOutput !== undefined && raw.reportedOutput?.trim() === exercise.expectedOutput.trim());
+    const passed = Boolean(exercise && labTaskPassed(exercise, { reportedOutput: raw.reportedOutput, prediction: raw.prediction, code: raw.code }));
 
     const xpResult = await recordExerciseAttempt(me.id, {
       exerciseId: raw.lessonId,
@@ -147,6 +150,50 @@ export async function revealExerciseSolution(
   if (!id.success || !exercise) return { ok: false, message: "Unknown exercise." };
   await recordExerciseSolutionReveal(me.id, id.data);
   return { ok: true, data: { solution: exercise.solution } };
+}
+
+const traceCellsSchema = z.array(z.array(z.string().max(80)).min(1).max(12)).min(1).max(40);
+
+/**
+ * Checks a learner's filled trace table against the task's real trace, cell by
+ * cell (trimmed, exact). Returns wrong cell coordinates only, never the answer.
+ * Passing is self-reported practice like every Lab task: zero XP.
+ */
+export async function checkLabTrace(
+  exerciseId: unknown,
+  cells: unknown,
+): Promise<ActionResult<{ correct: boolean; wrong: [number, number][] }>> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: GUEST };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  const id = exerciseIdSchema.safeParse(exerciseId);
+  const grid = traceCellsSchema.safeParse(cells);
+  const task = id.success ? await findLabTask(id.data) : undefined;
+  if (!id.success || !grid.success || !task?.trace) return { ok: false, message: "Unknown trace task." };
+  const lessonId = parseLabTaskId(id.data)!.lessonId;
+  const courseId = moduleForLesson(lessonId)?.course;
+  if (courseId && !await courseUnlocked(me.id, courseId)) return { ok: false, message: COURSE_LOCKED_MESSAGE };
+  const { rows } = task.trace;
+  if (grid.data.length !== rows.length || grid.data.some((row, r) => row.length !== rows[r].length)) {
+    return { ok: false, message: "Fill every cell of the table." };
+  }
+  const wrong: [number, number][] = [];
+  rows.forEach((row, r) => row.forEach((expected, c) => {
+    if (grid.data[r][c].trim() !== expected.trim()) wrong.push([r, c]);
+  }));
+  try {
+    await recordExerciseAttempt(me.id, {
+      exerciseId: id.data,
+      hintsUsed: 0,
+      solutionViewed: false,
+      code: JSON.stringify(grid.data),
+      passed: wrong.length === 0,
+    });
+  } catch {
+    console.error("practice.save.failed");
+    return { ok: false, message: "Practice could not be saved. Please retry." };
+  }
+  return { ok: true, data: { correct: wrong.length === 0, wrong } };
 }
 
 

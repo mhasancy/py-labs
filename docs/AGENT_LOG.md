@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: Lab engine (P6)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p6-lab-engine, worktree `py-labs-p6`, cut from feat/p4-r3-shell (after PR #34).
+- **Goal:** THREE_COURSE_PLAN P6: per-lesson Lab tasks of seven kinds, `/lab/[lessonId]`, a hub with a kind filter, server-side pass rules and a validator that runs every solution on CPython.
+- **Files changed:** `src/content/index.ts` (`LabTask`, `labKinds`, `labTaskProgressId`, stats), `script/content.mjs` (task shape checks, `labTasks` in the lesson body); `src/lib/exercise-projection.ts` (`lab:` ids, `labTaskPassed`, `clientLabTask`), `src/lib/assessment.ts` (`prediction`, shared pass rule), `src/app/actions/learn.ts` (course lock via the task's lesson, `checkLabTrace`); `src/lib/lab-kinds.ts`, `src/components/lab-task-parts.tsx`, `lesson-lab-list.tsx`, `module-labs.tsx`, `src/app/lab/[lessonId]/page.tsx`, `src/app/lab/page.tsx`; `script/validate-labs.mjs`, `script/lesson-public.mjs` (Lab tasks are dropped from the public lesson copy; a first build leaked them into `src/content/lessons-public/`, caught before commit and covered by a test), `package.json` (`validate:labs`, `verify`, `test:security` list); seven sample tasks in five lesson files; `tests/lab-engine.test.ts`, `tests/page-smoke.test.tsx`; `openapi.yaml`, `docs/API_REFERENCE.md`, content docs and plan ticks.
+- **Rationale:** no migration, because exercise tables already key on a string id. Pass rules sit in one function used by both the save and the attempt record, so the stored verdict and the badge cannot disagree. Trace has its own action because its answer is a table, not output.
+- **Risks:** The client still receives `expectedOutput` and `tests` for each task, as it does for lesson exercises, so a determined learner can read them; Lab stays unverified practice with zero XP for that reason. The validator ran on Python 3.14 locally while the spec targets 3.12; CI uses whatever `python3` the runner has. Trace rows depend on `sys.settrace` line semantics.
+- **Rollback:** revert the PR; lesson files keep an ignored `labTasks` key if only code is reverted.
+- **Evidence:** [P6 Lab engine](TESTING_EVIDENCE.md#addendum-2026-11-07-p6-lab-engine).
+
 ## 2026-11-07: XP ledger, award switch and seasons (P5, XP_SEASONS_PLAN X1 to X3)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p5-xp-seasons, stacked on feat/p4-r3-shell (PR #33).
