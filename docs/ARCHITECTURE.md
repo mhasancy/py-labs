@@ -39,8 +39,8 @@ Each page decides access itself with `currentUser`, `requireUser` or `requireAdm
 
 | Area | Pages | Access |
 | --- | --- | --- |
-| Course | `/`, `/course`, `/module/[id]`, `/lesson/[id]`, `/quiz/[lessonId]`, `/quizzes` | Public. Progress and verified attempts only for a signed-in learner. |
-| Practice and exams | `/practice`, `/practice/[moduleId]`, `/exam/module/[id]`, `/exam/final` | Pages are public; guests see exercises and exams behind a sign-in lock. |
+| Course | `/`, `/courses`, `/course/[courseId]` (`/course` redirects), `/module/[id]`, `/lesson/[id]`, `/quiz/[lessonId]`, `/quizzes` | Public. Progress and verified attempts only for a signed-in learner. |
+| Lab and exams | `/lab`, `/lab/module/[moduleId]` (`/practice` paths redirect), `/exam/module/[id]`, `/exam/final` | Pages are public; guests see exercises and exams behind a sign-in lock. |
 | Tools and reference | `/playground`, `/flashcards`, `/cheatsheets`, `/cheatsheet/[id]`, `/reference`, `/reference/[category]`, `/reference/[category]/[id]`, `/docs`, `/search` | Public. |
 | Progress displays | `/leaderboard`, `/achievements`, `/xp`, `/notifications` | Public pages; the learner's own data only when signed in. |
 | Certificate lookup | `/certificate/verify`, `/certificate/verify/[id]` | Public. |

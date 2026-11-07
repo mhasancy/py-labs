@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P4 and R3 navigation, Lab and shell
+
+Run by Claude Code on `feat/p4-r3-shell` (worktree `.claude/worktrees/p4-r3-shell`), Windows, local only. No migration, no hosted deployment.
+
+| Command | Result |
+|---|---|
+| `pnpm content` | exit 0 |
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 120 files, 1015 tests passed |
+| `pnpm test:security` | 22 files, 314 tests passed |
+| `pnpm test:integration` | 15 files, 130 tests passed |
+| `pnpm test:coverage:check` | passed: lines 82.77%, functions 89.12%, branches 74.28%, statements 79.43% |
+| `pnpm docs:validate` | openapi.yaml valid |
+| `pnpm build` | exit 0; routes `/courses`, `/course/[courseId]`, `/lab`, `/lab/module/[moduleId]` built |
+| `node script/verify-client-secrets.mjs` | PASS: 1173 lesson secret strings absent from 65 shipped files |
+
+New coverage: `/practice`, `/practice/:moduleId` and `/course` redirects (`tests/next-config.test.ts`); course cards link released courses and lock unreleased ones, with signed-in progress; `/course/[courseId]` renders the legacy course and returns not-found for unreleased and unknown ids; `/lab` guest lock and signed-in counts (`tests/page-smoke.test.tsx`); nav active-section matching (`tests/nav-link.test.ts`); learning-refresh paths for `/lab/module/<id>` and `/course/<id>`. E2E and visual specs were updated to the new routes and labels but not run. Not run: Playwright e2e, `test:visual` (baselines will change), `test:a11y`, `build:cf`, `test:worker`.
+
 ## Addendum, 2026-11-07 R2 foundations of the system
 
 Run by Claude Code on `feat/r2-foundations` (worktree `.claude/worktrees/r2-foundations`), Windows, local only.

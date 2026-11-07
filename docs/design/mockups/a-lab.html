@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A. Terminal Native, Lab (PyLabs mockup)</title>
+<link rel="stylesheet" href="tokens.css">
+<script src="fx.js"></script>
+<style>
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+  .kicker { font-family: var(--font-mono); font-size: var(--text-2xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
+  header { display: flex; align-items: center; gap: 1rem; height: 3rem; padding: 0 1rem; border-bottom: 1px solid var(--border); background: var(--background); }
+  .logo { font-family: var(--font-mono); font-weight: 700; color: var(--foreground); text-decoration: none; }
+  .logo span { color: var(--primary-text); }
+  .crumbs { font-size: var(--text-sm); color: var(--muted-foreground); }
+  .crumbs b { color: var(--foreground); font-weight: 600; }
+  header .end { margin-left: auto; display: flex; gap: 0.75rem; align-items: center; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted-foreground); }
+  .xp { color: var(--highlight-text); }
+
+  .ide { flex: 1; display: grid; grid-template-columns: 22rem 1fr; min-height: 0; }
+  .task { border-right: 1px solid var(--border); padding: 1.25rem; overflow: auto; display: flex; flex-direction: column; gap: 1rem; }
+  .task h1 { font-size: var(--text-xl); font-weight: 700; }
+  .task h1 .prompt { color: var(--primary-text); font-family: var(--font-mono); }
+  .task p { font-size: var(--text-md); line-height: 1.65; color: var(--foreground); }
+  .task code { font-size: var(--text-code); color: var(--syn-fg); background: var(--muted); padding: 0.0625rem 0.375rem; border-radius: 0.375rem; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.375rem; font-family: var(--font-mono); font-size: var(--text-code); }
+  .checks li { display: flex; gap: 0.5rem; align-items: center; padding: 0.375rem 0.5rem; border-radius: 0.5rem; border: 1px solid var(--border-subtle); }
+  .checks li::before { content: "[  ]"; color: var(--muted-foreground); }
+  .checks li[data-state="pass"] { border-color: var(--success-border); background: var(--success-subtle); }
+  .checks li[data-state="pass"]::before { content: "[ok]"; color: var(--success-text); }
+  .checks li[data-state="fail"] { border-color: var(--danger-border); background: var(--danger-subtle); }
+  .checks li[data-state="fail"]::before { content: "[no]"; color: var(--danger-text); }
+  details { border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: var(--text-sm); }
+  summary { cursor: pointer; color: var(--warning-text); font-weight: 600; }
+  details p { margin-top: 0.5rem; font-size: var(--text-sm); }
+
+  .work { display: grid; align-content: start; grid-template-rows: auto 16rem auto 15rem auto; min-height: 0; }
+  .tabs { display: flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem; height: 2.5rem; border-bottom: 1px solid var(--border-subtle); background: var(--background); }
+  .tab { font-family: var(--font-mono); font-size: var(--text-xs); padding: 0.375rem 0.75rem; border-radius: 0.375rem; color: var(--muted-foreground); }
+  .tab[aria-current="true"] { color: var(--foreground); background: var(--muted); }
+  .tabs .end { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.5rem; padding: 0.375rem 0.875rem; font-size: var(--text-sm); font-weight: 600; border: 1px solid transparent; cursor: pointer; }
+  .btn-run { background: var(--success); color: var(--success-foreground); min-width: 6.5rem; }
+  .btn-run[aria-busy="true"] { background: var(--muted); color: var(--muted-foreground); border-color: var(--border); }
+  .btn-outline { border-color: var(--border); background: var(--card); }
+  .toggle { font-size: var(--text-xs); color: var(--muted-foreground); display: flex; gap: 0.375rem; align-items: center; }
+
+  .editor { margin: 0; padding: 1rem 0; background: var(--muted); overflow: auto; font-size: var(--text-code); line-height: 1.75; color: var(--syn-fg); }
+  .editor .row { display: grid; grid-template-columns: 3rem 1fr; }
+  .editor .ln { text-align: right; padding-right: 1rem; }
+  .editor .row.active { background: var(--primary-subtle); }
+  .term-head { display: flex; align-items: center; justify-content: space-between; padding: 0 1rem; height: 2.25rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border-subtle); background: var(--popover); }
+  .term { background: var(--popover); padding: 0.75rem 1rem; overflow: auto; font-family: var(--font-mono); font-size: var(--text-code); line-height: 1.7; }
+  .muted-line { color: var(--muted-foreground); }
+  .out-line { color: var(--syn-fg); }
+  .err-line { color: var(--syn-fg); }
+
+  .status { display: flex; align-items: stretch; gap: 0.75rem; padding: 0.75rem 1rem; border-top: 1px solid var(--border); min-height: 4.5rem; }
+  .result { flex: 1; display: flex; gap: 0.75rem; align-items: center; border-radius: 0.5rem; padding: 0.5rem 0.875rem; border: 1px solid var(--border); }
+  .result[data-state="pass"] { border-color: var(--success-border); background: var(--success-subtle); }
+  .result[data-state="pass"] [data-result-icon], .result[data-state="pass"] [data-result-title] { color: var(--success-text); }
+  .result[data-state="fail"] { border-color: var(--danger-border); background: var(--danger-subtle); }
+  .result[data-state="fail"] [data-result-icon], .result[data-state="fail"] [data-result-title] { color: var(--danger-text); }
+  .result b { display: block; font-size: var(--text-sm); }
+  .result span { font-size: var(--text-sm); }
+  .idle { flex: 1; display: flex; align-items: center; color: var(--muted-foreground); font-size: var(--text-sm); font-family: var(--font-mono); }
+  .result:not([hidden]) + .idle { display: none; }
+
+  @media (max-width: 860px) {
+    .ide { grid-template-columns: 1fr; }
+    .task { border-right: 0; border-bottom: 1px solid var(--border); }
+    .work { grid-template-rows: auto 16rem auto 12rem auto; }
+    .crumbs { display: none; }
+  }
+</style>
+</head>
+<body>
+<aside class="prototype-notice" aria-label="Prototype notice">Design preview: sample learner data and proposed curriculum. Lab results are simulated; no code runs or progress saves.</aside>
+<header>
+  <a class="logo" href="a-home.html"><span>&gt;</span> pylabs</a>
+  <div class="crumbs">Foundations / Loops / <b>Lab: greet everyone</b></div>
+  <div class="end"><span>lesson 9 of 24</span><span class="xp">1,240 XP</span></div>
+</header>
+
+<main class="ide" data-lab data-toast="Demo complete. Nothing was saved; no XP awarded.">
+  <aside class="task" aria-label="Task">
+    <div class="kicker">lab 9.2</div>
+    <h1><span class="prompt" aria-hidden="true">&gt; </span>Greet everyone</h1>
+    <p>You have a list of <code>names</code>. Print <code>Hello, NAME</code> once for each name, using a <code>for</code> loop.</p>
+    <ul class="checks" aria-label="Checks" aria-live="polite">
+      <li data-check data-state="idle">prints three lines</li>
+      <li data-check data-state="idle">uses a for loop</li>
+      <li data-check data-state="idle">no hard-coded names in print</li>
+    </ul>
+    <details><summary>Hint</summary><p>Inside the loop, the loop variable holds one name at a time.</p></details>
+    <p class="kicker" style="margin-top:auto">Lab results are practice. Verified XP comes from quizzes.</p>
+  </aside>
+
+  <section class="work" aria-label="Code">
+    <div class="tabs">
+      <span class="tab">main.py</span>
+      <div class="end">
+        <label class="toggle"><input type="checkbox" data-fail> Simulate a failing run</label>
+        <button class="btn btn-outline" type="button" data-reset>Reset</button>
+        <button class="btn btn-run fx-ripple" type="button" data-run><span data-run-label>Run</span></button>
+      </div>
+    </div>
+    <pre class="editor" aria-label="Read-only example code" tabindex="0"><div class="row"><span class="ln">1</span><span>names = [<span class="s">"Ada"</span>, <span class="s">"Grace"</span>, <span class="s">"Linus"</span>]</span></div><div class="row"><span class="ln">2</span><span></span></div><div class="row active"><span class="ln">3</span><span><span class="k">for</span> name <span class="k">in</span> names:</span></div><div class="row"><span class="ln">4</span><span>    <span class="b">print</span>(<span class="s">"Hello, "</span> <span class="o">+</span> name)</span></div></pre>
+    <div class="term-head"><span class="kicker">terminal</span><span class="kicker">simulated output</span></div>
+    <div class="term" data-term aria-live="polite" aria-label="Terminal output"><div class="muted-line">Press Run to preview a simulated result. No Python executes.</div></div>
+    <div class="status">
+      <div class="result" data-result hidden role="status">
+        <span data-result-icon></span>
+        <div><b data-result-title></b><span data-result-body></span></div>
+      </div>
+      <div class="idle">[ ] waiting for first run</div>
+      <a class="btn btn-outline" href="#">Next: quiz</a>
+    </div>
+  </section>
+</main>
+
+<nav class="mock-bar" aria-label="Prototype controls"><a href="index.html">All directions</a><a href="a-home.html">A Home</a><button data-theme-toggle aria-pressed="true">Theme</button><button data-motion-toggle aria-pressed="false">Reduce motion</button></nav>
+</body>
+</html>

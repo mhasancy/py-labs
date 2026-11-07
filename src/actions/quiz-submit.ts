@@ -80,7 +80,8 @@ export async function submitQuiz(input:unknown):Promise<ActionResult<AssessmentR
     invalidateLeaderboardCache();
     // Achievement failure cannot roll back an already committed assessment.
     try { await syncAchievements(user.id); } catch { console.error("assessment.achievements.failed"); }
-    for(const path of ["/dashboard","/leaderboard","/review","/achievements","/certificate","/course"]) revalidatePath(path);
+    for(const path of ["/dashboard","/leaderboard","/review","/achievements","/certificate","/courses"]) revalidatePath(path);
+    revalidatePath("/course/[courseId]","page");
     return {ok:true,data:result};
   } catch(error){if(!(error instanceof AssessmentError)) console.error("assessment.finalize.failed");return {ok:false,message:error instanceof AssessmentError?error.message:"Could not save your result. Retrying this attempt is safe."};}
 }

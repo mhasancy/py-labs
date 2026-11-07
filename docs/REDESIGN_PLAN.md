@@ -1,6 +1,6 @@
 # Website redesign plan
 
-Status: proposal awaiting owner approval. Branch `feat/three-courses`. Companion plans: [THREE_COURSE_PLAN.md](THREE_COURSE_PLAN.md) (courses, Lab, quizzes) and [XP_SEASONS_PLAN.md](XP_SEASONS_PLAN.md) (XP and leaderboard seasons). Owner decisions are marked **Decision**. This file is also the task list for the work; tick items as they land.
+Status: R1 complete; owner selected direction A, Terminal Native, with a signed-in "today's mission" layer. R2 and later phases remain proposals. Branch `feat/three-courses`. Companion plans: [THREE_COURSE_PLAN.md](THREE_COURSE_PLAN.md) (courses, Lab, quizzes) and [XP_SEASONS_PLAN.md](XP_SEASONS_PLAN.md) (XP and leaderboard seasons). Owner decisions are marked **Decision**. This file is also the task list for the work; tick items as they land.
 
 ## 1. Goal
 
@@ -68,9 +68,16 @@ Navigation: top level Courses, Lab, Quiz, Leaderboard, Playground; secondary men
 
 ## 7. Phases
 
-- [ ] **R1 Research and directions.** Moodboard, sources log, three directions, owner pick.
-- [ ] **R2 Foundations of the system.** Motion tokens, shared interaction primitives (spotlight card, magnetic button, ripple, counter, reveal), reduced-motion handling, tests for the primitives.
-- [ ] **R3 Shell.** Navigation, footer, page transition, layout grid.
+- [x] **R1 Research and directions.** Owner selected A, Terminal Native, on 2026-11-07, with a signed-in "today's mission" layer ([selection](design/directions.md#review-and-acceptance)).
+  - [x] [Moodboard with attributed screenshots](design/moodboard.md).
+  - [x] [Source and licence log](design/SOURCES.md); no third-party components installed.
+  - [x] [Three directions](design/directions.md), each with clickable Home and lesson Lab in [the gallery](design/mockups/index.html).
+  - [x] Owner pick: A Terminal Native for guests; A plus a "today's mission" reminder layer for signed-in learners ([a-home-signed-in.html](design/mockups/a-home-signed-in.html)).
+  - Session tasks and research limitations: [R1_TASKS.md](design/R1_TASKS.md).
+- [x] **R2 Foundations of the system.** Motion tokens, shared interaction primitives (spotlight card, magnetic button, ripple, counter, reveal), reduced-motion handling, tests for the primitives.
+  Owner decisions 2026-11-07: Direction A timing (120/160/200ms), A's primitive set (no magnetic or tilt), no animation library. Merged in PR #32; tasks: [R2_TASKS.md](R2_TASKS.md).
+- [x] **R3 Shell.** Navigation, footer, page transition, layout grid.
+  Shipped with THREE_COURSE_PLAN P4 in one PR; tasks and owner decisions: [P4_R3_TASKS.md](P4_R3_TASKS.md). Mobile bottom tab bar from the mockup is not built.
 - [ ] **R4 Tier 1 pages**, in this order: Home, courses, course, module, lesson, Lab, quiz, exams, leaderboard, dashboard. Each page lands with its visual test update.
 - [ ] **R5 Tier 2 pages.**
 - [ ] **R6 Tier 3 pages.**

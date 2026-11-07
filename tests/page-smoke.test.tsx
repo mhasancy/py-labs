@@ -229,17 +229,17 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
-  describe("/practice", () => {
+  describe("/lab", () => {
     const render = async () => {
-      const { default: PracticePage } = await import("@/app/practice/page");
-      return inspect(await PracticePage());
+      const { default: LabPage } = await import("@/app/lab/page");
+      return inspect(await LabPage());
     };
 
-    it("locks coding practice behind a sign-in card for a guest", async () => {
+    it("locks the Lab behind a sign-in card for a guest", async () => {
       asGuest();
       const tree = await render();
-      expect(tree.text).toContain("Sign in to practise");
-      expect(tree.text).toContain("Coding practice");
+      expect(tree.text).toContain("Sign in to use the Lab");
+      expect(tree.text).toContain("Lab tasks");
     });
 
     it("shows personal pass counts and no sign-in lock to a signed-in learner", async () => {
@@ -249,7 +249,63 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const tree = await render();
       expect(tree.text).toContain(`0/${total}`);
       expect(tree.text).toContain("You have passed");
-      expect(tree.text).not.toContain("Sign in to practise");
+      expect(tree.text).not.toContain("Sign in to use the Lab");
+    });
+  });
+
+  describe("course cards", () => {
+    it("links released courses and shows unreleased ones as locked Coming soon cards", async () => {
+      const { CourseCards } = await import("@/components/course-cards");
+      const { COURSES } = await import("@/content");
+      const tree = inspect(CourseCards({ lessons: null }));
+      for (const course of COURSES) {
+        expect(tree.text).toContain(course.name);
+        const link = tree.elements.find((props) => props["data-testid"] === `link-course-${course.id}`);
+        const card = tree.elements.find((props) => props["data-testid"] === `card-course-${course.id}`);
+        if (course.released) {
+          expect(link?.href).toBe(`/course/${course.id}`);
+          expect(card).toBeUndefined();
+        } else {
+          expect(link).toBeUndefined();
+          expect(card).toBeDefined();
+        }
+      }
+      expect(tree.text).toContain("Coming soon.");
+      expect(tree.text).toContain("Unlocks after Python Foundations.");
+      expect(tree.text).not.toContain("lessons done");
+    });
+
+    it("shows lesson progress to a signed-in learner", async () => {
+      const { CourseCards } = await import("@/components/course-cards");
+      const { LEGACY_COURSE, courseModules } = await import("@/content");
+      const first = courseModules(LEGACY_COURSE.id)[0].lessons[0].id;
+      const total = courseModules(LEGACY_COURSE.id).flatMap((courseModule) => courseModule.lessons).length;
+      const tree = inspect(CourseCards({ lessons: { [first]: { completed: true } } }));
+      expect(tree.text).toContain(`1 / ${total}  lessons done`);
+    });
+  });
+
+  describe("/course/[courseId]", () => {
+    const render = async (courseId: string) => {
+      const { default: CoursePage } = await import("@/app/course/[courseId]/page");
+      return inspect(await CoursePage({ params: Promise.resolve({ courseId }) }));
+    };
+
+    it("renders the released legacy course with its modules, Labs and final exam", async () => {
+      const { LEGACY_COURSE, courseModules } = await import("@/content");
+      asGuest();
+      const tree = await render(LEGACY_COURSE.id);
+      expect(tree.text).toContain(LEGACY_COURSE.name);
+      for (const courseModule of courseModules(LEGACY_COURSE.id)) {
+        expect(tree.elements.some((props) => props.href === `/lab/module/${courseModule.id}`)).toBe(true);
+      }
+      expect(tree.elements.some((props) => props.href === "/exam/final")).toBe(true);
+    });
+
+    it("answers unreleased and unknown courses with not-found", async () => {
+      asGuest();
+      await expect(render("python-foundations-v1")).rejects.toThrow("NOT_FOUND");
+      await expect(render("no-such-course")).rejects.toThrow("NOT_FOUND");
     });
   });
 

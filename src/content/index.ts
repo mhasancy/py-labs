@@ -198,6 +198,8 @@ export type Course = {
   id: string;
   name: string;
   badge: string;
+  /** One-line description for course cards. */
+  blurb: string;
   prerequisite: string | null;
   /** Unreleased courses serve no assessments and issue no certificates. */
   released: boolean;

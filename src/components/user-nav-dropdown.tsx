@@ -20,6 +20,7 @@ import {
   Shield,
   LogOut,
   ChevronDown,
+  Zap,
 } from "lucide-react";
 import { signOut } from "@/app/actions/sign-out";
 import { cn } from "@/lib/utils";
@@ -113,6 +114,17 @@ export function UserNavDropdown({ user, displayEmail }: UserNavDropdownProps) {
         <DropdownMenuItem
           asChild
           className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-foreground focus:bg-accent focus:text-foreground transition-colors"
+          style={{ animationDelay: "20ms" }}
+        >
+          <Link href="/xp" className="flex items-center gap-2.5 w-full" data-testid="link-dropdown-xp">
+            <Zap size={15} className="text-muted-foreground shrink-0" />
+            <span>XP and level</span>
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          asChild
+          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-foreground focus:bg-accent focus:text-foreground transition-colors"
           style={{ animationDelay: "35ms" }}
         >
           <Link href="/account" className="flex items-center gap-2.5 w-full">
@@ -161,7 +173,7 @@ export function UserNavDropdown({ user, displayEmail }: UserNavDropdownProps) {
         >
           <Link href="/certificate" className="flex items-center gap-2.5 w-full" data-testid="link-dropdown-certificate">
             <Award size={15} className="text-muted-foreground shrink-0" />
-            <span>Course Certificate</span>
+            <span>Certificates</span>
           </Link>
         </DropdownMenuItem>
 
