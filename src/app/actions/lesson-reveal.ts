@@ -1,11 +1,13 @@
 "use server";
 
 /**
- * Reveals hints, solutions and quiz answers for the bespoke lesson views.
+ * Reveals hints, solutions and booster-quiz answers for the lesson renderer.
  *
- * The views import a public lesson JSON with these fields removed (see
- * script/lesson-public.mjs); this action is the only way they reach the
- * browser, one request at a time, for a signed-in learner. Nothing here
+ * The renderer receives lesson content with these fields removed (see
+ * script/lesson-public.mjs and script/content.mjs); this action is the only way
+ * they reach the browser, one request at a time, for a signed-in learner.
+ * lesson-secrets.json holds only the paths the renderer references, so scored
+ * lesson-quiz keys are never revealable here. Nothing here
  * records progress or XP: the verified lesson quiz and exercise paths in
  * learn.ts stay authoritative.
  */

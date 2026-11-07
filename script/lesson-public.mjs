@@ -1,9 +1,9 @@
 /**
  * Splits one authored lesson JSON into a browser-safe copy and its server-only
- * secrets. The 61 bespoke lesson views import the public copy; anything that
+ * secrets. The lesson renderer is built from the public copy; anything that
  * grades or teaches a learner's answer (quiz keys, exercise solutions, hints,
- * expected output, tests) leaves through the signed-in `revealLessonSecret`
- * action instead. Worked examples, FAQ answers and explanation prose are
+ * expected output, tests) stays server-side, and only the subset the renderer
+ * references is revealable through the signed-in `revealLessonSecret` action. Worked examples, FAQ answers and explanation prose are
  * published curriculum and stay in the public copy.
  */
 
