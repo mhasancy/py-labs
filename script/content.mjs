@@ -116,6 +116,91 @@ function sanitizeLessonHtml(html) {
   return sanitizeHtml(html, LESSON_HTML_CONFIG);
 }
 
+// Authored lesson fields the structured sections do not cover, rendered once at
+// build time into sanitized HTML so the single lesson renderer shows them.
+const DEEP_DIVE_FIELDS = [
+  ["why_this_matters", "Why it matters"],
+  ["learning_objectives", "Learning objectives"],
+  ["overview", "Overview"],
+  ["mental_model", "Mental model"],
+  ["sections", "In depth"],
+  ["what_happens_under_the_hood", "Under the hood"],
+  ["cpython_internals", "CPython internals"],
+  ["syntax_breakdown", "Syntax breakdown"],
+  ["syntax_reference_table", "Syntax table"],
+  ["code_examples", "More code examples"],
+  ["interactive_examples", "Interactive examples"],
+  ["edge_cases", "Edge cases"],
+  ["anti_patterns", "Anti-patterns"],
+  ["debugging_scenarios", "Debugging scenarios"],
+  ["debugging_guide", "Debugging guide"],
+  ["best_practices", "Best practices"],
+  ["design_patterns", "Design patterns"],
+  ["memory_performance_tradeoffs", "Memory and performance"],
+  ["performance_benchmarks", "Performance"],
+  ["security_implications", "Security"],
+  ["real_world_applications", "Real-world applications"],
+  ["real_world_projects", "Real-world projects"],
+  ["ecosystem_context", "Ecosystem"],
+  ["cheat_sheet_reference", "Cheat sheet"],
+  ["summary_next_steps", "Next steps"],
+];
+const TITLE_KEYS = ["title", "name", "case", "scenario"];
+const CODE_KEY = /(^|_)(code|example|bad|good|output|buggy|syntax|snippet)(_|$)/;
+const escapeHtml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const humanize = (key) => key.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+const inline = (text) => marked.parseInline(String(text));
+const fieldHtml = (key, value) => {
+  if (value === null || value === undefined || value === "") return "";
+  if (Array.isArray(value)) return `<p><strong>${escapeHtml(humanize(key))}:</strong></p><ul>${value.map((item) => `<li>${inline(typeof item === "string" ? item : JSON.stringify(item))}</li>`).join("")}</ul>`;
+  const text = typeof value === "string" ? value : JSON.stringify(value);
+  if (CODE_KEY.test(key)) return `<p><strong>${escapeHtml(humanize(key))}:</strong></p><pre><code>${escapeHtml(text)}</code></pre>`;
+  return `<p><strong>${escapeHtml(humanize(key))}:</strong> ${inline(text)}</p>`;
+};
+function deepDiveHtml(key, value) {
+  if (typeof value === "string") return marked.parse(value);
+  if (Array.isArray(value)) {
+    if (value.every((item) => typeof item === "string")) return `<ul>${value.map((item) => `<li>${inline(item)}</li>`).join("")}</ul>`;
+    if (key === "sections") return value.map((s) => `<h4>${escapeHtml(s.title || "")}</h4>${s.content || ""}`).join("");
+    if (key === "syntax_reference_table") {
+      const columns = [...new Set(value.flatMap((row) => Object.keys(row)))];
+      const cell = (column, text) => (CODE_KEY.test(column) ? `<code>${escapeHtml(text)}</code>` : inline(text));
+      return `<table><thead><tr>${columns.map((c) => `<th>${escapeHtml(humanize(c))}</th>`).join("")}</tr></thead><tbody>${value
+        .map((row) => `<tr>${columns.map((c) => `<td>${row[c] === undefined ? "" : cell(c, row[c])}</td>`).join("")}</tr>`)
+        .join("")}</tbody></table>`;
+    }
+    return value
+      .map((item) => {
+        const titleKey = TITLE_KEYS.find((k) => typeof item[k] === "string");
+        const body = Object.entries(item).filter(([k]) => k !== titleKey && k !== "id").map(([k, v]) => fieldHtml(k, v)).join("");
+        return `${titleKey ? `<h4>${inline(item[titleKey])}</h4>` : ""}${body}`;
+      })
+      .join("<hr>");
+  }
+  if (value && typeof value === "object") return Object.entries(value).map(([k, v]) => fieldHtml(k, v)).join("");
+  return "";
+}
+/** Reads each field from enriched_content first, then the lesson root. Input must be the public split. */
+function deepDive(publicLesson) {
+  const ec = publicLesson.enriched_content || {};
+  return DEEP_DIVE_FIELDS.flatMap(([key, title]) => {
+    const value = ec[key] ?? publicLesson[key];
+    const html = value === undefined ? "" : sanitizeLessonHtml(deepDiveHtml(key, value));
+    return html.trim() ? [{ id: key.replace(/_/g, "-"), title, html }] : [];
+  });
+}
+
+// Normalized text of every scored lesson-quiz question. Booster copies of these
+// are dropped: revealing their keys would expose the scored quiz before finalization.
+const normalizeQuestion = (text) => String(text).replace(/\s+/g, " ").trim().toLowerCase();
+const scoredQuestions = new Set(
+  readdirSync(join(contentDir, "quizzes"))
+    .filter((name) => name.endsWith(".json"))
+    .flatMap((name) => read("quizzes", name).questions.map((q) => normalizeQuestion(q.q))),
+);
+// Per lesson, the only secret paths the renderer may reveal (written to lesson-secrets.json).
+const revealable = {};
+
 function stripCodeFences(code) {
   if (!code) return "";
   let c = code.trim();
@@ -151,10 +236,49 @@ for (const moduleFile of moduleFiles) {
         references: resolveReferences("lessons", lesson.id),
       };
     }
-    const rawLesson = tryRead("lessons", `${lesson.id}.json`);
+    const authoredLesson = tryRead("lessons", `${lesson.id}.json`);
     let enriched = undefined;
-    if (rawLesson) {
+    if (authoredLesson) {
+      // The renderer is a client component, so it only ever sees the public
+      // split. Secrets stay in lesson-secrets.json and are revealed by path.
+      const { publicLesson: rawLesson, secrets } = splitLesson(authoredLesson);
+      const ecKey = authoredLesson.enriched_content ? "enriched_content." : "";
       const ec = rawLesson.enriched_content || rawLesson;
+      /** Items of an authored array with the dotted secrets path of each entry. */
+      const authored = (key) => {
+        if (ec[key]) return ec[key].map((item, index) => [item, `${ecKey}${key}.${index}`]);
+        return (rawLesson[key] || []).map((item, index) => [item, `${key}.${index}`]);
+      };
+      const secretPath = (base, ...fields) => {
+        for (const field of fields) if (Object.hasOwn(secrets, `${base}.${field}`)) return `${base}.${field}`;
+        return undefined;
+      };
+      const hintCount = (path) => (path ? [secrets[path]].flat().filter(Boolean).length : 0);
+      const guided = (key, defaults) => authored(key).map(([ex, base]) => {
+        const hintsPath = secretPath(base, "hints", "hint");
+        return {
+          title: ex.title || defaults.title,
+          type: ex.type || defaults.type,
+          difficulty: ex.difficulty || "Beginner",
+          xp_reward: ex.xp_reward || 0,
+          starter_code: ex.starter_code || "",
+          instructions: ex.instructions || ex.prompt || ex.problem || "",
+          common_mistakes: ex.common_mistakes || [],
+          hintCount: hintCount(hintsPath),
+          hintsPath,
+          solutionPath: secretPath(base, "solution", "solution_code"),
+          expectedOutputPath: secretPath(base, "expected_output", "expectedOutput"),
+        };
+      });
+      const booster = (key) => authored(key).map(([q, base]) => ({
+        id: q.id || "",
+        q: q.q || "",
+        options: q.options || [],
+        difficulty: q.difficulty || "medium",
+        kind: q.kind || "concept",
+        answerPath: `${base}.answer`,
+        explainPath: `${base}.explain`,
+      })).filter((q) => Object.hasOwn(secrets, q.answerPath) && !scoredQuestions.has(normalizeQuestion(q.q)));
       const rawConcept = ec.concept_explanation || rawLesson.concept_explanation || "";
       const rawSyntax = stripCodeFences(ec.syntax_reference || rawLesson.syntax_reference || "");
       enriched = {
@@ -183,12 +307,12 @@ for (const moduleFile of moduleFiles) {
           output: rw.output || "",
           explanation: rw.explanation || "",
         })),
-        practice_tasks: (ec.practice_tasks || rawLesson.practice_tasks || []).map((task) => ({
+        practice_tasks: authored("practice_tasks").map(([task, base]) => ({
           title: task.title || "Challenge",
           description: task.description || "",
           requirements: task.requirements || [],
           starterCode: task.starter_code || "",
-          modelCode: task.solution || "",
+          solutionPath: secretPath(base, "solution", "solution_code"),
           time: task.estimated_time_minutes || 15,
         })),
         key_takeaways: ec.key_takeaways || rawLesson.key_takeaways || [],
@@ -197,28 +321,23 @@ for (const moduleFile of moduleFiles) {
           answer: f.answer || f.a || "",
         })),
         industry_case_study: ec.industry_case_study || rawLesson.industry_case_study || null,
-        guided_exercises: (ec.exercises || rawLesson.exercises || []).map((ex) => ({
-          title: ex.title || "Guided Exercise",
-          type: ex.type || "Coding Practice",
-          difficulty: ex.difficulty || "Beginner",
-          xp_reward: ex.xp_reward || 5,
-          starter_code: ex.starter_code || "",
-          instructions: ex.instructions || "",
-          hints: ex.hints || [],
-          solution: ex.solution || "",
-          expected_output: ex.expected_output || "",
-          common_mistakes: ex.common_mistakes || [],
-        })),
-        additional_quiz_questions: (ec.additional_quiz_questions || rawLesson.additional_quiz_questions || []).map((q) => ({
-          id: q.id || "",
-          q: q.q || "",
-          options: q.options || [],
-          answer: typeof q.answer === "number" ? q.answer : 0,
-          explain: q.explain || "",
-          difficulty: q.difficulty || "medium",
-          kind: q.kind || "concept",
-        })),
+        guided_exercises: [
+          ...guided("exercises", { title: "Guided Exercise", type: "Coding Practice" }),
+          ...guided("practice_exercises", { title: "Practice Exercise", type: "Coding Practice" }),
+          ...guided("self_study_exercises", { title: "Self-Study Exercise", type: "Self Study" }),
+        ],
+        additional_quiz_questions: [
+          ...booster("additional_quiz_questions"),
+          ...booster("interactive_quiz"),
+          ...booster("quiz_questions"),
+        ],
+        deep_dive: deepDive(rawLesson),
       };
+      revealable[lesson.id] = new Set([
+        ...enriched.guided_exercises.flatMap((ex) => [ex.hintsPath, ex.solutionPath, ex.expectedOutputPath]),
+        ...enriched.practice_tasks.map((task) => task.solutionPath),
+        ...enriched.additional_quiz_questions.flatMap((q) => [q.answerPath, q.explainPath]),
+      ].filter((path) => path && Object.hasOwn(secrets, path)));
     }
     return { ...lesson, quiz: bank.questions, enriched, extras: lessonExtras[lesson.id] };
   });
@@ -343,7 +462,10 @@ for (const file of readdirSync(join(contentDir, "lessons")).filter((name) => nam
   const id = file.slice(0, -5);
   writeFileSync(join(publicDir, file), `${JSON.stringify(publicLesson)}
 `);
-  if (Object.keys(secrets).length) lessonSecrets[id] = secrets;
+  // Only paths the lesson renderer reveals. Scored-quiz keys (root `quiz` and
+  // booster copies of scored questions) are never revealable before finalization.
+  const allowed = Object.fromEntries(Object.entries(secrets).filter(([path]) => revealable[id]?.has(path)));
+  if (Object.keys(allowed).length) lessonSecrets[id] = allowed;
 }
 writeFileSync(join(root, "src", "content", "lesson-secrets.json"), `${JSON.stringify(lessonSecrets)}
 `);

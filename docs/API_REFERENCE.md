@@ -138,7 +138,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 
 | Action | Arguments |
 |---|---|
-| `revealLessonSecret` | `(lessonId, paths: 1..6 dotted paths such as exercises.0.solution)`: signed in; `learning` rate budget; returns the requested hint, solution, test or quiz-answer values from the server-only `lesson-secrets.json`, `null` for a path with nothing to reveal, and fails for an unknown lesson. Records no XP or progress |
+| `revealLessonSecret` | `(lessonId, paths: 1..6 dotted paths such as exercises.0.solution)`: signed in; `learning` rate budget; returns the requested hint, solution, expected-output or booster-quiz values from the server-only `lesson-secrets.json`, which holds only paths the lesson renderer references (never a scored lesson-quiz key), `null` for a path with nothing to reveal, and fails for an unknown lesson. Records no XP or progress |
 
 ### src/app/actions/notifications.ts
 

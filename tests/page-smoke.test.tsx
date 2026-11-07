@@ -109,12 +109,40 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(find(tree, "lessonId", "initialNote")).toMatchObject({ signedIn: true });
     });
 
-    it("keeps the introductory and quiz-completed lessons content-only", async () => {
-      for (const id of ["what-is-python", "first-program"]) {
-        await asUser(1);
-        const tree = await render(id);
-        expect(find(tree, "lessonId", "moduleLessonIds")).toBeUndefined();
-        expect(find(tree, "lessonId", "initialNote")).toBeUndefined();
+    it("keeps the quiz-completed lesson content-only", async () => {
+      await asUser(1);
+      const tree = await render("first-program");
+      expect(find(tree, "lessonId", "moduleLessonIds")).toBeUndefined();
+      expect(find(tree, "lessonId", "initialNote")).toBeUndefined();
+    });
+
+    it("gives the introductory lesson the same completion controls as every other lesson", async () => {
+      await asUser(1);
+      const tree = await render("introduction-to-python");
+      expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ lessonId: "what-is-python", signedIn: true });
+    });
+
+    it("renders every lesson through the one generic renderer with no secret in its props", async () => {
+      const { LESSONS } = await import("@/content");
+      const { readdirSync, readFileSync } = await import("node:fs");
+      const { splitLesson } = await import("../script/lesson-public.mjs");
+      // Every authored secret, not only the revealable allowlist in lesson-secrets.json.
+      const authored = (id: string) => splitLesson(JSON.parse(readFileSync(`content/lessons/${id}.json`, "utf8"))).secrets as Record<string, unknown>;
+      // Like verify-client-secrets: a secret that authored public text repeats (a starter-code comment) is not a leak.
+      const publicText = readdirSync("src/content/lessons-public").map((name) => readFileSync(`src/content/lessons-public/${name}`, "utf8")).join("\n");
+      asGuest();
+      for (const lesson of LESSONS) {
+        const tree = await render(lesson.id);
+        const props = find(tree, "lesson", "enriched");
+        expect(props, lesson.id).toMatchObject({ signedIn: false });
+        const serialized = JSON.stringify(props);
+        for (const [path, value] of Object.entries(authored(lesson.id))) {
+          for (const text of [value].flat()) {
+            if (typeof text !== "string" || text.length < 12) continue;
+            const escaped = JSON.stringify(text).slice(1, -1);
+            if (!publicText.includes(escaped)) expect(serialized.includes(escaped), `${lesson.id} ${path}`).toBe(false);
+          }
+        }
       }
     });
 

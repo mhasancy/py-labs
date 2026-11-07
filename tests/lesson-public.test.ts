@@ -74,22 +74,29 @@ describe("public lesson JSON", () => {
     expect(Object.keys(secrets)).toEqual(["enriched_content.exercises.0.solution"]);
   });
 
-  // A view that only swapped its import is correct while its lesson has no labs, tasks or booster
-  // quiz to render. Once such data is authored, the view must fetch the removed fields on demand.
-  it("has every view that renders exercises or a booster quiz use the reveal hook", () => {
-    const RENDERED = ["exercises", "practice_tasks", "practice_exercises", "additional_quiz_questions", "quiz_questions", "interactive_quiz"];
-    const viewDir = "src/app/lesson/[id]";
-    const missing = readdirSync(viewDir)
-      .filter((name) => name.endsWith("-view.tsx"))
-      .filter((name) => {
-        const source = readFileSync(`${viewDir}/${name}`, "utf8");
-        // Content-only views have their own published examples and do not read
-        // the authored exercise/quiz bank. They need no secret-reveal hook.
-        if (!/import\s+lessonData\s+from/.test(source)) return false;
-        const { publicLesson } = splitLesson(JSON.parse(readFileSync(`content/lessons/${name.replace("-view.tsx", ".json")}`, "utf8")));
-        const hasItems = RENDERED.some((key) => publicLesson[key]?.length || publicLesson.enriched_content?.[key]?.length);
-        return hasItems && !source.includes("useLessonSecrets(");
-      });
-    expect(missing).toEqual([]);
+  // The reveal action serves lesson-secrets.json, so that file must hold only
+  // what the one lesson renderer reveals: never a scored lesson-quiz key.
+  it("makes only renderer-referenced paths revealable, never a scored quiz key", () => {
+    const revealable = JSON.parse(readFileSync("src/content/lesson-secrets.json", "utf8")) as Record<string, Record<string, unknown>>;
+    const referenced = new Map<string, Set<string>>();
+    for (const name of readdirSync("src/content/lessons")) {
+      const enriched = JSON.parse(readFileSync(`src/content/lessons/${name}`, "utf8")).enriched;
+      if (!enriched) continue;
+      const paths = JSON.stringify(enriched).match(/"(?:hintsPath|solutionPath|expectedOutputPath|answerPath|explainPath)":"([^"]+)"/g) ?? [];
+      referenced.set(name.slice(0, -5), new Set(paths.map((entry) => entry.split(":")[1].slice(1, -1))));
+    }
+    const norm = (text: string) => text.replace(/\s+/g, " ").trim().toLowerCase();
+    const scored = new Set(readdirSync("content/quizzes").flatMap((name) => JSON.parse(readFileSync(`content/quizzes/${name}`, "utf8")).questions.map((q: { q: string }) => norm(q.q))));
+    const unexpected: string[] = [];
+    for (const [id, byPath] of Object.entries(revealable)) {
+      const lesson = JSON.parse(readFileSync(`content/lessons/${id}.json`, "utf8"));
+      for (const path of Object.keys(byPath)) {
+        if (!referenced.get(id)?.has(path) || /^quiz\./.test(path)) unexpected.push(`${id} ${path}`);
+        const question = path.match(/^(.*)\.(?:answer|explain)$/)?.[1].split(".").reduce((node, key) => node?.[key], lesson);
+        if (question?.q && scored.has(norm(question.q))) unexpected.push(`${id} ${path} (scored question)`);
+      }
+    }
+    expect(unexpected).toEqual([]);
+    expect(Object.keys(revealable).length).toBeGreaterThan(0);
   });
 });

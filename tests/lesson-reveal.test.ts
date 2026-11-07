@@ -43,6 +43,14 @@ describe("revealLessonSecret", () => {
     expect(await revealLessonSecret("constructor", [paths[0]])).toMatchObject({ ok: false });
   });
 
+  it("never reveals a scored lesson-quiz key, even for an authored path", async () => {
+    // content/lessons/assert-defensive.json authors a root `quiz` bank that repeats the scored quiz.
+    for (const [lesson, path] of [["assert-defensive", "quiz.0.answer"], [lessonId, "quiz.0.answer"]]) {
+      const result = await revealLessonSecret(lesson, [path]);
+      expect(result.ok ? result.data.values[path] : null, `${lesson} ${path}`).toBeNull();
+    }
+  });
+
   it("is rate limited", async () => {
     state.allow = false;
     expect(await revealLessonSecret(lessonId, [paths[0]])).toMatchObject({ ok: false });
