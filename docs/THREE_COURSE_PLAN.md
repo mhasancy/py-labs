@@ -154,7 +154,8 @@ Companion plans: [REDESIGN_PLAN.md](REDESIGN_PLAN.md) owns sections 9 and the pa
 - [ ] **P1 Course structure and certificates.** `course` on modules, `COURSES` in the bundle, per-course final, certificate queries, legacy id, unlock helper on primary, tests (gating, bypass, legacy verification).
 - [x] **P2 One lesson renderer.** Move the 61 bespoke views onto the generic renderer the 11 project and generator lessons already use. Confirm in a built bundle that no client chunk ships quiz answer keys.
   Owner decision 2026-11-07: delete the views; JSON content wins. Also closed the generic renderer's answer leak and the scored-key exposure through `revealLessonSecret`. Tasks: [P2_COMPLETION_TASKS.md](P2_COMPLETION_TASKS.md).
-- [ ] **P3 One content source.** `content/lessons/<id>.json` only; `m*.json` keeps module metadata and order; retire `content/enriched/` and `script/merge-enriched.ts`.
+- [x] **P3 One content source.** `content/lessons/<id>.json` only; `m*.json` keeps module metadata and order; retire `content/enriched/` and `script/merge-enriched.ts`.
+  Owner decisions 2026-11-07: also removed legacy `blocks`/`keyPoints`, the worked-example XP path, `data/curriculum/enriched/` and its sync scripts, and stale root copies in lesson files. Tasks: [P3_COMPLETION_TASKS.md](P3_COMPLETION_TASKS.md).
 - [ ] **P4 Navigation, Lab rename and redesign shell.** Nav, Home, `/courses`, `/course/[courseId]`, module page, redirects from `/practice` and `/course`.
 - [ ] **P5 Per-course leaderboards.** Replaced by XP_SEASONS_PLAN.md phases X1 to X3 (per course, per season).
 - [ ] **P6 Lab engine.** Task types, `/lab` hub, `/lab/[lessonId]`, validator that runs every solution.

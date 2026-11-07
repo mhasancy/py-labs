@@ -1,5 +1,27 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P3 one content source
+
+Run by Claude Code on `feat/p3-one-source` (worktree `.claude/worktrees/p3-one-source`), Windows, local only. No migration, no hosted deployment.
+
+| Command | Result |
+|---|---|
+| `pnpm content` | 12 modules, 72 lessons, 1080 quiz questions, 120 exercises |
+| Generated-output comparison against P2 (`9b3103f`) | lesson chunks identical except removed `blocks`/`keyPoints`; module list identical; stats identical except removed `runnable`; `lesson-secrets.json` identical; lesson chunks 3,809 KB to 2,378 KB |
+| `python content/validate_content.py` | 3 errors, all `file-handling` quiz q4 to q6 writing to `/tmp`, which does not exist on Windows; not caused by this change |
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 117 files, 977 tests passed |
+| `pnpm test:security` | 21 files, 297 tests passed |
+| `pnpm test:integration` | 15 files, 126 tests passed |
+| `pnpm test:coverage:check` | passed: lines 82.59%, functions 89%, branches 73.87%, statements 79.2%; password module lines 100%, functions 100%, branches 97.29%, statements 98.21% |
+| `pnpm docs:validate` | openapi.yaml valid |
+| `pnpm build` | succeeded |
+| `node script/verify-client-secrets.mjs` | PASS: 1173 authored secret strings absent from 64 shipped files (fewer than P2 because stale root quiz copies were deleted from the sources) |
+| `node script/verify-assessment-boundary.mjs` | PASS: 91 client component graphs |
+
+Not run here: e2e, visual, `test:a11y`, `test:runner`, `build:cf`, `verify:bundle`, `test:worker`.
+
 ## Addendum, 2026-11-07 P2 one lesson renderer
 
 Run by Claude Code on `feat/p2-one-renderer` (worktree `.claude/worktrees/p2-one-renderer`), Windows, local only. No migration, no hosted deployment.

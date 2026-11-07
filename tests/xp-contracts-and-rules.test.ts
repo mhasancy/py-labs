@@ -88,12 +88,6 @@ describe("Round 3 XP Contracts and Rules", () => {
     });
   });
 
-  describe("Worked Example Rule (Section A3)", () => {
-    it("awards 1 XP for running example code", () => {
-      expect(XP_VALUES.WORKED_EXAMPLE).toBe(1);
-    });
-  });
-
   describe("Bookmark Visits Stacking (Section F)", () => {
     it("allows first_bookmarks_visit and first_bookmark to stack independently", () => {
       const rewards = new Set<string>();

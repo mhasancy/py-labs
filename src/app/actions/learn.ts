@@ -27,7 +27,6 @@ import { currentUser } from "@/lib/session";
 import {
   findQuestion,
   getLesson,
-  loadLesson,
   moduleForLesson,
 } from "@/content";
 import {
@@ -35,7 +34,6 @@ import {
   recordExerciseAttempt,
   recordExerciseHintReveal,
   recordExerciseSolutionReveal,
-  recordWorkedExampleRun,
 } from "@/lib/xp/service";
 import { exerciseDifficulty, findExercise, labModule } from "@/lib/exercise-projection";
 import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
@@ -172,41 +170,6 @@ export async function revealFlashcardAnswer(
   const question = await findQuestion(parsed.data);
   if (!question) return { ok: false, message: "Unknown card." };
   return { ok: true, data: { answer: question.options[question.answer], explain: question.explain } };
-}
-
-/**
- * Worked-example XP is keyed by `${lessonId}#${caption ?? index}`, the ID
- * Blocks gives each runnable code block. Only an ID naming a real runnable
- * block may earn it; otherwise every invented string would be a fresh award.
- */
-async function isWorkedExampleId(id: unknown): Promise<boolean> {
-  if (typeof id !== "string" || id.length > 300) return false;
-  const hash = id.indexOf("#");
-  if (hash < 1) return false;
-  const lesson = await loadLesson(id.slice(0, hash));
-  const key = id.slice(hash + 1);
-  return Boolean(lesson?.blocks.some((block, index) =>
-    block.type === "code" && block.runnable !== false && String(block.caption ?? index) === key));
-}
-
-export async function submitWorkedExample(input: {
-  lessonId: string;
-  originalCode: string;
-  currentCode: string;
-  output: string;
-  starterOutput?: string;
-  expectedOutput?: string;
-}): Promise<ActionResult<{ awarded: boolean; xpAwarded: number }>> {
-  const me = await currentUser();
-  if (!me) return { ok: false, message: GUEST };
-  if (!await isWorkedExampleId(input?.lessonId)) return { ok: false, message: "Unknown example." };
-  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
-  const res = await recordWorkedExampleRun(me.id, input);
-  if (res.awarded) {
-    revalidatePath("/dashboard");
-    revalidatePath("/leaderboard");
-  }
-  return { ok: true, data: res };
 }
 
 export async function recordPageVisit(
