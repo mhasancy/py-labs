@@ -259,56 +259,6 @@ export async function recordExerciseAttempt(
   };
 }
 
-export async function hasCompletedWorkedExample(userId: number, lessonId: string): Promise<boolean> {
-  const row = await rawGet<{ count: number }>(
-    `SELECT COUNT(*) as count FROM user_worked_example_records WHERE user_id = ? AND lesson_id = ?`,
-    userId,
-    lessonId,
-  );
-  return (row?.count ?? 0) > 0;
-}
-
-/** Records a worked example run: +1 XP for running example code producing clean output. */
-export async function recordWorkedExampleRun(
-  userId: number,
-  params: {
-    lessonId: string;
-    originalCode: string;
-    currentCode: string;
-    output: string;
-    starterOutput?: string;
-    expectedOutput?: string;
-  },
-): Promise<{ awarded: boolean; xpAwarded: number }> {
-  // Must not have failed with runtime/syntax error
-  if (params.output.includes("Traceback (most recent call last):") || params.output.includes("SyntaxError:")) {
-    return { awarded: false, xpAwarded: 0 };
-  }
-
-  const stamp = Date.now();
-  const inserted = await rawRun(
-    `INSERT INTO user_worked_example_records (user_id, lesson_id, xp_awarded, created_at)
-     VALUES (?, ?, ?, ?)
-     ON CONFLICT(user_id, lesson_id) DO NOTHING`,
-    userId,
-    params.lessonId,
-    XP_VALUES.WORKED_EXAMPLE,
-    stamp,
-  );
-
-  if (inserted === 1) {
-    await recordXpEvent(userId, {
-      amount: XP_VALUES.WORKED_EXAMPLE,
-      source: "worked_example",
-      targetId: params.lessonId,
-      detail: "Worked example run completed",
-    });
-    return { awarded: true, xpAwarded: XP_VALUES.WORKED_EXAMPLE };
-  }
-
-  return { awarded: false, xpAwarded: 0 };
-}
-
 /**
  * Awards lesson completion XP (+5 for lessons, +10 for projects) for a just-completed
  * transition. The caller must only invoke this after winning the atomic 0→1

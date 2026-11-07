@@ -4,21 +4,6 @@ import { lessonHref } from "../lib/lesson-url";
 
 /* ----------------------------------------------------------------- types */
 
-export type Block =
-  | { type: "heading"; text: string }
-  | { type: "text"; html: string }
-  | { type: "note"; html: string; tone?: string }
-  | { type: "syntax"; code: string; caption?: string }
-  | { type: "table"; caption?: string; headers: string[]; rows: string[][] }
-  | {
-      type: "code";
-      code: string;
-      runnable?: boolean;
-      caption?: string;
-      output?: string;
-      suggestedChange?: string;
-    };
-
 export type QuizQuestion = {
   id: string;
   q: string;
@@ -199,8 +184,6 @@ export type LessonExtras = {
 };
 
 export type LessonBody = {
-  blocks: Block[];
-  keyPoints?: string[];
   quiz: QuizQuestion[];
   exercise?: Exercise;
   practice?: PracticeSet;
@@ -269,7 +252,6 @@ export type CourseStats = {
   lessonExercises: number;
   practiceLabs: number;
   exercises: number;
-  runnable: number;
   minutes: number;
   referenceEntries: number;
   cheatsheetRows: number;
@@ -344,7 +326,7 @@ function getCheatSheetMap(): Map<string, CheatSheet> {
   return cheatSheetByModuleId;
 }
 
-/** Light lesson record (no body). Use loadLesson() when blocks, quiz or exercise are needed. */
+/** Light lesson record (no body). Use loadLesson() when the quiz, exercise or content is needed. */
 export const getLesson = (id: string) => lessonById.get(id);
 
 const lessonBodies = new Map<string, Promise<LessonBody>>();

@@ -4,13 +4,9 @@
   "private": true,
   "scripts": {
     "content": "node script/content.mjs",
-    "merge:enriched": "node --import tsx script/merge-enriched.ts",
-    "convert:blocks": "node --import tsx script/convert-enriched-to-blocks.ts",
-    "titles:update": "node --import tsx script/update-lesson-titles.ts",
     "version:sync": "node script/auto-version.mjs",
     "version:bump": "node script/auto-version.mjs --bump-patch",
     "version:bump:minor": "node script/auto-version.mjs --bump-minor",
-    "curriculum:ladder": "node --import tsx script/apply-ladder-learning.ts",
     "predev": "node script/auto-version.mjs && node script/content.mjs",
     "dev": "next dev -p 3000",
     "prebuild": "node script/auto-version.mjs && node script/content.mjs",

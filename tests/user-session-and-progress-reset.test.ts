@@ -34,7 +34,6 @@ afterAll(async () => {
   rmSync(directory, { recursive: true, force: true });
 });
 
-import { getSuggestedChange } from "../src/components/code";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -55,53 +54,6 @@ describe("User session persistence, progress reset, and bonus XP", () => {
 
     const userAfterMonth = await queries.getSessionUser(token);
     expect(userAfterMonth?.id).toBe(userId);
-  });
-
-  it("awards +1 XP when running example code even without modifications", async () => {
-    const starterCode = 'message = "I can edit this code"\nprint(message)';
-    const output = "I can edit this code";
-
-    const result = await xpService.recordWorkedExampleRun(userId, {
-      lessonId: "test-lesson-unmodified",
-      originalCode: starterCode,
-      currentCode: starterCode,
-      output,
-    });
-
-    expect(result.awarded).toBe(true);
-    expect(result.xpAwarded).toBe(1);
-  });
-
-  it("awards +1 XP when modifying code and running", async () => {
-    const originalCode = 'message = "I can edit this code"\nprint(message)';
-    const customPrintCode = 'message = "I can edit this code"\nprint("My custom output!")';
-    const output = "My custom output!";
-
-    const result = await xpService.recordWorkedExampleRun(userId, {
-      lessonId: "test-lesson-print-change",
-      originalCode,
-      currentCode: customPrintCode,
-      output,
-    });
-
-    expect(result.awarded).toBe(true);
-    expect(result.xpAwarded).toBe(1);
-  });
-
-  it("rejects XP if python code produced a traceback error", async () => {
-    const originalCode = 'message = "I can edit this code"\nprint(message)';
-    const brokenCode = 'message = "I can edit this code"\nprint(unknown_var)';
-    const output = "Traceback (most recent call last):\nNameError: name 'unknown_var' is not defined";
-
-    const result = await xpService.recordWorkedExampleRun(userId, {
-      lessonId: "test-lesson-error",
-      originalCode,
-      currentCode: brokenCode,
-      output,
-    });
-
-    expect(result.awarded).toBe(false);
-    expect(result.xpAwarded).toBe(0);
   });
 
   it("verifies nav.tsx and lesson page have removed extra FontSizeControl components", () => {
@@ -132,15 +84,6 @@ describe("User session persistence, progress reset, and bonus XP", () => {
     );
     expect(fontControlFile).toContain("bg-primary");
     expect(fontControlFile).toContain("text-primary-foreground");
-  });
-
-  it("verifies getSuggestedChange guides users on variable renames and print customizations", () => {
-    const suggestion = getSuggestedChange(
-      'message = "I can edit this code"\nprint(message)',
-    );
-    expect(suggestion.toLowerCase()).toContain("variable name");
-    expect(suggestion).toContain("message");
-    expect(suggestion).toContain("print()");
   });
 
   it("verifies migration 0022 creates backup tables and resets progress", () => {
