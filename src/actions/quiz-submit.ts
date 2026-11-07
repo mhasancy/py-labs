@@ -7,13 +7,20 @@ import type { ActionResult } from "@/lib/scoring";
 import { revalidatePath } from "next/cache";
 import { invalidateLeaderboardCache, progressSnapshot } from "@/db/queries/analytics";
 import { isLessonCompleted, syncAchievements } from "@/db/queries/learning";
-import { getModule, MODULES, exerciseIdsForModule, moduleForLesson } from "@/content";
+import { getModule, courseModules, exerciseIdsForModule, moduleForLesson } from "@/content";
+import { courseUnlocked } from "@/db/queries/certificates";
+import { COURSE_LOCKED_MESSAGE, resolveFinalTarget } from "@/lib/courses";
 import { QUIZ_COMPLETED_LESSONS, passesLessonQuiz, recordLessonProgress } from "@/lib/lesson-completion";
 
 export async function beginQuiz(scope:AssessmentScope,targetId:string):Promise<ActionResult<IssuedAssessment>> {
   const user=await currentUser();
   if(!user) return {ok:false,message:"Sign in to save an assessment."};
   if(!await enforceRateLimit("learning", String(user.id))) return {ok:false,message:"Too many learning updates. Please try again later."};
+  const final = scope === "final" ? resolveFinalTarget(targetId) : undefined;
+  if (scope === "final" && !final) return { ok: false, message: "Unknown assessment." };
+  const courseId = final?.course.id ?? (scope === "module" ? getModule(targetId) : moduleForLesson(targetId))?.course;
+  // Checked on primary in the action, not only in the page. A placement exam needs its own course unlocked.
+  if (courseId && !await courseUnlocked(user.id, courseId)) return { ok: false, message: COURSE_LOCKED_MESSAGE };
   if (scope === "lesson") {
     // Quiz-completed lessons have no complete button, so their quiz is open.
     if (!QUIZ_COMPLETED_LESSONS.has(targetId) && !await isLessonCompleted(user.id, targetId)) {
@@ -36,9 +43,10 @@ export async function beginQuiz(scope:AssessmentScope,targetId:string):Promise<A
     if (incompleteExercises.length > 0) {
       return { ok: false, message: "You must complete all coding practice in this module before taking the module exam." };
     }
-  } else if (scope === "final") {
+  } else if (final && !final.placement) {
+    // Placement exams have no lesson gates; a course final checks only that course's modules.
     const progress = await progressSnapshot(user.id);
-    for (const courseModule of MODULES) {
+    for (const courseModule of courseModules(final.course.id)) {
       const incompleteLessons = courseModule.lessons.filter((l) => !progress.lessons[l.id]?.completed);
       if (incompleteLessons.length > 0) {
         return { ok: false, message: "You must complete all lessons across all modules before taking the final exam." };

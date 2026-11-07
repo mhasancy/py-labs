@@ -1,6 +1,7 @@
 {
   "module": {
     "id": "oop",
+    "course": "python-from-scratch-v1",
     "title": "Object-Oriented Programming",
     "blurb": "Model real-world systems using classes, constructors, methods, inheritance, properties, and dunder protocols."
   },

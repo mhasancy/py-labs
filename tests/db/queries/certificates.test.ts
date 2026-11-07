@@ -7,9 +7,9 @@ afterAll(() => fixture.close());
 
 describe("certificate domain primary trust boundary", () => {
   it("returns no certificate for missing or unqualified users", async () => {
-    expect(await certificates.certificateForUser(1)).toBeUndefined();
-    expect(await certificates.issueCertificate(1)).toBeUndefined();
-    expect(await certificates.issueCertificate(999)).toBeUndefined();
+    expect(await certificates.certificateForUser(1, "python-from-scratch-v1")).toBeUndefined();
+    expect(await certificates.issueCertificate(1, "python-from-scratch-v1")).toBeUndefined();
+    expect(await certificates.issueCertificate(999, "python-from-scratch-v1")).toBeUndefined();
     expect(await certificates.verifyCertificate("not-an-id")).toEqual({ valid: false });
     expect(await certificates.verifyCertificate(crypto.randomUUID())).toEqual({ valid: false });
   });
