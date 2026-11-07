@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 R2 foundations of the system
+
+Run by Claude Code on `feat/r2-foundations` (worktree `.claude/worktrees/r2-foundations`), Windows, local only.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 118 files, 1003 tests passed (includes `tests/fx-primitives.test.tsx`, 17 tests, jsdom) |
+| `pnpm test:security` | 21 files, 294 tests passed |
+| `pnpm test:coverage:check` | passed: lines 82.66%, functions 88.94%, branches 73.93%, statements 79.23% (components are outside the coverage scope) |
+
+`tests/fx-primitives.test.tsx` covers the motion token values and reduced-motion end states in `globals.css`, mouse-only spotlight, ripple add/remove and reduced-motion skip, counter server value, roll-up and reduced-motion, reveal visibility without JavaScript, on intersection and under reduced motion, type-in with full screen-reader text, and pass/fail feedback. jsdom has no layout, real media queries or animation; these are behaviour checks, not visual or browser results. Not run: browser, a11y, visual, build. The primitives are not yet used on any page.
+
 ## Addendum, 2026-11-07 P3 one content source
 
 Run by Claude Code on `feat/p3-one-source` (worktree `.claude/worktrees/p3-one-source`), Windows, local only. No migration, no hosted deployment.
