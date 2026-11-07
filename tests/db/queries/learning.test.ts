@@ -37,4 +37,13 @@ expect((await xpService.recordLessonCompletionXp(1, "what-is-python")).awarded).
     expect((await learning.achievementStatsFor(1)).earned.length).toBeGreaterThan(0);
     expect(await analytics.getUserTotalXP(1)).toBe(5);
   });
+  it("counts completion of a merged hidden lesson for the lesson that replaced it", async () => {
+    expect(await learning.isLessonCompleted(2, "first-program")).toBe(false);
+    // Hidden lessons can no longer be completed, so seed the row an earlier release left behind.
+    const { rawRun } = await import("@/db/client");
+    await rawRun("INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at) VALUES(2,'syntax-comments','basics',1,1000,1000)");
+    expect(await learning.isLessonCompleted(2, "first-program")).toBe(true);
+    expect(await learning.isLessonCompleted(2, "operators")).toBe(false);
+    expect((await analytics.progressSnapshot(2)).lessons["first-program"]?.completed).toBe(true);
+  });
 });

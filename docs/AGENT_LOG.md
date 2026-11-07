@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-08: Complete P8, Foundations release checks
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p8-foundations-2, worktree `py-labs-p8b`.
+- **Goal:** Owner asked to make P8 complete: lesson budget and trims, merges, completion aliasing for hidden lessons, plus the open e2e failures and the bad answer key.
+- **Files changed:** `script/validate-lesson-budget.mjs` (new), `tests/lesson-budget.test.ts` (new), `package.json` (`validate:budget`, added to `verify`); `content/lessons/*.json` for 20 Foundations lessons (trimmed, prose added, minutes); `content/quizzes/project-guessing-game.json` (q10 answer); `src/content/lesson-aliases.ts` (new), `src/db/queries/learning.ts`, `certificates.ts`, `analytics.ts` (alias reads), `tests/db/queries/learning.test.ts`; `tests/e2e/public.spec.ts`, `learning.spec.ts`; regenerated `src/content/*`; `docs/P8_FOUNDATIONS_TASKS.md`, `docs/THREE_COURSE_PLAN.md` (P8 ticked).
+- **Rationale:** The budget counts the prose a learner reads and excludes code fences, program output and titles; the plan did not define "prose words". Aliasing is read-side because a copy migration would fire the XP ledger triggers and award XP for hidden lessons. The 20 concept lessons are in the budget; the three project lessons are not, because they are step-by-step builds.
+- **Risks:** Trimming removed worked examples, pitfalls and case studies that were written for a wider audience; they exist only in git history. The added prose was written in one pass and has had no editorial review. The hidden lessons' XP is not aliased (XP, analytics counts and achievements read raw rows). Practical Python and Python in Depth lessons are not trimmed (P9 and P10).
+- **Rollback:** `git revert` the P8 completion commit, then `pnpm content`. Aliasing is code only; no migration to undo.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum 2026-11-08 P8 complete.
+
 ## 2026-11-08: Foundations batches 2 to 5 (P8)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p8-foundations-2, stacked on feat/p8-retire-legacy (PR #39), worktree `py-labs-p8b`.

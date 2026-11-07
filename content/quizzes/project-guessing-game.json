@@ -136,7 +136,7 @@
         "To skip the first guess",
         "To change the secret"
       ],
-      "answer": 3,
+      "answer": 0,
       "explain": "The correct guess is still an attempt, so increasing the counter first includes it in the final total.",
       "difficulty": "hard",
       "kind": "concept"
