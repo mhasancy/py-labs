@@ -86,7 +86,7 @@ afterAll(() => fixture.close());
 // Cold page imports pull in the whole curriculum.
 describe("page smoke renders", { timeout: 60_000 }, () => {
   describe("/lesson/[id]", () => {
-    const render = async (id = "syntax-comments") => {
+    const render = async (id = "variables-constants") => {
       const { default: LessonPage } = await import("@/app/lesson/[id]/page");
       return inspect(await LessonPage({ params: Promise.resolve({ id }) }));
     };
@@ -95,7 +95,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const { getLesson } = await import("@/content");
       asGuest();
       const tree = await render();
-      expect(tree.text).toContain(getLesson("syntax-comments")!.title);
+      expect(tree.text).toContain(getLesson("variables-constants")!.title);
       expect(find(tree, "kind", "initialSaved")).toBeUndefined();
       expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ signedIn: false });
       expect(find(tree, "lessonId", "initialNote")).toMatchObject({ signedIn: false });
@@ -104,7 +104,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     it("renders the lesson for a signed-in learner with save button and signed-in editors", async () => {
       await asUser(1);
       const tree = await render();
-      expect(find(tree, "kind", "initialSaved")).toMatchObject({ kind: "lesson", targetId: "syntax-comments" });
+      expect(find(tree, "kind", "initialSaved")).toMatchObject({ kind: "lesson", targetId: "variables-constants" });
       expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ signedIn: true });
       expect(find(tree, "lessonId", "initialNote")).toMatchObject({ signedIn: true });
     });
@@ -277,7 +277,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
 
     it("shows lesson progress to a signed-in learner", async () => {
       const { CourseCards } = await import("@/components/course-cards");
-      const { LEGACY_COURSE, courseModules } = await import("@/content");
+      const { courseModules, getCourse } = await import("@/content");
+      const LEGACY_COURSE = getCourse("python-foundations-v1")!;
       const first = courseModules(LEGACY_COURSE.id)[0].lessons[0].id;
       const total = courseModules(LEGACY_COURSE.id).flatMap((courseModule) => courseModule.lessons).length;
       const tree = inspect(CourseCards({ lessons: { [first]: { completed: true } } }));
@@ -317,20 +318,21 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       return inspect(await CoursePage({ params: Promise.resolve({ courseId }) }));
     };
 
-    it("renders the released legacy course with its modules, Labs and final exam", async () => {
-      const { LEGACY_COURSE, courseModules } = await import("@/content");
+    it("renders the released Foundations course with its modules, Labs and final exam", async () => {
+      const { courseModules, getCourse } = await import("@/content");
+      const LEGACY_COURSE = getCourse("python-foundations-v1")!;
       asGuest();
       const tree = await render(LEGACY_COURSE.id);
       expect(tree.text).toContain(LEGACY_COURSE.name);
       for (const courseModule of courseModules(LEGACY_COURSE.id)) {
         expect(tree.elements.some((props) => props.href === `/lab/module/${courseModule.id}`)).toBe(true);
       }
-      expect(tree.elements.some((props) => props.href === "/exam/final")).toBe(true);
+      expect(tree.elements.some((props) => props.href === "/exam/final/python-foundations-v1")).toBe(true);
     });
 
     it("answers unreleased and unknown courses with not-found", async () => {
       asGuest();
-      await expect(render("python-foundations-v1")).rejects.toThrow("NOT_FOUND");
+      await expect(render("python-in-depth-v1")).rejects.toThrow("NOT_FOUND");
       await expect(render("no-such-course")).rejects.toThrow("NOT_FOUND");
     });
   });

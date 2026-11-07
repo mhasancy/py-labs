@@ -276,7 +276,7 @@ for (const course of courses) {
   if (typeof course.blurb !== "string" || !course.blurb.trim()) throw new Error(`Course ${course.id} needs a blurb`);
   if (course.prerequisite !== null && !courseIds.has(course.prerequisite)) throw new Error(`Unknown prerequisite for course ${course.id}`);
 }
-if (courses.filter((course) => course.legacy).length !== 1) throw new Error("content/courses.json needs exactly one legacy course");
+if (!courses.some((course) => course.released)) throw new Error("content/courses.json needs at least one released course");
 
 for (const moduleFile of moduleFiles) {
   const doc = read(moduleFile);

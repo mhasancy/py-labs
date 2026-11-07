@@ -245,7 +245,6 @@ export type Course = {
   /** Unreleased courses serve no assessments and issue no certificates. */
   released: boolean;
   /** The original single course; its final keeps the historical target id "all". */
-  legacy: boolean;
 };
 
 export type Module = {
@@ -336,8 +335,6 @@ for (const courseModule of MODULES) {
 
 const courseById = new Map(COURSES.map((course) => [course.id, course]));
 export const getCourse = (id: string): Course | undefined => courseById.get(id);
-/** The build validates exactly one legacy course. */
-export const LEGACY_COURSE: Course = COURSES.find((course) => course.legacy)!;
 export const courseModules = (courseId: string): Module[] =>
   MODULES.filter((courseModule) => courseModule.course === courseId);
 

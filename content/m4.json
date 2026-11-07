@@ -1,16 +1,14 @@
 {
   "module": {
     "id": "dictionaries-sets",
-    "course": "python-from-scratch-v1",
-    "title": "Dictionaries and Sets",
-    "blurb": "Map key-value relationships, model unique collections, and apply fast set algebra."
+    "course": "python-foundations-v1",
+    "title": "Dictionaries, Sets and Nesting",
+    "blurb": "Look things up by key, remove duplicates and nest data."
   },
   "lessons": [
-    "sets-dicts",
     "dictionaries",
-    "dict-methods",
     "sets",
-    "specialized-collections",
-    "nested-data-structures"
+    "nested-data-structures",
+    "specialized-collections"
   ]
 }

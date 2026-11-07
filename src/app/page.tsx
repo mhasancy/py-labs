@@ -128,7 +128,7 @@ export default async function HomePage() {
       {/* Numbers that come from the curriculum, not marketing copy */}
       <section aria-label="The curriculum in numbers" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { value: COURSES.filter((course) => !course.legacy).length, label: "courses" },
+          { value: COURSES.length, label: "courses" },
           { value: STATS.lessons, label: "lessons" },
           { value: STATS.exercises + STATS.labTasks, label: "Lab tasks" },
           { value: STATS.questions, label: "quiz questions" },

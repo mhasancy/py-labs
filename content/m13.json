@@ -1,0 +1,14 @@
+{
+  "module": {
+    "id": "protocols-advanced",
+    "course": "python-in-depth-v1",
+    "title": "Protocols and Advanced Iteration",
+    "blurb": "Build memory-efficient iterators, custom context managers, and type-annotated code."
+  },
+  "lessons": [
+    "iterators-generators",
+    "generator-expressions",
+    "generators-yield",
+    "itertools-tools"
+  ]
+}

@@ -35,6 +35,7 @@ import { reviewStats } from "@/db/queries/learning";
 import { getActiveSessionsForUser } from "@/db/queries/sessions";
 import { currentUser, currentSessionToken, signInPath } from "@/lib/session";
 import { ActiveSessionsCard } from "@/components/active-sessions-card";
+import { bestFinal } from "@/lib/courses";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -93,7 +94,7 @@ export default async function DashboardPage() {
     .sort((a, b) => a.accuracy - b.accuracy || a.best - b.best)
     .slice(0, 3);
 
-  const finalExam = progress.quizzes["final:all"];
+  const finalExam = bestFinal(progress.quizzes);
   const finalPassed = Boolean(finalExam && finalExam.best / finalExam.total >= FINAL_PASS_RATIO);
 
   return (

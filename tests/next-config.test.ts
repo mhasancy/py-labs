@@ -71,8 +71,8 @@ describe("next.config", () => {
     const rule = (source: string) => rules.find((entry) => entry.source === source);
     expect(rule("/practice")).toMatchObject({ destination: "/lab", permanent: true });
     expect(rule("/practice/:moduleId")).toMatchObject({ destination: "/lab/module/:moduleId", permanent: true });
-    // Temporary while only the legacy course is released.
-    expect(rule("/course")).toMatchObject({ destination: "/course/python-from-scratch-v1", permanent: false });
+    // Temporary: the first released course.
+    expect(rule("/course")).toMatchObject({ destination: "/course/python-foundations-v1", permanent: false });
   });
 
   it("does not ask OpenNext to package better-sqlite3 as an external", () => {

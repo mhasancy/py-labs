@@ -1,16 +1,14 @@
 {
   "module": {
     "id": "data-structures",
-    "course": "python-from-scratch-v1",
-    "title": "Data Structures",
-    "blurb": "Master sequences, slicing, strings, list algorithms, and powerful comprehensions."
+    "course": "python-foundations-v1",
+    "title": "Lists, Tuples and Strings",
+    "blurb": "Store ordered data in lists and tuples and work with text."
   },
   "lessons": [
     "lists",
-    "list-algorithms",
     "tuples",
     "strings",
-    "string-methods",
-    "comprehensions"
+    "string-methods"
   ]
 }

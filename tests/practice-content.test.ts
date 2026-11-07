@@ -8,11 +8,14 @@ import {
 } from "../src/content";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 
+const MODULES_WITHOUT_LABS = new Set(["projects-practical", "object-model", "robust-python", "projects-in-depth"]);
+
 describe("interactive practice content", () => {
   it("provides one lesson exercise plus multiple labs in every module", () => {
     expect(LESSONS.every((lesson) => Boolean(lesson.exercise))).toBe(true);
     for (const courseModule of MODULES) {
-      expect(courseModule.practice?.labs.length).toBeGreaterThanOrEqual(4);
+      // Modules added with the three-course rebuild get their module Labs when their course is authored (P9, P10).
+      if (!MODULES_WITHOUT_LABS.has(courseModule.id)) expect(courseModule.practice?.labs.length).toBeGreaterThanOrEqual(4);
       expect(exerciseIdsForModule(courseModule)).toHaveLength(
         courseModule.lessons.length +
           (courseModule.practice?.labs.length ?? 0),
