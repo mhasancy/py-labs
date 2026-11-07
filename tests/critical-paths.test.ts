@@ -108,7 +108,7 @@ describe("complete critical application paths", () => {
     expect((await learn.submitQuiz(submission)).ok).toBe(true);
     expect((await queries.progressSnapshot(user.id)).xp).toBe(beforeReplay.xp);
     const certificates = await import("@/lib/certificates");
-    const issued = await certificates.issueCertificate(user.id);
+    const issued = await certificates.issueCertificate(user.id, "python-from-scratch-v1");
     expect(issued).toBeDefined();
     expect(await certificates.verifyCertificate(issued!.id)).toMatchObject({ valid: true, recipientName: "Flow Learner", revoked: false });
     expect((await session.currentUser())?.id).toBe(user.id);

@@ -1,6 +1,7 @@
 {
   "module": {
     "id": "stdlib-tools",
+    "course": "python-from-scratch-v1",
     "title": "Standard Library Power Tools",
     "blurb": "Solve practical problems using regex patterns, dates and times, randomness, and statistics."
   },

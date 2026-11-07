@@ -1,6 +1,7 @@
 {
   "module": {
     "id": "dictionaries-sets",
+    "course": "python-from-scratch-v1",
     "title": "Dictionaries and Sets",
     "blurb": "Map key-value relationships, model unique collections, and apply fast set algebra."
   },

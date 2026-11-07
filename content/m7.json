@@ -1,6 +1,7 @@
 {
   "module": {
     "id": "files-data",
+    "course": "python-from-scratch-v1",
     "title": "File Handling and Data Formats",
     "blurb": "Read and write files, manipulate modern paths with pathlib, and parse CSV and JSON data."
   },
