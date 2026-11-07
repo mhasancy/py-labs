@@ -125,7 +125,6 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
 | `revealExerciseSolution` | `(exerciseId)`: signed in; records the 0-XP solution reveal before returning the solution |
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
-| `submitWorkedExample` | `({lessonId,originalCode,currentCode,output,starterOutput?,expectedOutput?})`: signed in; `lessonId` must be a runnable worked-example ID `<lesson-id>#<caption or block index>`; `learning` rate budget. Browser-reported `output` without a traceback or `SyntaxError` earns +1 XP once per example ID. `{ok:true,data:{awarded,xpAwarded}}` |
 | `recordPageVisit` | `(rewardKey: first_playground / first_reference / first_privacy / first_terms / first_bookmarks_visit / first_xp_tracker)`: signed in; +5 XP once per key. `{ok:true,data:{awarded,xpAwarded}}` |
 | `submitQuiz` | `({attemptId,selections:[{questionId,chosenOptionId}]})` |
 | `submitReview` | `({id,questionId,chosenOptionId,revision,curriculumRevision})` |
@@ -138,7 +137,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 
 | Action | Arguments |
 |---|---|
-| `revealLessonSecret` | `(lessonId, paths: 1..6 dotted paths such as exercises.0.solution)`: signed in; `learning` rate budget; returns the requested hint, solution, test or quiz-answer values from the server-only `lesson-secrets.json`, `null` for a path with nothing to reveal, and fails for an unknown lesson. Records no XP or progress |
+| `revealLessonSecret` | `(lessonId, paths: 1..6 dotted paths such as exercises.0.solution)`: signed in; `learning` rate budget; returns the requested hint, solution, expected-output or booster-quiz values from the server-only `lesson-secrets.json`, which holds only paths the lesson renderer references (never a scored lesson-quiz key), `null` for a path with nothing to reveal, and fails for an unknown lesson. Records no XP or progress |
 
 ### src/app/actions/notifications.ts
 

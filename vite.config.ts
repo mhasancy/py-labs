@@ -38,11 +38,6 @@ export default defineConfig({
         files: ["tests/**/*.ts", "tests/**/*.tsx"],
         rules: { "typescript/no-explicit-any": "off", "typescript/require-await": "off" },
       },
-      {
-        // Offline curriculum-authoring scripts handle schema-less JSON.
-        files: ["script/apply-ladder-learning.ts", "script/convert-enriched-to-blocks.ts", "script/merge-enriched.ts"],
-        rules: { "typescript/no-explicit-any": "off" },
-      },
     ],
     ignorePatterns: [
       ".next/**", "out/**", "build/**", "next-env.d.ts", ".open-next/**", ".wrangler/**",

@@ -2,8 +2,6 @@
 import { z } from "zod";
 import type { Lesson, QuizQuestion } from "@/content";
 export const FINAL_PASS_RATIO = 0.8;
-export const COURSE_ID = "python-from-scratch-v1";
-export const COURSE_NAME = "PyLabs | Python from scratch";
 export type AssessmentScope = "lesson" | "module" | "final";
 export type PublicQuestion = Omit<QuizQuestion, "answer" | "explain">;
 export type IssuedAssessment = {

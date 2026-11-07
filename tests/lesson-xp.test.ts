@@ -203,36 +203,6 @@ describe("exercise XP is server-authoritative", () => {
   });
 });
 
-describe("worked-example XP (F005)", () => {
-  const workedCount = () =>
-    (sqlite.prepare("SELECT COUNT(*) AS n FROM user_worked_example_records WHERE user_id = ?").get(testUser.id) as { n: number }).n;
-  const run = (lessonId: string) =>
-    learn.submitWorkedExample({ lessonId, originalCode: "print(1)", currentCode: "print(2)", output: "2\n" });
-
-  it("refuses IDs that do not name a runnable code block of a real lesson", async () => {
-    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
-    const lesson = LESSONS.find((item) => item.blocks.some((block) => block.type === "code" && block.runnable !== false))!;
-    const before = workedCount();
-    for (const forged of ["not-a-lesson#0", `${lesson.id}#no-such-block`, lesson.id, "#0", `invented-${Date.now()}`]) {
-      const result = await run(forged);
-      expect(result.ok, forged).toBe(false);
-    }
-    expect(workedCount()).toBe(before);
-  });
-
-  it("awards a real worked example once", async () => {
-    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
-    const lesson = LESSONS.find((item) => item.blocks.some((block) => block.type === "code" && block.runnable !== false))!;
-    const index = lesson.blocks.findIndex((block) => block.type === "code" && block.runnable !== false);
-    const block = lesson.blocks[index] as { caption?: string };
-    const id = `${lesson.id}#${block.caption ?? index}`;
-    const first = await run(id);
-    expect(first).toMatchObject({ ok: true, data: { awarded: true } });
-    const second = await run(id);
-    expect(second).toMatchObject({ ok: true, data: { awarded: false, xpAwarded: 0 } });
-  });
-});
-
 describe("module lab lock", () => {
   it("refuses a lab until the module's lessons and lesson quizzes are done", async () => {
     const { getModule } = await import("@/content");

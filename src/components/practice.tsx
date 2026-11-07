@@ -90,7 +90,6 @@ function WorkedExampleCard({
           code={example.code}
           caption="Example"
           expectedOutput={example.output}
-          isWorkedExample={false}
         />
       </div>
       {example.steps?.length ? (

@@ -4,21 +4,6 @@ import { lessonHref } from "../lib/lesson-url";
 
 /* ----------------------------------------------------------------- types */
 
-export type Block =
-  | { type: "heading"; text: string }
-  | { type: "text"; html: string }
-  | { type: "note"; html: string; tone?: string }
-  | { type: "syntax"; code: string; caption?: string }
-  | { type: "table"; caption?: string; headers: string[]; rows: string[][] }
-  | {
-      type: "code";
-      code: string;
-      runnable?: boolean;
-      caption?: string;
-      output?: string;
-      suggestedChange?: string;
-    };
-
 export type QuizQuestion = {
   id: string;
   q: string;
@@ -108,7 +93,8 @@ export type EnrichedPracticeTask = {
   description?: string;
   requirements?: string[];
   starterCode?: string;
-  modelCode?: string;
+  /** `lesson-secrets.json` path of the model solution; revealed only to signed-in learners. */
+  solutionPath?: string;
   time?: number;
 };
 
@@ -133,21 +119,28 @@ export type EnrichedGuidedExercise = {
   xp_reward?: number;
   starter_code?: string;
   instructions?: string;
-  hints?: string[];
-  solution?: string;
-  expected_output?: string;
   common_mistakes?: string[];
+  /** Number of hints behind `hintsPath` (a string hint counts as one). */
+  hintCount?: number;
+  /** `lesson-secrets.json` paths; values are revealed only to signed-in learners. */
+  hintsPath?: string;
+  solutionPath?: string;
+  expectedOutputPath?: string;
 };
 
+/** Booster question without its key; answer and explanation are revealed by path. */
 export type EnrichedQuizQuestion = {
   id: string;
   q: string;
   options: string[];
-  answer: number;
-  explain?: string;
   difficulty?: string;
   kind?: string;
+  answerPath: string;
+  explainPath: string;
 };
+
+/** A build-time sanitized HTML section rendered from extra authored lesson fields. */
+export type EnrichedDeepDive = { id: string; title: string; html: string };
 
 export type EnrichedContent = {
   concept_html: string;
@@ -161,6 +154,7 @@ export type EnrichedContent = {
   industry_case_study?: EnrichedCaseStudy | null;
   guided_exercises?: EnrichedGuidedExercise[];
   additional_quiz_questions?: EnrichedQuizQuestion[];
+  deep_dive?: EnrichedDeepDive[];
 };
 
 /**
@@ -190,8 +184,6 @@ export type LessonExtras = {
 };
 
 export type LessonBody = {
-  blocks: Block[];
-  keyPoints?: string[];
   quiz: QuizQuestion[];
   exercise?: Exercise;
   practice?: PracticeSet;
@@ -201,8 +193,22 @@ export type LessonBody = {
 
 export type Lesson = LessonMeta & LessonBody;
 
+/** A course from content/courses.json. Ids are permanent once a certificate is issued. */
+export type Course = {
+  id: string;
+  name: string;
+  badge: string;
+  prerequisite: string | null;
+  /** Unreleased courses serve no assessments and issue no certificates. */
+  released: boolean;
+  /** The original single course; its final keeps the historical target id "all". */
+  legacy: boolean;
+};
+
 export type Module = {
   id: string;
+  /** Id of the owning course in content/courses.json. */
+  course: string;
   title: string;
   blurb: string;
   lessons: LessonMeta[];
@@ -246,13 +252,13 @@ export type CourseStats = {
   lessonExercises: number;
   practiceLabs: number;
   exercises: number;
-  runnable: number;
   minutes: number;
   referenceEntries: number;
   cheatsheetRows: number;
 };
 
 type Bundle = {
+  courses: Course[];
   modules: Module[];
   cheatsheets: CheatSheet[];
   reference: ReferenceGroup[];
@@ -261,6 +267,7 @@ type Bundle = {
 
 const data = bundle as unknown as Bundle;
 
+export const COURSES: Course[] = data.courses;
 export const MODULES: Module[] = data.modules;
 export const CHEATSHEETS: CheatSheet[] = data.cheatsheets;
 export const REFERENCE: ReferenceGroup[] = data.reference;
@@ -281,6 +288,13 @@ for (const courseModule of MODULES) {
     moduleOfLesson.set(lesson.id, courseModule);
   }
 }
+
+const courseById = new Map(COURSES.map((course) => [course.id, course]));
+export const getCourse = (id: string): Course | undefined => courseById.get(id);
+/** The build validates exactly one legacy course. */
+export const LEGACY_COURSE: Course = COURSES.find((course) => course.legacy)!;
+export const courseModules = (courseId: string): Module[] =>
+  MODULES.filter((courseModule) => courseModule.course === courseId);
 
 let referenceById: Map<string, { entry: ReferenceEntry; group: ReferenceGroup }> | undefined;
 function getReferenceByIdMap(): Map<string, { entry: ReferenceEntry; group: ReferenceGroup }> {
@@ -312,7 +326,7 @@ function getCheatSheetMap(): Map<string, CheatSheet> {
   return cheatSheetByModuleId;
 }
 
-/** Light lesson record (no body). Use loadLesson() when blocks, quiz or exercise are needed. */
+/** Light lesson record (no body). Use loadLesson() when the quiz, exercise or content is needed. */
 export const getLesson = (id: string) => lessonById.get(id);
 
 const lessonBodies = new Map<string, Promise<LessonBody>>();
@@ -382,6 +396,11 @@ export const moduleQuestions = async (moduleId: string): Promise<QuizQuestion[]>
 /** Every quiz question in the course (loads all lesson bodies; exam/finalization paths only). */
 export const allQuestions = async (): Promise<QuizQuestion[]> => {
   const lessons = await Promise.all(LESSONS.map((lesson) => loadLesson(lesson.id)));
+  return lessons.flatMap((lesson) => lesson?.quiz ?? []);
+};
+/** Every quiz question in one course's modules (final and placement exams). */
+export const courseQuestions = async (courseId: string): Promise<QuizQuestion[]> => {
+  const lessons = await Promise.all(courseModules(courseId).flatMap((courseModule) => courseModule.lessons).map((lesson) => loadLesson(lesson.id)));
   return lessons.flatMap((lesson) => lesson?.quiz ?? []);
 };
 
