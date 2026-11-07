@@ -33,6 +33,16 @@ Template:
 - **Rollback:** Revert the branch commit(s). No schema or stored data changes.
 - **Evidence:** [P3 one content source](TESTING_EVIDENCE.md#addendum-2026-11-07-p3-one-content-source).
 
+## 2026-11-07: Course structure and per-course certificates (P1)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/p1-course-structure, cut from feat/three-courses at 62f2246.
+- **Goal:** Build the three-course machinery from THREE_COURSE_PLAN P1: course registry, `course` on modules, per-course final and certificate, legacy id, unlock helper on primary, placement exam and tests.
+- **Files changed:** Added `content/courses.json`, `src/lib/courses.ts`, `tests/course-unlock.test.ts`, `docs/P1_COMPLETION_TASKS.md`. Edited `content/m1.json` to `m12.json` (`course` field), `script/content.mjs` (registry validation, `courses` in the bundle), regenerated `src/content/bundle.json`, `src/content/index.ts` (Course type, `COURSES`, `getCourse`, `LEGACY_COURSE`, `courseModules`, `courseQuestions`), `src/db/queries/certificates.ts` (course id parameter, `courseUnlocked`), `src/lib/assessment.ts` (per-course final pool, placement 24-hour guard), `src/lib/assessment-contract.ts` (removed `COURSE_ID`/`COURSE_NAME`), `src/actions/quiz-submit.ts`, `src/app/actions/learn.ts`, `src/app/certificate/page.tsx`, three existing certificate tests, `package.json` (`test:security` list), `docs/CONTENT_AND_LEARNING_ENGINE.md`, `docs/THREE_COURSE_PLAN.md`.
+- **Rationale:** Owner chose machinery only: today's modules do not match the planned lesson map, so all 12 stay in the legacy course, which keeps issuing, and the three new courses ship unreleased. The legacy final keeps target `all` so existing attempts and certificates stay valid; the certificate hash input is unchanged. Placement (owner: allowed, once per 24 hours) is guarded inside the existing atomic issue statement rather than a separate read, so concurrent starts cannot both pass. No migration: `certificate_issuance` already has `UNIQUE(user_id, course_id)`. Routes such as `/exam/final/[courseId]` and the three-course `/certificate` page are left to P4.
+- **Risks:** Releasing a course before its content and pages exist would expose an empty or partial course; flip `released` only with its content phase. Renaming or reusing a course id invalidates issued certificates. The placement message also shows when the hourly 30-assessment budget is hit during a placement start.
+- **Rollback:** Revert the branch commit(s). No schema or stored data changes to undo.
+- **Evidence:** [P1 course structure](TESTING_EVIDENCE.md#addendum-2026-11-07-p1-course-structure).
+
 ## 2026-11-07: One lesson renderer (P2)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch feat/p2-one-renderer, cut from feat/three-courses at 62f2246.

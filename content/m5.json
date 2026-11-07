@@ -1,6 +1,7 @@
 {
   "module": {
     "id": "functions",
+    "course": "python-from-scratch-v1",
     "title": "Functions and Scope",
     "blurb": "Organize reusable code with parameters, return values, recursion, variable arguments, and introspection."
   },

@@ -1,6 +1,7 @@
 {
   "module": {
     "id": "protocols-advanced",
+    "course": "python-from-scratch-v1",
     "title": "Protocols and Advanced Iteration",
     "blurb": "Build memory-efficient iterators, custom context managers, and type-annotated code."
   },

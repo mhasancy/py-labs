@@ -1,6 +1,7 @@
 {
   "module": {
     "id": "data-structures",
+    "course": "python-from-scratch-v1",
     "title": "Data Structures",
     "blurb": "Master sequences, slicing, strings, list algorithms, and powerful comprehensions."
   },

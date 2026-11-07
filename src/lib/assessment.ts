@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { rawAll, rawGet, rawRun } from "@/db/client";
-import { LESSONS, MODULE_EXAM_SIZE, FINAL_EXAM_SIZE, allQuestions, getModule, loadLesson, moduleQuestions, sampleQuestions, MODULES } from "@/content";
+import { resolveFinalTarget } from "@/lib/courses";
+import { LESSONS, MODULE_EXAM_SIZE, FINAL_EXAM_SIZE, courseQuestions, getModule, loadLesson, moduleQuestions, sampleQuestions, MODULES } from "@/content";
 import type { QuizQuestion } from "@/content";
 import { publicQuestion, optionId, quizSubmissionSchema } from "@/lib/assessment-contract";
 import type { AssessmentScope, IssuedAssessment, AssessmentResult, QuizSubmission } from "@/lib/assessment-contract";
@@ -22,8 +23,11 @@ export async function sha256(value: string): Promise<string> {
 async function poolFor(scope: AssessmentScope, targetId: string): Promise<QuizQuestion[]> {
   if (scope === "lesson") return (await loadLesson(targetId))?.quiz ?? [];
   if (scope === "module") return getModule(targetId) ? await moduleQuestions(targetId) : [];
-  return targetId === "all" ? await allQuestions() : [];
+  const final = resolveFinalTarget(targetId);
+  return final ? await courseQuestions(final.course.id) : [];
 }
+/** One placement attempt per course per 24 hours, counted from issue, including abandoned attempts. */
+export const PLACEMENT_RETRY_MS = 24 * 3600_000;
 export async function createQuizAttempt(userId: number, scope: AssessmentScope, targetId: string): Promise<IssuedAssessment> {
   const parsed = issueSchema.safeParse({scope,targetId});
   if (!parsed.success) throw new AssessmentError("Unknown assessment.");
@@ -42,11 +46,15 @@ export async function createQuizAttempt(userId: number, scope: AssessmentScope, 
   }
   try { await snapshotWrite; } catch (error) { storedRevisions.delete(revision); throw error; }
   const expiresAt = stamp + MAX_ATTEMPT_MS;
+  const placement = scope === "final" && resolveFinalTarget(targetId)?.placement === true;
+  // A non-placement attempt passes a window that can never match (created_at > stamp).
+  const placementSince = placement ? stamp - PLACEMENT_RETRY_MS : stamp;
   // Atomic bounded issue budget, including abandoned attempts. No read/count race.
   const created = await rawRun(`INSERT INTO issued_assessment_attempts(id,user_id,scope,target_id,curriculum_revision,questions_json,created_at,expires_at)
-    SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM issued_assessment_attempts WHERE user_id=? AND created_at>?) < 30`,
-    attemptId,userId,scope,targetId,revision,JSON.stringify(questions.map(q => q.id)),stamp,expiresAt,userId,stamp-3600_000);
-  if (created !== 1) throw new AssessmentError("Too many attempts. Please try again in an hour.");
+    SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM issued_assessment_attempts WHERE user_id=? AND created_at>?) < 30
+      AND NOT EXISTS(SELECT 1 FROM issued_assessment_attempts WHERE user_id=? AND scope='final' AND target_id=? AND created_at>?)`,
+    attemptId,userId,scope,targetId,revision,JSON.stringify(questions.map(q => q.id)),stamp,expiresAt,userId,stamp-3600_000,userId,targetId,placementSince);
+  if (created !== 1) throw new AssessmentError(placement ? "A placement exam can be taken once every 24 hours." : "Too many attempts. Please try again in an hour.");
   return {attemptId,expiresAt,questions:questions.map(publicQuestion)};
 }
 

@@ -50,6 +50,15 @@ Lesson participation earns 10 XP per completed lesson. Verified quizzes award XP
 
 A course certificate requires every canonical lesson completed and at least **80%** on a verified final exam. The shared constant is `FINAL_PASS_RATIO` in `assessment-contract.ts`. Issuance atomically rechecks account status, lesson coverage and qualifying result, captures the recipient name, and stores a random UUID and SHA-256 of canonical fields. This hash detects inconsistent stored fields; it is not a digital signature or a substitute for database access control.
 
+### Courses
+
+`content/courses.json` is the course registry; `script/content.mjs` validates it (unique ids, known prerequisites, exactly one legacy course) and requires every `content/m*.json` module to name its `course`. Course ids are permanent once a certificate is issued and are part of the certificate hash. Today every module belongs to the legacy course `python-from-scratch-v1`, which keeps issuing; `python-foundations-v1`, `practical-python-v1` and `python-in-depth-v1` are defined but unreleased until their content lands. An unreleased course serves no assessment and issues no certificate.
+
+- Each course has one certificate (`issueCertificate(userId, courseId)`), gated on that course's lessons and its own final. The final target id is the course id; the legacy course keeps its historical `final:all`.
+- A course with a prerequisite unlocks when the learner holds an unrevoked certificate for the prerequisite or the legacy course, or a verified passing (80%) placement exam for the prerequisite. `courseUnlocked` in `src/db/queries/certificates.ts` decides on primary; `beginQuiz` and `submitExercise` enforce it, not only the pages.
+- A placement exam is `scope='final'`, `target_id='<prerequisiteId>:placement'`, drawn from the prerequisite's questions with no lesson gates. It unlocks only the next course, never issues a certificate, and can be issued once per 24 hours per learner and course (atomic check in the issue statement). It requires the tested course itself to be unlocked.
+- Verification accepts every known course id, including the legacy one, and reports that course's name.
+
 `/certificate/verify` is the public lookup page. `/api/certificate/verify/[id]` returns only validity, course name, recipient name, issue timestamp and revocation state. It returns no user IDs, grades, email addresses or source code. Revoked certificates cannot verify as valid. Account erasure cascades to issuance records; their previous public URLs then stop verifying.
 
 Run `pnpm test:security` and `pnpm test:integration`. Assessment tests cover ownership, expiry, canonical answer validation, concurrent finalization, bounded issuance, practice classification, review replay protection and certificate eligibility/revocation.
