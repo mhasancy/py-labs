@@ -28,6 +28,15 @@ Python runs only in the learner's browser, using disposable workers on the separ
 
 Coding submissions contain bounded source, hint count and reported stdout. The server compares reported stdout with the canonical expected output for practice feedback. Because browsers can fabricate stdout, matching output is stored as **self-reported practice completion**, with `practice_only=1`, `passed=0` and **zero assessment XP**. Practice completion badges describe practice participation. Viewing a solution no longer pretends to be a server-enforceable mastery rule.
 
+### Lesson Lab tasks
+
+A lesson may carry `labTasks[]` in `content/lessons/<id>.json` (shape rules in `script/content.mjs` `checkLabTasks`; type `LabTask` in `src/content/index.ts`). Kinds: `write`, `complete`, `fix`, `predict`, `trace`, `refactor`, `challenge`. Progress id is `lab:<lessonId>:<taskId>` in the same exercise tables as lesson exercises and module labs, so there is no migration. Pages are `/lab/[lessonId]`, and the `/lab` hub lists lessons with a kind filter (`/lab?kind=trace`).
+
+- Pass rules live in `labTaskPassed` (`src/lib/exercise-projection.ts`): reported output must match; `predict` also needs a matching typed `prediction`; `refactor` needs every `requires` substring in and no `forbids` substring in the source; `trace` passes only through `checkLabTrace`, which compares the table cell by cell on the server and returns wrong coordinates only. All of it stays self-reported practice with zero XP.
+- Solutions, hints, `requires`/`forbids` and trace rows never reach the client (`clientLabTask`); hint and solution reveals use the existing reveal actions.
+- `pnpm validate:labs` (`script/validate-labs.mjs`, also in `pnpm verify`) runs every task on CPython: the solution prints `expectedOutput`; `complete`, `fix`, `write` and `challenge` starters must not already pass; `refactor` starters keep the output but break the rule; `trace` rows equal a real `sys.settrace` trace (a row each time the column values change). `node script/validate-labs.mjs --print-trace <lessonId> <taskId>` prints the rows for authoring.
+- The course lock applies to a task through its lesson's course. Module-lab gating is unchanged.
+
 ## Review schedule
 
 A missed lesson quiz answer is immediately due. Review submissions contain the stable question ID, selected option ID, curriculum hash and row revision. The server computes correctness and conditionally changes a due row once. Replays, stale revisions, other users' rows, future cards and changed curricula cannot advance the schedule.

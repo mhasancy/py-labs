@@ -232,7 +232,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
   describe("/lab", () => {
     const render = async () => {
       const { default: LabPage } = await import("@/app/lab/page");
-      return inspect(await LabPage());
+      return inspect(await LabPage({ searchParams: Promise.resolve({}) }));
     };
 
     it("locks the Lab behind a sign-in card for a guest", async () => {

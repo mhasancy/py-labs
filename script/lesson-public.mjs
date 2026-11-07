@@ -56,6 +56,9 @@ function walk(value, path, secrets, mode) {
 /** Returns `{ publicLesson, secrets }`; secrets maps dotted paths such as `exercises.3.solution` to their values. */
 export function splitLesson(lesson) {
   const secrets = {};
-  const publicLesson = walk(lesson, "", secrets, null);
+  // Lab tasks are served only by server code (solutions, hints, source rules
+  // and trace rows are all secret), so they never enter the public copy.
+  const { labTasks: _labTasks, ...publishable } = lesson;
+  const publicLesson = walk(publishable, "", secrets, null);
   return { publicLesson, secrets };
 }

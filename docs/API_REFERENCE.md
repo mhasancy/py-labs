@@ -121,7 +121,8 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | Action | Arguments |
 |---|---|
 | `touchLesson` | `(lessonId, completed?)` |
-| `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?})` |
+| `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?,prediction?})`: `lessonId` may be a lesson id, `practice:<labId>` or `lab:<lessonId>:<taskId>`; practice only, zero XP; `predict` tasks also need a matching `prediction`, `refactor` tasks the server-held source rule |
+| `checkLabTrace` | `(exerciseId, cells)`: signed in, `learning` budget, course unlocked; compares a trace table cell by cell and returns wrong coordinates only, never the answer; zero XP |
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
 | `revealExerciseSolution` | `(exerciseId)`: signed in; records the 0-XP solution reveal before returning the solution |
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |

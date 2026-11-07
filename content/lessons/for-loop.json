@@ -382,5 +382,64 @@
     ]
   },
   "readingTime": 15,
-  "module": "flow"
+  "module": "flow",
+  "labTasks": [
+    {
+      "id": "countdown",
+      "kind": "write",
+      "title": "Countdown",
+      "prompt": "<p>Print the numbers <code>3</code>, <code>2</code>, <code>1</code> on separate lines, then print <code>Liftoff</code>.</p><p>Expected output:</p><pre><code>3\n2\n1\nLiftoff</code></pre>",
+      "starter": "# Write your code below\n",
+      "solution": "for n in range(3, 0, -1):\n    print(n)\nprint(\"Liftoff\")\n",
+      "expectedOutput": "3\n2\n1\nLiftoff",
+      "hints": [
+        "range() can count down when its third argument is negative.",
+        "range(3, 0, -1) gives 3, 2, 1.",
+        "Print Liftoff after the loop, not inside it."
+      ],
+      "tests": "assert OUTPUT.strip() == \"3\\n2\\n1\\nLiftoff\", \"Print 3, 2, 1 and then Liftoff, one per line.\"\n"
+    },
+    {
+      "id": "running-total",
+      "kind": "trace",
+      "title": "Trace the running total",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are <code>n</code> and <code>total</code>? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "total = 0\nfor n in [2, 4]:\n    total += n\nprint(total)\n",
+      "solution": "total = 0\nfor n in [2, 4]:\n    total += n\nprint(total)\n",
+      "expectedOutput": "6",
+      "hints": [
+        "The first line only creates total.",
+        "The for line assigns the next item to n.",
+        "total += n adds n to total."
+      ],
+      "trace": {
+        "columns": [
+          "n",
+          "total"
+        ],
+        "rows": [
+          [
+            "-",
+            "0"
+          ],
+          [
+            "2",
+            "0"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "4",
+            "2"
+          ],
+          [
+            "4",
+            "6"
+          ]
+        ]
+      }
+    }
+  ]
 }

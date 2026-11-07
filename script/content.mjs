@@ -65,6 +65,31 @@ function resolveReferences(scope, id) {
   });
 }
 
+const LAB_TASK_KINDS = ["write", "complete", "fix", "predict", "trace", "refactor", "challenge"];
+/** Shape rules for lesson Lab tasks; script/validate-labs.mjs additionally runs every solution. */
+function checkLabTasks(lessonId, tasks) {
+  if (!Array.isArray(tasks)) throw new Error(`${lessonId}: labTasks must be an array`);
+  const seen = new Set();
+  for (const task of tasks) {
+    const where = `${lessonId}: lab task ${task?.id}`;
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(task?.id ?? "")) throw new Error(`${where}: id must be lowercase letters, digits and hyphens`);
+    if (seen.has(task.id)) throw new Error(`${where}: duplicate id`);
+    seen.add(task.id);
+    if (!LAB_TASK_KINDS.includes(task.kind)) throw new Error(`${where}: unknown kind ${task.kind}`);
+    for (const key of ["title", "prompt", "starter", "solution", "expectedOutput"]) {
+      if (typeof task[key] !== "string" || (key !== "starter" && !task[key].trim())) throw new Error(`${where}: ${key} must be a string`);
+    }
+    if (!Array.isArray(task.hints) || !task.hints.length || task.hints.length > 10) throw new Error(`${where}: hints needs 1 to 10 entries`);
+    if (task.kind === "refactor" && !(task.requires?.length || task.forbids?.length)) throw new Error(`${where}: refactor needs requires or forbids`);
+    if (task.kind === "trace") {
+      const { columns, rows } = task.trace ?? {};
+      if (!Array.isArray(columns) || !columns.length || !Array.isArray(rows) || !rows.length || rows.some((row) => row.length !== columns.length)) {
+        throw new Error(`${where}: trace needs columns and equal-width rows`);
+      }
+    } else if (task.trace) throw new Error(`${where}: only trace tasks carry a trace`);
+  }
+}
+
 // End-of-lesson worked examples are authored across files keyed by lesson id.
 // The old reveal-answer question arrays are deliberately not bundled: every
 // learner exercise now goes through the real editor/checks pipeline.
@@ -231,9 +256,10 @@ for (const moduleFile of moduleFiles) {
   // m*.json holds module metadata and lesson order only; every lesson's
   // metadata, exercise and content come from content/lessons/<id>.json.
   const labs = doc.lessons.map((lessonId) => {
-    const { id, title, summary, minutes, exercise } = read("lessons", `${lessonId}.json`);
+    const { id, title, summary, minutes, exercise, labTasks } = read("lessons", `${lessonId}.json`);
     if (id !== lessonId) throw new Error(`content/lessons/${lessonId}.json has id ${id}`);
-    const lesson = { id, title, summary, minutes, ...(exercise ? { exercise } : {}) };
+    if (labTasks) checkLabTasks(lessonId, labTasks);
+    const lesson = { id, title, summary, minutes, ...(exercise ? { exercise } : {}), ...(labTasks?.length ? { labTasks } : {}) };
     const bank = read("quizzes", `${lesson.id}.json`);
     lessonIndex.push({ id: lesson.id, moduleId: doc.module.id, title: lesson.title });
     if (practicePacks[lesson.id] || relatedReferences.lessons[lesson.id]) {
@@ -367,6 +393,10 @@ const lessonExercises = modules.reduce(
     sum + module.lessons.filter((lesson) => lesson.exercise).length,
   0,
 );
+const labTaskTotal = modules.reduce(
+  (sum, module) => sum + module.lessons.reduce((n, lesson) => n + (lesson.labTasks?.length ?? 0), 0),
+  0,
+);
 const practiceLabs = modules.reduce(
   (sum, module) => sum + (module.practice?.labs.length ?? 0),
   0,
@@ -381,6 +411,7 @@ const stats = {
   ),
   lessonExercises,
   practiceLabs,
+  labTasks: labTaskTotal,
   exercises: lessonExercises + practiceLabs,
   minutes: modules.reduce(
     (sum, module) => sum + module.lessons.reduce((n, lesson) => n + (lesson.minutes ?? 0), 0),
@@ -406,8 +437,8 @@ const indexModules = modules.map((module) => ({
   ...module,
   lessons: module.lessons.map((lesson) => {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(lesson.id)) throw new Error(`Unsafe lesson id for a file name: ${lesson.id}`);
-    const { quiz, exercise, practice, enriched, extras, ...meta } = lesson;
-    writeFileSync(join(lessonsDir, `${lesson.id}.json`), `${JSON.stringify({ quiz, exercise, practice, enriched, extras })}\n`);
+    const { quiz, exercise, labTasks, practice, enriched, extras, ...meta } = lesson;
+    writeFileSync(join(lessonsDir, `${lesson.id}.json`), `${JSON.stringify({ quiz, exercise, labTasks, practice, enriched, extras })}\n`);
     loaders.push(`  "${lesson.id}": () => import("./lessons/${lesson.id}.json").then((m) => m.default as unknown as LessonBody),`);
     // Searchable text: the published lesson content the renderer shows.
     searchLessons.push({
@@ -425,7 +456,7 @@ const indexModules = modules.map((module) => ({
     });
     // Same digest assessment.ts used to compute at runtime over the full quiz; stored review rows match on it.
     const quizRevision = createHash("sha256").update(JSON.stringify(quiz)).digest("hex");
-    return { ...meta, hasExercise: Boolean(exercise), quizCount: quiz.length, quizRevision };
+    return { ...meta, hasExercise: Boolean(exercise), labKinds: (labTasks ?? []).map((task) => task.kind), quizCount: quiz.length, quizRevision };
   }),
 }));
 

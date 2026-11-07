@@ -392,5 +392,36 @@
     ]
   },
   "readingTime": 15,
-  "module": "data-structures"
+  "module": "data-structures",
+  "labTasks": [
+    {
+      "id": "append-vs-extend",
+      "kind": "predict",
+      "title": "Predict append",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it to compare.</p>",
+      "starter": "a = [1, 2]\na.append([3, 4])\nprint(len(a))\nprint(a)\n",
+      "solution": "a = [1, 2]\na.append([3, 4])\nprint(len(a))\nprint(a)\n",
+      "expectedOutput": "3\n[1, 2, [3, 4]]",
+      "hints": [
+        "append adds its argument as ONE item.",
+        "The new item is itself a list.",
+        "len counts items, not numbers inside them."
+      ]
+    },
+    {
+      "id": "off-by-one",
+      "kind": "fix",
+      "title": "Fix the off-by-one",
+      "prompt": "<p>The loop should print all three names but skips the first. Fix it so the output is <code>Ada</code>, <code>Linus</code>, <code>Grace</code> on separate lines.</p>",
+      "starter": "names = [\"Ada\", \"Linus\", \"Grace\"]\nfor i in range(1, len(names)):\n    print(names[i])\n",
+      "solution": "names = [\"Ada\", \"Linus\", \"Grace\"]\nfor i in range(len(names)):\n    print(names[i])\n",
+      "expectedOutput": "Ada\nLinus\nGrace",
+      "hints": [
+        "List positions start at 0.",
+        "Which number does range(1, ...) start from?",
+        "range(len(names)) starts at 0."
+      ],
+      "tests": "assert OUTPUT.strip() == \"Ada\\nLinus\\nGrace\", \"Print all three names, one per line.\"\n"
+    }
+  ]
 }
