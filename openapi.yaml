@@ -1472,6 +1472,11 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
+  name: checkLabTrace
+  arguments: (exerciseId, cells:string[][])
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
   name: revealFlashcardAnswer
   arguments: (questionId)
   transport: Next.js Server Action; no stable REST URL

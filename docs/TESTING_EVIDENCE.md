@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P6 Lab engine
+
+Run by Claude Code on `feat/p6-lab-engine` (worktree `py-labs-p6`), Windows, local only, Python 3.14.7. No hosted deployment.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 121 files, 1030 tests passed |
+| `pnpm test:security` | 23 files, 326 tests passed |
+| `pnpm test:integration` | 15 files, 131 tests passed |
+| `pnpm test:coverage:check` | gate passed across 109 modules |
+| `pnpm docs:validate` | OpenAPI valid |
+| `pnpm verify` | passed, including `validate-labs: 7 lab task(s)` |
+| `pnpm verify:client-secrets` | 1173 lesson secret strings absent from 64 shipped files |
+| `pnpm build` | compiled |
+
+Scope: not run here are `pnpm test:a11y`, `pnpm test:runner`, `pnpm build:cf`, `pnpm test:worker` and any browser check of the new Lab pages. The Lab UI (predict box, trace table, hub filter) is covered by type checking and the page smoke test only.
+
 ## Addendum, 2026-11-07 P5 XP ledger, award switch and seasons
 
 Run by Claude Code on `feat/p5-xp-seasons` (worktree `.claude/worktrees/p4-r3-shell`), Windows, local only. Migration 0030 applied to local SQLite and to workerd D1 through the integration suite. No hosted deployment, no hosted D1.

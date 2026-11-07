@@ -460,5 +460,22 @@
     "practice_tasks": []
   },
   "readingTime": 15,
-  "module": "dictionaries-sets"
+  "module": "dictionaries-sets",
+  "labTasks": [
+    {
+      "id": "word-count",
+      "kind": "challenge",
+      "title": "Count the words",
+      "prompt": "<p>Count how often each word appears in <code>words</code> and print one line per word in alphabetical order, formatted <code>word: count</code>.</p><p>Expected output:</p><pre><code>a: 3\nb: 2\nc: 1</code></pre>",
+      "starter": "words = [\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"]\n# Count the words, then print them in alphabetical order\n",
+      "solution": "words = [\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"]\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\nfor word in sorted(counts):\n    print(f\"{word}: {counts[word]}\")\n",
+      "expectedOutput": "a: 3\nb: 2\nc: 1",
+      "hints": [
+        "A dictionary can hold one counter per word.",
+        "counts.get(word, 0) + 1 handles a new word.",
+        "Loop over sorted(counts) to print in order."
+      ],
+      "tests": "assert OUTPUT.strip() == \"a: 3\\nb: 2\\nc: 1\", \"Print each word with its count, alphabetically.\"\n"
+    }
+  ]
 }
