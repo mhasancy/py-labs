@@ -184,6 +184,18 @@
   --text-md: 0.9375rem;
 }
 
+/*
+ * Motion tokens (Direction A, Terminal Native): crisp and fast, ease-out, no
+ * overshoot. Effects take their timing from these; reduced motion zeroes them
+ * below and the fx classes show their end state instantly.
+ */
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 160ms;
+  --motion-slow: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 @theme inline {
   /* No Tailwind default palette: only the tokens below exist. */
   --color-*: initial;
@@ -952,6 +964,117 @@
 /* =========================================================================
    Tech-Savvy Animations v2, premium, cohesive, site-wide
    ========================================================================= */
+
+/* ---- Interaction primitives (src/components/fx) ------------------------- */
+
+/* Pointer spotlight: glow plus a 1px border light at --mx/--my. Fine pointers only. */
+.fx-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.fx-spotlight::before,
+.fx-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--motion-ease);
+}
+.fx-spotlight::before {
+  z-index: -1;
+  background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 50%), var(--primary-subtle), transparent 70%);
+}
+.fx-spotlight::after {
+  padding: 1px;
+  background: radial-gradient(14rem circle at var(--mx, 50%) var(--my, 50%), var(--primary-border), transparent 70%);
+  -webkit-mask: linear-gradient(var(--foreground) 0 0) content-box, linear-gradient(var(--foreground) 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-spotlight:hover::before,
+  .fx-spotlight:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Click ripple from the press point; the wave is added and removed by useRipple. */
+.fx-ripple {
+  position: relative;
+  overflow: hidden;
+}
+.fx-ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: scale(0);
+  background: var(--primary-subtle);
+  animation: fx-ripple calc(var(--motion-slow) * 2) var(--motion-ease) forwards;
+}
+@keyframes fx-ripple {
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* Reveal: hidden only once script marks it pending, so content shows without JS. */
+.fx-reveal {
+  transition:
+    opacity var(--motion-slow) var(--motion-ease),
+    transform var(--motion-slow) var(--motion-ease);
+}
+.fx-reveal[data-revealed="false"] {
+  opacity: 0;
+  transform: translateY(0.5rem);
+}
+
+/* Result feedback: fail shakes the result (never the editor), pass pulses and draws a check. */
+.fx-shake {
+  animation: fx-shake calc(var(--motion-slow) * 1.5) var(--motion-ease);
+}
+@keyframes fx-shake {
+  20% { transform: translateX(-0.375rem); }
+  40% { transform: translateX(0.3rem); }
+  60% { transform: translateX(-0.2rem); }
+  80% { transform: translateX(0.125rem); }
+}
+.fx-pulse {
+  animation: fx-pulse calc(var(--motion-slow) * 3) var(--motion-ease);
+}
+@keyframes fx-pulse {
+  from { box-shadow: 0 0 0 0 var(--success-border); }
+  to { box-shadow: 0 0 0 0.875rem transparent; }
+}
+.fx-check-draw path {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: fx-check-draw calc(var(--motion-slow) * 2) var(--motion-ease) var(--motion-fast) forwards;
+}
+@keyframes fx-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Reduced motion: every fx effect shows its end state at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+  .fx-reveal[data-revealed="false"] {
+    opacity: 1;
+    transform: none;
+  }
+  .fx-check-draw path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .fx-ripple-wave,
+  .fx-shake,
+  .fx-pulse {
+    animation: none;
+  }
+}
 
 /* ---- Keyframes --------------------------------------------------------- */
 
