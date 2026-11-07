@@ -182,5 +182,128 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "chain-lists",
+      "kind": "write",
+      "title": "Chain two lists",
+      "prompt": "<p>Use <code>itertools.chain</code> to join <code>[1, 2]</code> and <code>[3, 4]</code>, then print the result as a list.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "import itertools\nprint(list(itertools.chain([1, 2], [3, 4])))\n",
+      "expectedOutput": "[1, 2, 3, 4]",
+      "hints": [
+        "import itertools first.",
+        "chain takes several iterables.",
+        "list(itertools.chain([1, 2], [3, 4]))"
+      ]
+    },
+    {
+      "id": "complete-islice",
+      "kind": "complete",
+      "title": "Complete the slice",
+      "prompt": "<p>Replace <code>___</code> with the function that takes the first 3 items of an iterator.</p>",
+      "starter": "import itertools\nprint(list(itertools.___(range(10), 3)))\n",
+      "solution": "import itertools\nprint(list(itertools.islice(range(10), 3)))\n",
+      "expectedOutput": "[0, 1, 2]",
+      "hints": [
+        "Normal slicing does not work on every iterator.",
+        "The name starts with i and ends with slice.",
+        "itertools.islice(range(10), 3)"
+      ]
+    },
+    {
+      "id": "fix-flatten",
+      "kind": "fix",
+      "title": "Fix the flatten",
+      "prompt": "<p>This should flatten the nested list into <code>[1, 2, 3]</code> but it keeps the inner lists. Fix the call.</p>",
+      "starter": "import itertools\nprint(list(itertools.chain([[1, 2], [3]])))\n",
+      "solution": "import itertools\nprint(list(itertools.chain.from_iterable([[1, 2], [3]])))\n",
+      "expectedOutput": "[1, 2, 3]",
+      "hints": [
+        "chain with one argument sees one iterable.",
+        "chain.from_iterable reads each inner list.",
+        "itertools.chain.from_iterable(...)"
+      ]
+    },
+    {
+      "id": "predict-itertools",
+      "kind": "predict",
+      "title": "Predict the tools",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "import itertools\nprint(list(itertools.islice(itertools.count(5), 3)))\nprint(list(itertools.accumulate([1, 2, 3])))\nprint(list(itertools.product(\"ab\", [1, 2])))\nprint(list(itertools.permutations([1, 2, 3], 2))[:2])\n",
+      "solution": "import itertools\nprint(list(itertools.islice(itertools.count(5), 3)))\nprint(list(itertools.accumulate([1, 2, 3])))\nprint(list(itertools.product(\"ab\", [1, 2])))\nprint(list(itertools.permutations([1, 2, 3], 2))[:2])\n",
+      "expectedOutput": "[5, 6, 7]\n[1, 3, 6]\n[('a', 1), ('a', 2), ('b', 1), ('b', 2)]\n[(1, 2), (1, 3)]",
+      "hints": [
+        "count(5) starts at 5 and never ends, islice stops it.",
+        "accumulate keeps a running total.",
+        "product pairs every item with every other item."
+      ]
+    },
+    {
+      "id": "trace-itertools",
+      "kind": "trace",
+      "title": "Trace the tools",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "import itertools\na = list(itertools.chain([1], [2]))\nb = list(itertools.accumulate(a))\nprint(b)\n",
+      "solution": "import itertools\na = list(itertools.chain([1], [2]))\nb = list(itertools.accumulate(a))\nprint(b)\n",
+      "expectedOutput": "[1, 3]",
+      "hints": [
+        "chain joins the two lists.",
+        "accumulate adds as it goes.",
+        "1, then 1 + 2."
+      ],
+      "trace": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          [
+            "[1, 2]",
+            "-"
+          ],
+          [
+            "[1, 2]",
+            "[1, 3]"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "loops-to-product",
+      "kind": "refactor",
+      "title": "Loops to product",
+      "prompt": "<p>Replace the two loops with <code>itertools.product</code>. The output stays the same and the code must not use <code>for</code> or <code>.append(</code>.</p>",
+      "starter": "pairs = []\nfor x in [1, 2]:\n    for y in \"ab\":\n        pairs.append((x, y))\nprint(pairs)\n",
+      "solution": "import itertools\npairs = list(itertools.product([1, 2], \"ab\"))\nprint(pairs)\n",
+      "expectedOutput": "[(1, 'a'), (1, 'b'), (2, 'a'), (2, 'b')]",
+      "hints": [
+        "product walks every combination.",
+        "It returns an iterator of tuples.",
+        "list(itertools.product([1, 2], \"ab\"))"
+      ],
+      "requires": [
+        "product("
+      ],
+      "forbids": [
+        "for ",
+        ".append("
+      ]
+    },
+    {
+      "id": "group-counts",
+      "kind": "challenge",
+      "title": "Count by letter",
+      "prompt": "<p>The words are sorted. Use <code>itertools.groupby</code> with the first letter as key and print each letter with how many words start with it, like <code>a 2</code>.</p>",
+      "starter": "import itertools\nwords = [\"apple\", \"avocado\", \"banana\", \"blueberry\", \"cherry\"]\n# Print each first letter and its word count\n",
+      "solution": "import itertools\nwords = [\"apple\", \"avocado\", \"banana\", \"blueberry\", \"cherry\"]\nfor letter, group in itertools.groupby(words, key=lambda w: w[0]):\n    print(letter, len(list(group)))\n",
+      "expectedOutput": "a 2\nb 2\nc 1",
+      "hints": [
+        "groupby groups neighbours that share a key.",
+        "key=lambda w: w[0]",
+        "A group is an iterator, wrap it in list() to count it."
+      ]
+    }
+  ]
 }

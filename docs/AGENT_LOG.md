@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: Python in Depth batch 1 (P10)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p10-depth-1, stacked on feat/p9-practical-1, worktree `py-labs-p10`.
+- **Goal:** Owner asked to start P10. Same scope as P9: batch 1 only, five Python in Depth lessons with Labs and all quiz kinds.
+- **Files changed:** `content/lessons/{iterators-generators,generator-expressions,generators-yield,itertools-tools,decorators}.json` (7 Lab tasks each), `content/quizzes/*` for the same lessons (q11 to q15 replaced), regenerated `src/content/*`, `tests/content-coverage.test.ts` (AUTHORED list), `docs/P10_DEPTH_TASKS.md` (new task list).
+- **Rationale:** Same pattern as P9 batch 1. Trace rows come from the validator's own `--print-trace`. No Lab starter can loop forever (no bare `cycle` or `count` printed).
+- **Risks:** Python in Depth stays `released: false`. Labs were validated on CPython only, not in the browser Pyodide runner. Not pushed, no PR.
+- **Rollback:** `git revert` the P10 batch 1 commit, then `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum 2026-11-07 P10 Python in Depth batch 1.
+
 ## 2026-11-07: Practical Python batch 1 (P9)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p9-practical-1, stacked on feat/p8-retire-legacy (PR #39), worktree `py-labs-p9`.

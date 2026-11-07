@@ -181,5 +181,128 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "count-up",
+      "kind": "write",
+      "title": "Count up",
+      "prompt": "<p>Write a generator function <code>count_up(n)</code> that yields 1 up to <code>n</code>. Print <code>list(count_up(3))</code>.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "def count_up(n):\n    for i in range(1, n + 1):\n        yield i\n\nprint(list(count_up(3)))\n",
+      "expectedOutput": "[1, 2, 3]",
+      "hints": [
+        "yield hands out one value and pauses.",
+        "Loop from 1 to n and yield each number.",
+        "range(1, n + 1)"
+      ]
+    },
+    {
+      "id": "complete-yield",
+      "kind": "complete",
+      "title": "Complete the keyword",
+      "prompt": "<p>Replace <code>___</code> with the keyword that turns this function into a generator.</p>",
+      "starter": "def evens(limit):\n    for n in range(limit):\n        if n % 2 == 0:\n            ___ n\n\nprint(list(evens(7)))\n",
+      "solution": "def evens(limit):\n    for n in range(limit):\n        if n % 2 == 0:\n            yield n\n\nprint(list(evens(7)))\n",
+      "expectedOutput": "[0, 2, 4, 6]",
+      "hints": [
+        "One keyword pauses and hands out a value.",
+        "It is not return.",
+        "yield n"
+      ]
+    },
+    {
+      "id": "fix-return",
+      "kind": "fix",
+      "title": "Fix the return",
+      "prompt": "<p>This should produce the squares one at a time, but <code>return</code> ends the function on the first pass. Fix it.</p>",
+      "starter": "def squares(n):\n    for i in range(n):\n        return i * i\n\nprint(list(squares(3)))\n",
+      "solution": "def squares(n):\n    for i in range(n):\n        yield i * i\n\nprint(list(squares(3)))\n",
+      "expectedOutput": "[0, 1, 4]",
+      "hints": [
+        "return leaves the function for good.",
+        "yield pauses and can resume.",
+        "yield i * i"
+      ]
+    },
+    {
+      "id": "predict-order",
+      "kind": "predict",
+      "title": "Predict the order",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "def gen():\n    print(\"start\")\n    yield 1\n    print(\"middle\")\n    yield 2\n\ng = gen()\nprint(\"created\")\nprint(next(g))\nprint(next(g))\n",
+      "solution": "def gen():\n    print(\"start\")\n    yield 1\n    print(\"middle\")\n    yield 2\n\ng = gen()\nprint(\"created\")\nprint(next(g))\nprint(next(g))\n",
+      "expectedOutput": "created\nstart\n1\nmiddle\n2",
+      "hints": [
+        "Creating a generator runs none of its body.",
+        "The body runs only up to the next yield.",
+        "Each next resumes where it paused."
+      ]
+    },
+    {
+      "id": "trace-yield",
+      "kind": "trace",
+      "title": "Trace the yields",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "def two():\n    yield 10\n    yield 20\n\ng = two()\na = next(g)\nb = next(g)\nprint(a + b)\n",
+      "solution": "def two():\n    yield 10\n    yield 20\n\ng = two()\na = next(g)\nb = next(g)\nprint(a + b)\n",
+      "expectedOutput": "30",
+      "hints": [
+        "The first next gives 10.",
+        "The second next gives 20.",
+        "10 + 20 is 30."
+      ],
+      "trace": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          [
+            "10",
+            "-"
+          ],
+          [
+            "10",
+            "20"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "list-to-gen",
+      "kind": "refactor",
+      "title": "List to generator",
+      "prompt": "<p>Turn the function into a generator with <code>yield</code>. The output stays the same and the function must not build a list with <code>.append(</code>.</p>",
+      "starter": "def squares(n):\n    result = []\n    for i in range(n):\n        result.append(i * i)\n    return result\n\nprint(list(squares(4)))\n",
+      "solution": "def squares(n):\n    for i in range(n):\n        yield i * i\n\nprint(list(squares(4)))\n",
+      "expectedOutput": "[0, 1, 4, 9]",
+      "hints": [
+        "Yield each square as soon as it is ready.",
+        "The result list is no longer needed.",
+        "yield i * i"
+      ],
+      "requires": [
+        "yield"
+      ],
+      "forbids": [
+        ".append(",
+        "result"
+      ]
+    },
+    {
+      "id": "yield-from",
+      "kind": "challenge",
+      "title": "Join two streams",
+      "prompt": "<p>Write a generator <code>both(a, b)</code> that yields every item of <code>a</code> and then every item of <code>b</code> using <code>yield from</code>. Print <code>list(both([1, 2], [3]))</code>.</p>",
+      "starter": "# Write both(a, b), then print list(both([1, 2], [3]))\n",
+      "solution": "def both(a, b):\n    yield from a\n    yield from b\n\nprint(list(both([1, 2], [3])))\n",
+      "expectedOutput": "[1, 2, 3]",
+      "hints": [
+        "yield from hands out every item of another iterable.",
+        "Use it twice.",
+        "yield from a"
+      ]
+    }
+  ]
 }

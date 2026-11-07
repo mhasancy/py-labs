@@ -143,73 +143,83 @@
     },
     {
       "id": "generator-expressions-q11",
-      "q": "How can you safely retrieve the next value from a generator 'g' without raising StopIteration if it is exhausted?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>(n for n in range(3))</code> builds the whole list in memory first.",
+      "explain": "A generator expression makes values one at a time, only when asked.",
       "options": [
-        "g.peek()",
-        "next(g, default_value)",
-        "g.get_next()",
-        "iter(g).fallback(default_value)"
+        "True",
+        "False"
       ],
-      "answer": 1,
-      "explain": "The next() built-in accepts an optional second argument: next(iterator, default), returning default instead of raising StopIteration.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "generator-expressions-q12",
-      "q": "What is the result of evaluating iter(g) is g for a generator expression g?",
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which expressions create a generator?",
+      "explain": "Square brackets build a list and tuple() builds a tuple. Round brackets around a for clause make a generator.",
       "options": [
-        "True, because generator objects implement __iter__() by returning themselves",
-        "False, because iter() creates a new wrapper iterator object",
-        "TypeError, because generators cannot be passed to iter()",
-        "None"
+        "(n for n in range(3))",
+        "[n for n in range(3)]",
+        "(c.upper() for c in 'ab')",
+        "tuple(n for n in range(3))"
       ],
-      "answer": 0,
-      "explain": "Generators in Python are their own iterators; calling iter(g) returns g directly.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "answers": [
+        0,
+        2
+      ]
     },
     {
       "id": "generator-expressions-q13",
-      "q": "What is the memory complexity of a generator expression over an iterable with N elements?",
-      "options": [
-        "O(N)",
-        "O(log N)",
-        "O(1)",
-        "O(N^2)"
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the gap so the program prints 2.",
+      "explain": "The filter if n % 2 == 0 keeps 0 and 2, which add to 2.",
+      "code": "print(sum(n for n in range(4) ___ n % 2 == 0))",
+      "accept": [
+        "if"
       ],
-      "answer": 2,
-      "explain": "Generators evaluate elements lazily on demand and consume O(1) constant memory regardless of N.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "expectedOutput": "2"
     },
     {
       "id": "generator-expressions-q14",
-      "q": "Which pair of dunder methods does a generator object implement to satisfy the Python iterator protocol?",
-      "options": [
-        "__iter__() and __next__()",
-        "__getitem__() and __len__()",
-        "__call__() and __yield__()",
-        "__enter__() and __exit__()"
-      ],
-      "answer": 0,
-      "explain": "Python's iterator protocol requires __iter__() to return the iterator itself and __next__() to yield successive elements or raise StopIteration.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 0 [2, 4].",
+      "explain": "Make the generator, take one value, collect the rest, then print.",
+      "lines": [
+        "gen = (n * 2 for n in range(3))",
+        "first = next(gen)",
+        "rest = list(gen)",
+        "print(first, rest)"
+      ],
+      "expectedOutput": "0 [2, 4]"
     },
     {
       "id": "generator-expressions-q15",
-      "q": "What does this code print?<pre>g = (x for x in [1, 2, 3])\nprint(sum(g), sum(g))</pre>",
-      "options": [
-        "6 6",
-        "6 0",
-        "6 None",
-        "Error: generator already consumed"
-      ],
-      "answer": 1,
-      "explain": "The first sum(g) fully exhausts the generator, returning 6. The second sum(g) over the exhausted generator returns 0.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "sum, max and any read a generator lazily, and list collects it.",
+      "pairs": [
+        {
+          "snippet": "print(sum(n for n in range(4)))",
+          "output": "6"
+        },
+        {
+          "snippet": "print(max(len(w) for w in ['a', 'abc']))",
+          "output": "3"
+        },
+        {
+          "snippet": "print(list(c for c in 'ab'))",
+          "output": "['a', 'b']"
+        },
+        {
+          "snippet": "print(any(n > 2 for n in [1, 2]))",
+          "output": "False"
+        }
+      ]
     }
   ]
 }
