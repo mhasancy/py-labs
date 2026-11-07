@@ -4,7 +4,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { beforeAll, afterAll, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../script/migrations";
-import { MODULES, MODULE_EXAM_SIZE } from "../src/content";
+import { MODULES, MODULE_EXAM_SIZE, isChoiceQuestion } from "../src/content";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 import { optionId } from "../src/lib/assessment-contract";
 import type { QuizQuestion } from "../src/content";
@@ -170,7 +170,7 @@ describe("practice and review integrity",()=>{
  it("queues stable missed IDs atomically and rejects review replays and revision tampering",async()=>{
   const issued=await assessment.createQuizAttempt(7,"lesson",first.id);
   await assessment.finalizeQuizAttempt(7,{attemptId:issued.attemptId,selections:[]});
-  const cards=await assessment.dueAssessmentReviews(7);expect(cards).toHaveLength(first.quiz.length);
+  const cards=await assessment.dueAssessmentReviews(7);expect(cards).toHaveLength(first.quiz.filter(isChoiceQuestion).length);
   const card=cards[0],q=first.quiz.find(q=>q.id===card.questionId)! as {id:string;answer:number};
   const input={id:card.id,questionId:card.questionId,chosenOptionId:optionId(q.id,q.answer),revision:card.revision,curriculumRevision:card.curriculumRevision};
   await expect(assessment.finalizeReview(8,input)).rejects.toThrow("no longer due");

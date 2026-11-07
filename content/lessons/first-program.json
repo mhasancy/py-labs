@@ -393,5 +393,127 @@
     ]
   },
   "readingTime": 15,
-  "module": "basics"
+  "module": "basics",
+  "labTasks": [
+    {
+      "id": "two-lines",
+      "kind": "write",
+      "title": "Two lines",
+      "prompt": "<p>Print <code>Line one</code> and then <code>Line two</code> on separate lines.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "print(\"Line one\")\nprint(\"Line two\")\n",
+      "expectedOutput": "Line one\nLine two",
+      "hints": [
+        "Each print starts a new line.",
+        "Use two print calls.",
+        "print(\"Line one\") then print(\"Line two\")"
+      ]
+    },
+    {
+      "id": "fill-comment",
+      "kind": "complete",
+      "title": "Complete the comment",
+      "prompt": "<p>A comment starts with a symbol and Python ignores it. Replace <code>___</code> so the program prints <code>ok</code>.</p>",
+      "starter": "___ this line is ignored\nprint(\"ok\")\n",
+      "solution": "# this line is ignored\nprint(\"ok\")\n",
+      "expectedOutput": "ok",
+      "hints": [
+        "Comments begin with one character.",
+        "It is the hash sign.",
+        "# this line is ignored"
+      ]
+    },
+    {
+      "id": "fix-quotes",
+      "kind": "fix",
+      "title": "Fix the quotes",
+      "prompt": "<p>The text starts with one kind of quote and ends with another. Fix it so the program prints <code>Good job</code>.</p>",
+      "starter": "print(\"Good job')\n",
+      "solution": "print(\"Good job\")\n",
+      "expectedOutput": "Good job",
+      "hints": [
+        "A string must end with the quote it started with.",
+        "Use two double quotes or two single quotes.",
+        "print(\"Good job\")"
+      ]
+    },
+    {
+      "id": "predict-comment",
+      "kind": "predict",
+      "title": "What runs",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "print(\"a\")\n# print(\"b\")\nprint(\"c\")\n",
+      "solution": "print(\"a\")\n# print(\"b\")\nprint(\"c\")\n",
+      "expectedOutput": "a\nc",
+      "hints": [
+        "A comment is skipped.",
+        "The second line starts with #.",
+        "Only the first and third lines run."
+      ]
+    },
+    {
+      "id": "count-up",
+      "kind": "trace",
+      "title": "Trace the counter",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "n = 1\nn = n + 1\nn = n * 3\nprint(n)\n",
+      "solution": "n = 1\nn = n + 1\nn = n * 3\nprint(n)\n",
+      "expectedOutput": "6",
+      "hints": [
+        "n starts at 1.",
+        "Then it grows by one.",
+        "Then it is tripled."
+      ],
+      "trace": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            "2"
+          ],
+          [
+            "6"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "f-string",
+      "kind": "refactor",
+      "title": "Use an f-string",
+      "prompt": "<p>This program joins pieces with commas. Rewrite the print to use an f-string so the output stays the same.</p>",
+      "starter": "name = \"Ada\"\nprint(\"Hello,\", name + \"!\")\n",
+      "solution": "name = \"Ada\"\nprint(f\"Hello, {name}!\")\n",
+      "expectedOutput": "Hello, Ada!",
+      "hints": [
+        "An f-string starts with f before the quote.",
+        "Put the variable in curly braces.",
+        "print(f\"Hello, {name}!\")"
+      ],
+      "requires": [
+        "f\""
+      ],
+      "forbids": [
+        "name +"
+      ]
+    },
+    {
+      "id": "greeting-card",
+      "kind": "challenge",
+      "title": "Greeting card",
+      "prompt": "<p>Using the two variables, print <code>Dear Grace,</code> on one line and <code>Happy birthday! You are 36.</code> on the next.</p>",
+      "starter": "name = \"Grace\"\nage = 36\n# Print the two lines\n",
+      "solution": "name = \"Grace\"\nage = 36\nprint(f\"Dear {name},\")\nprint(f\"Happy birthday! You are {age}.\")\n",
+      "expectedOutput": "Dear Grace,\nHappy birthday! You are 36.",
+      "hints": [
+        "Use two prints.",
+        "f-strings can hold numbers too.",
+        "print(f\"Dear {name},\")"
+      ]
+    }
+  ]
 }
