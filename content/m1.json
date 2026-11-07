@@ -1,6 +1,7 @@
 {
   "module": {
     "id": "basics",
+    "course": "python-from-scratch-v1",
     "title": "Python Basics",
     "blurb": "Start writing and running clear Python programs with confidence."
   },

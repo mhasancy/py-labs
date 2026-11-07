@@ -37,6 +37,8 @@ import {
 } from "@/lib/xp/service";
 import { exerciseDifficulty, findExercise, labModule } from "@/lib/exercise-projection";
 import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
+import { COURSE_LOCKED_MESSAGE } from "@/lib/courses";
+import { courseUnlocked } from "@/db/queries/certificates";
 import {
   ONE_TIME_REWARDS,
   type OneTimeRewardKey,
@@ -78,6 +80,11 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     // A module lab stays locked until that module's lessons and lesson quizzes
     // are done; the pages only hide it, so the rule is enforced here too.
     const lockedBy = typeof raw.lessonId === "string" ? labModule(raw.lessonId) : undefined;
+    // The owning course must be unlocked on primary before any Lab is served or graded.
+    const courseId = (lockedBy ?? (typeof raw.lessonId === "string" ? moduleForLesson(raw.lessonId) : undefined))?.course;
+    if (courseId && !await courseUnlocked(me.id, courseId)) {
+      return { ok: false, message: COURSE_LOCKED_MESSAGE };
+    }
     if (lockedBy && !await lessonsAndQuizzesComplete(me.id, lockedBy.lessons.map((lesson) => lesson.id))) {
       return { ok: false, message: LAB_LOCKED_MESSAGE };
     }

@@ -1,0 +1,36 @@
+{
+  "courses": [
+    {
+      "id": "python-from-scratch-v1",
+      "name": "PyLabs | Python from scratch",
+      "badge": "Legacy",
+      "prerequisite": null,
+      "released": true,
+      "legacy": true
+    },
+    {
+      "id": "python-foundations-v1",
+      "name": "Python Foundations",
+      "badge": "Beginner",
+      "prerequisite": null,
+      "released": false,
+      "legacy": false
+    },
+    {
+      "id": "practical-python-v1",
+      "name": "Practical Python",
+      "badge": "Intermediate",
+      "prerequisite": "python-foundations-v1",
+      "released": false,
+      "legacy": false
+    },
+    {
+      "id": "python-in-depth-v1",
+      "name": "Python in Depth",
+      "badge": "Advanced",
+      "prerequisite": "practical-python-v1",
+      "released": false,
+      "legacy": false
+    }
+  ]
+}

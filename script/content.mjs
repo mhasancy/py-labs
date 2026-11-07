@@ -215,8 +215,18 @@ const moduleFiles = readdirSync(contentDir)
   .filter((file) => /^m\d+\.json$/.test(file))
   .sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)));
 
+// Course ids are permanent once a certificate is issued: never rename or reuse one.
+const { courses } = read("courses.json");
+const courseIds = new Set(courses.map((course) => course.id));
+if (courseIds.size !== courses.length) throw new Error("Duplicate course id in content/courses.json");
+for (const course of courses) {
+  if (course.prerequisite !== null && !courseIds.has(course.prerequisite)) throw new Error(`Unknown prerequisite for course ${course.id}`);
+}
+if (courses.filter((course) => course.legacy).length !== 1) throw new Error("content/courses.json needs exactly one legacy course");
+
 for (const moduleFile of moduleFiles) {
   const doc = read(moduleFile);
+  if (!courseIds.has(doc.module.course)) throw new Error(`${moduleFile}: module.course must be a course id from content/courses.json`);
   // m*.json holds module metadata and lesson order only; every lesson's
   // metadata, exercise and content come from content/lessons/<id>.json.
   const labs = doc.lessons.map((lessonId) => {
@@ -421,7 +431,7 @@ const indexModules = modules.map((module) => ({
 mkdirSync(outDir, { recursive: true });
 writeFileSync(
   outFile,
-  `${JSON.stringify({ modules: indexModules, cheatsheets, reference, stats }, null, 0)}\n`,
+  `${JSON.stringify({ courses, modules: indexModules, cheatsheets, reference, stats }, null, 0)}\n`,
 );
 writeFileSync(join(outDir, "search-lessons.json"), `${JSON.stringify(searchLessons)}\n`);
 writeFileSync(
