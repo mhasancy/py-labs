@@ -463,6 +463,120 @@
   "module": "dictionaries-sets",
   "labTasks": [
     {
+      "id": "build-dict",
+      "kind": "write",
+      "title": "Build a dictionary",
+      "prompt": "<p>Create <code>{\"a\": 1}</code>, add the key <code>\"b\"</code> with value 2, and print the dictionary.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "d = {\"a\": 1}\nd[\"b\"] = 2\nprint(d)\n",
+      "expectedOutput": "{'a': 1, 'b': 2}",
+      "hints": [
+        "Assign to a new key to add it.",
+        "d[\"b\"] = 2",
+        "print(d)"
+      ]
+    },
+    {
+      "id": "complete-get",
+      "kind": "complete",
+      "title": "Complete the lookup",
+      "prompt": "<p>Replace <code>___</code> so a missing key gives <code>0</code> instead of an error.</p>",
+      "starter": "d = {\"x\": 1}\nprint(d.___(\"y\", 0))\n",
+      "solution": "d = {\"x\": 1}\nprint(d.get(\"y\", 0))\n",
+      "expectedOutput": "0",
+      "hints": [
+        "Which method takes a default?",
+        "It does not raise KeyError.",
+        "d.get(\"y\", 0)"
+      ]
+    },
+    {
+      "id": "fix-keyerror",
+      "kind": "fix",
+      "title": "Fix the KeyError",
+      "prompt": "<p>The key <code>b</code> is missing, so this crashes. Look it up so a missing key gives <code>0</code>.</p>",
+      "starter": "d = {\"a\": 1}\nprint(d[\"b\"])\n",
+      "solution": "d = {\"a\": 1}\nprint(d.get(\"b\", 0))\n",
+      "expectedOutput": "0",
+      "hints": [
+        "[] raises KeyError for a missing key.",
+        "get returns a default.",
+        "d.get(\"b\", 0)"
+      ]
+    },
+    {
+      "id": "predict-dict",
+      "kind": "predict",
+      "title": "Predict the dictionary",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "d = {\"a\": 1, \"b\": 2}\nd[\"c\"] = 3\nd[\"a\"] = 10\nprint(d)\nprint(list(d.keys()))\nprint(sum(d.values()))\nprint(\"b\" in d)\ndel d[\"b\"]\nprint(len(d))\n",
+      "solution": "d = {\"a\": 1, \"b\": 2}\nd[\"c\"] = 3\nd[\"a\"] = 10\nprint(d)\nprint(list(d.keys()))\nprint(sum(d.values()))\nprint(\"b\" in d)\ndel d[\"b\"]\nprint(len(d))\n",
+      "expectedOutput": "{'a': 10, 'b': 2, 'c': 3}\n['a', 'b', 'c']\n15\nTrue\n2",
+      "hints": [
+        "Assigning to an existing key replaces the value.",
+        "Keys keep the order they were added.",
+        "in checks the keys."
+      ]
+    },
+    {
+      "id": "trace-dict",
+      "kind": "trace",
+      "title": "Trace the dictionary",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "d = {}\nd[\"x\"] = 1\nd[\"y\"] = 2\nn = len(d)\nprint(n)\n",
+      "solution": "d = {}\nd[\"x\"] = 1\nd[\"y\"] = 2\nn = len(d)\nprint(n)\n",
+      "expectedOutput": "2",
+      "hints": [
+        "d starts empty.",
+        "Each assignment adds a key.",
+        "len counts the keys."
+      ],
+      "trace": {
+        "columns": [
+          "d",
+          "n"
+        ],
+        "rows": [
+          [
+            "{}",
+            "-"
+          ],
+          [
+            "{'x': 1}",
+            "-"
+          ],
+          [
+            "{'x': 1, 'y': 2}",
+            "-"
+          ],
+          [
+            "{'x': 1, 'y': 2}",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "count-with-get",
+      "kind": "refactor",
+      "title": "Use get",
+      "prompt": "<p>Count the word with <code>.get(</code> instead of the <code>if</code>/<code>else</code>. The output stays the same and the code must not use <code>else</code>.</p>",
+      "starter": "counts = {}\nword = \"a\"\nif word in counts:\n    counts[word] = counts[word] + 1\nelse:\n    counts[word] = 1\nprint(counts)\n",
+      "solution": "counts = {}\nword = \"a\"\ncounts[word] = counts.get(word, 0) + 1\nprint(counts)\n",
+      "expectedOutput": "{'a': 1}",
+      "hints": [
+        "get can supply a starting 0.",
+        "counts.get(word, 0) + 1",
+        "Assign it back to the key."
+      ],
+      "requires": [
+        ".get("
+      ],
+      "forbids": [
+        "else"
+      ]
+    },
+    {
       "id": "word-count",
       "kind": "challenge",
       "title": "Count the words",

@@ -143,73 +143,83 @@
     },
     {
       "id": "while-break-continue-q11",
-      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>continue</code> ends the whole loop.",
+      "explain": "continue skips to the next round. break ends the loop.",
       "options": [
-        "Valid conceptual rule for while-break-continue (Option A)",
-        "Alternative rule for while-break-continue (Option B)",
-        "Secondary property of while-break-continue (Option C)",
-        "Standard behavior in while-break-continue (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "while-break-continue-q12",
-      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
-      "options": [
-        "Valid conceptual rule for while-break-continue (Option A)",
-        "Alternative rule for while-break-continue (Option B)",
-        "Secondary property of while-break-continue (Option C)",
-        "Standard behavior in while-break-continue (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which of these can stop a <code>while</code> loop?",
+      "explain": "The condition turning false, a break, and an uncaught error all end it. continue does not.",
+      "options": [
+        "the condition becomes False",
+        "break",
+        "continue",
+        "an uncaught exception"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ]
     },
     {
       "id": "while-break-continue-q13",
-      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
-      "options": [
-        "Valid conceptual rule for while-break-continue (Option A)",
-        "Alternative rule for while-break-continue (Option B)",
-        "Secondary property of while-break-continue (Option C)",
-        "Standard behavior in while-break-continue (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints 0, 1 and 2.",
+      "explain": "Loop while i is below 3 and add 1 each round.",
+      "code": "i = 0\nwhile i ___ 3:\n    print(i)\n    i += 1",
+      "accept": [
+        "<"
+      ],
+      "expectedOutput": "0\n1\n2"
     },
     {
       "id": "while-break-continue-q14",
-      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
-      "options": [
-        "Valid conceptual rule for while-break-continue (Option A)",
-        "Alternative rule for while-break-continue (Option B)",
-        "Secondary property of while-break-continue (Option C)",
-        "Standard behavior in while-break-continue (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 3.",
+      "explain": "Start the counter, loop while it is small, add 1, then print.",
+      "lines": [
+        "n = 0",
+        "while n < 3: n += 1",
+        "print(n)"
+      ],
+      "expectedOutput": "3"
     },
     {
       "id": "while-break-continue-q15",
-      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
-      "options": [
-        "Valid conceptual rule for while-break-continue (Option A)",
-        "Alternative rule for while-break-continue (Option B)",
-        "Secondary property of while-break-continue (Option C)",
-        "Standard behavior in while-break-continue (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "continue skips an item, break stops at the first match, and range can count down.",
+      "pairs": [
+        {
+          "snippet": "print(sum(i for i in range(5) if i != 2))",
+          "output": "8"
+        },
+        {
+          "snippet": "print(next(i for i in range(10) if i * i > 20))",
+          "output": "5"
+        },
+        {
+          "snippet": "print(list(range(3, 0, -1)))",
+          "output": "[3, 2, 1]"
+        },
+        {
+          "snippet": "print([i for i in range(6) if i % 2][0])",
+          "output": "1"
+        }
+      ]
     }
   ]
 }

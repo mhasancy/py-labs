@@ -143,73 +143,83 @@
     },
     {
       "id": "function-arguments-q11",
-      "q": "Which statement best characterizes the core invariant of Function Arguments?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a default value is evaluated again on every call.",
+      "explain": "It is evaluated once, when def runs. That is why a mutable default is shared.",
       "options": [
-        "Valid conceptual rule for function-arguments (Option A)",
-        "Alternative rule for function-arguments (Option B)",
-        "Secondary property of function-arguments (Option C)",
-        "Standard behavior in function-arguments (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "function-arguments-q12",
-      "q": "Which statement best characterizes the core invariant of Function Arguments?",
-      "options": [
-        "Valid conceptual rule for function-arguments (Option A)",
-        "Alternative rule for function-arguments (Option B)",
-        "Secondary property of function-arguments (Option C)",
-        "Standard behavior in function-arguments (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which calls are valid for <code>def f(a, b=2)</code>?",
+      "explain": "a is required. b is optional and can be given by position or by name.",
+      "options": [
+        "f(1)",
+        "f(1, 3)",
+        "f(b=3, a=1)",
+        "f()"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ]
     },
     {
       "id": "function-arguments-q13",
-      "q": "Which statement best characterizes the core invariant of Function Arguments?",
-      "options": [
-        "Valid conceptual rule for function-arguments (Option A)",
-        "Alternative rule for function-arguments (Option B)",
-        "Secondary property of function-arguments (Option C)",
-        "Standard behavior in function-arguments (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints 4.",
+      "explain": "A keyword argument names the parameter it sets.",
+      "code": "def f(a, b=2):\n    return a - b\n\nprint(f(5, ___=1))",
+      "accept": [
+        "b"
+      ],
+      "expectedOutput": "4"
     },
     {
       "id": "function-arguments-q14",
-      "q": "Which statement best characterizes the core invariant of Function Arguments?",
-      "options": [
-        "Valid conceptual rule for function-arguments (Option A)",
-        "Alternative rule for function-arguments (Option B)",
-        "Secondary property of function-arguments (Option C)",
-        "Standard behavior in function-arguments (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 11 and then 3.",
+      "explain": "Define the function, call it with the default, then with both values.",
+      "lines": [
+        "def add(a, b=10): return a + b",
+        "print(add(1))",
+        "print(add(1, 2))"
+      ],
+      "expectedOutput": "11\n3"
     },
     {
       "id": "function-arguments-q15",
-      "q": "Which statement best characterizes the core invariant of Function Arguments?",
-      "options": [
-        "Valid conceptual rule for function-arguments (Option A)",
-        "Alternative rule for function-arguments (Option B)",
-        "Secondary property of function-arguments (Option C)",
-        "Standard behavior in function-arguments (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "* unpacks a list into arguments, and builtins take keyword arguments too.",
+      "pairs": [
+        {
+          "snippet": "print(max(*[1, 5, 3]))",
+          "output": "5"
+        },
+        {
+          "snippet": "print(sorted([3, 1, 2], reverse=True))",
+          "output": "[3, 2, 1]"
+        },
+        {
+          "snippet": "print(print.__name__)",
+          "output": "print"
+        },
+        {
+          "snippet": "print(int('11', base=2))",
+          "output": "3"
+        }
+      ]
     }
   ]
 }

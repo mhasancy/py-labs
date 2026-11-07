@@ -143,73 +143,84 @@
     },
     {
       "id": "dictionaries-q11",
-      "q": "Which statement best characterizes the core invariant of Dictionaries & Key-Value Stores?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: every key in a dictionary is unique.",
+      "explain": "Assigning to an existing key replaces its value.",
       "options": [
-        "Valid conceptual rule for dictionaries (Option A)",
-        "Alternative rule for dictionaries (Option B)",
-        "Secondary property of dictionaries (Option C)",
-        "Standard behavior in dictionaries (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 0
     },
     {
       "id": "dictionaries-q12",
-      "q": "Which statement best characterizes the core invariant of Dictionaries & Key-Value Stores?",
-      "options": [
-        "Valid conceptual rule for dictionaries (Option A)",
-        "Alternative rule for dictionaries (Option B)",
-        "Secondary property of dictionaries (Option C)",
-        "Standard behavior in dictionaries (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which values can be a dictionary key?",
+      "explain": "Keys must be hashable, so immutable. A list is not.",
+      "options": [
+        "'name'",
+        "42",
+        "(1, 2)",
+        "[1, 2]"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ]
     },
     {
       "id": "dictionaries-q13",
-      "q": "Which statement best characterizes the core invariant of Dictionaries & Key-Value Stores?",
-      "options": [
-        "Valid conceptual rule for dictionaries (Option A)",
-        "Alternative rule for dictionaries (Option B)",
-        "Secondary property of dictionaries (Option C)",
-        "Standard behavior in dictionaries (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints a 1.",
+      "explain": "items gives the key and value pairs.",
+      "code": "d = {\"a\": 1}\nfor k, v in d.___():\n    print(k, v)",
+      "accept": [
+        "items"
+      ],
+      "expectedOutput": "a 1"
     },
     {
       "id": "dictionaries-q14",
-      "q": "Which statement best characterizes the core invariant of Dictionaries & Key-Value Stores?",
-      "options": [
-        "Valid conceptual rule for dictionaries (Option A)",
-        "Alternative rule for dictionaries (Option B)",
-        "Secondary property of dictionaries (Option C)",
-        "Standard behavior in dictionaries (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints {'x': 2}.",
+      "explain": "Make the dictionary, add the key, raise it, then print.",
+      "lines": [
+        "d = {}",
+        "d['x'] = 1",
+        "d['x'] += 1",
+        "print(d)"
+      ],
+      "expectedOutput": "{'x': 2}"
     },
     {
       "id": "dictionaries-q15",
-      "q": "Which statement best characterizes the core invariant of Dictionaries & Key-Value Stores?",
-      "options": [
-        "Valid conceptual rule for dictionaries (Option A)",
-        "Alternative rule for dictionaries (Option B)",
-        "Secondary property of dictionaries (Option C)",
-        "Standard behavior in dictionaries (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "get supplies a default, list gives the keys, pop returns the removed value, and a repeated key keeps one entry.",
+      "pairs": [
+        {
+          "snippet": "print({'a': 1}.get('b', 0))",
+          "output": "0"
+        },
+        {
+          "snippet": "print(list({'a': 1, 'b': 2}))",
+          "output": "['a', 'b']"
+        },
+        {
+          "snippet": "print({'a': 1, 'b': 2}.pop('a'))",
+          "output": "1"
+        },
+        {
+          "snippet": "print(len({'a': 1, 'b': 2, 'a': 3}))",
+          "output": "2"
+        }
+      ]
     }
   ]
 }

@@ -387,5 +387,131 @@
     ]
   },
   "readingTime": 15,
-  "module": "flow"
+  "module": "flow",
+  "labTasks": [
+    {
+      "id": "fstring-greeting",
+      "kind": "write",
+      "title": "Format a line",
+      "prompt": "<p>Print <code>Ada is 36 years old</code> using an f-string and the two variables.</p>",
+      "starter": "name = \"Ada\"\nage = 36\n# Print the sentence\n",
+      "solution": "name = \"Ada\"\nage = 36\nprint(f\"{name} is {age} years old\")\n",
+      "expectedOutput": "Ada is 36 years old",
+      "hints": [
+        "An f-string starts with f before the quote.",
+        "Put variables inside curly brackets.",
+        "f\"{name} is {age} years old\""
+      ]
+    },
+    {
+      "id": "complete-format",
+      "kind": "complete",
+      "title": "Complete the format",
+      "prompt": "<p>Replace <code>___</code> so the price prints with exactly two decimals.</p>",
+      "starter": "price = 4.5\nprint(f\"{price:.___f}\")\n",
+      "solution": "price = 4.5\nprint(f\"{price:.2f}\")\n",
+      "expectedOutput": "4.50",
+      "hints": [
+        ".2f means two decimals.",
+        "Put the number of decimals before the f.",
+        ".2f"
+      ]
+    },
+    {
+      "id": "fix-concat",
+      "kind": "fix",
+      "title": "Fix the join",
+      "prompt": "<p>This crashes because a string and a number cannot be added. Fix it so it prints <code>Total: 5</code>.</p>",
+      "starter": "print(\"Total: \" + 5)\n",
+      "solution": "print(\"Total: \" + str(5))\n",
+      "expectedOutput": "Total: 5",
+      "hints": [
+        "+ joins strings only.",
+        "Turn the number into text.",
+        "str(5) or an f-string"
+      ]
+    },
+    {
+      "id": "predict-print",
+      "kind": "predict",
+      "title": "Predict the print",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "print(\"a\", \"b\", sep=\"-\")\nprint(\"x\", end=\"!\")\nprint(\"y\")\nprint(f\"{3 + 4} {'hi'.upper()} {7 / 2}\")\nprint(f\"{1234567:,}\")\n",
+      "solution": "print(\"a\", \"b\", sep=\"-\")\nprint(\"x\", end=\"!\")\nprint(\"y\")\nprint(f\"{3 + 4} {'hi'.upper()} {7 / 2}\")\nprint(f\"{1234567:,}\")\n",
+      "expectedOutput": "a-b\nx!y\n7 HI 3.5\n1,234,567",
+      "hints": [
+        "sep goes between items.",
+        "end replaces the newline.",
+        ", in a format adds thousands separators."
+      ]
+    },
+    {
+      "id": "trace-message",
+      "kind": "trace",
+      "title": "Trace the message",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "name = \"Ada\"\nmsg = f\"Hi {name}\"\nmsg = msg + \"!\"\nprint(msg)\n",
+      "solution": "name = \"Ada\"\nmsg = f\"Hi {name}\"\nmsg = msg + \"!\"\nprint(msg)\n",
+      "expectedOutput": "Hi Ada!",
+      "hints": [
+        "msg is built from name.",
+        "Then an exclamation mark is added.",
+        "msg changes twice."
+      ],
+      "trace": {
+        "columns": [
+          "name",
+          "msg"
+        ],
+        "rows": [
+          [
+            "'Ada'",
+            "-"
+          ],
+          [
+            "'Ada'",
+            "'Hi Ada'"
+          ],
+          [
+            "'Ada'",
+            "'Hi Ada!'"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "concat-to-fstring",
+      "kind": "refactor",
+      "title": "Concatenation to f-string",
+      "prompt": "<p>Rewrite the print with an f-string. The output stays the same and the code must not use <code>+ str(</code>.</p>",
+      "starter": "name = \"Bo\"\nscore = 9\nprint(\"Name: \" + name + \", score: \" + str(score))\n",
+      "solution": "name = \"Bo\"\nscore = 9\nprint(f\"Name: {name}, score: {score}\")\n",
+      "expectedOutput": "Name: Bo, score: 9",
+      "hints": [
+        "An f-string takes variables directly.",
+        "No str() needed.",
+        "f\"Name: {name}, score: {score}\""
+      ],
+      "requires": [
+        "f\""
+      ],
+      "forbids": [
+        "+ str("
+      ]
+    },
+    {
+      "id": "receipt-line",
+      "kind": "challenge",
+      "title": "Receipt line",
+      "prompt": "<p>Print one receipt line like <code>apple: 3 x 1.50 = 4.50</code>. Show the price and the total with two decimals.</p>",
+      "starter": "item = \"apple\"\nqty = 3\nprice = 1.5\n# Print the receipt line\n",
+      "solution": "item = \"apple\"\nqty = 3\nprice = 1.5\nprint(f\"{item}: {qty} x {price:.2f} = {qty * price:.2f}\")\n",
+      "expectedOutput": "apple: 3 x 1.50 = 4.50",
+      "hints": [
+        "Use an f-string.",
+        "Calculations are allowed inside the brackets.",
+        ":.2f formats two decimals."
+      ]
+    }
+  ]
 }

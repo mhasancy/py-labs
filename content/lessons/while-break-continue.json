@@ -387,5 +387,152 @@
     ]
   },
   "readingTime": 15,
-  "module": "flow"
+  "module": "flow",
+  "labTasks": [
+    {
+      "id": "count-while",
+      "kind": "write",
+      "title": "Count with while",
+      "prompt": "<p>Use a <code>while</code> loop to print 1, 2 and 3.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "i = 1\nwhile i <= 3:\n    print(i)\n    i += 1\n",
+      "expectedOutput": "1\n2\n3",
+      "hints": [
+        "Start a counter at 1.",
+        "Loop while it is at most 3.",
+        "Add 1 each time."
+      ]
+    },
+    {
+      "id": "complete-countdown",
+      "kind": "complete",
+      "title": "Complete the condition",
+      "prompt": "<p>Replace <code>___</code> so the program counts down 3, 2, 1 and stops.</p>",
+      "starter": "n = 3\nwhile n ___ 0:\n    print(n)\n    n -= 1\n",
+      "solution": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1\n",
+      "expectedOutput": "3\n2\n1",
+      "hints": [
+        "Keep going while n is above zero.",
+        "Which operator means greater than?",
+        "n > 0"
+      ]
+    },
+    {
+      "id": "fix-skip",
+      "kind": "fix",
+      "title": "Skip, do not stop",
+      "prompt": "<p>This should skip only the number 3 and print 1, 2, 4 and 5, but it stops at 3. Fix it.</p>",
+      "starter": "n = 0\nwhile n < 5:\n    n += 1\n    if n == 3:\n        break\n    print(n)\n",
+      "solution": "n = 0\nwhile n < 5:\n    n += 1\n    if n == 3:\n        continue\n    print(n)\n",
+      "expectedOutput": "1\n2\n4\n5",
+      "hints": [
+        "break leaves the loop.",
+        "continue jumps to the next round.",
+        "Use continue."
+      ]
+    },
+    {
+      "id": "predict-while",
+      "kind": "predict",
+      "title": "Predict the loop",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "n = 0\nwhile n < 6:\n    n += 1\n    if n % 2 == 0:\n        continue\n    if n == 5:\n        break\n    print(n)\nprint(\"end\", n)\n",
+      "solution": "n = 0\nwhile n < 6:\n    n += 1\n    if n % 2 == 0:\n        continue\n    if n == 5:\n        break\n    print(n)\nprint(\"end\", n)\n",
+      "expectedOutput": "1\n3\nend 5",
+      "hints": [
+        "Even numbers are skipped.",
+        "At 5 the loop breaks before printing.",
+        "n is 5 when the loop ends."
+      ]
+    },
+    {
+      "id": "trace-while",
+      "kind": "trace",
+      "title": "Trace the loop",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "n = 1\ntotal = 0\nwhile n <= 3:\n    total += n\n    n += 1\nprint(total)\n",
+      "solution": "n = 1\ntotal = 0\nwhile n <= 3:\n    total += n\n    n += 1\nprint(total)\n",
+      "expectedOutput": "6",
+      "hints": [
+        "total grows by n each round.",
+        "n goes 1, 2, 3, then 4.",
+        "1 + 2 + 3 is 6."
+      ],
+      "trace": {
+        "columns": [
+          "n",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "-"
+          ],
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "2",
+            "3"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "6"
+          ],
+          [
+            "4",
+            "6"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "no-while-true",
+      "kind": "refactor",
+      "title": "Put the check in the while",
+      "prompt": "<p>Replace <code>while True</code> with a real condition and drop the <code>break</code>. The output stays the same.</p>",
+      "starter": "n = 3\nwhile True:\n    print(n)\n    n -= 1\n    if n == 0:\n        break\n",
+      "solution": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1\n",
+      "expectedOutput": "3\n2\n1",
+      "hints": [
+        "The loop should run while n is above 0.",
+        "Put that test after while.",
+        "while n > 0:"
+      ],
+      "requires": [
+        "while n"
+      ],
+      "forbids": [
+        "while True",
+        "break"
+      ]
+    },
+    {
+      "id": "halving-steps",
+      "kind": "challenge",
+      "title": "Halve until small",
+      "prompt": "<p>Start with <code>n = 100</code>. Halve it with <code>//</code> while it is at least 10 and print how many halvings it took.</p>",
+      "starter": "n = 100\n# Print the number of halvings until n is below 10\n",
+      "solution": "n = 100\nsteps = 0\nwhile n >= 10:\n    n //= 2\n    steps += 1\nprint(steps)\n",
+      "expectedOutput": "4",
+      "hints": [
+        "Count the steps in a variable.",
+        "Loop while n >= 10.",
+        "100, 50, 25, 12, 6 is four halvings."
+      ]
+    }
+  ]
 }

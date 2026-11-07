@@ -24,7 +24,8 @@ A lesson belongs to one module and one course. Moving lessons into Foundations m
 
 ## Later batches
 
-- [ ] Batch 2: if-else, for-loop, while-break-continue, input-output, lists.
-- [ ] Batch 3: tuples, strings, string-methods, dictionaries, sets.
-- [ ] Batch 4: nested-data-structures, specialized-collections, functions, function-arguments, recursion.
-- [ ] Batch 5: projects (guessing-game, tip-calculator, todo-list), then release checks for Foundations.
+- [x] Batch 2: if-else, for-loop, while-break-continue, input-output, lists (branch `feat/p8-foundations-2`; the for-loop, lists and dictionaries Lab samples from P6 kept).
+- [x] Batch 3: tuples, strings, string-methods, dictionaries, sets.
+- [x] Batch 4: nested-data-structures, specialized-collections, functions, function-arguments, recursion.
+- [x] Batch 5: projects (guessing-game, tip-calculator, todo-list). Project Labs avoid `input()` and test the core logic; the validator has no stdin.
+- [ ] Foundations release checks: prose trims (1,200 to 1,800 words), merging hidden lessons into survivors, completion aliasing for hidden lessons, content budget validator. Still open.

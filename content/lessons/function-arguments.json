@@ -561,5 +561,127 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "default-power",
+      "kind": "write",
+      "title": "A default argument",
+      "prompt": "<p>Write <code>power(base, exp=2)</code> that returns <code>base ** exp</code>. Print <code>power(3)</code> and <code>power(2, 3)</code>.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "def power(base, exp=2):\n    return base ** exp\n\nprint(power(3))\nprint(power(2, 3))\n",
+      "expectedOutput": "9\n8",
+      "hints": [
+        "A default goes after the name with =.",
+        "power(3) uses exp=2.",
+        "return base ** exp"
+      ]
+    },
+    {
+      "id": "complete-keyword",
+      "kind": "complete",
+      "title": "Complete the keyword",
+      "prompt": "<p>Replace <code>___</code> with the parameter name so the call uses keyword arguments.</p>",
+      "starter": "def hi(name, greeting=\"Hello\"):\n    return f\"{greeting}, {name}\"\n\nprint(hi(___=\"Ada\", greeting=\"Hey\"))\n",
+      "solution": "def hi(name, greeting=\"Hello\"):\n    return f\"{greeting}, {name}\"\n\nprint(hi(name=\"Ada\", greeting=\"Hey\"))\n",
+      "expectedOutput": "Hey, Ada",
+      "hints": [
+        "A keyword argument names its parameter.",
+        "The first parameter is name.",
+        "name=\"Ada\""
+      ]
+    },
+    {
+      "id": "fix-mutable-default",
+      "kind": "fix",
+      "title": "Fix the shared default",
+      "prompt": "<p>The default list is shared between calls, so the second call sees the first item. Fix it so the program prints <code>[1]</code> and then <code>[2]</code>.</p>",
+      "starter": "def add(x, items=[]):\n    items.append(x)\n    return items\n\nprint(add(1))\nprint(add(2))\n",
+      "solution": "def add(x, items=None):\n    if items is None:\n        items = []\n    items.append(x)\n    return items\n\nprint(add(1))\nprint(add(2))\n",
+      "expectedOutput": "[1]\n[2]",
+      "hints": [
+        "A default is made once, when def runs.",
+        "Use None and build the list inside.",
+        "if items is None: items = []"
+      ]
+    },
+    {
+      "id": "predict-args",
+      "kind": "predict",
+      "title": "Predict the arguments",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "def f(a, b=2, *args, **kwargs):\n    return a, b, args, kwargs\n\nprint(f(1))\nprint(f(1, 3, 4, 5))\nprint(f(1, x=9))\n",
+      "solution": "def f(a, b=2, *args, **kwargs):\n    return a, b, args, kwargs\n\nprint(f(1))\nprint(f(1, 3, 4, 5))\nprint(f(1, x=9))\n",
+      "expectedOutput": "(1, 2, (), {})\n(1, 3, (4, 5), {})\n(1, 2, (), {'x': 9})",
+      "hints": [
+        "Extra positional values go to *args.",
+        "Extra keyword values go to **kwargs.",
+        "b keeps its default when it is not given."
+      ]
+    },
+    {
+      "id": "trace-varargs",
+      "kind": "trace",
+      "title": "Trace the totals",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "def total(*nums):\n    return sum(nums)\n\na = total(1, 2)\nb = total(a, 10, 5)\nprint(b)\n",
+      "solution": "def total(*nums):\n    return sum(nums)\n\na = total(1, 2)\nb = total(a, 10, 5)\nprint(b)\n",
+      "expectedOutput": "18",
+      "hints": [
+        "*nums collects the values in a tuple.",
+        "a is 3.",
+        "3 + 10 + 5 is 18."
+      ],
+      "trace": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          [
+            "3",
+            "-"
+          ],
+          [
+            "3",
+            "18"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "star-args",
+      "kind": "refactor",
+      "title": "Take any number of values",
+      "prompt": "<p>Change the function to take any number of values with <code>*nums</code>. The output stays the same and the code must not keep <code>a, b, c</code>.</p>",
+      "starter": "def add3(a, b, c):\n    return a + b + c\n\nprint(add3(1, 2, 3))\n",
+      "solution": "def add_all(*nums):\n    return sum(nums)\n\nprint(add_all(1, 2, 3))\n",
+      "expectedOutput": "6",
+      "hints": [
+        "*nums gathers every value into a tuple.",
+        "sum(nums) adds them.",
+        "def add_all(*nums):"
+      ],
+      "requires": [
+        "*nums"
+      ],
+      "forbids": [
+        "a, b, c"
+      ]
+    },
+    {
+      "id": "describe",
+      "kind": "challenge",
+      "title": "Describe a person",
+      "prompt": "<p>Write <code>describe(name, *tags, **info)</code>. Print the name, then the tags joined by commas, then each info item as <code>key=value</code> in alphabetical order, one per line.</p>",
+      "starter": "# Write describe, then call describe(\"Ada\", \"math\", \"code\", age=36, city=\"London\")\n",
+      "solution": "def describe(name, *tags, **info):\n    print(name)\n    print(\",\".join(tags))\n    for key in sorted(info):\n        print(f\"{key}={info[key]}\")\n\ndescribe(\"Ada\", \"math\", \"code\", age=36, city=\"London\")\n",
+      "expectedOutput": "Ada\nmath,code\nage=36\ncity=London",
+      "hints": [
+        "*tags is a tuple, **info is a dictionary.",
+        "\",\".join(tags)",
+        "Loop over sorted(info)."
+      ]
+    }
+  ]
 }

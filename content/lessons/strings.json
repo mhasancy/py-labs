@@ -386,5 +386,131 @@
     ]
   },
   "readingTime": 15,
-  "module": "data-structures"
+  "module": "data-structures",
+  "labTasks": [
+    {
+      "id": "string-parts",
+      "kind": "write",
+      "title": "First, last, length",
+      "prompt": "<p>For <code>word = \"python\"</code> print the first letter, the last letter and the length on one line, separated by spaces.</p>",
+      "starter": "word = \"python\"\n# Print first, last and length\n",
+      "solution": "word = \"python\"\nprint(word[0], word[-1], len(word))\n",
+      "expectedOutput": "p n 6",
+      "hints": [
+        "Index 0 is the first letter.",
+        "Index -1 is the last.",
+        "print(word[0], word[-1], len(word))"
+      ]
+    },
+    {
+      "id": "complete-slice",
+      "kind": "complete",
+      "title": "Complete the slice",
+      "prompt": "<p>Replace <code>___</code> so the program prints <code>thon</code>.</p>",
+      "starter": "word = \"python\"\nprint(word[___:])\n",
+      "solution": "word = \"python\"\nprint(word[2:])\n",
+      "expectedOutput": "thon",
+      "hints": [
+        "A slice with no end goes to the last letter.",
+        "p is 0, y is 1.",
+        "word[2:]"
+      ]
+    },
+    {
+      "id": "fix-immutable",
+      "kind": "fix",
+      "title": "Fix the change",
+      "prompt": "<p>A string cannot be changed in place, so this crashes. Build a new string so the program prints <code>bat</code>.</p>",
+      "starter": "word = \"cat\"\nword[0] = \"b\"\nprint(word)\n",
+      "solution": "word = \"cat\"\nword = \"b\" + word[1:]\nprint(word)\n",
+      "expectedOutput": "bat",
+      "hints": [
+        "Strings are immutable.",
+        "Make a new string from a new letter and a slice.",
+        "\"b\" + word[1:]"
+      ]
+    },
+    {
+      "id": "predict-strings",
+      "kind": "predict",
+      "title": "Predict the strings",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "s = \"hello\"\nprint(s[1:4])\nprint(s[::-1])\nprint(s * 2)\nprint(\"l\" in s)\nprint(len(s + \"!\"))\n",
+      "solution": "s = \"hello\"\nprint(s[1:4])\nprint(s[::-1])\nprint(s * 2)\nprint(\"l\" in s)\nprint(len(s + \"!\"))\n",
+      "expectedOutput": "ell\nolleh\nhellohello\nTrue\n6",
+      "hints": [
+        "The end of a slice is not included.",
+        "A step of -1 walks backwards.",
+        "* repeats the string."
+      ]
+    },
+    {
+      "id": "trace-concat",
+      "kind": "trace",
+      "title": "Trace the strings",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "s = \"ab\"\nt = s + \"c\"\ns = t * 2\nprint(s)\n",
+      "solution": "s = \"ab\"\nt = s + \"c\"\ns = t * 2\nprint(s)\n",
+      "expectedOutput": "abcabc",
+      "hints": [
+        "t joins s and c.",
+        "s is rebuilt from t.",
+        "t doubled is abcabc."
+      ],
+      "trace": {
+        "columns": [
+          "s",
+          "t"
+        ],
+        "rows": [
+          [
+            "'ab'",
+            "-"
+          ],
+          [
+            "'ab'",
+            "'abc'"
+          ],
+          [
+            "'abcabc'",
+            "'abc'"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "reverse-slice",
+      "kind": "refactor",
+      "title": "Loop to slice",
+      "prompt": "<p>Reverse the word with a slice. The output stays the same and the code must not use <code>for</code>.</p>",
+      "starter": "word = \"abc\"\nrev = \"\"\nfor ch in word:\n    rev = ch + rev\nprint(rev)\n",
+      "solution": "word = \"abc\"\nrev = word[::-1]\nprint(rev)\n",
+      "expectedOutput": "cba",
+      "hints": [
+        "A step of -1 reverses.",
+        "word[::-1]",
+        "No loop is needed."
+      ],
+      "requires": [
+        "[::-1]"
+      ],
+      "forbids": [
+        "for "
+      ]
+    },
+    {
+      "id": "palindromes",
+      "kind": "challenge",
+      "title": "Palindrome check",
+      "prompt": "<p>Print whether <code>level</code> and then <code>hello</code> read the same backwards: <code>True</code> and <code>False</code>, one per line.</p>",
+      "starter": "# Print True or False for 'level', then for 'hello'\n",
+      "solution": "print(\"level\" == \"level\"[::-1])\nprint(\"hello\" == \"hello\"[::-1])\n",
+      "expectedOutput": "True\nFalse",
+      "hints": [
+        "Compare the word with its reverse.",
+        "[::-1] reverses.",
+        "print(\"level\" == \"level\"[::-1])"
+      ]
+    }
+  ]
 }

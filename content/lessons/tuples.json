@@ -381,5 +381,136 @@
     ]
   },
   "readingTime": 15,
-  "module": "data-structures"
+  "module": "data-structures",
+  "labTasks": [
+    {
+      "id": "unpack-sum",
+      "kind": "write",
+      "title": "Unpack a point",
+      "prompt": "<p>Unpack the tuple <code>(3, 4)</code> into <code>x</code> and <code>y</code>, then print <code>x + y</code>.</p>",
+      "starter": "point = (3, 4)\n# Unpack point and print x + y\n",
+      "solution": "point = (3, 4)\nx, y = point\nprint(x + y)\n",
+      "expectedOutput": "7",
+      "hints": [
+        "Put two names on the left of =.",
+        "x, y = point",
+        "print(x + y)"
+      ]
+    },
+    {
+      "id": "complete-single",
+      "kind": "complete",
+      "title": "Complete the single tuple",
+      "prompt": "<p>Replace <code>___</code> so <code>single</code> is a tuple with one item, not a plain number.</p>",
+      "starter": "single = (5___)\nprint(type(single).__name__)\n",
+      "solution": "single = (5,)\nprint(type(single).__name__)\n",
+      "expectedOutput": "tuple",
+      "hints": [
+        "A tuple with one item needs a trailing comma.",
+        "(5) is just 5 in brackets.",
+        "(5,)"
+      ]
+    },
+    {
+      "id": "fix-mutate",
+      "kind": "fix",
+      "title": "Fix the change",
+      "prompt": "<p>A tuple cannot be changed in place, so this crashes. Build a new tuple with <code>9</code> first so the program prints <code>(9, 2, 3)</code>.</p>",
+      "starter": "t = (1, 2, 3)\nt[0] = 9\nprint(t)\n",
+      "solution": "t = (1, 2, 3)\nt = (9,) + t[1:]\nprint(t)\n",
+      "expectedOutput": "(9, 2, 3)",
+      "hints": [
+        "Tuples are immutable.",
+        "Join a new one-item tuple with a slice.",
+        "(9,) + t[1:]"
+      ]
+    },
+    {
+      "id": "predict-tuple",
+      "kind": "predict",
+      "title": "Predict the tuples",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "a, b = (1, 2)\na, b = b, a\nprint(a, b)\nt = (1, 2, 3, 4)\nprint(t[1:3])\nprint(len((5,)))\nprint((1, 2) + (3,))\nprint(t.index(3))\n",
+      "solution": "a, b = (1, 2)\na, b = b, a\nprint(a, b)\nt = (1, 2, 3, 4)\nprint(t[1:3])\nprint(len((5,)))\nprint((1, 2) + (3,))\nprint(t.index(3))\n",
+      "expectedOutput": "2 1\n(2, 3)\n1\n(1, 2, 3)\n2",
+      "hints": [
+        "The right side is built before the assignment.",
+        "A slice of a tuple is a tuple.",
+        "index finds the position of a value."
+      ]
+    },
+    {
+      "id": "trace-swap",
+      "kind": "trace",
+      "title": "Trace the unpacking",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "a, b = 1, 2\na, b = b, a + b\nc = (a, b)\nprint(c)\n",
+      "solution": "a, b = 1, 2\na, b = b, a + b\nc = (a, b)\nprint(c)\n",
+      "expectedOutput": "(2, 3)",
+      "hints": [
+        "Both names get their value at once.",
+        "The right side uses the old a and b.",
+        "a becomes 2 and b becomes 3."
+      ],
+      "trace": {
+        "columns": [
+          "a",
+          "b",
+          "c"
+        ],
+        "rows": [
+          [
+            "1",
+            "2",
+            "-"
+          ],
+          [
+            "2",
+            "3",
+            "-"
+          ],
+          [
+            "2",
+            "3",
+            "(2, 3)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "unpack-refactor",
+      "kind": "refactor",
+      "title": "Index to unpacking",
+      "prompt": "<p>Unpack the tuple into <code>name, age</code> instead of reading each index. The output stays the same and the code must not use <code>person[0]</code> or <code>person[1]</code>.</p>",
+      "starter": "person = (\"Ana\", 31)\nname = person[0]\nage = person[1]\nprint(name, age)\n",
+      "solution": "person = (\"Ana\", 31)\nname, age = person\nprint(name, age)\n",
+      "expectedOutput": "Ana 31",
+      "hints": [
+        "One line can fill both names.",
+        "name, age = person",
+        "Delete the two index lines."
+      ],
+      "requires": [
+        "name, age = person"
+      ],
+      "forbids": [
+        "person[0]",
+        "person[1]"
+      ]
+    },
+    {
+      "id": "return-two",
+      "kind": "challenge",
+      "title": "Return two values",
+      "prompt": "<p>Write a function <code>bounds(nums)</code> that returns the smallest and largest number as a tuple. Unpack the result for <code>[4, 9, 2]</code> and print <code>2 9</code>.</p>",
+      "starter": "# Write bounds, then unpack bounds([4, 9, 2]) and print the two values\n",
+      "solution": "def bounds(nums):\n    return min(nums), max(nums)\n\nlo, hi = bounds([4, 9, 2])\nprint(lo, hi)\n",
+      "expectedOutput": "2 9",
+      "hints": [
+        "return a, b returns a tuple.",
+        "min and max are builtins.",
+        "lo, hi = bounds(...)"
+      ]
+    }
+  ]
 }

@@ -143,73 +143,84 @@
     },
     {
       "id": "input-output-q11",
-      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>input()</code> always returns a string.",
+      "explain": "Even if the user types digits, input() gives text. Convert it with int() or float().",
       "options": [
-        "Valid conceptual rule for input-output (Option A)",
-        "Alternative rule for input-output (Option B)",
-        "Secondary property of input-output (Option C)",
-        "Standard behavior in input-output (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 0
     },
     {
       "id": "input-output-q12",
-      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
-      "options": [
-        "Valid conceptual rule for input-output (Option A)",
-        "Alternative rule for input-output (Option B)",
-        "Secondary property of input-output (Option C)",
-        "Standard behavior in input-output (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which calls print <code>a-b</code>?",
+      "explain": "sep sets what goes between items. A plain string or a concatenation also works. print('a', 'b') uses a space.",
+      "options": [
+        "print('a', 'b', sep='-')",
+        "print('a-b')",
+        "print('a', 'b')",
+        "print('a' + '-' + 'b')"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ]
     },
     {
       "id": "input-output-q13",
-      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
-      "options": [
-        "Valid conceptual rule for input-output (Option A)",
-        "Alternative rule for input-output (Option B)",
-        "Secondary property of input-output (Option C)",
-        "Standard behavior in input-output (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints 3.14.",
+      "explain": ".2f formats a float with two decimals.",
+      "code": "print(f\"{3.14159:.___f}\")",
+      "accept": [
+        "2"
+      ],
+      "expectedOutput": "3.14"
     },
     {
       "id": "input-output-q14",
-      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
-      "options": [
-        "Valid conceptual rule for input-output (Option A)",
-        "Alternative rule for input-output (Option B)",
-        "Secondary property of input-output (Option C)",
-        "Standard behavior in input-output (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints Hi Ada and then bye.",
+      "explain": "Set the name, build the greeting, print it, then say bye.",
+      "lines": [
+        "name = 'Ada'",
+        "greeting = f'Hi {name}'",
+        "print(greeting)",
+        "print('bye')"
+      ],
+      "expectedOutput": "Hi Ada\nbye"
     },
     {
       "id": "input-output-q15",
-      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
-      "options": [
-        "Valid conceptual rule for input-output (Option A)",
-        "Alternative rule for input-output (Option B)",
-        "Secondary property of input-output (Option C)",
-        "Standard behavior in input-output (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "sep and end change how print joins things, :03d pads with zeros, and :.0% shows a percent.",
+      "pairs": [
+        {
+          "snippet": "print('a', 'b', sep='')",
+          "output": "ab"
+        },
+        {
+          "snippet": "print(f'{7:03d}')",
+          "output": "007"
+        },
+        {
+          "snippet": "print(f'{0.5:.0%}')",
+          "output": "50%"
+        },
+        {
+          "snippet": "print('x', end='')",
+          "output": "x"
+        }
+      ]
     }
   ]
 }

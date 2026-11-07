@@ -143,73 +143,84 @@
     },
     {
       "id": "specialized-collections-q11",
-      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a <code>defaultdict</code> raises <code>KeyError</code> for a missing key.",
+      "explain": "defaultdict makes the missing value with its factory instead.",
       "options": [
-        "Valid conceptual rule for specialized-collections (Option A)",
-        "Alternative rule for specialized-collections (Option B)",
-        "Secondary property of specialized-collections (Option C)",
-        "Standard behavior in specialized-collections (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "specialized-collections-q12",
-      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
-      "options": [
-        "Valid conceptual rule for specialized-collections (Option A)",
-        "Alternative rule for specialized-collections (Option B)",
-        "Secondary property of specialized-collections (Option C)",
-        "Standard behavior in specialized-collections (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which of these are in the <code>collections</code> module?",
+      "explain": "Counter, deque and namedtuple are there. There is no array_sort.",
+      "options": [
+        "Counter",
+        "deque",
+        "namedtuple",
+        "array_sort"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ]
     },
     {
       "id": "specialized-collections-q13",
-      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
-      "options": [
-        "Valid conceptual rule for specialized-collections (Option A)",
-        "Alternative rule for specialized-collections (Option B)",
-        "Secondary property of specialized-collections (Option C)",
-        "Standard behavior in specialized-collections (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints [('a', 2)].",
+      "explain": "most_common(1) gives the single most frequent item with its count.",
+      "code": "from collections import Counter\n\nprint(Counter(\"aab\").___(1))",
+      "accept": [
+        "most_common"
+      ],
+      "expectedOutput": "[('a', 2)]"
     },
     {
       "id": "specialized-collections-q14",
-      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
-      "options": [
-        "Valid conceptual rule for specialized-collections (Option A)",
-        "Alternative rule for specialized-collections (Option B)",
-        "Secondary property of specialized-collections (Option C)",
-        "Standard behavior in specialized-collections (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints [0, 1, 2].",
+      "explain": "Import, make the deque, add on the left, then print.",
+      "lines": [
+        "from collections import deque",
+        "q = deque([1, 2])",
+        "q.appendleft(0)",
+        "print(list(q))"
+      ],
+      "expectedOutput": "[0, 1, 2]"
     },
     {
       "id": "specialized-collections-q15",
-      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
-      "options": [
-        "Valid conceptual rule for specialized-collections (Option A)",
-        "Alternative rule for specialized-collections (Option B)",
-        "Secondary property of specialized-collections (Option C)",
-        "Standard behavior in specialized-collections (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "Counter gives 0 for a missing item, deque can have a maximum length, and namedtuple fields have names.",
+      "pairs": [
+        {
+          "snippet": "from collections import Counter; print(Counter('aab')['a'])",
+          "output": "2"
+        },
+        {
+          "snippet": "from collections import Counter; print(Counter('aab')['z'])",
+          "output": "0"
+        },
+        {
+          "snippet": "from collections import deque; print(deque([1, 2, 3], maxlen=2))",
+          "output": "deque([2, 3], maxlen=2)"
+        },
+        {
+          "snippet": "from collections import namedtuple; print(namedtuple('P', 'x y')(1, 2).x)",
+          "output": "1"
+        }
+      ]
     }
   ]
 }

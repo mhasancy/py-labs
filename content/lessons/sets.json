@@ -628,5 +628,135 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "unique-sorted",
+      "kind": "write",
+      "title": "Unique values",
+      "prompt": "<p>Print the sorted unique values of <code>[1, 2, 2, 3, 3]</code> as a list.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "print(sorted(set([1, 2, 2, 3, 3])))\n",
+      "expectedOutput": "[1, 2, 3]",
+      "hints": [
+        "set() drops duplicates.",
+        "sorted turns the set into a sorted list.",
+        "sorted(set([1, 2, 2, 3, 3]))"
+      ]
+    },
+    {
+      "id": "complete-intersection",
+      "kind": "complete",
+      "title": "Complete the operator",
+      "prompt": "<p>Replace <code>___</code> with the operator that keeps only items in both sets.</p>",
+      "starter": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(a ___ b)\n",
+      "solution": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(a & b)\n",
+      "expectedOutput": "{2, 3}",
+      "hints": [
+        "| joins, - subtracts.",
+        "Which one means both?",
+        "a & b"
+      ]
+    },
+    {
+      "id": "fix-empty-set",
+      "kind": "fix",
+      "title": "Fix the empty set",
+      "prompt": "<p><code>{}</code> makes an empty dictionary, not a set, so <code>add</code> fails. Fix it so the program prints <code>{1}</code>.</p>",
+      "starter": "s = {}\ns.add(1)\nprint(s)\n",
+      "solution": "s = set()\ns.add(1)\nprint(s)\n",
+      "expectedOutput": "{1}",
+      "hints": [
+        "{} is an empty dict.",
+        "Use the set function.",
+        "s = set()"
+      ]
+    },
+    {
+      "id": "predict-sets",
+      "kind": "predict",
+      "title": "Predict the sets",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "a = {1, 2, 3}\nb = {3, 4}\nprint(a | b)\nprint(a & b)\nprint(a - b)\nprint(len({1, 1, 2}))\nprint(2 in a)\n",
+      "solution": "a = {1, 2, 3}\nb = {3, 4}\nprint(a | b)\nprint(a & b)\nprint(a - b)\nprint(len({1, 1, 2}))\nprint(2 in a)\n",
+      "expectedOutput": "{1, 2, 3, 4}\n{3}\n{1, 2}\n2\nTrue",
+      "hints": [
+        "| is union, & is intersection, - is difference.",
+        "A set keeps one copy of each item.",
+        "in tests membership."
+      ]
+    },
+    {
+      "id": "trace-set",
+      "kind": "trace",
+      "title": "Trace the set",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "s = set()\ns.add(1)\ns.add(1)\ns.add(2)\nn = len(s)\nprint(n)\n",
+      "solution": "s = set()\ns.add(1)\ns.add(1)\ns.add(2)\nn = len(s)\nprint(n)\n",
+      "expectedOutput": "2",
+      "hints": [
+        "Adding 1 twice keeps one copy.",
+        "The second add changes nothing.",
+        "len counts the items."
+      ],
+      "trace": {
+        "columns": [
+          "s",
+          "n"
+        ],
+        "rows": [
+          [
+            "set()",
+            "-"
+          ],
+          [
+            "{1}",
+            "-"
+          ],
+          [
+            "{1, 2}",
+            "-"
+          ],
+          [
+            "{1, 2}",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "list-to-set",
+      "kind": "refactor",
+      "title": "Use a set",
+      "prompt": "<p>Count the unique numbers with <code>set(</code> instead of the loop. The output stays the same and the code must not use <code>.append(</code>.</p>",
+      "starter": "seen = []\nfor n in [1, 2, 1]:\n    if n not in seen:\n        seen.append(n)\nprint(len(seen))\n",
+      "solution": "print(len(set([1, 2, 1])))\n",
+      "expectedOutput": "2",
+      "hints": [
+        "A set removes duplicates for you.",
+        "len(set(...))",
+        "No loop is needed."
+      ],
+      "requires": [
+        "set("
+      ],
+      "forbids": [
+        ".append("
+      ]
+    },
+    {
+      "id": "common-colors",
+      "kind": "challenge",
+      "title": "Common colours",
+      "prompt": "<p>Print the colours found in both lists as a sorted list.</p>",
+      "starter": "a = [\"red\", \"green\", \"blue\"]\nb = [\"blue\", \"yellow\", \"red\"]\n# Print the sorted common colours\n",
+      "solution": "a = [\"red\", \"green\", \"blue\"]\nb = [\"blue\", \"yellow\", \"red\"]\nprint(sorted(set(a) & set(b)))\n",
+      "expectedOutput": "['blue', 'red']",
+      "hints": [
+        "Turn both lists into sets.",
+        "& keeps the items in both.",
+        "sorted(...) makes a list."
+      ]
+    }
+  ]
 }

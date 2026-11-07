@@ -569,5 +569,132 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "count-letters",
+      "kind": "write",
+      "title": "Count the letters",
+      "prompt": "<p>Count the letters of <code>banana</code> with <code>Counter</code> and print how many times <code>a</code> appears.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "from collections import Counter\n\nprint(Counter(\"banana\")[\"a\"])\n",
+      "expectedOutput": "3",
+      "hints": [
+        "Import Counter from collections.",
+        "Counter turns a string into counts.",
+        "Counter(\"banana\")[\"a\"]"
+      ]
+    },
+    {
+      "id": "complete-defaultdict",
+      "kind": "complete",
+      "title": "Complete the factory",
+      "prompt": "<p>Replace <code>___</code> with the type that makes missing keys start at 0.</p>",
+      "starter": "from collections import defaultdict\n\nd = defaultdict(___)\nd[\"x\"] += 1\nprint(d[\"x\"])\n",
+      "solution": "from collections import defaultdict\n\nd = defaultdict(int)\nd[\"x\"] += 1\nprint(d[\"x\"])\n",
+      "expectedOutput": "1",
+      "hints": [
+        "The factory is called for a missing key.",
+        "int() gives 0.",
+        "defaultdict(int)"
+      ]
+    },
+    {
+      "id": "fix-field",
+      "kind": "fix",
+      "title": "Fix the field name",
+      "prompt": "<p>The point has the fields <code>x</code> and <code>y</code>. Read the right one so the program prints <code>2</code>.</p>",
+      "starter": "from collections import namedtuple\n\nPoint = namedtuple(\"Point\", [\"x\", \"y\"])\np = Point(1, 2)\nprint(p.z)\n",
+      "solution": "from collections import namedtuple\n\nPoint = namedtuple(\"Point\", [\"x\", \"y\"])\np = Point(1, 2)\nprint(p.y)\n",
+      "expectedOutput": "2",
+      "hints": [
+        "Fields are named in the namedtuple call.",
+        "z does not exist.",
+        "p.y"
+      ]
+    },
+    {
+      "id": "predict-collections",
+      "kind": "predict",
+      "title": "Predict the collections",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "from collections import Counter, defaultdict, deque\n\nc = Counter(\"hello\")\nprint(c[\"l\"])\nprint(c.most_common(1))\nd = defaultdict(list)\nd[\"a\"].append(1)\nprint(dict(d))\nq = deque([1, 2, 3])\nq.appendleft(0)\nq.pop()\nprint(list(q))\n",
+      "solution": "from collections import Counter, defaultdict, deque\n\nc = Counter(\"hello\")\nprint(c[\"l\"])\nprint(c.most_common(1))\nd = defaultdict(list)\nd[\"a\"].append(1)\nprint(dict(d))\nq = deque([1, 2, 3])\nq.appendleft(0)\nq.pop()\nprint(list(q))\n",
+      "expectedOutput": "2\n[('l', 2)]\n{'a': [1]}\n[0, 1, 2]",
+      "hints": [
+        "Counter counts every letter.",
+        "defaultdict makes the list on first use.",
+        "pop removes from the right end."
+      ]
+    },
+    {
+      "id": "trace-counter",
+      "kind": "trace",
+      "title": "Trace the counter",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "from collections import Counter\n\nc = Counter(\"abab\")\nc[\"a\"] += 1\ntop = c.most_common(1)[0][0]\nprint(top)\n",
+      "solution": "from collections import Counter\n\nc = Counter(\"abab\")\nc[\"a\"] += 1\ntop = c.most_common(1)[0][0]\nprint(top)\n",
+      "expectedOutput": "a",
+      "hints": [
+        "a and b each appear twice.",
+        "The += makes a appear three times.",
+        "most_common puts a first."
+      ],
+      "trace": {
+        "columns": [
+          "c",
+          "top"
+        ],
+        "rows": [
+          [
+            "Counter({'a': 2, 'b': 2})",
+            "-"
+          ],
+          [
+            "Counter({'a': 3, 'b': 2})",
+            "-"
+          ],
+          [
+            "Counter({'a': 3, 'b': 2})",
+            "'a'"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "use-counter",
+      "kind": "refactor",
+      "title": "Use Counter",
+      "prompt": "<p>Count the letters with <code>Counter</code>. The output stays the same and the code must not use <code>for</code> or <code>.get(</code>. Print it with <code>dict(...)</code>.</p>",
+      "starter": "counts = {}\nfor ch in \"abca\":\n    counts[ch] = counts.get(ch, 0) + 1\nprint(counts)\n",
+      "solution": "from collections import Counter\n\ncounts = Counter(\"abca\")\nprint(dict(counts))\n",
+      "expectedOutput": "{'a': 2, 'b': 1, 'c': 1}",
+      "hints": [
+        "Counter does the loop for you.",
+        "Counter(\"abca\")",
+        "Wrap it in dict() to print a plain dictionary."
+      ],
+      "requires": [
+        "Counter("
+      ],
+      "forbids": [
+        "for ",
+        ".get("
+      ]
+    },
+    {
+      "id": "group-by-length",
+      "kind": "challenge",
+      "title": "Group by length",
+      "prompt": "<p>Group the words by their length with <code>defaultdict(list)</code> and print the result as a plain dictionary.</p>",
+      "starter": "from collections import defaultdict\n\nwords = [\"a\", \"bb\", \"cc\", \"d\"]\n# Print the words grouped by length\n",
+      "solution": "from collections import defaultdict\n\nwords = [\"a\", \"bb\", \"cc\", \"d\"]\ngroups = defaultdict(list)\nfor w in words:\n    groups[len(w)].append(w)\nprint(dict(groups))\n",
+      "expectedOutput": "{1: ['a', 'd'], 2: ['bb', 'cc']}",
+      "hints": [
+        "The key is len(w).",
+        "Each value is a list of words.",
+        "dict(groups) prints a plain dictionary."
+      ]
+    }
+  ]
 }
