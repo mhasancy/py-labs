@@ -135,13 +135,14 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | Class | Effect |
 |---|---|
 | `dot-grid-bg` | Page background: dot grid plus soft color glows (on `<body>`) |
-| `glass-card`, `nav-glass` | Frosted translucent surfaces (the header falls back to opaque without blur support) |
+| `glass-card` | Frosted translucent surface |
+| `shell-header`, `shell-nav-link`, `shell-page-enter` | Shell (R3): frosted header that falls back to opaque without blur support, nav link colour transition, route-change fade |
 | `glow-card`, `hover-lift`, `card-glow-top` | Card hover glow, lift, and the thin primary line along the top |
 | `gradient-heading` | Gradient heading text |
 | `float-up` (+ `-1…-9` delays), `slide-up` (+ `-1…-5`), `pop-in`, `stagger-grid` | Entrance animations |
 | `pulse-ring`, `gradient-border-spin`, `gradient-border-animated` | Call-to-action emphasis |
 | `progress-shimmer`, `row-sweep`, `heatmap-pop`, `earned-badge-glow` | Data displays |
-| `nav-scroll-hide`, `nav-gradient-line`, `logo-glow`, `footer-gradient-top` | Header and footer |
+| `nav-scroll-hide`, `logo-glow` | Header |
 | `flashcard-surface`, `flashcard-perspective`, `flashcard-face-in` | Flashcard flip |
 | `terminal-window`, `terminal-titlebar`, `terminal-cursor` | Home-page terminal and the heading cursor |
 | `page-center` | Vertically centered sparse pages (sign-in, errors) |
@@ -164,7 +165,7 @@ Reduced motion sets the three durations to 0ms and every `fx-` class to its end 
 
 ### Interaction primitives (`src/components/fx`)
 
-Client islands with no animation library. Pointer effects respond to a mouse only and show only where `(hover: hover) and (pointer: fine)`; no information is hover-only. Server HTML always contains the final content, so pages read correctly with JavaScript or motion off. Not yet used on pages: R3 and R4 adopt them.
+Client islands with no animation library. Pointer effects respond to a mouse only and show only where `(hover: hover) and (pointer: fine)`; no information is hover-only. Server HTML always contains the final content, so pages read correctly with JavaScript or motion off. `Spotlight` is used on course cards (R3); R4 adopts the rest.
 
 | Primitive | Does | Accessibility and motion |
 |---|---|---|
@@ -174,6 +175,13 @@ Client islands with no animation library. Pointer effects respond to a mouse onl
 | `Reveal` | Fades and lifts content in when it scrolls into view | Never hides content on screen at mount, without JavaScript, or under reduced motion |
 | `TypeIn` | Types text in character by character | Screen readers read the whole text; reduced motion shows it at once |
 | `playFeedback(el, "pass" or "fail")`, `PassCheck` | Pass pulse, fail shake, self-drawing check | Apply to the result card, never the editor or terminal; skipped under reduced motion |
+
+### Shell (Direction A, R3)
+
+- **Navigation** (`src/components/nav.tsx`): top level Courses, Lab, Quiz, Leaderboard, Playground (`PRIMARY_LINKS`); a "More" menu with Reference, Cheat sheets, Review (signed in) and Flashcards; the profile menu holds Dashboard, XP and level, Account, Bookmarks, Files, Achievements and Certificates. Below `lg` the drawer carries the same groups (Learn, More, You). `NavLink` marks the current section with `aria-current="page"`; a course page counts as Courses.
+- **Logo and footer:** mono `> pylabs` wordmark; the footer is one row with the wordmark, a labelled footer nav (Docs, Verify certificate, Privacy, Terms), the version and the credit.
+- **Layout grid:** header, `main` and footer share one container, `max-w-7xl` with `px-4 sm:px-6`. Pages set their own reading width inside it (`max-w-6xl` for course pages).
+- **Page transition:** `src/app/template.tsx` wraps each page in `shell-page-enter`, an opacity-only fade over `--motion-slow`. It never uses a transform, which would make the wrapper the containing block for fixed dialogs, and it is off under reduced motion.
 
 ## Accessibility baseline
 

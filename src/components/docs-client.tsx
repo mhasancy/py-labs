@@ -1100,7 +1100,7 @@ export function DocsClient() {
               Jump into lesson one or open the playground right now to test out your Python skills.
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <ButtonLink href="/course" variant="primary">
+              <ButtonLink href="/courses" variant="primary">
                 Start Learning Course →
               </ButtonLink>
               <ButtonLink href="/playground" variant="outline">

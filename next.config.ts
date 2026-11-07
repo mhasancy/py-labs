@@ -74,6 +74,11 @@ const nextConfig: NextConfig = {
         destination: "/lesson/introduction-to-python",
         permanent: true,
       },
+      // Practice was renamed Lab (THREE_COURSE_PLAN P4); old links keep working.
+      { source: "/practice", destination: "/lab", permanent: true },
+      { source: "/practice/:moduleId", destination: "/lab/module/:moduleId", permanent: true },
+      // Temporary: becomes the learner's current course once new courses release.
+      { source: "/course", destination: "/course/python-from-scratch-v1", permanent: false },
     ];
   },
 };

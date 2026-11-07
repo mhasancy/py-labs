@@ -14,7 +14,7 @@ describe("navigation-only learning refresh", () => {
     learning.markLearningDirty();
     expect(visit("/lesson/first-program", "/lesson/first-program", refresh)).toBe(false);
     expect(refresh).not.toHaveBeenCalled();
-    expect(visit("/practice", "/practice", refresh)).toBe(true);
+    expect(visit("/lab", "/lab", refresh)).toBe(true);
     expect(visit("/lesson/first-program", "/lesson/first-program", refresh)).toBe(true);
     expect(refresh).toHaveBeenCalledTimes(2);
   });
@@ -23,14 +23,14 @@ describe("navigation-only learning refresh", () => {
     const visit = learning.createLearningNavigationRefresh();
     const refresh = vi.fn();
     learning.markLearningDirty();
-    for (const path of ["/dashboard", "/practice", "/practice/basics", "/module/basics", "/lesson/first-program"]) {
+    for (const path of ["/dashboard", "/lab", "/lab/module/basics", "/module/basics", "/lesson/first-program"]) {
       expect(visit(path, path, refresh)).toBe(true);
     }
     expect(visit("/dashboard", "/dashboard", refresh)).toBe(false);
     expect(refresh).toHaveBeenCalledTimes(5);
     learning.markLearningDirty();
     expect(visit("/dashboard", "/dashboard", refresh)).toBe(false);
-    expect(visit("/practice", "/practice", refresh)).toBe(true);
+    expect(visit("/lab", "/lab", refresh)).toBe(true);
     expect(visit("/dashboard", "/dashboard", refresh)).toBe(true);
     expect(refresh).toHaveBeenCalledTimes(7);
   });
@@ -39,66 +39,66 @@ describe("navigation-only learning refresh", () => {
     const visit = learning.createLearningNavigationRefresh();
     const refresh = vi.fn();
     visit("/lesson/first-program", "/lesson/first-program", refresh);
-    visit("/practice/basics", "/practice/basics", refresh);
+    visit("/lab/module/basics", "/lab/module/basics", refresh);
     learning.markLearningDirty();
-    expect(visit("/practice/basics", "/practice/basics", refresh)).toBe(false);
+    expect(visit("/lab/module/basics", "/lab/module/basics", refresh)).toBe(false);
     expect(refresh).not.toHaveBeenCalled();
     visit("/files", "/files", refresh);
-    expect(visit("/practice/basics", "/practice/basics", refresh)).toBe(true);
+    expect(visit("/lab/module/basics", "/lab/module/basics", refresh)).toBe(true);
   });
 
   it("ignores retained effects whose pathname no longer matches the browser", () => {
     const visit = learning.createLearningNavigationRefresh();
     const refresh = vi.fn();
     learning.markLearningDirty();
-    expect(visit("/practice", "/playground", refresh)).toBe(false);
+    expect(visit("/lab", "/playground", refresh)).toBe(false);
     expect(refresh).not.toHaveBeenCalled();
-    expect(visit("/practice", "/practice", refresh)).toBe(true);
+    expect(visit("/lab", "/lab", refresh)).toBe(true);
   });
 
   it("handles a genuine BFCache restore without duplicating ordinary visits or Strict Mode remounts", () => {
     const visit = learning.createLearningNavigationRefresh();
     const refresh = vi.fn();
-    visit("/practice", "/practice", refresh);
+    visit("/lab", "/lab", refresh);
     learning.markLearningDirty();
-    expect(visit("/practice", "/practice", refresh)).toBe(false);
-    expect(visit("/practice", "/practice", refresh, true)).toBe(true);
-    expect(visit("/practice", "/practice", refresh, true)).toBe(false);
+    expect(visit("/lab", "/lab", refresh)).toBe(false);
+    expect(visit("/lab", "/lab", refresh, true)).toBe(true);
+    expect(visit("/lab", "/lab", refresh, true)).toBe(false);
     const remount = learning.createLearningNavigationRefresh();
-    expect(remount("/practice", "/practice", refresh)).toBe(false);
+    expect(remount("/lab", "/lab", refresh)).toBe(false);
     expect(refresh).toHaveBeenCalledOnce();
   });
 
-  it.each(["/files", "/playground", "/admin", "/practice-extra", "/lesson/a/b", "/lesson/id?secret=value", "/lesson/" + "a".repeat(101)])(
+  it.each(["/files", "/playground", "/admin", "/lab-extra", "/lesson/a/b", "/lesson/id?secret=value", "/lesson/" + "a".repeat(101)])(
     "never refreshes unrelated or unbounded route %s", (path) => {
       const visit = learning.createLearningNavigationRefresh();
       const refresh = vi.fn();
       learning.markLearningDirty();
       expect(visit(path, path, refresh)).toBe(false);
       expect(refresh).not.toHaveBeenCalled();
-      expect(visit("/practice", "/practice", refresh)).toBe(true);
+      expect(visit("/lab", "/lab", refresh)).toBe(true);
     },
   );
 
   it("keeps failed refreshes pending for a later navigation and coalesces all prior saves", () => {
     const visit = learning.createLearningNavigationRefresh();
     learning.markLearningDirty(); learning.markLearningDirty(); learning.markLearningDirty();
-    expect(() => visit("/practice", "/practice", () => { throw new Error("navigation failed"); })).toThrow("navigation failed");
+    expect(() => visit("/lab", "/lab", () => { throw new Error("navigation failed"); })).toThrow("navigation failed");
     const refresh = vi.fn();
     visit("/files", "/files", refresh);
-    expect(visit("/practice", "/practice", refresh)).toBe(true);
-    expect(visit("/practice", "/practice", refresh, true)).toBe(false);
+    expect(visit("/lab", "/lab", refresh)).toBe(true);
+    expect(visit("/lab", "/lab", refresh, true)).toBe(false);
     expect(refresh).toHaveBeenCalledOnce();
   });
 
   it("retains a newer save made during refresh and treats trailing slashes as the same learning view", () => {
     const visit = learning.createLearningNavigationRefresh();
     learning.markLearningDirty();
-    expect(visit("/practice", "/practice", () => { learning.markLearningDirty(); })).toBe(true);
+    expect(visit("/lab", "/lab", () => { learning.markLearningDirty(); })).toBe(true);
     const refresh = vi.fn();
-    expect(visit("/practice", "/practice", refresh)).toBe(false);
-    expect(visit("/practice/", "/practice/", refresh)).toBe(true);
-    expect(visit("/practice", "/practice", refresh)).toBe(false);
+    expect(visit("/lab", "/lab", refresh)).toBe(false);
+    expect(visit("/lab/", "/lab/", refresh)).toBe(true);
+    expect(visit("/lab", "/lab", refresh)).toBe(false);
     expect(refresh).toHaveBeenCalledOnce();
   });
 

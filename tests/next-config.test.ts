@@ -65,6 +65,16 @@ describe("next.config", () => {
     expect(bytes).toBeLessThan(MAX_FILE_BYTES);
   });
 
+  it("redirects the renamed Practice and Course routes", async () => {
+    // THREE_COURSE_PLAN P4: bookmarks and shared links to the old paths keep working.
+    const rules = await config.redirects!();
+    const rule = (source: string) => rules.find((entry) => entry.source === source);
+    expect(rule("/practice")).toMatchObject({ destination: "/lab", permanent: true });
+    expect(rule("/practice/:moduleId")).toMatchObject({ destination: "/lab/module/:moduleId", permanent: true });
+    // Temporary while only the legacy course is released.
+    expect(rule("/course")).toMatchObject({ destination: "/course/python-from-scratch-v1", permanent: false });
+  });
+
   it("does not ask OpenNext to package better-sqlite3 as an external", () => {
     // The local fallback uses an opaque runtime import. Marking the package as
     // an external would make Next's output tracer copy the native addon into

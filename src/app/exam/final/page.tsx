@@ -20,7 +20,7 @@ export default async function FinalExamPage() {
 
   let locked = false;
   let lockedReason = "";
-  let lockedActionHref = "/course";
+  let lockedActionHref = "/courses";
   let lockedActionLabel = "View course curriculum";
 
   if (!user) {

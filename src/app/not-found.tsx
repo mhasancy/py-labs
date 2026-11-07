@@ -18,7 +18,7 @@ export default function NotFound() {
           </p>
         </div>
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
-          <ButtonLink href="/course">Browse the course</ButtonLink>
+          <ButtonLink href="/courses">Browse the course</ButtonLink>
           <ButtonLink href="/reference" variant="outline">
             <Library size={16} /> Reference library
           </ButtonLink>

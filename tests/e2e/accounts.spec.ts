@@ -67,14 +67,14 @@ test("a new ID needs only a username, a name and a password", async ({
 
   // The desktop primary links collapse into a smaller resource drawer on mobile.
   if ((page.viewportSize()?.width ?? 0) >= 1024) {
-    for (const testId of ["link-practice", "link-playground", "link-drive"]) {
+    for (const testId of ["link-courses", "link-lab", "link-quiz", "link-leaderboard", "link-playground"]) {
       await expect(page.getByTestId(testId)).toBeVisible();
     }
   } else {
     await page.getByTestId("button-menu").click();
     const menu = page.getByTestId("menu-panel");
-    await expect(menu.getByRole("link", { name: "Course", exact: true })).toBeVisible();
-    await expect(menu.getByRole("link", { name: "Quizzes", exact: true })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Courses", exact: true })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Quiz", exact: true })).toBeVisible();
   }
 
   await page.goto("/");

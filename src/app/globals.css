@@ -856,49 +856,13 @@
   color: var(--muted-foreground);
 }
 
-/* ---- Nav enhancements -------------------------------------------------- */
-
-.nav-glass {
-  /* Frosted glass: a moderately translucent base lets the blurred backdrop
-     show through, so the blur (not opacity) creates the effect. The blur value
-     lives in a custom property so both prefixed and standard properties emit. */
-  --nav-frost: blur(30px) saturate(1.8);
-  background: color-mix(in srgb, var(--background) 55%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--border) 50%, transparent);
-  -webkit-backdrop-filter: var(--nav-frost);
-  backdrop-filter: var(--nav-frost);
-}
-
-/* Without blur support a translucent bar shows content through sharply, so
-   fall back to an opaque panel instead of a see-through navbar. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .nav-glass {
-    background: color-mix(in srgb, var(--background) 96%, transparent);
-  }
-}
-
-.nav-gradient-line::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    oklch(from var(--primary) l c h / 50%) 50%,
-    transparent 100%
-  );
-}
-
 /* ---- Nav hide on scroll -------------------------------------------------
    The header is fixed, so it can slide out of the reading path while a learner
    scrolls down and come back on the first upward scroll. The client island
    (src/components/nav-scroll-hide.tsx) only flips `data-nav-hidden`; the motion
    stays here as a single compositor transform. Hiding is the slower, calmer
    slide, revealing is quicker because the learner is asking for it. The extra
-   2px clears the bottom border and the ::after gradient hairline. */
+   2px clears the bottom border. */
 .nav-scroll-hide {
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -925,27 +889,6 @@
 
 .logo-glow:hover {
   filter: drop-shadow(0 0 8px oklch(from var(--primary) l c h / 50%));
-}
-
-/* ---- Footer enhancements ----------------------------------------------- */
-
-.footer-gradient-top {
-  position: relative;
-}
-
-.footer-gradient-top::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    oklch(from var(--primary) l c h / 40%) 50%,
-    transparent 100%
-  );
 }
 
 /* ---- Earned badge glow ------------------------------------------------- */
@@ -1054,12 +997,51 @@
   to { stroke-dashoffset: 0; }
 }
 
+/* ---- Shell (REDESIGN_PLAN R3, Direction A) ------------------------------
+   Header, nav links, footer and the route-change fade. The fade is opacity
+   only: a transform on the page wrapper would become the containing block for
+   fixed-position children such as dialogs while it runs. */
+.shell-header {
+  --nav-frost: blur(10px);
+  background: color-mix(in srgb, var(--background) 82%, transparent);
+  -webkit-backdrop-filter: var(--nav-frost);
+  backdrop-filter: var(--nav-frost);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .shell-header {
+    background: var(--background);
+  }
+}
+
+.shell-nav-link {
+  transition:
+    color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease);
+}
+
+.shell-page-enter {
+  animation: fx-fade-in var(--motion-slow) var(--motion-ease);
+}
+
+@keyframes fx-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Reduced motion: every fx effect shows its end state at once. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-fast: 0ms;
     --motion-base: 0ms;
     --motion-slow: 0ms;
+  }
+  .shell-page-enter {
+    animation: none;
   }
   .fx-reveal[data-revealed="false"] {
     opacity: 1;

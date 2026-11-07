@@ -5,6 +5,9 @@ const PLACEMENT_SUFFIX = ":placement";
 
 export const COURSE_LOCKED_MESSAGE = "This course is locked. Earn the previous course's certificate or pass its placement exam first.";
 
+/** Course page path. */
+export const courseHref = (courseId: string): string => `/course/${courseId}`;
+
 /** Final exam target id. The legacy course keeps its historical "all" so existing attempts stay valid. */
 export const finalTargetId = (course: Course): string => course.legacy ? "all" : course.id;
 
