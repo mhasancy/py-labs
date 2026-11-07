@@ -1482,11 +1482,6 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
-  name: submitWorkedExample
-  arguments: ({lessonId,originalCode,currentCode,output,starterOutput?,expectedOutput?})
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/learn.ts
   name: logPlaygroundRun
   arguments: ()
   transport: Next.js Server Action; no stable REST URL
