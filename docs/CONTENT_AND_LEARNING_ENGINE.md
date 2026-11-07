@@ -28,6 +28,10 @@ Python runs only in the learner's browser, using disposable workers on the separ
 
 Coding submissions contain bounded source, hint count and reported stdout. The server compares reported stdout with the canonical expected output for practice feedback. Because browsers can fabricate stdout, matching output is stored as **self-reported practice completion**, with `practice_only=1`, `passed=0` and **zero assessment XP**. Practice completion badges describe practice participation. Viewing a solution no longer pretends to be a server-enforceable mastery rule.
 
+### Quiz question kinds
+
+Beyond single choice, a quiz bank may hold `true-false`, `multi-select`, `fill-blank`, `order-lines` and `match-output` questions (`ChoiceQuestion`, `MultiSelectQuestion`, `FillBlankQuestion`, `OrderLinesQuestion`, `MatchOutputQuestion` in `src/content/index.ts`; shape rules in `checkQuizBank`). Grading is server-side on the issued attempt's snapshot (`scoreSelections`, `src/lib/quiz-kinds.ts`): multi-select is an exact set, fill-blank trims surrounding whitespace only, order-lines compares the working order, match-output needs every snippet paired with its own output. Shown orders are a deterministic shuffle, so answer keys never ship before finalization. Spaced review, flashcards and the local guest `Quiz` stay single-choice. `pnpm validate:quiz-kinds` runs the code kinds on CPython.
+
 ### Lesson Lab tasks
 
 A lesson may carry `labTasks[]` in `content/lessons/<id>.json` (shape rules in `script/content.mjs` `checkLabTasks`; type `LabTask` in `src/content/index.ts`). Kinds: `write`, `complete`, `fix`, `predict`, `trace`, `refactor`, `challenge`. Progress id is `lab:<lessonId>:<taskId>` in the same exercise tables as lesson exercises and module labs, so there is no migration. Pages are `/lab/[lessonId]`, and the `/lab` hub lists lessons with a kind filter (`/lab?kind=trace`).

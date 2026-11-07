@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P7 Quiz kinds
+
+Run by Claude Code on `feat/p7-quiz-kinds` (worktree `py-labs-p6`), Windows, local only, Python 3.14.7. No hosted deployment.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 123 files, 1044 tests passed |
+| `pnpm test:security` | 24 files, 337 tests passed |
+| `pnpm test:integration` | 15 files, 131 tests passed |
+| `pnpm test:coverage:check` | gate passed across 110 modules |
+| `pnpm docs:validate` | OpenAPI valid |
+| `pnpm verify` | passed, including `validate-quiz-kinds: 3 code question(s)` |
+| `pnpm verify:client-secrets` | 1173 lesson secret strings absent from 64 shipped files |
+| `pnpm build` | compiled |
+
+Scope: not run here are `pnpm test:a11y`, `pnpm test:runner`, `pnpm build:cf`, `pnpm test:worker`, the Playwright quiz specs and any browser check of the new inputs. The inputs are covered by server-rendered markup tests only.
+
 ## Addendum, 2026-11-07 P6 Lab engine
 
 Run by Claude Code on `feat/p6-lab-engine` (worktree `py-labs-p6`), Windows, local only, Python 3.14.7. No hosted deployment.

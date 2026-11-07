@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: Quiz kinds (P7)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p7-quiz-kinds, stacked on feat/p6-lab-engine (PR #35).
+- **Goal:** THREE_COURSE_PLAN P7: five new question kinds with typed answers, server grading, accessible inputs, a quiz hub kind filter and CPython validation of the code kinds.
+- **Files changed:** `src/content/index.ts`, `src/content/kinds.ts` (new, free of the curriculum JSON), `script/content.mjs` (`checkQuizBank`, `quizKinds`); `src/lib/quiz-kinds.ts` (new), `src/lib/assessment-contract.ts`, `src/lib/assessment.ts` (per-kind grading, `response`, review cleanup), `src/app/actions/learn.ts` (flashcards); `src/components/quiz-kinds.tsx` (new), `quiz-runner.tsx`, `quiz.tsx`; `src/app/quizzes/page.tsx` (kind filter); `content/quizzes/for-loop.json` (q11 to q15); `script/validate-quiz-kinds.mjs`, `package.json`; `tests/quiz-kinds.test.ts`, `tests/quiz-kinds-ui.test.tsx`, `tests/helpers/quiz-selection.ts` and type or helper updates in nine existing test files; `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/API_CONTRACTS.md`, content docs, `docs/P7_QUIZ_KINDS_TASKS.md`.
+- **Rationale:** one selection schema with one optional field per kind keeps a single submit action and lets the server pick the field from its own question, never the client's claim. Review stays single-choice because its card, schedule and trigger are built on option indexes; other kinds are dropped from the queue in the same atomic batch instead of a new migration. The shuffle is derived from the question id so no per-attempt state or schema change is needed.
+- **Risks:** The shuffle is presentation only; someone who reads the source can derive the working order from a question id, so order-lines and match-output rely on the key being absent, not on the shuffle. Module and final exams sample every bank, so any exam that draws the five `for-loop` questions now shows the new kinds. The `for-loop` quiz revision changed, so its review rows become historical. The reorder control is buttons only (no drag). Browser behavior of the new inputs is covered by markup tests, not a browser run.
+- **Rollback:** revert the PR; the five `for-loop` questions return to their previous text from git history.
+- **Evidence:** [P7 Quiz kinds](TESTING_EVIDENCE.md#addendum-2026-11-07-p7-quiz-kinds).
+
 ## 2026-11-07: Lab engine (P6)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p6-lab-engine, worktree `py-labs-p6`, cut from feat/p4-r3-shell (after PR #34).

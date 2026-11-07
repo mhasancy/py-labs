@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { Quiz, QuizOptionButton, QuizReview, QuizXpAward } from "../src/components/quiz";
 import { QuizRunner } from "../src/components/quiz-runner";
 import { publicQuestion } from "../src/lib/assessment-contract";
-import type { QuizQuestion } from "../src/content";
+import type { ChoiceQuestion } from "../src/content";
 
 vi.mock("../src/actions/quiz-submit", () => ({ beginQuiz: vi.fn(), submitQuiz: vi.fn() }));
 
-const questions: QuizQuestion[] = [
+const questions: ChoiceQuestion[] = [
   { id: "first", q: 'What does <code>print("Hi")</code> do?', options: ["Shows Hi", "Stores Hi"], answer: 0, explain: "The text is sent to output.", difficulty: "easy", kind: "concept" },
   { id: "second", q: "Choose the number", options: ["apple", "42"], answer: 1, explain: "42 is the number.", difficulty: "easy", kind: "concept" },
   { id: "third", q: "Choose True", options: ["True", "False"], answer: 0, explain: "True is a boolean value.", difficulty: "easy", kind: "concept" },

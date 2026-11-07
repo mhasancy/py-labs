@@ -824,9 +824,48 @@ components:
                 type: string
                 minLength: 1
                 maxLength: 160
+                description: Single-choice and true-false questions.
+              chosenOptionIds:
+                type: array
+                maxItems: 12
+                items:
+                  type: string
+                  minLength: 1
+                  maxLength: 160
+                description: Multi-select questions; graded as an exact set.
+              text:
+                type: string
+                maxLength: 200
+                description: Fill-blank questions; trimmed, then exact match.
+              order:
+                type: array
+                maxItems: 20
+                items:
+                  type: string
+                  minLength: 1
+                  maxLength: 160
+                description: Order-lines questions; line ids in the learner's order.
+              pairs:
+                type: array
+                maxItems: 12
+                items:
+                  type: object
+                  properties:
+                    snippetId:
+                      type: string
+                      minLength: 1
+                      maxLength: 160
+                    outputId:
+                      type: string
+                      minLength: 1
+                      maxLength: 160
+                  required:
+                  - snippetId
+                  - outputId
+                  additionalProperties: false
+                description: Match-output questions; each output used once.
             required:
             - questionId
-            - chosenOptionId
             additionalProperties: false
           maxItems: 100
       required:
@@ -1177,7 +1216,7 @@ x-next-server-actions:
     $ref: '#/components/schemas/QuizAttempt'
 - module: src/actions/quiz-submit.ts
   name: submitQuiz
-  arguments: ({attemptId,selections:[{questionId,chosenOptionId}]})
+  arguments: ({attemptId,selections:[{questionId,answerFieldForKind}]})
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
   inputSchema:
@@ -1434,7 +1473,7 @@ x-next-server-actions:
     $ref: '#/components/schemas/PracticeSubmission'
 - module: src/app/actions/learn.ts
   name: submitQuiz
-  arguments: ({attemptId,selections:[{questionId,chosenOptionId}]})
+  arguments: ({attemptId,selections:[{questionId,answerFieldForKind}]})
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
   inputSchema:

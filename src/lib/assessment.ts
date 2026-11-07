@@ -3,12 +3,13 @@ import { z } from "zod";
 import { rawAll, rawBatch, rawGet, rawRun, type RawStatement } from "@/db/client";
 import { resolveFinalTarget } from "@/lib/courses";
 import { findExercise, labTaskPassed } from "@/lib/exercise-projection";
+import { KindAnswerError, gradeFillBlank, gradeMatchOutput, gradeMultiSelect, gradeOrderLines } from "@/lib/quiz-kinds";
 import { LESSONS, MODULE_EXAM_SIZE, FINAL_EXAM_SIZE, courseQuestions, getModule, loadLesson, moduleForLesson, moduleQuestions, sampleQuestions } from "@/content";
-import type { QuizQuestion } from "@/content";
-import { FINAL_PASS_RATIO, publicQuestion, optionId, quizSubmissionSchema } from "@/lib/assessment-contract";
+import { isChoiceQuestion, type QuizQuestion } from "@/content";
+import { FINAL_PASS_RATIO, publicChoiceQuestion, publicQuestion, optionId, quizSubmissionSchema } from "@/lib/assessment-contract";
 import { seasonAt } from "@/lib/seasons";
 import { XP_RULES } from "@/lib/xp/contracts";
-import type { AssessmentScope, IssuedAssessment, AssessmentResult, QuizSubmission } from "@/lib/assessment-contract";
+import type { PublicChoiceQuestion, AssessmentScope, IssuedAssessment, AssessmentResult, QuizSubmission } from "@/lib/assessment-contract";
 import { MASTERED_BOX, schedule } from "@/lib/review";
 /** The shared 80% pass bar as an exact integer percentage for SQL. */
 const PASS_PERCENT = Math.round(FINAL_PASS_RATIO * 100);
@@ -66,15 +67,31 @@ export async function createQuizAttempt(userId: number, scope: AssessmentScope, 
 type IssuedRow = {id:string;user_id:number;scope:AssessmentScope;target_id:string;curriculum_revision:string;questions_json:string;created_at:number;expires_at:number;finalized_at:number|null};
 /** Strict exact membership validation. Missing answers count wrong; extra/repeated answers are rejected. */
 export function scoreSelections(questions: QuizQuestion[], selections: QuizSubmission["selections"]) {
-  const chosen = new Map<string,number>();
+  const given = new Map<string,QuizSubmission["selections"][number]>();
   for (const selection of selections) {
-    const question = questions.find(q=>q.id===selection.questionId);
-    if (!question || chosen.has(selection.questionId)) throw new AssessmentError("Answers do not match this attempt.");
-    const index = question.options.findIndex((_,i)=>optionId(question.id,i)===selection.chosenOptionId);
-    if (index < 0) throw new AssessmentError("Invalid answer option.");
-    chosen.set(question.id,index);
+    if (!questions.some(q=>q.id===selection.questionId) || given.has(selection.questionId)) throw new AssessmentError("Answers do not match this attempt.");
+    given.set(selection.questionId,selection);
   }
-  const answers = questions.map(q=>({questionId:q.id,chosen:chosen.get(q.id)??-1,correct:chosen.get(q.id)===q.answer}));
+  const answers = questions.map(question=>{
+    const selection = given.get(question.id);
+    if (isChoiceQuestion(question)) {
+      if (!selection) return {questionId:question.id,chosen:-1,correct:false};
+      const index = selection.chosenOptionId === undefined ? -1 : question.options.findIndex((_,i)=>optionId(question.id,i)===selection.chosenOptionId);
+      if (index < 0) throw new AssessmentError("Invalid answer option.");
+      return {questionId:question.id,chosen:index,correct:index===question.answer};
+    }
+    if (!selection) return {questionId:question.id,chosen:-1,correct:false};
+    try {
+      const graded = question.kind === "multi-select" ? gradeMultiSelect(question,selection)
+        : question.kind === "fill-blank" ? gradeFillBlank(question,selection)
+        : question.kind === "order-lines" ? gradeOrderLines(question,selection)
+        : gradeMatchOutput(question,selection);
+      return {questionId:question.id,chosen:-1,correct:graded.correct,response:graded.response};
+    } catch (error) {
+      if (error instanceof KindAnswerError) throw new AssessmentError(error.message);
+      throw error;
+    }
+  });
   return {score:answers.filter(answer=>answer.correct).length,total:questions.length,answers};
 }
 export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<AssessmentResult> {
@@ -105,6 +122,8 @@ export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<A
     WHERE a.id=? AND a.user_id=? AND a.finalized_at IS NULL AND a.expires_at>?
     ON CONFLICT(issued_attempt_id) DO NOTHING`,params:[scored.score,scored.total,Math.floor((stamp-issued.created_at)/1000),JSON.stringify(scored.answers),stamp,
     issued.id,userId,stamp]},
+    // Spaced review is single-choice only; the finalization trigger queues every missed lesson question, so drop the other kinds in the same atomic batch.
+    ...nonChoiceReviewCleanup(userId,questions),
   ]);
 
   // The trigger queues lesson-scope mistakes; module and final exams need this.
@@ -112,6 +131,10 @@ export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<A
   const result = await storedResult(userId,issued.id,questions);
   if (!result) throw new AssessmentError("This attempt could not be finalized. Start a fresh attempt.");
   return {...result,scope:issued.scope,targetId:issued.target_id};
+}
+function nonChoiceReviewCleanup(userId:number,questions:QuizQuestion[]):RawStatement[] {
+  const ids = questions.filter(question=>!isChoiceQuestion(question)).map(question=>question.id);
+  return ids.length ? [{sql:"DELETE FROM review_items WHERE user_id=? AND question_id IN (SELECT value FROM json_each(?))",params:[userId,JSON.stringify(ids)]}] : [];
 }
 /**
  * XP rules (XP_SEASONS_PLAN section 3) as ledger inserts. "Previous best" is
@@ -180,7 +203,7 @@ export async function recordPractice(userId:number,input:unknown):Promise<void> 
 }
 
 type ReviewRow={id:number;lesson_id:string;question_id:string|null;question_index:number;curriculum_revision:string|null;revision:number;box:number;lapses:number;reviews:number;due_at:number};
-export type DueReviewCard = {id:number;lessonId:string;questionId:string;revision:number;curriculumRevision:string;question:ReturnType<typeof publicQuestion>};
+export type DueReviewCard = {id:number;lessonId:string;questionId:string;revision:number;curriculumRevision:string;question:PublicChoiceQuestion};
 let revisionMap: Promise<string> | undefined;
 function currentRevisionMap(): Promise<string> {
   // Digests are precomputed by script/content.mjs, so no lesson body is loaded here.
@@ -204,7 +227,7 @@ export async function dueAssessmentReviews(userId:number):Promise<DueReviewCard[
     WHERE r.user_id=? AND r.due_at<=? AND r.question_id IS NOT NULL ORDER BY r.due_at LIMIT 20`,await currentRevisionMap(),userId,Date.now());
   const cards=await Promise.all(rows.map(async row=>{
     const question=(await loadLesson(row.lesson_id))?.quiz.find(q=>q.id===row.question_id);
-    return question&&row.curriculum_revision ? [{id:row.id,lessonId:row.lesson_id,questionId:question.id,revision:row.revision,curriculumRevision:row.curriculum_revision,question:publicQuestion(question)}] : [];
+    return question&&isChoiceQuestion(question)&&row.curriculum_revision ? [{id:row.id,lessonId:row.lesson_id,questionId:question.id,revision:row.revision,curriculumRevision:row.curriculum_revision,question:publicChoiceQuestion(question)}] : [];
   }));
   return cards.flat();
 }
@@ -216,7 +239,7 @@ async function questionOwners(): Promise<Map<string,{lessonId:string;questionInd
     const revision = revisions[meta.id];
     if (!revision) continue;
     const lesson = await loadLesson(meta.id);
-    lesson?.quiz.forEach((question, questionIndex) => owners.set(question.id, { lessonId: meta.id, questionIndex, revision }));
+    lesson?.quiz.forEach((question, questionIndex) => { if (isChoiceQuestion(question)) owners.set(question.id, { lessonId: meta.id, questionIndex, revision }); });
   }
   return owners;
 }
@@ -256,6 +279,7 @@ export const reviewSubmissionSchema=z.object({id:z.number().int().positive(),que
   if(!row||row.due_at>stamp||row.revision!==value.revision||row.question_id!==value.questionId||row.curriculum_revision!==value.curriculumRevision) throw new AssessmentError("This review changed or is no longer due. Refresh the page.");
   const lesson=await loadLesson(row.lesson_id),question=lesson?.quiz.find(q=>q.id===value.questionId);
   if(!lesson||!question||await sha256(JSON.stringify(lesson.quiz))!==value.curriculumRevision) throw new AssessmentError("This question changed. Retake the lesson quiz.");
+  if(!isChoiceQuestion(question)) throw new AssessmentError("This question type is not part of spaced review.");
   const chosen=question.options.findIndex((_,i)=>optionId(question.id,i)===value.chosenOptionId);
   if(chosen<0) throw new AssessmentError("Invalid answer option.");
   const correct=chosen===question.answer,next=schedule(row,correct,stamp);

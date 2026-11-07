@@ -43,6 +43,8 @@ One file per lesson id (ids listed by module below). Shape:
 }
 ```
 
+Question kinds beyond the four choice kinds (`true-false` with 2 options, `multi-select` with `options` and `answers`, `fill-blank` with `code` holding one `___`, `accept` and `expectedOutput`, `order-lines` with `lines` in working order and `expectedOutput`, `match-output` with `pairs`) are checked by `script/content.mjs` and run on CPython by `pnpm validate:quiz-kinds`.
+
 Rules:
 
 - **Exactly 10 questions per lesson.** `quizzes/<lessonId>.json` is the only scored quiz source;
