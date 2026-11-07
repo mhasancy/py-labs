@@ -220,6 +220,7 @@ const { courses } = read("courses.json");
 const courseIds = new Set(courses.map((course) => course.id));
 if (courseIds.size !== courses.length) throw new Error("Duplicate course id in content/courses.json");
 for (const course of courses) {
+  if (typeof course.blurb !== "string" || !course.blurb.trim()) throw new Error(`Course ${course.id} needs a blurb`);
   if (course.prerequisite !== null && !courseIds.has(course.prerequisite)) throw new Error(`Unknown prerequisite for course ${course.id}`);
 }
 if (courses.filter((course) => course.legacy).length !== 1) throw new Error("content/courses.json needs exactly one legacy course");

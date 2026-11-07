@@ -43,6 +43,8 @@ export default defineConfig({
       ".next/**", "out/**", "build/**", "next-env.d.ts", ".open-next/**", ".wrangler/**",
       "runner/.wrangler/**", "runner/public/**", "public/codemirror/**", "artifacts/**",
       "coverage/**", "release/**", ".kilo/**", "cloudflare-env.d.ts", "script/worker-binding-check.ts",
+      // R1 research artifacts (static mockups and one-off capture scripts), not app code.
+      "docs/design/**",
     ],
   },
   resolve: {

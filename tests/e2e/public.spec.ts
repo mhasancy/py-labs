@@ -39,9 +39,11 @@ test("a visitor is offered an account rather than a dashboard", async ({
 test("the course outline reaches a lesson through its module", async ({
   page,
 }) => {
+  // /course redirects to the released course page (THREE_COURSE_PLAN P4).
   await page.goto("/course");
+  await expect(page).toHaveURL(/\/course\/python-from-scratch-v1$/);
   await expect(
-    page.getByRole("heading", { name: "Course Curriculum & Outline", level: 1 }),
+    page.getByRole("heading", { name: "PyLabs | Python from scratch", level: 1 }),
   ).toBeVisible();
 
   // Six modules, each with its own exam, and every lesson linked by id.
@@ -194,13 +196,13 @@ test("the burger drawer carries the learning links at this width", async ({
   await drawer.click();
 
   // The drawer is a native details element, so its contents are one group.
-  // It replaces the whole primary nav at this width, Practice and Playground
-  // included, since those inline links are hidden below lg.
+  // It replaces the whole primary nav at this width, since those inline
+  // links are hidden below lg.
   const panel = page.getByRole("group");
-  for (const label of ["Course", "Practice", "Playground", "Quizzes", "Flashcards", "Reference"]) {
+  for (const label of ["Courses", "Lab", "Quiz", "Leaderboard", "Playground", "Flashcards", "Reference"]) {
     await expect(panel.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
-  await expect(page.getByTestId("link-practice")).toBeHidden();
+  await expect(page.getByTestId("link-lab")).toBeHidden();
   await expect(page.getByTestId("menu-panel")).toHaveCSS("overflow-y", "auto");
   // Signed out, the drawer ends in a way back to sign-in rather than a sign-out
   // control for a session that does not exist.

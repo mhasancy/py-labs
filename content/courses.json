@@ -4,6 +4,7 @@
       "id": "python-from-scratch-v1",
       "name": "PyLabs | Python from scratch",
       "badge": "Legacy",
+      "blurb": "The full original course: 12 modules from your first program to generators, decorators and small projects.",
       "prerequisite": null,
       "released": true,
       "legacy": true
@@ -12,6 +13,7 @@
       "id": "python-foundations-v1",
       "name": "Python Foundations",
       "badge": "Beginner",
+      "blurb": "Values, loops, functions and lists. No experience needed.",
       "prerequisite": null,
       "released": false,
       "legacy": false
@@ -20,6 +22,7 @@
       "id": "practical-python-v1",
       "name": "Practical Python",
       "badge": "Intermediate",
+      "blurb": "Files, errors, modules, classes and small real programs.",
       "prerequisite": "python-foundations-v1",
       "released": false,
       "legacy": false
@@ -28,6 +31,7 @@
       "id": "python-in-depth-v1",
       "name": "Python in Depth",
       "badge": "Advanced",
+      "blurb": "Iterators, decorators, type hints and how Python really works.",
       "prerequisite": "practical-python-v1",
       "released": false,
       "legacy": false

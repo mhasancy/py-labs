@@ -36,9 +36,10 @@ export async function recordLessonProgress(userId: number, lessonId: string, mod
     // path also refreshes its header badge in the same Server Action response.
     revalidatePath(lessonHref(lessonId));
     revalidatePath(`/module/${moduleId}`);
-    revalidatePath("/course");
-    revalidatePath("/practice");
-    revalidatePath("/practice/[moduleId]", "page");
+    revalidatePath("/courses");
+    revalidatePath("/course/[courseId]", "page");
+    revalidatePath("/lab");
+    revalidatePath("/lab/module/[moduleId]", "page");
     revalidatePath("/");
     revalidatePath("/dashboard");
     revalidatePath("/leaderboard");

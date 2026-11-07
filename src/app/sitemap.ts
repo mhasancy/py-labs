@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { CHEATSHEETS, LESSONS, MODULES, REFERENCE } from "@/content";
+import { CHEATSHEETS, COURSES, LESSONS, MODULES, REFERENCE } from "@/content";
 import { lessonHref } from "@/lib/lesson-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -9,8 +9,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Static core routes
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}`, lastModified, changeFrequency: "daily", priority: 1.0 },
-    { url: `${baseUrl}/course`, lastModified, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/practice`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/courses`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    ...COURSES.filter((course) => course.released).map((course) => ({
+      url: `${baseUrl}/course/${course.id}`, lastModified, changeFrequency: "weekly" as const, priority: 0.9,
+    })),
+    { url: `${baseUrl}/lab`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/playground`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/quizzes`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/reference`, lastModified, changeFrequency: "weekly", priority: 0.8 },
@@ -31,9 +34,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  // Practice module routes
+  // Lab module routes
   const practiceRoutes: MetadataRoute.Sitemap = MODULES.map((mod) => ({
-    url: `${baseUrl}/practice/${mod.id}`,
+    url: `${baseUrl}/lab/module/${mod.id}`,
     lastModified,
     changeFrequency: "weekly",
     priority: 0.8,
