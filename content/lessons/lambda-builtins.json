@@ -581,5 +581,137 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "square-lambda",
+      "kind": "write",
+      "title": "A square lambda",
+      "prompt": "<p>Create a lambda named <code>square</code> that returns a number times itself, then print <code>square(7)</code>.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "square = lambda n: n * n\nprint(square(7))\n",
+      "expectedOutput": "49",
+      "hints": [
+        "A lambda is written lambda parameter: expression.",
+        "The expression is n * n.",
+        "square = lambda n: n * n"
+      ]
+    },
+    {
+      "id": "complete-filter",
+      "kind": "complete",
+      "title": "Complete the filter",
+      "prompt": "<p>Replace <code>___</code> so the program prints only the even numbers.</p>",
+      "starter": "nums = [1, 2, 3, 4, 5, 6]\nevens = list(___(lambda n: n % 2 == 0, nums))\nprint(evens)\n",
+      "solution": "nums = [1, 2, 3, 4, 5, 6]\nevens = list(filter(lambda n: n % 2 == 0, nums))\nprint(evens)\n",
+      "expectedOutput": "[2, 4, 6]",
+      "hints": [
+        "Which builtin keeps only the items a test accepts?",
+        "map changes items, filter keeps some.",
+        "filter(lambda n: n % 2 == 0, nums)"
+      ]
+    },
+    {
+      "id": "fix-sort-key",
+      "kind": "fix",
+      "title": "Fix the sort key",
+      "prompt": "<p>This should sort the words by length, shortest first, but it crashes. Fix the key.</p>",
+      "starter": "words = [\"pear\", \"fig\", \"banana\"]\nprint(sorted(words, key=lambda w: len))\n",
+      "solution": "words = [\"pear\", \"fig\", \"banana\"]\nprint(sorted(words, key=lambda w: len(w)))\n",
+      "expectedOutput": "['fig', 'pear', 'banana']",
+      "hints": [
+        "The key must return a number for each word, not the function len itself.",
+        "Call len on the word.",
+        "key=lambda w: len(w)"
+      ]
+    },
+    {
+      "id": "predict-builtins",
+      "kind": "predict",
+      "title": "Predict the builtins",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "nums = [1, 2, 3, 4]\nprint(list(map(lambda n: n * 10, nums)))\nprint(list(filter(lambda n: n > 2, nums)))\nprint(sorted(nums, key=lambda n: -n))\nprint(list(zip(nums, \"ab\")))\n",
+      "solution": "nums = [1, 2, 3, 4]\nprint(list(map(lambda n: n * 10, nums)))\nprint(list(filter(lambda n: n > 2, nums)))\nprint(sorted(nums, key=lambda n: -n))\nprint(list(zip(nums, \"ab\")))\n",
+      "expectedOutput": "[10, 20, 30, 40]\n[3, 4]\n[4, 3, 2, 1]\n[(1, 'a'), (2, 'b')]",
+      "hints": [
+        "map changes every item.",
+        "filter keeps items where the lambda is True. A negative key sorts largest first.",
+        "zip stops at the shorter input."
+      ]
+    },
+    {
+      "id": "trace-lambda",
+      "kind": "trace",
+      "title": "Trace the lambda calls",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "f = lambda x: x + 1\na = f(1)\nb = f(a)\nc = f(b)\nprint(c)\n",
+      "solution": "f = lambda x: x + 1\na = f(1)\nb = f(a)\nc = f(b)\nprint(c)\n",
+      "expectedOutput": "4",
+      "hints": [
+        "Each call adds 1.",
+        "a is 2, then b is 3.",
+        "c is 4."
+      ],
+      "trace": {
+        "columns": [
+          "a",
+          "b",
+          "c"
+        ],
+        "rows": [
+          [
+            "2",
+            "-",
+            "-"
+          ],
+          [
+            "2",
+            "3",
+            "-"
+          ],
+          [
+            "2",
+            "3",
+            "4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "map-refactor",
+      "kind": "refactor",
+      "title": "Loop to map",
+      "prompt": "<p>Rewrite the loop with <code>map</code> and a <code>lambda</code> so the output stays the same. The rewrite must not use <code>for</code> or <code>.append(</code>.</p>",
+      "starter": "prices = [10, 20, 30]\ndoubled = []\nfor p in prices:\n    doubled.append(p * 2)\nprint(doubled)\n",
+      "solution": "prices = [10, 20, 30]\ndoubled = list(map(lambda p: p * 2, prices))\nprint(doubled)\n",
+      "expectedOutput": "[20, 40, 60]",
+      "hints": [
+        "map(function, items) applies the function to every item.",
+        "map returns an iterator, wrap it in list().",
+        "list(map(lambda p: p * 2, prices))"
+      ],
+      "requires": [
+        "map(",
+        "lambda"
+      ],
+      "forbids": [
+        "for ",
+        ".append("
+      ]
+    },
+    {
+      "id": "youngest-first",
+      "kind": "challenge",
+      "title": "Youngest first",
+      "prompt": "<p>Print the names from <code>people</code>, one per line, youngest first. Sort with a lambda key.</p>",
+      "starter": "people = [(\"Ana\", 31), (\"Bo\", 25), (\"Cy\", 40)]\n# Print the names, youngest first\n",
+      "solution": "people = [(\"Ana\", 31), (\"Bo\", 25), (\"Cy\", 40)]\nfor name, age in sorted(people, key=lambda p: p[1]):\n    print(name)\n",
+      "expectedOutput": "Bo\nAna\nCy",
+      "hints": [
+        "The age is the item at index 1.",
+        "sorted(people, key=lambda p: p[1])",
+        "Loop over the sorted list and print the name."
+      ]
+    }
+  ]
 }

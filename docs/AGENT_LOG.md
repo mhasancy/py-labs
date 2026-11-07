@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: Practical Python batch 1 (P9)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p9-practical-1, stacked on feat/p8-retire-legacy (PR #39), worktree `py-labs-p9`.
+- **Goal:** Owner asked to start P9. Scope chosen: batch 1 only, five Practical Python lessons with Labs and all quiz kinds.
+- **Files changed:** `content/lessons/{lambda-builtins,comprehensions,modules-packages,file-handling,pathlib-files}.json` (7 Lab tasks each, comprehensions keeps its existing refactor task), `content/quizzes/*` for the same lessons (q11 to q15 replaced), regenerated `src/content/*`, `tests/content-coverage.test.ts` (AUTHORED list), `docs/P9_PRACTICAL_TASKS.md` (new task list).
+- **Rationale:** Same pattern as P8 batch 1. File tasks write to unique names in the validator temp directory so tasks do not interfere. Trace tables avoid Path reprs, which differ between operating systems.
+- **Risks:** Practical Python stays `released: false`. Lab tasks were validated on CPython only, not in the browser Pyodide runner. The three `e2e` failures on PR #39 are not addressed here.
+- **Rollback:** `git revert` the P9 batch 1 commit, then `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum 2026-11-07 P9 Practical Python batch 1.
+
 ## 2026-11-07: Retire the legacy course, rebuild into three courses (P8)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p8-retire-legacy, stacked on feat/p8-foundations-1 (PR #38).

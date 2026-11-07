@@ -1,5 +1,22 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P9 Practical Python batch 1
+
+Run by Claude Code on `feat/p9-practical-1` (worktree `py-labs-p9`), Windows, local only, Python 3.14.7.
+
+| Command | Result |
+|---|---|
+| `node script/validate-labs.mjs` | 76 lab tasks ran on Python 3.14.7, no problems |
+| `node script/validate-quiz-kinds.mjs` | 33 code questions ran, no problems |
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 124 files, 1066 tests passed |
+| `pnpm test:security` | 24 files, 339 tests passed |
+| `pnpm test:integration` | 15 files, 133 tests passed |
+| `pnpm docs:validate` | valid |
+
+Scope: Labs ran on CPython, not in the browser runner. No e2e, a11y, coverage gate, `build:cf` or worker tests were run.
+
 ## Addendum, 2026-11-07 P8 retire the legacy course
 
 Run by Claude Code on `feat/p8-retire-legacy` (worktree `py-labs-p6`), Windows, local only.

@@ -143,73 +143,84 @@
     },
     {
       "id": "pathlib-files-q11",
-      "q": "Which attribute on a Path object returns all extensions for a file with compound suffixes like 'backup.tar.gz'?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>Path(\"a\") / \"b\"</code> joins the two parts into one path.",
+      "explain": "Path overloads / to join path parts on any operating system.",
       "options": [
-        "p.exts",
-        "p.all_suffixes",
-        "p.suffixes",
-        "p.extensions"
+        "True",
+        "False"
       ],
-      "answer": 2,
-      "explain": "p.suffixes returns a list of all file extensions with leading periods, such as ['.tar', '.gz'].",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 0
     },
     {
       "id": "pathlib-files-q12",
-      "q": "How can you create a nested directory tree with Path without raising an error if it already exists?",
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these give a part of <code>Path(\"docs/a.txt\")</code>?",
+      "explain": "There is no extension attribute. suffix is the extension.",
       "options": [
-        "p.mkdir(recursive=True)",
-        "p.mkdir(parents=True, exist_ok=True)",
-        "p.create_all()",
-        "p.ensure_dir()"
+        "p.name",
+        "p.stem",
+        "p.extension",
+        "p.suffix"
       ],
-      "answer": 1,
-      "explain": "parents=True creates all missing parent directories, and exist_ok=True prevents FileExistsError if the directory already exists.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "answers": [
+        0,
+        1,
+        3
+      ]
     },
     {
       "id": "pathlib-files-q13",
-      "q": "What is the function of Path.rglob('*.json')?",
-      "options": [
-        "It renames all JSON files in the directory",
-        "It searches the directory and all nested subdirectories recursively for files matching '*.json'",
-        "It reads all JSON files into memory",
-        "It validates the JSON syntax of files"
-      ],
-      "answer": 1,
-      "explain": "rglob() performs a recursive glob search across all descendants matching the pattern, equivalent to p.glob('**/*.json').",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints c.txt.",
+      "explain": "name is the last part of the path, with its extension.",
+      "code": "from pathlib import Path\nprint(Path(\"a/b/c.txt\").___)",
+      "accept": [
+        "name"
+      ],
+      "expectedOutput": "c.txt"
     },
     {
       "id": "pathlib-files-q14",
-      "q": "Which method deletes a file and avoids raising FileNotFoundError if the file does not exist?",
-      "options": [
-        "p.remove(silent=True)",
-        "p.unlink(missing_ok=True)",
-        "p.delete(force=True)",
-        "p.erase()"
-      ],
-      "answer": 1,
-      "explain": "p.unlink(missing_ok=True) removes the target file without raising FileNotFoundError if it is absent.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints hi.",
+      "explain": "Import Path, make the path, write the text, then read it back.",
+      "lines": [
+        "from pathlib import Path",
+        "p = Path(\"note.txt\")",
+        "p.write_text(\"hi\")",
+        "print(p.read_text())"
+      ],
+      "expectedOutput": "hi"
     },
     {
       "id": "pathlib-files-q15",
-      "q": "What does Path.resolve() perform on a relative path?",
-      "options": [
-        "Converts all slashes to backslashes",
-        "Resolves symlinks, eliminates relative '..' segments, and returns an absolute canonical Path",
-        "Creates the file on disk if missing",
-        "Returns a boolean indicating if the path is valid"
-      ],
-      "answer": 1,
-      "explain": "resolve() resolves any symlinks and relative traversal segments (like '..'), returning the canonical absolute Path.",
+      "kind": "match-output",
       "difficulty": "hard",
-      "kind": "concept"
+      "q": "Match each snippet with the output it prints.",
+      "explain": "suffix is only the last extension, stem keeps the earlier ones, and parent.name is the folder name.",
+      "pairs": [
+        {
+          "snippet": "from pathlib import Path; print(Path('a/b.tar.gz').suffix)",
+          "output": ".gz"
+        },
+        {
+          "snippet": "from pathlib import Path; print(Path('a/b.tar.gz').stem)",
+          "output": "b.tar"
+        },
+        {
+          "snippet": "from pathlib import Path; print(Path('a/b/c.txt').parent.name)",
+          "output": "b"
+        },
+        {
+          "snippet": "from pathlib import Path; print(Path('a/b.txt').name)",
+          "output": "b.txt"
+        }
+      ]
     }
   ]
 }

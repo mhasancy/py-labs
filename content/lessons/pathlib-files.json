@@ -208,5 +208,136 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "join-path",
+      "kind": "write",
+      "title": "Join a path",
+      "prompt": "<p>Build the path <code>docs/notes.txt</code> with <code>Path</code> and the <code>/</code> operator, then print its name.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "from pathlib import Path\np = Path(\"docs\") / \"notes.txt\"\nprint(p.name)\n",
+      "expectedOutput": "notes.txt",
+      "hints": [
+        "Import Path from pathlib.",
+        "Path(\"docs\") / \"notes.txt\" joins the parts.",
+        "p.name is the last part."
+      ]
+    },
+    {
+      "id": "complete-suffix",
+      "kind": "complete",
+      "title": "Complete the attribute",
+      "prompt": "<p>Replace <code>___</code> so the program prints the file extension.</p>",
+      "starter": "from pathlib import Path\np = Path(\"photos/cat.png\")\nprint(p.___)\n",
+      "solution": "from pathlib import Path\np = Path(\"photos/cat.png\")\nprint(p.suffix)\n",
+      "expectedOutput": ".png",
+      "hints": [
+        "name is the full file name, stem drops the extension.",
+        "Which attribute is the extension?",
+        "p.suffix"
+      ]
+    },
+    {
+      "id": "fix-join",
+      "kind": "fix",
+      "title": "Fix the join",
+      "prompt": "<p>A Path cannot be joined with <code>+</code>. Fix the join so the program prints the parts of the path.</p>",
+      "starter": "from pathlib import Path\np = Path(\"data\") + \"report.csv\"\nprint(p.parts)\n",
+      "solution": "from pathlib import Path\np = Path(\"data\") / \"report.csv\"\nprint(p.parts)\n",
+      "expectedOutput": "('data', 'report.csv')",
+      "hints": [
+        "Paths have their own join operator.",
+        "It is the division sign.",
+        "Path(\"data\") / \"report.csv\""
+      ]
+    },
+    {
+      "id": "predict-parts",
+      "kind": "predict",
+      "title": "Predict the parts",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "from pathlib import Path\np = Path(\"logs/app/error.log\")\nprint(p.name)\nprint(p.stem)\nprint(p.suffix)\nprint(p.parent.name)\n",
+      "solution": "from pathlib import Path\np = Path(\"logs/app/error.log\")\nprint(p.name)\nprint(p.stem)\nprint(p.suffix)\nprint(p.parent.name)\n",
+      "expectedOutput": "error.log\nerror\n.log\napp",
+      "hints": [
+        "name keeps the extension, stem drops it.",
+        "suffix includes the dot.",
+        "parent is the folder, its name is the last part."
+      ]
+    },
+    {
+      "id": "trace-parts",
+      "kind": "trace",
+      "title": "Trace the parts",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "from pathlib import Path\np = Path(\"a/b/c.txt\")\nname = p.name\nstem = p.stem\next = p.suffix\nprint(stem + ext)\n",
+      "solution": "from pathlib import Path\np = Path(\"a/b/c.txt\")\nname = p.name\nstem = p.stem\next = p.suffix\nprint(stem + ext)\n",
+      "expectedOutput": "c.txt",
+      "hints": [
+        "name is c.txt.",
+        "stem is c and suffix is .txt.",
+        "Joining them gives c.txt again."
+      ],
+      "trace": {
+        "columns": [
+          "name",
+          "stem",
+          "ext"
+        ],
+        "rows": [
+          [
+            "'c.txt'",
+            "-",
+            "-"
+          ],
+          [
+            "'c.txt'",
+            "'c'",
+            "-"
+          ],
+          [
+            "'c.txt'",
+            "'c'",
+            "'.txt'"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "suffix-refactor",
+      "kind": "refactor",
+      "title": "String slicing to pathlib",
+      "prompt": "<p>Find the extension with <code>Path</code> and <code>.suffix</code> instead of searching the string. The output stays the same and the code must not use <code>rfind</code>.</p>",
+      "starter": "filename = \"report.final.csv\"\ndot = filename.rfind(\".\")\nprint(filename[dot:])\n",
+      "solution": "from pathlib import Path\nfilename = \"report.final.csv\"\nprint(Path(filename).suffix)\n",
+      "expectedOutput": ".csv",
+      "hints": [
+        "Path(filename) wraps the string.",
+        "suffix returns the last extension.",
+        "print(Path(filename).suffix)"
+      ],
+      "requires": [
+        "Path(",
+        ".suffix"
+      ],
+      "forbids": [
+        "rfind"
+      ]
+    },
+    {
+      "id": "count-txt",
+      "kind": "challenge",
+      "title": "Count the text files",
+      "prompt": "<p>The loop creates three files in a <code>pics</code> folder. Print how many of them end in <code>.txt</code>. Use <code>glob</code>.</p>",
+      "starter": "from pathlib import Path\nfolder = Path(\"pics\")\nfolder.mkdir(exist_ok=True)\nfor name in [\"a.txt\", \"b.txt\", \"c.log\"]:\n    (folder / name).write_text(name)\n# Print how many .txt files are in the folder\n",
+      "solution": "from pathlib import Path\nfolder = Path(\"pics\")\nfolder.mkdir(exist_ok=True)\nfor name in [\"a.txt\", \"b.txt\", \"c.log\"]:\n    (folder / name).write_text(name)\nprint(len(list(folder.glob(\"*.txt\"))))\n",
+      "expectedOutput": "2",
+      "hints": [
+        "glob takes a pattern like *.txt.",
+        "glob returns an iterator, wrap it in list().",
+        "len(list(folder.glob(\"*.txt\")))"
+      ]
+    }
+  ]
 }

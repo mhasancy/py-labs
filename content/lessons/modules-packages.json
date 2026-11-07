@@ -223,5 +223,137 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "sqrt-import",
+      "kind": "write",
+      "title": "Import and use math",
+      "prompt": "<p>Import the <code>math</code> module and print the square root of 81.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "import math\nprint(math.sqrt(81))\n",
+      "expectedOutput": "9.0",
+      "hints": [
+        "Start with import math.",
+        "Call the function through the module name.",
+        "print(math.sqrt(81))"
+      ]
+    },
+    {
+      "id": "complete-from-import",
+      "kind": "complete",
+      "title": "Complete the import",
+      "prompt": "<p>Replace <code>___</code> so the program prints pi rounded to 2 decimals.</p>",
+      "starter": "from ___ import pi\nprint(round(pi, 2))\n",
+      "solution": "from math import pi\nprint(round(pi, 2))\n",
+      "expectedOutput": "3.14",
+      "hints": [
+        "Which module holds pi?",
+        "It is the same module as sqrt.",
+        "from math import pi"
+      ]
+    },
+    {
+      "id": "fix-module-name",
+      "kind": "fix",
+      "title": "Fix the module name",
+      "prompt": "<p>This should print <code>4.0</code> but <code>sqrt</code> is not defined on its own. Fix the call.</p>",
+      "starter": "import math\nprint(sqrt(16))\n",
+      "solution": "import math\nprint(math.sqrt(16))\n",
+      "expectedOutput": "4.0",
+      "hints": [
+        "import math makes the name math available, not sqrt.",
+        "Reach the function through math.",
+        "math.sqrt(16)"
+      ]
+    },
+    {
+      "id": "predict-imports",
+      "kind": "predict",
+      "title": "Predict the names",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "import math\nimport random as r\nfrom math import floor\nprint(math.floor(2.9))\nprint(floor(-2.1))\nprint(r.__name__)\nprint(__name__)\n",
+      "solution": "import math\nimport random as r\nfrom math import floor\nprint(math.floor(2.9))\nprint(floor(-2.1))\nprint(r.__name__)\nprint(__name__)\n",
+      "expectedOutput": "2\n-3\nrandom\n__main__",
+      "hints": [
+        "floor rounds down, toward minus infinity.",
+        "An alias is only a new name, the module keeps its own __name__.",
+        "The file you run is called __main__."
+      ]
+    },
+    {
+      "id": "trace-math",
+      "kind": "trace",
+      "title": "Trace the math calls",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "import math\nr = math.sqrt(49)\ns = math.floor(r)\nt = s + 1\nprint(t)\n",
+      "solution": "import math\nr = math.sqrt(49)\ns = math.floor(r)\nt = s + 1\nprint(t)\n",
+      "expectedOutput": "8",
+      "hints": [
+        "sqrt returns a float.",
+        "floor turns 7.0 into 7.",
+        "t is 8."
+      ],
+      "trace": {
+        "columns": [
+          "r",
+          "s",
+          "t"
+        ],
+        "rows": [
+          [
+            "7.0",
+            "-",
+            "-"
+          ],
+          [
+            "7.0",
+            "7",
+            "-"
+          ],
+          [
+            "7.0",
+            "7",
+            "8"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "no-wildcard",
+      "kind": "refactor",
+      "title": "Drop the wildcard import",
+      "prompt": "<p>Replace the wildcard import with <code>import math</code> and call the functions through <code>math</code>. The output stays the same.</p>",
+      "starter": "from math import *\nprint(sqrt(25))\nprint(floor(3.7))\n",
+      "solution": "import math\nprint(math.sqrt(25))\nprint(math.floor(3.7))\n",
+      "expectedOutput": "5.0\n3",
+      "hints": [
+        "import * hides where a name comes from.",
+        "Import the module, prefix each call.",
+        "math.sqrt(25) and math.floor(3.7)"
+      ],
+      "requires": [
+        "import math",
+        "math.sqrt",
+        "math.floor"
+      ],
+      "forbids": [
+        "import *"
+      ]
+    },
+    {
+      "id": "main-guard",
+      "kind": "challenge",
+      "title": "Add a main guard",
+      "prompt": "<p>Make the greeting print only when the file is run directly: wrap the call in the main guard. Print <code>Hello, Ada</code>.</p>",
+      "starter": "def greet(name):\n    return \"Hello, \" + name\n\n# Print greet(\"Ada\") only when this file is run directly\n",
+      "solution": "def greet(name):\n    return \"Hello, \" + name\n\nif __name__ == \"__main__\":\n    print(greet(\"Ada\"))\n",
+      "expectedOutput": "Hello, Ada",
+      "hints": [
+        "__name__ is __main__ only for the file you run.",
+        "if __name__ == \"__main__\":",
+        "Put print(greet(\"Ada\")) inside the if."
+      ]
+    }
+  ]
 }

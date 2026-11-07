@@ -143,73 +143,84 @@
     },
     {
       "id": "modules-packages-q11",
-      "q": "What does dir(math) return when called on the imported math module?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: after <code>import math</code> you can call <code>sqrt(4)</code> directly.",
+      "explain": "import math only creates the name math. Call math.sqrt(4).",
       "options": [
-        "A dictionary containing all math variable memory addresses",
-        "An alphabetized list of strings representing all attributes and functions in math",
-        "The file path where the math module is saved on disk",
-        "The docstring documentation text of math"
+        "True",
+        "False"
       ],
-      "answer": 1,
-      "explain": "dir(module) returns a sorted list of string names for all symbols and attributes defined on the module object.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "modules-packages-q12",
-      "q": "What is the primary role of sys.modules in Python's import system?",
-      "options": [
-        "It stores the names of modules installed via pip",
-        "It is a runtime cache dictionary of all loaded module objects to prevent re-importing",
-        "It automatically deletes unused modules from memory",
-        "It verifies the cryptographic signatures of standard library files"
-      ],
-      "answer": 1,
-      "explain": "sys.modules is Python's in-memory cache dictionary mapping module names to loaded module objects, ensuring modules execute only once.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which of these are valid import statements?",
+      "explain": "from math import with nothing after it is a syntax error. The other three are valid.",
+      "options": [
+        "import math",
+        "from math import pi",
+        "import math as m",
+        "from math import"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ]
     },
     {
       "id": "modules-packages-q13",
-      "q": "What does vars(module) return when passed a module object?",
-      "options": [
-        "The module's __dict__ attribute containing its namespace mapping",
-        "A tuple of local function argument names",
-        "A list of installed package versions",
-        "An empty list"
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the gap so the program prints 3.0.",
+      "explain": "from math import sqrt makes sqrt available by itself.",
+      "code": "from math import ___\nprint(sqrt(9))",
+      "accept": [
+        "sqrt"
       ],
-      "answer": 0,
-      "explain": "Calling vars(module) returns module.__dict__, which is the dictionary holding all attributes and bindings of that module.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "expectedOutput": "3.0"
     },
     {
       "id": "modules-packages-q14",
-      "q": "What is the purpose of defining __all__ in a module?",
-      "options": [
-        "To enable all optimization flags during bytecode compilation",
-        "To declare which symbol names are exported when 'from module import *' is used",
-        "To prevent other modules from importing functions",
-        "To specify all required dependencies for pip install"
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put these lines in order so the program prints 12.57.",
+      "explain": "Import first, set the radius, compute the area, then print it rounded.",
+      "lines": [
+        "import math",
+        "radius = 2",
+        "area = math.pi * radius ** 2",
+        "print(round(area, 2))"
       ],
-      "answer": 1,
-      "explain": "__all__ is a sequence of strings defining the explicit public export list when a consumer performs a wildcard import.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "expectedOutput": "12.57"
     },
     {
       "id": "modules-packages-q15",
-      "q": "What happens if Module A and Module B import each other directly at the top level (circular import)?",
-      "options": [
-        "Python automatically executes both modules in parallel threads",
-        "An ImportError or AttributeError may be raised due to accessing an uninitialized module attribute",
-        "Python crashes with a segmentation fault",
-        "Python silently creates dummy None values for all functions"
-      ],
-      "answer": 1,
-      "explain": "Circular imports cause Python to return a partially initialized module where top-level symbols may not yet have been defined, raising an ImportError or AttributeError.",
+      "kind": "match-output",
       "difficulty": "hard",
-      "kind": "concept"
+      "q": "Match each snippet with the output it prints.",
+      "explain": "ceil rounds up, sqrt returns a float, floor rounds down, and the file you run is __main__.",
+      "pairs": [
+        {
+          "snippet": "import math; print(math.ceil(2.1))",
+          "output": "3"
+        },
+        {
+          "snippet": "import math; print(math.sqrt(16))",
+          "output": "4.0"
+        },
+        {
+          "snippet": "from math import floor; print(floor(-0.5))",
+          "output": "-1"
+        },
+        {
+          "snippet": "print(__name__)",
+          "output": "__main__"
+        }
+      ]
     }
   ]
 }

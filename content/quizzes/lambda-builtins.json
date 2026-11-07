@@ -143,73 +143,84 @@
     },
     {
       "id": "lambda-builtins-q11",
-      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>lambda x: x * 2</code> can contain several statements.",
+      "explain": "A lambda holds a single expression. Use def for several statements.",
       "options": [
-        "Valid conceptual rule for lambda-builtins (Option A)",
-        "Alternative rule for lambda-builtins (Option B)",
-        "Secondary property of lambda-builtins (Option C)",
-        "Standard behavior in lambda-builtins (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "lambda-builtins-q12",
-      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
-      "options": [
-        "Valid conceptual rule for lambda-builtins (Option A)",
-        "Alternative rule for lambda-builtins (Option B)",
-        "Secondary property of lambda-builtins (Option C)",
-        "Standard behavior in lambda-builtins (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which of these are valid lambda expressions?",
+      "explain": "A lambda needs an expression, so return is not allowed. No parameters is fine.",
+      "options": [
+        "lambda x: x + 1",
+        "lambda: 5",
+        "lambda x: return x",
+        "lambda x, y: x * y"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ]
     },
     {
       "id": "lambda-builtins-q13",
-      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
-      "options": [
-        "Valid conceptual rule for lambda-builtins (Option A)",
-        "Alternative rule for lambda-builtins (Option B)",
-        "Secondary property of lambda-builtins (Option C)",
-        "Standard behavior in lambda-builtins (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints [2, 4, 6].",
+      "explain": "map applies the lambda to every item.",
+      "code": "print(list(___(lambda n: n * 2, [1, 2, 3])))",
+      "accept": [
+        "map"
+      ],
+      "expectedOutput": "[2, 4, 6]"
     },
     {
       "id": "lambda-builtins-q14",
-      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
-      "options": [
-        "Valid conceptual rule for lambda-builtins (Option A)",
-        "Alternative rule for lambda-builtins (Option B)",
-        "Secondary property of lambda-builtins (Option C)",
-        "Standard behavior in lambda-builtins (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 2.",
+      "explain": "Make the list, sort it by the letter, take the first pair, then print its number.",
+      "lines": [
+        "pairs = [(1, 'b'), (2, 'a')]",
+        "pairs.sort(key=lambda p: p[1])",
+        "first = pairs[0]",
+        "print(first[0])"
+      ],
+      "expectedOutput": "2"
     },
     {
       "id": "lambda-builtins-q15",
-      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
-      "options": [
-        "Valid conceptual rule for lambda-builtins (Option A)",
-        "Alternative rule for lambda-builtins (Option B)",
-        "Secondary property of lambda-builtins (Option C)",
-        "Standard behavior in lambda-builtins (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "map transforms, filter keeps, sorted with a key orders, and a lambda can be called right away.",
+      "pairs": [
+        {
+          "snippet": "print(list(filter(lambda n: n > 2, [1, 2, 3])))",
+          "output": "[3]"
+        },
+        {
+          "snippet": "print(sorted([3, 1, 2], key=lambda n: -n))",
+          "output": "[3, 2, 1]"
+        },
+        {
+          "snippet": "print(list(zip([1, 2], 'ab')))",
+          "output": "[(1, 'a'), (2, 'b')]"
+        },
+        {
+          "snippet": "print((lambda a, b: a * b)(3, 4))",
+          "output": "12"
+        }
+      ]
     }
   ]
 }
