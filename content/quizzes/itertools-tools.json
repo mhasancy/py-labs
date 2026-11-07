@@ -143,73 +143,84 @@
     },
     {
       "id": "itertools-tools-q11",
-      "q": "Why must input data be sorted by the key function before calling itertools.groupby()?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>itertools.count()</code> stops by itself after a thousand numbers.",
+      "explain": "count() never ends. Use islice or a break to stop it.",
       "options": [
-        "groupby raises a ValueError if input is not sorted",
-        "groupby only groups consecutive elements that share the same key; if identical keys are separated by other keys, separate groups will be produced",
-        "Sorting optimizes CPU branch prediction",
-        "groupby requires random access indexing"
+        "True",
+        "False"
       ],
-      "answer": 1,
-      "explain": "itertools.groupby() aggregates consecutive items sharing a key. It does not perform a global hash-based grouping like SQL GROUP BY; sorting is mandatory to group all matching keys together.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "itertools-tools-q12",
-      "q": "What is the memory advantage of itertools.islice(stream, start, stop) over standard list slicing stream[start:stop]?",
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these never end on their own?",
+      "explain": "count, cycle and repeat without a times argument go on forever. chain ends when its inputs end.",
       "options": [
-        "islice compiles the slice into GPU memory",
-        "islice streams elements lazily without allocating or copying an intermediate list in memory",
-        "islice mutates the original list in place",
-        "There is no difference in memory"
+        "itertools.count()",
+        "itertools.cycle([1])",
+        "itertools.chain([1], [2])",
+        "itertools.repeat('x')"
       ],
-      "answer": 1,
-      "explain": "Standard list slicing creates a full copy of the slice in memory. islice() returns an iterator that consumes elements on the fly with O(1) memory overhead.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "answers": [
+        0,
+        1,
+        3
+      ]
     },
     {
       "id": "itertools-tools-q13",
-      "q": "What does itertools.chain.from_iterable(iterable_of_iterables) do?",
-      "options": [
-        "It merges lists in parallel like zip",
-        "It flattens a nested stream of iterables into a single continuous stream without requiring memory-heavy star-unpacking",
-        "It removes duplicate elements across lists",
-        "It reverses the outer iterable"
-      ],
-      "answer": 1,
-      "explain": "chain.from_iterable() lazily flattens an iterable of iterables (such as a generator of batches) without loading all batches into memory at once.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints [1, 3, 6].",
+      "explain": "accumulate returns the running total.",
+      "code": "import itertools\nprint(list(itertools.___([1, 2, 3])))",
+      "accept": [
+        "accumulate"
+      ],
+      "expectedOutput": "[1, 3, 6]"
     },
     {
       "id": "itertools-tools-q14",
-      "q": "How does itertools.combinations('ABC', 2) differ from itertools.permutations('ABC', 2)?",
-      "options": [
-        "combinations considers element order, yielding 6 elements; permutations yields 3",
-        "permutations considers element ordering distinct ('AB' != 'BA'), yielding 6 pairs; combinations ignores ordering, yielding 3 pairs ('AB', 'AC', 'BC')",
-        "combinations allows replacement of elements",
-        "permutations works only on numerical lists"
-      ],
-      "answer": 1,
-      "explain": "Permutations treat different orderings as unique (n! / (n-r)!); combinations treat ordering as irrelevant (n! / (r!(n-r)!)).",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints ['a', 'b', 'a'].",
+      "explain": "Import, make the endless cycle, cut three items, then print them.",
+      "lines": [
+        "import itertools",
+        "letters = itertools.cycle('ab')",
+        "first_three = itertools.islice(letters, 3)",
+        "print(list(first_three))"
+      ],
+      "expectedOutput": "['a', 'b', 'a']"
     },
     {
       "id": "itertools-tools-q15",
-      "q": "What does this code print?<pre>import itertools\nres = list(itertools.takewhile(lambda x: x < 5, [1, 3, 5, 2, 4]))\nprint(res)</pre>",
-      "options": [
-        "[1, 3, 2, 4]",
-        "[1, 3]",
-        "[5]",
-        "[1, 3, 5]"
-      ],
-      "answer": 1,
-      "explain": "takewhile yields elements as long as the predicate is True; as soon as it encounters 5 (which is not < 5), it terminates immediately, ignoring subsequent matching elements.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "chain joins, islice cuts a window, combinations picks groups, and repeat repeats one value.",
+      "pairs": [
+        {
+          "snippet": "import itertools; print(list(itertools.chain('ab', 'c')))",
+          "output": "['a', 'b', 'c']"
+        },
+        {
+          "snippet": "import itertools; print(list(itertools.islice('abcd', 1, 3)))",
+          "output": "['b', 'c']"
+        },
+        {
+          "snippet": "import itertools; print(len(list(itertools.combinations('abc', 2))))",
+          "output": "3"
+        },
+        {
+          "snippet": "import itertools; print(list(itertools.repeat(0, 3)))",
+          "output": "[0, 0, 0]"
+        }
+      ]
     }
   ]
 }

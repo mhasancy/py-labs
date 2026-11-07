@@ -195,5 +195,135 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "sum-squares",
+      "kind": "write",
+      "title": "Sum of squares",
+      "prompt": "<p>Print the sum of the squares of 1 to 5 with a generator expression inside <code>sum()</code>.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "print(sum(n * n for n in range(1, 6)))\n",
+      "expectedOutput": "55",
+      "hints": [
+        "A generator expression looks like a list comprehension with round brackets.",
+        "sum(...) can take it directly.",
+        "sum(n * n for n in range(1, 6))"
+      ]
+    },
+    {
+      "id": "complete-list-gen",
+      "kind": "complete",
+      "title": "Complete the call",
+      "prompt": "<p>Replace <code>___</code> so the program prints every value the generator produces.</p>",
+      "starter": "gen = (n * 2 for n in range(4))\nprint(___(gen))\n",
+      "solution": "gen = (n * 2 for n in range(4))\nprint(list(gen))\n",
+      "expectedOutput": "[0, 2, 4, 6]",
+      "hints": [
+        "Which builtin collects an iterator into a list?",
+        "Printing a generator shows its address, not its values.",
+        "list(gen)"
+      ]
+    },
+    {
+      "id": "fix-reuse",
+      "kind": "fix",
+      "title": "Fix the reuse",
+      "prompt": "<p>A generator can be read only once, so the second sum prints <code>0</code>. Use a list so both sums print <code>3</code>.</p>",
+      "starter": "gen = (n for n in range(3))\nprint(sum(gen))\nprint(sum(gen))\n",
+      "solution": "data = [n for n in range(3)]\nprint(sum(data))\nprint(sum(data))\n",
+      "expectedOutput": "3\n3",
+      "hints": [
+        "The first sum uses the generator up.",
+        "A list can be read again and again.",
+        "Use square brackets."
+      ]
+    },
+    {
+      "id": "predict-gen",
+      "kind": "predict",
+      "title": "Predict the generator",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "gen = (n * n for n in range(4))\nprint(next(gen))\nprint(next(gen))\nprint(list(gen))\nprint(list(gen))\n",
+      "solution": "gen = (n * n for n in range(4))\nprint(next(gen))\nprint(next(gen))\nprint(list(gen))\nprint(list(gen))\n",
+      "expectedOutput": "0\n1\n[4, 9]\n[]",
+      "hints": [
+        "Each next consumes one value.",
+        "list takes whatever is left.",
+        "A used-up generator gives an empty list."
+      ]
+    },
+    {
+      "id": "trace-gen",
+      "kind": "trace",
+      "title": "Trace the generator",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "gen = (n * 10 for n in range(3))\na = next(gen)\nb = next(gen)\nc = sum(gen)\nprint(a + b + c)\n",
+      "solution": "gen = (n * 10 for n in range(3))\na = next(gen)\nb = next(gen)\nc = sum(gen)\nprint(a + b + c)\n",
+      "expectedOutput": "30",
+      "hints": [
+        "a is the first value, b the second.",
+        "sum adds what is left.",
+        "0 + 10 + 20 is 30."
+      ],
+      "trace": {
+        "columns": [
+          "a",
+          "b",
+          "c"
+        ],
+        "rows": [
+          [
+            "0",
+            "-",
+            "-"
+          ],
+          [
+            "0",
+            "10",
+            "-"
+          ],
+          [
+            "0",
+            "10",
+            "20"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "drop-list",
+      "kind": "refactor",
+      "title": "Drop the list",
+      "prompt": "<p>Remove the square brackets so <code>sum</code> reads values one at a time instead of building a list first. The output stays the same.</p>",
+      "starter": "print(sum([n * n for n in range(1, 6)]))\n",
+      "solution": "print(sum(n * n for n in range(1, 6)))\n",
+      "expectedOutput": "55",
+      "hints": [
+        "A generator expression inside a call needs no extra brackets.",
+        "Delete the [ and ].",
+        "sum(n * n for n in range(1, 6))"
+      ],
+      "requires": [
+        "sum(n * n for n in"
+      ],
+      "forbids": [
+        "["
+      ]
+    },
+    {
+      "id": "first-long",
+      "kind": "challenge",
+      "title": "First long word",
+      "prompt": "<p>Print the first word longer than 4 letters. Use <code>next</code> with a generator expression and a default of <code>none</code>.</p>",
+      "starter": "words = [\"a\", \"tree\", \"apple\", \"banana\"]\n# Print the first word longer than 4 letters\n",
+      "solution": "words = [\"a\", \"tree\", \"apple\", \"banana\"]\nprint(next((w for w in words if len(w) > 4), \"none\"))\n",
+      "expectedOutput": "apple",
+      "hints": [
+        "Filter with if len(w) > 4.",
+        "next takes the first match and stops.",
+        "next((w for w in words if len(w) > 4), \"none\")"
+      ]
+    }
+  ]
 }

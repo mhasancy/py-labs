@@ -209,5 +209,127 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "shout-decorator",
+      "kind": "write",
+      "title": "Write a decorator",
+      "prompt": "<p>Write a decorator <code>shout</code> that uppercases the string a function returns. Apply it to <code>hello()</code>, which returns <code>hi</code>, and print <code>hello()</code>.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "def shout(func):\n    def wrapper():\n        return func().upper()\n    return wrapper\n\n@shout\ndef hello():\n    return \"hi\"\n\nprint(hello())\n",
+      "expectedOutput": "HI",
+      "hints": [
+        "A decorator takes a function and returns a function.",
+        "The inner function calls func and changes the result.",
+        "@shout above def hello"
+      ]
+    },
+    {
+      "id": "complete-return-wrapper",
+      "kind": "complete",
+      "title": "Complete the decorator",
+      "prompt": "<p>Replace <code>___</code> so the decorator hands back the inner function.</p>",
+      "starter": "def twice(func):\n    def wrapper():\n        func()\n        func()\n    return ___\n\n@twice\ndef hi():\n    print(\"hi\")\n\nhi()\n",
+      "solution": "def twice(func):\n    def wrapper():\n        func()\n        func()\n    return wrapper\n\n@twice\ndef hi():\n    print(\"hi\")\n\nhi()\n",
+      "expectedOutput": "hi\nhi",
+      "hints": [
+        "A decorator returns the new function.",
+        "Return it without calling it.",
+        "return wrapper"
+      ]
+    },
+    {
+      "id": "fix-wrapper-return",
+      "kind": "fix",
+      "title": "Fix the missing return",
+      "prompt": "<p>The decorated function prints <code>None</code> because the wrapper forgets to return. Fix it so the program prints <code>10</code>.</p>",
+      "starter": "def double(func):\n    def wrapper(x):\n        func(x) * 2\n    return wrapper\n\n@double\ndef inc(x):\n    return x + 1\n\nprint(inc(4))\n",
+      "solution": "def double(func):\n    def wrapper(x):\n        return func(x) * 2\n    return wrapper\n\n@double\ndef inc(x):\n    return x + 1\n\nprint(inc(4))\n",
+      "expectedOutput": "10",
+      "hints": [
+        "A function without return gives None.",
+        "Return the doubled value.",
+        "return func(x) * 2"
+      ]
+    },
+    {
+      "id": "predict-wrapper",
+      "kind": "predict",
+      "title": "Predict the wrapper",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "def log(func):\n    def wrapper(*args):\n        print(\"call\", func.__name__)\n        return func(*args)\n    return wrapper\n\n@log\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3))\nprint(add.__name__)\n",
+      "solution": "def log(func):\n    def wrapper(*args):\n        print(\"call\", func.__name__)\n        return func(*args)\n    return wrapper\n\n@log\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3))\nprint(add.__name__)\n",
+      "expectedOutput": "call add\n5\nwrapper",
+      "hints": [
+        "The wrapper prints before it calls add.",
+        "The call prints first, then the result.",
+        "Without functools.wraps the name is the wrapper's."
+      ]
+    },
+    {
+      "id": "trace-decorated",
+      "kind": "trace",
+      "title": "Trace the decorated calls",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "def plus_one(f):\n    return lambda x: f(x) + 1\n\n@plus_one\ndef double(x):\n    return x * 2\n\na = double(3)\nb = double(a)\nprint(b)\n",
+      "solution": "def plus_one(f):\n    return lambda x: f(x) + 1\n\n@plus_one\ndef double(x):\n    return x * 2\n\na = double(3)\nb = double(a)\nprint(b)\n",
+      "expectedOutput": "15",
+      "hints": [
+        "double(3) is 6, plus 1.",
+        "double(7) is 14, plus 1.",
+        "b is 15."
+      ],
+      "trace": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          [
+            "7",
+            "-"
+          ],
+          [
+            "7",
+            "15"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "at-syntax",
+      "kind": "refactor",
+      "title": "Use the @ syntax",
+      "prompt": "<p>Apply the decorator with <code>@shout</code> above the function instead of reassigning. The output stays the same.</p>",
+      "starter": "def shout(f):\n    def wrapper():\n        return f().upper()\n    return wrapper\n\ndef hello():\n    return \"hi\"\n\nhello = shout(hello)\nprint(hello())\n",
+      "solution": "def shout(f):\n    def wrapper():\n        return f().upper()\n    return wrapper\n\n@shout\ndef hello():\n    return \"hi\"\n\nprint(hello())\n",
+      "expectedOutput": "HI",
+      "hints": [
+        "@name above def does the reassignment for you.",
+        "Delete the hello = shout(hello) line.",
+        "@shout"
+      ],
+      "requires": [
+        "@shout"
+      ],
+      "forbids": [
+        "hello = shout(hello)"
+      ]
+    },
+    {
+      "id": "count-calls",
+      "kind": "challenge",
+      "title": "Count the calls",
+      "prompt": "<p>Write a decorator <code>count_calls</code> that prints <code>call 1</code>, <code>call 2</code>, ... before each call. Keep the function's name with <code>functools.wraps</code>.</p>",
+      "starter": "import functools\n\n# Write count_calls here\n\n@count_calls\ndef hello():\n    print(\"hello\")\n\nhello()\nhello()\n",
+      "solution": "import functools\n\ndef count_calls(func):\n    calls = 0\n\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        nonlocal calls\n        calls += 1\n        print(\"call\", calls)\n        return func(*args, **kwargs)\n    return wrapper\n\n@count_calls\ndef hello():\n    print(\"hello\")\n\nhello()\nhello()\n",
+      "expectedOutput": "call 1\nhello\ncall 2\nhello",
+      "hints": [
+        "The counter must live outside the wrapper.",
+        "nonlocal lets the wrapper change it.",
+        "Put @functools.wraps(func) above the wrapper."
+      ]
+    }
+  ]
 }

@@ -183,5 +183,136 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "manual-next",
+      "kind": "write",
+      "title": "Step an iterator",
+      "prompt": "<p>Make an iterator from <code>[1, 2, 3]</code> with <code>iter()</code>, then print its first two items with <code>next()</code>.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "it = iter([1, 2, 3])\nprint(next(it))\nprint(next(it))\n",
+      "expectedOutput": "1\n2",
+      "hints": [
+        "iter() turns a list into an iterator.",
+        "next(it) gives the next item.",
+        "Call next twice."
+      ]
+    },
+    {
+      "id": "complete-stop",
+      "kind": "complete",
+      "title": "Complete the iterator",
+      "prompt": "<p>Replace <code>___</code> with the exception that tells a loop the iterator is finished.</p>",
+      "starter": "class Count:\n    def __init__(self, n):\n        self.n = n\n        self.i = 0\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.i >= self.n:\n            raise ___\n        self.i += 1\n        return self.i\n\nprint(list(Count(3)))\n",
+      "solution": "class Count:\n    def __init__(self, n):\n        self.n = n\n        self.i = 0\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.i >= self.n:\n            raise StopIteration\n        self.i += 1\n        return self.i\n\nprint(list(Count(3)))\n",
+      "expectedOutput": "[1, 2, 3]",
+      "hints": [
+        "Which exception ends iteration?",
+        "It is a builtin whose name starts with Stop.",
+        "raise StopIteration"
+      ]
+    },
+    {
+      "id": "fix-next-end",
+      "kind": "fix",
+      "title": "Fix the third next",
+      "prompt": "<p>The third <code>next()</code> runs past the end and crashes. Give <code>next</code> a default so the program prints <code>done</code> instead.</p>",
+      "starter": "it = iter([1, 2])\nprint(next(it))\nprint(next(it))\nprint(next(it))\n",
+      "solution": "it = iter([1, 2])\nprint(next(it))\nprint(next(it))\nprint(next(it, \"done\"))\n",
+      "expectedOutput": "1\n2\ndone",
+      "hints": [
+        "An empty iterator raises StopIteration.",
+        "next accepts a second argument.",
+        "next(it, \"done\")"
+      ]
+    },
+    {
+      "id": "predict-next",
+      "kind": "predict",
+      "title": "Predict the next calls",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "it = iter(\"ab\")\nprint(next(it))\nprint(next(it, \"end\"))\nprint(next(it, \"end\"))\nprint(list(it))\n",
+      "solution": "it = iter(\"ab\")\nprint(next(it))\nprint(next(it, \"end\"))\nprint(next(it, \"end\"))\nprint(list(it))\n",
+      "expectedOutput": "a\nb\nend\n[]",
+      "hints": [
+        "Each next moves forward by one item.",
+        "Past the end, the default is returned.",
+        "An exhausted iterator has nothing left."
+      ]
+    },
+    {
+      "id": "trace-next",
+      "kind": "trace",
+      "title": "Trace the next calls",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "it = iter([5, 6, 7])\na = next(it)\nb = next(it)\nc = next(it)\nprint(a + b + c)\n",
+      "solution": "it = iter([5, 6, 7])\na = next(it)\nb = next(it)\nc = next(it)\nprint(a + b + c)\n",
+      "expectedOutput": "18",
+      "hints": [
+        "Each next takes one item.",
+        "a is 5, b is 6, c is 7.",
+        "5 + 6 + 7 is 18."
+      ],
+      "trace": {
+        "columns": [
+          "a",
+          "b",
+          "c"
+        ],
+        "rows": [
+          [
+            "5",
+            "-",
+            "-"
+          ],
+          [
+            "5",
+            "6",
+            "-"
+          ],
+          [
+            "5",
+            "6",
+            "7"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "for-instead",
+      "kind": "refactor",
+      "title": "Use a for loop",
+      "prompt": "<p>Rewrite the loop with a <code>for</code> loop so the output stays the same. The rewrite must not call <code>next(</code> or mention <code>StopIteration</code>.</p>",
+      "starter": "it = iter([1, 2, 3])\ntotal = 0\nwhile True:\n    try:\n        total += next(it)\n    except StopIteration:\n        break\nprint(total)\n",
+      "solution": "total = 0\nfor n in [1, 2, 3]:\n    total += n\nprint(total)\n",
+      "expectedOutput": "6",
+      "hints": [
+        "A for loop calls next for you.",
+        "It also stops quietly at the end.",
+        "for n in [1, 2, 3]:"
+      ],
+      "requires": [
+        "for "
+      ],
+      "forbids": [
+        "next(",
+        "StopIteration"
+      ]
+    },
+    {
+      "id": "countdown-class",
+      "kind": "challenge",
+      "title": "Write a countdown",
+      "prompt": "<p>Write a class <code>Countdown</code> whose iterator counts down from <code>n</code> to 1. Print <code>list(Countdown(4))</code>.</p>",
+      "starter": "# Write the Countdown class, then print list(Countdown(4))\n",
+      "solution": "class Countdown:\n    def __init__(self, n):\n        self.n = n\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.n <= 0:\n            raise StopIteration\n        value = self.n\n        self.n -= 1\n        return value\n\nprint(list(Countdown(4)))\n",
+      "expectedOutput": "[4, 3, 2, 1]",
+      "hints": [
+        "Define __iter__ and __next__.",
+        "__iter__ returns self.",
+        "Raise StopIteration when the count reaches 0."
+      ]
+    }
+  ]
 }

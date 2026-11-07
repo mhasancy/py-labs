@@ -143,73 +143,83 @@
     },
     {
       "id": "decorators-q11",
-      "q": "When stacking @dec1 above @dec2 on def foo(): ..., in what order are the wrappers applied at definition time?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>@dec</code> above <code>def f</code> is the same as writing <code>f = dec(f)</code> after the def.",
+      "explain": "The @ line is shorthand for that reassignment.",
       "options": [
-        "dec1 wraps foo first, then dec2 wraps dec1",
-        "dec2 wraps foo first, then dec1 wraps the result (bottom-up)",
-        "They execute in parallel",
-        "Random order depending on memory layout"
+        "True",
+        "False"
       ],
-      "answer": 1,
-      "explain": "Decorators are applied from the inside out (bottom-up): foo = dec1(dec2(foo)). At call time, dec1's wrapper executes first.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "answer": 0
     },
     {
       "id": "decorators-q12",
-      "q": "How many levels of nested functions are needed to build a decorator that accepts custom configuration arguments (decorator factory)?",
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "What does <code>functools.wraps(func)</code> copy onto the wrapper?",
+      "explain": "It copies metadata such as __name__ and __doc__. It does not change what the wrapper does.",
       "options": [
-        "One level",
-        "Two levels",
-        "Three levels: factory(args) -> decorator(func) -> wrapper(*args, **kwargs)",
-        "Four levels"
+        "__name__",
+        "__doc__",
+        "the arguments",
+        "the return value"
       ],
-      "answer": 2,
-      "explain": "A decorator factory requires 3 nested levels: the outer function takes config args, the middle takes func, and the inner wrapper handles function arguments.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "answers": [
+        0,
+        1
+      ]
     },
     {
       "id": "decorators-q13",
-      "q": "What attribute is attached by @functools.wraps to allow programmatic access to the original unwrapped function?",
-      "options": [
-        "__original__",
-        "__wrapped__",
-        "__source__",
-        "__raw__"
-      ],
-      "answer": 1,
-      "explain": "functools.wraps assigns the original callable to the wrapper's __wrapped__ attribute.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints 2.",
+      "explain": "The decorator makes one() return 1 + 1.",
+      "code": "def deco(f):\n    def w():\n        return f() + 1\n    return w\n\n@deco\ndef one():\n    return 1\n\nprint(___())",
+      "accept": [
+        "one"
+      ],
+      "expectedOutput": "2"
     },
     {
       "id": "decorators-q14",
-      "q": "How can a Python class be used as a function decorator?",
-      "options": [
-        "By inheriting from functools.Decorator",
-        "By accepting the function in __init__ and implementing the __call__ dunder method",
-        "By defining a static method named wrap",
-        "Classes cannot be used as decorators"
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put these lines in order so the program prints 10.",
+      "explain": "Define the decorator, apply it with @ on the next def, then call the result.",
+      "lines": [
+        "def deco(f): return lambda: f() * 2",
+        "@deco",
+        "def five(): return 5",
+        "print(five())"
       ],
-      "answer": 1,
-      "explain": "A class stores the decorated function in __init__(self, func) and implements __call__(self, *args, **kwargs) to make its instance callable.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "expectedOutput": "10"
     },
     {
       "id": "decorators-q15",
-      "q": "What does the built-in function callable(obj) return?",
-      "options": [
-        "True if the object can be invoked with parentheses (), otherwise False",
-        "The number of arguments the object accepts",
-        "The return type of the function",
-        "A string description of the callable object"
-      ],
-      "answer": 0,
-      "explain": "callable(obj) returns True if the object is callable (functions, methods, classes, or instances defining __call__), otherwise False.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "A decorator is a function that takes a function. Builtins such as property and staticmethod are used the same way.",
+      "pairs": [
+        {
+          "snippet": "deco = lambda f: (lambda: f() + 1); print(deco(lambda: 1)())",
+          "output": "2"
+        },
+        {
+          "snippet": "print((lambda f: f.__name__)(len))",
+          "output": "len"
+        },
+        {
+          "snippet": "print(callable(len))",
+          "output": "True"
+        },
+        {
+          "snippet": "print(type(property(len)).__name__)",
+          "output": "property"
+        }
+      ]
     }
   ]
 }
