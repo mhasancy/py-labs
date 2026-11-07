@@ -143,73 +143,85 @@
     },
     {
       "id": "recursion-q11",
-      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: every recursive function needs a base case.",
+      "explain": "Without one the calls never stop and Python raises RecursionError.",
       "options": [
-        "Valid conceptual rule for recursion (Option A)",
-        "Alternative rule for recursion (Option B)",
-        "Secondary property of recursion (Option C)",
-        "Standard behavior in recursion (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 0
     },
     {
       "id": "recursion-q12",
-      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
-      "options": [
-        "Valid conceptual rule for recursion (Option A)",
-        "Alternative rule for recursion (Option B)",
-        "Secondary property of recursion (Option C)",
-        "Standard behavior in recursion (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which can lead to a <code>RecursionError</code>?",
+      "explain": "A missing or unreachable base case, or recursion deeper than the limit. A plain loop does not.",
+      "options": [
+        "no base case",
+        "a base case that is never reached",
+        "a loop with 1000 iterations",
+        "recursion deeper than the limit"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ]
     },
     {
       "id": "recursion-q13",
-      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
-      "options": [
-        "Valid conceptual rule for recursion (Option A)",
-        "Alternative rule for recursion (Option B)",
-        "Secondary property of recursion (Option C)",
-        "Standard behavior in recursion (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints 6.",
+      "explain": "Each call adds n and recurses on n - 1.",
+      "code": "def f(n):\n    if n == 0:\n        return 0\n    return n + f(___)\n\nprint(f(3))",
+      "accept": [
+        "n - 1",
+        "n-1"
+      ],
+      "expectedOutput": "6"
     },
     {
       "id": "recursion-q14",
-      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
-      "options": [
-        "Valid conceptual rule for recursion (Option A)",
-        "Alternative rule for recursion (Option B)",
-        "Secondary property of recursion (Option C)",
-        "Standard behavior in recursion (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 24 and then ok.",
+      "explain": "Define the recursion, call it, print the result, then print ok.",
+      "lines": [
+        "def f(n): return 1 if n <= 1 else n * f(n - 1)",
+        "result = f(4)",
+        "print(result)",
+        "print('ok')"
+      ],
+      "expectedOutput": "24\nok"
     },
     {
       "id": "recursion-q15",
-      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
-      "options": [
-        "Valid conceptual rule for recursion (Option A)",
-        "Alternative rule for recursion (Option B)",
-        "Secondary property of recursion (Option C)",
-        "Standard behavior in recursion (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "These are the results a recursive version would also give: factorial, power and digit sum.",
+      "pairs": [
+        {
+          "snippet": "import math; print(math.factorial(5))",
+          "output": "120"
+        },
+        {
+          "snippet": "print(2 ** 10)",
+          "output": "1024"
+        },
+        {
+          "snippet": "print(sum(int(d) for d in '1234'))",
+          "output": "10"
+        },
+        {
+          "snippet": "import sys; print(sys.getrecursionlimit() > 100)",
+          "output": "True"
+        }
+      ]
     }
   ]
 }

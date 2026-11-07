@@ -569,5 +569,131 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "grid-item",
+      "kind": "write",
+      "title": "Read a grid",
+      "prompt": "<p>Build the grid <code>[[1, 2], [3, 4]]</code> and print the item in row 1, column 0.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "grid = [[1, 2], [3, 4]]\nprint(grid[1][0])\n",
+      "expectedOutput": "3",
+      "hints": [
+        "A grid is a list of lists.",
+        "The first index picks the row.",
+        "grid[1][0]"
+      ]
+    },
+    {
+      "id": "complete-nested-index",
+      "kind": "complete",
+      "title": "Complete the index",
+      "prompt": "<p>Replace <code>___</code> so the program prints <code>c</code>.</p>",
+      "starter": "user = {\"name\": \"Ada\", \"langs\": [\"py\", \"c\"]}\nprint(user[\"langs\"][___])\n",
+      "solution": "user = {\"name\": \"Ada\", \"langs\": [\"py\", \"c\"]}\nprint(user[\"langs\"][1])\n",
+      "expectedOutput": "c",
+      "hints": [
+        "First look up the key, then the position.",
+        "The list is ['py', 'c'].",
+        "Index 1 is the second item."
+      ]
+    },
+    {
+      "id": "fix-shallow-copy",
+      "kind": "fix",
+      "title": "Fix the shallow copy",
+      "prompt": "<p><code>copy()</code> only copies the outer list, so the change leaks into <code>a</code>. Make a deep copy so <code>a</code> stays <code>[[1], [2]]</code>.</p>",
+      "starter": "a = [[1], [2]]\nb = a.copy()\nb[0].append(9)\nprint(a)\n",
+      "solution": "import copy\n\na = [[1], [2]]\nb = copy.deepcopy(a)\nb[0].append(9)\nprint(a)\n",
+      "expectedOutput": "[[1], [2]]",
+      "hints": [
+        "The inner lists are shared.",
+        "The copy module has a deep copy.",
+        "copy.deepcopy(a)"
+      ]
+    },
+    {
+      "id": "predict-nested",
+      "kind": "predict",
+      "title": "Predict the lookups",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "data = {\"a\": [1, 2], \"b\": {\"c\": 3}}\nprint(data[\"a\"][1])\nprint(data[\"b\"][\"c\"])\ndata[\"a\"].append(5)\nprint(len(data[\"a\"]))\ndata[\"b\"][\"d\"] = 4\nprint(sorted(data[\"b\"]))\n",
+      "solution": "data = {\"a\": [1, 2], \"b\": {\"c\": 3}}\nprint(data[\"a\"][1])\nprint(data[\"b\"][\"c\"])\ndata[\"a\"].append(5)\nprint(len(data[\"a\"]))\ndata[\"b\"][\"d\"] = 4\nprint(sorted(data[\"b\"]))\n",
+      "expectedOutput": "2\n3\n3\n['c', 'd']",
+      "hints": [
+        "Read from the outside in.",
+        "append grows the inner list.",
+        "sorted on a dictionary gives its keys."
+      ]
+    },
+    {
+      "id": "trace-grid",
+      "kind": "trace",
+      "title": "Trace the grid",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "grid = [[1, 2], [3, 4]]\ngrid[0][1] = 9\ntotal = grid[0][1] + grid[1][0]\nprint(total)\n",
+      "solution": "grid = [[1, 2], [3, 4]]\ngrid[0][1] = 9\ntotal = grid[0][1] + grid[1][0]\nprint(total)\n",
+      "expectedOutput": "12",
+      "hints": [
+        "grid[0][1] changes from 2 to 9.",
+        "grid[1][0] is 3.",
+        "9 + 3 is 12."
+      ],
+      "trace": {
+        "columns": [
+          "grid",
+          "total"
+        ],
+        "rows": [
+          [
+            "[[1, 2], [3, 4]]",
+            "-"
+          ],
+          [
+            "[[1, 9], [3, 4]]",
+            "-"
+          ],
+          [
+            "[[1, 9], [3, 4]]",
+            "12"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "flatten-comprehension",
+      "kind": "refactor",
+      "title": "Flatten with a comprehension",
+      "prompt": "<p>Flatten the grid with one list comprehension. The output stays the same and the code must not use <code>.append(</code>.</p>",
+      "starter": "grid = [[1, 2], [3, 4]]\nflat = []\nfor row in grid:\n    for n in row:\n        flat.append(n)\nprint(flat)\n",
+      "solution": "grid = [[1, 2], [3, 4]]\nflat = [n for row in grid for n in row]\nprint(flat)\n",
+      "expectedOutput": "[1, 2, 3, 4]",
+      "hints": [
+        "Write the loops in the same order inside the brackets.",
+        "[n for row in grid for n in row]",
+        "No append is needed."
+      ],
+      "requires": [
+        "for row in grid for n in row"
+      ],
+      "forbids": [
+        ".append("
+      ]
+    },
+    {
+      "id": "sum-nested",
+      "kind": "challenge",
+      "title": "Sum every score",
+      "prompt": "<p>Print the total of all the scores in the dictionary.</p>",
+      "starter": "scores = {\"ana\": [3, 4], \"bo\": [5]}\n# Print the sum of every score\n",
+      "solution": "scores = {\"ana\": [3, 4], \"bo\": [5]}\nprint(sum(sum(v) for v in scores.values()))\n",
+      "expectedOutput": "12",
+      "hints": [
+        "Each value is a list.",
+        "sum(v) adds one list.",
+        "Add the sums of all values."
+      ]
+    }
+  ]
 }

@@ -184,5 +184,137 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "check-guess",
+      "kind": "write",
+      "title": "Check a guess",
+      "prompt": "<p>Write <code>check(guess, secret)</code> that returns <code>too high</code>, <code>too low</code> or <code>correct</code>. Print <code>check(7, 5)</code>.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "def check(guess, secret):\n    if guess > secret:\n        return \"too high\"\n    if guess < secret:\n        return \"too low\"\n    return \"correct\"\n\nprint(check(7, 5))\n",
+      "expectedOutput": "too high",
+      "hints": [
+        "Compare the guess with the secret.",
+        "Return a different text for each case.",
+        "print(check(7, 5))"
+      ]
+    },
+    {
+      "id": "complete-low",
+      "kind": "complete",
+      "title": "Complete the hint",
+      "prompt": "<p>Replace <code>___</code> so the program prints <code>too low</code>.</p>",
+      "starter": "secret = 7\nguess = 4\nif guess ___ secret:\n    print(\"too low\")\n",
+      "solution": "secret = 7\nguess = 4\nif guess < secret:\n    print(\"too low\")\n",
+      "expectedOutput": "too low",
+      "hints": [
+        "4 is less than 7.",
+        "Which operator means less than?",
+        "guess < secret"
+      ]
+    },
+    {
+      "id": "fix-counter",
+      "kind": "fix",
+      "title": "Fix the attempt counter",
+      "prompt": "<p>The counter should reach 3 but it prints 1. Fix the update.</p>",
+      "starter": "attempts = 0\nfor guess in [3, 8, 5]:\n    attempts =+ 1\nprint(attempts)\n",
+      "solution": "attempts = 0\nfor guess in [3, 8, 5]:\n    attempts += 1\nprint(attempts)\n",
+      "expectedOutput": "3",
+      "hints": [
+        "=+ is an assignment of +1.",
+        "To add to a variable use +=.",
+        "attempts += 1"
+      ]
+    },
+    {
+      "id": "predict-game",
+      "kind": "predict",
+      "title": "Predict the game",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "secret = 6\nfor guess in [2, 9, 6, 1]:\n    if guess < secret:\n        print(\"low\")\n    elif guess > secret:\n        print(\"high\")\n    else:\n        print(\"correct\")\n        break\n",
+      "solution": "secret = 6\nfor guess in [2, 9, 6, 1]:\n    if guess < secret:\n        print(\"low\")\n    elif guess > secret:\n        print(\"high\")\n    else:\n        print(\"correct\")\n        break\n",
+      "expectedOutput": "low\nhigh\ncorrect",
+      "hints": [
+        "Each guess is compared in turn.",
+        "break stops the loop at the right guess.",
+        "The last guess 1 is never read."
+      ]
+    },
+    {
+      "id": "trace-game",
+      "kind": "trace",
+      "title": "Trace the game",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "secret = 4\ntries = 0\nwon = False\nfor guess in [1, 4, 9]:\n    tries += 1\n    if guess == secret:\n        won = True\n        break\nprint(tries, won)\n",
+      "solution": "secret = 4\ntries = 0\nwon = False\nfor guess in [1, 4, 9]:\n    tries += 1\n    if guess == secret:\n        won = True\n        break\nprint(tries, won)\n",
+      "expectedOutput": "2 True",
+      "hints": [
+        "tries grows by 1 for each guess.",
+        "The second guess matches.",
+        "break stops before the guess 9."
+      ],
+      "trace": {
+        "columns": [
+          "tries",
+          "won"
+        ],
+        "rows": [
+          [
+            "0",
+            "-"
+          ],
+          [
+            "0",
+            "False"
+          ],
+          [
+            "1",
+            "False"
+          ],
+          [
+            "2",
+            "False"
+          ],
+          [
+            "2",
+            "True"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "feedback-function",
+      "kind": "refactor",
+      "title": "Move the hint into a function",
+      "prompt": "<p>Wrap the hint in a function <code>feedback(guess, secret)</code> that returns the text, then print its result. The output stays the same.</p>",
+      "starter": "secret = 5\nguess = 8\nif guess < secret:\n    print(\"low\")\nelif guess > secret:\n    print(\"high\")\nelse:\n    print(\"correct\")\n",
+      "solution": "def feedback(guess, secret):\n    if guess < secret:\n        return \"low\"\n    if guess > secret:\n        return \"high\"\n    return \"correct\"\n\nprint(feedback(8, 5))\n",
+      "expectedOutput": "high",
+      "hints": [
+        "Return the text instead of printing it.",
+        "Call the function and print its result.",
+        "def feedback(guess, secret):"
+      ],
+      "requires": [
+        "def ",
+        "return"
+      ]
+    },
+    {
+      "id": "count-guesses",
+      "kind": "challenge",
+      "title": "Count the guesses",
+      "prompt": "<p>The secret is 40. Go through the guesses in order and print <code>Found in N guesses</code> when you reach the secret.</p>",
+      "starter": "secret = 40\nguesses = [50, 25, 37, 43, 40]\n# Print how many guesses it took\n",
+      "solution": "secret = 40\nguesses = [50, 25, 37, 43, 40]\ncount = 0\nfor guess in guesses:\n    count += 1\n    if guess == secret:\n        print(f\"Found in {count} guesses\")\n        break\n",
+      "expectedOutput": "Found in 5 guesses",
+      "hints": [
+        "Count each guess before you test it.",
+        "Stop when it equals the secret.",
+        "print(f\"Found in {count} guesses\")"
+      ]
+    }
+  ]
 }

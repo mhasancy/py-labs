@@ -567,6 +567,20 @@
   },
   "labTasks": [
     {
+      "id": "add-function",
+      "kind": "write",
+      "title": "Write a function",
+      "prompt": "<p>Write a function <code>add(a, b)</code> that returns the sum, then print <code>add(2, 3)</code>.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "def add(a, b):\n    return a + b\n\nprint(add(2, 3))\n",
+      "expectedOutput": "5",
+      "hints": [
+        "def name(parameters): starts a function.",
+        "return hands back a value.",
+        "print(add(2, 3))"
+      ]
+    },
+    {
       "id": "fill-area",
       "kind": "complete",
       "title": "Complete the function",
@@ -580,6 +594,95 @@
         "return width * height"
       ],
       "tests": "assert OUTPUT.strip() == \"12\", \"Make area(3, 4) print 12.\"\n"
+    },
+    {
+      "id": "fix-return-value",
+      "kind": "fix",
+      "title": "Fix the return",
+      "prompt": "<p><code>double</code> prints the result but does not hand it back, so the program crashes. Fix it so the program prints <code>9</code>.</p>",
+      "starter": "def double(n):\n    print(n * 2)\n\nresult = double(4)\nprint(result + 1)\n",
+      "solution": "def double(n):\n    return n * 2\n\nresult = double(4)\nprint(result + 1)\n",
+      "expectedOutput": "9",
+      "hints": [
+        "print shows a value, return gives it back.",
+        "A function without return gives None.",
+        "return n * 2"
+      ]
+    },
+    {
+      "id": "predict-functions",
+      "kind": "predict",
+      "title": "Predict the calls",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "def greet(name):\n    return \"Hi \" + name\n\ndef noop():\n    pass\n\nprint(greet(\"Bo\"))\nprint(noop())\nx = 5\n\ndef show():\n    x = 10\n    return x\n\nprint(show(), x)\n",
+      "solution": "def greet(name):\n    return \"Hi \" + name\n\ndef noop():\n    pass\n\nprint(greet(\"Bo\"))\nprint(noop())\nx = 5\n\ndef show():\n    x = 10\n    return x\n\nprint(show(), x)\n",
+      "expectedOutput": "Hi Bo\nNone\n10 5",
+      "hints": [
+        "A function with no return gives None.",
+        "A name made inside a function is local.",
+        "The global x stays 5."
+      ]
+    },
+    {
+      "id": "trace-calls",
+      "kind": "trace",
+      "title": "Trace the calls",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "def add(x, y):\n    return x + y\n\na = add(1, 2)\nb = add(a, a)\nprint(b)\n",
+      "solution": "def add(x, y):\n    return x + y\n\na = add(1, 2)\nb = add(a, a)\nprint(b)\n",
+      "expectedOutput": "6",
+      "hints": [
+        "a is 1 + 2.",
+        "b adds a to itself.",
+        "3 + 3 is 6."
+      ],
+      "trace": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          [
+            "3",
+            "-"
+          ],
+          [
+            "3",
+            "6"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "extract-function",
+      "kind": "refactor",
+      "title": "Extract a function",
+      "prompt": "<p>The same line is repeated. Move it into a function and call it. The output stays the same and the code must define a function with <code>def </code>.</p>",
+      "starter": "print(\"*\" * 3)\nprint(\"hi\")\nprint(\"*\" * 3)\nprint(\"bye\")\nprint(\"*\" * 3)\n",
+      "solution": "def line():\n    print(\"*\" * 3)\n\nline()\nprint(\"hi\")\nline()\nprint(\"bye\")\nline()\n",
+      "expectedOutput": "***\nhi\n***\nbye\n***",
+      "hints": [
+        "Give the repeated line a name.",
+        "def line(): then the print inside.",
+        "Call line() where it was."
+      ],
+      "requires": [
+        "def "
+      ]
+    },
+    {
+      "id": "is-even",
+      "kind": "challenge",
+      "title": "An even checker",
+      "prompt": "<p>Write a function <code>is_even(n)</code> that returns <code>True</code> when <code>n</code> is even. Print <code>is_even(4)</code> and <code>is_even(7)</code>.</p>",
+      "starter": "# Write is_even, then print is_even(4) and is_even(7)\n",
+      "solution": "def is_even(n):\n    return n % 2 == 0\n\nprint(is_even(4))\nprint(is_even(7))\n",
+      "expectedOutput": "True\nFalse",
+      "hints": [
+        "The comparison already gives True or False.",
+        "return n % 2 == 0",
+        "Call it twice."
+      ]
     }
   ]
 }

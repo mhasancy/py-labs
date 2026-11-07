@@ -143,73 +143,84 @@
     },
     {
       "id": "lists-q11",
-      "q": "Which statement best characterizes the core invariant of Python Lists?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: after <code>a = [1, 2]; b = a; b.append(3)</code> the list <code>a</code> is also <code>[1, 2, 3]</code>.",
+      "explain": "b and a name the same list, so a change through one shows through the other.",
       "options": [
-        "Valid conceptual rule for lists (Option A)",
-        "Alternative rule for lists (Option B)",
-        "Secondary property of lists (Option C)",
-        "Standard behavior in lists (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 0
     },
     {
       "id": "lists-q12",
-      "q": "Which statement best characterizes the core invariant of Python Lists?",
-      "options": [
-        "Valid conceptual rule for lists (Option A)",
-        "Alternative rule for lists (Option B)",
-        "Secondary property of lists (Option C)",
-        "Standard behavior in lists (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which of these change the list in place?",
+      "explain": "append, sort and reverse change the list. sorted returns a new list.",
+      "options": [
+        "append",
+        "sort",
+        "sorted",
+        "reverse"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ]
     },
     {
       "id": "lists-q13",
-      "q": "Which statement best characterizes the core invariant of Python Lists?",
-      "options": [
-        "Valid conceptual rule for lists (Option A)",
-        "Alternative rule for lists (Option B)",
-        "Secondary property of lists (Option C)",
-        "Standard behavior in lists (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints [2, 3].",
+      "explain": "nums[1:3] takes the items at index 1 and 2.",
+      "code": "nums = [1, 2, 3, 4]\nprint(nums[___:3])",
+      "accept": [
+        "1"
+      ],
+      "expectedOutput": "[2, 3]"
     },
     {
       "id": "lists-q14",
-      "q": "Which statement best characterizes the core invariant of Python Lists?",
-      "options": [
-        "Valid conceptual rule for lists (Option A)",
-        "Alternative rule for lists (Option B)",
-        "Secondary property of lists (Option C)",
-        "Standard behavior in lists (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints [1, 2, 3, 4].",
+      "explain": "Make the list, sort it, add 4, then print.",
+      "lines": [
+        "nums = [3, 1, 2]",
+        "nums.sort()",
+        "nums.append(4)",
+        "print(nums)"
+      ],
+      "expectedOutput": "[1, 2, 3, 4]"
     },
     {
       "id": "lists-q15",
-      "q": "Which statement best characterizes the core invariant of Python Lists?",
-      "options": [
-        "Valid conceptual rule for lists (Option A)",
-        "Alternative rule for lists (Option B)",
-        "Secondary property of lists (Option C)",
-        "Standard behavior in lists (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "A step of -1 reverses, + joins lists, len counts top-level items, and * repeats.",
+      "pairs": [
+        {
+          "snippet": "print([1, 2, 3][::-1])",
+          "output": "[3, 2, 1]"
+        },
+        {
+          "snippet": "print([1, 2] + [3])",
+          "output": "[1, 2, 3]"
+        },
+        {
+          "snippet": "print(len([[1, 2], [3]]))",
+          "output": "2"
+        },
+        {
+          "snippet": "print([0] * 3)",
+          "output": "[0, 0, 0]"
+        }
+      ]
     }
   ]
 }

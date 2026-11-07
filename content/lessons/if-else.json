@@ -387,5 +387,132 @@
     ]
   },
   "readingTime": 15,
-  "module": "flow"
+  "module": "flow",
+  "labTasks": [
+    {
+      "id": "pass-fail",
+      "kind": "write",
+      "title": "Pass or fail",
+      "prompt": "<p>Set <code>score = 72</code>. Print <code>pass</code> if the score is at least 50, otherwise print <code>fail</code>.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "score = 72\nif score >= 50:\n    print(\"pass\")\nelse:\n    print(\"fail\")\n",
+      "expectedOutput": "pass",
+      "hints": [
+        "Compare with >=.",
+        "if starts the check, else covers the rest.",
+        "print(\"pass\") inside the if"
+      ]
+    },
+    {
+      "id": "complete-hot",
+      "kind": "complete",
+      "title": "Complete the comparison",
+      "prompt": "<p>Replace <code>___</code> so the program prints <code>hot</code>.</p>",
+      "starter": "temp = 31\nif temp ___ 30:\n    print(\"hot\")\nelse:\n    print(\"ok\")\n",
+      "solution": "temp = 31\nif temp > 30:\n    print(\"hot\")\nelse:\n    print(\"ok\")\n",
+      "expectedOutput": "hot",
+      "hints": [
+        "31 is more than 30.",
+        "Which operator means greater than?",
+        "temp > 30"
+      ]
+    },
+    {
+      "id": "fix-colon",
+      "kind": "fix",
+      "title": "Fix the colon",
+      "prompt": "<p>This program does not run. Fix it so it prints <code>big</code>.</p>",
+      "starter": "n = 7\nif n > 5\n    print(\"big\")\n",
+      "solution": "n = 7\nif n > 5:\n    print(\"big\")\n",
+      "expectedOutput": "big",
+      "hints": [
+        "An if line ends with a colon.",
+        "The body is indented under it.",
+        "if n > 5:"
+      ]
+    },
+    {
+      "id": "predict-branches",
+      "kind": "predict",
+      "title": "Predict the branches",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "x = 15\nif x > 20:\n    print(\"A\")\nelif x > 10:\n    print(\"B\")\nelif x > 5:\n    print(\"C\")\nelse:\n    print(\"D\")\nprint(x > 10 and x < 20)\nprint(not x == 15)\n",
+      "solution": "x = 15\nif x > 20:\n    print(\"A\")\nelif x > 10:\n    print(\"B\")\nelif x > 5:\n    print(\"C\")\nelse:\n    print(\"D\")\nprint(x > 10 and x < 20)\nprint(not x == 15)\n",
+      "expectedOutput": "B\nTrue\nFalse",
+      "hints": [
+        "Only the first true branch runs.",
+        "and needs both sides true.",
+        "not flips True and False."
+      ]
+    },
+    {
+      "id": "trace-if",
+      "kind": "trace",
+      "title": "Trace the branch",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "x = 8\nlabel = \"small\"\nif x > 5:\n    label = \"big\"\nx = x + 1\nprint(label, x)\n",
+      "solution": "x = 8\nlabel = \"small\"\nif x > 5:\n    label = \"big\"\nx = x + 1\nprint(label, x)\n",
+      "expectedOutput": "big 9",
+      "hints": [
+        "label starts as small.",
+        "8 is more than 5, so the if body runs.",
+        "x then grows to 9."
+      ],
+      "trace": {
+        "columns": [
+          "x",
+          "label"
+        ],
+        "rows": [
+          [
+            "8",
+            "-"
+          ],
+          [
+            "8",
+            "'small'"
+          ],
+          [
+            "8",
+            "'big'"
+          ],
+          [
+            "9",
+            "'big'"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "merge-conditions",
+      "kind": "refactor",
+      "title": "Merge the conditions",
+      "prompt": "<p>Join the two nested checks into one <code>if</code> with <code>and</code>. The output stays the same.</p>",
+      "starter": "age = 25\nmember = True\nif age >= 18:\n    if member:\n        print(\"welcome\")\n",
+      "solution": "age = 25\nmember = True\nif age >= 18 and member:\n    print(\"welcome\")\n",
+      "expectedOutput": "welcome",
+      "hints": [
+        "Both checks must be true.",
+        "and joins two conditions.",
+        "if age >= 18 and member:"
+      ],
+      "requires": [
+        " and "
+      ]
+    },
+    {
+      "id": "fizzbuzz-one",
+      "kind": "challenge",
+      "title": "Fizz, Buzz or FizzBuzz",
+      "prompt": "<p>For <code>n = 15</code> print <code>FizzBuzz</code> if n divides by 3 and 5, <code>Fizz</code> if only by 3, <code>Buzz</code> if only by 5, otherwise the number.</p>",
+      "starter": "n = 15\n# Print FizzBuzz, Fizz, Buzz or n\n",
+      "solution": "n = 15\nif n % 15 == 0:\n    print(\"FizzBuzz\")\nelif n % 3 == 0:\n    print(\"Fizz\")\nelif n % 5 == 0:\n    print(\"Buzz\")\nelse:\n    print(n)\n",
+      "expectedOutput": "FizzBuzz",
+      "hints": [
+        "Check the both-case first.",
+        "n % 3 == 0 means divisible by 3.",
+        "Use if, elif, elif, else."
+      ]
+    }
+  ]
 }

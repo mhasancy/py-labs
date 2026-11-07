@@ -143,73 +143,84 @@
     },
     {
       "id": "if-else-q11",
-      "q": "Which statement best characterizes the core invariant of if...elif...else Statements?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: an <code>elif</code> branch runs even when an earlier <code>if</code> branch already ran.",
+      "explain": "Only the first branch with a true condition runs.",
       "options": [
-        "Valid conceptual rule for if-else (Option A)",
-        "Alternative rule for if-else (Option B)",
-        "Secondary property of if-else (Option C)",
-        "Standard behavior in if-else (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "if-else-q12",
-      "q": "Which statement best characterizes the core invariant of if...elif...else Statements?",
-      "options": [
-        "Valid conceptual rule for if-else (Option A)",
-        "Alternative rule for if-else (Option B)",
-        "Secondary property of if-else (Option C)",
-        "Standard behavior in if-else (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which values are falsy?",
+      "explain": "0, the empty string and the empty list are falsy. The text 'False' is a non-empty string, so it is truthy.",
+      "options": [
+        "0",
+        "''",
+        "[]",
+        "'False'"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ]
     },
     {
       "id": "if-else-q13",
-      "q": "Which statement best characterizes the core invariant of if...elif...else Statements?",
-      "options": [
-        "Valid conceptual rule for if-else (Option A)",
-        "Alternative rule for if-else (Option B)",
-        "Secondary property of if-else (Option C)",
-        "Standard behavior in if-else (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints even.",
+      "explain": "x % 2 is the remainder of dividing by 2, and 4 leaves 0.",
+      "code": "x = 4\nif x ___ 2 == 0:\n    print(\"even\")",
+      "accept": [
+        "%"
+      ],
+      "expectedOutput": "even"
     },
     {
       "id": "if-else-q14",
-      "q": "Which statement best characterizes the core invariant of if...elif...else Statements?",
-      "options": [
-        "Valid conceptual rule for if-else (Option A)",
-        "Alternative rule for if-else (Option B)",
-        "Secondary property of if-else (Option C)",
-        "Standard behavior in if-else (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints big and then done.",
+      "explain": "Set n, test it with if, give the else, then print done.",
+      "lines": [
+        "n = 7",
+        "if n > 5: print('big')",
+        "else: print('small')",
+        "print('done')"
+      ],
+      "expectedOutput": "big\ndone"
     },
     {
       "id": "if-else-q15",
-      "q": "Which statement best characterizes the core invariant of if...elif...else Statements?",
-      "options": [
-        "Valid conceptual rule for if-else (Option A)",
-        "Alternative rule for if-else (Option B)",
-        "Secondary property of if-else (Option C)",
-        "Standard behavior in if-else (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "A conditional expression picks a value, empty text is falsy, and comparisons can chain.",
+      "pairs": [
+        {
+          "snippet": "print(5 if 3 > 2 else 9)",
+          "output": "5"
+        },
+        {
+          "snippet": "print(bool(''))",
+          "output": "False"
+        },
+        {
+          "snippet": "print(1 < 2 < 3)",
+          "output": "True"
+        },
+        {
+          "snippet": "print(10 if 0 else 20)",
+          "output": "20"
+        }
+      ]
     }
   ]
 }

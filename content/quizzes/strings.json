@@ -143,73 +143,84 @@
     },
     {
       "id": "strings-q11",
-      "q": "Which statement best characterizes the core invariant of Working with Strings?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>s[0] = \"X\"</code> changes the first letter of a string <code>s</code>.",
+      "explain": "Strings are immutable. It raises TypeError.",
       "options": [
-        "Valid conceptual rule for strings (Option A)",
-        "Alternative rule for strings (Option B)",
-        "Secondary property of strings (Option C)",
-        "Standard behavior in strings (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "strings-q12",
-      "q": "Which statement best characterizes the core invariant of Working with Strings?",
-      "options": [
-        "Valid conceptual rule for strings (Option A)",
-        "Alternative rule for strings (Option B)",
-        "Secondary property of strings (Option C)",
-        "Standard behavior in strings (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which expressions give <code>'ab'</code>?",
+      "explain": "[1:3] gives 'bc'. The other three slices give 'ab'.",
+      "options": [
+        "\"abcd\"[:2]",
+        "\"abcd\"[0:2]",
+        "\"abcd\"[1:3]",
+        "\"abcd\"[-4:-2]"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ]
     },
     {
       "id": "strings-q13",
-      "q": "Which statement best characterizes the core invariant of Working with Strings?",
-      "options": [
-        "Valid conceptual rule for strings (Option A)",
-        "Alternative rule for strings (Option B)",
-        "Secondary property of strings (Option C)",
-        "Standard behavior in strings (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints c.",
+      "explain": "Index -1 is the last character.",
+      "code": "print(\"abc\"[___])",
+      "accept": [
+        "-1"
+      ],
+      "expectedOutput": "c"
     },
     {
       "id": "strings-q14",
-      "q": "Which statement best characterizes the core invariant of Working with Strings?",
-      "options": [
-        "Valid conceptual rule for strings (Option A)",
-        "Alternative rule for strings (Option B)",
-        "Secondary property of strings (Option C)",
-        "Standard behavior in strings (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints AdaAdaAda and then 9.",
+      "explain": "Set the word, repeat it, print it, then print its length.",
+      "lines": [
+        "word = 'Ada'",
+        "shout = word * 3",
+        "print(shout)",
+        "print(len(shout))"
+      ],
+      "expectedOutput": "AdaAdaAda\n9"
     },
     {
       "id": "strings-q15",
-      "q": "Which statement best characterizes the core invariant of Working with Strings?",
-      "options": [
-        "Valid conceptual rule for strings (Option A)",
-        "Alternative rule for strings (Option B)",
-        "Secondary property of strings (Option C)",
-        "Standard behavior in strings (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "Indexes start at 0, a step of -1 reverses, in tests for a part, and * repeats.",
+      "pairs": [
+        {
+          "snippet": "print('abc'[1])",
+          "output": "b"
+        },
+        {
+          "snippet": "print('abc'[::-1])",
+          "output": "cba"
+        },
+        {
+          "snippet": "print('ab' in 'cab')",
+          "output": "True"
+        },
+        {
+          "snippet": "print('a' * 3)",
+          "output": "aaa"
+        }
+      ]
     }
   ]
 }

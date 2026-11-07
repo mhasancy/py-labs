@@ -143,73 +143,83 @@
     },
     {
       "id": "nested-data-structures-q11",
-      "q": "Which statement best characterizes the core invariant of Nested Data Structures & JSON Modeling?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>b = a.copy()</code> also copies the inner lists of a list of lists.",
+      "explain": "copy is shallow. The inner lists are shared, so use copy.deepcopy.",
       "options": [
-        "Valid conceptual rule for nested-data-structures (Option A)",
-        "Alternative rule for nested-data-structures (Option B)",
-        "Secondary property of nested-data-structures (Option C)",
-        "Standard behavior in nested-data-structures (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "nested-data-structures-q12",
-      "q": "Which statement best characterizes the core invariant of Nested Data Structures & JSON Modeling?",
-      "options": [
-        "Valid conceptual rule for nested-data-structures (Option A)",
-        "Alternative rule for nested-data-structures (Option B)",
-        "Secondary property of nested-data-structures (Option C)",
-        "Standard behavior in nested-data-structures (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "With <code>data = {'a': [1, [2, 3]]}</code>, which expressions give <code>3</code>?",
+      "explain": "data['a'][1] is [2, 3]. Index 1 or -1 of that gives 3.",
+      "options": [
+        "data['a'][1][1]",
+        "data['a'][1][0]",
+        "data['a'][-1][-1]",
+        "data['a'][0]"
+      ],
+      "answers": [
+        0,
+        2
+      ]
     },
     {
       "id": "nested-data-structures-q13",
-      "q": "Which statement best characterizes the core invariant of Nested Data Structures & JSON Modeling?",
-      "options": [
-        "Valid conceptual rule for nested-data-structures (Option A)",
-        "Alternative rule for nested-data-structures (Option B)",
-        "Secondary property of nested-data-structures (Option C)",
-        "Standard behavior in nested-data-structures (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints [[1]].",
+      "explain": "deepcopy copies the inner lists too, so a is unchanged.",
+      "code": "import copy\n\na = [[1]]\nb = copy.___(a)\nb[0].append(2)\nprint(a)",
+      "accept": [
+        "deepcopy"
+      ],
+      "expectedOutput": "[[1]]"
     },
     {
       "id": "nested-data-structures-q14",
-      "q": "Which statement best characterizes the core invariant of Nested Data Structures & JSON Modeling?",
-      "options": [
-        "Valid conceptual rule for nested-data-structures (Option A)",
-        "Alternative rule for nested-data-structures (Option B)",
-        "Secondary property of nested-data-structures (Option C)",
-        "Standard behavior in nested-data-structures (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 3.",
+      "explain": "Make the grid, take the row, take the value, then print.",
+      "lines": [
+        "grid = [[1, 2], [3, 4]]",
+        "row = grid[1]",
+        "value = row[0]",
+        "print(value)"
+      ],
+      "expectedOutput": "3"
     },
     {
       "id": "nested-data-structures-q15",
-      "q": "Which statement best characterizes the core invariant of Nested Data Structures & JSON Modeling?",
-      "options": [
-        "Valid conceptual rule for nested-data-structures (Option A)",
-        "Alternative rule for nested-data-structures (Option B)",
-        "Secondary property of nested-data-structures (Option C)",
-        "Standard behavior in nested-data-structures (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "Index from the outside in. [[0] * 2] * 2 repeats the same inner list twice.",
+      "pairs": [
+        {
+          "snippet": "print([[1, 2], [3]][0][1])",
+          "output": "2"
+        },
+        {
+          "snippet": "print(len({'a': {'b': 1, 'c': 2, 'd': 3}}['a']))",
+          "output": "3"
+        },
+        {
+          "snippet": "print({'a': [1, 2]}['a'][0])",
+          "output": "1"
+        },
+        {
+          "snippet": "print([[0] * 2] * 2)",
+          "output": "[[0, 0], [0, 0]]"
+        }
+      ]
     }
   ]
 }

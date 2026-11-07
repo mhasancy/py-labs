@@ -193,5 +193,140 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "add-tasks",
+      "kind": "write",
+      "title": "Add tasks",
+      "prompt": "<p>Start with an empty list, add <code>milk</code> and <code>bread</code>, then print how many tasks there are.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "tasks = []\ntasks.append(\"milk\")\ntasks.append(\"bread\")\nprint(len(tasks))\n",
+      "expectedOutput": "2",
+      "hints": [
+        "Start with tasks = [].",
+        "append adds one item.",
+        "len(tasks)"
+      ]
+    },
+    {
+      "id": "complete-pop",
+      "kind": "complete",
+      "title": "Complete the removal",
+      "prompt": "<p>Replace <code>___</code> with the method that removes the item at an index.</p>",
+      "starter": "tasks = [\"a\", \"b\"]\ntasks.___(0)\nprint(tasks)\n",
+      "solution": "tasks = [\"a\", \"b\"]\ntasks.pop(0)\nprint(tasks)\n",
+      "expectedOutput": "['b']",
+      "hints": [
+        "Which list method takes an index?",
+        "remove takes a value, pop takes a position.",
+        "pop(0)"
+      ]
+    },
+    {
+      "id": "fix-numbering",
+      "kind": "fix",
+      "title": "Fix the numbering",
+      "prompt": "<p>The list should be numbered from 1, not 0. Fix the loop.</p>",
+      "starter": "tasks = [\"a\", \"b\"]\nfor i, task in enumerate(tasks):\n    print(i, task)\n",
+      "solution": "tasks = [\"a\", \"b\"]\nfor i, task in enumerate(tasks, 1):\n    print(i, task)\n",
+      "expectedOutput": "1 a\n2 b",
+      "hints": [
+        "enumerate counts from 0 by default.",
+        "It accepts a start value.",
+        "enumerate(tasks, 1)"
+      ]
+    },
+    {
+      "id": "predict-todo",
+      "kind": "predict",
+      "title": "Predict the tasks",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "tasks = {\"milk\": False, \"bread\": True}\ntasks[\"milk\"] = True\ndone = [t for t, d in tasks.items() if d]\nprint(done)\nprint(len(tasks))\ntasks.pop(\"bread\")\nprint(list(tasks))\n",
+      "solution": "tasks = {\"milk\": False, \"bread\": True}\ntasks[\"milk\"] = True\ndone = [t for t, d in tasks.items() if d]\nprint(done)\nprint(len(tasks))\ntasks.pop(\"bread\")\nprint(list(tasks))\n",
+      "expectedOutput": "['milk', 'bread']\n2\n['milk']",
+      "hints": [
+        "Assigning True marks milk as done.",
+        "Both tasks are now done.",
+        "pop removes the key."
+      ]
+    },
+    {
+      "id": "trace-todo",
+      "kind": "trace",
+      "title": "Trace the list",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "tasks = []\ntasks.append(\"a\")\ntasks.append(\"b\")\ntasks.remove(\"a\")\ncount = len(tasks)\nprint(count)\n",
+      "solution": "tasks = []\ntasks.append(\"a\")\ntasks.append(\"b\")\ntasks.remove(\"a\")\ncount = len(tasks)\nprint(count)\n",
+      "expectedOutput": "1",
+      "hints": [
+        "Two tasks are added.",
+        "remove takes out a.",
+        "One task is left."
+      ],
+      "trace": {
+        "columns": [
+          "tasks",
+          "count"
+        ],
+        "rows": [
+          [
+            "[]",
+            "-"
+          ],
+          [
+            "['a']",
+            "-"
+          ],
+          [
+            "['a', 'b']",
+            "-"
+          ],
+          [
+            "['b']",
+            "-"
+          ],
+          [
+            "['b']",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "numbered-list",
+      "kind": "refactor",
+      "title": "Number with enumerate",
+      "prompt": "<p>Use <code>enumerate(</code> instead of an index. The output stays the same and the code must not use <code>range(</code> or <code>len(</code>.</p>",
+      "starter": "tasks = [\"milk\", \"bread\"]\nfor i in range(len(tasks)):\n    print(f\"{i + 1}. {tasks[i]}\")\n",
+      "solution": "tasks = [\"milk\", \"bread\"]\nfor i, task in enumerate(tasks, 1):\n    print(f\"{i}. {task}\")\n",
+      "expectedOutput": "1. milk\n2. bread",
+      "hints": [
+        "enumerate gives the index and the item.",
+        "Start counting at 1.",
+        "for i, task in enumerate(tasks, 1):"
+      ],
+      "requires": [
+        "enumerate("
+      ],
+      "forbids": [
+        "range(",
+        "len("
+      ]
+    },
+    {
+      "id": "checklist",
+      "kind": "challenge",
+      "title": "Print a checklist",
+      "prompt": "<p>Print each task on its own line as <code>[x] name</code> when it is done and <code>[ ] name</code> when it is not, in the order given.</p>",
+      "starter": "tasks = {\"milk\": True, \"bread\": False, \"eggs\": True}\n# Print the checklist\n",
+      "solution": "tasks = {\"milk\": True, \"bread\": False, \"eggs\": True}\nfor name, done in tasks.items():\n    mark = \"x\" if done else \" \"\n    print(f\"[{mark}] {name}\")\n",
+      "expectedOutput": "[x] milk\n[ ] bread\n[x] eggs",
+      "hints": [
+        "Loop over tasks.items().",
+        "Choose x or a space from done.",
+        "print(f\"[{mark}] {name}\")"
+      ]
+    }
+  ]
 }

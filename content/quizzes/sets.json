@@ -143,73 +143,83 @@
     },
     {
       "id": "sets-q11",
-      "q": "Which statement best characterizes the core invariant of Sets & Mathematical Operations?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a set keeps its items in the order you added them.",
+      "explain": "Sets have no promised order. Sort them when order matters.",
       "options": [
-        "Valid conceptual rule for sets (Option A)",
-        "Alternative rule for sets (Option B)",
-        "Secondary property of sets (Option C)",
-        "Standard behavior in sets (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "sets-q12",
-      "q": "Which statement best characterizes the core invariant of Sets & Mathematical Operations?",
-      "options": [
-        "Valid conceptual rule for sets (Option A)",
-        "Alternative rule for sets (Option B)",
-        "Secondary property of sets (Option C)",
-        "Standard behavior in sets (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which expressions create an empty set?",
+      "explain": "{} makes an empty dictionary. set() and set([]) make an empty set.",
+      "options": [
+        "set()",
+        "{}",
+        "set([])",
+        "[]"
+      ],
+      "answers": [
+        0,
+        2
+      ]
     },
     {
       "id": "sets-q13",
-      "q": "Which statement best characterizes the core invariant of Sets & Mathematical Operations?",
-      "options": [
-        "Valid conceptual rule for sets (Option A)",
-        "Alternative rule for sets (Option B)",
-        "Secondary property of sets (Option C)",
-        "Standard behavior in sets (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints {1, 2, 3}.",
+      "explain": "| is the union of two sets.",
+      "code": "print({1, 2} ___ {2, 3})",
+      "accept": [
+        "|"
+      ],
+      "expectedOutput": "{1, 2, 3}"
     },
     {
       "id": "sets-q14",
-      "q": "Which statement best characterizes the core invariant of Sets & Mathematical Operations?",
-      "options": [
-        "Valid conceptual rule for sets (Option A)",
-        "Alternative rule for sets (Option B)",
-        "Secondary property of sets (Option C)",
-        "Standard behavior in sets (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 3.",
+      "explain": "Make the set, add 3, add 2 again, then count.",
+      "lines": [
+        "s = {1, 2}",
+        "s.add(3)",
+        "s.add(2)",
+        "print(len(s))"
+      ],
+      "expectedOutput": "3"
     },
     {
       "id": "sets-q15",
-      "q": "Which statement best characterizes the core invariant of Sets & Mathematical Operations?",
-      "options": [
-        "Valid conceptual rule for sets (Option A)",
-        "Alternative rule for sets (Option B)",
-        "Secondary property of sets (Option C)",
-        "Standard behavior in sets (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "& keeps the common items, - removes, a set keeps one copy, and sorted gives a list.",
+      "pairs": [
+        {
+          "snippet": "print({1, 2} & {2, 3})",
+          "output": "{2}"
+        },
+        {
+          "snippet": "print({1, 2} - {2})",
+          "output": "{1}"
+        },
+        {
+          "snippet": "print(len({1, 1, 1}))",
+          "output": "1"
+        },
+        {
+          "snippet": "print(sorted({3, 1, 2}))",
+          "output": "[1, 2, 3]"
+        }
+      ]
     }
   ]
 }

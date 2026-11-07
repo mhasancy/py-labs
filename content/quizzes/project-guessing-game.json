@@ -41,7 +41,7 @@
       "answer": 0,
       "explain": "When the guess is less than the secret, the secret number is higher.",
       "difficulty": "medium",
-      "kind": "concept"
+      "kind": "syntax"
     },
     {
       "id": "project-guessing-game-q4",
@@ -143,73 +143,84 @@
     },
     {
       "id": "project-guessing-game-q11",
-      "q": "What is the maximum number of guesses required to locate a secret integer between 1 and 100 using an optimal binary search strategy?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>random.randint(1, 10)</code> can return 10.",
+      "explain": "randint includes both ends.",
       "options": [
-        "100 guesses",
-        "50 guesses",
-        "7 guesses (ceil(log2(100)))",
-        "10 guesses"
+        "True",
+        "False"
       ],
-      "answer": 2,
-      "explain": "Binary search halves the remaining search space with each guess. Since 2^7 = 128 >= 100, at most 7 comparisons are required in the worst case.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 0
     },
     {
       "id": "project-guessing-game-q12",
-      "q": "Why is it essential to wrap int(input()) inside a try/except ValueError block in an interactive CLI game?",
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which can end a loop early?",
+      "explain": "break ends the loop, a return ends the function, and an uncaught error stops everything. continue only skips one round.",
       "options": [
-        "int() requires a GPU",
-        "If the user inputs non-numeric characters (e.g. 'five' or empty string), int() raises a ValueError that would otherwise crash the application",
-        "To speed up execution",
-        "Because input() always returns an integer"
+        "break",
+        "return inside a function",
+        "continue",
+        "an uncaught exception"
       ],
-      "answer": 1,
-      "explain": "input() returns raw string data; converting non-digit characters to int triggers ValueError, which must be handled gracefully.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "answers": [
+        0,
+        1,
+        3
+      ]
     },
     {
       "id": "project-guessing-game-q13",
-      "q": "Why should the attempt counter increment before checking whether the guess matches the secret?",
-      "options": [
-        "Because attempts cannot be incremented inside an if block",
-        "Every guess submitted by the player counts as an attempt, including the winning guess",
-        "To prevent integer overflow",
-        "It avoids off-by-one errors in random.seed"
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the gap so the program prints 3.",
+      "explain": "+= adds to the counter.",
+      "code": "attempts = 0\nfor _ in range(3):\n    attempts ___ 1\nprint(attempts)",
+      "accept": [
+        "+="
       ],
-      "answer": 1,
-      "explain": "The successful guess is still an attempt; incrementing upon input guarantees an accurate total count.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "expectedOutput": "3"
     },
     {
       "id": "project-guessing-game-q14",
-      "q": "How can an automated test suite verify random guessing game logic deterministically?",
-      "options": [
-        "By disabling the CPU clock",
-        "By fixing the PRNG seed with random.seed(N) so the secret number is identical on every run",
-        "By hardcoding the user's name",
-        "Automated testing cannot test random code"
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put these lines in order so the program prints high and then end.",
+      "explain": "Set both numbers, test the guess, then print end.",
+      "lines": [
+        "secret = 4",
+        "guess = 7",
+        "if guess > secret: print('high')",
+        "print('end')"
       ],
-      "answer": 1,
-      "explain": "Calling random.seed(N) produces deterministic pseudo-random sequences, allowing reproducible assertions.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "expectedOutput": "high\nend"
     },
     {
       "id": "project-guessing-game-q15",
-      "q": "What does this code print?<pre>secret = 5\nguess = 5\nattempts = 0\nattempts += 1\nif guess == secret:\n    print(f'Win in {attempts}')</pre>",
-      "options": [
-        "Win in 0",
-        "Win in 1",
-        "Win in 5",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "attempts is incremented from 0 to 1, and the condition evaluates to True, printing 'Win in 1'.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "int() turns text into a number, comparisons give True or False, and abs gives the distance.",
+      "pairs": [
+        {
+          "snippet": "import random; print(1 <= random.randint(1, 3) <= 3)",
+          "output": "True"
+        },
+        {
+          "snippet": "print(int('7') + 1)",
+          "output": "8"
+        },
+        {
+          "snippet": "print(7 // 2)",
+          "output": "3"
+        },
+        {
+          "snippet": "print(abs(3 - 8))",
+          "output": "5"
+        }
+      ]
     }
   ]
 }

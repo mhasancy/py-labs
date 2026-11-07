@@ -6,7 +6,7 @@ import { LAB_TASK_KINDS, QUIZ_KINDS, loadLesson } from "../src/content";
  * P10): every Lab task kind and every question kind appears at least once and
  * the quiz stays at 15. Add a lesson id here in the same change that finishes it.
  */
-const AUTHORED = ["what-is-python", "first-program", "variables-constants", "data-types-conversion", "operators"];
+const AUTHORED = ["what-is-python", "first-program", "variables-constants", "data-types-conversion", "operators", "if-else", "for-loop", "while-break-continue", "input-output", "lists", "tuples", "strings", "string-methods", "dictionaries", "sets", "nested-data-structures", "specialized-collections", "functions", "function-arguments", "recursion", "project-guessing-game", "project-tip-calculator", "project-todo-list"];
 
 describe.each(AUTHORED)("authored lesson %s", (id) => {
   it("covers every Lab task kind, ordered with unique ids", async () => {

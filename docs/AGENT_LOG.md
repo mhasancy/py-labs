@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-08: Foundations batches 2 to 5 (P8)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p8-foundations-2, stacked on feat/p8-retire-legacy (PR #39), worktree `py-labs-p8b`.
+- **Goal:** Owner asked to complete P8: author Labs and all quiz kinds for the remaining 18 Foundations lessons.
+- **Files changed:** `content/lessons/*.json` and `content/quizzes/*.json` for 18 lessons (if-else, for-loop, while-break-continue, input-output, lists, tuples, strings, string-methods, dictionaries, sets, nested-data-structures, specialized-collections, functions, function-arguments, recursion, three projects), regenerated `src/content/*`, `tests/content-coverage.test.ts` (AUTHORED list), `docs/P8_FOUNDATIONS_TASKS.md`. Existing P6/P7 sample tasks and questions (for-loop, lists, dictionaries, functions) kept; for-loop already had all question kinds. In `project-guessing-game` the question q3 was relabelled from concept to syntax so the bank covers all 9 kinds.
+- **Rationale:** Same pattern as earlier batches. No Lab or quiz snippet uses `input()`, because the validator and the quiz runner give no stdin. Match-output snippets are single-line so they render cleanly.
+- **Risks:** Prose trims, merges and completion aliasing are not done (Foundations release checks stay open). Labs ran on CPython only. `project-guessing-game-q10` (not changed) has answer index 3 for options whose correct choice looks like index 0; it needs a content review. P9 and P10 branches are stacked on the earlier P8 branch and need a rebase onto this one if the content should be shared.
+- **Rollback:** `git revert` the batch commit, then `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum 2026-11-08 P8 Foundations batches 2 to 5.
+
 ## 2026-11-07: Retire the legacy course, rebuild into three courses (P8)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch feat/p8-retire-legacy, stacked on feat/p8-foundations-1 (PR #38).

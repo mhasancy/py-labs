@@ -143,73 +143,83 @@
     },
     {
       "id": "tuples-q11",
-      "q": "Which statement best characterizes the core invariant of Tuples?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>(5)</code> is a tuple with one item.",
+      "explain": "Without a comma the brackets are just grouping. The one-item tuple is (5,).",
       "options": [
-        "Valid conceptual rule for tuples (Option A)",
-        "Alternative rule for tuples (Option B)",
-        "Secondary property of tuples (Option C)",
-        "Standard behavior in tuples (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "tuples-q12",
-      "q": "Which statement best characterizes the core invariant of Tuples?",
-      "options": [
-        "Valid conceptual rule for tuples (Option A)",
-        "Alternative rule for tuples (Option B)",
-        "Secondary property of tuples (Option C)",
-        "Standard behavior in tuples (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which tuple methods exist?",
+      "explain": "A tuple has count and index only. It cannot grow or be sorted in place.",
+      "options": [
+        "t.count(1)",
+        "t.index(1)",
+        "t.append(1)",
+        "t.sort()"
+      ],
+      "answers": [
+        0,
+        1
+      ]
     },
     {
       "id": "tuples-q13",
-      "q": "Which statement best characterizes the core invariant of Tuples?",
-      "options": [
-        "Valid conceptual rule for tuples (Option A)",
-        "Alternative rule for tuples (Option B)",
-        "Secondary property of tuples (Option C)",
-        "Standard behavior in tuples (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints 2 1.",
+      "explain": "The right side is read before the names change, so the values swap.",
+      "code": "a, b = 1, 2\na, b = b, ___\nprint(a, b)",
+      "accept": [
+        "a"
+      ],
+      "expectedOutput": "2 1"
     },
     {
       "id": "tuples-q14",
-      "q": "Which statement best characterizes the core invariant of Tuples?",
-      "options": [
-        "Valid conceptual rule for tuples (Option A)",
-        "Alternative rule for tuples (Option B)",
-        "Secondary property of tuples (Option C)",
-        "Standard behavior in tuples (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 7.",
+      "explain": "Make the tuple, unpack it, add the parts, then print.",
+      "lines": [
+        "point = (3, 4)",
+        "x, y = point",
+        "dist = x + y",
+        "print(dist)"
+      ],
+      "expectedOutput": "7"
     },
     {
       "id": "tuples-q15",
-      "q": "Which statement best characterizes the core invariant of Tuples?",
-      "options": [
-        "Valid conceptual rule for tuples (Option A)",
-        "Alternative rule for tuples (Option B)",
-        "Secondary property of tuples (Option C)",
-        "Standard behavior in tuples (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "* repeats a tuple, a trailing comma makes one, () is empty, and negative indexes count from the end.",
+      "pairs": [
+        {
+          "snippet": "print((1, 2) * 2)",
+          "output": "(1, 2, 1, 2)"
+        },
+        {
+          "snippet": "print(type((1,)).__name__)",
+          "output": "tuple"
+        },
+        {
+          "snippet": "print(len(()))",
+          "output": "0"
+        },
+        {
+          "snippet": "print((1, 2, 3)[-1])",
+          "output": "3"
+        }
+      ]
     }
   ]
 }

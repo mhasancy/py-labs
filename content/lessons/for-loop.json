@@ -400,6 +400,48 @@
       "tests": "assert OUTPUT.strip() == \"3\\n2\\n1\\nLiftoff\", \"Print 3, 2, 1 and then Liftoff, one per line.\"\n"
     },
     {
+      "id": "complete-range",
+      "kind": "complete",
+      "title": "Complete the range",
+      "prompt": "<p>Replace <code>___</code> so the program prints 0, 1 and 2.</p>",
+      "starter": "for i in ___(3):\n    print(i)\n",
+      "solution": "for i in range(3):\n    print(i)\n",
+      "expectedOutput": "0\n1\n2",
+      "hints": [
+        "Which builtin makes a sequence of numbers?",
+        "range(3) gives 0, 1, 2.",
+        "range"
+      ]
+    },
+    {
+      "id": "fix-range-end",
+      "kind": "fix",
+      "title": "Fix the end",
+      "prompt": "<p>This should print 1, 2 and 3 but stops early. Fix the range.</p>",
+      "starter": "for i in range(1, 3):\n    print(i)\n",
+      "solution": "for i in range(1, 4):\n    print(i)\n",
+      "expectedOutput": "1\n2\n3",
+      "hints": [
+        "range stops before the end value.",
+        "To include 3 the end must be 4.",
+        "range(1, 4)"
+      ]
+    },
+    {
+      "id": "predict-loops",
+      "kind": "predict",
+      "title": "Predict the loops",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "for i in range(3):\n    print(i * 2)\nfor ch in \"hi\":\n    print(ch)\nprint(i)\n",
+      "solution": "for i in range(3):\n    print(i * 2)\nfor ch in \"hi\":\n    print(ch)\nprint(i)\n",
+      "expectedOutput": "0\n2\n4\nh\ni\n2",
+      "hints": [
+        "range(3) gives 0, 1, 2.",
+        "A string loops one character at a time.",
+        "i keeps its last value after the loop."
+      ]
+    },
+    {
       "id": "running-total",
       "kind": "trace",
       "title": "Trace the running total",
@@ -440,6 +482,38 @@
           ]
         ]
       }
+    },
+    {
+      "id": "loop-items",
+      "kind": "refactor",
+      "title": "Loop over the items",
+      "prompt": "<p>Loop over the names directly instead of using an index. The output stays the same and the code must not use <code>range(</code> or <code>len(</code>.</p>",
+      "starter": "names = [\"Ana\", \"Bo\"]\nfor i in range(len(names)):\n    print(names[i])\n",
+      "solution": "names = [\"Ana\", \"Bo\"]\nfor name in names:\n    print(name)\n",
+      "expectedOutput": "Ana\nBo",
+      "hints": [
+        "A for loop can read the items itself.",
+        "No index is needed.",
+        "for name in names:"
+      ],
+      "forbids": [
+        "range(",
+        "len("
+      ]
+    },
+    {
+      "id": "multiples-of-three",
+      "kind": "challenge",
+      "title": "Sum the multiples",
+      "prompt": "<p>Print the sum of all multiples of 3 from 0 up to but not including 20.</p>",
+      "starter": "# Print the sum of the multiples of 3 below 20\n",
+      "solution": "total = 0\nfor n in range(20):\n    if n % 3 == 0:\n        total += n\nprint(total)\n",
+      "expectedOutput": "63",
+      "hints": [
+        "Loop over range(20).",
+        "n % 3 == 0 picks the multiples.",
+        "Add each one to a total."
+      ]
     }
   ]
 }

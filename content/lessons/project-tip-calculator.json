@@ -184,5 +184,132 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "tip-amount",
+      "kind": "write",
+      "title": "Work out the tip",
+      "prompt": "<p>A bill is 80. Print the 15% tip rounded to 2 decimals.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "bill = 80\nprint(round(bill * 0.15, 2))\n",
+      "expectedOutput": "12.0",
+      "hints": [
+        "15% is 0.15.",
+        "Multiply the bill by the rate.",
+        "round(bill * 0.15, 2)"
+      ]
+    },
+    {
+      "id": "complete-money",
+      "kind": "complete",
+      "title": "Complete the format",
+      "prompt": "<p>Replace <code>___</code> so the total prints with two decimals.</p>",
+      "starter": "total = 50 + 50 * 0.2\nprint(f\"{total:.___f}\")\n",
+      "solution": "total = 50 + 50 * 0.2\nprint(f\"{total:.2f}\")\n",
+      "expectedOutput": "60.00",
+      "hints": [
+        ".2f gives two decimals.",
+        "Put the number of decimals after the dot.",
+        ".2f"
+      ]
+    },
+    {
+      "id": "fix-text-bill",
+      "kind": "fix",
+      "title": "Fix the text bill",
+      "prompt": "<p>The bill is text, so multiplying by a float crashes. Convert it so the program prints <code>4.0</code>.</p>",
+      "starter": "bill = \"40\"\ntip = bill * 0.1\nprint(tip)\n",
+      "solution": "bill = \"40\"\ntip = float(bill) * 0.1\nprint(tip)\n",
+      "expectedOutput": "4.0",
+      "hints": [
+        "input() style values are text.",
+        "float() turns text into a number.",
+        "float(bill) * 0.1"
+      ]
+    },
+    {
+      "id": "predict-bill",
+      "kind": "predict",
+      "title": "Predict the bill",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "bill = 90\ntip_rate = 0.2\ntip = bill * tip_rate\ntotal = bill + tip\nprint(tip)\nprint(total)\nprint(round(total / 4, 2))\nprint(f\"{total / 4:.2f}\")\n",
+      "solution": "bill = 90\ntip_rate = 0.2\ntip = bill * tip_rate\ntotal = bill + tip\nprint(tip)\nprint(total)\nprint(round(total / 4, 2))\nprint(f\"{total / 4:.2f}\")\n",
+      "expectedOutput": "18.0\n108.0\n27.0\n27.00",
+      "hints": [
+        "bill * tip_rate gives a float.",
+        "total is bill plus tip.",
+        "round keeps 27.0, the format pads to 27.00."
+      ]
+    },
+    {
+      "id": "trace-bill",
+      "kind": "trace",
+      "title": "Trace the bill",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "bill = 40\ntip = bill * 0.25\ntotal = bill + tip\nprint(total)\n",
+      "solution": "bill = 40\ntip = bill * 0.25\ntotal = bill + tip\nprint(total)\n",
+      "expectedOutput": "50.0",
+      "hints": [
+        "tip is a quarter of the bill.",
+        "total adds the tip.",
+        "40 + 10.0 is 50.0."
+      ],
+      "trace": {
+        "columns": [
+          "bill",
+          "tip",
+          "total"
+        ],
+        "rows": [
+          [
+            "40",
+            "-",
+            "-"
+          ],
+          [
+            "40",
+            "10.0",
+            "-"
+          ],
+          [
+            "40",
+            "10.0",
+            "50.0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tip-function",
+      "kind": "refactor",
+      "title": "Use a function",
+      "prompt": "<p>The same calculation is repeated. Define <code>tip_for(bill, rate)</code> and call it twice. The output stays the same.</p>",
+      "starter": "print(50 * 0.1)\nprint(80 * 0.15)\n",
+      "solution": "def tip_for(bill, rate):\n    return bill * rate\n\nprint(tip_for(50, 0.1))\nprint(tip_for(80, 0.15))\n",
+      "expectedOutput": "5.0\n12.0",
+      "hints": [
+        "A function removes the repetition.",
+        "It takes the bill and the rate.",
+        "return bill * rate"
+      ],
+      "requires": [
+        "def "
+      ]
+    },
+    {
+      "id": "split-bill",
+      "kind": "challenge",
+      "title": "Split the bill",
+      "prompt": "<p>The bill is 100 before tax. Add 8% tax and a 15% tip on the pre-tax bill, split the total between 4 people and print each share with two decimals.</p>",
+      "starter": "bill = 100\n# Print each share with two decimals\n",
+      "solution": "bill = 100\ntotal = bill + bill * 0.08 + bill * 0.15\nprint(f\"{total / 4:.2f}\")\n",
+      "expectedOutput": "30.75",
+      "hints": [
+        "Tax and tip are both on the pre-tax bill.",
+        "100 + 8 + 15 is 123.",
+        "Divide by 4 and format with .2f."
+      ]
+    }
+  ]
 }

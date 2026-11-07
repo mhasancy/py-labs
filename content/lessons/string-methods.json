@@ -458,5 +458,135 @@
     "practice_tasks": []
   },
   "readingTime": 15,
-  "module": "data-structures"
+  "module": "data-structures",
+  "labTasks": [
+    {
+      "id": "clean-text",
+      "kind": "write",
+      "title": "Clean the text",
+      "prompt": "<p>Strip the spaces from <code>\"  Hello  \"</code>, make it lowercase and print it.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "text = \"  Hello  \"\nprint(text.strip().lower())\n",
+      "expectedOutput": "hello",
+      "hints": [
+        "strip removes spaces at both ends.",
+        "lower makes it lowercase.",
+        "Chain the two calls."
+      ]
+    },
+    {
+      "id": "complete-split",
+      "kind": "complete",
+      "title": "Complete the method",
+      "prompt": "<p>Replace <code>___</code> so the program splits the text at the commas.</p>",
+      "starter": "print(\"a,b,c\".___(\",\"))\n",
+      "solution": "print(\"a,b,c\".split(\",\"))\n",
+      "expectedOutput": "['a', 'b', 'c']",
+      "hints": [
+        "Which method cuts a string into a list?",
+        "It takes the separator.",
+        "split(\",\")"
+      ]
+    },
+    {
+      "id": "fix-result",
+      "kind": "fix",
+      "title": "Keep the result",
+      "prompt": "<p>Strings do not change in place, so this prints the old name. Keep the result so it prints <code>ADA</code>.</p>",
+      "starter": "name = \"ada\"\nname.upper()\nprint(name)\n",
+      "solution": "name = \"ada\"\nname = name.upper()\nprint(name)\n",
+      "expectedOutput": "ADA",
+      "hints": [
+        "upper returns a new string.",
+        "Store it back in name.",
+        "name = name.upper()"
+      ]
+    },
+    {
+      "id": "predict-methods",
+      "kind": "predict",
+      "title": "Predict the methods",
+      "prompt": "<p>Type exactly what this program prints, one line per print. Then run it.</p>",
+      "starter": "s = \"Hello, World\"\nprint(s.lower())\nprint(s.replace(\"World\", \"Py\"))\nprint(s.split(\", \"))\nprint(s.startswith(\"He\"))\nprint(s.find(\"o\"))\nprint(\"-\".join([\"a\", \"b\"]))\n",
+      "solution": "s = \"Hello, World\"\nprint(s.lower())\nprint(s.replace(\"World\", \"Py\"))\nprint(s.split(\", \"))\nprint(s.startswith(\"He\"))\nprint(s.find(\"o\"))\nprint(\"-\".join([\"a\", \"b\"]))\n",
+      "expectedOutput": "hello, world\nHello, Py\n['Hello', 'World']\nTrue\n4\na-b",
+      "hints": [
+        "replace swaps text.",
+        "find gives the first index.",
+        "join puts the string between the items."
+      ]
+    },
+    {
+      "id": "trace-clean",
+      "kind": "trace",
+      "title": "Trace the cleaning",
+      "prompt": "<p>Read the program, then fill the table: each time a value changes, what are the variables? Add a row per change and write <code>-</code> for a name that does not exist yet.</p>",
+      "starter": "raw = \"  a b  \"\nclean = raw.strip()\nwords = clean.split()\nprint(len(words))\n",
+      "solution": "raw = \"  a b  \"\nclean = raw.strip()\nwords = clean.split()\nprint(len(words))\n",
+      "expectedOutput": "2",
+      "hints": [
+        "strip trims the ends only.",
+        "split() with no argument splits on spaces.",
+        "Two words remain."
+      ],
+      "trace": {
+        "columns": [
+          "raw",
+          "clean",
+          "words"
+        ],
+        "rows": [
+          [
+            "'  a b  '",
+            "-",
+            "-"
+          ],
+          [
+            "'  a b  '",
+            "'a b'",
+            "-"
+          ],
+          [
+            "'  a b  '",
+            "'a b'",
+            "['a', 'b']"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "replace-method",
+      "kind": "refactor",
+      "title": "Loop to replace",
+      "prompt": "<p>Use <code>.replace(</code> instead of the loop. The output stays the same and the code must not use <code>for</code>.</p>",
+      "starter": "s = \"a-b-c\"\nout = \"\"\nfor ch in s:\n    if ch == \"-\":\n        out += \" \"\n    else:\n        out += ch\nprint(out)\n",
+      "solution": "s = \"a-b-c\"\nout = s.replace(\"-\", \" \")\nprint(out)\n",
+      "expectedOutput": "a b c",
+      "hints": [
+        "replace swaps every match.",
+        "s.replace(\"-\", \" \")",
+        "No loop is needed."
+      ],
+      "requires": [
+        ".replace("
+      ],
+      "forbids": [
+        "for "
+      ]
+    },
+    {
+      "id": "count-vowels",
+      "kind": "challenge",
+      "title": "Count the vowels",
+      "prompt": "<p>Print how many vowels (<code>aeiou</code>) are in <code>Programming</code>. Ignore the case.</p>",
+      "starter": "text = \"Programming\"\n# Print the number of vowels\n",
+      "solution": "text = \"Programming\"\ncount = 0\nfor ch in text.lower():\n    if ch in \"aeiou\":\n        count += 1\nprint(count)\n",
+      "expectedOutput": "3",
+      "hints": [
+        "Make the text lowercase first.",
+        "ch in \"aeiou\" tests a vowel.",
+        "Add 1 to a counter."
+      ]
+    }
+  ]
 }

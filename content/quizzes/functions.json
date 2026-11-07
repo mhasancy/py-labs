@@ -143,73 +143,84 @@
     },
     {
       "id": "functions-q11",
-      "q": "Which statement best characterizes the core invariant of Functions?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a function without a <code>return</code> gives back <code>None</code>.",
+      "explain": "Without return the call evaluates to None.",
       "options": [
-        "Valid conceptual rule for functions (Option A)",
-        "Alternative rule for functions (Option B)",
-        "Secondary property of functions (Option C)",
-        "Standard behavior in functions (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 0
     },
     {
       "id": "functions-q12",
-      "q": "Which statement best characterizes the core invariant of Functions?",
-      "options": [
-        "Valid conceptual rule for functions (Option A)",
-        "Alternative rule for functions (Option B)",
-        "Secondary property of functions (Option C)",
-        "Standard behavior in functions (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which are valid function definitions?",
+      "explain": "Parameters need brackets, so def f x: is a syntax error.",
+      "options": [
+        "def f(): pass",
+        "def f(x): return x",
+        "def f x: return x",
+        "def f(x, y=2): return x"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ]
     },
     {
       "id": "functions-q13",
-      "q": "Which statement best characterizes the core invariant of Functions?",
-      "options": [
-        "Valid conceptual rule for functions (Option A)",
-        "Alternative rule for functions (Option B)",
-        "Secondary property of functions (Option C)",
-        "Standard behavior in functions (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints 16.",
+      "explain": "return hands the square back to the caller.",
+      "code": "def sq(n):\n    ___ n * n\n\nprint(sq(4))",
+      "accept": [
+        "return"
+      ],
+      "expectedOutput": "16"
     },
     {
       "id": "functions-q14",
-      "q": "Which statement best characterizes the core invariant of Functions?",
-      "options": [
-        "Valid conceptual rule for functions (Option A)",
-        "Alternative rule for functions (Option B)",
-        "Secondary property of functions (Option C)",
-        "Standard behavior in functions (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints 5 and then done.",
+      "explain": "Define the function, call it, print the result, then print done.",
+      "lines": [
+        "def add(a, b): return a + b",
+        "total = add(2, 3)",
+        "print(total)",
+        "print('done')"
+      ],
+      "expectedOutput": "5\ndone"
     },
     {
       "id": "functions-q15",
-      "q": "Which statement best characterizes the core invariant of Functions?",
-      "options": [
-        "Valid conceptual rule for functions (Option A)",
-        "Alternative rule for functions (Option B)",
-        "Secondary property of functions (Option C)",
-        "Standard behavior in functions (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "Builtins are functions too: they have names and can be called.",
+      "pairs": [
+        {
+          "snippet": "print(len.__name__)",
+          "output": "len"
+        },
+        {
+          "snippet": "print(callable(print))",
+          "output": "True"
+        },
+        {
+          "snippet": "print(max(3, 7))",
+          "output": "7"
+        },
+        {
+          "snippet": "print(round(2.5))",
+          "output": "2"
+        }
+      ]
     }
   ]
 }

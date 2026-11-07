@@ -143,73 +143,83 @@
     },
     {
       "id": "string-methods-q11",
-      "q": "Which statement best characterizes the core invariant of String Methods & Text Processing?",
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: <code>\"abc\".upper()</code> changes the original string.",
+      "explain": "Strings are immutable. upper returns a new string.",
       "options": [
-        "Valid conceptual rule for string-methods (Option A)",
-        "Alternative rule for string-methods (Option B)",
-        "Secondary property of string-methods (Option C)",
-        "Standard behavior in string-methods (Option D)"
+        "True",
+        "False"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 1
     },
     {
       "id": "string-methods-q12",
-      "q": "Which statement best characterizes the core invariant of String Methods & Text Processing?",
-      "options": [
-        "Valid conceptual rule for string-methods (Option A)",
-        "Alternative rule for string-methods (Option B)",
-        "Secondary property of string-methods (Option C)",
-        "Standard behavior in string-methods (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "kind": "multi-select",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Which calls return a bool (<code>s</code> is <code>\"a1\"</code>)?",
+      "explain": "startswith and isdigit return True or False. find returns a number and upper returns a string.",
+      "options": [
+        "s.startswith('a')",
+        "s.isdigit()",
+        "s.find('a')",
+        "s.upper()"
+      ],
+      "answers": [
+        0,
+        1
+      ]
     },
     {
       "id": "string-methods-q13",
-      "q": "Which statement best characterizes the core invariant of String Methods & Text Processing?",
-      "options": [
-        "Valid conceptual rule for string-methods (Option A)",
-        "Alternative rule for string-methods (Option B)",
-        "Secondary property of string-methods (Option C)",
-        "Standard behavior in string-methods (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "kind": "fill-blank",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Fill the gap so the program prints hi.",
+      "explain": "strip removes the spaces at both ends.",
+      "code": "print(\" hi \".___())",
+      "accept": [
+        "strip"
+      ],
+      "expectedOutput": "hi"
     },
     {
       "id": "string-methods-q14",
-      "q": "Which statement best characterizes the core invariant of String Methods & Text Processing?",
-      "options": [
-        "Valid conceptual rule for string-methods (Option A)",
-        "Alternative rule for string-methods (Option B)",
-        "Secondary property of string-methods (Option C)",
-        "Standard behavior in string-methods (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "kind": "order-lines",
       "difficulty": "medium",
-      "kind": "concept"
+      "q": "Put these lines in order so the program prints PY.",
+      "explain": "Set the text, strip it, uppercase it, then print.",
+      "lines": [
+        "text = '  Py  '",
+        "clean = text.strip()",
+        "loud = clean.upper()",
+        "print(loud)"
+      ],
+      "expectedOutput": "PY"
     },
     {
       "id": "string-methods-q15",
-      "q": "Which statement best characterizes the core invariant of String Methods & Text Processing?",
-      "options": [
-        "Valid conceptual rule for string-methods (Option A)",
-        "Alternative rule for string-methods (Option B)",
-        "Secondary property of string-methods (Option C)",
-        "Standard behavior in string-methods (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each snippet with the output it prints.",
+      "explain": "split makes a list, join glues, replace swaps text, and strip trims the ends.",
+      "pairs": [
+        {
+          "snippet": "print('a-b'.split('-'))",
+          "output": "['a', 'b']"
+        },
+        {
+          "snippet": "print('x'.join('abc'))",
+          "output": "axbxc"
+        },
+        {
+          "snippet": "print('Hello'.replace('l', 'L'))",
+          "output": "HeLLo"
+        },
+        {
+          "snippet": "print('  a '.strip() == 'a')",
+          "output": "True"
+        }
+      ]
     }
   ]
 }

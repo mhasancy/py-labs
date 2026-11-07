@@ -1,5 +1,23 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-08 P8 Foundations batches 2 to 5
+
+Run by Claude Code on `feat/p8-foundations-2` (worktree `py-labs-p8b`), Windows, local only, Python 3.14.7.
+
+| Command | Result |
+|---|---|
+| `node script/validate-labs.mjs` | 162 lab tasks ran on Python 3.14.7, no problems |
+| `node script/validate-quiz-kinds.mjs` | 69 code questions ran, no problems |
+| `pnpm content` | 16 modules, 60 lessons, 900 quiz questions |
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 124 files, 1092 tests passed |
+| `pnpm test:security` | 24 files, 339 tests passed |
+| `pnpm test:integration` | 15 files, 133 tests passed |
+| `pnpm docs:validate` | valid |
+
+Scope: Labs ran on CPython, not in the browser runner. No e2e, a11y, coverage gate, `build:cf` or worker tests were run.
+
 ## Addendum, 2026-11-07 P8 retire the legacy course
 
 Run by Claude Code on `feat/p8-retire-legacy` (worktree `py-labs-p6`), Windows, local only.
