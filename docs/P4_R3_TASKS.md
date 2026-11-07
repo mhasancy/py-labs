@@ -23,4 +23,4 @@ Owner decisions 2026-11-07:
 - [x] Tests: redirects, link integrity, page smoke for new routes, nav items; update existing tests and e2e/visual paths.
 - [x] Docs: REDESIGN_PLAN R2/R3 ticks, THREE_COURSE_PLAN P4 tick, DESIGN_SYSTEM shell notes, AGENT_LOG, TESTING_EVIDENCE.
 - [x] Gates: typecheck, lint, test, test:security, test:integration, coverage, docs:validate, build, client-secret check. Not run: e2e, visual, a11y, build:cf, worker.
-- [ ] Commit, push, open PR into `feat/three-courses`.
+- [x] Commit, push, open PR into `feat/three-courses`: [#33](https://github.com/mhasancy/py-labs/pull/33).
