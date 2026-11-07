@@ -74,7 +74,7 @@ describe("feedback fixes regression test suite", () => {
   it("verifies sets-dicts-q7 has valid Python options with colors |= {'green'} (#31, item 5)", () => {
     const lesson = LESSONS.find((l) => l.id === "sets-dicts");
     expect(lesson).toBeDefined();
-    const q7 = lesson?.quiz.find((q) => q.id === "sets-dicts-q7");
+    const q7 = lesson?.quiz.find((q) => q.id === "sets-dicts-q7") as import("../src/content").ChoiceQuestion | undefined;
     expect(q7).toBeDefined();
     expect(q7?.options).toContain("colors |= {'green'}");
     expect(q7?.options).not.toContain("colors = {'green'}");

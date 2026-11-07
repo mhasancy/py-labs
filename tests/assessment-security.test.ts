@@ -8,6 +8,7 @@ import { MODULES, MODULE_EXAM_SIZE } from "../src/content";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 import { optionId } from "../src/lib/assessment-contract";
 import type { QuizQuestion } from "../src/content";
+import { selectionsFor } from "./helpers/quiz-selection";
 vi.mock("server-only",()=>({}));
 process.env.PYLABS_DB=join(mkdtempSync(join(tmpdir(),"pylabs-assessment-")),"test.db");
 let db:Database.Database;
@@ -24,7 +25,7 @@ beforeAll(async()=>{
 afterAll(()=>{closeDb();db.close();});
 function keys(attemptId:string):QuizQuestion[]{return (db.prepare(`SELECT s.question_json FROM issued_assessment_attempts a,json_each(a.questions_json) q
  JOIN assessment_question_snapshots s ON s.curriculum_revision=a.curriculum_revision AND s.question_id=q.value WHERE a.id=? ORDER BY CAST(q.key AS INTEGER)`).all(attemptId) as {question_json:string}[]).map(row=>JSON.parse(row.question_json) as QuizQuestion);}
-function selections(attemptId:string,correctCount=100){return keys(attemptId).map((q,i)=>({questionId:q.id,chosenOptionId:optionId(q.id,i<correctCount?q.answer:(q.answer+1)%q.options.length)}));}
+function selections(attemptId:string,correctCount=100){return selectionsFor(keys(attemptId),correctCount);}
 function completeLessons(userId:number){for(const lesson of LESSONS)db.prepare("INSERT INTO lesson_progress(user_id,lesson_id,module_id,viewed_at,completed,completed_at) VALUES(?,?,?, ?,1,?)").run(userId,lesson.id,"test",Date.now(),Date.now());}
 
 describe("server-issued assessment integrity",()=>{
@@ -170,7 +171,7 @@ describe("practice and review integrity",()=>{
   const issued=await assessment.createQuizAttempt(7,"lesson",first.id);
   await assessment.finalizeQuizAttempt(7,{attemptId:issued.attemptId,selections:[]});
   const cards=await assessment.dueAssessmentReviews(7);expect(cards).toHaveLength(first.quiz.length);
-  const card=cards[0],q=first.quiz.find(q=>q.id===card.questionId)!;
+  const card=cards[0],q=first.quiz.find(q=>q.id===card.questionId)! as {id:string;answer:number};
   const input={id:card.id,questionId:card.questionId,chosenOptionId:optionId(q.id,q.answer),revision:card.revision,curriculumRevision:card.curriculumRevision};
   await expect(assessment.finalizeReview(8,input)).rejects.toThrow("no longer due");
   await expect(assessment.finalizeReview(7,{...input,revision:999})).rejects.toThrow("no longer due");

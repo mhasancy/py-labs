@@ -1,18 +1,36 @@
 import bundle from "./bundle.json";
 import { LESSON_LOADERS } from "./lesson-loaders";
 import { lessonHref } from "../lib/lesson-url";
+import { LAB_TASK_KINDS, QUIZ_KINDS } from "./kinds";
+export { LAB_TASK_KINDS, QUIZ_KINDS, isChoiceQuestion } from "./kinds";
 
 /* ----------------------------------------------------------------- types */
 
-export type QuizQuestion = {
+export type QuizKind = (typeof QUIZ_KINDS)[number];
+
+type QuizBase = {
   id: string;
   q: string;
-  options: string[];
-  answer: number;
   explain: string;
   difficulty: "easy" | "medium" | "hard";
-  kind: "concept" | "predict-output" | "spot-the-bug" | "syntax";
 };
+
+/** Single answer from a list of options (true-false is two options). */
+export type ChoiceQuestion = QuizBase & {
+  options: string[];
+  answer: number;
+  kind: "concept" | "predict-output" | "spot-the-bug" | "syntax" | "true-false";
+};
+/** Choose every option that applies; graded as an exact set. */
+export type MultiSelectQuestion = QuizBase & { kind: "multi-select"; options: string[]; answers: number[] };
+/** `code` holds one ___ gap. Typed text is trimmed and must equal an `accept` entry exactly. */
+export type FillBlankQuestion = QuizBase & { kind: "fill-blank"; code: string; accept: string[]; expectedOutput: string };
+/** Parsons problem: `lines` are in working order (indentation kept); the learner sees them shuffled. */
+export type OrderLinesQuestion = QuizBase & { kind: "order-lines"; lines: string[]; expectedOutput: string };
+/** Pair each snippet with the output it prints; `pairs` are the true pairs. */
+export type MatchOutputQuestion = QuizBase & { kind: "match-output"; pairs: { snippet: string; output: string }[] };
+
+export type QuizQuestion = ChoiceQuestion | MultiSelectQuestion | FillBlankQuestion | OrderLinesQuestion | MatchOutputQuestion;
 
 export type Exercise = {
   prompt: string;
@@ -23,7 +41,6 @@ export type Exercise = {
   tests?: string;
 };
 
-export const LAB_TASK_KINDS = ["write", "complete", "fix", "predict", "trace", "refactor", "challenge"] as const;
 export type LabTaskKind = (typeof LAB_TASK_KINDS)[number];
 
 /**
@@ -187,6 +204,8 @@ export type LessonMeta = {
   summary: string;
   minutes: number;
   hasExercise: boolean;
+  /** Distinct question kinds of the lesson quiz bank. */
+  quizKinds: QuizKind[];
   /** Task kinds of the lesson Lab, in order; empty when the lesson has no Lab tasks. */
   labKinds: LabTaskKind[];
   quizCount: number;

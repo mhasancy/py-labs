@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   Award,
   BookOpen,
@@ -9,7 +10,8 @@ import {
   Play,
 } from "lucide-react";
 import { ButtonLink, Card, Badge, PageHeader, Stat } from "@/components/ui";
-import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS, exerciseIdsForModule } from "@/content";
+import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, QUIZ_KINDS, STATS, exerciseIdsForModule } from "@/content";
+import { QUIZ_KIND_LABEL, isQuizKind } from "@/lib/quiz-kinds";
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
@@ -21,7 +23,9 @@ export const metadata: Metadata = {
     "Practice lesson quizzes, take module exams, and prepare for the final exam.",
 };
 
-export default async function QuizzesPage() {
+export default async function QuizzesPage({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
+  const { kind: kindParam } = await searchParams;
+  const kind = isQuizKind(kindParam) ? kindParam : undefined;
   const user = await currentUser();
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
   const lessonQuizzesTaken = Object.keys(progress.quizzes).filter((key) =>
@@ -178,7 +182,7 @@ export default async function QuizzesPage() {
         </div>
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-4" id="lesson-quizzes">
         <div className="flex items-center gap-2">
           <ListChecks size={18} className="text-primary-text" />
           <div>
@@ -188,8 +192,18 @@ export default async function QuizzesPage() {
             </p>
           </div>
         </div>
+        <nav aria-label="Filter lesson quizzes by question kind" className="flex flex-wrap gap-2">
+          <Link href="/quizzes#lesson-quizzes" aria-current={kind ? undefined : "true"} className={`rounded-full border px-3 py-1 text-sm ${kind ? "border-border" : "border-primary-border bg-primary-subtle text-primary-text"}`}>
+            All kinds
+          </Link>
+          {QUIZ_KINDS.filter((k) => MODULES.some((m) => m.lessons.some((l) => l.quizKinds.includes(k)))).map((k) => (
+            <Link key={k} href={`/quizzes?kind=${k}#lesson-quizzes`} aria-current={kind === k ? "true" : undefined} className={`rounded-full border px-3 py-1 text-sm ${kind === k ? "border-primary-border bg-primary-subtle text-primary-text" : "border-border"}`}>
+              {QUIZ_KIND_LABEL[k]}
+            </Link>
+          ))}
+        </nav>
         <div className="space-y-6">
-          {MODULES.map((courseModule) => (
+          {MODULES.filter((courseModule) => !kind || courseModule.lessons.some((l) => l.quizKinds.includes(kind))).map((courseModule) => (
             <section
               key={courseModule.id}
               aria-labelledby={`module-${courseModule.id}-quizzes`}
@@ -204,7 +218,7 @@ export default async function QuizzesPage() {
                 {courseModule.title}
               </h3>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-grid">
-                {courseModule.lessons.map((lesson) => {
+                {courseModule.lessons.filter((l) => !kind || l.quizKinds.includes(kind)).map((lesson) => {
                   const best = progress.quizzes[`lesson:${lesson.id}`];
                   const isLessonComplete = Boolean(progress.lessons[lesson.id]?.completed);
                   return (

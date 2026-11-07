@@ -38,7 +38,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | Action | Arguments |
 |---|---|
 | `beginQuiz` | `(scope: lesson / module / final, targetId)` |
-| `submitQuiz` | `({attemptId,selections:[{questionId,chosenOptionId}]})` |
+| `submitQuiz` | `({attemptId,selections:[{questionId,chosenOptionId?\|chosenOptionIds?\|text?\|order?\|pairs?}]})`: the server reads the field its own question kind needs |
 
 ### src/app/actions/admin.ts
 
@@ -126,7 +126,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
 | `revealExerciseSolution` | `(exerciseId)`: signed in; records the 0-XP solution reveal before returning the solution |
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
-| `submitQuiz` | `({attemptId,selections:[{questionId,chosenOptionId}]})` |
+| `submitQuiz` | `({attemptId,selections:[{questionId,chosenOptionId?\|chosenOptionIds?\|text?\|order?\|pairs?}]})`: the server reads the field its own question kind needs |
 | `submitReview` | `({id,questionId,chosenOptionId,revision,curriculumRevision})` |
 | `updateNote` | `(lessonId,body)` |
 | `toggleSaved` | `(kind:lesson / reference / cheatsheet,targetId)` |
