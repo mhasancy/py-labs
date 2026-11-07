@@ -1,77 +1,15 @@
 import "server-only";
-import { rawAll, rawBatch, rawGet, rawRun } from "@/db/client";
-import {
-  EXERCISE_BASE_XP,
-  XP_VALUES,
-  calculateExerciseAvailableXp,
-  lessonCompletionXp,
-  validateNameMeaningfulness,
-  type ExerciseDifficulty,
-  type ExerciseSubmissionResult,
-  type OneTimeRewardKey,
-} from "./contracts";
+import { rawAll, rawGet, rawRun } from "@/db/client";
+import { moduleForLesson } from "@/content";
+import { seasonAt } from "@/lib/seasons";
+import { XP_RULES, type ExerciseSubmissionResult } from "./contracts";
 
 /**
- * Central Server-Side XP and Completion Service.
- * Ensures strict atomicity, single-source of truth in user_learning_stats,
- * permanent idempotency, and anti-abuse validation across all features.
+ * Server-side XP service. Every award is one positive xp_ledger row with a
+ * globally unique idempotency key (migration 0030). The ledger's apply trigger
+ * is the only writer of user_learning_stats.xp, daily XP and the season boards,
+ * so a replay or a concurrent double submit can never award twice.
  */
-
-/** Records an auditable XP change and triggers transactional update to user_learning_stats and daily activity. */
-export async function recordXpEvent(
-  userId: number,
-  params: {
-    amount: number;
-    source: string;
-    targetId?: string | null;
-    detail?: string | null;
-  },
-): Promise<number> {
-  const stamp = Date.now();
-  await rawRun(
-    `INSERT INTO user_xp_events (user_id, amount, source, target_id, detail, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    userId,
-    params.amount,
-    params.source,
-    params.targetId ?? null,
-    params.detail ?? null,
-    stamp,
-  );
-  return params.amount;
-}
-
-/** Atomically claims a permanent one-time reward (e.g. first bookmark, first note, first playground visit). */
-export async function awardOneTimeReward(
-  userId: number,
-  rewardKey: OneTimeRewardKey,
-  amount: number = XP_VALUES.ONE_TIME_REWARD,
-  detail?: string,
-): Promise<{ awarded: boolean; xpAwarded: number }> {
-  const stamp = Date.now();
-  // Attempt atomic insert into user_one_time_rewards
-  const inserted = await rawRun(
-    `INSERT INTO user_one_time_rewards (user_id, reward_key, xp_awarded, created_at)
-     VALUES (?, ?, ?, ?)
-     ON CONFLICT(user_id, reward_key) DO NOTHING`,
-    userId,
-    rewardKey,
-    amount,
-    stamp,
-  );
-
-  if (inserted === 1) {
-    await recordXpEvent(userId, {
-      amount,
-      source: "one_time",
-      targetId: rewardKey,
-      detail: detail ?? `One-time reward: ${rewardKey}`,
-    });
-    return { awarded: true, xpAwarded: amount };
-  }
-
-  return { awarded: false, xpAwarded: 0 };
-}
 
 /** Returns the stored exercise completion state for a user. */
 export async function getExerciseRecord(
@@ -140,9 +78,9 @@ export async function recordExerciseSolutionReveal(userId: number, exerciseId: s
 }
 
 /**
- * Records an exercise attempt, calculating hardness XP, hint decrements, and
- * solution penalties server-side. Reveals recorded by the server count even
- * when a client omits them.
+ * Records an exercise attempt. Lab tasks are self-reported practice and earn
+ * no XP (browser output can be forged); reveals recorded by the server still
+ * decide whether the attempt counts as solved.
  */
 export async function recordExerciseAttempt(
   userId: number,
@@ -152,31 +90,17 @@ export async function recordExerciseAttempt(
     solutionViewed: boolean;
     code: string;
     passed: boolean;
-    difficulty?: ExerciseDifficulty;
   },
 ): Promise<ExerciseSubmissionResult> {
   const existing = await getExerciseRecord(userId, params.exerciseId);
-  const difficulty = params.difficulty ?? "medium";
-  const startingXp = EXERCISE_BASE_XP[difficulty] ?? 15;
   const hintsUsed = Math.max(params.hintsUsed ?? 0, existing?.hintsUsed ?? 0);
   const solutionViewed = params.solutionViewed || Boolean(existing?.solutionRevealed);
-  const availableXp = calculateExerciseAvailableXp(startingXp, hintsUsed, solutionViewed);
 
-  // If already solved, return immutable achieved state
   if (existing?.solved) {
-    return {
-      exerciseId: params.exerciseId,
-      status: "solved",
-      xpAwarded: existing.xpAwarded,
-      availableXp: existing.xpAwarded,
-      hintsUsed: existing.hintsUsed,
-      alreadySolved: true,
-    };
+    return { exerciseId: params.exerciseId, status: "solved", hintsUsed: existing.hintsUsed, alreadySolved: true };
   }
 
   const stamp = Date.now();
-
-  // If solution was viewed, mark as solution_revealed with 0 XP
   if (solutionViewed) {
     await rawRun(
       `INSERT INTO user_exercise_records (user_id, exercise_id, status, xp_awarded, hints_used, code, created_at)
@@ -186,287 +110,57 @@ export async function recordExerciseAttempt(
          hints_used = MAX(user_exercise_records.hints_used, excluded.hints_used),
          code = excluded.code
        WHERE user_exercise_records.status != 'solved'`,
-      userId,
-      params.exerciseId,
-      hintsUsed,
-      params.code,
-      stamp,
+      userId, params.exerciseId, hintsUsed, params.code, stamp,
     );
-
-    return {
-      exerciseId: params.exerciseId,
-      status: "solution_revealed",
-      xpAwarded: 0,
-      availableXp: 0,
-      hintsUsed,
-      alreadySolved: false,
-    };
+    return { exerciseId: params.exerciseId, status: "solution_revealed", hintsUsed, alreadySolved: false };
   }
 
-  // If genuinely passed and solution was never viewed
   if (params.passed) {
-    const xpToAward = availableXp;
-
-    // The conditions re-check reveals inside the write: a solution or extra hint
-    // revealed concurrently after the read above forfeits this award.
+    // The conditions re-check reveals inside the write: a solution revealed
+    // concurrently after the read above keeps this attempt unsolved.
     const inserted = await rawRun(
       `INSERT INTO user_exercise_records (user_id, exercise_id, status, xp_awarded, hints_used, code, solved_at, created_at)
-       VALUES (?, ?, 'solved', ?, ?, ?, ?, ?)
+       VALUES (?, ?, 'solved', 0, ?, ?, ?, ?)
        ON CONFLICT(user_id, exercise_id) DO UPDATE SET
          status = 'solved',
-         xp_awarded = excluded.xp_awarded,
          hints_used = excluded.hints_used,
          code = excluded.code,
          solved_at = excluded.solved_at
        WHERE user_exercise_records.status NOT IN ('solved', 'solution_revealed')
          AND user_exercise_records.hints_used <= excluded.hints_used`,
-      userId,
-      params.exerciseId,
-      xpToAward,
-      hintsUsed,
-      params.code,
-      stamp,
-      stamp,
+      userId, params.exerciseId, hintsUsed, params.code, stamp, stamp,
     );
-    const xpAwarded = inserted > 0 ? xpToAward : 0;
-
-    if (xpAwarded > 0) {
-      await recordXpEvent(userId, {
-        amount: xpAwarded,
-        source: "exercise",
-        targetId: params.exerciseId,
-        detail: `Solved exercise (${difficulty}, ${hintsUsed} hints used)`,
-      });
-    }
-
-    return {
-      exerciseId: params.exerciseId,
-      status: inserted > 0 ? "solved" : "unsolved",
-      xpAwarded,
-      availableXp: xpAwarded,
-      hintsUsed,
-      alreadySolved: false,
-    };
+    return { exerciseId: params.exerciseId, status: inserted > 0 ? "solved" : "unsolved", hintsUsed, alreadySolved: false };
   }
 
-  return {
-    exerciseId: params.exerciseId,
-    status: "unsolved",
-    xpAwarded: 0,
-    availableXp,
-    hintsUsed,
-    alreadySolved: false,
-  };
+  return { exerciseId: params.exerciseId, status: "unsolved", hintsUsed, alreadySolved: false };
 }
 
 /**
- * Awards lesson completion XP (+5 for lessons, +10 for projects) for a just-completed
- * transition. The caller must only invoke this after winning the atomic 0→1
- * completion write (markLessonViewed's conditional RETURNING); reading the flag
- * here would always observe the already-written 1 and deny every award.
- *
- * The award is paid once per learner and lesson. Un-completing a lesson and
- * completing it again wins the 0→1 write a second time, so one conditional
- * insert refuses a second `lesson_timer` event for the same lesson. The source
- * name is historical (lessons once had a study timer); it stays so the
- * once-per-lesson guard still matches awards made before timers were removed.
+ * Awards lesson completion XP once per learner and lesson. Call it after the
+ * winning 0 to 1 completion write (markLessonViewed's conditional RETURNING).
+ * Un-completing and completing again can win that write again, so the
+ * idempotency key refuses a second award. Lessons completed before the ledger
+ * have a 'lesson' or 'lesson_timer' row in the retired user_xp_events table;
+ * their XP is already inside the learner's legacy ledger row.
  */
 export async function recordLessonCompletionXp(
   userId: number,
   lessonId: string,
-  xpAward?: number,
 ): Promise<{ awarded: boolean; xpAwarded: number }> {
-  const xpAmount = Math.max(1, xpAward ?? lessonCompletionXp(lessonId));
-  const isProject = lessonId.startsWith("project-");
-  const inserted = await rawRun(
-    `INSERT INTO user_xp_events (user_id, amount, source, target_id, detail, created_at)
-     SELECT ?, ?, 'lesson_timer', ?, ?, ?
-     WHERE NOT EXISTS (
-       SELECT 1 FROM user_xp_events WHERE user_id = ? AND source = 'lesson_timer' AND target_id = ?
-     )`,
-    userId,
-    xpAmount,
-    lessonId,
-    isProject ? "Project completed" : "Lesson completed",
-    Date.now(),
-    userId,
-    lessonId,
-  );
-
-  return inserted === 1 ? { awarded: true, xpAwarded: xpAmount } : { awarded: false, xpAwarded: 0 };
-}
-
-/** Awards +2 XP for viewing/reading a notification (one-time per notification). */
-export async function recordNotificationView(
-  userId: number,
-  notificationId: number,
-): Promise<{ awarded: boolean; xpAwarded: number }> {
+  const courseId = moduleForLesson(lessonId)?.course;
+  if (!courseId) return { awarded: false, xpAwarded: 0 };
   const stamp = Date.now();
   const inserted = await rawRun(
-    `INSERT INTO user_notification_xp (user_id, notification_id, xp_awarded, created_at)
-     VALUES (?, ?, 2, ?)
-     ON CONFLICT(user_id, notification_id) DO NOTHING`,
-    userId,
-    notificationId,
-    stamp,
+    `INSERT INTO xp_ledger(user_id,amount,source,target_id,course_id,season_id,idempotency_key,created_at)
+     SELECT ?,?,'lesson',?,?,?,?,?
+     WHERE EXISTS (SELECT 1 FROM lesson_progress WHERE user_id = ? AND lesson_id = ? AND completed = 1)
+       AND NOT EXISTS (SELECT 1 FROM user_xp_events WHERE user_id = ? AND source IN ('lesson', 'lesson_timer') AND target_id = ?)
+     ON CONFLICT(idempotency_key) DO NOTHING`,
+    userId, XP_RULES.lesson, lessonId, courseId, seasonAt(stamp).id, `lesson:${userId}:${lessonId}`, stamp,
+    userId, lessonId, userId, lessonId,
   );
-
-  if (inserted === 1) {
-    await recordXpEvent(userId, {
-      amount: XP_VALUES.NOTIFICATION_VIEW,
-      source: "notification",
-      targetId: String(notificationId),
-      detail: `Viewed notification #${notificationId}`,
-    });
-    return { awarded: true, xpAwarded: XP_VALUES.NOTIFICATION_VIEW };
-  }
-
-  return { awarded: false, xpAwarded: 0 };
-}
-
-/** Handles name change reward (+20 XP), warning, and penalties (-20 immediate, -5/day ongoing). */
-export async function checkAndApplyNameChange(
-  userId: number,
-  params: {
-    name: string;
-    forceProceed?: boolean;
-  },
-): Promise<{
-  ok: boolean;
-  meaningful: boolean;
-  requiresConfirmation?: boolean;
-  xpDelta: number;
-  message?: string;
-}> {
-  const validation = validateNameMeaningfulness(params.name);
-  if (!validation.valid && validation.isForbidden) {
-    return {
-      ok: false,
-      meaningful: false,
-      requiresConfirmation: false,
-      xpDelta: 0,
-      message: validation.reason ?? "Names cannot contain dictionary words, keyboard patterns, or numbers.",
-    };
-  }
-  const meaningful = validation.valid;
-  const stamp = Date.now();
-
-  // If user sets a meaningful name
-  if (meaningful) {
-    // Grant +20 XP once per account (anti-farming protection). The claim and
-    // the state change are one conditional upsert: it only changes a row whose
-    // reward is still unclaimed, so of two concurrent saves exactly one sees a
-    // change and records the XP.
-    const claimed = await rawRun(
-      `INSERT INTO user_name_penalties (user_id, is_meaningful, meaningful_reward_granted, penalty_applied, non_meaningful_since, last_penalized_day, created_at, updated_at)
-       VALUES (?, 1, 1, 0, NULL, NULL, ?, ?)
-       ON CONFLICT(user_id) DO UPDATE SET
-         is_meaningful = 1,
-         meaningful_reward_granted = 1,
-         penalty_applied = 0,
-         non_meaningful_since = NULL,
-         updated_at = excluded.updated_at
-       WHERE user_name_penalties.meaningful_reward_granted = 0`,
-      userId,
-      stamp,
-      stamp,
-    );
-    if (claimed === 1) {
-      await recordXpEvent(userId, {
-        amount: XP_VALUES.MEANINGFUL_NAME_REWARD,
-        source: "name_reward",
-        detail: "Set a meaningful first and second name",
-      });
-      return { ok: true, meaningful: true, xpDelta: XP_VALUES.MEANINGFUL_NAME_REWARD };
-    }
-
-    // Already rewarded: record the meaningful state only.
-    await rawRun(
-      `INSERT INTO user_name_penalties (user_id, is_meaningful, meaningful_reward_granted, penalty_applied, non_meaningful_since, last_penalized_day, created_at, updated_at)
-       VALUES (?, 1, 1, 0, NULL, NULL, ?, ?)
-       ON CONFLICT(user_id) DO UPDATE SET
-         is_meaningful = 1,
-         meaningful_reward_granted = 1,
-         penalty_applied = 0,
-         non_meaningful_since = NULL,
-         updated_at = excluded.updated_at`,
-      userId,
-      stamp,
-      stamp,
-    );
-
-    return { ok: true, meaningful: true, xpDelta: 0 };
-  }
-
-  // Non-meaningful name: require confirmation unless explicitly forced
-  if (!params.forceProceed) {
-    return {
-      ok: false,
-      meaningful: false,
-      requiresConfirmation: true,
-      xpDelta: 0,
-      message:
-        "Changing to a non-meaningful name will deduct 20 XP immediately, plus an ongoing -5 XP per day penalty until a meaningful name is set.",
-    };
-  }
-
-  // User confirmed non-meaningful name: apply immediate -20 XP penalty
-  const penalty = XP_VALUES.NON_MEANINGFUL_NAME_PENALTY;
-  await recordXpEvent(userId, {
-    amount: penalty,
-    source: "name_penalty",
-    detail: "Non-meaningful name penalty applied",
-  });
-
-  const todayStr = new Date(stamp).toISOString().slice(0, 10);
-  await rawRun(
-    `INSERT INTO user_name_penalties (user_id, is_meaningful, meaningful_reward_granted, penalty_applied, non_meaningful_since, last_penalized_day, created_at, updated_at)
-     VALUES (?, 0, 0, 1, ?, ?, ?, ?)
-     ON CONFLICT(user_id) DO UPDATE SET
-       is_meaningful = 0,
-       penalty_applied = 1,
-       non_meaningful_since = excluded.non_meaningful_since,
-       last_penalized_day = excluded.last_penalized_day,
-       updated_at = excluded.updated_at`,
-    userId,
-    stamp,
-    todayStr,
-    stamp,
-    stamp,
-  );
-
-  return { ok: true, meaningful: false, xpDelta: penalty };
-}
-
-const NAME_PENALTY_PENDING = `FROM user_name_penalties p JOIN users u ON u.id = p.user_id
-  WHERE u.active = 1 AND p.is_meaningful = 0 AND p.non_meaningful_since IS NOT NULL
-    AND (p.last_penalized_day IS NULL OR p.last_penalized_day < ?)
-  ORDER BY p.user_id LIMIT ?`;
-
-/**
- * Applies the ongoing -5 XP/day penalty to active accounts that kept a
- * non-meaningful name, at most once per account per UTC day. The day of the
- * name change is already covered by the immediate -20 penalty, so the first
- * daily deduction lands on the next UTC day. Deductions and the day claim are
- * one atomic batch over the same bounded set, so an overlapping or retried run
- * finds nothing left to charge. Runs from hourly maintenance; returns the
- * number of accounts penalized.
- */
-export async function applyDailyNamePenalties(now = Date.now(), limit = 500): Promise<number> {
-  const day = new Date(now).toISOString().slice(0, 10);
-  const [penalized] = await rawBatch([
-    {
-      sql: `INSERT INTO user_xp_events (user_id, amount, source, target_id, detail, created_at)
-            SELECT p.user_id, ?, 'name_daily_penalty', ?, ?, ? ${NAME_PENALTY_PENDING}`,
-      params: [XP_VALUES.DAILY_NAME_PENALTY, day, `Ongoing non-meaningful name penalty (${day})`, now, day, limit],
-    },
-    {
-      sql: `UPDATE user_name_penalties SET last_penalized_day = ?, updated_at = ?
-            WHERE user_id IN (SELECT p.user_id ${NAME_PENALTY_PENDING})`,
-      params: [day, now, day, limit],
-    },
-  ]);
-  return penalized.changes;
+  return inserted === 1 ? { awarded: true, xpAwarded: XP_RULES.lesson } : { awarded: false, xpAwarded: 0 };
 }
 
 export type XpEventRecord = {
@@ -479,13 +173,14 @@ export type XpEventRecord = {
   createdAt: number;
 };
 
+/** Most recent ledger awards, newest first. */
 export async function getUserXpEvents(userId: number, limit = 50): Promise<XpEventRecord[]> {
   try {
     return await rawAll<XpEventRecord>(
-      `SELECT id, user_id as userId, amount, source, target_id as targetId, detail, created_at as createdAt
-       FROM user_xp_events
+      `SELECT id, user_id AS userId, amount, source, target_id AS targetId, NULL AS detail, created_at AS createdAt
+       FROM xp_ledger
        WHERE user_id = ?
-       ORDER BY created_at DESC
+       ORDER BY created_at DESC, id DESC
        LIMIT ?`,
       userId,
       limit,
@@ -498,8 +193,8 @@ export async function getUserXpEvents(userId: number, limit = 50): Promise<XpEve
 export async function getUserXpBreakdown(userId: number): Promise<Record<string, number>> {
   try {
     const rows = await rawAll<{ source: string; total: number }>(
-      `SELECT source, SUM(amount) as total
-       FROM user_xp_events
+      `SELECT source, SUM(amount) total
+       FROM xp_ledger
        WHERE user_id = ?
        GROUP BY source`,
       userId,

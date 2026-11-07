@@ -92,12 +92,6 @@ export default async function ModulePage({
       Boolean(progress.exercises[practiceLabProgressId(lab.id)]?.passed),
     ]),
   );
-  const labXp = Object.fromEntries(
-    (courseModule.practice?.labs ?? []).map((lab) => [
-      lab.id,
-      progress.exercises[practiceLabProgressId(lab.id)]?.xpEarned ?? 0,
-    ]),
-  );
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -196,7 +190,7 @@ export default async function ModulePage({
                       ) : null}
                       {exercise?.passed ? (
                         <Badge tone="good">
-                          Exercise completed ({exercise.xpEarned ?? 10} XP)
+                          Exercise completed
                         </Badge>
                       ) : null}
                       {quiz ? (
@@ -247,7 +241,6 @@ export default async function ModulePage({
           labs={courseModule.practice.labs.map(clientLab)}
           signedIn={Boolean(user)}
           initialPassed={passedLabs}
-          initialXp={labXp}
         />
       ) : null}
 

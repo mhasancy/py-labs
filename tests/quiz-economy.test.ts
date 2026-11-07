@@ -6,28 +6,22 @@ const runner = readFileSync(new URL("../src/components/quiz-runner.tsx", import.
 const xpPage = readFileSync(new URL("../src/app/xp/page.tsx", import.meta.url), "utf8");
 const docs = readFileSync(new URL("../src/components/docs-client.tsx", import.meta.url), "utf8");
 
-describe("quiz economy copy matches the atomic finalization rules", () => {
-  it("states first-attempt awards, not the retired improved-answer math", () => {
+describe("quiz economy copy matches the XP ledger rules", () => {
+  it("states the ledger rules: best-score improvement, no penalties", () => {
+    expect(quiz).toContain('xpRuleSummary("lesson")');
+    expect(runner).toContain("xpRuleSummary(scope");
     for (const file of [quiz, runner]) {
-      expect(file).toContain("+2 XP correct");
-      expect(file).toContain("-2 XP incorrect");
-      expect(file).toContain("+10 XP perfect bonus");
-      expect(file).toContain("first completed attempt");
-      expect(file).not.toContain("+5 XP per improved");
-      expect(file).not.toContain("+15 XP first perfect");
+      expect(file).not.toContain("-2 XP incorrect");
+      expect(file).not.toContain("first completed attempt");
+      expect(file).toContain("beat your best");
     }
-    expect(xpPage).toContain("+2 XP");
-    expect(xpPage).toContain("-2 XP");
-    expect(xpPage).toContain("+10 XP");
-    expect(xpPage).toContain("first completed attempt");
-    expect(xpPage).not.toContain("beats your previous best");
-    expect(xpPage).toContain("no separate exam bonus");
-    expect(docs).toContain("Correct");
-    expect(docs).toContain("Incorrect");
-    expect(docs).toContain("Perfect Bonus");
-    expect(docs).toContain("First attempt only");
-    expect(docs).not.toContain("Per Improved");
-    expect(docs).not.toContain("First Perfect</span>");
+    expect(xpPage).toContain("XP_RULE_ROWS");
+    expect(xpPage).toContain("never taken away");
+    expect(xpPage).not.toContain("-2 XP");
+    expect(docs).toContain("Each correct answer above your best");
+    expect(docs).toContain("Incorrect (no penalty)");
+    expect(docs).toContain("+150 XP Award");
+    expect(docs).not.toContain("First attempt only");
   });
   it("shows no quiz timer and never auto-submits", () => {
     expect(runner).not.toContain("setInterval");

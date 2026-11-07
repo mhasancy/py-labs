@@ -1486,11 +1486,6 @@ x-next-server-actions:
   arguments: ()
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/learn.ts
-  name: recordPageVisit
-  arguments: (rewardKey)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/notifications.ts
   name: markNotificationReadAction
   arguments: (notificationId)

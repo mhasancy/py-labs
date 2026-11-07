@@ -1,5 +1,23 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P5 XP ledger, award switch and seasons
+
+Run by Claude Code on `feat/p5-xp-seasons` (worktree `.claude/worktrees/p4-r3-shell`), Windows, local only. Migration 0030 applied to local SQLite and to workerd D1 through the integration suite. No hosted deployment, no hosted D1.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 120 files, 1019 tests passed |
+| `pnpm test:security` | 22 files, 315 tests passed |
+| `pnpm test:integration` | 15 files, 131 tests passed |
+| `pnpm test:coverage:check` | gate passed across 108 modules |
+| `pnpm docs:validate` | OpenAPI valid |
+| `pnpm build` | compiled, 377 static pages |
+| `pnpm verify:client-secrets` | 1173 lesson secret strings absent from 64 shipped files |
+
+Scope: not run here are `pnpm test:a11y`, `pnpm test:runner`, `pnpm build:cf`, `pnpm test:worker` and any hosted check. The season close job (X4) and the season picker polish (X5) are not part of this change.
+
 ## Addendum, 2026-11-07 P4 and R3 navigation, Lab and shell
 
 Run by Claude Code on `feat/p4-r3-shell` (worktree `.claude/worktrees/p4-r3-shell`), Windows, local only. No migration, no hosted deployment.

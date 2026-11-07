@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Bookmark, Zap } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { toggleSaved } from "@/app/actions/learn";
 import { Button } from "@/components/ui";
-import { emitXpToast } from "@/components/xp-toast";
 import type { BookmarkKind } from "@/db/queries/learning";
 
 type SaveButtonProps = {
@@ -24,7 +23,6 @@ export function SaveButton({
 }: SaveButtonProps) {
   const [saved, setSaved] = useState(initialSaved);
   const [isPending, startTransition] = useTransition();
-  const [xpNotice, setXpNotice] = useState<number | null>(null);
 
   const toggle = () => {
     const wasSaved = saved;
@@ -38,11 +36,6 @@ export function SaveButton({
       }
       setSaved(result.data.saved);
       onSavedChange?.(result.data.saved);
-      if (result.data.xpAwarded && result.data.xpAwarded > 0) {
-        setXpNotice(result.data.xpAwarded);
-        emitXpToast(result.data.xpAwarded, "First bookmark saved");
-        window.setTimeout(() => setXpNotice(null), 3000);
-      }
     });
   };
 
@@ -61,15 +54,6 @@ export function SaveButton({
         <Bookmark size={16} fill={saved ? "currentColor" : "none"} />
         {label ? (saved ? "Remove" : "Save") : null}
       </Button>
-      {xpNotice ? (
-        <span
-          className="absolute -top-7 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-2xs font-bold text-primary-foreground shadow-md animate-in fade-in zoom-in-95 duration-200"
-          role="status"
-        >
-          <Zap size={11} />
-          +{xpNotice} XP
-        </span>
-      ) : null}
     </div>
   );
 }

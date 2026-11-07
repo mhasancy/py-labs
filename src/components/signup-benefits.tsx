@@ -57,7 +57,7 @@ export const ACCOUNT_BENEFITS: Item[] = [
   {
     icon: Trophy,
     title: "Streak, XP and a leaderboard place",
-    body: "Finishing a lesson is worth 10 XP; server-scored quizzes earn points and a perfect-result bonus. Browser coding practice earns no assessment XP. Any day you use the site, even just the playground, keeps the streak alive. The leaderboard shows your display name, not your username.",
+    body: "Finishing a lesson is worth 5 XP; server-scored quizzes and exams earn more, and retakes pay for beating your best. Browser coding practice earns no XP. Any day you use the site, even just the playground, keeps the streak alive. The leaderboard shows your display name, not your username.",
   },
   {
     icon: NotebookPen,
