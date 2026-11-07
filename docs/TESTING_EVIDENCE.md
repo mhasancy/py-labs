@@ -1,5 +1,25 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P2 one lesson renderer
+
+Run by Claude Code on `feat/p2-one-renderer` (worktree `.claude/worktrees/p2-one-renderer`), Windows, local only. No migration, no hosted deployment.
+
+| Command | Result |
+|---|---|
+| `node script/content.mjs` | 12 modules, 72 lessons, 1080 quiz questions; 101 labs, 30 tasks, 208 booster questions, 308 deep-dive sections; `lesson-secrets.json` 677 revealable paths in 38 lessons, 0 root `quiz` paths |
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 117 files, 989 tests passed |
+| `pnpm test:security` | 21 files, 297 tests passed |
+| `pnpm test:integration` | 15 files, 126 tests passed |
+| `pnpm test:coverage:check` | passed: lines 82.66%, functions 88.94%, branches 74.05%, statements 79.23%; password module lines 100%, functions 100%, branches 97.29%, statements 98.21% |
+| `pnpm docs:validate` | openapi.yaml valid |
+| `pnpm build` | succeeded; lesson routes are dynamic (server-rendered on demand) |
+| `node script/verify-client-secrets.mjs` (now every authored secret, plus prerendered page payloads) | PASS: 2035 secret strings absent from 64 shipped files |
+| `node script/verify-assessment-boundary.mjs` | PASS: 91 client component graphs |
+
+`tests/page-smoke.test.tsx` renders all 72 lessons and asserts no authored secret (12+ characters, not repeated in public lesson text) appears in the renderer props, which are the dynamic RSC payload the static scan cannot see. `tests/lesson-public.test.ts` asserts `lesson-secrets.json` holds only renderer-referenced paths and no scored question; `tests/lesson-reveal.test.ts` asserts a root `quiz` key is never returned. Not run here: e2e, visual (`/lesson/first-program` baseline will change), `test:a11y`, `test:runner`, `build:cf`, `verify:bundle`, `test:worker`.
+
 ## Addendum, 2026-11-07 P0 completion follow-up
 
 Run by Codex on `feat/three-courses`, in the existing `latest-branches-display-cb8ebe` working copy. Windows; Node 26.13.0 for unit/integration/coverage tools, Node 24.22.1 for emitted runner and production browser fixtures. Final CI/merge status is recorded by [stacked PR #28](https://github.com/mhasancy/py-labs/pull/28); no green final-head result is inferred from an earlier head. Tests use disposable local databases only; no persistent or hosted migration applied.

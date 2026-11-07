@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: One lesson renderer (P2)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/p2-one-renderer, cut from feat/three-courses at 62f2246.
+- **Goal:** THREE_COURSE_PLAN P2: move the 61 bespoke lesson views onto the generic renderer and confirm no client output ships quiz answer keys.
+- **Files changed:** Deleted the 61 `src/app/lesson/[id]/*-view.tsx` files and `lazy-views.tsx` (about 70,000 lines). Edited `src/app/lesson/[id]/page.tsx` (one branch for every lesson, with the Save button and content-only guard the bespoke branch had), `src/components/enriched-lesson-view.tsx` (reveal-by-path for hints, solutions, expected output and booster answers; Deep Dive section), `src/content/index.ts` (enriched types), `script/content.mjs` (public-only enriched data, extra labs and booster sources, deep-dive HTML, revealable allowlist, scored-question filter), regenerated `src/content/lessons/*.json` and `src/content/lesson-secrets.json`, `script/verify-client-secrets.mjs` (all authored secrets, prerendered page payloads), `script/lesson-public.mjs` and `src/app/actions/lesson-reveal.ts` comments, `docs/API_REFERENCE.md`, `.github/workflows/ci.yml` comment, tests `page-smoke`, `lesson-public`, `lesson-reveal`. Added `docs/P2_COMPLETION_TASKS.md`.
+- **Rationale:** Owner chose deleting the views over porting their widgets; the JSON lesson content is what learners now see, and P8 to P10 rewrite every lesson. Two existing leaks were closed on the way: (1) the generic renderer received exercise solutions, hints, expected output and booster answer keys in client props, so its 11 lessons shipped answers; (2) `lesson-secrets.json` held every authored secret, including root `quiz` banks that repeat the scored lesson quiz, and `revealLessonSecret` served any path to any signed-in learner, exposing scored keys before finalization. The file now holds only renderer-referenced paths, and booster questions that duplicate a scored question are dropped. Root-only authored fields (mental model, sections, edge cases, debugging, best practices and others) render as build-time sanitized HTML instead of being lost.
+- **Risks:** Learners lose the bespoke widgets, diagrams and view-only prose (for example most of `first-program`). `what-is-python` now shows the normal Mark complete, note and quiz controls; before, its page had none. Booster coverage drops where it repeated scored questions. The visual baseline for `/lesson/first-program` and e2e flows were not re-run here. Generated lesson JSON grows by about 474 KB of deep-dive HTML across 72 lessons (per-lesson chunks, loaded on demand).
+- **Rollback:** Revert the branch commit(s). No schema or stored data changes.
+- **Evidence:** [P2 one lesson renderer](TESTING_EVIDENCE.md#addendum-2026-11-07-p2-one-lesson-renderer).
+
 ## 2026-11-07: Complete P0 cleanup and restore verification
 
 - **Agent:** Codex, branch feat/three-courses, stacked on feat/catppuccin-theme by owner choice.
