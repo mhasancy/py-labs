@@ -22,7 +22,6 @@ export type OneTimeRewardKey = typeof ONE_TIME_REWARDS[keyof typeof ONE_TIME_REW
 
 export const XP_VALUES = {
   ONE_TIME_REWARD: 5,
-  WORKED_EXAMPLE: 1,
   NOTIFICATION_VIEW: 2,
   LESSON_COMPLETION: 5,
   PROJECT_COMPLETION: 10,

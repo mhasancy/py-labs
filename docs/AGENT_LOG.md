@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: One content source (P3)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/p3-one-source, cut from feat/p2-one-renderer at 9b3103f.
+- **Goal:** THREE_COURSE_PLAN P3: `content/lessons/<id>.json` is the only lesson source; m*.json keeps module metadata and order; retire `content/enriched/` and `script/merge-enriched.ts`.
+- **Files changed:** `content/m1.json` to `m12.json` (lesson objects replaced by ordered ids), `content/lessons/*.json` (gained `summary`, `minutes`, `exercise`; lost root `quiz` copies and root fields identical to `enriched_content`), `script/content.mjs` (reads lessons only; search text from rendered content; no `blocks`/`keyPoints`/`runnable` stat), regenerated `src/content/*`, `src/content/index.ts` (Block type and body fields removed), `src/app/lesson/[id]/page.tsx` (fallback removed), `src/components/code.tsx` and `practice.tsx` (worked-example XP wiring removed), `src/app/actions/learn.ts` (`submitWorkedExample` removed), `src/lib/xp/service.ts` and `contracts.ts` (worked-example award removed), `content/validate_content.py`, `content/CONTENT_SPEC.md`, `vite.config.ts`, `package.json` scripts, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/SYSTEM_DESIGN.md`, tests (`content-sanitizer`, `content-split`, `lesson-xp`, `user-session-and-progress-reset`, `xp-contracts-and-rules`). Deleted `src/components/blocks.tsx`, `content/enriched/`, `data/curriculum/enriched/`, and scripts `merge-enriched.ts`, `apply-ladder-learning.ts`, `repair-ladder-content.mjs`, `update-lesson-titles.ts`, `convert-enriched-to-blocks.ts`, `titles-map.ts`. Added `docs/P3_COMPLETION_TASKS.md`.
+- **Rationale:** Owner decisions: delete the legacy `blocks` bodies and the dead code that used them, delete the mirrors and their sync scripts, and remove stale root copies. The migration checked that titles, summaries and exercises agreed before moving them, and the regenerated lesson chunks, module list, stats (except the unused `runnable` count) and revealable secrets are identical to P2. `content/quizzes/` stays the single scored-quiz source.
+- **Risks:** Worked-example XP is no longer awarded anywhere (no renderer had triggered it since all lessons moved off Blocks); historical awards and the `user_worked_example_records` table stay. Search now indexes the rendered concept, takeaways, syntax and worked examples instead of the old block text, so some result rankings change. Any local tooling that relied on the deleted mirror scripts is gone.
+- **Rollback:** Revert the branch commit(s). No schema or stored data changes.
+- **Evidence:** [P3 one content source](TESTING_EVIDENCE.md#addendum-2026-11-07-p3-one-content-source).
+
 ## 2026-11-07: One lesson renderer (P2)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch feat/p2-one-renderer, cut from feat/three-courses at 62f2246.

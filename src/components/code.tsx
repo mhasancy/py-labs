@@ -16,7 +16,6 @@ import {
   CircleAlert,
   AlertTriangle,
   Lock,
-  Zap,
 } from "lucide-react";
 import { loadCodeMirror, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
@@ -32,8 +31,7 @@ import {
 import { Button, ButtonLink, Badge } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import type { ClientExercise } from "@/lib/exercise-projection";
-import { revealExerciseHint, revealExerciseSolution, submitWorkedExample } from "@/app/actions/learn";
-import { emitXpToast } from "@/components/xp-toast";
+import { revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 /* --------------------------------------------------------------- editor */
@@ -174,47 +172,7 @@ type CodeCardProps = {
   caption?: string;
   expectedOutput?: string;
   runnable?: boolean;
-  lessonId?: string;
-  isWorkedExample?: boolean;
-  suggestedChange?: string;
 };
-
-/** Generates a concrete suggestion for what the learner can change in the example to earn bonus XP. */
-export function getSuggestedChange(code: string): string {
-  const trimmed = code.trim();
-  const varStringMatch = trimmed.match(/([a-zA-Z_]\w*)\s*=\s*(["'])(.+?)\2/);
-  if (varStringMatch) {
-    return `Change the variable name (${varStringMatch[1]}), the text "${varStringMatch[3]}", or print() to your custom words`;
-  }
-  const printStringMatch = trimmed.match(/print\s*\(\s*(["'])(.+?)\1/);
-  if (printStringMatch) {
-    return `Change the text inside print() or customize the message`;
-  }
-  const numMatch = trimmed.match(/(\d+)\s*([\+\-\*\/%]|==|<|>)\s*(\d+)/);
-  if (numMatch) {
-    return `Change the numbers (${numMatch[1]} and ${numMatch[3]}) to test different values or calculations`;
-  }
-  const varNumMatch = trimmed.match(/([a-zA-Z_]\w*)\s*=\s*(\d+)/);
-  if (varNumMatch) {
-    return `Change the value of ${varNumMatch[1]} from ${varNumMatch[2]} to another number`;
-  }
-  if (/\[.+\]/.test(trimmed)) {
-    return `Add a new item or change existing elements in the list`;
-  }
-  if (/\{.+\}/.test(trimmed)) {
-    return `Add a new key-value pair or change existing values in the dictionary`;
-  }
-  if (/if\s+.+:/.test(trimmed)) {
-    return `Change the condition or test values to trigger another branch`;
-  }
-  if (/for\s+.+in\s+range\s*\((.+)\)/.test(trimmed)) {
-    return `Change the range numbers to alter how many times the loop repeats`;
-  }
-  if (/def\s+([a-zA-Z_]\w*)/.test(trimmed)) {
-    return `Call the function with different arguments or adjust the returned value`;
-  }
-  return `Change any text or value in the code, then observe how the output changes`;
-}
 
 /** Trailing spaces and a trailing newline are not a difference worth flagging. */
 function normalizeOutput(text: string) {
@@ -231,9 +189,6 @@ export function CodeCard({
   caption,
   expectedOutput,
   runnable = true,
-  lessonId,
-  isWorkedExample,
-  suggestedChange,
 }: CodeCardProps) {
   const [source, setSource] = useState(code);
   const [output, setOutput] = useState<string | null>(null);
@@ -245,7 +200,6 @@ export function CodeCard({
   const [line, setLine] = useState<number | null>(null);
   const [stdin, setStdin] = useState("");
   const [stopped, setStopped] = useState(false);
-  const [workedExampleXp, setWorkedExampleXp] = useState<number | null>(null);
   const activeRunRef = useRef<AbortController | null>(null);
   const outputBatchRef = useRef<ReturnType<typeof createOutputBatcher> | null>(null);
   const stdinId = useId();
@@ -336,20 +290,6 @@ export function CodeCard({
       setConcluded(!result.cancelled);
       settled = !result.cancelled;
 
-      if (result.ok && isWorkedExample && lessonId) {
-        void submitWorkedExample({
-          lessonId,
-          originalCode: code,
-          currentCode: source,
-          output: result.output,
-          expectedOutput,
-        }).then((res) => {
-          if (res?.ok && res.data?.awarded) {
-            setWorkedExampleXp(res.data.xpAwarded);
-            emitXpToast(res.data.xpAwarded, "Worked example completed");
-          }
-        });
-      }
     } catch {
       if (!isCurrent()) return;
       stream.dispose();
@@ -373,7 +313,7 @@ export function CodeCard({
         setBusy(false);
       }
     }
-  }, [source, stdin, isWorkedExample, lessonId, code, expectedOutput]);
+  }, [source, stdin]);
 
   const { hostRef, ready, failedToLoad } = useEditor({
     value: source,
@@ -407,17 +347,6 @@ export function CodeCard({
           <span className="truncate max-w-full">
             {parsedCaption ? parsedCaption.cleanTitle : caption ?? "Python"}
           </span>
-          {isWorkedExample ? (
-            workedExampleXp ? (
-              <Badge tone="good" className="text-xs flex items-center gap-1">
-                <Check className="h-3 w-3 inline" /> +{workedExampleXp} XP earned
-              </Badge>
-            ) : (
-              <span className="text-xs normal-case font-medium text-primary-text flex items-center gap-1">
-                <Zap className="h-3.5 w-3.5 inline text-primary-text shrink-0" /> Run cleanly to earn +1 XP
-              </span>
-            )
-          ) : null}
         </span>
         <Button
           type="button"
@@ -492,34 +421,6 @@ export function CodeCard({
           />
         </div>
       ) : null}
-
-      {isWorkedExample && (
-        <div
-          className={`flex items-center gap-2 border-t border-border px-3 py-2 text-xs transition-colors ${
-            workedExampleXp
-              ? "bg-success-subtle text-success-text font-medium"
-              : "bg-primary-subtle text-muted-foreground"
-          }`}
-        >
-          {workedExampleXp ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-success-text shrink-0" />
-              <span>
-                Completed! You earned <strong>+{workedExampleXp} XP</strong> for running this example.
-              </span>
-            </>
-          ) : (
-            <>
-              <Zap className="h-3.5 w-3.5 text-primary-text shrink-0" />
-              <span>
-                <strong className="font-semibold text-foreground">Run cleanly to earn +1 XP:</strong>{" "}
-                Select <strong className="font-semibold text-primary-text">Run</strong>
-                {suggestedChange ? `, or try: ${suggestedChange}` : " (or edit code first to experiment)"}! Runs that end in an error earn no XP.
-              </span>
-            </>
-          )}
-        </div>
-      )}
 
       {runnable && needsStdin && (
         <div className="border-t border-border px-3 py-2">
