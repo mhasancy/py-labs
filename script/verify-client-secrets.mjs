@@ -9,6 +9,7 @@
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { splitLesson } from "./lesson-public.mjs";
 
 const staticDir = join(".next", "static");
 if (!existsSync(staticDir)) throw new Error("Run `pnpm build` first: .next/static is missing.");
@@ -17,9 +18,21 @@ const walk = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? walk(join(dir, entry.name)) : /\.(js|json|html|txt)$/.test(entry.name) ? [join(dir, entry.name)] : [],
   );
-const shipped = walk(staticDir).map((file) => [file, readFileSync(file, "utf8")]);
+// Prerendered page HTML and RSC payloads also reach the browser (component props live there).
+const serverAppDir = join(".next", "server", "app");
+const walkPages = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? walkPages(join(dir, entry.name)) : /\.(html|rsc|body)$/.test(entry.name) ? [join(dir, entry.name)] : [],
+  );
+const shipped = [...walk(staticDir), ...(existsSync(serverAppDir) ? walkPages(serverAppDir) : [])].map((file) => [file, readFileSync(file, "utf8")]);
 
-const secrets = JSON.parse(readFileSync(join("src", "content", "lesson-secrets.json"), "utf8"));
+// Every authored secret, not only the revealable subset in lesson-secrets.json.
+const lessonsDir = join("content", "lessons");
+const secrets = Object.fromEntries(
+  readdirSync(lessonsDir)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => [file.slice(0, -5), splitLesson(JSON.parse(readFileSync(join(lessonsDir, file), "utf8"))).secrets]),
+);
 const MIN_LENGTH = 12; // short answers such as "4" or "True" would match anything
 const publicDir = join("src", "content", "lessons-public");
 // Any public lesson counts: a one-line hint can equal a code line in a sibling lesson's worked example.

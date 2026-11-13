@@ -1,8 +1,6 @@
 import { lessonSummary, publicQuestion } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import type { ComponentType } from "react";
-import type { LessonSummary } from "@/lib/assessment-contract";
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,7 +8,6 @@ import {
   ListChecks,
   CheckCircle2,
 } from "lucide-react";
-import { WhatIsPythonView, FirstProgramView, FileHandlingView, PathlibFilesView, CsvProcessingView, JsonHandlingView, EncodingsBinaryView, DataPipelineView, ErrorsExceptionsView, TryExceptBlocksView, CustomExceptionsView, AssertDefensiveView, PatternMatchingView, SyntaxCommentsView, VariablesConstantsView, DataTypesConversionView, OperatorsView, OperatorPrecedenceView, InputOutputView, IfElseView, ForLoopView, WhileBreakContinueView, ListsView, ListAlgorithmsView, TuplesView, StringsView, StringMethodsView, ComprehensionsView, SetsDictsView, DictionariesView, DictMethodsView, SetsView, SpecializedCollectionsView, NestedDataStructuresView, FunctionsView, FunctionArgumentsView, VariableArgumentsView, ScopeRecursionView, RecursionView, IntrospectionView, LambdaBuiltinsView, MapFilterReduceView, ModulesPackagesView, DecoratorsView, OopClassesView, InitSelfAttributesView, MethodsClassStaticView, InheritanceView, EncapsulationPropertyView, DunderMethodsView, IteratorsGeneratorsView, GeneratorsYieldView, ContextManagersView, ItertoolsToolsView, TypeAnnotationsView, RegexBasicsView, RegexAdvancedView, DatetimeDatesView, DatetimeParsingView, RandomModuleView, MathStatisticsView } from "./lazy-views";
 import { Blocks } from "@/components/blocks";
 import { Crumbs } from "@/components/crumbs";
 import { LessonClient } from "@/components/lesson-client";
@@ -67,72 +64,6 @@ export async function generateMetadata({
   };
 }
 
-/** Lessons with their own hand-built view; everything else uses the generic layout below. */
-const BESPOKE_VIEWS: Record<string, ComponentType<{ lesson: LessonSummary; signedIn?: boolean }>> = {
-  "what-is-python": WhatIsPythonView,
-  "introduction-to-python": WhatIsPythonView,
-  "first-program": FirstProgramView,
-  "file-handling": FileHandlingView,
-  "errors-exceptions": ErrorsExceptionsView,
-  "try-except-blocks": TryExceptBlocksView,
-  "custom-exceptions": CustomExceptionsView,
-  "assert-defensive": AssertDefensiveView,
-  "pattern-matching": PatternMatchingView,
-  "oop-classes": OopClassesView,
-  "init-self-attributes": InitSelfAttributesView,
-  "methods-class-static": MethodsClassStaticView,
-  "inheritance": InheritanceView,
-  "encapsulation-property": EncapsulationPropertyView,
-  "dunder-methods": DunderMethodsView,
-  "iterators-generators": IteratorsGeneratorsView,
-  "generators-yield": GeneratorsYieldView,
-  "context-managers": ContextManagersView,
-  "itertools-tools": ItertoolsToolsView,
-  "type-annotations": TypeAnnotationsView,
-  "regex-basics": RegexBasicsView,
-  "regex-advanced": RegexAdvancedView,
-  "datetime-dates": DatetimeDatesView,
-  "datetime-parsing": DatetimeParsingView,
-  "random-module": RandomModuleView,
-  "math-statistics": MathStatisticsView,
-  "pathlib-files": PathlibFilesView,
-  "csv-processing": CsvProcessingView,
-  "json-handling": JsonHandlingView,
-  "encodings-binary": EncodingsBinaryView,
-  "data-pipeline": DataPipelineView,
-  "syntax-comments": SyntaxCommentsView,
-  "variables-constants": VariablesConstantsView,
-  "data-types-conversion": DataTypesConversionView,
-  "operators": OperatorsView,
-  "operator-precedence": OperatorPrecedenceView,
-  "input-output": InputOutputView,
-  "if-else": IfElseView,
-  "for-loop": ForLoopView,
-  "while-break-continue": WhileBreakContinueView,
-  "lists": ListsView,
-  "list-algorithms": ListAlgorithmsView,
-  "tuples": TuplesView,
-  "strings": StringsView,
-  "string-methods": StringMethodsView,
-  "comprehensions": ComprehensionsView,
-  "sets-dicts": SetsDictsView,
-  "dictionaries": DictionariesView,
-  "dict-methods": DictMethodsView,
-  "sets": SetsView,
-  "specialized-collections": SpecializedCollectionsView,
-  "nested-data-structures": NestedDataStructuresView,
-  "functions": FunctionsView,
-  "function-arguments": FunctionArgumentsView,
-  "variable-arguments": VariableArgumentsView,
-  "scope-recursion": ScopeRecursionView,
-  "recursion": RecursionView,
-  "introspection": IntrospectionView,
-  "lambda-builtins": LambdaBuiltinsView,
-  "map-filter-reduce": MapFilterReduceView,
-  "modules-packages": ModulesPackagesView,
-  "decorators": DecoratorsView,
-};
-
 export default async function LessonPage({
   params,
 }: {
@@ -182,57 +113,7 @@ export default async function LessonPage({
     />
   );
 
-  const BespokeView = BESPOKE_VIEWS[lesson.id];
-  if (BespokeView) {
-    if (lesson.id === "what-is-python") {
-      return (
-        <article className="mx-auto max-w-[960px]">
-          <Crumbs
-            items={[
-              { label: "Course", href: "/course" },
-              {
-                label: courseModule.title,
-                href: `/module/${courseModule.id}`,
-              },
-              { label: lesson.title },
-            ]}
-          />
-
-          <div className="mt-6">
-            <BespokeView lesson={summary} />
-          </div>
-
-          <nav className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-            {prev ? (
-              <ButtonLink
-                href={lessonHref(prev.id)}
-                variant="outline"
-                className="max-w-[45%]"
-                data-testid="button-prev-lesson"
-              >
-                <ArrowLeft size={16} className="shrink-0" />
-                <span className="truncate">{prev.title}</span>
-              </ButtonLink>
-            ) : (
-              <span />
-            )}
-            {next ? (
-              <ButtonLink
-                href={lessonHref(next.id)}
-                className="max-w-[52%]"
-                data-testid="button-next-lesson"
-              >
-                <span className="truncate">{next.title}</span>
-                <ArrowRight size={16} className="shrink-0" />
-              </ButtonLink>
-            ) : (
-              <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
-            )}
-          </nav>
-        </article>
-      );
-    }
-
+  if (lesson.enriched) {
     return (
       <article className="mx-auto max-w-[960px]">
         <Crumbs
@@ -253,7 +134,11 @@ export default async function LessonPage({
         ) : null}
 
         <div className="mt-6">
-          <BespokeView lesson={summary} signedIn={Boolean(user)} />
+          <EnrichedLessonView
+            lesson={summary}
+            enriched={lesson.enriched}
+            signedIn={Boolean(user)}
+          />
         </div>
 
         {lesson.practice && !contentOnly ? (
@@ -291,94 +176,6 @@ export default async function LessonPage({
           ).length}
         />
         </>)}
-
-        {outro}
-
-        <nav className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-          {prev ? (
-            <ButtonLink
-              href={lessonHref(prev.id)}
-              variant="outline"
-              className="max-w-[45%]"
-              data-testid="button-prev-lesson"
-            >
-              <ArrowLeft size={16} className="shrink-0" />
-              <span className="truncate">{prev.title}</span>
-            </ButtonLink>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <ButtonLink
-              href={lessonHref(next.id)}
-              className="max-w-[52%]"
-              data-testid="button-next-lesson"
-            >
-              <span className="truncate">{next.title}</span>
-              <ArrowRight size={16} className="shrink-0" />
-            </ButtonLink>
-          ) : (
-            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
-          )}
-        </nav>
-      </article>
-    );
-  }
-
-  if (lesson.enriched) {
-    return (
-      <article className="mx-auto max-w-[960px]">
-        <Crumbs
-          items={[
-            { label: "Course", href: "/course" },
-            {
-              label: courseModule.title,
-              href: `/module/${courseModule.id}`,
-            },
-            { label: lesson.title },
-          ]}
-        />
-
-        <div className="mt-6">
-          <EnrichedLessonView
-            lesson={summary}
-            enriched={lesson.enriched}
-          />
-        </div>
-
-        {lesson.practice ? (
-          <div className="mt-12">
-            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
-          </div>
-        ) : null}
-
-        <NoteEditor
-          lessonId={lesson.id}
-          initialNote={initialNote}
-          signedIn={Boolean(user)}
-        />
-
-        <LessonClient
-          key={lesson.id}
-          lessonId={lesson.id}
-          lessonTitle={lesson.title}
-          moduleId={courseModule.id}
-          signedIn={Boolean(user)}
-          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
-          exercisePassed={Boolean(exerciseState?.passed)}
-          exerciseEarnedXp={exerciseState?.xpEarned}
-          exerciseInitialStatus={exerciseState?.status}
-          questions={lesson.quiz.map(publicQuestion)}
-          quizBest={
-            quizBest ? { best: quizBest.best, total: quizBest.total } : null
-          }
-          completed={Boolean(lessonState?.completed)}
-          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
-          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
-          initialModuleCompleted={courseModule.lessons.filter(
-            (item) => progress.lessons[item.id]?.completed,
-          ).length}
-        />
 
         {outro}
 
