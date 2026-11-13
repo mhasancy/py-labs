@@ -6,8 +6,9 @@ Goal: collect the Catppuccin theme and the P, R and X phases on branch `2.0`, on
 - [x] P1 (course structure) in `2.0`.
 - [x] P2 (one lesson renderer) in `2.0`.
 - [x] P3 one content source (`90bb604`).
+- [x] R1 research and directions (docs only; in `a0e1240`, extracted alone).
 - [ ] R2 motion tokens and primitives (`46db0e7`).
-- [ ] P4 + R3 navigation, Lab rename, shell (`a0e1240`).
+- [ ] P4 + R3 navigation, Lab rename, shell (`a0e1240`; R1 files already in 2.0, take the rest).
 - [ ] P5 = X1 to X3 XP ledger, award paths, seasons (`feat/p5-xp-seasons`).
 - [ ] P6 Lab engine (`feat/p6-lab-engine`).
 - [ ] P7 Quiz kinds (`feat/p7-quiz-kinds`).
