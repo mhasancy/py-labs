@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-radius="soft" data-buttons="tonal" data-direction="d3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>for loop Lab, Python Foundations (Direction 3, Trail)</title>
+<meta name="description" content="A Lab mockup: seven tasks for the for loop lesson on a path, run in real CPython in the browser.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="shared/favicon.svg" type="image/svg+xml">
+<script src="shared/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<style>
+:root {
+  --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
+  --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
+  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #0a0d14; --p-inv-muted: #54575f;
+  --p-inv-accent: #0a0d14; --p-inv-accent-ink: #e9edf3; --p-inv-action: #0a0d14; --p-inv-action-ink: #e9edf3;
+  --font-display: "Manrope", system-ui, sans-serif; --font-text: "Manrope", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500; --display-tracking: -0.035em; --display-tracking-xl: -0.045em;
+  --ok: #6ee7a8; --ok-ink: #0a0d14; --bad: #ff8f8f; --bad-ink: #0a0d14;
+}
+html[data-theme="light"] {
+  --p-bg: #e9edf3; --p-surface: #d7dbe1; --p-ink: #0a0d14; --p-muted: #4b505a;
+  --p-accent: #0b5f99; --p-accent-ink: #ffffff; --p-action: #0b5f99; --p-action-ink: #ffffff;
+  --ok: #0f7a3d; --ok-ink: #ffffff; --bad: #b42318; --bad-ink: #ffffff;
+}
+</style>
+<link rel="stylesheet" href="shared/lab.css">
+<style>
+/* Direction 3 Lab: the seven tasks are stops on a trail across the top; below, the task and its editor on the
+   left, the run's output and tests on the right, and one action bar that never moves. */
+body { background: var(--bg); color: var(--ink); }
+:root { --code-bg: color-mix(in oklab, var(--surface) 70%, var(--bg)); }
+.bar { height: 64px; display: flex; align-items: center; gap: 20px; padding: 0 32px; border-bottom: 1px solid var(--line); }
+.bar__logo { display: flex; align-items: center; gap: 10px; font: 600 19px/1 var(--font-display); letter-spacing: var(--display-tracking); color: var(--ink); text-decoration: none; }
+.bar__logo i { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(var(--accent), var(--accent)) 0 0 / 100% 30% no-repeat, linear-gradient(var(--accent), var(--accent)) 0 50% / 70% 30% no-repeat, linear-gradient(var(--accent), var(--accent)) 0 100% / 40% 30% no-repeat; }
+.bar__ctx { font-size: 14px; color: var(--muted); }
+.bar__ctx b { color: var(--ink); font-weight: 600; }
+.bar__end { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.bar__theme { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; border-radius: var(--r-sm); }
+.bar__theme:hover { color: var(--ink); background: var(--surface); }
+.trail { padding: 20px 32px 8px; }
+.trail .lab-tasks { position: relative; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; }
+.trail .lab-tasks::before { content: ""; position: absolute; left: calc(100% / 14); right: calc(100% / 14); top: 21px; height: 2px; background: var(--line); }
+.trail .lab-task { position: relative; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 8px 4px; min-height: 92px; background: none; box-shadow: none; }
+.trail .lab-task:hover { background: none; }
+.trail .lab-task__dot { grid-row: auto; width: 26px; height: 26px; margin-bottom: 8px; background: var(--bg); box-shadow: inset 0 0 0 2px var(--line); position: relative; z-index: 1; }
+.trail .lab-task.is-done .lab-task__dot { background: var(--ok); box-shadow: none; }
+.trail .lab-task.is-on .lab-task__dot { background: var(--bg); box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in oklab, var(--accent) 22%, transparent); }
+.trail .lab-task.is-on { box-shadow: none; }
+.trail .lab-task__title { font-size: 14px; }
+.ws { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; padding: 16px 32px 120px; }
+.ws__left { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.ws__right { display: grid; gap: 16px; align-content: start; }
+.ws__kind { font: 500 13px var(--font-mono); color: var(--accent); }
+.ws h1 { margin: 0; font: 600 clamp(30px, 2.6vw, 44px)/1.06 var(--font-display); letter-spacing: var(--display-tracking-xl); }
+.ws__prompt { margin: 0; font-size: 17px; line-height: 1.6; max-width: 60ch; }
+.ws .lab-ed { min-height: 340px; }
+.box { padding: 20px; border-radius: var(--r-lg); background: var(--surface); }
+.box h2 { margin: 0 0 12px; font: 600 13px/16px var(--font-text); color: var(--muted); }
+.box .lab-out { box-shadow: none; }
+.act { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; border-top: 1px solid var(--line); background: var(--bg); }
+.act__in { display: flex; align-items: center; gap: 12px; padding: 14px 32px; }
+.act .lab-status { margin: 0 0 0 auto; }
+.act .btn[disabled] { opacity: .45; pointer-events: none; }
+.lab__ghost { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; border-radius: var(--r-sm); }
+.lab__ghost:hover { background: var(--surface); }
+.lab-result { background: var(--bg); }
+.lab-result__title { font: 600 20px var(--font-display); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 1023px) { .ws { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .bar, .trail, .ws { padding-left: 16px; padding-right: 16px; }
+  .bar__ctx, .bar__theme { display: none; }
+  .trail .lab-tasks { grid-auto-columns: 96px; overflow-x: auto; }
+  .trail .lab-tasks::before { display: none; }
+  .act__in { padding: 10px 16px; flex-wrap: wrap; }
+  .act .lab-status { flex-basis: 100%; margin: 0; order: -1; }
+  .act .lab__ghost[data-reset] { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="bar__logo" href="d3-home.html"><i aria-hidden="true"></i>PyLabs</a>
+  <span class="bar__ctx">Python Foundations, <b>for loop Lab</b></span>
+  <div class="bar__end">
+    <span class="bar__ctx"><span data-progress>2 of 7</span> done, practice earns no XP</span>
+    <button class="bar__theme" type="button" data-theme-toggle>Light theme</button>
+    <a class="btn btn--secondary" href="d3-home.html#quizzes">Take the quiz</a>
+  </div>
+</header>
+<main data-lab data-phase="idle" aria-labelledby="task-title">
+  <nav class="trail" aria-label="Tasks in this Lab"><ol class="lab-tasks" data-task-list></ol></nav>
+  <div class="ws">
+    <div class="ws__left">
+      <span class="ws__kind" data-task-kind>Fix it</span>
+      <h1 id="task-title" data-task-title>The even total</h1>
+      <p class="ws__prompt" data-task-prompt></p>
+      <div class="lab-predict" data-predict hidden><label for="guess">Your prediction</label><input id="guess" autocomplete="off" spellcheck="false"></div>
+      <div data-editor></div>
+      <p class="lab-hint" id="hint" data-hint-text hidden></p>
+    </div>
+    <div class="ws__right">
+      <div class="box lab-trace" data-trace hidden><h2>Your trace</h2><table><thead><tr><th scope="col">pass</th><th scope="col">n</th><th scope="col">total</th></tr></thead><tbody></tbody></table></div>
+      <div class="box"><h2>Output</h2><pre class="lab-out" data-out tabindex="0" aria-label="Program output"></pre></div>
+      <div class="box"><h2>Tests</h2><ul class="lab-tests" data-tests></ul></div>
+      <div class="lab-result" data-result hidden>
+        <span class="lab-result__icon" aria-hidden="true"><svg class="ic-pass" viewBox="0 0 24 24" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="ic-fail" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 7v6M12 17h.01"/></svg></span>
+        <span class="lab-result__title" data-result-title></span>
+        <p class="lab-result__detail" data-result-detail></p>
+        <button class="btn btn--secondary lab-result__next" type="button" data-next hidden>Next task</button>
+      </div>
+      <div class="lab-progress" aria-hidden="true"><i data-progress-bar></i></div>
+    </div>
+  </div>
+  <div class="act">
+    <div class="act__in">
+      <button class="btn btn--primary" type="button" data-run>Run the code</button>
+      <button class="btn btn--secondary" type="button" data-stop disabled>Stop</button>
+      <button class="lab__ghost" type="button" data-hint aria-expanded="false" aria-controls="hint">Show a hint</button>
+      <button class="lab__ghost" type="button" data-reset>Reset</button>
+      <p class="lab-status" data-status role="status" aria-live="polite">Python is loading.</p>
+    </div>
+  </div>
+</main>
+<script type="module" src="shared/lab.js"></script>
+</body>
+</html>

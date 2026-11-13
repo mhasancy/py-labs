@@ -1,0 +1,89 @@
+/* R1 mockups: the small product visuals inside panels that the kit has no fragment for. Colours come only
+   from the page tokens (--ink, --muted, --line, --accent, --bg, --surface); no colour value is written here. */
+.mock-chip-stack { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 16px; }
+.mock-chip-stack span { font: 500 14px/1 var(--font-mono); padding: 8px 10px; border-radius: var(--r-sm); background: var(--bg); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+
+.mock-trace, .mock-order, .mock-board, .mock-xp, .mock-cert {
+  position: absolute; inset: 24px; margin: auto; max-width: 420px; height: max-content;
+  background: var(--bg); color: var(--ink); border-radius: var(--r-md); box-shadow: 0 0 0 1px var(--line), 0 12px 32px -16px color-mix(in oklab, var(--ink) 30%, transparent);
+  padding: 16px; font-size: 14px; line-height: 20px;
+}
+.mock-trace__row { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 8px 4px; border-top: 1px solid var(--line); font-family: var(--font-mono); }
+.mock-trace__head { border-top: 0; color: var(--muted); font-family: var(--font-text); font-size: 13px; }
+.mock-trace__row.is-on { background: color-mix(in oklab, var(--accent) 16%, transparent); border-radius: var(--r-sm); }
+
+.mock-order { display: grid; gap: 8px; }
+.mock-order__ln { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-sm); box-shadow: 0 0 0 1px var(--line); background: var(--surface); }
+.mock-order__ln i { font-style: normal; font-size: 13px; color: var(--muted); width: 16px; }
+.mock-order__ln code { font: 14px/20px var(--font-mono); white-space: pre; }
+.mock-order__ln.is-lift { transform: translateX(12px); box-shadow: 0 0 0 2px var(--accent), 0 10px 24px -12px color-mix(in oklab, var(--ink) 40%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover .mock-order__ln.is-lift { transform: translateX(0); transition: transform 320ms cubic-bezier(.2,.7,.2,1); }
+}
+
+.mock-cert { display: grid; gap: 6px; padding: 24px; text-align: left; box-shadow: 0 0 0 1px var(--line), inset 0 0 0 6px var(--surface); }
+.mock-cert__k { font-size: 13px; color: var(--muted); }
+.mock-cert__t { font-family: var(--font-display); font-size: 28px; line-height: 32px; letter-spacing: var(--display-tracking); }
+.mock-cert__m { color: var(--ink); }
+.mock-cert__id { font: 13px/20px var(--font-mono); color: var(--muted); }
+
+.mock-board__head, .mock-board__row, .mock-xp__row { display: flex; align-items: center; gap: 12px; padding: 8px 4px; }
+.mock-board__head { color: var(--muted); font-size: 13px; justify-content: space-between; }
+.mock-board__row { border-top: 1px solid var(--line); }
+.mock-board__row i { font-style: normal; width: 20px; color: var(--muted); font-family: var(--font-mono); }
+.mock-board__row span { flex: 1; }
+.mock-board__row b, .mock-xp__row b { font: 500 14px/20px var(--font-mono); }
+.mock-board__row.is-me { background: color-mix(in oklab, var(--accent) 16%, transparent); border-radius: var(--r-sm); }
+.mock-xp__row { justify-content: space-between; border-top: 1px solid var(--line); }
+.mock-xp__row:first-child { border-top: 0; }
+.mock-xp__row.is-muted { color: var(--muted); }
+.mock-xp__bar { height: 6px; margin: 12px 4px 4px; border-radius: 99px; background: var(--surface); overflow: hidden; }
+.mock-xp__bar i { display: block; height: 100%; width: calc(var(--k) * 100%); background: var(--accent); border-radius: inherit; }
+
+.mock-marquee { margin-top: var(--s-7); }
+.mock-theme { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+
+/* a peek frame holding code windows instead of photographs */
+.mock-peek { position: relative; display: grid; place-items: center; padding: var(--s-6); border-radius: var(--r-lg); background: var(--ground-bg, var(--surface)); }
+.mock-peek__pane { width: min(100%, 460px); }
+.mock-peek__pane[hidden] { display: none; }
+.mock-peek .ui-code { width: 100%; }
+
+/* the statement moment: the type set large, three facts under it */
+.mock-statement { max-width: none; }
+.mock-statement .mo-lt__type { font-size: clamp(56px, 8.4vw, 136px); line-height: .98; letter-spacing: var(--display-tracking-xl); }
+.mock-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); margin: var(--s-8) 0 0; }
+.mock-facts div { border-top: 1px solid var(--line); padding-top: var(--s-4); }
+.mock-facts dt { font-family: var(--font-display); font-size: var(--t-h3, 28px); line-height: 1.15; }
+.mock-facts dd { margin: var(--s-2) 0 0; color: var(--ink); max-width: 34ch; }
+@media (max-width: 1023px) { .mock-facts { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); } }
+
+table.mock-trace { border-collapse: collapse; width: calc(100% - 48px); font-family: var(--font-mono); }
+table.mock-trace th { text-align: left; font: 500 13px/20px var(--font-text); color: var(--muted); padding: 8px; }
+table.mock-trace td { padding: 8px; border-top: 1px solid var(--line); }
+table.mock-trace tr.is-on td { background: color-mix(in oklab, var(--accent) 16%, transparent); }
+
+.mock-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--s-5) 0 0; padding: 0; list-style: none; }
+.mock-kinds li { padding: 6px 12px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; }
+.mock-quiz { width: min(100%, 460px); background: var(--bg); color: var(--ink); border-radius: var(--r-md); padding: var(--s-5); box-shadow: 0 0 0 1px var(--line), 0 12px 32px -16px color-mix(in oklab, var(--ink) 30%, transparent); }
+.mock-quiz__q { margin: 0 0 var(--s-4); font-size: 16px; }
+.mock-quiz .mock-order { position: static; inset: auto; max-width: none; box-shadow: none; padding: 0; background: none; margin: 0; list-style: none; height: auto; }
+.mock-quiz__foot { display: flex; justify-content: space-between; margin: var(--s-4) 0 0; font-size: 13px; color: var(--muted); }
+.mock-stack { gap: var(--s-4); align-content: center; }
+.mock-stack .mock-board, .mock-stack .mock-cert { position: static; inset: auto; width: min(100%, 440px); }
+
+/* a wide product frame holding three small windows side by side (stacked below 1024) */
+.mock-dash { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); align-items: center; padding: var(--s-6); margin-top: var(--s-6); border-radius: var(--r-lg); background: var(--ground-bg, var(--surface)); min-height: 340px; }
+.mock-dash > * { position: static; inset: auto; width: auto; max-width: none; }
+@media (max-width: 1023px) { .mock-dash { grid-template-columns: minmax(0, 1fr); padding: var(--s-5); } .mock-dash > .mock-cert { display: none; } }
+@media (max-width: 639px) { .mock-dash > .mock-xp { display: none; } .mock-dash { min-height: 0; } }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* text inside the product pictures stays readable (WCAG AA) on the lit grounds */
+.ui-stat__axis { color: var(--u-ink); }
+/* the hero's product windows are opaque and take the page's own text tokens, so their text holds AA on any lit ground */
+.hero .ui { --u-bg: var(--bg); --u-ink: var(--ink); --u-muted: var(--muted); --u-soft: var(--muted); --u-fill: var(--surface); --u-fill-2: var(--surface); --u-line: var(--line); background-color: var(--bg); color: var(--ink); }
+.hero .ui .ui-code__lang { color: var(--ink); background: var(--surface); }
+
+/* the kit notify time stamp reads at AA on light cards */
+.ui-note__title time { color: var(--muted); }

@@ -1,5 +1,22 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-13 R1 redo, three directions
+
+Run by Claude Code (Opus 5.5) on branch `2.0`, Windows, Node 26, installed Google Chrome. The pages were served from `docs/design/mockups/` by `python -m http.server` on 127.0.0.1. Kit checks are the taste-skill 2.5.1 scripts (headless Chrome, WebGL on the CPU). Scope: the seven static mockups only (index, Direction 1 to 3 Home and Lab), not production routes.
+
+| Executed check | Result |
+|---|---|
+| `copy-lint.mjs --kind software` on the three Homes | 0 FAIL each; 1 WARN each (`copy-stat-strip`, kept: the facts row is the page's one figure strip). |
+| `layout/check.mjs` at 1440x900, 1024x768, 820x1180, 768x1024, 390x844 | 0 findings on all three Homes. |
+| `gate.mjs` (checker at 1440 and 390, the 320 walk, copy-lint) | `GATE: PASS` on all three Homes. One waiver (`one-section` on the close button of D2 and D3: the starter's own `btn--xl btn--wide` close read as a band under the dealt tonal button look). |
+| `consistency.mjs` at all five widths (beyond the gate) | D1 2 FAIL, D2 13 FAIL, D3 6 FAIL, all at 1024 and below or in kit parts: the iris and line-carries-colour covers sit 9 to 10px under a ground change (820, 768), the counter-rolls digit strips count as cut text, a pinned moment leaves a 661px gap at 1024x768, the D2 Lab section has 627 to 657px of air at 820, the D2 and D3 close button as above, a letters-assemble scroll reveal at 1024. |
+| `perf.mjs` on the three Homes, 1440 and 390 | PASS: 234.6 to 244.3 KiB transferred, 80.2 to 83.2 KiB gzip of JavaScript (the whole kit), one live WebGL context, layout shift 0.001 to 0.064, no long tasks with WebGL off. Before the re-deal, D3's `painterly-landscape` effect failed with a broken request for `url(#g)`. |
+| axe 4.14 (WCAG 2.0 and 2.1 A and AA) via `docs/design/mockups/tools/a11y.mjs`: 7 pages x dark and light x 1440x900 and 390x844 with reduced motion, 28 loads | 0 violations, 0px horizontal overflow, 0 script errors on all 28. The first runs found nested interactive frames, low-contrast text inside the hero windows and in the Lab's code colours, a missing role for the counter-rolls figures and a 454 to 658px phone overflow in two Labs; all were fixed before the final run. |
+| Lab behaviour, Direction 1, 1440x900 (`playwright-cli`) | Python ready 2,153ms after load. The starter Fix it prints 15 and fails "Expected 30, got 15"; the fixed code prints 30 and passes all 3 tests; the progress count moved from 2 to 3 of 7; `while True: pass` was stopped by the watchdog after 5,016ms. |
+| Lab pass in all three directions, dark and light | "Task done" with the fixed code in all 6 runs; screenshots in `docs/design/screenshots/`. |
+| `pnpm test` | 118 files, 990 tests passed. |
+| Not run | Screen readers, keyboard-only walkthrough beyond axe, Firefox and Safari, real phones, Lighthouse, hosted runs. The Labs fetch Pyodide and the fonts from CDNs. |
+
 ## Addendum, 2026-11-07 R1 design directions
 
 Run by Claude Code (Opus 5.5) on `feat/three-courses`, in the `latest-branches-display-cb8ebe` working copy. Windows, Node 26.13.0, `@playwright/test` 1.64.1 driving installed Google Chrome (`channel: "chrome"`, because the pinned Playwright Chromium build was not downloaded), `@axe-core/playwright` 4.14.0. The script was ad hoc (session scratchpad, not committed) and served `docs/design/` from a local static server. Scope: the seven static mockups in `docs/design/mockups/` only, not production routes.

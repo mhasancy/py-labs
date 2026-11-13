@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-radius="soft" data-buttons="tonal" data-direction="d2" data-default-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>for loop Lab, Python Foundations (Direction 2, Notebook)</title>
+<meta name="description" content="A Lab mockup: seven tasks for the for loop lesson as notebook cells, run in real CPython in the browser.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="shared/favicon.svg" type="image/svg+xml">
+<script src="shared/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<style>
+:root {
+  --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #5d6470;
+  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
+  --p-inv-bg: #0b0c0e; --p-inv-surface: #17181a; --p-inv-ink: #eef0f3; --p-inv-muted: #8e8f92;
+  --p-inv-accent: #eef0f3; --p-inv-accent-ink: #0b0c0e; --p-inv-action: #eef0f3; --p-inv-action-ink: #0b0c0e;
+  --font-display: "Geist", system-ui, sans-serif; --font-text: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500; --display-tracking: -0.035em; --display-tracking-xl: -0.045em;
+  --ok: #0f7a3d; --ok-ink: #ffffff; --bad: #b42318; --bad-ink: #ffffff;
+}
+html[data-theme="dark"] {
+  --p-bg: #0b0c0e; --p-surface: #17181a; --p-ink: #eef0f3; --p-muted: #9a9ca1;
+  --p-accent: #6aa8ff; --p-accent-ink: #0b0c0e; --p-action: #6aa8ff; --p-action-ink: #0b0c0e;
+  --ok: #5fd08a; --ok-ink: #0b0c0e; --bad: #ff8a80; --bad-ink: #0b0c0e;
+}
+</style>
+<link rel="stylesheet" href="shared/lab.css">
+<style>
+/* Direction 2 Lab: one calm column, like a notebook. The tasks are a stepper across the top; the editor is a cell
+   with its own run bar; output, tests and the result follow as cells. A margin column keeps the lesson's idea. */
+body { background: var(--bg); color: var(--ink); }
+:root { --code-bg: color-mix(in oklab, var(--surface) 20%, var(--bg)); }
+.top { border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 5; }
+.top__in { max-width: 1240px; margin: 0 auto; padding: 0 32px; height: 60px; display: flex; align-items: center; gap: 24px; }
+.top__logo { font: 600 18px/1 var(--font-display); letter-spacing: var(--display-tracking); color: var(--ink); text-decoration: none; }
+.top__crumb { font-size: 14px; color: var(--muted); }
+.top__crumb a { color: inherit; } .top__crumb a:hover { color: var(--ink); }
+.top__end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.top__theme { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; border-radius: var(--r-sm); }
+.top__theme:hover { color: var(--ink); }
+.steps { max-width: 1240px; margin: 0 auto; padding: 16px 32px 0; min-width: 0; overflow: hidden; }
+.steps .lab-tasks { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.steps .lab-task { grid-template-columns: minmax(0, 1fr); padding: 10px 0 0; min-height: 56px; border-radius: 0; box-shadow: inset 0 3px 0 var(--surface); background: none; align-content: start; }
+.steps .lab-task:hover { background: none; box-shadow: inset 0 3px 0 color-mix(in oklab, var(--accent) 40%, var(--surface)); }
+.steps .lab-task.is-done { box-shadow: inset 0 3px 0 var(--ok); }
+.steps .lab-task.is-on { box-shadow: inset 0 3px 0 var(--accent); background: none; }
+.steps .lab-task__dot { display: none; }
+.steps .lab-task__kind { color: var(--muted); }
+.steps .lab-task__title { font-size: 14px; }
+.page { max-width: 1240px; margin: 0 auto; padding: 32px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; }
+.doc { display: grid; gap: 20px; min-width: 0; }
+.doc__kind { margin: 0; font-size: 14px; color: var(--accent); font-weight: 500; }
+html[data-theme="dark"] .doc__kind { color: var(--accent); }
+.doc h1 { margin: 0; font: var(--display-weight) clamp(34px, 3vw, 52px)/1.04 var(--font-display); letter-spacing: var(--display-tracking-xl); }
+.doc__prompt { margin: 0; font-size: 18px; line-height: 1.6; max-width: 60ch; }
+.cell { border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--line); background: var(--bg); overflow: hidden; }
+.cell__bar { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+.cell__name { font: 14px var(--font-mono); color: var(--muted); margin-right: auto; }
+.cell .lab-ed { border-radius: 0; box-shadow: none; min-height: 280px; }
+.cell .lab-ed__keys { padding: 0 16px 12px; }
+.cell .lab-out { border-radius: 0; box-shadow: none; max-height: none; min-height: 96px; }
+.cell .btn { min-height: 40px; }
+.lab__ghost { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; border-radius: var(--r-sm); }
+.lab__ghost:hover { background: var(--surface); }
+.cell .btn[disabled] { opacity: .45; pointer-events: none; }
+.doc .lab-tests { display: flex; flex-wrap: wrap; gap: 8px; }
+.doc .lab-test { padding: 6px 12px 6px 8px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; }
+.margin { position: sticky; top: 92px; display: grid; gap: 16px; }
+.note { padding: 20px; border-radius: var(--r-lg); background: var(--surface); }
+.note h2 { margin: 0 0 8px; font: 500 14px/1.3 var(--font-text); color: var(--muted); }
+.note p { margin: 0 0 8px; font-size: 15px; line-height: 1.55; }
+.note code { font: 14px var(--font-mono); }
+.note__xp { display: flex; justify-content: space-between; font-size: 14px; }
+.lab-result { background: var(--bg); }
+.lab-result__title { font-family: var(--font-display); font-size: 20px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 1023px) { .page { grid-template-columns: minmax(0, 1fr); } .margin { position: static; grid-row: 2; } }
+@media (max-width: 767px) {
+  .top__in, .steps, .page { padding-left: 16px; padding-right: 16px; }
+  .top__crumb, .top__theme { display: none; }
+  .steps .lab-tasks { grid-auto-columns: 132px; overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top__in">
+    <a class="top__logo" href="d2-home.html">PyLabs</a>
+    <span class="top__crumb"><a href="d2-home.html#courses">Python Foundations</a> / <a href="d2-home.html#lesson">for loop</a> / Lab</span>
+    <div class="top__end">
+      <button class="top__theme" type="button" data-theme-toggle>Dark theme</button>
+      <a class="btn btn--secondary" href="d2-home.html#quizzes">Take the quiz</a>
+    </div>
+  </div>
+</header>
+<main data-lab data-phase="idle" aria-labelledby="task-title">
+  <nav class="steps" aria-label="Tasks in this Lab"><ol class="lab-tasks" data-task-list></ol></nav>
+  <div class="page">
+    <div class="doc">
+      <p class="doc__kind" data-task-kind>Fix it</p>
+      <h1 id="task-title" data-task-title>The even total</h1>
+      <p class="doc__prompt" data-task-prompt></p>
+      <div class="lab-predict" data-predict hidden><label for="guess">Your prediction</label><input id="guess" autocomplete="off" spellcheck="false"></div>
+      <div class="lab-trace" data-trace hidden><table><thead><tr><th scope="col">pass</th><th scope="col">n</th><th scope="col">total</th></tr></thead><tbody></tbody></table></div>
+      <div class="cell">
+        <div class="cell__bar">
+          <span class="cell__name">lab.py</span>
+          <button class="lab__ghost" type="button" data-hint aria-expanded="false" aria-controls="hint">Hint</button>
+          <button class="lab__ghost" type="button" data-reset>Reset</button>
+          <button class="btn btn--secondary" type="button" data-stop disabled>Stop</button>
+          <button class="btn btn--primary" type="button" data-run>Run</button>
+        </div>
+        <div data-editor></div>
+      </div>
+      <p class="lab-hint" id="hint" data-hint-text hidden></p>
+      <p class="lab-status" data-status role="status" aria-live="polite">Python is loading.</p>
+      <div class="cell">
+        <div class="cell__bar"><span class="cell__name">Output</span></div>
+        <pre class="lab-out" data-out tabindex="0" aria-label="Program output"></pre>
+      </div>
+      <ul class="lab-tests" data-tests aria-label="Tests"></ul>
+      <div class="lab-result" data-result hidden>
+        <span class="lab-result__icon" aria-hidden="true"><svg class="ic-pass" viewBox="0 0 24 24" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="ic-fail" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 7v6M12 17h.01"/></svg></span>
+        <span class="lab-result__title" data-result-title></span>
+        <p class="lab-result__detail" data-result-detail></p>
+        <button class="btn btn--secondary lab-result__next" type="button" data-next hidden>Next task</button>
+      </div>
+    </div>
+    <aside class="margin" aria-label="From the lesson">
+      <div class="note">
+        <h2>From the lesson</h2>
+        <p><code>for n in numbers:</code> runs the indented block once for each item.</p>
+        <p><code>n % 2</code> is the remainder after dividing by 2: 0 for even numbers.</p>
+      </div>
+      <div class="note">
+        <h2>This Lab</h2>
+        <p class="note__xp"><span><span data-progress>2 of 7</span> done</span><span>Practice, no XP</span></p>
+        <div class="lab-progress" aria-hidden="true"><i data-progress-bar></i></div>
+      </div>
+    </aside>
+  </div>
+</main>
+<script type="module" src="shared/lab.js"></script>
+</body>
+</html>

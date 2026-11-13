@@ -1,78 +1,105 @@
-# Three visual directions
+# R1 directions
 
-Built from the patterns in [moodboard.md](moodboard.md). All three use only the existing token families (`primary`, `success`, `warning`, `danger`, `highlight`, `info`) and neutrals from `src/app/globals.css`, the existing fonts (Inter and the Python docs mono stack) and the existing type, radius and shadow scales. None needs a new colour token. Each keeps the hard rules: reduced motion turns non-essential animation off, pointer effects only on fine pointers, no hover-only information, editor and terminal never change size or position, no Sparkles glyph, no em dash.
+Status: **three directions ready; owner pick pending.** Redone from the ground up on 2026-11-13 (the 2026-11-07 set, whose pick was Direction A Terminal Native, is in git history). Open them in [the gallery](mockups/index.html) (serve `docs/design/mockups` over http; the Labs need a network connection to load Python). Research: [moodboard.md](moodboard.md); sources and licences: [SOURCES.md](SOURCES.md); task list: [../R1_REDO_TASKS.md](../R1_REDO_TASKS.md); executed checks: [TESTING_EVIDENCE.md](../TESTING_EVIDENCE.md#addendum-2026-11-13-r1-redo-three-directions).
 
-Mockups (open [mockups/index.html](mockups/index.html) in a browser; each page has a theme toggle):
+## How they were made
 
-| Direction | Home | Lab |
-|---|---|---|
-| A. Terminal Native | [a-home.html](mockups/a-home.html) | [a-lab.html](mockups/a-lab.html) |
-| B. Field Notes | [b-home.html](mockups/b-home.html) | [b-lab.html](mockups/b-lab.html) |
-| C. Quest Board | [c-home.html](mockups/c-home.html) | [c-lab.html](mockups/c-lab.html) |
+- **Dealt, not picked.** Each direction's hero, palette, type pairing, nav, footer, close, button look, mark, lit ground, WebGL effect and two moments were dealt with the taste-skill 2.5.1 dealers (`layout/deal.mjs`, `start.mjs deal`, `moments.mjs pick`, `effects.mjs pick`), each with a history so the three differ. Three deals were overridden, each for a stated reason: Direction 2 took the second palette of its deal (the first was a second dark green beside Direction 1); Direction 1's `marquee-row` moment was dealt again (`iris-opens`) because the kit's own checker fails its clipped rail; Direction 3's `painterly-landscape` effect was dealt again (`grain-gradient`) because its script requests a broken `url(#g)`.
+- **Same facts everywhere.** Every word comes from the repository: three courses (24, 16 and 15 lessons, with their projects), seven Lab task kinds and six to eight tasks a lesson, nine quiz kinds marked on the server with keys hidden until finalization, XP from quizzes and exams only (Lab practice earns none), four-month seasons with a leaderboard per course, a certificate at 80% on a course's final, CPython 3.14 in the page. Names and numbers inside product windows (leaderboard rows, 1,875 XP) are sample UI, not claims.
+- **Working Labs.** Each direction's Lab runs real CPython 3.14 (Pyodide 314.0.5, the runner's version) in a disposable worker: one clean interpreter per run with one more warmed behind it, a 5-second watchdog, Stop, Reset, a hint, Ctrl+Enter, seven task kinds with real tests (prediction and trace-table tasks included). A pass says "Practice saved" and earns no XP, as the app's rule. The mockup has no app origin, cookies or accounts; production keeps the separate runner origin.
+- **Both themes.** Every page has a dark and a light set (`?theme=light|dark`, or the toggle in the footer or app bar).
 
-## A. Terminal Native
+## Direction 1: Run it
 
-The site feels like a well-made developer tool. Closest to today's identity (the `>` prompt heading, terminal window), pushed further.
+Forest green and lime, dark first. The site reads like a good developer tool: the hero is the Lab itself.
 
-- **Layout:** full-width bands on a dot grid. Hero is a split: headline left, live terminal right. Courses are three equal cards in a row joined by a drawn "pipeline" line. App pages use a left rail plus a content column. Lab is an IDE: task panel left, editor top right, terminal bottom right, status bar at the bottom.
-- **Type:** Inter for prose, mono for headings' prompt, labels, stats and kickers (`tracking-wider`, `text-2xs` uppercase). Headings `text-4xl` with `tracking-tight`, `>` prompt and blinking cursor (existing `PageHeader`).
-- **Motion personality:** crisp and fast. 120 to 200ms, ease-out, no overshoot. Text types or scrambles into place; things snap, they do not float.
-- **Token usage:** `primary` for actions, prompt and active rail item; `success` for terminal output, passed checks and the pass pulse; `danger` for errors and fail; `info` for course kind chips; `highlight` kept for concept terms only. Surfaces: `background` page, `card` panels, `popover` terminal, `muted` editor well.
-- **Catalogue effects:** split-text reveal (as typing), live terminal typing, glyph field, scroll-drawn course line, spotlight border on course cards, click ripple on buttons, stateful Run button, pass check draw and pulse, fail shake, number tickers, scroll-hide header, rows animate on the leaderboard. No tilt, no magnetic (too playful for this voice).
-- **Risk:** can feel cold or "for programmers already" to absolute beginners.
+| Part | Dealt |
+|---|---|
+| Hero | `collage`: headline left, the Lab window cut by its lit frame on the right, the tests card passing over it |
+| Palette | `forest-pale-lime`: ground #0f1f10, surface #162a17, ink #ffffff, muted #9aa39a, accent #c6f19d; light proposal: ground #f6f7f2, surface #eaede3, ink #0f1f10, muted #535f53, accent #2f6a12 |
+| Type | Outfit (display and text) with DM Mono |
+| Nav, buttons, mark | nav-cards, pill buttons, wordmark |
+| Effect | `silk-folds` behind the hero window |
+| Moments | `liquid-type` on the statement "Read it, run it, change it"; `iris-opens` on the quizzes section |
+| Close, footer | close-type, footer-dark |
+| Lab | three columns: task list, editor, output and tests; the editor never moves |
 
-## B. Field Notes
+Strengths: the most direct answer to "what is this": you see code, a run and passing tests in the first second. Risks: dark-first green is a strong brand move; the lime accent needs care on light (the light proposal swaps it for #2f6a12).
 
-A calm, editorial study space. Reading first, then doing. Lots of air, few colours.
+## Direction 2: Notebook
 
-- **Layout:** centred column, generous whitespace, wide margins with marginal notes. Hero is a single large statement with a small inline code sample, not a terminal. Courses are a vertical "syllabus" list with big numerals (01, 02, 03), each row showing its modules without needing hover. Lab stacks vertically on phones and becomes two columns on desktop: the brief reads like a notebook page on the left, editor and terminal stacked on the right.
-- **Type:** Inter only for prose and headings, large and tight (`text-4xl`, `font-semibold`, `tracking-tight`, `leading-snug`), `text-md` with `leading-relaxed` for lesson prose. Mono only inside code. Small caps labels with `tracking-wider`.
-- **Motion personality:** calm and scroll-led. 300 to 500ms, gentle ease-in-out. Content fades and rises by 8px as it enters; a progress line draws down the page; nothing reacts to the pointer except a soft spotlight on rows.
-- **Token usage:** mostly neutrals (`foreground`, `muted-foreground`, `border-subtle`); `primary` used sparingly for links and one action per screen; `highlight-subtle` as a marker-pen highlight behind key terms; `warning` for tips; `success` and `danger` only for results.
-- **Catalogue effects:** line-by-line split-text reveal, scroll progress line, sticky module list, reading progress bar, highlighted code line on scroll, pass check draw, fail shake, counter roll-up (quiet, no burst), rows animate on the leaderboard, spotlight on syllabus rows. No tilt, no magnetic, no sparks.
-- **Risk:** can feel too quiet for younger learners; motion is mostly on scroll, so the Lab has less "juice".
+Cool grey and cobalt, light first. Calm and editorial: a lesson is a notebook you run as you read.
 
-## C. Quest Board
+| Part | Dealt |
+|---|---|
+| Hero | `centred` (x.ai's hero): pill, centred headline, a lesson notebook window rising out of a lit frame |
+| Palette | `cool-grey-cobalt`: ground #eef0f3, surface #e2e5ea, ink #0b0c0e, muted #5d6470, accent #1f2de6; dark proposal: ground #0b0c0e, surface #17181a, ink #eef0f3, muted #9a9ca1, accent #6aa8ff |
+| Type | Geist with Geist Mono |
+| Nav, buttons, mark | nav-cards, tonal buttons, wordmark |
+| Effect | `fluted-glass` behind the hero window |
+| Moments | `counter-rolls` on "The Python courses in numbers" (55 lessons, 7 task kinds, 9 question kinds, 80%); `pinned-chapters` walking through one lesson in four steps |
+| Close, footer | close-type, footer-columns |
+| Lab | one column of cells under a seven-step stepper, a margin note from the lesson |
 
-Learning as a run of missions. Warm, game-like and tactile, without becoming childish.
+Strengths: the calmest for long reading; the lesson structure (one idea, two examples, three mistakes, a quiz) is the story. Risks: light-first changes today's dark default; cobalt sits near the "no violet" line: OKLCH hue 267 for the light accent and 257 for the dark one, both under the 270 limit.
 
-- **Layout:** bento grid. Hero is a large card with the headline, a level ring and a "today's mission" card beside it. Courses are three chunky cards shown as a path of islands with lock states and XP totals. Lab is a mission screen: mission header with practice status (zero verified XP), checkpoints row, editor and terminal side by side, result card under them.
-- **Type:** Inter `font-bold` headings, `text-4xl`; stats and XP in mono `text-2xl`. Rounded pills (`rounded-full`) for chips, `rounded-2xl` for big cards.
-- **Motion personality:** springy and responsive. Short springs with slight overshoot (a small overshoot then settle), press-down scale 0.97, pointer reactions on every primary surface. Celebrations are short (under 900ms) and never block input.
-- **Token usage:** `primary` actions; `highlight` for XP, levels and the season; `warning` for streaks and rewards; `success` for passed checkpoints; `danger` for failures; `info` for hints. Tints (`X-subtle`) fill chips and big cards' icon wells.
-- **Catalogue effects:** tilt and spotlight on course cards, magnetic primary buttons, click ripple, number ticker and counter roll-up, level ring fill with a small burst, toast stack for XP, checkpoints that tick in sequence, pass pulse, fail shake, leaderboard rows animate with own row pinned, season countdown bar.
-- **Risk:** heaviest motion budget; must prove the 45 KB Home budget and low-end mobile performance. Game styling can distract from reading if applied to lessons; keep lessons in a calmer variant.
+## Direction 3: Trail
 
-## Comparison
+Night blue and sky, dark first. Progress leads: the path, today's next step and the season.
 
-| | A. Terminal Native | B. Field Notes | C. Quest Board |
-|---|---|---|---|
-| Feel | developer tool | study notebook | game missions |
-| Motion budget | small | small | medium to large |
-| Pointer effects | spotlight, ripple | soft spotlight only | spotlight, tilt, magnetic, ripple |
-| Best for | confident teens and adults | self-directed readers | beginners who need momentum |
-| Change from today | small | medium | large |
+| Part | Dealt |
+|---|---|
+| Hero | `split`: headline left; right, today's next step, your season place and the task you left, on a lit frame |
+| Palette | `blue-black-cornflower`: ground #0a0d14, surface #131824, ink #e9edf3, muted #8891a1, accent #5ab9fc; light proposal: ground #e9edf3, surface #d7dbe1, ink #0a0d14, muted #4b505a, accent #0b5f99 |
+| Type | Manrope with JetBrains Mono |
+| Nav, buttons, mark | nav-cards, tonal buttons, the `stack` mark |
+| Effect | `grain-gradient` behind the hero windows |
+| Moments | `letters-assemble` on "Learn Python by doing it"; `line-carries-colour` into the seasons section |
+| Close, footer | close-type, footer-columns |
+| Lab | the seven tasks as stops on a trail, editor left, output and tests right, a fixed action bar |
 
-Recommendation: **A, Terminal Native**, for continuity with the existing app and a clear task/workspace boundary. Choose B if reading comfort is the priority; choose C if progress and missions should lead the experience. This is a recommendation, not an owner decision.
+Strengths: the signed-in "today" layer the owner asked for in the first R1 is the hero; seasons and certificates get room. Risks: the most game-like of the three; it must not suggest that Lab practice earns XP (the copy says it does not).
+
+## Mapping onto the app's tokens
+
+All three keep the app's token names (`docs/DESIGN_SYSTEM.md`); adopting one changes values in `src/app/globals.css` only, in both themes, with the owner's approval.
+
+| App token | Direction value |
+|---|---|
+| `background` | the palette's ground |
+| `muted`, `card`, `popover` | the palette's surface (`card` and `popover` may stay a step apart, decided in R2) |
+| `foreground`, `muted-foreground` | ink, muted (every muted text in the mockups is 4.5:1 or more; body text 7:1 on the Home pages) |
+| `primary` (solid and text) | the accent, per theme |
+| `success`, `danger` | the Lab's pass and fail colours in each Lab file (`--ok`, `--bad`) |
+| `warning`, `info` | not designed in R1; R2 sets them in the chosen palette |
+| `highlight` | today violet (#7c3aed / #a78bfa); the taste rules forbid violet, so R2 replaces it inside the chosen palette (owner decision) |
+| `--syn-*` code colours | kept as Catppuccin Latte and Mocha; the Lab lifts comments and, in light, numbers and keywords toward the code ink so they reach 4.5:1 |
+| Fonts | each direction replaces Inter (the kit's rules exclude Inter); production self-hosts the two families |
+
+## How each direction carries every later phase
+
+The three share one information architecture, so the pick changes the look, not the plan.
+
+| Phase | What the pick decides |
+|---|---|
+| R2 motion tokens and primitives | the motion language: D1 crisp and quick (pill press, check draw), D2 soft (fades, rolling figures), D3 travelling (trail, line carrying colour). Durations, easing and the reduced-motion rest state come from the kit's motion layer used here. |
+| R3 and P4 shell | the nav type (nav-cards in all three), the footer type, the app bar of the Lab (D1 IDE bar, D2 notebook bar, D3 progress bar). |
+| R4 Tier 1 pages | Home is shown; course and module pages reuse the course rows and the path or curriculum visual; the lesson page uses the D2 notebook cells or the D1/D3 code windows; the Lab is shown working; quiz pages use the order-lines card and the nine kinds; exams and the final reuse the quiz screen; leaderboard and dashboard reuse the season stat and the notification list. |
+| X5 XP and seasons UI | the season stat card, the "Third this season" notification, the level row and the certificate card are the X5 starting points; XP counts roll (D2 counter-rolls) or step (D1, D3). |
+| P6, P7, P8 to P10 content | the Lab mockup already handles all seven task kinds (prediction and trace inputs included); quiz kinds show the order-lines case. |
+| R5, R6 Tier 2 and 3 | tokens and type only; nothing in the directions needs page-specific styles there. |
+| R7 verification | the same tools: the kit's checker and gate, axe in both themes, keyboard, reduced motion, phone. |
+
+## Technology recommendation (for R2, owner decision)
+
+- **Motion for React** (`LazyMotion` with `m`, about 5 kB to start) for presses, the Lab's pass and fail, layout changes and the quiz order-lines drag with its keyboard path; `MotionConfig reducedMotion="user"`.
+- **GSAP with ScrollTrigger**, loaded only on Home, for the one or two scroll moments; nowhere in the app shell.
+- **The WebGL ground** as a lazy client island with its still fallback, at most one context on Home.
+- **No three.js for now.** None of the pages has a subject with real depth; a 3D scene would be decoration and would break the Home budget (45 KB gzip of animation JavaScript, REDESIGN_PLAN section 5). Revisit for a certificate or season moment if one is ever asked for.
+- The mockups load the whole kit: about 80 to 83 KB gzip of JavaScript per Home page (measured by `perf.mjs`). That is not the production number; R2 measures the real islands against the budget.
 
 ## Review and acceptance
 
-Owner selection, 2026-11-07: **A, Terminal Native, with a signed-in "today" layer taken from C.** Owner's words: "when not logged in Terminal Native and logged in terminal native but with todays mission etc what can help user to remind". This choice approves a visual direction only; it does not approve proposed XP values, placements, course counts, motion tokens or R2 implementation.
-
-- **Guests:** [a-home.html](mockups/a-home.html) as the Home direction. Its sample progress bar and "you" leaderboard row are signed-in elements and must be dropped from the guest page in R2.
-- **Signed-in learners:** [a-home-signed-in.html](mockups/a-home-signed-in.html) ([dark](screenshots/a-home-signed-in-dark.jpg), [light](screenshots/a-home-signed-in-light.jpg), [mobile](screenshots/a-home-signed-in-mobile.jpg)). Same A tokens, type and motion. The hero becomes "Welcome back" with a **today's mission** card (borrowed from C) and a `pylabs today` terminal panel listing reminders. C's tilt, magnetic buttons, level ring and bursts are not adopted.
-- **Reminders use only data the app already has:** streak with an at-risk state when there is no activity today, daily goal progress (`users.daily_goal`, default 2 lessons), due review cards (`reviewStats`), the next lesson (as on `/dashboard`), the latest verified quiz result, and unread notifications. Proposed mission order: an unfinished lesson first, then the module Lab once it unlocks, then due reviews when no lesson remains.
-- **Not proposed:** email, push or scheduled reminders. None exist today, and each would need new infrastructure, consent and privacy-policy changes. Decide separately if wanted.
-
-The toolbar switches themes and enables a reduced-motion preview. Run, failure simulation, Reset, hints and Home/Lab links work. Other navigation targets announce that they are outside this prototype. Example code is read-only. No learner Python runs, no account is created, no progress is saved and no XP is awarded. Visible progress, rank, season and curriculum quantities are sample/proposed data.
-
-The prototypes are static research artifacts, not production components. Their proposed effects and motion variables must be reconciled with the kit/effects catalog in R2. Existing `src/app/globals.css` is unchanged. Do not paste these full pages into Next routes. Scripts are external and the mockup CSP permits only same-origin scripts with no eval; production nonce compatibility, bundle size, Lighthouse and actual runner behavior still require production integration evidence.
-
-| Direction | Home screenshot | Lab screenshot |
-|---|---|---|
-| A | [Dark](screenshots/a-home-dark.jpg), [light](screenshots/a-home-light.jpg) | [Pass](screenshots/a-lab-pass.jpg), [fail](screenshots/a-lab-fail.jpg) |
-| B | [Dark](screenshots/b-home-dark.jpg), [light](screenshots/b-home-light.jpg) | [Pass](screenshots/b-lab-pass.jpg), [fail](screenshots/b-lab-fail.jpg) |
-| C | [Dark](screenshots/c-home-dark.jpg), [light](screenshots/c-home-light.jpg) | [Pass](screenshots/c-lab-pass.jpg), [fail](screenshots/c-lab-fail.jpg) |
-
-Executed checks belong in [TESTING_EVIDENCE.md](../TESTING_EVIDENCE.md#addendum-2026-11-07-r1-design-directions), not this acceptance record.
-
+- [ ] Owner picks one direction (or asks for a mix, named part by part).
+- [ ] Owner approves the palette, both themes, and the two font families of the pick.
+- [ ] Owner decides the `highlight` replacement and the dark or light default.
