@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-13: R1 pick, Run it, in an award-level cut
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
+- **Goal:** Owner picked Direction 1, Run it, asked to add "The Python courses in numbers", and asked for a visually stunning, deeply interactive page with micro-animations and smooth scroll transitions, using GSAP, three.js or Motion as needed.
+- **Files changed:** Added `docs/design/mockups/run-it.html`, `shared/run-it.css`, `shared/run-it.js`, `vendor/` (GSAP 3.15.0 with ScrollTrigger, SplitText and Flip, three.js r180, Lenis 1.3.11, pinned, with `MANIFEST.md` hashes and licences), nine `screenshots/run-it-*.jpg`. Edited `shared/lab.css` (light string colour), `tools/a11y.mjs` (page list from `R1_PAGES`, Run it included), `mockups/index.html` (the pick first), `directions.md` (the pick, the cut, weights, production advice), `SOURCES.md`, `docs/REDESIGN_PLAN.md` (pick ticked, approvals open), `docs/R1_REDO_TASKS.md`, `docs/BRANCH_2_0_TASKS.md`.
+- **Rationale:** The kit's taste rules forbid scroll reveals, pinning, smooth scroll and scroll-linked motion, which is what the owner asked for twice; this cut keeps the kit's palette, type and facts but uses GSAP scroll scenes, Lenis and a three.js glyph sea, each with a rest state for reduced motion and a "Pause motion" control. Libraries are vendored rather than loaded from a CDN so the versions cannot drift.
+- **Risks:** 251 KiB gzip of JavaScript against a 45 KB Home budget (three.js about 180 KiB); production should redraw the shader with bare WebGL and load GSAP and Lenis after first paint. Smooth scroll and pinned sections need real-device testing for keyboard, screen reader and touch behaviour; only axe and headless Chrome were run. The palette, fonts and default theme still need approval.
+- **Rollback:** `git revert` this commit; the three directions and the kit-gated Run it Home stay.
+- **Evidence:** [Run it, the award-level cut](TESTING_EVIDENCE.md#addendum-2026-11-13-r1-run-it-the-award-level-cut).
+
 ## 2026-11-13: R1 redone from the ground up (three directions with working Labs)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.

@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-13 R1 Run it, the award-level cut
+
+Run by Claude Code (Opus 5.5) on branch `2.0`, Windows, installed Google Chrome, `docs/design/mockups/` served by `python -m http.server` on 127.0.0.1. Scope: `run-it.html` only (a static mockup, not a production route).
+
+| Executed check | Result |
+|---|---|
+| Load at 1440x900 with `playwright-cli` | No console messages or errors. three.js glyph sea started (one WebGL context); the course section pinned; the Lab story mode on; Lenis active. |
+| Interactions (scripted in the page) | Run Python here: CPython ready and finished in 2,881ms on the first run, printing the four expected lines. Quiz: the shuffled order was marked wrong, the correct order right. Season: passing the exam took you from 1,875 to 1,995 XP and from third to second place. Lab story at step 4: output 30, chip "Practice saved", the new digit exactly in the line. |
+| axe 4.14 via `tools/a11y.mjs` (`R1_PAGES=run-it`): dark and light, 1440x900 without and 390x844 with reduced motion | 0 violations, 0px horizontal overflow, 0 script errors on all four, after fixes found in earlier runs: a prohibited `aria-label` on the output `pre` (now `role="log"`), dimmed statement words and inactive steps below contrast (words now dim to 50%, 3.12:1 for the large text; steps keep full-strength muted text), a light-theme string colour in the editor, and 13 to 75px of horizontal overflow from flying tiles and the course track (sections now clip sideways overflow). |
+| Kit `perf.mjs`, 1440 and 390 | 334.2 KiB transferred, 251.1 KiB gzip of JavaScript (WARN: 895 KiB parsed), one WebGL context, 40 to 43 ms blocking time with WebGL off, layout shift 0.002 to 0.008. |
+| Not run | The taste-skill gate (this cut breaks its scroll and motion rules on purpose), screen readers, Firefox and Safari, real phones and GPUs (WebGL ran on SwiftShader), Lighthouse. |
+
 ## Addendum, 2026-11-13 R1 redo, three directions
 
 Run by Claude Code (Opus 5.5) on branch `2.0`, Windows, Node 26, installed Google Chrome. The pages were served from `docs/design/mockups/` by `python -m http.server` on 127.0.0.1. Kit checks are the taste-skill 2.5.1 scripts (headless Chrome, WebGL on the CPU). Scope: the seven static mockups only (index, Direction 1 to 3 Home and Lab), not production routes.

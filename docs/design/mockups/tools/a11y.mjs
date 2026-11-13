@@ -6,7 +6,7 @@ import { chromium } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 
 const BASE = process.env.R1_BASE || 'http://127.0.0.1:8731/';
-const pages = ['d1-home', 'd1-lab', 'd2-home', 'd2-lab', 'd3-home', 'd3-lab', 'index'];
+const pages = (process.env.R1_PAGES || 'run-it,d1-home,d1-lab,d2-home,d2-lab,d3-home,d3-lab,index').split(',');
 const browser = await chromium.launch({ channel: 'chrome' });
 let total = 0;
 for (const name of pages) {

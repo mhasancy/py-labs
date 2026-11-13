@@ -72,7 +72,7 @@ Navigation: top level Courses, Lab, Quiz, Leaderboard, Playground; secondary men
   - [x] [Moodboard with attributed screenshots](design/moodboard.md) (public sources, captured with playwright-cli).
   - [x] [Source and licence log](design/SOURCES.md); no third-party components installed in the app.
   - [x] [Three directions](design/directions.md) (Run it, Notebook, Trail), dealt with the taste-skill kit, each with a clickable Home and a working lesson Lab that runs real CPython, both themes, in [the gallery](design/mockups/index.html).
-  - [ ] Owner pick (with the palette, fonts, `highlight` replacement and default theme of the pick).
+  - [x] Owner pick 2026-11-13: **Run it**, in an award-level cut with smooth scroll, scroll scenes and a three.js hero ([run-it.html](design/mockups/run-it.html)). Still to approve: its palette and fonts, the `highlight` replacement, the default theme and the Home JavaScript budget (directions.md).
   - Session tasks and limitations: [R1_REDO_TASKS.md](R1_REDO_TASKS.md).
 - [ ] **R2 Foundations of the system.** Motion tokens, shared interaction primitives (spotlight card, magnetic button, ripple, counter, reveal), reduced-motion handling, tests for the primitives.
 - [ ] **R3 Shell.** Navigation, footer, page transition, layout grid.

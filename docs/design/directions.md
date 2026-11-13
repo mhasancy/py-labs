@@ -1,6 +1,29 @@
 # R1 directions
 
-Status: **three directions ready; owner pick pending.** Redone from the ground up on 2026-11-13 (the 2026-11-07 set, whose pick was Direction A Terminal Native, is in git history). Open them in [the gallery](mockups/index.html) (serve `docs/design/mockups` over http; the Labs need a network connection to load Python). Research: [moodboard.md](moodboard.md); sources and licences: [SOURCES.md](SOURCES.md); task list: [../R1_REDO_TASKS.md](../R1_REDO_TASKS.md); executed checks: [TESTING_EVIDENCE.md](../TESTING_EVIDENCE.md#addendum-2026-11-13-r1-redo-three-directions).
+Status: **owner picked Direction 1, Run it (2026-11-13),** and asked for an award-level cut of it with "The Python courses in numbers" added. That cut is [run-it.html](mockups/run-it.html); it is the design R2 to R7 build from. The palette, fonts, `highlight` replacement and default theme still need the owner's approval (Review and acceptance, below).
+
+## Run it, the award-level cut
+
+The kit-gated Home ([d1-home.html](mockups/d1-home.html)) stays as the baseline. The kit's own taste rules forbid scroll reveals, pinned sections, smooth scroll and scroll-linked motion, which is why it read as calm rather than striking; the owner's brief overrides those rules for this cut. Same palette, type, facts and Lab.
+
+| Section | What happens | Built with |
+|---|---|---|
+| Hero | A sea of Python glyphs (about 10,800 points, one per character) waves behind the words and ripples where the pointer points; the camera flies into it as you scroll. The headline rises letter by letter. The Lab window solves the Fix it task on its own three times, then rests; hovering replays it. | three.js points with a custom shader, GSAP SplitText, a GSAP timeline |
+| The Python courses in numbers | 55, 7, 9 and 80% count up; 55 lesson tiles fly in and settle into one row as you scroll | GSAP ScrollTrigger scrub |
+| Three courses, one path | The section pins and the three course cards travel sideways while a rail fills; each card's code window settles in; the card border follows the pointer | ScrollTrigger pin with a horizontal track, `containerAnimation` |
+| Statement | The lime ground opens from a rounded inset to the full width; the words light up as you read | ScrollTrigger scrub, clip-path, SplitText |
+| A Lab for every lesson | The window stays in view while four steps pass: the bug line turns red, its 1 rolls to 0, Run ripples, 30 prints, the tests tick, "Practice saved" | sticky stage, step triggers, one GSAP timeline |
+| Run Python here | A real editor runs real CPython 3.14 in a disposable worker; Python loads on the first Run only | Pyodide 314.0.5, `shared/py-worker.js` |
+| Quiz | An order-the-lines question you can solve by dragging or with the arrow buttons; lines make room as you drag; wrong and right answers are shown on the lines | GSAP Flip, pointer events |
+| Seasons | Pass the loops exam: your XP counts up by 120, the level bar fills, and your row climbs past Lukas to second; the certificate tilts to the pointer and draws its seal | GSAP Flip, quickTo |
+| Close | "Start lesson one" fills with lime as you arrive | ScrollTrigger scrub on a text gradient |
+| Everywhere | Smooth scroll, a scroll progress line, a nav that frosts after the hero, buttons that lean toward the pointer and press, underlines that draw | Lenis, GSAP quickTo, CSS |
+
+Rest states: with `prefers-reduced-motion`, or after "Pause motion" in the footer, there is no smooth scroll, nothing pins or scrubs, the glyph sea is drawn once, the counters and windows show their final state, and every interaction still works. The pointer effects run only on fine pointers. Touch and keyboard paths: the quiz has arrow buttons and arrow-key moves; the editor runs with Ctrl and Enter.
+
+Weight (kit `perf.mjs`, 1440 and 390): 334 KiB transferred, 251 KiB gzip of JavaScript (three.js about 180 KiB of it; GSAP with ScrollTrigger, SplitText and Flip plus Lenis about 65 KiB), one WebGL context, 40 to 43 ms blocking time with WebGL off, layout shift 0.002 to 0.008. That is far over the 45 KB Home animation budget in REDESIGN_PLAN section 5. Recommendation for R2: keep the look and drop three.js (the shader is already hand-written; a bare WebGL setup is a few KiB), load GSAP and Lenis after the first paint on Home only, and decide whether the budget moves to about 70 KiB gzip (owner decision).
+
+## The three directions as first shown Redone from the ground up on 2026-11-13 (the 2026-11-07 set, whose pick was Direction A Terminal Native, is in git history). Open them in [the gallery](mockups/index.html) (serve `docs/design/mockups` over http; the Labs need a network connection to load Python). Research: [moodboard.md](moodboard.md); sources and licences: [SOURCES.md](SOURCES.md); task list: [../R1_REDO_TASKS.md](../R1_REDO_TASKS.md); executed checks: [TESTING_EVIDENCE.md](../TESTING_EVIDENCE.md#addendum-2026-11-13-r1-redo-three-directions).
 
 ## How they were made
 
@@ -95,11 +118,12 @@ The three share one information architecture, so the pick changes the look, not 
 - **Motion for React** (`LazyMotion` with `m`, about 5 kB to start) for presses, the Lab's pass and fail, layout changes and the quiz order-lines drag with its keyboard path; `MotionConfig reducedMotion="user"`.
 - **GSAP with ScrollTrigger**, loaded only on Home, for the one or two scroll moments; nowhere in the app shell.
 - **The WebGL ground** as a lazy client island with its still fallback, at most one context on Home.
-- **No three.js for now.** None of the pages has a subject with real depth; a 3D scene would be decoration and would break the Home budget (45 KB gzip of animation JavaScript, REDESIGN_PLAN section 5). Revisit for a certificate or season moment if one is ever asked for.
+- **three.js only as a prototype tool.** The award-level cut uses it for the glyph sea; production should draw the same shader with bare WebGL (see Run it, above), because three.js alone is about 180 KiB gzip against a 45 KB Home budget.
+- **Lenis smooth scroll on Home only**, off under reduced motion (REDESIGN_PLAN section 4 left this to the owner; the brief asks for smooth scroll).
 - The mockups load the whole kit: about 80 to 83 KB gzip of JavaScript per Home page (measured by `perf.mjs`). That is not the production number; R2 measures the real islands against the budget.
 
 ## Review and acceptance
 
-- [ ] Owner picks one direction (or asks for a mix, named part by part).
+- [x] Owner picks one direction: Run it (2026-11-13), in its award-level cut.
 - [ ] Owner approves the palette, both themes, and the two font families of the pick.
 - [ ] Owner decides the `highlight` replacement and the dark or light default.
