@@ -26,6 +26,18 @@ Hosted production and staging have only 0029 pending. `origin/main` (live code) 
 - [x] Fix any gap in a new commit.
 - [x] Run typecheck, lint and the affected tests; record results in TESTING_EVIDENCE.md and a log entry.
 
+## P2 renderer rewrite (owner request 2026-11-14)
+
+Owner chose to rewrite the lesson renderer from scratch on top of P3 instead of reverting P2 and P3. Same P2 rules: one renderer for every lesson, no answer key, solution, hint or expected output in client props or rendered payloads, reveals only through `revealLessonSecret` after sign-in.
+
+- [x] Map the current renderer, page, reveal hook and content contract.
+- [x] Write the new renderer as small section components under `src/components/lesson/`.
+- [x] Switch `src/app/lesson/[id]/page.tsx` to it and delete `enriched-lesson-view.tsx`.
+- [x] Tests: secret-free props for every lesson, reveal paths, page smoke, theme tokens.
+- [x] Run typecheck, lint, test, test:security, test:integration, coverage, docs:validate, build and bundle secret checks.
+- [x] Docs: AGENT_LOG entry, TESTING_EVIDENCE results.
+- [ ] Found, not in scope: e2e `coding practice runs Python ... without mastery XP` expects "Practice complete" but the exercise panel (`src/components/code.tsx`) shows "Checks passed! +7 XP earned!"; the test title and the 7 XP award also disagree with the AGENTS.md rule that practice earns no verified XP. Owner to decide which is right.
+
 ## Reimplemented, in order
 
 1. [ ] R1 research and directions: redone 2026-11-13 ([R1_REDO_TASKS.md](R1_REDO_TASKS.md)); owner picked Run it; its palette, fonts, `highlight`, default theme and Home budget await approval.
