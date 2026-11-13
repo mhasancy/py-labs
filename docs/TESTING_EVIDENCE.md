@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-14 P2 lesson renderer rewrite on branch 2.0
+
+Scope: local checks, a local `next build` and local Playwright runs. No Cloudflare build, Worker tests, a11y suite or hosted checks.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | No errors (after deleting stale generated `.next/dev/types`). |
+| `vp lint --max-warnings=0 src tests script` | Clean. Full `pnpm lint` also scans the untracked `.taste-skill/` directory, so it was not used. |
+| `pnpm test` | 120 files, 1001 tests passed. Includes `tests/theme-tokens.test.ts`. |
+| `pnpm test tests/lesson-body.test.tsx` | 4 passed: all 72 lessons server-render with exactly their sections; 1,219 authored secret strings (12+ characters) absent from the rendered HTML; a control proves the check finds code rendered into an editor; every reveal starts closed and every check-yourself question unanswered. |
+| `pnpm test:security` (now includes `tests/lesson-body.test.tsx`) | 23 files, 314 tests passed. |
+| `pnpm test:integration` | 15 files, 126 tests passed. |
+| `pnpm test:coverage:check` | Passed; all files 82.76% lines, password module 100% lines. |
+| `pnpm docs:validate` | Passed. |
+| `pnpm build`, then `pnpm verify:client-secrets` | Build passed; 1173 lesson secret strings absent from 64 shipped files. |
+| `pnpm verify` | Passed; 92 client component graphs do not bundle the curriculum or answer bank. |
+| `playwright test tests/e2e/learning.spec.ts tests/e2e/public.spec.ts` | Desktop: 28 of 29 passed, including "a lesson page carries the whole lesson without an account" and "lesson code samples become editors on the client". The run hit the 10-minute command limit during the mobile project, so mobile results are incomplete. |
+| `pnpm runner:assets`, then `playwright test tests/e2e/learning.spec.ts:314 --project=desktop` | Fails. Python runs and checks pass ("Indented correctly", "Checks passed! +7 XP earned!"), but the test waits for "Practice complete", which the exercise panel in `src/components/code.tsx` (unchanged) does not show. Before `pnpm runner:assets` the same test failed because no Pyodide assets were installed. A same-machine baseline on the previous commit could not be built (Turbopack rejects a `node_modules` junction in a worktree). |
+
 ## Addendum, 2026-11-13 P0 re-audit on branch 2.0
 
 Scope: local source search and local checks only. No browser suites, Cloudflare build or hosted database work.

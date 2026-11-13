@@ -13,7 +13,7 @@ import { LessonClient } from "@/components/lesson-client";
 import { NoteEditor } from "@/components/note-editor";
 import { PracticeSection } from "@/components/practice";
 import { SaveButton } from "@/components/save-button";
-import { EnrichedLessonView } from "@/components/enriched-lesson-view";
+import { LessonBody } from "@/components/lesson/lesson-body";
 import { LessonOutro } from "@/components/lesson-outro";
 import { Badge, ButtonLink } from "@/components/ui";
 import {
@@ -133,7 +133,7 @@ export default async function LessonPage({
         ) : null}
 
         <div className="mt-6">
-          <EnrichedLessonView
+          <LessonBody
             lesson={summary}
             enriched={lesson.enriched}
             signedIn={Boolean(user)}

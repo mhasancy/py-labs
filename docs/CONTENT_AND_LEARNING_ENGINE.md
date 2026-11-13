@@ -8,6 +8,10 @@ Interactive lesson pages save completion when a signed-in learner selects **Mark
 
 Migration `0029_drop_study_timers.sql` removes the timer tables. It leaves existing XP events, XP totals and lesson progress intact. The historical `lesson_timer` event name remains solely for award deduplication. Export timer tables before an approved rollout if they need to be retained. No hosted migration is part of source validation.
 
+## Lesson renderer
+
+Every lesson page renders through one component, `LessonBody` in `src/components/lesson/lesson-body.tsx`, fed the public lesson content (`enriched`). It shows only the sections the lesson has, in this order: concept, syntax, worked examples, pitfalls, real world, case study, guided labs, practice tasks, check yourself, takeaways, common questions, deep dive. The reading sections (`reading.tsx`) are server components. Only guided labs and practice tasks (`labs.tsx`) and the unscored check-yourself questions (`self-check.tsx`) run on the client. Hints, solutions, expected output and practice answers are never in the props. They are fetched by path through `revealLessonSecret` (`use-lesson-secrets.ts`) after sign-in, and the reveal allowlist never includes a scored quiz key. `tests/lesson-body.test.tsx` server-renders all 72 lessons and checks their sections and that no authored secret reaches the HTML.
+
 ## Assessments
 
 `src/actions/quiz-submit.ts` exposes authenticated `beginQuiz(scope, targetId)` and `submitQuiz({attemptId,selections})`. Each selection contains only `questionId` and `chosenOptionId`. Client scores, total counts, elapsed times and correctness flags are rejected.

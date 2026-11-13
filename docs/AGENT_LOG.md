@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-14: P2 lesson renderer rewritten from scratch
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
+- **Goal:** Owner asked to reimplement P2 from scratch on 2.0 and chose a new renderer on top of P3 over reverting P2 and P3.
+- **Files changed:** Added `src/components/lesson/` (`lesson-body.tsx` composer and section list, `reading.tsx` server sections, `labs.tsx` guided labs and practice tasks, `self-check.tsx`, `section.tsx`, `text.tsx`), moved `use-lesson-secrets.ts` there from `src/app/lesson/[id]/`, replaced `src/app/lesson/[id]/shared.tsx` with `text.tsx`, deleted `src/components/enriched-lesson-view.tsx`, pointed `src/app/lesson/[id]/page.tsx` at `LessonBody`. Added `tests/lesson-body.test.tsx` and listed it in `test:security`. Docs: `docs/CONTENT_AND_LEARNING_ENGINE.md` (renderer section), `docs/BRANCH_2_0_TASKS.md`.
+- **Rationale:** The old renderer was one 1,581-line client component that received the whole lesson as props. The new one is a server component: reading sections render to HTML on the server and only labs, tasks and the self-check are client islands, so far less lesson text travels as client props (not measured). Same data contract and reveal path, so the build-time secret split, `lesson-secrets.json` and `revealLessonSecret` are unchanged. Dropped content that was identical on every lesson or invented: the three-stage "concept stepper" with fixed text, the "Growth Mindset" and "Production Systems Context" notes, placeholder fallbacks such as "Mission-critical enterprise infrastructure", the fixed "Follow Python standards" advice, the per-lab "+N XP" chip (lesson labs award no XP) and duplicate copy buttons (`CodeCard` has its own). Pitfall code now uses the static `PythonCode` highlighter with `text-syn-*` instead of family colours, the self-check is a plain list of questions rather than tabs, and deep-dive parts are collapsed `<details>` at the end of the page.
+- **Risks:** Visual change on every lesson page; e2e visual baselines were not re-run. Only desktop Playwright completed; mobile layout and assistive-technology behaviour are unverified. Collapsed deep-dive parts are only found by in-page search in browsers that open `<details>` on find.
+- **Rollback:** `git revert` this commit; the previous renderer and its paths return.
+- **Evidence:** [P2 lesson renderer rewrite](TESTING_EVIDENCE.md#addendum-2026-11-14-p2-lesson-renderer-rewrite-on-branch-20).
+
 ## 2026-11-13: P0 re-audit on branch 2.0
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
