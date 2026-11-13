@@ -146,7 +146,11 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={theme === "dark" ? "dark" : undefined}
+      data-type="software"
+      data-radius="soft"
+      data-motion="on"
+      data-buttons="solid"
+      className={theme === "dark" ? "dark m-enter" : "m-enter"}
       style={{
         "--font-scale": String(initialScale),
         fontSize: `${Math.round(initialScale * 100)}%`,
@@ -154,6 +158,11 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
     >
       <head>
+        <meta name="page-type" content="software" />
+        <meta name="site-kind" content="software" />
+        <link rel="preload" href="/fonts/figtree-400.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/gabarito-500.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="/taste/motion/motion.css" />
         <script
           type="application/ld+json"
           nonce={nonce}
@@ -161,7 +170,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className="flex min-h-dvh flex-col antialiased dot-grid-bg"
+        className="flex min-h-dvh flex-col antialiased"
       >
         <Script
           id="pylabs-font-preferences"
@@ -222,6 +231,11 @@ export default async function RootLayout({
             currentName={user?.name ?? ""}
           />
         </FontSizeProvider>
+        <Script id="pylabs-hero-entrance" strategy="afterInteractive" nonce={nonce}>
+          {"setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)"}
+        </Script>
+        <Script src="/taste/motion/motion.js" type="module" strategy="afterInteractive" nonce={nonce} />
+        <Script src="/taste/moments/moments.js" type="module" strategy="afterInteractive" nonce={nonce} />
         {analyticsToken ? (
           <Script
             id="cf-web-analytics"

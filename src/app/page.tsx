@@ -12,7 +12,6 @@ import { Badge, ButtonLink, Card, Progress } from "@/components/ui";
 import { Logo } from "@/components/logo";
 import { SignupBenefits } from "@/components/signup-benefits";
 import { CreateIdBenefitsLink } from "@/components/create-id-benefits-link";
-import { CodeRain } from "@/components/code-rain";
 import { TerminalTyping } from "@/components/terminal-typing";
 import { TypewriterHeading } from "@/components/typewriter-heading";
 import { MODULES, STATS, LESSONS } from "@/content";
@@ -56,18 +55,10 @@ export default async function HomePage() {
   const pct = Math.round((completed / LESSONS.length) * 100);
 
   return (
-    <div className="space-y-14">
-      {/* ── Floating orbs from mahadi.net theme ── */}
-      <div className="orb orb-1" aria-hidden="true" />
-      <div className="orb orb-2" aria-hidden="true" />
-      <div className="orb orb-3" aria-hidden="true" />
-
-      {/* ── Hero section with code rain background ── */}
-      <section className="relative overflow-hidden rounded-2xl">
-        <div className="hero-aura -top-20 -left-20 h-80 w-80 bg-primary/25" />
-        <div className="hero-aura -bottom-20 -right-20 h-80 w-80 bg-violet-500/20" />
-        <div className="glass-card card-glow-top relative overflow-hidden rounded-2xl border border-primary/25 p-6 sm:p-8 lg:p-10 gradient-border-spin">
-          <CodeRain className="opacity-65 dark:opacity-75" />
+    <div className="home-page space-y-14">
+      {/* Stable course introduction and a complete Python example. */}
+      <section className="hero home-hero relative overflow-hidden rounded-2xl" data-enter>
+        <div className="home-hero-inner relative overflow-hidden rounded-2xl border border-border p-6 sm:p-8 lg:p-10">
 
           <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-stretch">
             {/* Left Column: Hero Copy & CTA Controls */}
@@ -141,15 +132,21 @@ export default async function HomePage() {
             </div>
 
             {/* Right Column: Code Terminal */}
-            <div className="relative w-full lg:col-span-5 slide-up slide-up-4 flex flex-col justify-stretch lg:pt-20">
+            <div className="home-terminal relative w-full lg:col-span-5 flex flex-col justify-center">
               <TerminalTyping />
             </div>
           </div>
         </div>
+        <div className="home-course-facts" data-moment="counter-rolls" aria-label="Course contents">
+          <span><strong role="img" data-count aria-label={String(STATS.modules)}>{STATS.modules}</strong> modules</span>
+          <span><strong role="img" data-count aria-label={String(STATS.lessons)}>{STATS.lessons}</strong> lessons</span>
+          <span><strong role="img" data-count aria-label={String(STATS.exercises)}>{STATS.exercises}</strong> exercises</span>
+        </div>
       </section>
 
-      {/* ── Highlights grid with staggered entrance + hover lift ── */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 stagger-grid">
+      {/* Course facts retain their existing order and destinations. */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 stagger-grid" aria-label="Course features">
+        <h2 className="sr-only">Course features</h2>
         {HIGHLIGHTS.map(({ icon: Icon, title, body }) => (
           <Card
             key={title}
@@ -158,7 +155,7 @@ export default async function HomePage() {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
               <Icon size={18} />
             </div>
-            <h2 className="text-md font-bold text-fg pt-1">{title}</h2>
+            <h3 className="text-md font-bold text-fg pt-1">{title}</h3>
             <p className="text-xs leading-relaxed text-muted-fg">{body}</p>
           </Card>
         ))}

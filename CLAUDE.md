@@ -57,6 +57,15 @@
 - Before any work, write the list of tasks you will do in a relevant .md and update it after each finished task (see AGENTS.md "Agent task list"); pass this rule to subagents.
 - Every session that changes files adds an entry to `docs/AGENT_LOG.md` (template inside) in the same change; results still go only to `docs/TESTING_EVIDENCE.md`.
 
+## Coding behaviour (merged from karpathy-guidelines)
+
+Only the parts not already covered above (honest reporting, task list, verification gates, AGENT_LOG).
+
+- State assumptions before coding. If a request has several readings, or something is unclear, name them and ask instead of picking silently.
+- Smallest code that solves the request: no unrequested features, no single-use abstractions, no configurability or error handling for impossible cases.
+- Surgical edits: every changed line must trace to the request. Do not tidy adjacent code, comments or formatting, and do not delete pre-existing dead code or comments — mention them. Remove only the imports/variables your own change orphaned.
+- Define a verifiable goal per task; for a bug, write a failing test first, then make it pass.
+
 <!-- rtk-instructions v2 -->
 # RTK (Rust Token Killer) - Token-Optimized Commands
 
