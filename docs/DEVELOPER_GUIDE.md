@@ -195,10 +195,7 @@ pnpm verify:bundle
 ## 6. Production Deployment to Cloudflare Workers
 
 1. **Verify Wrangler Configuration**: Inspect `wrangler.jsonc` bindings for `DB` (D1), `BUCKET` (R2), `ASSETS`, and environment variables.
-2. **Apply Outstanding Migrations**:
-   ```bash
-   pnpm db:migrate:d1
-   ```
+2. **Outstanding Migrations**: `pnpm deploy:cf` (step 4) applies them in the safe order: expand migrations before the Worker deploy, contract migrations such as `0029_drop_study_timers.sql` after it, with their dropped tables archived to `backups/` first. Do not run `pnpm db:migrate:d1` by hand while a contract migration is pending.
 3. **Deploy the Runner Worker** (installs and verifies the pinned Pyodide assets, builds, then deploys `runner/`):
    ```bash
    pnpm runner:deploy
