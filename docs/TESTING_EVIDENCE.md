@@ -1,5 +1,16 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-13 P0 re-audit on branch 2.0
+
+Scope: local source search and local checks only. No browser suites, Cloudflare build or hosted database work.
+
+- `git grep -i -E 'timer|study[_ -]?time'` over the tree, excluding docs and vendored assets: no live code reads `user_timer_records` or `user_lesson_timer_off`, and no timer action, hook, bar, banner, admin page or gate remains. Remaining hits are runner/output/debounce timers, the historical `lesson_timer` XP source name (documented in `src/lib/xp/service.ts`), migrations 0018/0028/0029, the 0029 test, Python lesson content and archived request logs.
+- Gaps found and fixed: the route manifest generator still listed the deleted `/admin/users/[id]/timers` page and "study timer" in the lesson description (regenerated `pylabs-routes.html` and `routes-manifest.html`, 63 to 62 routes); a "Dynamic Quiz Timer" test asserted only arithmetic for a quiz countdown that does not exist (removed; `tests/quiz-economy.test.ts` keeps the no-timer check); a stale "timer budgets" test name; two comments; `docs/XP_SEASONS_PLAN.md` listed `user_timer_records` without noting 0029 drops it.
+- `pnpm test` on `xp-contracts-and-rules`, `rate-budgets`, `lesson-xp`, `study-timer-removal`, `quiz-economy` and `deploy-migrations`: 6 files, 30 tests passed.
+- `pnpm typecheck`: no errors, after deleting the stale gitignored `.next/dev/types` that still referenced the removed timers page.
+- `pnpm lint --max-warnings=0`: fails; every finding is in the untracked `.taste-skill/` directory (11,209) or the committed R1 mockups under `docs/design/mockups/assets` (27). No findings in `src/`, `tests/`, `script/`, `scripts/` or `runner/`.
+- Not run: full `pnpm test`, security/integration suites, browser, e2e and Worker checks.
+
 ## Addendum, 2026-11-13 migration 0029 archive and deploy ordering
 
 Scope: hosted D1 reads/exports and local tests only. Nothing was applied to a hosted database and no Worker was deployed.

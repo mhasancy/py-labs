@@ -80,7 +80,8 @@ describe("lesson completion XP", () => {
     const bySource = () => Object.fromEntries((sqlite
       .prepare("SELECT source, SUM(amount) AS total FROM user_xp_events WHERE user_id = ? GROUP BY source")
       .all(testUser.id) as { source: string; total: number }[]).map((row) => [row.source, row.total]));
-    // The timer award, plus the ledger entry for the completion's +10 (F016).
+    // The completion award (historical `lesson_timer` source name), plus the
+    // ledger entry for the completion's +10 (F016).
     expect(bySource()).toEqual({ lesson_timer: awarded, lesson: 10 });
 
     const second = await learn.touchLesson("what-is-python", true);

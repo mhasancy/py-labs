@@ -23,7 +23,7 @@ afterAll(async () => {
   rmSync(directory, { recursive: true, force: true });
 });
 
-describe("admin/files/notifications/timer budgets", () => {
+describe("admin/files/notifications budgets", () => {
   it("admits then exhausts each new budget (fail-closed, distributed)", async () => {
     const cases = [
       { action: "admin", budget: 120 },

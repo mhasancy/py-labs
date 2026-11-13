@@ -620,7 +620,7 @@ tbody tr:hover {
         <h1>PyLabs • Routes, Rendering & Auth Architecture</h1>
         <p>
           <span>Cloudflare Workers (OpenNext v1.9)</span>
-          <span class="tag-badge mono">63 Discovered Routes</span>
+          <span class="tag-badge mono">62 Discovered Routes</span>
           <span class="tag-badge">Cross-Referenced with D1 Tail Telemetry</span>
         </p>
       </div>
@@ -643,12 +643,12 @@ tbody tr:hover {
 <div class="stats-grid">
   <div class="stat-card" style="--card-color: #6366f1;">
     <div class="stat-label">Total Routes</div>
-    <div class="stat-value mono">63</div>
+    <div class="stat-value mono">62</div>
     <div class="stat-sub">49 Pages, 10 APIs, 4 Static</div>
   </div>
   <div class="stat-card" style="--card-color: #3b82f6;">
     <div class="stat-label">Dynamic SSR</div>
-    <div class="stat-value mono">60</div>
+    <div class="stat-value mono">59</div>
     <div class="stat-sub">Request-time CSP nonce & layout</div>
   </div>
   <div class="stat-card" style="--card-color: #a855f7;">
@@ -658,7 +658,7 @@ tbody tr:hover {
   </div>
   <div class="stat-card" style="--card-color: #ef4444;">
     <div class="stat-label">Admin Only</div>
-    <div class="stat-value mono" style="color: #f87171;">11</div>
+    <div class="stat-value mono" style="color: #f87171;">10</div>
     <div class="stat-sub">requireAdmin() & exact email</div>
   </div>
   <div class="stat-card" style="--card-color: #f59e0b;">
@@ -673,7 +673,7 @@ tbody tr:hover {
   </div>
   <div class="stat-card" style="--card-color: #ec4899;">
     <div class="stat-label">CPU Limit Hotspots</div>
-    <div class="stat-value mono" style="color: #f472b6;">37</div>
+    <div class="stat-value mono" style="color: #f472b6;">36</div>
     <div class="stat-sub">Observed CPU kills in tail logs</div>
   </div>
 </div>
@@ -736,7 +736,7 @@ tbody tr:hover {
     </select>
     <select class="select-filter" id="authFilter" onchange="applyFilters()">
       <option value="">All Auth Requirements</option>
-      <option value="Admin">Admin Only (11)</option>
+      <option value="Admin">Admin Only (10)</option>
       <option value="Learner">Signed-in Learner (15)</option>
       <option value="Guest">Guest Only (3)</option>
       <option value="Public">Public / Optional (30)</option>
@@ -744,13 +744,13 @@ tbody tr:hover {
     </select>
     <select class="select-filter" id="renderFilter" onchange="applyFilters()">
       <option value="">All Rendering Modes</option>
-      <option value="Dynamic">Dynamic SSR (60)</option>
+      <option value="Dynamic">Dynamic SSR (59)</option>
       <option value="Static">Static / Precompiled (4)</option>
       <option value="Cached">Public Cached (6)</option>
     </select>
     <select class="select-filter" id="bindingFilter" onchange="applyFilters()">
       <option value="">All Cloudflare Bindings</option>
-      <option value="DB">Requires D1 DB (48)</option>
+      <option value="DB">Requires D1 DB (47)</option>
       <option value="R2">Requires R2 BUCKET (10)</option>
       <option value="Turnstile">Uses Turnstile Bot Defense</option>
       <option value="Runner">Uses Python Runner Iframe</option>
@@ -758,14 +758,14 @@ tbody tr:hover {
   </div>
 
   <div class="chips-row">
-    <div class="chip active" onclick="setQuickChip('all', this)">All Routes (63)</div>
-    <div class="chip" onclick="setQuickChip('admin', this)">Admin Only (11)</div>
+    <div class="chip active" onclick="setQuickChip('all', this)">All Routes (62)</div>
+    <div class="chip" onclick="setQuickChip('admin', this)">Admin Only (10)</div>
     <div class="chip" onclick="setQuickChip('learner', this)">Signed-in Learners (15)</div>
     <div class="chip" onclick="setQuickChip('guest', this)">Guest Auth Flow (3)</div>
     <div class="chip" onclick="setQuickChip('public', this)">Public Open (30)</div>
     <div class="chip" onclick="setQuickChip('cached', this)">Public Edge Cached (6)</div>
-    <div class="chip" onclick="setQuickChip('hotspot', this)">CPU Hotspots (37)</div>
-    <div class="chip" onclick="setQuickChip('d1', this)">D1 Database (48)</div>
+    <div class="chip" onclick="setQuickChip('hotspot', this)">CPU Hotspots (36)</div>
+    <div class="chip" onclick="setQuickChip('d1', this)">D1 Database (47)</div>
     <div class="chip" onclick="setQuickChip('r2', this)">R2 Storage (10)</div>
   </div>
 </div>
@@ -774,7 +774,7 @@ tbody tr:hover {
 <div class="table-card">
   <div class="table-header-info">
     <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;" id="tableStats">
-      Showing <strong>0</strong> of <strong>63</strong> routes
+      Showing <strong>0</strong> of <strong>62</strong> routes
     </div>
     <div style="font-size: 12px; color: var(--text-dim);">
       Click any row to inspect complete architectural details & bindings
@@ -904,7 +904,7 @@ const ROUTES = [
       "ASSETS",
       "Python Runner iframe"
     ],
-    "description": "Primary interactive lesson view with embedded CodeMirror editor, Python Pyodide runner iframe, bespoke interactive diagrams, exercises, and study timer.",
+    "description": "Primary interactive lesson view with embedded CodeMirror editor, Python Pyodide runner iframe, bespoke interactive diagrams, exercises, and explicit lesson completion.",
     "cpu_risk": "Moderate (Loads bespoke lesson view chunks; ~45ms avg CPU; sandbox warms in iframe)",
     "telemetry": {
       "count": 2,
@@ -1942,30 +1942,6 @@ const ROUTES = [
     ],
     "description": "Detailed learner profile inspector: session revocations, role promotion/demotion, and force-name-change flags.",
     "cpu_risk": "Moderate (~50ms avg CPU)",
-    "telemetry": {
-      "count": 208,
-      "avg_cpu": 21.6,
-      "avg_wall": 88.0,
-      "cpu_exceeded": 12,
-      "c4xx": 0,
-      "c5xx": 8
-    }
-  },
-  {
-    "path": "/admin/users/[id]/timers",
-    "file": "src/app/admin/users/[id]/timers/page.tsx",
-    "type": "Page",
-    "category": "Administration",
-    "render": "Dynamic SSR",
-    "cache": "Private, no-store",
-    "auth": "Administrator Only",
-    "auth_desc": "Strict requireAdmin() check.",
-    "bindings": [
-      "DB",
-      "ASSETS"
-    ],
-    "description": "Manage per-lesson study timers for a specific learner.",
-    "cpu_risk": "Low (~30ms avg CPU)",
     "telemetry": {
       "count": 208,
       "avg_cpu": 21.6,
