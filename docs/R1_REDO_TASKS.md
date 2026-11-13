@@ -14,7 +14,7 @@ Tools: taste-skill `design-taste-frontend` (kit, dealers, checker, gate), `front
 - [x] Check each Home with the taste-skill checker, layout check, perf check and gate; check every page with axe in both themes at desktop and phone, with reduced motion at phone.
 - [x] Write `docs/design/directions.md`.
 - [x] Update REDESIGN_PLAN (R1 open until the pick), BRANCH_2_0_TASKS, TESTING_EVIDENCE and AGENT_LOG.
-- [ ] Commit on `2.0`.
+- [x] Commit on `2.0` (`d9b1d61`).
 - [ ] Owner pick (owner action).
 
 ## Limitations found
