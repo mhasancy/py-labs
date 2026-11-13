@@ -28,11 +28,21 @@ Template:
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch 2.0.
 - **Goal:** Collect the Catppuccin theme, P0, P1 and P2 on one branch named 2.0, stacked in that order.
 - **Files changed:** Created 2.0 from feat/three-courses (62f2246), fast-forwarded to P1 (ab424ce), merged P2 (9b3103f), then P3 (90bb604; conflict in `script/content.mjs` resolved by keeping both the course check and the lesson-id loop, `src/content/bundle.json` regenerated with `pnpm content`). The P2 merge conflicted only in `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md` and `docs/THREE_COURSE_PLAN.md`; both sides were kept, with P1 and P2 both ticked in the plan. No source file was edited by hand.
-- **R1:** Took `docs/design/` from `a0e1240` (the P4 + R3 commit, where R1 landed) and the R1 block of `docs/REDESIGN_PLAN.md`; nothing else from that commit. The Codex comparison files (`docs/CODEX_R1_TASKS.md`, `docs/design/codex-r1/`) were removed at the owner's request.
+- **R1:** Took `docs/design/` from `a0e1240` (the P4 + R3 commit, where R1 landed) and the R1 block of `docs/REDESIGN_PLAN.md`; nothing else from that commit. The Codex comparison files (`docs/CODEX_R1_TASKS.md`, `docs/design/codex-r1/`) were removed at the owner's request. The original R1 evidence addendum (`docs/TESTING_EVIDENCE.md`) and R1 mockup-checks log entry were found uncommitted in the `latest-branches-display-cb8ebe` worktree and copied in unchanged; `docs/design/` there matches `2.0` apart from the removed Codex folder.
 - **Rationale:** P1 and P2 were sibling branches off 62f2246 (each merged separately into feat/three-courses), so P2 could not fast-forward after P1. A merge commit mirrors how they landed.
 - **Risks:** The merged result was not re-tested on 2.0 as a whole; P1 and P2 both touch `src/content/index.ts` and `script/content.mjs`, which auto-merged.
 - **Rollback:** `git reset --hard ab424ce` on 2.0 (drops the P2 merge only).
 - **Evidence:** None yet for the combined branch; see the P1 and P2 addenda in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
+
+## 2026-11-07: R1 design directions: mockup checks and markup fixes
+
+- **Agent:** Claude Code (Opus 5.5), branch feat/three-courses, uncommitted working copy.
+- **Goal:** Continue R1 task 4: check all three Home/Lab mockup directions across themes, mobile and keyboard, and repair the gaps found. Then record the owner's pick (A for guests; A plus a "today's mission" reminder layer when signed in) and mock up the signed-in Home.
+- **Files changed:** `docs/design/mockups/*.html` (prototype notice is now `aside`, mock bar is now `nav`, c-lab wrapper is now `main`, c-home `.steps` gets `role="img"`); new `docs/design/mockups/a-home-signed-in.html` and its three screenshots; `index.html` link; selection in `docs/design/directions.md`; `docs/design/R1_TASKS.md`; `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Landmark and ARIA fixes only change markup, with classes kept, so no visual change follows. Light-theme contrast failures come from production `globals.css` tokens. R1 keeps that file unchanged, so they are recorded as R2 inputs and not patched in the mockups.
+- **Risks:** The original screenshots were not regenerated. Contrast failures remain in light theme until R2 changes the tokens. The signed-in mockup shows sample data, and its mission order is a proposal, not an approved rule.
+- **Rollback:** `git checkout -- docs/design/mockups docs/design/R1_TASKS.md` and remove this entry and the R1 addendum.
+- **Evidence:** [R1 design directions](TESTING_EVIDENCE.md#addendum-2026-11-07-r1-design-directions).
 
 ## 2026-11-07: Course structure and per-course certificates (P1)
 
