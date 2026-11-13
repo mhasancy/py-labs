@@ -471,9 +471,6 @@ Catppuccin Latte (light) / Mocha (dark): `syn-fg`, `syn-keyword`, `syn-string`, 
 
 ```
 script/content.mjs          # Regenerates lesson/curriculum JSON
-script/convert-enriched-to-blocks.ts
-script/update-lesson-titles.ts
-script/apply-ladder-learning.ts
 script/auto-version.mjs     # Rewrites package.json version from src/content/changelog.json
 ```
 

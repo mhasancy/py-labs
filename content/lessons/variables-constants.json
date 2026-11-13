@@ -1,7 +1,22 @@
 {
+  "id": "variables-constants",
+  "title": "Variables & Dynamic Typing",
+  "summary": "Understand memory reference tags, dynamic reassignment, multiple assignment, and naming conventions.",
+  "minutes": 15,
+  "exercise": {
+    "prompt": "<p>Create variables <code>first</code> and <code>second</code> with values <code>\"sun\"</code> and <code>\"moon\"</code>. Swap them, then print <code>first</code> followed by <code>second</code>.</p>",
+    "starter": "# Write your code below\n",
+    "solution": "first = \"sun\"\nsecond = \"moon\"\nfirst, second = second, first\nprint(first, second)\n",
+    "expectedOutput": "moon sun",
+    "hints": [
+      "Start by giving each variable its original value.",
+      "You can swap two variables together with tuple assignment.",
+      "Use: first, second = second, first"
+    ],
+    "tests": "assert globals().get(\"first\") == \"moon\", \"After the swap, first should hold 'moon'.\"\nassert globals().get(\"second\") == \"sun\", \"After the swap, second should hold 'sun'.\"\nassert OUTPUT.strip().split() == [\"moon\", \"sun\"], \"Print first and second in that order after swapping them.\"\n"
+  },
   "lesson_id": "variables-constants",
   "module_id": "basics",
-  "title": "Variables & Dynamic Typing",
   "enriched_content": {
     "learning_objectives": [
       "Understand Python's object-reference memory model: variables as labeled references (pointers) to heap-allocated PyObjects rather than static memory boxes.",
@@ -368,246 +383,6 @@
       "syntax-comments"
     ]
   },
-  "id": "variables-constants",
-  "prerequisites": [
-    "syntax-comments"
-  ],
   "readingTime": 15,
-  "module": "basics",
-  "time_estimate_minutes": 15,
-  "concept_explanation": "### 1.1 What Is a Variable and Constant?\nIn everyday language, we think of a variable as a labeled storage box: you take a physical box labeled `score`, place the number `10` inside it, and when you change the score to `15`, you throw out the old number and place the new number into the box. This is how languages like C or Pascal treat variables, as fixed memory addresses with static data types.\n\n**Python does not work this way.** In Python, all data lives on the heap as an independent **object** (`PyObject`). A variable is not a box; it is a **name tag** (or pointer) tied by a string to that object. When you write `score = 10`, Python creates an integer object `10` in heap memory and ties the label `score` to it. When you subsequently write `score = 15`, Python does not alter the integer `10`; it creates a brand new integer object `15` and moves the `score` label to point to `15`.\n\nA **constant** is a variable whose value is intended to remain immutable throughout the entire runtime lifecycle of an application (such as `MAX_RETRIES = 5` or `PI = 3.14159`). While Python does not provide a native `const` keyword, professional developers signal constant intent by naming the identifier in `UPPER_SNAKE_CASE` and enforcing immutability using static type checkers (`typing.Final`).\n\n### 1.2 How It Works (Under the Hood)\nTo understand Python variables at an expert level, inspect how CPython allocates and tracks memory:\n\n1. **The PyObject Header:** Every object allocated in Python has a standard C header defined in `Include/object.h`:\n   - `ob_refcnt`: An integer reference count tracking how many variable names, lists, or frames currently point to this object.\n   - `ob_type`: A pointer to the object's type descriptor (e.g., `&PyLong_Type`, `&PyUnicode_Type`), which determines its behavior and available methods.\n2. **Symbol Tables and Bytecode:** Inside a function frame, variable names are indexed in an internal array called `co_varnames`. When CPython compiles `x = 42`, it emits the bytecode instructions `LOAD_CONST 42` (pushing the object onto the evaluation stack) followed by `STORE_FAST 0 (x)` (storing the object pointer into local slot 0). This pointer assignment increments the object's `ob_refcnt` by 1.\n3. **Garbage Collection via Reference Counting:** When a variable is rebound or goes out of scope, its pointer is removed and `ob_refcnt` decrements. When an object's reference count reaches zero (`ob_refcnt == 0`), CPython's memory allocator immediately deallocates its memory, returning it to the system pool.\n4. **Small Integer Caching:** For optimization, CPython pre-allocates an array of small integer objects ranging from `-5` to `256` at interpreter startup. Any variable assigned to an integer in this range points to the exact same pre-existing `PyObject` singleton in memory (`id(a) == id(b)`).\n\n### 1.3 When to Use It\n- Use descriptive `snake_case` variable names for transient data, loop counters, calculations, and intermediate results.\n- Use multiple assignment (`first, second = 1, 2`) to unpack data records, coordinates, and function return tuples cleanly.\n- Use the simultaneous swap idiom `x, y = y, x` to reorder elements without creating messy temporary variables.\n- Use `UPPER_SNAKE_CASE` constants at the module level for configuration thresholds, timeout durations, and mathematical factors.\n\n### 1.4 When NOT to Use It\n- **Never Use Single-Letter Ambiguous Names:** Avoid names like `a`, `b`, `tmp`, `data2` in production code outside of short mathematical formulas or trivial loop indices (`i`, `j`).\n- **Avoid Modifying Variables Named in ALL_CAPS:** If an identifier is in uppercase, treat it as strictly read-only. Modifying a constant mid-script violates architectural contracts.\n- **Do Not Shadow Built-ins:** Never name variables after Python built-in functions (e.g., `list = [1, 2]`, `dict = {}`, `id = 99`, `type = \"admin\"`). Doing so destroys access to the underlying built-in function in that scope.\n- **Avoid Unnecessary Global Variables:** Storing application state in global variables makes code notoriously difficult to test, debug, and run across multiple threads.\n\n### 1.5 Visual Diagram\n```\nC-Style Memory Box Model (Fixed Address):\n[ Memory Address 0x7FFF00 ]\n+-------------------------+\n| Variable 'x': int = 42  |  <- Value lives directly in the slot\n+-------------------------+\n\nPython Object-Reference Pointer Model (PyObject Heap):\nStack Frame (co_varnames)           Heap Memory Allocation\n+-----------------------+           +-----------------------------------+\n| Identifier: 'score'   | --------> | PyLongObject                      |\n| Pointer: 0x10A4B820   |           | ob_refcnt: 1                      |\n+-----------------------+           | ob_type: <class 'int'>            |\n                                    | ob_digit: 42                      |\n                                    +-----------------------------------+\n                                                      ^\n+-----------------------+                             |\n| Identifier: 'backup'  | ----------------------------+\n| Pointer: 0x10A4B820   |  (Both variables point to the exact same object!)\n+-----------------------+\n```",
-  "syntax_reference": "```python\n# 1. Basic variable assignment (dynamic type inference)\nuser_id = 98124\nuser_name = \"Sarah Connor\"\nis_verified = True\naccount_balance = 1250.75\n\n# 2. Reassignment (re-binding the label to a new object)\nstatus = \"PENDING\"\nstatus = \"ACTIVE\"  # Old string 'PENDING' dereferenced\n\n# 3. Augmented assignment operators\nviews = 100\nviews += 10   # Equivalent to views = views + 10 (110)\nviews -= 5    # Equivalent to views = views - 5  (105)\nviews *= 2    # Equivalent to views = views * 2  (210)\nviews /= 2    # Equivalent to views = views / 2  (105.0 - float division)\n\n# 4. Multiple assignment (unpacking values on one line)\nx, y, z = 10, 20, 30\n\n# 5. Simultaneous variable swap without a temporary variable\nfirst, second = \"Alpha\", \"Beta\"\nfirst, second = second, first  # first is 'Beta', second is 'Alpha'\n\n# 6. Chained assignment (multiple names bound to the exact same object)\na = b = c = 0\n\n# 7. Declaring constants by PEP 8 naming convention\nDATABASE_PORT = 5432\nMAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024  # 10 MiB\nAPI_BASE_URL = \"https://api.pylabs.io/v1\"\n\n# 8. Declaring constants with typing.Final (Static type enforcement)\nfrom typing import Final\n\nSECRET_KEY: Final[str] = \"prod-sec-token-88\"\nMAX_RETRIES: Final[int] = 5\n\n# 9. Checking object identity with id() and 'is'\nnum1 = 200\nnum2 = 200\nprint(num1 is num2)    # True (Small integer caching optimization)\nprint(id(num1))        # Memory address of PyLongObject\n\n# 10. Valid Python identifier patterns\n_internal_metric = 42      # Leading underscore signals internal use\nuser2_session = \"abc\"      # Digits allowed after first character\nuser_first_name = \"Ada\"    # Standard snake_case\n```",
-  "worked_examples": [
-    {
-      "title": "🟢 Level 1 (Foundation): E-Commerce Dynamic Cart & Inventory State Tracker",
-      "difficulty": "Beginner",
-      "problem": "Build an e-commerce shopping cart calculation script that tracks unit price, customer quantity, and subtotal. Apply an augmented quantity update and calculate volume discounts using constant thresholds.",
-      "solution": "# E-commerce shopping cart inventory tracker\nitem_name = \"Ergonomic Desk Chair\"\nunit_price = 199.99\nquantity = 2\nDISCOUNT_THRESHOLD_QTY = 3\nDISCOUNT_RATE = 0.10\n\nsubtotal = unit_price * quantity\nprint(\"Item:\", item_name)\nprint(\"Quantity:\", quantity)\nprint(\"Subtotal:\", round(subtotal, 2), \"USD\")\n\n# Customer increases quantity\nquantity += 2  # augmented assignment: quantity is now 4\nsubtotal = unit_price * quantity\n\nif quantity >= DISCOUNT_THRESHOLD_QTY:\n    discount_amount = subtotal * DISCOUNT_RATE\n    final_total = subtotal - discount_amount\n    print(\"Discount Applied (10%):\", round(discount_amount, 2), \"USD\")\n    print(\"Updated Total:\", round(final_total, 2), \"USD\")\n",
-      "output": "Item: Ergonomic Desk Chair\nQuantity: 2\nSubtotal: 399.98 USD\nDiscount Applied (10%): 80.0 USD\nUpdated Total: 719.96 USD\n",
-      "explanation": "This beginner example showcases standard variable lifecycle patterns in an e-commerce scenario. We initialize baseline descriptive variables (`item_name`, `unit_price`, `quantity`) along with configuration constants (`DISCOUNT_THRESHOLD_QTY`, `DISCOUNT_RATE`). Notice how constants are capitalized to distinguish business rules from runtime state.\n\nOn line 12, the augmented assignment operator `quantity += 2` cleanly increments the existing quantity without redundantly writing `quantity = quantity + 2`. CPython optimizes this statement directly into the `INPLACE_ADD` bytecode instruction.\n\nFinally, when recalculating `subtotal`, Python dynamically rebinds the label `subtotal` to the newly computed float object (`199.99 * 4`), allowing conditional discount logic to process the updated state seamlessly."
-    },
-    {
-      "title": "🟡 Level 2 (Building Up): Financial Currency Exchange with Multiple Assignment & Simultaneous Swap",
-      "difficulty": "Intermediate",
-      "problem": "Create a foreign exchange trading pair engine that tracks bid and ask prices. Implement an atomic reciprocal swap that inverts the currency pair (e.g. from EUR/USD to USD/EUR) and computes reciprocal rates simultaneously.",
-      "solution": "# Currency order matching and multi-variable swap\nbase_currency, quote_currency = \"EUR\", \"USD\"\nbid_price, ask_price = 1.0850, 1.0855\n\nprint(f\"Original Market Pair: {base_currency}/{quote_currency}\")\nprint(f\"Bid: {bid_price} | Ask: {ask_price}\")\n\n# Simultaneous reciprocal swap\nbase_currency, quote_currency = quote_currency, base_currency\nbid_price, ask_price = round(1 / ask_price, 4), round(1 / bid_price, 4)\n\nprint(f\"Inverted Market Pair: {base_currency}/{quote_currency}\")\nprint(f\"Bid: {bid_price} | Ask: {ask_price}\")\n",
-      "output": "Original Market Pair: EUR/USD\nBid: 1.085 | Ask: 1.0855\nInverted Market Pair: USD/EUR\nBid: 0.9212 | Ask: 0.9217\n",
-      "explanation": "In financial market feeds, trading desks frequently invert currency pairs to calculate cross-rates. In traditional languages, swapping two variables requires introducing a temporary intermediate variable (`temp = base; base = quote; quote = temp`).\n\nIn Python, `base_currency, quote_currency = quote_currency, base_currency` performs this swap atomically in a single statement. Python's compiler first evaluates the entire right-hand side, packing `('USD', 'EUR')` into a temporary tuple on the internal evaluation stack. It then unpacks the tuple into the variable names on the left-hand side.\n\nNotice the reciprocal price calculation: when inverting a currency quote, the new bid price becomes `1 / ask_price` and the new ask price becomes `1 / bid_price`. Performing both operations on a single multiple assignment line guarantees that neither price is overwritten prematurely."
-    },
-    {
-      "title": "🔴 Level 3 (Mastery): Production Microservice Configuration with typing.Final and Environment Fallbacks",
-      "difficulty": "Advanced",
-      "problem": "Construct a production microservice initialization routine with immutable typing.Final configuration attributes, loop retry tracking, and status verification.",
-      "solution": "from typing import Final\n\n# Production service runtime configuration\nSERVICE_NAME: Final[str] = \"payment-gateway\"\nMAX_RETRIES: Final[int] = 3\nTIMEOUT_SECONDS: Final[float] = 5.0\n\ncurrent_attempt = 1\nis_connected = False\n\nprint(f\"Initializing {SERVICE_NAME} (Max Retries: {MAX_RETRIES}, Timeout: {TIMEOUT_SECONDS}s)\")\nwhile current_attempt <= MAX_RETRIES and not is_connected:\n    print(f\"Attempt {current_attempt} of {MAX_RETRIES}...\")\n    if current_attempt == 2:\n        is_connected = True\n        print(f\"Successfully established connection on attempt {current_attempt}!\")\n    current_attempt += 1\n",
-      "output": "Initializing payment-gateway (Max Retries: 3, Timeout: 5.0s)\nAttempt 1 of 3...\nAttempt 2 of 3...\nSuccessfully established connection on attempt 2!\n",
-      "explanation": "In enterprise microservice codebases, configuration constants must never be modified by application logic during runtime. We import `Final` from the standard library `typing` module to annotate `SERVICE_NAME`, `MAX_RETRIES`, and `TIMEOUT_SECONDS`.\n\nStatic type checkers like MyPy and Pyright will immediately flag any subsequent reassignment (e.g., `MAX_RETRIES = 10`) as an illegal type violation, protecting the runtime from unintended configuration drift.\n\nSimultaneously, dynamic state variables (`current_attempt: int` and `is_connected: bool`) track connection progress. The augmented increment `current_attempt += 1` guarantees that the while loop terminates even if a network timeout occurs, preventing infinite loops."
-    }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: Using Python Reserved Keywords as Variable Names",
-      "buggy_code": "class = \"Mathematics 101\"\nfor = 5",
-      "error_behavior": "SyntaxError: invalid syntax",
-      "why_it_happens": "Keywords such as class, def, for, if, and while are reserved by Python's grammar parser. They cannot be used as variable identifiers.",
-      "how_to_fix": "course_class = \"Mathematics 101\"\nloop_iterations = 5"
-    },
-    {
-      "name": "🟢 Beginner Pitfall: Starting a Variable Name with a Digit",
-      "buggy_code": "2nd_player = \"Marcus\"",
-      "error_behavior": "SyntaxError: invalid decimal literal",
-      "why_it_happens": "Python tokenizers treat any token starting with a number as a numerical literal. If letters follow immediately, a SyntaxError is raised.",
-      "how_to_fix": "player_2 = \"Marcus\"\n# or: second_player = \"Marcus\""
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Shadowing Built-in Function Names",
-      "buggy_code": "list = [10, 20, 30]\n# Later in the code:\nnew_list = list(\"hello\")",
-      "error_behavior": "TypeError: 'list' object is not callable",
-      "why_it_happens": "Assigning to list binds the name list in the local scope to a specific list instance, overriding the built-in list() constructor function.",
-      "how_to_fix": "scores = [10, 20, 30]\nnew_list = list(\"hello\")"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Assuming Assignment Copies Mutable Objects",
-      "buggy_code": "original = [1, 2, 3]\nclone = original\nclone.append(4)\nprint(original)  # Surprise: [1, 2, 3, 4]!",
-      "error_behavior": "Unintended state mutation: original list is modified when clone is changed.",
-      "why_it_happens": "Assignment never copies objects in Python. It creates a second reference (pointer) to the exact same list object in heap memory.",
-      "how_to_fix": "original = [1, 2, 3]\nclone = original.copy()  # Explicit shallow copy\nclone.append(4)"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Referencing a Variable Before Assignment (UnboundLocalError)",
-      "buggy_code": "total = 100\ndef add_bonus():\n    total += 10\nadd_bonus()",
-      "error_behavior": "UnboundLocalError: cannot access local variable 'total' where it is not associated with a value",
-      "why_it_happens": "The presence of total += 10 marks total as a local variable inside the function scope, which prevents Python from reading the outer global variable before assignment.",
-      "how_to_fix": "total = 100\ndef add_bonus(current_total):\n    return current_total + 10\ntotal = add_bonus(total)"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Accidental Global Constant Mutation",
-      "buggy_code": "TAX_RATE = 0.08\n# In order calculation:\nTAX_RATE = 0.05  # BAD: Mutating a constant identifier",
-      "error_behavior": "Silent behavioral drift: subsequent calculations across unrelated modules now use the corrupt tax rate.",
-      "why_it_happens": "Python allows rebinding uppercase names at runtime because constants are only enforced by convention, not runtime lockouts.",
-      "how_to_fix": "TAX_RATE = 0.08\nspecial_tax_rate = 0.05  # Use a separate descriptive local variable"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "industry": "FinTech & Payments",
-      "title": "🟢 Simple Script: Stripe Checkout Session State Manager",
-      "company_context": "Payment processors maintain session token bindings and status flags during multi-step customer checkout funnels.",
-      "code": "# Stripe checkout session state machine\ncheckout_session_id = \"cs_live_981a2bc4\"\ncurrency = \"USD\"\norder_amount_cents = 4999\nis_payment_captured = False\n\n# Webhook event: payment authorized\nis_payment_captured = True\n\nprint(\"SESSION:\", checkout_session_id)\nprint(\"AMOUNT:\", order_amount_cents / 100, currency)\nprint(\"CAPTURED:\", is_payment_captured)\n",
-      "output": "SESSION: cs_live_981a2bc4\nAMOUNT: 49.99 USD\nCAPTURED: True\n",
-      "explanation": "Financial APIs store currency amounts in integer minor units (cents) to avoid floating-point rounding errors. Variable reassignment (`is_payment_captured = True`) models lifecycle transitions clearly without mutating underlying historical records."
-    },
-    {
-      "industry": "Cloud Computing & Serverless",
-      "title": "🟡 Scaled Service: AWS Lambda Runtime Environment Configuration",
-      "company_context": "Serverless cloud functions read runtime timeouts, memory limits, and service endpoints via uppercase constant bindings.",
-      "code": "from typing import Final\n\nREGION_NAME: Final[str] = \"us-east-1\"\nMEMORY_LIMIT_MB: Final[int] = 512\nCOLD_START_TIMEOUT_MS: Final[int] = 3000\n\nexecution_count = 0\nexecution_count += 1  # Warm container invocation reuse\n\nprint(f\"Lambda Worker in {REGION_NAME} | Memory: {MEMORY_LIMIT_MB}MB | Invocations: {execution_count}\")\n",
-      "output": "Lambda Worker in us-east-1 | Memory: 512MB | Invocations: 1\n",
-      "explanation": "Serverless containers preserve global variables across warm invocations. Distinguishing read-only constants (`MEMORY_LIMIT_MB`) from stateful counters (`execution_count`) is critical for accurate request profiling."
-    },
-    {
-      "industry": "Data Science & Machine Learning",
-      "title": "🔴 Enterprise Production: Train-Test Dataset Split Ratio Constants",
-      "company_context": "Model training pipelines parameterize reproducibility seeds and dataset split percentages using module-level constants.",
-      "code": "RANDOM_SEED = 42\nTRAIN_SPLIT_RATIO = 0.80\nTEST_SPLIT_RATIO = 0.20\nTOTAL_RECORDS = 100_000\n\ntrain_count = int(TOTAL_RECORDS * TRAIN_SPLIT_RATIO)\ntest_count = int(TOTAL_RECORDS * TEST_SPLIT_RATIO)\n\nprint(\"Training Records:\", train_count)\nprint(\"Testing Records:\", test_count)\n",
-      "output": "Training Records: 80000\nTesting Records: 20000\n",
-      "explanation": "Using numeric literal underscores (`100_000`) and capitalized split ratios guarantees that training runs are fully reproducible and adhere to standard data partitioning guidelines."
-    },
-    {
-      "industry": "Cybersecurity & Identity",
-      "title": "🔴 Enterprise Production: OAuth 2.0 Token Refresh Lifespan Tracker",
-      "company_context": "Identity providers manage token expiration lifetimes and refresh counts.",
-      "code": "ACCESS_TOKEN_LIFESPAN_SEC = 3600\nREFRESH_TOKEN_LIFESPAN_SEC = 86400 * 30  # 30 days\n\nelapsed_token_age_sec = 3500\nrequires_refresh = elapsed_token_age_sec >= ACCESS_TOKEN_LIFESPAN_SEC - 300\n\nprint(\"Token Age:\", elapsed_token_age_sec, \"s\")\nprint(\"Refresh Required (Within 5m buffer):\", requires_refresh)\n",
-      "output": "Token Age: 3500 s\nRefresh Required (Within 5m buffer): True\n",
-      "explanation": "Security authentication services calculate refresh triggers using buffer constants (`300` seconds) to refresh tokens proactively before downstream API calls fail."
-    }
-  ],
-  "key_takeaways": [
-    "Variables in Python are object references (pointers) bound to heap-allocated PyObjects.",
-    "Variable names must start with a letter or underscore, contain only alphanumerics and underscores, and avoid reserved keywords.",
-    "The assignment operator '=' evaluates the entire right-hand expression before binding the result to the left-hand name.",
-    "Augmented assignment operators (+=, -=, *=, /=) modify variables in-place where applicable.",
-    "Multiple assignment allows simultaneous variable swaps (a, b = b, a) cleanly without temporary variables.",
-    "Constants are expressed using UPPER_SNAKE_CASE by convention and typing.Final for static type enforcement.",
-    "Assignment binds a reference; it does not clone or copy objects."
-  ],
-  "keyTakeaways": [
-    "Variables in Python are object references (pointers) bound to heap-allocated PyObjects.",
-    "Variable names must start with a letter or underscore, contain only alphanumerics and underscores, and avoid reserved keywords.",
-    "The assignment operator '=' evaluates the entire right-hand expression before binding the result to the left-hand name.",
-    "Augmented assignment operators (+=, -=, *=, /=) modify variables in-place where applicable.",
-    "Multiple assignment allows simultaneous variable swaps (a, b = b, a) cleanly without temporary variables.",
-    "Constants are expressed using UPPER_SNAKE_CASE by convention and typing.Final for static type enforcement.",
-    "Assignment binds a reference; it does not clone or copy objects."
-  ],
-  "faq": [
-    {
-      "question": "Does Python create a copy of a value when assigning one variable to another?",
-      "answer": "No. When you write b = a, Python does not duplicate the object in memory. Instead, both variable names 'a' and 'b' point to the exact same object in heap memory. Their id() values will be identical."
-    },
-    {
-      "question": "Why doesn't Python have a native const keyword like C++ or JavaScript?",
-      "answer": "Python's design philosophy favors simplicity and programmer trust ('we are all consenting adults here'). By convention, UPPER_SNAKE_CASE signals that a variable is constant. Modern Python also supports 'typing.Final', allowing linters and IDEs to catch accidental reassignments."
-    },
-    {
-      "question": "What is the difference between '==' and 'is' when comparing variables?",
-      "answer": "The equality operator (==) checks whether two objects have the same value (content). The identity operator (is) checks whether two variables point to the exact same physical memory address (id)."
-    },
-    {
-      "question": "Can variable names in Python contain emojis or non-English characters?",
-      "answer": "Python 3 source code is UTF-8 encoded, so non-ASCII Unicode letters (such as accented characters or Greek letters like π) are technically valid identifiers. However, PEP 8 strictly recommends using ASCII alphanumeric characters and standard English terms in professional codebases."
-    }
-  ],
-  "exercises": [
-    {
-      "title": "Simultaneous Inventory Swap",
-      "type": "Code Completion",
-      "difficulty": "Beginner",
-      "xp_reward": 5,
-      "starter_code": "# Swap warehouse stocks using Python's simultaneous assignment\nwarehouse_a = 450\nwarehouse_b = 820\n\n# Perform the swap on a single line below:\n# Your code here:\n\nprint(\"Warehouse A:\", warehouse_a, \"| Warehouse B:\", warehouse_b)\n",
-      "instructions": "Use Python's multiple assignment syntax (warehouse_a, warehouse_b = ...) to swap the two warehouse inventory values in a single line.",
-      "hints": [
-        "Place both variable names separated by a comma on the left side of =.",
-        "Place the opposite variable names on the right side of =.",
-        "Try: warehouse_a, warehouse_b = warehouse_b, warehouse_a"
-      ],
-      "test_cases": "assert globals().get(\"warehouse_a\") == 820, \"warehouse_a must equal 820\"\nassert globals().get(\"warehouse_b\") == 450, \"warehouse_b must equal 450\"\nassert OUTPUT.strip() == \"Warehouse A: 820 | Warehouse B: 450\", \"Printed output must match swap result.\"\n",
-      "solution": "warehouse_a = 450\nwarehouse_b = 820\nwarehouse_a, warehouse_b = warehouse_b, warehouse_a\nprint(\"Warehouse A:\", warehouse_a, \"| Warehouse B:\", warehouse_b)\n",
-      "expected_output": "Warehouse A: 820 | Warehouse B: 450\n",
-      "common_mistakes": [
-        "Attempting to swap across two lines without a temporary variable, overwriting the first value.",
-        "Forgetting commas between variable names on either side of the assignment."
-      ]
-    },
-    {
-      "title": "Debug the Illegal Variable Names",
-      "type": "Debugging",
-      "difficulty": "Intermediate",
-      "xp_reward": 5,
-      "starter_code": "# Fix the SyntaxErrors caused by illegal variable names\n1st_place = \"Gold Medal\"\nuser-email = \"alex@example.com\"\nclass = \"CS101\"\n\nprint(1st_place, user-email, class)\n",
-      "instructions": "Rename the variables to legal PEP 8 snake_case identifiers (first_place, user_email, course_class) and update the print statement.",
-      "hints": [
-        "Identifiers cannot start with numbers; change 1st_place to first_place.",
-        "Identifiers cannot contain hyphens (-); change user-email to user_email.",
-        "class is a reserved keyword; rename it to course_class."
-      ],
-      "test_cases": "assert \"Gold Medal alex@example.com CS101\" in OUTPUT, \"All three values must be printed successfully.\"\n",
-      "solution": "first_place = \"Gold Medal\"\nuser_email = \"alex@example.com\"\ncourse_class = \"CS101\"\n\nprint(first_place, user_email, course_class)\n",
-      "expected_output": "Gold Medal alex@example.com CS101\n",
-      "common_mistakes": [
-        "Using spaces in variable names instead of underscores.",
-        "Retaining hyphens which Python parses as subtraction operators."
-      ]
-    },
-    {
-      "title": "Augmented Arithmetic Metric Accumulator",
-      "type": "Mini-Project",
-      "difficulty": "Intermediate",
-      "xp_reward": 10,
-      "starter_code": "# Start with initial metric = 50\n# 1. Increase metric by 25 using +=\n# 2. Double metric using *=\n# 3. Decrease metric by 30 using -=\n# 4. Print final metric\n\nmetric = 50\n# Your code here:\n",
-      "instructions": "Update the variable metric using augmented assignment operators exclusively (+=, *=, -=) and print the final value.",
-      "hints": [
-        "Use metric += 25 (becomes 75).",
-        "Use metric *= 2 (becomes 150).",
-        "Use metric -= 30 (becomes 120).",
-        "Print metric."
-      ],
-      "test_cases": "assert globals().get(\"metric\") == 120, \"Final metric must equal 120\"\nassert \"120\" in OUTPUT, \"Output must display 120.\"\n",
-      "solution": "metric = 50\nmetric += 25\nmetric *= 2\nmetric -= 30\nprint(\"Final Metric:\", metric)\n",
-      "expected_output": "Final Metric: 120\n",
-      "common_mistakes": [
-        "Using regular assignment like metric = metric + 25 instead of augmented assignment +=.",
-        "Performing operations in the wrong chronological order."
-      ]
-    }
-  ],
-  "practice_tasks": [
-    {
-      "title": "Crypto Trading Wallet Balance Ledger",
-      "description": "Construct a multi-currency crypto wallet balance tracker that initializes wallet balances, handles an exchange transfer with multiple assignment, and calculates net fiat worth using exchange rate constants.",
-      "requirements": [
-        "Define exchange rate constants: BTC_USD_RATE = 64000.0, ETH_USD_RATE = 3500.0.",
-        "Initialize btc_balance = 0.5 and eth_balance = 4.0 on a single line.",
-        "Simulate a trade: swap 0.1 BTC for 1.8 ETH using augmented assignments.",
-        "Calculate and print total USD portfolio valuation."
-      ],
-      "starter_code": "BTC_USD_RATE = 64000.0\nETH_USD_RATE = 3500.0\n# Initialize and calculate portfolio valuation\n",
-      "test_cases": "assert \"Portfolio USD: $45900.0\" in OUTPUT, \"Total portfolio USD valuation must equal $45,900.0\"\n",
-      "solution": "BTC_USD_RATE = 64000.0\nETH_USD_RATE = 3500.0\n\nbtc_balance, eth_balance = 0.5, 4.0\n\n# Execute trade\nbtc_balance -= 0.1\neth_balance += 1.8\n\ntotal_usd = (btc_balance * BTC_USD_RATE) + (eth_balance * ETH_USD_RATE)\nprint(\"Updated BTC Balance:\", round(btc_balance, 2))\nprint(\"Updated ETH Balance:\", round(eth_balance, 2))\nprint(\"Portfolio USD:\", f\"${total_usd}\")\n",
-      "estimated_time_minutes": 15
-    },
-    {
-      "title": "Server Cluster Configuration Specifier",
-      "description": "Write a cluster topology specification script with typing.Final constants for maximum replica capacity, node ports, and load balancing policies.",
-      "requirements": [
-        "Use typing.Final to define MAX_NODES = 12 and BASE_PORT = 9000.",
-        "Declare active_nodes = 4.",
-        "Compute remaining node capacity.",
-        "Print formatted cluster metrics with arrow separators."
-      ],
-      "starter_code": "from typing import Final\n# Declare constants and calculate remaining capacity\n",
-      "test_cases": "assert \"Remaining Node Capacity -> 8\" in OUTPUT, \"Remaining capacity must equal 8.\"\n",
-      "solution": "from typing import Final\n\nMAX_NODES: Final[int] = 12\nBASE_PORT: Final[int] = 9000\n\nactive_nodes = 4\nremaining_capacity = MAX_NODES - active_nodes\n\nprint(\"Max Capacity\", MAX_NODES, sep=\" -> \")\nprint(\"Active Nodes\", active_nodes, sep=\" -> \")\nprint(\"Remaining Node Capacity\", remaining_capacity, sep=\" -> \")\n",
-      "estimated_time_minutes": 15
-    }
-  ]
+  "module": "basics"
 }

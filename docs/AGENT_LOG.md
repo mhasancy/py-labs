@@ -23,11 +23,11 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
-## 2026-11-13: Build branch 2.0 (Catppuccin theme, P0, P1, P2)
+## 2026-11-13: Build branch 2.0 (Catppuccin theme, P0 to P3 so far)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch 2.0.
 - **Goal:** Collect the Catppuccin theme, P0, P1 and P2 on one branch named 2.0, stacked in that order.
-- **Files changed:** Created 2.0 from feat/three-courses (62f2246), fast-forwarded to P1 (ab424ce), merged P2 (9b3103f). The merge conflicted only in `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md` and `docs/THREE_COURSE_PLAN.md`; both sides were kept, with P1 and P2 both ticked in the plan. No source file was edited by hand.
+- **Files changed:** Created 2.0 from feat/three-courses (62f2246), fast-forwarded to P1 (ab424ce), merged P2 (9b3103f), then P3 (90bb604; conflict in `script/content.mjs` resolved by keeping both the course check and the lesson-id loop, `src/content/bundle.json` regenerated with `pnpm content`). The P2 merge conflicted only in `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md` and `docs/THREE_COURSE_PLAN.md`; both sides were kept, with P1 and P2 both ticked in the plan. No source file was edited by hand.
 - **Rationale:** P1 and P2 were sibling branches off 62f2246 (each merged separately into feat/three-courses), so P2 could not fast-forward after P1. A merge commit mirrors how they landed.
 - **Risks:** The merged result was not re-tested on 2.0 as a whole; P1 and P2 both touch `src/content/index.ts` and `script/content.mjs`, which auto-merged.
 - **Rollback:** `git reset --hard ab424ce` on 2.0 (drops the P2 merge only).
@@ -42,6 +42,15 @@ Template:
 - **Risks:** Releasing a course before its content and pages exist would expose an empty or partial course; flip `released` only with its content phase. Renaming or reusing a course id invalidates issued certificates. The placement message also shows when the hourly 30-assessment budget is hit during a placement start.
 - **Rollback:** Revert the branch commit(s). No schema or stored data changes to undo.
 - **Evidence:** [P1 course structure](TESTING_EVIDENCE.md#addendum-2026-11-07-p1-course-structure).
+## 2026-11-07: One content source (P3)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch feat/p3-one-source, cut from feat/p2-one-renderer at 9b3103f.
+- **Goal:** THREE_COURSE_PLAN P3: `content/lessons/<id>.json` is the only lesson source; m*.json keeps module metadata and order; retire `content/enriched/` and `script/merge-enriched.ts`.
+- **Files changed:** `content/m1.json` to `m12.json` (lesson objects replaced by ordered ids), `content/lessons/*.json` (gained `summary`, `minutes`, `exercise`; lost root `quiz` copies and root fields identical to `enriched_content`), `script/content.mjs` (reads lessons only; search text from rendered content; no `blocks`/`keyPoints`/`runnable` stat), regenerated `src/content/*`, `src/content/index.ts` (Block type and body fields removed), `src/app/lesson/[id]/page.tsx` (fallback removed), `src/components/code.tsx` and `practice.tsx` (worked-example XP wiring removed), `src/app/actions/learn.ts` (`submitWorkedExample` removed), `src/lib/xp/service.ts` and `contracts.ts` (worked-example award removed), `content/validate_content.py`, `content/CONTENT_SPEC.md`, `vite.config.ts`, `package.json` scripts, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/SYSTEM_DESIGN.md`, tests (`content-sanitizer`, `content-split`, `lesson-xp`, `user-session-and-progress-reset`, `xp-contracts-and-rules`). Deleted `src/components/blocks.tsx`, `content/enriched/`, `data/curriculum/enriched/`, and scripts `merge-enriched.ts`, `apply-ladder-learning.ts`, `repair-ladder-content.mjs`, `update-lesson-titles.ts`, `convert-enriched-to-blocks.ts`, `titles-map.ts`. Added `docs/P3_COMPLETION_TASKS.md`.
+- **Rationale:** Owner decisions: delete the legacy `blocks` bodies and the dead code that used them, delete the mirrors and their sync scripts, and remove stale root copies. The migration checked that titles, summaries and exercises agreed before moving them, and the regenerated lesson chunks, module list, stats (except the unused `runnable` count) and revealable secrets are identical to P2. `content/quizzes/` stays the single scored-quiz source.
+- **Risks:** Worked-example XP is no longer awarded anywhere (no renderer had triggered it since all lessons moved off Blocks); historical awards and the `user_worked_example_records` table stay. Search now indexes the rendered concept, takeaways, syntax and worked examples instead of the old block text, so some result rankings change. Any local tooling that relied on the deleted mirror scripts is gone.
+- **Rollback:** Revert the branch commit(s). No schema or stored data changes.
+- **Evidence:** [P3 one content source](TESTING_EVIDENCE.md#addendum-2026-11-07-p3-one-content-source).
 
 ## 2026-11-07: One lesson renderer (P2)
 
