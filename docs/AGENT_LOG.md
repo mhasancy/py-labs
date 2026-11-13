@@ -23,11 +23,12 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
-## 2026-11-13: Build branch 2.0 (Catppuccin theme, P0 to P3 so far)
+## 2026-11-13: Build branch 2.0 (Catppuccin theme, P0 to P3 and R1 so far)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch 2.0.
 - **Goal:** Collect the Catppuccin theme, P0, P1 and P2 on one branch named 2.0, stacked in that order.
 - **Files changed:** Created 2.0 from feat/three-courses (62f2246), fast-forwarded to P1 (ab424ce), merged P2 (9b3103f), then P3 (90bb604; conflict in `script/content.mjs` resolved by keeping both the course check and the lesson-id loop, `src/content/bundle.json` regenerated with `pnpm content`). The P2 merge conflicted only in `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md` and `docs/THREE_COURSE_PLAN.md`; both sides were kept, with P1 and P2 both ticked in the plan. No source file was edited by hand.
+- **R1:** Took `docs/design/` and `docs/CODEX_R1_TASKS.md` from `a0e1240` (the P4 + R3 commit, where R1 landed) and the R1 block of `docs/REDESIGN_PLAN.md`; nothing else from that commit. The link in `CODEX_R1_TASKS.md` to a "Codex R1 evidence" addendum has no target in `TESTING_EVIDENCE.md` on any branch checked.
 - **Rationale:** P1 and P2 were sibling branches off 62f2246 (each merged separately into feat/three-courses), so P2 could not fast-forward after P1. A merge commit mirrors how they landed.
 - **Risks:** The merged result was not re-tested on 2.0 as a whole; P1 and P2 both touch `src/content/index.ts` and `script/content.mjs`, which auto-merged.
 - **Rollback:** `git reset --hard ab424ce` on 2.0 (drops the P2 merge only).
