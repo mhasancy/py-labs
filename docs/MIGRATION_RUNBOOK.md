@@ -33,14 +33,17 @@ For an existing v1.7.3 installation, **apply 0017 before starting v1.7.4**. Keep
 | 26 | `0026_drop_progress_backups.sql` | **Irreversible:** drops the 16 `backup_*` tables from 0022, which account erasure never reached (audit F007). Export them to access-controlled storage first only if an archive is wanted. |
 | 27 | `0027_xp_ledger_completeness.sql` | Adds `user_learning_stats.other_xp` (backfilled once from events) for the leaderboard, and records ledger events for quiz receipts and lesson completion from then on without applying them twice (audit F016). Earlier awards are not backfilled. |
 | 28 | `0028_lesson_timer_off.sql` | Admin per-learner lesson timer switch (removed by 0029). |
-| 29 | `0029_drop_study_timers.sql` | **Irreversible:** drops `user_timer_records` and `user_lesson_timer_off`. Export them first if an archive is wanted. Timer XP already earned stays in `user_xp_events`. |
+| 29 | `0029_drop_study_timers.sql` | **Irreversible contract migration:** drops `user_timer_records` and `user_lesson_timer_off`. Code before P0 still reads them, so `pnpm deploy:cf` applies it only after the new Worker is live, exporting both tables to `backups/` first. Owner-approved archives of both hosted databases were also taken on 2026-11-13. Timer XP already earned stays in `user_xp_events`. |
 
 ```bash
 pnpm db:migrate:local
-pnpm db:migrate:d1:staging
+# Remote: the app deploy applies pending migrations in order (see below).
+pnpm deploy:cf:staging
 # Only after staging rehearsals and production containment:
-pnpm db:migrate:d1
+pnpm deploy:cf
 ```
+
+`script/deploy-migrations.mjs` decides the order. Expand migrations are applied after the deploy gates and before the Worker deploy. Contract migrations in `CONTRACT_MIGRATIONS` (they drop objects the live code may still read) are applied after the new Worker is live, once their dropped tables are exported to gitignored `backups/`; a failed export leaves the migration unapplied. A pending set mixing both kinds is refused, because `wrangler d1 migrations apply` applies everything pending at once. `pnpm db:migrate:d1` / `pnpm db:migrate:d1:staging` remain for maintenance windows; do not use them to pre-apply a contract migration. A new contract migration must be added to `CONTRACT_MIGRATIONS` with the tables it drops.
 
 Wrangler owns remote migration tracking; `_pylabs_migrations` tracks standalone SQLite. Do not copy one migration ledger into the other. Each migration runs atomically in the tool's supported transaction mechanism; application D1 code uses conditional statements/batches, never an async interactive transaction across R2.
 

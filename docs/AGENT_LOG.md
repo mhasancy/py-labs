@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-13: archive the timer tables and apply 0029 on deploy
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
+- **Goal:** Owner approved migration 0029 for the hosted databases, asked to export the two timer tables first and to make sure 0029 applies on deploy.
+- **Files changed:** Added `script/deploy-migrations.mjs` (pending-list parser, `CONTRACT_MIGRATIONS`, before/after-deploy planner) and `tests/deploy-migrations.test.ts`. Edited `script/deploy.mjs` (applies pending migrations itself instead of refusing; contract migrations after the Worker deploy with a table export first; Time Travel bookmark before each apply; verifies nothing is left pending). Docs: `docs/MIGRATION_RUNBOOK.md`, `docs/CLOUDFLARE_DEPLOYMENT.md`, `docs/DEPLOYMENT_CHECKLIST.md`, `docs/DEVELOPER_GUIDE.md`, `README.md`, `docs/BRANCH_2_0_TASKS.md`. Archives of both hosted databases were written to gitignored `backups/` (not committed).
+- **Rationale:** The live production Worker is `main`, which predates P0 and still reads both tables, so 0029 must run after the P0 code is live; the old "apply first, then deploy" rule would have broken it. A generic contract list keeps future drop migrations on the same path. Wrangler applies every pending migration at once, so a pending mix of contract and expand migrations is refused rather than half-ordered. Rows written between today's archive and the deploy are captured by the deploy-time export.
+- **Risks:** Deploy now changes remote schema without a separate command; an operator who still runs `pnpm db:migrate:d1` first would drop the tables under the old code. The archives contain learner IDs and must move to access-controlled storage. If the post-deploy export fails, the new Worker is live with 0029 still pending until applied by hand.
+- **Rollback:** `git revert` this commit to restore the refuse-when-pending deploy. A table drop is undone only by D1 Time Travel to the bookmark the deploy printed, or by replaying the `backups/` SQL into a restored database.
+- **Evidence:** [Migration 0029 archive and deploy ordering](TESTING_EVIDENCE.md#addendum-2026-11-13-migration-0029-archive-and-deploy-ordering).
+
 ## 2026-11-13: R1 pick, Run it, in an award-level cut
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.

@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-13 migration 0029 archive and deploy ordering
+
+Scope: hosted D1 reads/exports and local tests only. Nothing was applied to a hosted database and no Worker was deployed.
+
+- `wrangler d1 migrations list DB --remote` (production `mahadi-labs`) and `--env staging` (`mahadi-labs-staging`): the only pending migration on each is `0029_drop_study_timers.sql`.
+- `origin/main` (`b62f3b9`) does not contain the P0 commit `feb8235`, so the live Worker predates P0 and may still read both timer tables.
+- Remote row counts before export: production `user_timer_records` 9, `user_lesson_timer_off` 360; staging 8 and 72.
+- `wrangler d1 export DB --remote --table user_timer_records --table user_lesson_timer_off` into gitignored `backups/` (confirmed with `git check-ignore`). INSERT counts in each file match the remote counts.
+  - `backups/production-0029-timer-tables-20261113T164523Z.sql`, 44,572 bytes, SHA-256 `d9e715f1b182a69d4df8359ee0538921c359c0595467ed6cc7822472f9862add`.
+  - `backups/staging-0029-timer-tables-20261113T164523Z.sql`, 10,611 bytes, SHA-256 `bdeb6bdcfe1c077031048a747a3f06bee7bc19f9294308ac5eaaa0ec7a0a1073`.
+- `pnpm test tests/deploy-migrations.test.ts`: 8 passed. The planner, fed the live `migrations list` output of both databases, returns `after-deploy` for `0029_drop_study_timers.sql` with both tables to archive.
+- `vp lint --max-warnings=0` on the three changed scripts/tests: clean. `pnpm typecheck` reported 2 errors, both in stale generated `.next/dev/types/validator.ts` (a removed admin timers route), none in changed files. Full `pnpm lint` fails on the untracked `.taste-skill/` directory, unrelated to this change.
+- Not run: the full deploy path (`pnpm deploy:cf`), so the post-deploy export and apply have not executed against a hosted database.
+
 ## Addendum, 2026-11-13 R1 Run it, the award-level cut
 
 Run by Claude Code (Opus 5.5) on branch `2.0`, Windows, installed Google Chrome, `docs/design/mockups/` served by `python -m http.server` on 127.0.0.1. Scope: `run-it.html` only (a static mockup, not a production route).

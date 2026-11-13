@@ -9,6 +9,16 @@ Goal: build PyLabs 2.0 on branch `2.0`. The Catppuccin theme and P0 to P3 were m
 - [x] P2 one lesson renderer.
 - [x] P3 one content source (`90bb604`).
 
+## Migration 0029 rollout (owner approved 2026-11-13)
+
+Hosted production and staging have only 0029 pending. `origin/main` (live code) predates P0 and still reads both timer tables, so 0029 is a contract migration: it must run after the P0 code is live.
+
+- [x] Export `user_timer_records` and `user_lesson_timer_off` from production and staging D1 into gitignored `backups/`.
+- [x] Teach `script/deploy.mjs` to apply contract migrations after the Worker deploy, re-exporting the dropped tables and recording a Time Travel bookmark first; other pending migrations apply before the deploy.
+- [x] Test the deploy migration planner without remote access.
+- [x] Update runbook/deployment docs, evidence and agent log.
+- [ ] Owner: move the `backups/` archives to access-controlled storage; deploy P0 code with `pnpm deploy:cf:staging`, then `pnpm deploy:cf`.
+
 ## Reimplemented, in order
 
 1. [ ] R1 research and directions: redone 2026-11-13 ([R1_REDO_TASKS.md](R1_REDO_TASKS.md)); owner picked Run it; its palette, fonts, `highlight`, default theme and Home budget await approval.

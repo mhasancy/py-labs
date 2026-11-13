@@ -118,12 +118,11 @@ pnpm release:check
 
 ## Staging deployment
 
-Apply migrations explicitly. Deployment does not imply migration application. Configure selected-environment public build values to exactly match Wrangler; these values are build inputs, not secrets.
+The app deploy applies pending migrations in the safe order (expand before the Worker, contract such as 0029 after it, with the dropped tables archived to `backups/` first); see [CLOUDFLARE_DEPLOYMENT.md](CLOUDFLARE_DEPLOYMENT.md). Do not run `pnpm db:migrate:d1:staging` before it while a contract migration is pending. Configure selected-environment public build values to exactly match Wrangler; these values are build inputs, not secrets.
 
 Schedule the runner and app deployment commands below in the same change window. Protocol v3 is not compatible with a v2 app/runner pairing; hard-reload previously open client tabs after promotion. Keep both matching previous versions available for rollback.
 
 ```bash
-pnpm db:migrate:d1:staging
 pnpm runner:deploy:staging
 pnpm deploy:cf:staging
 ```
@@ -171,7 +170,7 @@ For authenticated reads, use a restricted array of distinct synthetic session-co
 ## Production rollout and first 24 hours
 
 - [ ] Repeat environment-specific credentials, hosted password validation, backups, migrations, runner deployment, storage baseline and replication decisions for production. Use reviewed origins/bindings and a matching client/server action build.
-- [ ] Apply outstanding production migrations using `pnpm db:migrate:d1`. Deploy the matching runner with `pnpm runner:deploy`, then the app with `pnpm deploy:cf` in the same change window, and hard-reload existing clients. Verify both use protocol v3. The deploy script's local checks are a subset of the complete acceptance above; attach the reviewed CI evidence separately.
+- [ ] Let `pnpm deploy:cf` apply outstanding production migrations (do not pre-apply a contract migration such as 0029 with `pnpm db:migrate:d1`), and move the archive it writes to `backups/` into access-controlled storage. Deploy the matching runner with `pnpm runner:deploy`, then the app with `pnpm deploy:cf` in the same change window, and hard-reload existing clients. Verify both use protocol v3. The deploy script's local checks are a subset of the complete acceptance above; attach the reviewed CI evidence separately.
 - [ ] Observe errors, latency, CPU, authentication, quota denial, cleanup and summary backlog continuously for at least 15 minutes before increasing traffic, then through the first school-session peak and first 24 hours.
 - [ ] Verify a synthetic critical journey after each traffic step, including private headers, certificate verification and immediate share/session revocation. Inspect overnight daily stats and catch-up, feedback retention and physical deletion results.
 - [ ] Confirm real monitor ownership, alert delivery and provider log/backup retention. Keep a compatible hardened Worker and matching runner ready. Never roll back to the vulnerable audited release.
