@@ -68,12 +68,12 @@ Navigation: top level Courses, Lab, Quiz, Leaderboard, Playground; secondary men
 
 ## 7. Phases
 
-- [x] **R1 Research and directions.** Owner selected A, Terminal Native, on 2026-11-07, with a signed-in "today's mission" layer ([selection](design/directions.md#review-and-acceptance)).
-  - [x] [Moodboard with attributed screenshots](design/moodboard.md).
-  - [x] [Source and licence log](design/SOURCES.md); no third-party components installed.
-  - [x] [Three directions](design/directions.md), each with clickable Home and lesson Lab in [the gallery](design/mockups/index.html).
-  - [x] Owner pick: A Terminal Native for guests; A plus a "today's mission" reminder layer for signed-in learners ([a-home-signed-in.html](design/mockups/a-home-signed-in.html)).
-  - Session tasks and research limitations: [R1_TASKS.md](design/R1_TASKS.md).
+- [ ] **R1 Research and directions.** Redone from the ground up on 2026-11-13 at the owner's request (the 2026-11-07 set and its pick, A Terminal Native, are in git history). **Decision 2026-11-13:** any tool that serves the work may be used (GSAP, Motion, three.js), within section 5's constraints; Mobbin skipped.
+  - [x] [Moodboard with attributed screenshots](design/moodboard.md) (public sources, captured with playwright-cli).
+  - [x] [Source and licence log](design/SOURCES.md); no third-party components installed in the app.
+  - [x] [Three directions](design/directions.md) (Run it, Notebook, Trail), dealt with the taste-skill kit, each with a clickable Home and a working lesson Lab that runs real CPython, both themes, in [the gallery](design/mockups/index.html).
+  - [ ] Owner pick (with the palette, fonts, `highlight` replacement and default theme of the pick).
+  - Session tasks and limitations: [R1_REDO_TASKS.md](R1_REDO_TASKS.md).
 - [ ] **R2 Foundations of the system.** Motion tokens, shared interaction primitives (spotlight card, magnetic button, ripple, counter, reveal), reduced-motion handling, tests for the primitives.
 - [ ] **R3 Shell.** Navigation, footer, page transition, layout grid.
 - [ ] **R4 Tier 1 pages**, in this order: Home, courses, course, module, lesson, Lab, quiz, exams, leaderboard, dashboard. Each page lands with its visual test update.

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-radius="soft" data-buttons="pill" data-direction="d1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>for loop Lab, Python Foundations (Direction 1, Run it)</title>
+<meta name="description" content="A Lab mockup: seven tasks for the for loop lesson, run in real CPython in the browser.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="shared/favicon.svg" type="image/svg+xml">
+<script src="shared/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<style>
+:root {
+  --p-bg: #0f1f10; --p-surface: #162a17; --p-ink: #ffffff; --p-muted: #9aa39a;
+  --p-accent: #c6f19d; --p-accent-ink: #0f1f10; --p-action: #c6f19d; --p-action-ink: #0f1f10;
+  --p-inv-bg: #ffffff; --p-inv-surface: #ecedec; --p-inv-ink: #0f1f10; --p-inv-muted: #606c60;
+  --p-inv-accent: #0f1f10; --p-inv-accent-ink: #ffffff; --p-inv-action: #0f1f10; --p-inv-action-ink: #ffffff;
+  --font-display: "Outfit", system-ui, sans-serif; --font-text: "Outfit", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400; --display-tracking: -0.03em; --display-tracking-xl: -0.04em;
+  --ok: #c6f19d; --ok-ink: #0f1f10; --bad: #ffb4a8; --bad-ink: #3b0d06;
+}
+html[data-theme="light"] {
+  --p-bg: #f6f7f2; --p-surface: #eaede3; --p-ink: #0f1f10; --p-muted: #535f53;
+  --p-accent: #2f6a12; --p-accent-ink: #ffffff; --p-action: #2f6a12; --p-action-ink: #ffffff;
+  --ok: #2f6a12; --ok-ink: #ffffff; --bad: #b3261e; --bad-ink: #ffffff;
+}
+</style>
+<link rel="stylesheet" href="shared/lab.css">
+<style>
+/* Direction 1 Lab: an IDE in three columns. The task list on the left, the editor in the middle, output, tests and
+   the result on the right; the editor and output never move or change size while a program runs. */
+body { background: var(--bg); color: var(--ink); }
+.app-bar { position: sticky; top: 0; z-index: 5; height: 64px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.app-bar .wrap { width: auto; margin: 0 24px; height: 100%; display: flex; align-items: center; gap: 24px; }
+.app-bar__logo { font: 500 20px/1 var(--font-display); letter-spacing: var(--display-tracking); color: var(--ink); text-decoration: none; }
+.crumbs { display: flex; gap: 8px; align-items: center; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); min-width: 0; }
+.crumbs li + li::before { content: "/"; margin-right: 8px; opacity: .6; }
+.crumbs a { color: inherit; text-decoration: none; } .crumbs a:hover { color: var(--ink); text-decoration: underline; }
+.crumbs [aria-current] { color: var(--ink); }
+.app-bar__end { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.app-bar__theme { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; border-radius: var(--r-sm); }
+.app-bar__theme:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.lab { display: grid; grid-template-columns: 280px minmax(0, 1fr) minmax(320px, 400px); min-height: calc(100svh - 64px); }
+.lab__side { border-right: 1px solid var(--line); padding: 24px 16px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.lab__side h2 { margin: 0 12px; font: 500 15px/20px var(--font-text); color: var(--ink); }
+.lab__side-meta { margin: 0 12px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.lab__side .lab-progress { margin: 0 12px; }
+.lab__work { padding: 32px 40px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.lab__kind { display: inline-flex; align-self: flex-start; padding: 4px 10px; border-radius: 99px; background: var(--surface); color: var(--ink); font-size: 13px; }
+.lab__work h1 { margin: 0; font: var(--display-weight) clamp(32px, 2.6vw, 44px)/1.05 var(--font-display); letter-spacing: var(--display-tracking); }
+.lab__prompt { margin: 0; max-width: 62ch; font-size: 17px; line-height: 1.6; }
+.lab__editor { flex: 1 1 auto; min-height: 320px; display: flex; flex-direction: column; }
+.lab__editor > .lab-ed { flex: 1 1 auto; }
+.lab__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.lab__controls .btn[disabled] { opacity: .45; pointer-events: none; }
+.lab__ghost { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in oklab, var(--ink) 35%, transparent); }
+.lab__ghost:hover { text-decoration-color: currentColor; }
+.lab__aside { border-left: 1px solid var(--line); padding: 32px 24px; display: flex; flex-direction: column; gap: 20px; background: color-mix(in oklab, var(--surface) 50%, var(--bg)); }
+.lab__aside h2 { margin: 0 0 8px; font: 500 13px/16px var(--font-text); color: var(--muted); }
+.lab-result { background: var(--bg); }
+.lab-result__title { font-family: var(--font-display); font-size: 22px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 1199px) { .lab { grid-template-columns: 240px minmax(0, 1fr); } .lab__aside { grid-column: 2; border-left: 0; border-top: 1px solid var(--line); } }
+@media (max-width: 767px) {
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .lab__side { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; }
+  .lab-tasks { grid-auto-flow: column; grid-auto-columns: 168px; overflow-x: auto; padding-bottom: 4px; }
+  .lab__aside { grid-column: 1; }
+  .lab__work { padding: 24px 16px; } .lab__aside { padding: 24px 16px; }
+  .crumbs, .app-bar__theme { display: none; }
+  .app-bar .wrap { margin: 0 16px; }
+}
+</style>
+</head>
+<body>
+<header class="app-bar">
+  <div class="wrap">
+    <a class="app-bar__logo" href="d1-home.html">PyLabs</a>
+    <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="d1-home.html#courses">Python Foundations</a></li><li><a href="d1-home.html#courses">Loops</a></li><li><span aria-current="page">for loop Lab</span></li></ol></nav>
+    <div class="app-bar__end">
+      <button class="app-bar__theme" type="button" data-theme-toggle>Light theme</button>
+      <a class="btn btn--secondary" href="d1-home.html#quizzes">Take the quiz</a>
+    </div>
+  </div>
+</header>
+<main class="lab" data-lab data-phase="idle" aria-labelledby="task-title">
+  <aside class="lab__side" aria-label="Tasks">
+    <h2>for loop Lab</h2>
+    <p class="lab__side-meta"><span><span data-progress>2 of 7</span> done</span><span>Practice, no XP</span></p>
+    <div class="lab-progress" aria-hidden="true"><i data-progress-bar></i></div>
+    <ol class="lab-tasks" data-task-list></ol>
+  </aside>
+  <div class="lab__work">
+    <span class="lab__kind" data-task-kind>Fix it</span>
+    <h1 id="task-title" data-task-title>The even total</h1>
+    <p class="lab__prompt" data-task-prompt></p>
+    <div class="lab__editor" data-editor></div>
+    <div class="lab__controls">
+      <button class="btn btn--primary" type="button" data-run>Run the code</button>
+      <button class="btn btn--secondary" type="button" data-stop disabled>Stop</button>
+      <button class="lab__ghost" type="button" data-reset>Reset</button>
+      <button class="lab__ghost" type="button" data-hint aria-expanded="false" aria-controls="hint">Show a hint</button>
+    </div>
+    <p class="lab-hint" id="hint" data-hint-text hidden></p>
+    <p class="lab-status" data-status role="status" aria-live="polite">Python is loading.</p>
+  </div>
+  <aside class="lab__aside" aria-label="Output and tests">
+    <div class="lab-predict" data-predict hidden><label for="guess">Your prediction</label><input id="guess" autocomplete="off" spellcheck="false"></div>
+    <div class="lab-trace" data-trace hidden><h2>Your trace</h2><table><thead><tr><th scope="col">pass</th><th scope="col">n</th><th scope="col">total</th></tr></thead><tbody></tbody></table></div>
+    <div><h2>Output</h2><pre class="lab-out" data-out tabindex="0" aria-label="Program output"></pre></div>
+    <div><h2>Tests</h2><ul class="lab-tests" data-tests></ul></div>
+    <div class="lab-result" data-result hidden>
+      <span class="lab-result__icon" aria-hidden="true"><svg class="ic-pass" viewBox="0 0 24 24" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="ic-fail" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 7v6M12 17h.01"/></svg></span>
+      <span class="lab-result__title" data-result-title></span>
+      <p class="lab-result__detail" data-result-detail></p>
+      <button class="btn btn--secondary lab-result__next" type="button" data-next hidden>Next task</button>
+    </div>
+  </aside>
+</main>
+<script type="module" src="shared/lab.js"></script>
+</body>
+</html>

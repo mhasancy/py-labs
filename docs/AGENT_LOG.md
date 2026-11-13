@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-13: R1 redone from the ground up (three directions with working Labs)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
+- **Goal:** Owner asked to reimplement REDESIGN_PLAN R1 with the installed skills, plugins and MCP servers, replace the previous R1 set, skip Mobbin, aim for an award-level interactive site with any suitable tool, and plan for every later P, X and R phase.
+- **Files changed:** Removed the 2026-11-07 `docs/design/` set (moodboard, sources, directions A to C, mockups, screenshots, R1_TASKS). Added `docs/design/moodboard.md`, `SOURCES.md`, `directions.md`, `references/` (17 first-screen captures), `screenshots/` (18), `mockups/` (index, `d1`/`d2`/`d3` Home and Lab pages, `shared/` theme, mock, Lab engine and Pyodide worker, `tools/a11y.mjs`, and `assets/`: an unchanged MIT subset of the taste-skill 2.5.1 kit). Edited `docs/REDESIGN_PLAN.md` (R1 open until the pick, the tool decision), `docs/BRANCH_2_0_TASKS.md` (the reimplementation order), added `docs/R1_REDO_TASKS.md`.
+- **Rationale:** Every direction was dealt with the kit's dealers rather than chosen by taste (three re-deals, each with its reason in directions.md). One information architecture for all three, so the pick changes the look, not the later phases. The Labs run real CPython (Pyodide 314.0.5, the runner's pinned version) in a disposable worker per run, so the owner judges the actual interaction, not a picture of it. Palettes map onto the app's existing token names; nothing in `src/` changed.
+- **Risks:** The fonts and every palette are proposals that need owner approval before R2 touches `globals.css`. The kit's JavaScript is about 80 to 83 KB gzip per Home page, above the 45 KB Home animation budget; production islands must be measured in R2. Mockups load fonts and Pyodide from CDNs. Kit-internal findings remain on tablet widths in the five-width checker. Earlier log and evidence entries for the 2026-11-07 R1 now point at files that are only in git history.
+- **Rollback:** `git revert` this commit; the previous R1 set returns with it.
+- **Evidence:** [R1 redo, three directions](TESTING_EVIDENCE.md#addendum-2026-11-13-r1-redo-three-directions).
+
 ## 2026-11-13: Agent tooling for 2.0 (shadcn MCP, frontend-design plugin, Playwright CLI skill)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch 2.0.

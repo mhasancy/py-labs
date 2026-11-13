@@ -1,44 +1,81 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" data-default-theme="light" data-direction="gallery">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PyLabs redesign, pick a direction</title>
-<link rel="stylesheet" href="tokens.css">
-<script src="fx.js"></script>
+<title>PyLabs redesign, R1: three directions</title>
+<meta name="description" content="Three visual directions for the PyLabs redesign, each with a clickable Home and a working lesson Lab.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="shared/favicon.svg" type="image/svg+xml">
+<script src="shared/theme.js"></script>
 <style>
-  main { max-width: 64rem; margin: 0 auto; padding: 4rem 1.5rem; }
-  h1 { font-size: var(--text-4xl); font-weight: 700; }
-  .lead { color: var(--muted-foreground); margin: 0.75rem 0 2.5rem; max-width: 42rem; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-  .card { border-radius: 1rem; background: var(--card); border: 1px solid var(--border); padding: 1.5rem; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 0.75rem; }
-  .card img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--border); }
-  .card > a { padding: 0; border: 0; background: none; border-radius: var(--radius); }
-  .card h2 { font-size: var(--text-xl); }
-  .card p { font-size: var(--text-sm); color: var(--muted-foreground); }
-  .card .links { display: flex; gap: 0.5rem; margin-top: auto; }
-  .card a { font-size: var(--text-sm); font-weight: 600; text-decoration: none; padding: 0.5rem 0.875rem; border-radius: 999px; border: 1px solid var(--primary-border); background: var(--primary-subtle); }
-  .tag { font-size: var(--text-2xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-foreground); font-weight: 600; }
-  .notes { margin-top: 2.5rem; font-size: var(--text-sm); color: var(--muted-foreground); display: grid; gap: 0.5rem; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+:root { --bg: #f4f5f7; --card: #ffffff; --ink: #121417; --muted: #4f5662; --line: #dfe2e7; --link: #1f3fd6; color-scheme: light; }
+html[data-theme="dark"] { --bg: #0d0f12; --card: #16191e; --ink: #eef0f3; --muted: #a3a9b3; --line: #2a2f37; --link: #8fa6ff; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { width: min(100% - 48px, 1200px); margin: 0 auto; }
+header { padding: 56px 0 24px; }
+h1 { margin: 0 0 12px; font-size: clamp(32px, 4vw, 52px); line-height: 1.05; letter-spacing: -0.03em; }
+header p { margin: 0 0 8px; max-width: 70ch; color: var(--muted); }
+header a, .meta a { color: var(--link); }
+.dirs { display: grid; gap: 32px; padding: 24px 0 64px; }
+.dir { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; }
+.dir h2 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+.dir .tag { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+.dir ul { margin: 0 0 20px; padding-left: 18px; }
+.dir li { margin: 4px 0; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 500; }
+.links a:first-child { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.links a:hover { border-color: var(--ink); }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
+.shots a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.shots a:first-child { grid-column: 1 / -1; }
+.shots img { display: block; width: 100%; height: auto; }
+.meta { color: var(--muted); font-size: 14px; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 0 0 48px; color: var(--muted); font-size: 14px; }
+.foot button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--ink); font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+@media (max-width: 860px) { .dir { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
-<aside class="prototype-notice" aria-label="Prototype notice">Design preview: sample learner data and proposed curriculum. Lab results are simulated; no code runs or progress saves.</aside>
-<main>
-  <h1>Pick a direction</h1>
-  <p class="lead">Three directions for the PyLabs redesign, each shown as Home and a lesson Lab. All use the existing colour tokens only. Use the Theme button on any page to switch light and dark. In the Lab, press Run; tick "Failing run" to see the failure state.</p>
-  <div class="grid">
-    <div class="card fx-spotlight"><span class="tag">Direction A</span><a href="a-home.html" aria-label="Preview Terminal Native Home"><img src="../screenshots/a-home-dark.jpg" alt="Terminal Native Home layout" width="1280" height="900"></a><h2>Terminal Native</h2><p>A well-made developer tool. Mono labels, prompt headings, a live terminal hero, an IDE-style Lab. Crisp, fast motion. Smallest change from today.</p><div class="links"><a href="a-home.html">Home</a><a href="a-home-signed-in.html">Signed-in Home</a><a href="a-lab.html">Lab</a></div></div>
-    <div class="card fx-spotlight"><span class="tag">Direction B</span><a href="b-home.html" aria-label="Preview Field Notes Home"><img src="../screenshots/b-home-light.jpg" alt="Field Notes Home layout" width="1280" height="900"></a><h2>Field Notes</h2><p>A calm editorial study space. Big type, lots of air, a numbered syllabus, the Lab reads like a notebook page. Scroll-led, quiet motion.</p><div class="links"><a href="b-home.html">Home</a><a href="b-lab.html">Lab</a></div></div>
-    <div class="card fx-spotlight"><span class="tag">Direction C</span><a href="c-home.html" aria-label="Preview Quest Board Home"><img src="../screenshots/c-home-dark.jpg" alt="Quest Board Home layout" width="1280" height="900"></a><h2>Quest Board</h2><p>Learning as missions. Bento layout, level ring, streaks, season ladder, tilt and magnetic buttons, a mission-style Lab. Springy motion.</p><div class="links"><a href="c-home.html">Home</a><a href="c-lab.html">Lab</a></div></div>
+<main class="wrap">
+  <header>
+    <h1>PyLabs redesign, R1: three directions</h1>
+    <p>Each direction has a Home page and the for loop Lab. The Lab runs real CPython 3.14 (Pyodide, loaded from jsdelivr), so it needs a network connection; try a wrong answer, then fix it.</p>
+    <p>Everything was dealt with the taste-skill kit (hero, palette, type, moments, effect) and checked with its finish gate. Reasons, tokens and how each direction carries every later phase: <a href="../directions.md">directions.md</a>. Research: <a href="../moodboard.md">moodboard.md</a>.</p>
+  </header>
+  <div class="dirs">
+    <section class="dir" aria-labelledby="d1">
+      <div>
+        <h2 id="d1">1. Run it</h2>
+        <p class="tag">Forest green and lime, Outfit and DM Mono, dark first. The product leads: an IDE-like Lab window in the hero.</p>
+        <ul><li>Hero: the Lab window cut by its frame, tests passing beside it</li><li>Moments: liquid headline, an iris that opens on the quizzes</li><li>Lab: three columns, task list, editor, output and tests</li></ul>
+        <div class="links"><a href="d1-home.html">Open Home</a><a href="d1-lab.html">Open the Lab</a><a href="d1-home.html?theme=light">Light theme</a></div>
+      </div>
+      <div class="shots"><a href="d1-home.html"><img src="../screenshots/d1-home-dark.jpg" alt="Direction 1 Home, dark" width="1440" height="900" loading="lazy"></a><a href="d1-home.html?theme=light"><img src="../screenshots/d1-home-light.jpg" alt="Direction 1 Home, light" width="1440" height="900" loading="lazy"></a><a href="d1-lab.html"><img src="../screenshots/d1-lab-dark.jpg" alt="Direction 1 Lab with a passed task" width="1440" height="900" loading="lazy"></a></div>
+    </section>
+    <section class="dir" aria-labelledby="d2">
+      <div>
+        <h2 id="d2">2. Notebook</h2>
+        <p class="tag">Cool grey and cobalt, Geist, light first. Calm and editorial: lessons read like runnable notebooks.</p>
+        <ul><li>Hero: a centred headline over a lesson notebook behind fluted glass</li><li>Moments: figures that roll, a pinned walk through one lesson</li><li>Lab: one column of cells with a stepper across the top</li></ul>
+        <div class="links"><a href="d2-home.html">Open Home</a><a href="d2-lab.html">Open the Lab</a><a href="d2-home.html?theme=dark">Dark theme</a></div>
+      </div>
+      <div class="shots"><a href="d2-home.html"><img src="../screenshots/d2-home-light.jpg" alt="Direction 2 Home, light" width="1440" height="900" loading="lazy"></a><a href="d2-home.html?theme=dark"><img src="../screenshots/d2-home-dark.jpg" alt="Direction 2 Home, dark" width="1440" height="900" loading="lazy"></a><a href="d2-lab.html"><img src="../screenshots/d2-lab-light.jpg" alt="Direction 2 Lab with a passed task" width="1440" height="900" loading="lazy"></a></div>
+    </section>
+    <section class="dir" aria-labelledby="d3">
+      <div>
+        <h2 id="d3">3. Trail</h2>
+        <p class="tag">Night blue and sky, Manrope and JetBrains Mono, dark first. Progress leads: the path, today's next step, seasons.</p>
+        <ul><li>Hero: today's next step and your season place on a grain ground</li><li>Moments: letters that assemble, a line that carries colour into the seasons</li><li>Lab: tasks as stops on a trail, a fixed action bar</li></ul>
+        <div class="links"><a href="d3-home.html">Open Home</a><a href="d3-lab.html">Open the Lab</a><a href="d3-home.html?theme=light">Light theme</a></div>
+      </div>
+      <div class="shots"><a href="d3-home.html"><img src="../screenshots/d3-home-dark.jpg" alt="Direction 3 Home, dark" width="1440" height="900" loading="lazy"></a><a href="d3-home.html?theme=light"><img src="../screenshots/d3-home-light.jpg" alt="Direction 3 Home, light" width="1440" height="900" loading="lazy"></a><a href="d3-lab.html"><img src="../screenshots/d3-lab-dark.jpg" alt="Direction 3 Lab with a passed task" width="1440" height="900" loading="lazy"></a></div>
+    </section>
   </div>
-  <div class="notes">
-    <p>Pointer effects (spotlight, tilt, magnetic) run only with a mouse or trackpad. With reduced motion turned on in your system, movement stops and states still change.</p>
-    <p>Lab results are practice and never award XP; XP moments come from quizzes. Pick A, B or C in the chat after reviewing both pages. The selection is not saved by this preview.</p>
-  </div>
+  <div class="foot"><span>Prototypes for the owner's pick. Not production code; no account, data or app origin is involved.</span><button type="button" data-theme-toggle>Dark theme</button></div>
 </main>
-<nav class="mock-bar" aria-label="Prototype controls"><button data-theme-toggle aria-pressed="true">Theme</button><button data-motion-toggle aria-pressed="false">Reduce motion</button></nav>
 </body>
 </html>
