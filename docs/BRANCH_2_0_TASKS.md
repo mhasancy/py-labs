@@ -11,7 +11,7 @@ Goal: build PyLabs 2.0 on branch `2.0`. The Catppuccin theme and P0 to P3 were m
 
 ## Reimplemented, in order
 
-1. [ ] R1 research and directions: redone 2026-11-13 ([R1_REDO_TASKS.md](R1_REDO_TASKS.md)); three directions ready, owner pick pending.
+1. [ ] R1 research and directions: redone 2026-11-13 ([R1_REDO_TASKS.md](R1_REDO_TASKS.md)); owner picked Run it; its palette, fonts, `highlight`, default theme and Home budget await approval.
 2. [ ] R2 motion tokens and interaction primitives, in the picked direction's motion language.
 3. [ ] P4 + R3 navigation, Lab rename and shell.
 4. [ ] P6 Lab engine.

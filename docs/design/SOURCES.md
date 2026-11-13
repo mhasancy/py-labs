@@ -12,8 +12,11 @@ Every outside source the R1 directions use or studied, with its licence. Nothing
 | Geist, Geist Mono (Direction 2) | Google Fonts, loaded at view time | fonts.google.com, by Vercel | SIL Open Font License 1.1 |
 | Manrope, JetBrains Mono (Direction 3) | Google Fonts, loaded at view time | fonts.google.com | SIL Open Font License 1.1 |
 | Catppuccin Latte and Mocha code colours | `shared/lab.css` (copied from `src/app/globals.css`) | catppuccin.com | MIT |
+| GSAP 3.15.0 with ScrollTrigger, SplitText, Flip | `docs/design/mockups/vendor/gsap/` (pinned, hashes in `vendor/MANIFEST.md`) | gsap.com, npm `gsap` | GreenSock standard no-charge licence, free for commercial use including all plugins |
+| three.js r180 | `docs/design/mockups/vendor/three/` | threejs.org, npm `three` | MIT |
+| Lenis 1.3.11 | `docs/design/mockups/vendor/lenis/` | npm `lenis` | MIT |
 
-The mockups load fonts and Pyodide from third-party CDNs; production would self-host both, as the app already does for Pyodide.
+The mockups load fonts and Pyodide from third-party CDNs; production would self-host both, as the app already does for Pyodide. GSAP, three.js and Lenis are vendored and used only by `run-it.html`.
 
 ## Studied, not used
 

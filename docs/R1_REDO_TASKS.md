@@ -15,7 +15,17 @@ Tools: taste-skill `design-taste-frontend` (kit, dealers, checker, gate), `front
 - [x] Write `docs/design/directions.md`.
 - [x] Update REDESIGN_PLAN (R1 open until the pick), BRANCH_2_0_TASKS, TESTING_EVIDENCE and AGENT_LOG.
 - [x] Commit on `2.0` (`d9b1d61`).
-- [ ] Owner pick (owner action).
+- [x] Owner pick: Run it (2026-11-13).
+
+## Round 2: Run it, the award-level cut (owner, 2026-11-13)
+
+Owner picked Direction 1, Run it, asked to add "The Python courses in numbers", and asked again for a visually stunning, deeply interactive page with micro-animations and smooth scroll transitions (GSAP, Three.js or Motion as needed). The kit's own taste rules forbid scroll reveals, pinning and smooth scroll, so this cut goes beyond the kit by the owner's brief; the kit-gated Home stays as the baseline.
+
+- [x] Vendor pinned GSAP (ScrollTrigger, SplitText, Flip), three.js and Lenis into `docs/design/mockups/vendor/` with licences.
+- [x] Build `run-it.html`: Three.js particle hero with a self-running Lab window, the numbers section, a pinned horizontal course track, a scrubbed statement, a pinned Lab story, a live "try it" editor, an interactive order-lines quiz, a season board that reorders, a closing scene.
+- [x] Reduced motion, keyboard and touch paths for every interaction; both themes.
+- [x] Check: axe both themes and phone, overflow, script errors, WebGL contexts, weight; screenshots.
+- [x] Update directions.md, gallery, REDESIGN_PLAN (R1 pick), evidence and log; commit.
 
 ## Limitations found
 

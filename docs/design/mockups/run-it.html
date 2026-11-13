@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en" data-direction="run-it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PyLabs: Python courses that run in your browser</title>
+<meta name="description" content="Three Python courses with a Lab and a quiz for every lesson. Every example runs CPython 3.14 in the page, with nothing to install.">
+<meta name="theme-color" content="#0f1f10">
+<meta name="robots" content="noindex">
+<link rel="icon" href="shared/favicon.svg" type="image/svg+xml">
+<script src="shared/theme.js"></script>
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/lab.css">
+<link rel="stylesheet" href="shared/run-it.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__in">
+    <a class="logo" href="#top" aria-label="PyLabs, top of the page"><span class="logo__mark" aria-hidden="true"><i></i><i></i></span>PyLabs</a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="#courses">Courses</a><a href="#lab">Lab</a><a href="#quiz">Quizzes</a><a href="#season">Seasons</a>
+    </nav>
+    <div class="nav__end">
+      <button class="nav__theme" type="button" data-theme-toggle>Light theme</button>
+      <a class="btn btn--ghost nav__sign" href="d1-lab.html">Sign in</a>
+      <a class="btn btn--primary" href="d1-lab.html" data-magnetic><span>Start lesson one</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 1 HERO: a sea of Python glyphs (three.js) behind the words and a Lab window that solves a task on its own -->
+  <section class="hero" id="top" data-bg="base" aria-labelledby="hero-h">
+    <canvas class="hero__gl" aria-hidden="true" data-gl></canvas>
+    <div class="hero__veil" aria-hidden="true"></div>
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="kicker" data-intro><span class="dot" aria-hidden="true"></span>CPython 3.14 in the page, nothing to install</p>
+        <h1 id="hero-h" class="hero__h1" data-split>Python courses that run in your browser</h1>
+        <p class="hero__lead" data-intro>Three courses take you from your first <code>print()</code> to generators and decorators. Every lesson ends in a Lab you solve yourself and a quiz the server marks.</p>
+        <div class="hero__actions" data-intro>
+          <a class="btn btn--primary btn--lg" href="d1-lab.html" data-magnetic><span>Start lesson one</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a>
+          <a class="btn btn--ghost btn--lg" href="#try">Run Python here</a>
+        </div>
+        <p class="hero__note" data-intro>Lessons and the playground open without an account.</p>
+      </div>
+
+      <div class="win hero__win" data-intro-win role="img" aria-label="A Lab task in the for loop lesson solving itself: the bug on line 5 is fixed, the program prints 30 and all three tests pass">
+        <div class="win__bar" aria-hidden="true"><span class="win__dots"><i></i><i></i><i></i></span><span>for loop Lab, Fix it</span><span class="win__chip">Task 3 of 7</span></div>
+        <div class="win__body" aria-hidden="true">
+          <ol class="win__code" data-demo-code>
+            <li><span class="syn-c"># add up the even numbers</span></li>
+            <li>numbers <span class="syn-o">=</span> (<span class="syn-n">3</span>, <span class="syn-n">8</span>, <span class="syn-n">5</span>, <span class="syn-n">12</span>, <span class="syn-n">7</span>, <span class="syn-n">10</span>)</li>
+            <li>total <span class="syn-o">=</span> <span class="syn-n">0</span></li>
+            <li><span class="syn-k">for</span> n <span class="syn-k">in</span> numbers:</li>
+            <li data-demo-line>    <span class="syn-k">if</span> n <span class="syn-o">%</span> <span class="syn-n">2</span> <span class="syn-o">==</span> <span class="syn-n demo-digit" data-demo-digit>1</span>:</li>
+            <li>        total <span class="syn-o">+=</span> n</li>
+            <li><span class="syn-b">print</span>(total)</li>
+          </ol>
+          <div class="win__run" data-demo-run><span class="win__btn">Run</span><span class="win__status" data-demo-status>Ready</span></div>
+          <div class="win__out"><span class="win__prompt">&gt;</span><span data-demo-out>15</span></div>
+          <ul class="win__tests" data-demo-tests>
+            <li><i></i>Prints 30</li><li><i></i>Skips the odd numbers</li><li><i></i>Keeps the for loop</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <a class="hero__scroll" href="#numbers" aria-label="Scroll to the courses in numbers"><span></span></a>
+  </section>
+
+  <!-- 2 NUMBERS -->
+  <section class="sec numbers" id="numbers" data-bg="base" aria-labelledby="numbers-h">
+    <div class="wrap">
+      <h2 id="numbers-h" class="h2" data-split-words>The Python courses in numbers</h2>
+      <dl class="stats">
+        <div class="stat"><dt class="stat__n"><span data-count="55">55</span></dt><dd>lessons across the three courses</dd></div>
+        <div class="stat"><dt class="stat__n"><span data-count="7">7</span></dt><dd>kinds of Lab task in every lesson</dd></div>
+        <div class="stat"><dt class="stat__n"><span data-count="9">9</span></dt><dd>kinds of quiz question</dd></div>
+        <div class="stat"><dt class="stat__n"><span data-count="80">80</span>%</dt><dd>on a final exam earns the certificate</dd></div>
+      </dl>
+      <div class="lessons" role="img" aria-label="55 lessons as tiles: 24 in Python Foundations, 16 in Practical Python, 15 in Python in Depth">
+        <div class="lessons__grid" data-lessons aria-hidden="true"></div>
+        <p class="lessons__key" aria-hidden="true"><span data-c="1">Foundations, 24</span><span data-c="2">Practical Python, 16</span><span data-c="3">Python in Depth, 15</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 COURSES: a pinned horizontal track -->
+  <section class="sec courses" id="courses" data-bg="base" aria-labelledby="courses-h">
+    <div class="courses__pin" data-courses-pin>
+      <div class="wrap courses__head">
+        <h2 id="courses-h" class="h2">Three courses, one path</h2>
+        <p class="muted">Pass one, or its placement exam, to open the next.</p>
+        <div class="courses__rail" aria-hidden="true"><i data-courses-rail></i></div>
+      </div>
+      <div class="courses__track" data-courses-track>
+        <article class="course" data-tone="1">
+          <div class="course__meta"><span class="course__no">01</span><span class="chip">Beginner</span><span class="chip">24 lessons</span></div>
+          <h3 class="course__name">Python Foundations</h3>
+          <p class="course__lead">From <code>print()</code> to recursion: variables, loops, lists, dictionaries, functions.</p>
+          <ul class="course__topics"><li>for loops</li><li>strings</li><li>dictionaries</li><li>functions</li><li>recursion</li></ul>
+          <div class="win win--sm" aria-hidden="true"><div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span>guessing_game.py</span></div><ol class="win__code">
+            <li><span class="syn-k">import</span> random</li><li>secret <span class="syn-o">=</span> random.randint(<span class="syn-n">1</span>, <span class="syn-n">20</span>)</li><li>guess <span class="syn-o">=</span> <span class="syn-b">int</span>(<span class="syn-b">input</span>(<span class="syn-s">"Guess: "</span>))</li><li><span class="syn-b">print</span>(<span class="syn-s">"Yes!"</span> <span class="syn-k">if</span> guess <span class="syn-o">==</span> secret <span class="syn-k">else</span> <span class="syn-s">"Try again"</span>)</li></ol></div>
+          <p class="course__projects">Projects: a guessing game, a tip calculator, a to-do list.</p>
+        </article>
+        <article class="course" data-tone="2">
+          <div class="course__meta"><span class="course__no">02</span><span class="chip">Intermediate</span><span class="chip">16 lessons</span></div>
+          <h3 class="course__name">Practical Python</h3>
+          <p class="course__lead">Files, JSON, CSV, errors and classes: the Python you use on real data.</p>
+          <ul class="course__topics"><li>pathlib</li><li>json</li><li>csv</li><li>exceptions</li><li>classes</li></ul>
+          <div class="win win--sm" aria-hidden="true"><div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span>expenses.py</span></div><ol class="win__code">
+            <li><span class="syn-k">import</span> csv</li><li><span class="syn-k">with</span> <span class="syn-b">open</span>(<span class="syn-s">"spend.csv"</span>) <span class="syn-k">as</span> f:</li><li>    rows <span class="syn-o">=</span> <span class="syn-b">list</span>(csv.DictReader(f))</li><li><span class="syn-b">print</span>(<span class="syn-b">sum</span>(<span class="syn-b">float</span>(r[<span class="syn-s">"amount"</span>]) <span class="syn-k">for</span> r <span class="syn-k">in</span> rows))</li></ol></div>
+          <p class="course__projects">Projects: word statistics, an expense tracker, a bank account.</p>
+        </article>
+        <article class="course" data-tone="3">
+          <div class="course__meta"><span class="course__no">03</span><span class="chip">Advanced</span><span class="chip">15 lessons</span></div>
+          <h3 class="course__name">Python in Depth</h3>
+          <p class="course__lead">Generators, decorators, context managers and pattern matching.</p>
+          <ul class="course__topics"><li>yield</li><li>decorators</li><li>with</li><li>match</li><li>type hints</li></ul>
+          <div class="win win--sm" aria-hidden="true"><div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span>log_analyzer.py</span></div><ol class="win__code">
+            <li><span class="syn-k">def</span> <span class="syn-f">errors</span>(lines):</li><li>    <span class="syn-k">for</span> line <span class="syn-k">in</span> lines:</li><li>        <span class="syn-k">if</span> <span class="syn-s">"ERROR"</span> <span class="syn-k">in</span> line:</li><li>            <span class="syn-k">yield</span> line.strip()</li></ol></div>
+          <p class="course__projects">Projects: a log analyser, a Caesar cipher, a password generator.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 STATEMENT: the ground turns lime, the words light up as you read -->
+  <section class="sec statement" id="lessons" data-bg="lime" aria-labelledby="statement-h">
+    <div class="wrap">
+      <h2 id="statement-h" class="statement__h" data-scrub-words>Read it. Run it. Change it. Every lesson works the same way, so you always know what comes next.</h2>
+      <ol class="three">
+        <li><b>1 idea</b><span>One concept a lesson, in plain words, before any code.</span></li>
+        <li><b>2 examples</b><span>Worked examples you run and change in the page.</span></li>
+        <li><b>3 mistakes</b><span>The errors people make most, and how to read them.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 5 LAB STORY: pinned, the window fixes a bug step by step as you scroll -->
+  <section class="sec story" id="lab" data-bg="base" aria-labelledby="lab-h">
+    <div class="wrap story__grid">
+      <div class="story__text">
+        <h2 id="lab-h" class="h2">A Lab for every lesson</h2>
+        <p class="muted story__lead">Six to eight tasks, easy to hard, in seven kinds. This is one Fix it task.</p>
+        <ol class="steps" data-steps>
+          <li class="step" data-step="0"><b>Read the task</b><span>It should add the even numbers and print 30. It prints 15.</span></li>
+          <li class="step" data-step="1"><b>Find the line</b><span>Odd numbers pass the test on line 5, so they are added instead.</span></li>
+          <li class="step" data-step="2"><b>Change one character</b><span><code>n % 2 == 1</code> becomes <code>n % 2 == 0</code>.</span></li>
+          <li class="step" data-step="3"><b>Run it, pass the tests</b><span>Real CPython runs it in the page. Practice is saved; it earns no XP, quizzes do.</span></li>
+        </ol>
+        <a class="btn btn--primary" href="d1-lab.html?task=fix" data-magnetic><span>Open this Lab</span></a>
+      </div>
+      <div class="story__stage">
+        <div class="win story__win" data-story-win role="img" aria-label="The Fix it task: line 5 is marked, its 1 becomes 0, the run prints 30 and three tests pass">
+          <div class="win__bar" aria-hidden="true"><span class="win__dots"><i></i><i></i><i></i></span><span>fix_it.py</span><span class="win__chip" data-story-chip>Not run yet</span></div>
+          <div class="win__body" aria-hidden="true">
+            <ol class="win__code">
+              <li><span class="syn-c"># add up the even numbers</span></li>
+              <li>numbers <span class="syn-o">=</span> (<span class="syn-n">3</span>, <span class="syn-n">8</span>, <span class="syn-n">5</span>, <span class="syn-n">12</span>, <span class="syn-n">7</span>, <span class="syn-n">10</span>)</li>
+              <li>total <span class="syn-o">=</span> <span class="syn-n">0</span></li>
+              <li><span class="syn-k">for</span> n <span class="syn-k">in</span> numbers:</li>
+              <li class="story__line" data-story-line>    <span class="syn-k">if</span> n <span class="syn-o">%</span> <span class="syn-n">2</span> <span class="syn-o">==</span> <span class="story__digit"><span class="syn-n" data-story-old>1</span><span class="syn-n" data-story-new>0</span></span>:</li>
+              <li>        total <span class="syn-o">+=</span> n</li>
+              <li><span class="syn-b">print</span>(total)</li>
+            </ol>
+            <div class="win__run"><span class="win__btn" data-story-run>Run</span><span class="win__status" data-story-status>Ready</span></div>
+            <div class="win__out"><span class="win__prompt">&gt;</span><span data-story-out>15</span></div>
+            <ul class="win__tests" data-story-tests><li><i></i>Prints 30</li><li><i></i>Skips the odd numbers</li><li><i></i>Keeps the for loop</li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 TRY: real Python, loaded on the first Run -->
+  <section class="sec try" id="try" data-bg="base" aria-labelledby="try-h">
+    <div class="wrap try__grid">
+      <div>
+        <h2 id="try-h" class="h2">Run Python here</h2>
+        <p class="muted">This is real CPython 3.14, the same as in every lesson. Change the names and press Run.</p>
+        <p class="try__small">The first run downloads Python once (a few megabytes); after that it starts at once.</p>
+      </div>
+      <div class="try__box" data-try>
+        <div class="try__bar"><span>hello.py</span><span class="try__keys">Ctrl and Enter runs</span></div>
+        <div class="try__ed">
+          <pre class="try__hl" aria-hidden="true"><code data-try-hl></code></pre>
+          <textarea data-try-src spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code to run">names = ["Ada", "Grace", "Guido"]
+for name in names:
+    print(f"Hello, {name}!")
+print(len(names), "names")</textarea>
+        </div>
+        <div class="try__foot"><button class="btn btn--primary" type="button" data-try-run>Run</button><span class="try__status" data-try-status role="status" aria-live="polite">Python loads when you press Run.</span></div>
+        <pre class="try__out" data-try-out tabindex="0" role="log" aria-label="Output"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 QUIZ: an order-the-lines question you can solve -->
+  <section class="sec quiz" id="quiz" data-bg="base" aria-labelledby="quiz-h">
+    <div class="wrap quiz__grid">
+      <div>
+        <h2 id="quiz-h" class="h2">Quizzes marked on the server</h2>
+        <p class="muted">Nine kinds of question. Answer keys never reach your browser before you finish, and every code answer was run in real Python first.</p>
+        <ul class="kinds"><li>Concept</li><li>Predict the output</li><li>Valid syntax</li><li>Spot the bug</li><li>True or false</li><li>Choose all that apply</li><li>Fill the blank</li><li class="is-on">Order the lines</li><li>Match the output</li></ul>
+      </div>
+      <div class="qcard" data-quiz>
+        <p class="qcard__k">Question 7 of 12, order the lines</p>
+        <p class="qcard__q" id="q-text">Put the lines in order so the program prints 6.</p>
+        <ol class="qlines" data-qlines aria-labelledby="q-text">
+          <li class="qline" data-id="c" tabindex="0"><span class="qline__grip" aria-hidden="true"></span><code>    total += n</code><span class="qline__move"><button type="button" data-up aria-label="Move up">&#8593;</button><button type="button" data-down aria-label="Move down">&#8595;</button></span></li>
+          <li class="qline" data-id="d" tabindex="0"><span class="qline__grip" aria-hidden="true"></span><code>print(total)</code><span class="qline__move"><button type="button" data-up aria-label="Move up">&#8593;</button><button type="button" data-down aria-label="Move down">&#8595;</button></span></li>
+          <li class="qline" data-id="a" tabindex="0"><span class="qline__grip" aria-hidden="true"></span><code>total = 0</code><span class="qline__move"><button type="button" data-up aria-label="Move up">&#8593;</button><button type="button" data-down aria-label="Move down">&#8595;</button></span></li>
+          <li class="qline" data-id="b" tabindex="0"><span class="qline__grip" aria-hidden="true"></span><code>for n in range(1, 4):</code><span class="qline__move"><button type="button" data-up aria-label="Move up">&#8593;</button><button type="button" data-down aria-label="Move down">&#8595;</button></span></li>
+        </ol>
+        <div class="qcard__foot"><button class="btn btn--primary" type="button" data-check>Check the order</button><button class="btn btn--ghost" type="button" data-shuffle>Shuffle</button></div>
+        <p class="qcard__res" data-qres role="status" aria-live="polite">Drag a line, or focus it and use the arrow buttons.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 SEASON: XP, a board that reorders, a certificate -->
+  <section class="sec season" id="season" data-bg="base" aria-labelledby="season-h">
+    <div class="wrap season__grid">
+      <div class="season__copy">
+        <h2 id="season-h" class="h2">Seasons, XP and certificates</h2>
+        <p class="muted">A season lasts four months and each course keeps its own board. A quiz or exam earns XP once, when the server marks it. Lab practice never does.</p>
+        <div class="season__act">
+          <button class="btn btn--primary" type="button" data-pass>Pass the loops exam, plus 120 XP</button>
+          <button class="btn btn--ghost" type="button" data-reset-board>Reset</button>
+        </div>
+        <p class="season__msg" data-board-msg role="status" aria-live="polite"></p>
+      </div>
+      <div class="board" data-board>
+        <div class="board__head"><span>Python Foundations, autumn season</span><span>XP</span></div>
+        <ol class="board__rows" data-rows>
+          <li class="row" data-xp="2140"><i>1</i><span>Amara O.</span><b>2,140</b></li>
+          <li class="row" data-xp="1980"><i>2</i><span>Lukas W.</span><b>1,980</b></li>
+          <li class="row is-me" data-xp="1875" data-me><i>3</i><span>You</span><b data-me-xp>1,875</b></li>
+          <li class="row" data-xp="1610"><i>4</i><span>Tomás R.</span><b>1,610</b></li>
+          <li class="row" data-xp="1495"><i>5</i><span>Mei L.</span><b>1,495</b></li>
+        </ol>
+        <div class="board__level"><span>Level 7</span><span class="board__bar"><i data-level></i></span><span data-level-text>620 / 1,000</span></div>
+      </div>
+      <div class="cert" data-tilt aria-label="A certificate for Python Foundations, final exam 86 percent, check code 7Q4K-29XD" role="img">
+        <span class="cert__k" aria-hidden="true">Certificate</span>
+        <span class="cert__t" aria-hidden="true">Python Foundations</span>
+        <span class="cert__m" aria-hidden="true">Final exam 86% &middot; 12 Nov 2026</span>
+        <span class="cert__id" aria-hidden="true">Check code 7Q4K-29XD</span>
+        <span class="cert__seal" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><path d="M15 24.5l6 6 12-13"/></svg></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 CLOSE -->
+  <section class="sec close" id="start" data-bg="base" aria-labelledby="close-h">
+    <div class="wrap">
+      <h2 id="close-h" class="close__h" data-fill>Start lesson one</h2>
+      <p class="close__p">What is Python, with a program you run in the first minute. No account needed.</p>
+      <a class="btn btn--primary btn--xl" href="d1-lab.html" data-magnetic><span>Start lesson one</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <div><a class="logo" href="#top"><span class="logo__mark" aria-hidden="true"><i></i><i></i></span>PyLabs</a><p class="muted">Python courses with Labs and quizzes that run in your browser.</p></div>
+    <nav aria-label="Footer"><a href="#courses">Courses</a><a href="#lab">Lab</a><a href="#quiz">Quizzes</a><a href="#season">Seasons</a><a href="d1-lab.html">Open a Lab</a></nav>
+    <p class="muted foot__legal">&copy; 2026 PyLabs. <button class="linkbtn" type="button" data-theme-toggle>Light theme</button> <button class="linkbtn" type="button" data-motion-toggle aria-pressed="false">Pause motion</button></p>
+  </div>
+</footer>
+
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/ScrollTrigger.min.js"></script>
+<script src="vendor/gsap/SplitText.min.js"></script>
+<script src="vendor/gsap/Flip.min.js"></script>
+<script src="vendor/lenis/lenis.min.js"></script>
+<script type="module" src="shared/run-it.js"></script>
+</body>
+</html>

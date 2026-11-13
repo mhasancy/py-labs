@@ -31,7 +31,7 @@ html[data-theme="light"] { --syn-fg: #4c4f69; --syn-keyword: #8839ef; --syn-stri
 .syn-k { color: var(--syn-keyword); } .syn-s { color: var(--syn-string); } .syn-n { color: var(--syn-number); }
 .syn-c { color: color-mix(in oklab, var(--syn-comment) 35%, var(--syn-fg)); font-style: italic; }
 html[data-theme="light"] .syn-k { color: color-mix(in oklab, var(--syn-keyword) 62%, var(--syn-fg)); }
-html[data-theme="light"] .syn-s { color: color-mix(in oklab, var(--syn-string) 60%, var(--syn-fg)); }
+html[data-theme="light"] .syn-s { color: color-mix(in oklab, var(--syn-string) 45%, var(--syn-fg)); }
 html[data-theme="light"] .syn-n { color: color-mix(in oklab, var(--syn-number) 22%, var(--syn-fg)); }
 html[data-theme="light"] .syn-o { color: color-mix(in oklab, var(--syn-operator) 55%, var(--syn-fg)); }
 html[data-theme="light"] .syn-b { color: color-mix(in oklab, var(--syn-builtin) 70%, var(--syn-fg)); }
