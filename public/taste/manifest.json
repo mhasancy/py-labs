@@ -1,0 +1,38 @@
+[
+  {
+    "file": "motion/motion.css",
+    "source": ".agents/skills/design-taste-frontend/assets/motion/motion.css",
+    "sha256": "aab949eff518c7f799d8d7c34032d8c94cb49d9cef178eebb19a5af0d1d44551",
+    "matchesUpstream": true
+  },
+  {
+    "file": "motion/motion.js",
+    "source": ".agents/skills/design-taste-frontend/assets/motion/motion.js",
+    "sha256": "1534b78ad7ab20b436b7e10f76630146511ad7dab289a8c0868cddea63010f3f",
+    "matchesUpstream": true
+  },
+  {
+    "file": "moments/moments.js",
+    "source": ".agents/skills/design-taste-frontend/assets/moments/moments.js",
+    "sha256": "00b103cab9c4906f20ea5a03db90aa4662ad90bcb290441e52346e62a9ed74da",
+    "matchesUpstream": true
+  },
+  {
+    "file": "moments/lib.js",
+    "source": ".agents/skills/design-taste-frontend/assets/moments/lib.js",
+    "sha256": "3996d0c693f6468419942b77d2bbdd611cb93ba5d3987275f4019ad80a6a5854",
+    "matchesUpstream": true
+  },
+  {
+    "file": "moments/counter-rolls/moment.css",
+    "source": ".agents/skills/design-taste-frontend/assets/moments/counter-rolls/moment.css",
+    "sha256": "353c766d1a722166caf21ea0bb9e22301196d5c7878e337f58dafdaa48b03796",
+    "matchesUpstream": true
+  },
+  {
+    "file": "moments/counter-rolls/moment.js",
+    "source": ".agents/skills/design-taste-frontend/assets/moments/counter-rolls/moment.js",
+    "sha256": "61c486bddae8db073ec84ffacc1ffcd3e4e7fa8dcecf20b62685c3907745c06f",
+    "matchesUpstream": true
+  }
+]

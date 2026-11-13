@@ -1,0 +1,16 @@
+Exit: 0
+
+ RUN  v5.1.0 V:/projects/py-labs
+
+
+ Test Files  113 passed (113)
+      Tests  875 passed (875)
+   Start at  23:02:26
+   Duration  21.62s (tests 72%, import 25%, transform 2%, worker 1%)
+
+    Isolate  113 workers spawned · ~245ms startup each (spawn + environment, per file)
+             at least ~2.27s faster with isolate: false — reuses workers across files instead of one per file
+
+
+$ vp test run
+

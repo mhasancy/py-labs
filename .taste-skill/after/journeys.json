@@ -1,0 +1,389 @@
+{
+  "links": [
+    {
+      "href": "/",
+      "url": "http://localhost:3000/",
+      "heading": "Learn Python.Write it here.",
+      "ok": true
+    },
+    {
+      "href": "/course",
+      "url": "http://localhost:3000/course",
+      "heading": ">Course Curriculum & Outline",
+      "ok": true
+    },
+    {
+      "href": "/practice",
+      "url": "http://localhost:3000/practice",
+      "heading": ">Learn Python by writing Python",
+      "ok": true
+    },
+    {
+      "href": "/playground",
+      "url": "http://localhost:3000/playground",
+      "heading": ">A blank file and a Run button",
+      "ok": true
+    },
+    {
+      "href": "/signin?next=/files",
+      "url": "http://localhost:3000/signin?next=/files",
+      "heading": "Welcome back",
+      "ok": true
+    },
+    {
+      "href": "/signin",
+      "url": "http://localhost:3000/signin",
+      "heading": "Welcome back",
+      "ok": true
+    },
+    {
+      "href": "/signup",
+      "url": "http://localhost:3000/signup",
+      "heading": "Create your ID",
+      "ok": true
+    },
+    {
+      "href": "/quizzes",
+      "url": "http://localhost:3000/quizzes",
+      "heading": ">Quizzes & Examinations",
+      "ok": true
+    },
+    {
+      "href": "/flashcards",
+      "url": "http://localhost:3000/flashcards",
+      "heading": ">Interactive Flashcards",
+      "ok": true
+    },
+    {
+      "href": "/reference",
+      "url": "http://localhost:3000/reference",
+      "heading": ">Python Reference Library",
+      "ok": true
+    },
+    {
+      "href": "/cheatsheets",
+      "url": "http://localhost:3000/cheatsheets",
+      "heading": ">Python Cheat Sheets",
+      "ok": true
+    },
+    {
+      "href": "/docs",
+      "url": "http://localhost:3000/docs",
+      "heading": "Learn Everything You Can Do on PyLabs",
+      "ok": true
+    },
+    {
+      "href": "/leaderboard",
+      "url": "http://localhost:3000/leaderboard",
+      "heading": "This page could not load.",
+      "ok": true
+    },
+    {
+      "href": "/xp",
+      "url": "http://localhost:3000/xp",
+      "heading": ">XP System & Tracker",
+      "ok": true
+    },
+    {
+      "href": "/lesson/what-is-python",
+      "url": "http://localhost:3000/lesson/what-is-python",
+      "heading": "What is Python?",
+      "ok": true
+    },
+    {
+      "href": "/module/basics",
+      "url": "http://localhost:3000/module/basics",
+      "heading": ">Python Basics",
+      "ok": true
+    },
+    {
+      "href": "/module/flow",
+      "url": "http://localhost:3000/module/flow",
+      "heading": ">Operators and Control Flow",
+      "ok": true
+    },
+    {
+      "href": "/module/data-structures",
+      "url": "http://localhost:3000/module/data-structures",
+      "heading": ">Data Structures",
+      "ok": true
+    },
+    {
+      "href": "/module/dictionaries-sets",
+      "url": "http://localhost:3000/module/dictionaries-sets",
+      "heading": ">Dictionaries and Sets",
+      "ok": true
+    },
+    {
+      "href": "/module/functions",
+      "url": "http://localhost:3000/module/functions",
+      "heading": ">Functions and Scope",
+      "ok": true
+    },
+    {
+      "href": "/module/functional-python",
+      "url": "http://localhost:3000/module/functional-python",
+      "heading": ">Functional Python and Modules",
+      "ok": true
+    },
+    {
+      "href": "/module/files-data",
+      "url": "http://localhost:3000/module/files-data",
+      "heading": ">File Handling and Data Formats",
+      "ok": true
+    },
+    {
+      "href": "/module/next-steps",
+      "url": "http://localhost:3000/module/next-steps",
+      "heading": ">Error Handling and Robust Code",
+      "ok": true
+    },
+    {
+      "href": "/module/oop",
+      "url": "http://localhost:3000/module/oop",
+      "heading": ">Object-Oriented Programming",
+      "ok": true
+    },
+    {
+      "href": "/module/protocols-advanced",
+      "url": "http://localhost:3000/module/protocols-advanced",
+      "heading": ">Protocols and Advanced Iteration",
+      "ok": true
+    },
+    {
+      "href": "/module/stdlib-tools",
+      "url": "http://localhost:3000/module/stdlib-tools",
+      "heading": ">Standard Library Power Tools",
+      "ok": true
+    },
+    {
+      "href": "/module/projects",
+      "url": "http://localhost:3000/module/projects",
+      "heading": ">Capstone Projects",
+      "ok": true
+    },
+    {
+      "href": "/exam/final",
+      "url": "http://localhost:3000/exam/final",
+      "heading": "Final exam",
+      "ok": true
+    },
+    {
+      "href": "/certificate/verify",
+      "url": "http://localhost:3000/certificate/verify",
+      "heading": ">Verify a certificate",
+      "ok": true
+    },
+    {
+      "href": "/privacy",
+      "url": "http://localhost:3000/privacy",
+      "heading": ">Privacy Policy",
+      "ok": true
+    },
+    {
+      "href": "/terms",
+      "url": "http://localhost:3000/terms",
+      "heading": ">Terms and Conditions",
+      "ok": true
+    }
+  ],
+  "menus": [
+    {
+      "label": "mobile",
+      "opened": true
+    },
+    {
+      "label": "mobile Escape",
+      "closed": true
+    }
+  ],
+  "forms": [
+    {
+      "form": "mobile-search",
+      "url": "http://localhost:3000/search?q=print",
+      "ok": true
+    },
+    {
+      "form": "/signin",
+      "invalidFields": 2,
+      "url": "http://localhost:3000/signin"
+    },
+    {
+      "form": "/signup",
+      "invalidFields": 5,
+      "url": "http://localhost:3000/signup"
+    },
+    {
+      "form": "/forgot",
+      "invalidFields": 1,
+      "url": "http://localhost:3000/forgot"
+    }
+  ],
+  "metrics": [
+    {
+      "width": 1440,
+      "scrollWidth": 1425,
+      "height": 4102,
+      "cardBodyPx": "16px",
+      "heroHeadingPx": "68px",
+      "mainActionHeight": 48,
+      "fonts": [
+        "Figtree",
+        "Figtree",
+        "Gabarito"
+      ]
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1009,
+      "height": 4720,
+      "cardBodyPx": "16px",
+      "heroHeadingPx": "49.152px",
+      "mainActionHeight": 47.999969482421875,
+      "fonts": [
+        "Figtree",
+        "Figtree",
+        "Gabarito"
+      ]
+    },
+    {
+      "width": 820,
+      "scrollWidth": 805,
+      "height": 5661,
+      "cardBodyPx": "16px",
+      "heroHeadingPx": "40px",
+      "mainActionHeight": 48,
+      "fonts": [
+        "Figtree",
+        "Figtree",
+        "Gabarito"
+      ]
+    },
+    {
+      "width": 768,
+      "scrollWidth": 753,
+      "height": 5967,
+      "cardBodyPx": "16px",
+      "heroHeadingPx": "40px",
+      "mainActionHeight": 48,
+      "fonts": [
+        "Figtree",
+        "Figtree",
+        "Gabarito"
+      ]
+    },
+    {
+      "width": 390,
+      "scrollWidth": 375,
+      "height": 9566,
+      "cardBodyPx": "16px",
+      "heroHeadingPx": "42px",
+      "mainActionHeight": 48,
+      "fonts": [
+        "Figtree",
+        "Figtree",
+        "Gabarito"
+      ]
+    },
+    {
+      "width": 320,
+      "scrollWidth": 305,
+      "height": 11527,
+      "cardBodyPx": "16px",
+      "heroHeadingPx": "42px",
+      "mainActionHeight": 48.000030517578125,
+      "fonts": [
+        "Figtree",
+        "Figtree",
+        "Gabarito"
+      ]
+    }
+  ],
+  "beforeInventory": {
+    "links": [
+      "#main",
+      "#navigation",
+      "/",
+      "/course",
+      "/practice",
+      "/playground",
+      "/signin?next=/files",
+      "/signin",
+      "/signup",
+      "/quizzes",
+      "/flashcards",
+      "/reference",
+      "/cheatsheets",
+      "/docs",
+      "/leaderboard",
+      "/xp",
+      "/lesson/what-is-python",
+      "#why-sign-up",
+      "/module/basics",
+      "/module/flow",
+      "/module/data-structures",
+      "/module/dictionaries-sets",
+      "/module/functions",
+      "/module/functional-python",
+      "/module/files-data",
+      "/module/next-steps",
+      "/module/oop",
+      "/module/protocols-advanced",
+      "/module/stdlib-tools",
+      "/module/projects",
+      "/exam/final",
+      "/certificate/verify",
+      "/privacy",
+      "/terms",
+      "https://wa.me/+8801621737078"
+    ],
+    "forms": [
+      {
+        "action": "/search",
+        "method": null
+      },
+      {
+        "action": "/search",
+        "method": null
+      }
+    ]
+  },
+  "afterLinks": [
+    "#main",
+    "#navigation",
+    "/",
+    "/course",
+    "/practice",
+    "/playground",
+    "/signin?next=/files",
+    "/signin",
+    "/signup",
+    "/quizzes",
+    "/flashcards",
+    "/reference",
+    "/cheatsheets",
+    "/docs",
+    "/leaderboard",
+    "/xp",
+    "/lesson/what-is-python",
+    "#why-sign-up",
+    "/module/basics",
+    "/module/flow",
+    "/module/data-structures",
+    "/module/dictionaries-sets",
+    "/module/functions",
+    "/module/functional-python",
+    "/module/files-data",
+    "/module/next-steps",
+    "/module/oop",
+    "/module/protocols-advanced",
+    "/module/stdlib-tools",
+    "/module/projects",
+    "/exam/final",
+    "/certificate/verify",
+    "/privacy",
+    "/terms",
+    "https://wa.me/+8801621737078"
+  ],
+  "removedLinks": []
+}

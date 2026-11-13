@@ -1,0 +1,52 @@
+Exit: 1
+
+perf /localhost:3000/ @ 1440px
+  PASS  host CPU load (before/after)               34/4 %         
+  PASS  total transfer                             1377.5 KiB     html 54.8K  css 33.8K  js 1231.2K  other 57.7K
+  PASS  requests                                   33             32 by load
+  PASS  images bytes                               0 KiB          0 files
+  FAIL  JS parsed                                  7461.9 KiB     27 files, 1231.2K gz
+  PASS  CSS                                        33.8 KiB       1 files
+  PASS  font families                              0              
+  PASS  font files                                 0              0K
+  PASS  images without width+height                0              
+  PASS  below-fold images not lazy                 0              
+  PASS  oversized images (natural > 2.2x shown)    0              
+  PASS  WebGL live at load                         0              
+  PASS  WebGL live at bottom                       0              
+  PASS  WebGL peak live                            0              0 contexts made in all
+  PASS  long tasks                                 1              runs 1, , max 81ms
+  PASS  blocking time                              31 ms          runs 1,  ms; at load 31ms
+  PASS  FCP (CPU, relative)                        372 ms         
+  PASS  LCP (CPU, relative)                        508 ms         p.text-xs
+  PASS  layout shift                               0.000          at load 0.000
+  PASS  modules loaded, never mounted              0              
+  PASS  broken requests                            0              
+  PASS  page height                                3.5 screens    DOM 679 nodes
+
+perf /localhost:3000/ @ 390px
+  PASS  host CPU load (before/after)               34/4 %         
+  PASS  total transfer                             1374.5 KiB     html 54.7K  css 33.8K  js 1231.2K  other 54.7K
+  PASS  requests                                   30             29 by load
+  PASS  images bytes                               0 KiB          0 files
+  FAIL  JS parsed                                  7461.9 KiB     27 files, 1231.2K gz
+  PASS  CSS                                        33.8 KiB       1 files
+  PASS  font families                              0              
+  PASS  font files                                 0              0K
+  PASS  images without width+height                0              
+  PASS  below-fold images not lazy                 0              
+  PASS  oversized images (natural > 2.2x shown)    0              
+  PASS  WebGL live at load                         0              
+  PASS  WebGL live at bottom                       0              
+  PASS  WebGL peak live                            0              0 contexts made in all
+  PASS  long tasks                                 2              runs 1, , max 75ms
+  PASS  blocking time                              45 ms          runs 1,  ms; at load 45ms
+  PASS  FCP (CPU, relative)                        284 ms         
+  PASS  LCP (CPU, relative)                        284 ms         a.inline-flex
+  PASS  layout shift                               0.003          at load 0.001
+  PASS  modules loaded, never mounted              0              
+  PASS  broken requests                            0              
+  PASS  page height                                8.9 screens    DOM 712 nodes
+
+SUMMARY /localhost:3000/: 2 FAIL, 0 WARN  -> FAIL
+

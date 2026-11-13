@@ -1,0 +1,13 @@
+Exit: 0
+
+ RUN  v5.1.0 V:/projects/py-labs
+
+
+ Test Files  21 passed (21)
+      Tests  288 passed (288)
+   Start at  23:02:48
+   Duration  2.91s (tests 68%, import 27%, transform 4%, worker 1%)
+
+
+$ vp test run tests/security tests/assessment-security.test.ts tests/auth-security.test.ts tests/python-isolation.test.ts tests/runner-frame.test.ts tests/rate-limit.test.ts tests/upload-stream.security.test.ts tests/sms.test.ts tests/seed-safety.test.ts tests/upload-formats.test.ts tests/runner-assets.test.ts tests/runner-output.test.ts tests/db/queries/timer-xp.test.ts tests/page-smoke.test.tsx tests/lesson-public.test.ts tests/lesson-reveal.test.ts
+

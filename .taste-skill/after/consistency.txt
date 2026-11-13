@@ -1,0 +1,342 @@
+consistency  http://localhost:3000/
+--quick: not checked: scroll-linked (stepping), scroll-reveal (the reveal walk; IntersectionObserver reveals are read), hover-spill, hidden-visual, loop-pause, forms, reduced-motion, the dead-IntersectionObserver walk (hidden content is read with scripts off and under reduced motion), hover-move. Still told: IntersectionObserver reveals (scroll-reveal), held sections (pinned) and CSS scroll timelines (scroll-linked); faults inside held or [data-big-scene] sections are WARNs
+
+1440x900  6 screens  44 FAIL  20 WARN
+  FAIL hero-fill       main#main > div.home-page.space-y-14 > section.grid.gap-4  "Real Python, in the tab"
+       the next section shows on the first screen: it starts at 840px on a 900px screen (the hero ends at 768px)  [1440-10-hero-fill.jpg]
+       fix: let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load
+  FAIL flush           main#main > div.home-page.space-y-14 > section.grid.gap-4 > div.flex.flex-col:nth-of-type(1)  "Real Python, in the tab Every example, e"
+       its first line sits 0px under the top edge of section.grid.gap-4, where the ground changes  [1440-01-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  FAIL flush           main#main > div.home-page.space-y-14 > section.grid.gap-4 > div.flex.flex-col:nth-of-type(1)  "Real Python, in the tab Every example, e"
+       its last line sits 0px above the lower edge of section.grid.gap-4, where the ground changes to section:nth-of-type(3)  [1440-11-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  FAIL flush           ol.mt-5.grid > li:nth-of-type(10) > a.block.h-full > div.rounded-xl.border  "Module 10 0/5 lessons Protocols and Adva"
+       its button sits 0px above the lower edge of section:nth-of-type(3), where the ground changes to section#why-sign-up  [1440-20-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  FAIL no-visual       main#main > div.home-page.space-y-14 > section:nth-of-type(3)  "The Course Syllabus"
+       no picture, effect or mock in this section; a feature section needs a visual  [1440-21-no-visual.jpg]
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL copy-headings   div.home-page.space-y-14 > section.grid.gap-4 > div.flex.flex-col:nth-of-type(4) > h2.text-md.font-bold  "Progress that sticks"
+       "Progress that sticks" names no product, part, place or section (5 headings like it; at most one brand line per page) (and 4 more like it: "The Course Syllabus", "What an ID Gets You", "And it is a username and", "Ready to be tested?")  [1440-12-copy-headings.jpg]
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  FAIL copy-actions    div.space-y-5.flex > div.space-y-4:nth-of-type(2) > div.flex.flex-wrap > a.inline-flex.shrink-0:nth-of-type(3)  "See ID benefits"
+       3 actions in the hero ("Start module 1", "Open playground", "See ID benefits"); at most 2  [1440-02-copy-actions.jpg]
+       fix: few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close
+  FAIL heading-scale   a.block.h-full > div.rounded-xl.border > div.space-y-3 > h3.font-bold.text-base  "Python Basics"
+       an h3 at 21px, as large as the smallest h2 (21px) or larger (and 2 more like it: "Operators and Control Fl", "Data Structures")  [1440-13-heading-scale.jpg]
+       fix: size headings by level: the h1 largest, one size per level, each level below the one above
+  FAIL heading-scale   section:nth-of-type(3) > div.flex.flex-wrap > div > h2.text-2xl.font-extrabold  "The Course Syllabus"
+       h2 headings in 2 sizes, 21px ("Real Python, in the tab") to 38px (x1.81)  [1440-14-heading-scale.jpg]
+       fix: size headings by level: the h1 largest, one size per level, each level below the one above
+  FAIL phone-number    footer.border-t.backdrop-blur-md > div.mx-auto.flex > p.flex.items-center:nth-of-type(2) > a.group.inline-flex  "https://wa.me/+8801621737078"
+       a WhatsApp link calls a number in a real dialable format: "https://wa.me/+8801621737078"; a visitor can dial it and reach a stranger  [1440-29-phone-number.jpg]
+       fix: drop the number and its tel: link (a "Request a call" form may stand in), unless the brief gives the number
+  FAIL section-tile    main#main > div.home-page.space-y-14 > section.grid.gap-4  "Real Python, in the tab"
+       the section is 300px tall (0.33 screens at 1440x900), shorter than the screen: its tile (the screen from its top) shows 299px of it and 529px of the next section, its heading "The Course Syllabus" on screen  [1440-30-section-tile.jpg]
+       fix: set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb
+  FAIL section-tile    main#main > div.home-page.space-y-14 > section:nth-of-type(3)  "The Course Syllabus"
+       the section is 1056px tall (1.17 screens at 1440x900), not one screen or two: the screen one screen on from its top (scroll 2111px) shows 156px of it and 672px of the next section, its heading "What an ID Gets You" on screen  [1440-31-section-tile.jpg]
+       fix: set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb
+  FAIL section-tile    section#why-sign-up  "What an ID Gets You"
+       the section is 1439px tall (1.60 screens at 1440x900), not one screen or two: the screen one screen on from its top (scroll 3202px, held at the page's end) shows 576px of it and 166px of the next section, its heading "Ready to be tested?" on screen  [1440-32-section-tile.jpg]
+       fix: set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb
+  FAIL section-tile    main#main > div.home-page.space-y-14 > section.card.flex  "Ready to be tested?"
+       the section is 166px tall (0.18 screens at 1440x900), shorter than the screen: its tile, held at the page's end (scroll 3202px) shows 166px of it and 576px of the section above, its heading "And it is a username and a pas" on screen  [1440-33-section-tile.jpg]
+       fix: set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb
+  FAIL field-label     div.ml-auto.flex > form.relative.hidden > div.relative.flex > input.border.px-3
+       a input[type=search] without a label you can see: only a placeholder ("classes & objects") names it  [1440-03-field-label.jpg]
+       fix: put a <label for> with the field's name above it (references/system.md, Forms); a placeholder is no label
+  FAIL focus-ring      .focus\:outline-hidden:focus
+       ".focus\:outline-hidden:focus" in src_app_globals_162hn9oqc8uss.css removes the focus outline and sets nothing in its place
+       fix: keep the kit's :focus-visible ring, or put a change of the same strength (a 2px line in --action) in the rule that removes it
+  FAIL focus-ring      .focus\:outline-none:focus
+       ".focus\:outline-none:focus" in src_app_globals_162hn9oqc8uss.css removes the focus outline and sets nothing in its place
+       fix: keep the kit's :focus-visible ring, or put a change of the same strength (a 2px line in --action) in the rule that removes it
+  FAIL focus-ring      .focus-visible\:outline-none:focus-visible
+       ".focus-visible\:outline-none:focus-visible" in src_app_globals_162hn9oqc8uss.css removes the focus outline and sets nothing in its place
+       fix: keep the kit's :focus-visible ring, or put a change of the same strength (a 2px line in --action) in the rule that removes it
+  FAIL focus-visible   div.home-page.space-y-14 > section:nth-of-type(3) > div.flex.flex-wrap > a.inline-flex.shrink-0  "Full outline"
+       Tab stop 17, a "Full outline": the focus lands on something you cannot see
+       fix: keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus
+  FAIL focus-visible   section:nth-of-type(3) > ol.mt-5.grid > li:nth-of-type(10) > a.block.h-full  "Module 10 0/5 lessons Protocols and Adva"
+       Tab stop 27, a "Module 10 0/5 lessons Protocols and Advanced Itera": the focus lands on something you cannot see  [1440-35-focus-visible.jpg]
+       fix: keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus
+  FAIL focus-visible   section#why-sign-up > div.flex.flex-wrap:nth-of-type(1) > a.inline-flex.shrink-0  "Create a free ID"
+       Tab stop 30, a "Create a free ID": the focus lands on something you cannot see
+       fix: keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus
+  FAIL focus-visible   div.home-page.space-y-14 > section.card.flex:nth-of-type(5) > div.flex.flex-wrap:nth-of-type(2) > a.inline-flex.shrink-0:nth-of-type(1)  "Coding practice"
+       Tab stop 31, a "Coding practice": the focus lands on something you cannot see
+       fix: keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus
+  WARN flush           strong.mo-cr > span.mo-cr__col:nth-of-type(1) > span.mo-cr__strip > span:nth-of-type(1)  "1"
+       its last line sits 28px above the lower edge of section.hero.home-hero, where the ground changes to section.grid.gap-4  [1440-04-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  WARN flush           div.home-page.space-y-14 > section.card.flex > div:nth-of-type(1) > h2.text-xl.font-extrabold  "Ready to be tested?"
+       its first line sits 31px under the top edge of section.card.flex, where the ground changes  [1440-26-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  WARN nav             header#navigation > div.mx-auto.flex > div.ml-auto.flex > a.inline-flex.shrink-0:nth-of-type(2)  "Start free"
+       the nav is lopsided: its last item ends 15px inside the content's edge (1343px), while its first starts on the other edge  [1440-05-nav.jpg]
+       fix: start the nav's first item and end its last on the content's two edges
+  WARN cut-text        strong.mo-cr > span.mo-cr__col:nth-of-type(1) > span.mo-cr__strip > span:nth-of-type(2)  "2"
+       cut 16px at the bottom by the overflow of div.home-course-facts > span:nth-of-type(1) > strong.mo-cr > span.mo-cr__col:nth-of-type(1) (inside a held section or scroll scene, whose motion --quick does not check) (and 6 more like it: "3", "8", "3", "2", ...)  [1440-06-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN text-only       section#why-sign-up  "What an ID Gets You"
+       the section is only text: no picture, icon, mock or effect in it  [1440-23-text-only.jpg]
+       fix: give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground
+  WARN copy-headings   a.block.h-full > div.rounded-xl.border > div.space-y-3 > h3.font-bold.text-base  "Operators and Control Flow"
+       the card title "Operators and Control Flow" names no product, part, place or section (12 card titles like it) (and 11 more like it: "Dictionaries and Sets", "Functions and Scope", "File Handling and Data F", "Error Handling and Robus", ...)  [1440-15-copy-headings.jpg]
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  WARN copy-buttons    div.home-page.space-y-14 > section:nth-of-type(3) > div.flex.flex-wrap > a.inline-flex.shrink-0  "Full outline"
+       "Full outline" does not start with a verb (book, buy, try, start, get, see...) (and 3 more like it: "Coding practice", "Browse quizzes", "Final exam")  [1440-16-copy-buttons.jpg]
+       fix: label buttons with a verb and what the visitor gets ("Book a room", "Start free trial")
+  WARN copy-actions    header#navigation > div.mx-auto.flex > div.ml-auto.flex > a.inline-flex.shrink-0:nth-of-type(2)  "Start free"
+       2 labels for one target /signup: "Start free", "Create a free ID"  [1440-07-copy-actions.jpg]
+       fix: few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close
+  WARN copy-actions    (the page)
+       the main action "Start module 1" does not read word for word the same in the closing section
+       fix: few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close
+  WARN off-grid        section#why-sign-up > div.flex.flex-wrap > div > h2.mt-1.text-2xl  "What an ID Gets You"
+       the section's heading starts at 138px, 41px off the page margin (97px), and no other section starts there  [1440-24-off-grid.jpg]
+       fix: move it onto the page margin, or the column edge its section uses
+  WARN off-grid        div.home-page.space-y-14 > section.card.flex > div:nth-of-type(1) > h2.text-xl.font-extrabold  "Ready to be tested?"
+       the section's heading starts at 130px, 33px off the page margin (97px), and no other section starts there  [1440-27-off-grid.jpg]
+       fix: move it onto the page margin, or the column edge its section uses
+  WARN section-gaps    main#main > div.home-page.space-y-14 > section.grid.gap-4 / main#main > div.home-page.space-y-14 > section:nth-of-type(3)
+       70px between these sections, -32% against the median 104px  [1440-17-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#why-sign-up / main#main > div.home-page.space-y-14 > section.card.flex
+       144px between these sections, +39% against the median 104px  [1440-28-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    main#main > div.home-page.space-y-14 > section:nth-of-type(3) / section#why-sign-up
+       uneven space at the edge of a band: 72px outside its edge, 44px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [1440-22-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN stranded-action div.home-page.space-y-14 > section:nth-of-type(3) > div.flex.flex-wrap > a.inline-flex.shrink-0  "Full outline"
+       stands 723px across from the nearest text of its block ("The Course Syllabus") (and 3 more like it: "Create a free ID", "Browse quizzes", "Final exam")  [1440-18-stranded-action.jpg]
+       fix: put the button under or beside the text it belongs to
+  WARN copy-length     section#why-sign-up  "What an ID Gets You"
+       3 sections over 90 words a screen outside the UI mocks ("What an ID Gets You" 311, "The Course Syllabus" 208, "Real Python, in the tab" 104); 164 words a screen across the page (951 words in 5.8 screens): a tech page says it in about 80 or fewer  [1440-25-copy-length.jpg]
+       fix: cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences
+  WARN progress-bar    li:nth-of-type(1) > a.block.h-full > div.rounded-xl.border > div.h-2.w-full  "Module 1 0/5 lessons Python Basics Start"
+       4 progress or meter bars on the page, like the one in "Module 1 0/5 lessons Python Ba": the house rules have no drag or progress bars  [1440-19-progress-bar.jpg]
+       fix: show the figure in words or as a number ("2 of 5 done"), not as a bar that fills
+  WARN hero-enter      main#main > div.home-page.space-y-14 > section.hero.home-hero
+       the hero does not enter on load: no head line setting html.m-enter (motion.md, The hero's entrance)  [1440-08-hero-enter.jpg]
+       fix: put data-enter on the hero <section> and keep the head line from starter.html that sets html.m-enter
+  WARN share-meta      head
+       the head lacks og:image: a shared link shows no picture or title of its own
+       fix: copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)
+  WARN form-fields     header#navigation > div.mx-auto.flex > div.ml-auto.flex > form.relative.hidden
+       the form has no status line (role="status"): sending, sent and errors are never read out  [1440-09-form-fields.jpg]
+       fix: give each field its type, autocomplete and inputmode, never block paste or disable the button before a submit, and add the status line (references/system.md, Forms)
+  FAIL hero-screen     main#main > div.home-page.space-y-14  "PyLabsLearn Python.Write it here.12 modu"
+       the hero ends at 4017px on a 900px screen, 3117px below the fold: it ends at the fold, 1px either way (SR-1)  [1440-rhythm-01-hero-screen.jpg]
+       fix: make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter
+  FAIL section-height  footer.border-t.backdrop-blur-md  "PyLabs|Learn Python by writing it.Docs·V"
+       the section is 45px tall (0.1 screens), 855px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)  [1440-rhythm-02-section-height.jpg]
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height  footer.border-t.backdrop-blur-md  "PyLabs|Learn Python by writing it.Docs·V"
+       the section starts at 4057px, 443px above the screen grid (5 x 900px): sections start on whole screens (SR-2)
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-height  main#main > div.home-page.space-y-14  "PyLabsLearn Python.Write it here.12 modu"
+       the section starts at 96px, 96px below the screen grid (0 x 900px): sections start on whole screens (SR-2)
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-height  footer.border-t.backdrop-blur-md  "PyLabs|Learn Python by writing it.Docs·V"
+       the section's content does not fit it: its lowest content ends 31px below its top, past -27px (the section less 72px of bottom padding) (SR-2)
+       fix: fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups
+  FAIL one-section     footer.border-t.backdrop-blur-md  "PyLabs|Learn Python by writing it.Docs·V"
+       the screen at scroll 3202px (the top of section 2) shows 45px of section 2 beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)  [1440-rhythm-03-one-section.jpg]
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section     main#main > div.home-page.space-y-14  "PyLabsLearn Python.Write it here.12 modu"
+       a <div> sits directly in <main>: every part of <main> is a <section> (SR-4)
+       fix: put every block of <main> in a <section>, and give a band its own section instead of a ground inside one
+  FAIL one-section     main#main > div.home-page.space-y-14 > section.hero.home-hero > div.home-course-facts  "12345678901234567890123456789012 modules"
+       a band: a box 100% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)
+       fix: put every block of <main> in a <section>, and give a band its own section instead of a ground inside one
+  FAIL one-heading     div.home-page.space-y-14 > section.grid.gap-4 > div.flex.flex-col:nth-of-type(1) > h2.text-md.font-bold  "Real Python, in the tab"
+       the hero holds an h2 (7): its heading is the h1, and an h2 opens the next section (SR-5)  [1440-rhythm-04-one-heading.jpg]
+       fix: give each section one h2, first in its .wrap, and the hero only its h1
+  FAIL container-edges header#navigation  "PyLabs/CoursePracticePlaygroundDriveQuiz"
+       the nav's content runs 97px from the left and 112px from the right (read from its outermost blocks: no .wrap): the page's container starts at 73px; 97 and 112px are not one margin (one container, equal margins, 2px either way) (SR-6)  [1440-rhythm-05-container-edges.jpg]
+       fix: use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone
+  FAIL container-edges main#main > div.home-page.space-y-14  "PyLabsLearn Python.Write it here.12 modu"
+       the content of section 1 runs 97px from the left and 112px from the right (read from its outermost blocks: no .wrap): the page's container starts at 73px; 97 and 112px are not one margin (one container, equal margins, 2px either way) (SR-6)
+       fix: use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone
+  FAIL container-edges footer.border-t.backdrop-blur-md  "PyLabs|Learn Python by writing it.Docs·V"
+       the content of section 2 runs 73px from the left and 88px from the right (read from its outermost blocks: no .wrap): 73 and 88px are not one margin (one container, equal margins, 2px either way) (SR-6)
+       fix: use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone
+  FAIL container-edges a.sr-only:nth-of-type(1)  "Skip to content"
+       a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges a.sr-only:nth-of-type(2)  "Skip to navigation"
+       a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges div.fixed.top-0
+       a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (and 7 more like it: "PyLabs/CoursePracticePla", div.h-14.w-full, "PyLabs|Learn Python by w") (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges div.home-page.space-y-14 > section.grid.gap-4 > div.flex.flex-col:nth-of-type(4) > h2.text-md.font-bold  "Progress that sticks"
+       the h2 starts 971px right of the container's left: every h1 and h2 starts on it, 2px either way (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges div.home-page.space-y-14 > section.grid.gap-4 > div.flex.flex-col:nth-of-type(3) > h2.text-md.font-bold  "171 reference entries"
+       the h2 starts 657px right of the container's left: every h1 and h2 starts on it, 2px either way (and 12 more like it: "1080 quiz questions", x 177, x 147) (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL row-lines       div.mt-6 > div.space-y-8 > div.card.p-6 > ul.mt-6.grid  "No email addressThere is no inbox to che"
+       a row of 4 items: its first item starts at 171px, the container's left line at 97px; its last item ends at 1255px, the container's right line at 1329px (2px either way) (SR-7)  [1440-rhythm-06-row-lines.jpg]
+       fix: start the row's first item on the container's left line and end its last on the right line, every item one height
+  FAIL row-lines       section#why-sign-up > div.mt-6 > div.space-y-8 > div.grid.gap-4  "It remembers where you stoppedFinished l"
+       a row of 4 items: its first item starts at 138px, the container's left line at 97px; its last item ends at 1288px, the container's right line at 1329px (2px either way) (SR-7)
+       fix: start the row's first item on the container's left line and end its last on the right line, every item one height
+  FAIL split-pair      div.home-page.space-y-14 > section.hero.home-hero > div.home-hero-inner.relative > div.relative.z-10  "PyLabsLearn Python.Write it here.12 modu"
+       the two columns of the split start 14px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8)  [1440-rhythm-07-split-pair.jpg]
+       fix: top-align both columns of the split (align-items: start)
+  FAIL split-pair      div.home-page.space-y-14 > section.hero.home-hero > div.home-hero-inner.relative > div.relative.z-10  "PyLabsLearn Python.Write it here.12 modu"
+       the split's columns are off the page's one pair of lines: its right column starts at x 832, on none of the split lines 620 (k=5), 725 (k=6), 829 (k=7) (SR-8)
+       fix: start every split's right column on one shared line (wrap.left + k x (width + 24) / 12, k 5, 6 or 7; 6 on a place page) and end the left one 24px before it
+  FAIL split-pair      div.home-page.space-y-14 > section.hero.home-hero > div.home-hero-inner.relative > div.relative.z-10  "PyLabsLearn Python.Write it here.12 modu"
+       the split does not run edge to edge on the container: its left column starts at 162px, the container's left at 97px; its right column ends at 1263px, the container's right at 1329px (SR-8)
+       fix: run the split from the container's left line to its right line
+
+390x844  13 screens  11 FAIL  11 WARN
+  FAIL flush           main#main > div.home-page.space-y-14 > section.grid.gap-4 > div.flex.flex-col:nth-of-type(1)  "Real Python, in the tab Every example, e"
+       its first line sits 0px under the top edge of section.grid.gap-4, where the ground changes  [390-06-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  FAIL flush           main#main > div.home-page.space-y-14 > section.grid.gap-4 > div.flex.flex-col:nth-of-type(4)  "Progress that sticks Sign in and your le"
+       its last line sits 0px above the lower edge of section.grid.gap-4, where the ground changes to section:nth-of-type(3)  [390-08-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  FAIL flush           ol.mt-5.grid > li:nth-of-type(12) > a.block.h-full > div.rounded-xl.border  "Module 12 0/10 lessons Capstone Projects"
+       its button sits 0px above the lower edge of section:nth-of-type(3), where the ground changes to section#why-sign-up  [390-15-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  FAIL no-visual       main#main > div.home-page.space-y-14 > section.grid.gap-4  "Real Python, in the tab"
+       no picture, effect or mock in this section; a feature section needs a visual  [390-09-no-visual.jpg]
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL no-visual       main#main > div.home-page.space-y-14 > section:nth-of-type(3)  "The Course Syllabus"
+       no picture, effect or mock in this section; a feature section needs a visual  [390-14-no-visual.jpg]
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL text-only       section#why-sign-up  "What an ID Gets You"
+       the section is only text: no picture, icon, mock or effect in it (2 sections like it at this width)  [390-16-text-only.jpg]
+       fix: give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground
+  FAIL text-only       main#main > div.home-page.space-y-14 > section.card.flex  "Ready to be tested?"
+       the closing section is only text: no picture, icon, mock or effect in it (2 sections like it at this width)  [390-17-text-only.jpg]
+       fix: give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground
+  FAIL copy-actions    div.space-y-5.flex > div.space-y-4:nth-of-type(2) > div.flex.flex-wrap > a.inline-flex.shrink-0:nth-of-type(3)  "See ID benefits"
+       3 actions in the hero ("Start module 1", "Open playground", "See ID benefits"); at most 2  [390-01-copy-actions.jpg]
+       fix: few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close
+  FAIL heading-scale   a.block.h-full > div.rounded-xl.border > div.space-y-3 > h3.font-bold.text-base  "Python Basics"
+       an h3 at 21px, as large as the smallest h2 (21px) or larger (and 2 more like it: "Operators and Control Fl", "Data Structures")  [390-12-heading-scale.jpg]
+       fix: size headings by level: the h1 largest, one size per level, each level below the one above
+  FAIL stagger         main#main > div.home-page.space-y-14 > section.card.flex > div.flex.flex-wrap  "Coding practice Browse quizzes Final exa"
+       3 rows start at 3 different left offsets (+0, +14, +30px)  [390-18-stagger.jpg]
+       fix: start every row of the list on one left edge
+  FAIL section-tile    main#main > div.home-page.space-y-14 > section.card.flex  "Ready to be tested?"
+       the section is 353px tall (0.42 screens at 390x844), shorter than the screen: its tile, held at the page's end (scroll 8485px) shows 353px of it and 320px of the section above ("What an ID Gets You"), its text "You are signed in the moment t" on screen  [390-22-section-tile.jpg]
+       fix: set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb
+  WARN tap-size        header#navigation > div.mx-auto.flex > a.flex.shrink-0  "PyLabs"
+       a 26x26px tap target: under the 44px a phone needs  [390-02-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  WARN tap-size        div.fixed.z-50 > button.shrink-0.gap-2
+       a 34x34px tap target: under the 44px a phone needs  [390-03-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  WARN tap-size        div.fixed.z-40 > button.shrink-0.gap-2
+       a 34x34px tap target: under the 44px a phone needs  [390-04-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  WARN tap-size        button.fixed.z-50
+       a 34x34px tap target: under the 44px a phone needs  [390-07-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  WARN tap-size        footer.border-t.backdrop-blur-md > div.mx-auto.flex > div.flex.flex-wrap > a.font-medium.text-muted-fg:nth-of-type(1)  "Docs"
+       a 27x16px tap target (and 3 more like it on this screen): under the 44px a phone needs  [390-19-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  WARN tap-size        footer.border-t.backdrop-blur-md > div.mx-auto.flex > p.flex.items-center:nth-of-type(2) > a.group.inline-flex  "Mahadi"
+       a 61x16px tap target: under the 44px a phone needs  [390-20-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  WARN button-styles   div.home-page.space-y-14 > section:nth-of-type(3) > div.flex.flex-wrap > a.inline-flex.shrink-0  "Full outline"
+       on the phone 6 buttons run the full width of their column, but 2 keep their own width, like "Full outline" is 113px of 358px: one action in two sizes  [390-13-button-styles.jpg]
+       fix: give every button the same width rule on the phone: all full width, or all at their own width
+  WARN heading-scale   section:nth-of-type(3) > div.flex.flex-wrap > div > h2.text-2xl.font-extrabold  "The Course Syllabus"
+       h2 headings in 2 sizes, 21px ("Real Python, in the tab") to 26px (x1.24)  [390-10-heading-scale.jpg]
+       fix: size headings by level: the h1 largest, one size per level, each level below the one above
+  WARN stagger         div.relative.z-10 > div.space-y-5.flex > div.space-y-4:nth-of-type(2) > div.flex.flex-wrap  "Start module 1 Open playground See ID be"
+       3 rows start at 2 different left offsets (+9, +0, +7px)  [390-05-stagger.jpg]
+       fix: start every row of the list on one left edge
+  WARN section-gaps    main#main > div.home-page.space-y-14 > section.grid.gap-4 / main#main > div.home-page.space-y-14 > section:nth-of-type(3)
+       47px between these sections, -35% against the median 72px  [390-11-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#why-sign-up / main#main > div.home-page.space-y-14 > section.card.flex
+       97px between these sections, +35% against the median 72px  [390-21-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+
+first screen at 1280, 1152, 1024, 896, 768  0 FAIL  0 WARN
+
+the page at 320x640, walked for what runs past the screen's edge  1 FAIL
+  WARN tap-size        [320] header#navigation > div.mx-auto.flex > a.flex.shrink-0  "PyLabs"
+       a 26x26px tap target: under the 44px a phone needs  [narrow-320-01-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  WARN tap-size        [320] div.fixed.z-50 > button.shrink-0.gap-2
+       a 34x34px tap target: under the 44px a phone needs  [narrow-320-02-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  WARN tap-size        [320] div.fixed.z-40 > button.shrink-0.gap-2
+       a 34x34px tap target: under the 44px a phone needs  [narrow-320-03-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  WARN tap-size        [320] button.fixed.z-50
+       a 34x34px tap target: under the 44px a phone needs  [narrow-320-04-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  WARN tap-size        [320] footer.border-t.backdrop-blur-md > div.mx-auto.flex > div.flex.flex-wrap > a.font-medium.text-muted-fg:nth-of-type(1)  "Docs"
+       a 27x16px tap target (and 2 more like it on this screen): under the 44px a phone needs  [narrow-320-05-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  FAIL tap-size        [320] footer.border-t.backdrop-blur-md > div.mx-auto.flex > div.flex.flex-wrap > a.font-medium.text-muted-fg:nth-of-type(4)  "Terms"
+       a 33x16px tap target: 4px from the next one (""), so a thumb lands on the wrong one  [narrow-320-06-tap-size.jpg]
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+  WARN tap-size        [320] footer.border-t.backdrop-blur-md > div.mx-auto.flex > p.flex.items-center:nth-of-type(2) > a.group.inline-flex  "Mahadi"
+       a 61x16px tap target: under the 44px a phone needs
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box
+
+checks
+  PASS assets                 PASS shader-lint            PASS gl-fallback            
+  PASS empty-visual           FAIL hero-fill              FAIL flush                  
+  PASS placeholder            PASS sample-label           PASS caption                
+  PASS credit-wall            WARN nav                    PASS nav-covers             
+  PASS spill                  PASS off-viewport           PASS fold-card              
+  SKIP hover-spill            PASS overlap-text           PASS collide                
+  FAIL tap-size               PASS row-gap                WARN cut-text               
+  PASS fold-cut               PASS marquee                SKIP scroll-linked          
+  SKIP scroll-reveal          PASS pinned                 SKIP loop-pause             
+  SKIP reduced-motion         PASS hidden-content         PASS webgl                  
+  FAIL no-visual              FAIL text-only              PASS card-visual            
+  SKIP hidden-visual          PASS card-family            PASS card-layout            
+  PASS nesting                PASS effect-repeat          PASS ui-fit                 
+  PASS ui-centre              PASS dark-ground            WARN button-styles          
+  PASS button-shape           PASS same-action            PASS button-picture         
+  PASS cta                    PASS pricing-tiers          PASS copy-headline          
+  PASS copy-fact              FAIL copy-headings          WARN copy-buttons           
+  FAIL copy-actions           FAIL heading-scale          FAIL stagger                
+  PASS top-stagger            WARN off-grid               PASS col-edge               
+  PASS right-edge             PASS centre-axis            PASS tilt                   
+  PASS contrast               PASS text-contrast          PASS body-size              
+  PASS busy-ground            WARN section-gaps           PASS proximity              
+  PASS hole                   PASS links                  SKIP forms                  
+  PASS photo-upscale          PASS photo-set              PASS photo-credit           
+  PASS nav-family             PASS nav-labels             PASS link-styles            
+  PASS heading-align          PASS label-centre           PASS fake-button            
+  WARN stranded-action        PASS orphan                 PASS unit-break             
+  PASS tab-wrap               PASS effects-fit            PASS fade-cut               
+  PASS photo-weight           WARN copy-length            PASS nav-current            
+  WARN progress-bar           PASS photo-repeat           PASS button-contrast        
+  PASS photo-print            PASS grounds                PASS split-align            
+  PASS fact-agree             PASS fold-action            PASS action-count           
+  PASS one-screen             SKIP hover                  SKIP hover-move             
+  PASS product-shown          PASS same-object            PASS font-load              
+  PASS visual-caption         PASS visual-empty           PASS effect-kind            
+  WARN hero-enter             PASS moment-none            PASS street-number          
+  PASS postcode               PASS coordinates            PASS company-number         
+  FAIL phone-number           FAIL hero-screen            FAIL section-height         
+  PASS section-air            FAIL one-section            FAIL one-heading            
+  FAIL container-edges        FAIL row-lines              FAIL split-pair             
+  PASS motion-layer           PASS count-text             PASS loop-cycle             
+  FAIL section-tile           PASS empty-area             PASS a11y-name              
+  PASS img-alt                FAIL field-label            PASS heading-order          
+  PASS tabindex               FAIL focus-ring             FAIL focus-visible          
+  PASS focus-hidden           PASS skip-link              PASS menu-toggle            
+  PASS lang                   PASS page-meta              WARN share-meta             
+  PASS action-repeat          PASS map-link               PASS open-now               
+  PASS assumed                PASS run-on                 WARN form-fields            
+  PASS form-send              
+
+total  56 FAIL  37 WARN  (crops and report.json in C:\Users\Mahadi\AppData\Local\Temp\taste-skill-consistency\localhost-3000)

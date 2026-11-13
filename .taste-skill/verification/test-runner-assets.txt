@@ -1,0 +1,24 @@
+Exit: 1
+
+$ node script/smoke-runner-assets.mjs
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Asset failed: pyodide.mjs
+
+503 !== 200
+
+    at file:///V:/projects/py-labs/script/smoke-runner-assets.mjs:32:12
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 503,
+  expected: 200,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.0
+[ELIFECYCLE] Command failed with exit code 1.
+

@@ -1,0 +1,80 @@
+[
+  {
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 4258,
+    "cardBodyPx": "16px",
+    "heroHeadingPx": "68px",
+    "mainActionHeight": 48,
+    "fonts": [
+      "Figtree",
+      "Figtree",
+      "Gabarito"
+    ]
+  },
+  {
+    "width": 1024,
+    "scrollWidth": 1009,
+    "height": 4913,
+    "cardBodyPx": "16px",
+    "heroHeadingPx": "49.152px",
+    "mainActionHeight": 48,
+    "fonts": [
+      "Figtree",
+      "Figtree",
+      "Gabarito"
+    ]
+  },
+  {
+    "width": 820,
+    "scrollWidth": 805,
+    "height": 5709,
+    "cardBodyPx": "16px",
+    "heroHeadingPx": "40px",
+    "mainActionHeight": 48,
+    "fonts": [
+      "Figtree",
+      "Figtree",
+      "Gabarito"
+    ]
+  },
+  {
+    "width": 768,
+    "scrollWidth": 753,
+    "height": 5995,
+    "cardBodyPx": "16px",
+    "heroHeadingPx": "40px",
+    "mainActionHeight": 48,
+    "fonts": [
+      "Figtree",
+      "Figtree",
+      "Gabarito"
+    ]
+  },
+  {
+    "width": 390,
+    "scrollWidth": 375,
+    "height": 9622,
+    "cardBodyPx": "16px",
+    "heroHeadingPx": "42px",
+    "mainActionHeight": 48,
+    "fonts": [
+      "Figtree",
+      "Figtree",
+      "Gabarito"
+    ]
+  },
+  {
+    "width": 320,
+    "scrollWidth": 305,
+    "height": 11611,
+    "cardBodyPx": "16px",
+    "heroHeadingPx": "42px",
+    "mainActionHeight": 48,
+    "fonts": [
+      "Figtree",
+      "Figtree",
+      "Gabarito"
+    ]
+  }
+]

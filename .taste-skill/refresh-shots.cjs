@@ -1,0 +1,2 @@
+const fs=require('node:fs'),{spawnSync}=require('node:child_process');
+for(const w of [1440,1024,820,768,390]){const r=spawnSync(process.execPath,['.agents/skills/design-taste-frontend/scripts/shoot.mjs','--url','http://localhost:3000/','--w',String(w),'--out',`.taste-skill/after/${w}.png`,'--profile','.taste-skill/chrome-final','--no-tiles'],{encoding:'utf8',timeout:600000});fs.writeFileSync(`.taste-skill/after/shot-${w}.txt`,`Exit: ${r.status}\n${r.stdout}\n${r.stderr}`);console.log('Final screenshot',w,r.status);}

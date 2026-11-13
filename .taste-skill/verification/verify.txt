@@ -1,0 +1,7 @@
+Exit: 0
+Readiness structure verified (149 async query exports).
+PASS: 6 pinned CodeMirror browser assets and MIT license verified
+PASS: 155 client component graphs do not bundle the complete curriculum/answer bank
+
+$ node script/verify-readiness.mjs && node script/verify-editor-assets.mjs && node script/verify-assessment-boundary.mjs
+

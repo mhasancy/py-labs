@@ -1,0 +1,16 @@
+Isolated source fixture: V:\projects\py-labs\.taste-skill\fixture
+Exit: 1
+
+ ⛅️ wrangler 4.158.0
+────────────────────
+
+
+$ wrangler deploy --dry-run --env= --outdir .wrangler/security-smoke && node script/smoke-worker.mjs
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe directory specified by the "assets.directory" field in your configuration file does not exist:[0m
+
+  V:\projects\py-labs\.taste-skill\fixture\.open-next\assets
+
+
+🪵  Logs were written to "C:\Users\Mahadi\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-11-08_16-52-25_428.log"
+[ELIFECYCLE] Command failed with exit code 1.
+

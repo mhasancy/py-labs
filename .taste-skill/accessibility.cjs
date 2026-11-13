@@ -1,0 +1,12 @@
+const fs=require('node:fs'),{chromium}=require('@playwright/test'),AxeBuilder=require('@axe-core/playwright').default;
+(async()=>{const b=await chromium.launch({channel:'chrome',headless:true});const c=await b.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();p.setDefaultTimeout(10000);const result={menus:[],anchors:[],focus:[],axe:[],theme:[]};
+try{
+ await p.goto('http://localhost:3000/');
+ for(const name of ['Quizzes menu','Resources menu']){await p.getByRole('button',{name,exact:true}).click();const menu=p.getByRole('menu',{name,exact:true});await menu.waitFor();const links=await menu.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));result.menus.push({name,opened:true,links});await p.keyboard.press('Escape');}
+ await p.getByTestId('input-search').fill('print');await p.getByTestId('input-search').press('Enter');await p.waitForURL(/\/search\?q=print/);result.desktopSearch=p.url();
+ await p.goto('http://localhost:3000/');await p.getByTestId('button-create-id').click();await p.waitForTimeout(1000);result.anchors.push(await p.evaluate(()=>({target:document.activeElement.id,url:location.href})));
+ await p.goto('http://localhost:3000/');for(let i=0;i<38;i++){await p.keyboard.press('Tab');await p.waitForTimeout(70);result.focus.push(await p.evaluate(()=>{const el=document.activeElement,r=el.getBoundingClientRect(),s=getComputedStyle(el);return{tag:el.tagName,text:(el.textContent||el.getAttribute('aria-label')||'').trim().slice(0,65),outline:s.outlineStyle+' '+s.outlineWidth,boxShadow:s.boxShadow,inView:r.top>=0&&r.bottom<=innerHeight,top:Math.round(r.top),bottom:Math.round(r.bottom),scrollY};}));}
+ for(const theme of ['light','dark']){await c.addCookies([{name:'MahadiLabs_theme',value:theme,url:'http://localhost:3000/'}]);for(const width of [1440,390]){await p.setViewportSize({width,height:900});await p.goto('http://localhost:3000/');await p.waitForTimeout(600);const a=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();result.axe.push({theme,width,violations:a.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});}}
+ await p.emulateMedia({reducedMotion:'reduce'});await p.goto('http://localhost:3000/');result.reducedMotion=await p.locator('h1').isVisible();
+}finally{fs.writeFileSync('.taste-skill/after/accessibility.json',JSON.stringify(result,null,2));await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
+
