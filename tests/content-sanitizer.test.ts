@@ -1,10 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { marked } from "marked";
 import { describe, expect, it } from "vite-plus/test";
-import {
-  buildLadderConceptExplanation,
-  isLadderText,
-} from "../script/apply-ladder-learning";
 
 // The index plus every lazily loaded lesson body: splitting must not shrink what this guard scans.
 const contentDir = new URL("../src/content/", import.meta.url);
@@ -12,10 +8,13 @@ const bundle = [
   readFileSync(new URL("bundle.json", contentDir), "utf8"),
   ...readdirSync(new URL("lessons/", contentDir)).map((file) => readFileSync(new URL(`lessons/${file}`, contentDir), "utf8")),
 ].join("\n");
-const converter = readFileSync(
-  new URL("../script/convert-enriched-to-blocks.ts", import.meta.url),
-  "utf8",
-);
+// The build (script/content.mjs) is the single place lesson HTML is sanitized.
+const builder = readFileSync(new URL("../script/content.mjs", import.meta.url), "utf8");
+
+/** A complete ladder text carries all three tier headings. */
+function isLadderText(text: string): boolean {
+  return text.includes("🟢 Foundation") && text.includes("🟡 Building Up") && text.includes("🔴 Mastery");
+}
 
 describe("lesson content sanitization", () => {
   it("ships no active content in rendered lesson HTML", () => {
@@ -35,9 +34,8 @@ describe("lesson content sanitization", () => {
   });
 
   it("sanitizes at a single build-time choke point without import side effects", () => {
-    expect(converter).toContain("sanitizeLessonHtml");
-    expect(converter).toContain("allowVulnerableTags: false");
-    expect(converter).toContain("pathToFileURL(process.argv[1]");
+    expect(builder).toContain("sanitizeLessonHtml");
+    expect(builder).toContain("allowVulnerableTags: false");
   });
 });
 
@@ -93,17 +91,6 @@ const corruptionProblems = (text: string) => {
   return problems;
 };
 
-const generatorSource = readFileSync(
-  new URL("../script/apply-ladder-learning.ts", import.meta.url),
-  "utf8",
-);
-const syntheticMeta = {
-  shortConcept: "Synthetic Concept",
-  analogy: "A synthetic analogy for testing.",
-  introSnippet: 'print("synthetic")',
-  productionContext: "Synthetic enterprises run synthetic workloads at scale.",
-};
-
 describe("lesson ladder content integrity", () => {
   it("ships no corrupted ladder text in any source mirror slot", () => {
     const failures: string[] = [];
@@ -121,24 +108,8 @@ describe("lesson ladder content integrity", () => {
       check(`content/lessons/${file}#TL`, lesson.concept_explanation);
       check(`content/lessons/${file}#EC`, lesson.enriched_content?.concept_explanation);
     }
-    for (const file of readdirSync(new URL("../content/enriched/", import.meta.url))) {
-      if (!file.endsWith(".json")) continue;
-      const doc = JSON.parse(readFileSync(new URL(`../content/enriched/${file}`, import.meta.url), "utf8"));
-      check(`content/enriched/${file}#TL`, doc.concept_explanation);
-      check(`content/enriched/${file}#EC`, doc.enriched_content?.concept_explanation);
-    }
-    for (const file of readdirSync(new URL("../data/curriculum/enriched/", import.meta.url))) {
-      if (!file.endsWith(".json")) continue;
-      const doc = JSON.parse(readFileSync(new URL(`../data/curriculum/enriched/${file}`, import.meta.url), "utf8"));
-      for (const item of doc.lessons ?? []) {
-        const id = item.lesson_id ?? item.id ?? "?";
-        check(`curriculum/${file}#${id}#TL`, item.concept_explanation);
-        check(`curriculum/${file}#${id}#EC`, item.enriched_content?.concept_explanation);
-      }
-    }
-
-    // Guards against a silently empty scan (72 lessons x 2 mirrors + curriculum = 289 strings).
-    expect(scanned).toBeGreaterThan(280);
+    // Guards against a silently empty scan (one concept_explanation per lesson, 72 lessons).
+    expect(scanned).toBeGreaterThanOrEqual(72);
     expect(failures).toEqual([]);
   });
 
@@ -174,111 +145,4 @@ describe("lesson ladder content integrity", () => {
     expect(failures).toEqual([]);
   });
 
-  it("ships lesson blocks without duplicated ladder headings or slicing fragments", () => {
-    const failures: string[] = [];
-    let lessonsWithBlocks = 0;
-    for (const file of readdirSync(new URL("../src/content/lessons/", import.meta.url))) {
-      if (!file.endsWith(".json")) continue;
-      const doc = JSON.parse(readFileSync(new URL(`../src/content/lessons/${file}`, import.meta.url), "utf8"));
-      const blocks: unknown[] = Array.isArray(doc.blocks) ? doc.blocks : [];
-      if (blocks.length === 0) continue;
-      lessonsWithBlocks += 1;
-
-      const headingCounts = new Map<string, number>();
-      for (const block of blocks as Array<{ type?: string; text?: unknown }>) {
-        if (block?.type === "heading" && typeof block.text === "string") {
-          headingCounts.set(block.text, (headingCounts.get(block.text) ?? 0) + 1);
-        }
-      }
-      const duplicated = [...headingCounts.entries()].filter(
-        ([text, occurrences]) =>
-          occurrences > 1 &&
-          /🟢|🟡|🔴|Foundation|Building Up|Mastery|Enterprise|Simple Foundation/.test(text),
-      );
-      if (duplicated.length > 0) {
-        failures.push(
-          `${file}: duplicated ladder headings ${duplicated.map(([text, n]) => `${JSON.stringify(text)} x${n}`).join(", ")}`,
-        );
-      }
-      const fragments = slicingFragments(JSON.stringify(blocks));
-      if (fragments.length > 0) failures.push(`${file}: slicing fragments ${fragments.join(",")}`);
-    }
-    expect(lessonsWithBlocks).toBeGreaterThanOrEqual(70);
-    expect(failures).toEqual([]);
-  });
-});
-
-describe("ladder generator behavior", () => {
-  it("is a no-op over every lesson whose render-selected concept is already ladder text", () => {
-    let ladderLessons = 0;
-    for (const file of readdirSync(new URL("../content/lessons/", import.meta.url))) {
-      if (!file.endsWith(".json")) continue;
-      const lesson = JSON.parse(readFileSync(new URL(`../content/lessons/${file}`, import.meta.url), "utf8"));
-      const selected: string = lesson.enriched_content?.concept_explanation || lesson.concept_explanation || "";
-      if (!isLadderText(selected)) continue;
-      ladderLessons += 1;
-      const rebuilt = buildLadderConceptExplanation(file.replace(/\.json$/, ""), lesson, syntheticMeta, []);
-      expect(rebuilt, `generator must not rewrite ${file}`).toBe(selected);
-    }
-    expect(ladderLessons).toBeGreaterThanOrEqual(52);
-  });
-
-  it("splits unnumbered long concepts on paragraph boundaries without slicing text", () => {
-    const paragraphs = [
-      "Foundation paragraph introduces the vocabulary a newcomer needs before typing any code.",
-      "Intermediate paragraph walks through one complete pattern from the first line to the last.",
-      "Advanced paragraph discusses runtime tradeoffs and the shapes of production workloads.",
-      "Closing paragraph that previously fell inside the fixed-offset slice window and lost its tail.",
-    ];
-    const rebuilt = buildLadderConceptExplanation(
-      "synthetic-unnumbered",
-      { concept_explanation: paragraphs.join("\n\n") },
-      syntheticMeta,
-      ["variables"],
-    );
-    expect(rebuilt).toContain("🟢 Foundation");
-    expect(rebuilt).toContain("🟡 Building Up");
-    expect(rebuilt).toContain("🔴 Mastery");
-    for (const paragraph of paragraphs) expect(rebuilt).toContain(paragraph);
-    expect(corruptionProblems(rebuilt)).toEqual([]);
-  });
-
-  it("keeps comment lines inside <pre> code blocks out of headings (Format-3 sections)", () => {
-    const contentWithComment =
-      "<p>Pure syntactic sugar:</p><pre><code>@announce\ndef task():\n    pass\n\n# Syntactically and semantically identical to:\ndef task():\n    pass</code></pre>";
-    // Control: marked alone turns the in-code comment into a heading when the
-    // <pre> tag is glued to the closing </p>, the exact damage normalizeHtmlBlocks
-    // prevents by giving every <pre> its own paragraph.
-    expect(marked.parse(contentWithComment)).toMatch(/<h[1-6][\s>]/i);
-
-    const rebuilt = buildLadderConceptExplanation(
-      "synthetic-sections",
-      {
-        description: "Decorators rewrite functions at definition time.",
-        sections: [
-          { title: "Basic Syntax", content: contentWithComment },
-          { title: "Core Mechanics", content: "<p>Wrappers run before the wrapped function.</p>" },
-          { title: "Advanced Patterns", content: "<p>Stacking order matters.</p>" },
-          { title: "Edge Cases", content: "<p>Local state can leak across calls.</p>" },
-        ],
-      },
-      syntheticMeta,
-      [],
-    );
-    const html = marked.parse(rebuilt) as string;
-    const preRegions = html.match(/<pre[\s\S]*?<\/pre>/g) ?? [];
-    expect(preRegions.length).toBeGreaterThan(0);
-    for (const region of preRegions) {
-      expect(region).not.toMatch(/<h[1-6][\s>]/i);
-      expect(region).not.toMatch(/<\/p>/);
-    }
-    expect(html).toContain("# Syntactically and semantically identical to:");
-  });
-
-  it("keeps the generator free of fixed-offset slicing and safe to import", () => {
-    expect(generatorSource).not.toContain("existingConcept.slice(");
-    expect(generatorSource).toContain("isLadderText(existingConcept)");
-    expect(generatorSource).toContain("normalizeHtmlBlocks(");
-    expect(generatorSource).toContain("import.meta.url === pathToFileURL(process.argv[1]");
-  });
 });

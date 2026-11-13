@@ -24,7 +24,8 @@ module_files = sorted(
 )
 for m_path in module_files:
     data = json.loads(m_path.read_text(encoding="utf-8"))
-    LESSON_IDS.extend(lesson["id"] for lesson in data["lessons"])
+    # m*.json lists lesson ids in order; each lesson lives in lessons/<id>.json.
+    LESSON_IDS.extend(data["lessons"])
 
 CATEGORIES = ["builtin", "list", "dict", "string", "set", "tuple", "file"]
 KINDS = {"concept", "predict-output", "spot-the-bug", "syntax"}

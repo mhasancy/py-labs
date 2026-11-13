@@ -2,15 +2,23 @@
   "id": "functions",
   "title": "Functions & Modular Code",
   "summary": "Package reusable logic with def, pass parameters, return values, and document with docstrings.",
+  "minutes": 20,
+  "exercise": {
+    "prompt": "<p>Write a function named <code>square</code> that accepts one number and returns its square. Call it with <code>3</code> and print the result.</p><p>Expected output: <code>9</code></p>",
+    "starter": "# Write your code below\n",
+    "solution": "def square(number):\n    return number * number\n\nprint(square(3))\n",
+    "expectedOutput": "9",
+    "hints": [
+      "Start by defining square with one parameter and use return rather than print inside it.",
+      "Multiply the parameter by itself to produce the square.",
+      "Return number * number, then print(square(3))."
+    ],
+    "tests": "assert callable(globals().get('square')), \"Define a function named square.\"\nassert square(3) == 9, \"square(3) should return 9.\"\nassert '9' in OUTPUT.strip(), \"Call square with 3 and print its result.\""
+  },
   "module": "functions",
   "moduleId": "functions",
   "estimatedMinutes": 15,
   "difficulty": "beginner",
-  "prerequisites": [
-    "variables-constants",
-    "if-else",
-    "for-loop"
-  ],
   "relatedReferences": [
     "builtin-callable",
     "builtin-help"
@@ -97,36 +105,6 @@
       "purpose": "Function documentation",
       "return_behavior": "Stored in func.__doc__ attribute and displayed by help(func)",
       "notes": "Must be the very first statement inside the function body."
-    }
-  ],
-  "common_pitfalls": [
-    {
-      "title": "Printing Instead of Returning Values",
-      "explanation": "A common beginner pitfall is using print() inside a function instead of return. print() writes text to stdout and evaluates to None. Attempting to assign the result of the function call to a variable captures None, causing subsequent arithmetic or operations to fail with TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'.",
-      "bad_code": "def compute_tax(subtotal):\n    print(subtotal * 0.08)  # Prints, but returns None!\n\ntax = compute_tax(100)\ntry:\n    total = 100 + tax  # Raises TypeError: unsupported operand type\nexcept TypeError as e:\n    print('Error:', e)\n",
-      "good_code": "def compute_tax(subtotal):\n    return subtotal * 0.08  # Yields value to caller\n\ntax = compute_tax(100)\ntotal = 100 + tax\nprint('Total successfully calculated:', total)\n",
-      "name": "🟢 Beginner Pitfall: Printing Instead of Returning Values"
-    },
-    {
-      "title": "Referencing the Function Object Without Calling It (f vs. f())",
-      "explanation": "Writing a function name without parentheses (e.g. get_status) references the function object itself rather than executing it. Code like if get_status: will evaluate to True regardless of what the function would have returned, because a function object is always truthy in Python.",
-      "bad_code": "def is_authenticated():\n    return False\n\n# Bug: missing parentheses; evaluates the truthiness of the function object!\nif is_authenticated:\n    print('Access granted (BUG: is_authenticated was not called!)')\n",
-      "good_code": "def is_authenticated():\n    return False\n\n# Correct: call the function with parentheses\nif is_authenticated():\n    print('Access granted')\nelse:\n    print('Access denied (correct)')\n",
-      "name": "🟢 Beginner Pitfall: Referencing the Function Object Without Calling It (f vs. f())"
-    },
-    {
-      "title": "Unreachable Code Placed After a Return Statement",
-      "explanation": "The return statement terminates execution of the active function frame immediately. Any statements placed directly after return in the same block are dead code and will never run.",
-      "bad_code": "def get_user_status(user_id):\n    return 'active'\n    # Dead code: will never execute\n    print('Status checked for user:', user_id)\n",
-      "good_code": "def get_user_status(user_id):\n    status = 'active'\n    print('Status checked for user:', user_id)  # Executed before return\n    return status\n",
-      "name": "🟡 Intermediate Pitfall: Unreachable Code Placed After a Return Statement"
-    },
-    {
-      "title": "Missing Required Positional Arguments",
-      "explanation": "When defining parameters without default values, failing to provide the expected number of arguments at the call site raises TypeError: function() missing X required positional argument(s).",
-      "bad_code": "def set_credentials(username, password):\n    return f'{username}:***'\n\ntry:\n    set_credentials('admin')  # Missing second argument\nexcept TypeError as e:\n    print('Call error:', e)\n",
-      "good_code": "def set_credentials(username, password):\n    return f'{username}:***'\n\nprint('Success:', set_credentials('admin', 'secret_pwd'))\n",
-      "name": "🟡 Intermediate Pitfall: Missing Required Positional Arguments"
     }
   ],
   "edge_cases": [
@@ -481,13 +459,6 @@
       "type": "reference"
     }
   ],
-  "key_takeaways": [
-    "Functions encapsulate reusable blocks of logic, defined with def and invoked with parentheses ().",
-    "Parameters are variable placeholders in the definition; arguments are concrete values passed during the call.",
-    "return yields a value to the caller and terminates the function frame; functions without return yield None.",
-    "Multiple comma-separated return values are automatically packed into an immutable tuple.",
-    "Python functions are first-class objects with rich introspection attributes (__doc__, __name__, __code__, __annotations__)."
-  ],
   "lesson_id": "functions",
   "module_id": "functions",
   "readingTime": 20,
@@ -593,70 +564,5 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  },
-  "time_estimate_minutes": 20,
-  "concept_explanation": "> 💡 **Prerequisites**: `variables-constants`, `if-else`, `for-loop`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Functions & Modular Code?\nA function is like a vending machine: you insert coins (inputs), it runs internal machinery, and dispenses a snack (output).\n\nThink of a function as an independent, sealed computational machine: it accepts inputs through labeled funnels (parameters), executes an internal sequence of operations inside its own private workshop (local frame), and produces an output through an ejection chute (return). Once the machine finishes or ejects a result, its internal temporary workshop dissolves, and execution resumes exactly where the caller paused. In Python, functions are not just syntax blocks, they are first-class living objects. You can inspect them, store them in dictionaries, pass them into other functions as callbacks, and return them as results.\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ndef greet(name: str) -> str:\n    return f\"Hello, {name}!\"\n\nmessage = greet(\"Priya\")\nprint(message)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\nMastering Functions & Modular Code requires understanding both standard syntax patterns and common operational workflows.\n\n#### Practical Best Practices\n- Follow the Single Responsibility Principle: each function should perform exactly one task well.\n- Always use return to send values back to the caller; reserve print() for debugging or user-facing CLI output.\n- Use early returns (guard clauses) to handle validation errors first, keeping your main happy path flat and readable.\n- Include a concise docstring conforming to PEP 257 for public functions.\n- Name functions using snake_case with descriptive verb phrases (e.g., compute_tax, validate_payload).\n- Add type hints (def add(a: int, b: int) -> int:) to communicate expectations to static analysis tools and team members.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### CPython Internals & Virtual Machine\nUnder the hood in CPython, declaring and invoking a function is a dynamic object-creation and stack-frame management process:\n\n1. Function Definition & Bytecode Compilation:\nWhen Python executes the 'def' statement, it does NOT execute the body. Instead, CPython's compiler has already translated the body into an immutable code object (PyCodeObject) containing bytecode instructions, constant pools (co_consts), and variable names (co_varnames). At runtime, Python executes the MAKE_FUNCTION opcode, which creates a new PyFunctionObject on the heap, binds the code object, attaches default arguments and annotations, and points to the enclosing module's __dict__ (its globals). Finally, STORE_NAME binds the function object to its identifier in the local namespace.\n\n2. Function Invocation & Frame Allocation:\nWhen you invoke a function (e.g., greet('Alice')), CPython evaluates the callable and arguments, then issues a CALL opcode. In Python 3.12, the interpreter optimizes this using an adaptive specialized call inline cache. CPython allocates an execution frame (_PyInterpreterFrame) on the call stack. This frame contains:\n- A pointer to the function's code object and globals dict.\n- The fastlocals array: a contiguous block of C pointers storing all local variables and parameters. Local variable lookups use LOAD_FAST and STORE_FAST, which index directly into this array in O(1) time without dictionary hashing.\n- An evaluation value stack for intermediate expression calculations.\n\n3. Return Mechanics:\nWhen CPython encounters the 'return expr' statement, it evaluates expr, places the resulting PyObject pointer on top of the value stack, and executes RETURN_VALUE. CPython tears down the active _PyInterpreterFrame, decrements reference counts of all local variables (potentially triggering garbage collection), restores the caller's frame as active, and places the returned object onto the caller's evaluation stack. If a function finishes without reaching a return statement, CPython implicitly executes LOAD_CONST (None) followed by RETURN_VALUE.\n\n#### Enterprise Scale Context\nEvery modern backend divides complexity into isolated, testable, and reusable pure functions with predictable return values.",
-  "syntax_reference": "",
-  "worked_examples": [
-    {
-      "title": "🟢 Level 1 (Foundation): Defining, Calling, and Documenting Functions",
-      "difficulty": "Beginner",
-      "problem": "Constructing functions with def, providing descriptive docstrings, and verifying parameters and arguments.",
-      "solution": "def calculate_total(price: float, tax_rate: float) -> float:\n    \"\"\"Calculate total price including sales tax.\n    \n    Args:\n        price: Base item price.\n        tax_rate: Tax rate percentage (e.g. 0.08 for 8%).\n    \n    Returns:\n        Final price rounded to 2 decimal places.\n    \"\"\"\n    return round(price * (1 + tax_rate), 2)\n\n# Calling the function with concrete arguments\nitem_total = calculate_total(100.0, 0.08)\nprint('Final price:', item_total)\n\n# Inspecting the function's docstring at runtime\nprint('Docstring summary:', calculate_total.__doc__.splitlines()[0])\n",
-      "output": "Final price: 108.0\nDocstring summary: Calculate total price including sales tax.\n",
-      "explanation": "Constructing functions with def, providing descriptive docstrings, and verifying parameters and arguments."
-    },
-    {
-      "title": "🟡 Level 2 (Building Up): The Critical Distinction: return vs. print()",
-      "difficulty": "Intermediate",
-      "problem": "Demonstrating why functions must return data to enable composition and downstream computation.",
-      "solution": "# Function that only PRINTS (side-effect, returns None)\ndef display_discount(price, discount):\n    print(f'Discounted: ${price - discount:.2f}')\n\n# Function that RETURNS (pure calculation, hands result to caller)\ndef compute_discount(price, discount):\n    return price - discount\n\nprint('--- Calling display_discount ---')\nres_print = display_discount(50, 10)\nprint('Value captured from display_discount:', res_print)  # None!\n\nprint('--- Calling compute_discount ---')\nres_return = compute_discount(50, 10)\nprint('Value captured from compute_discount:', res_return)\nfinal_invoice = res_return * 1.05  # Can participate in further calculations\nprint('With service charge:', final_invoice)\n",
-      "output": "--- Calling display_discount ---\nDiscounted: $40.00\nValue captured from display_discount: None\n--- Calling compute_discount ---\nValue captured from compute_discount: 40\nWith service charge: 42.0\n",
-      "explanation": "Demonstrating why functions must return data to enable composition and downstream computation."
-    },
-    {
-      "title": "🔴 Level 3 (Mastery): Type Hints and Function Annotations",
-      "difficulty": "Advanced",
-      "problem": "Adding static type hints to parameters and return types, and accessing the __annotations__ mapping.",
-      "solution": "def repeat_string(text: str, times: int = 2) -> str:\n    \"\"\"Repeat given text a specified number of times.\"\"\"\n    return text * times\n\nprint('Execution:', repeat_string('Py', 3))\nprint('Annotations dictionary:', repeat_string.__annotations__)\nprint('Parameter times default:', repeat_string.__defaults__)\n",
-      "output": "Execution: PyPyPy\nAnnotations dictionary: {'text': <class 'str'>, 'times': <class 'int'>, 'return': <class 'str'>}\nParameter times default: (2,)\n",
-      "explanation": "Adding static type hints to parameters and return types, and accessing the __annotations__ mapping."
-    }
-  ],
-  "real_world_examples": [
-    {
-      "title": "🟢 Simple Script: Local Developer Automation Tool",
-      "industry": "Developer Productivity",
-      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-      "code": "def greet(name: str) -> str:\n    return f\"Hello, {name}!\"\n\nmessage = greet(\"Priya\")\nprint(message)",
-      "output": "",
-      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-    },
-    {
-      "title": "🟡 Scaled Service: Backend API Service Integration",
-      "industry": "Cloud Microservices",
-      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-      "output": "",
-      "explanation": "A modular service handler integrating validation and structured responses."
-    },
-    {
-      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-      "industry": "Distributed Systems",
-      "company_context": "Every modern backend divides complexity into isolated, testable, and reusable pure functions with predictable return values.",
-      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-      "output": "",
-      "explanation": "Every modern backend divides complexity into isolated, testable, and reusable pure functions with predictable return values."
-    }
-  ],
-  "keyTakeaways": [
-    "Functions encapsulate reusable blocks of logic, defined with def and invoked with parentheses ().",
-    "Parameters are variable placeholders in the definition; arguments are concrete values passed during the call.",
-    "return yields a value to the caller and terminates the function frame; functions without return yield None.",
-    "Multiple comma-separated return values are automatically packed into an immutable tuple.",
-    "Python functions are first-class objects with rich introspection attributes (__doc__, __name__, __code__, __annotations__)."
-  ],
-  "faq": [],
-  "exercises": [],
-  "practice_tasks": []
+  }
 }

@@ -227,7 +227,12 @@ if (courses.filter((course) => course.legacy).length !== 1) throw new Error("con
 for (const moduleFile of moduleFiles) {
   const doc = read(moduleFile);
   if (!courseIds.has(doc.module.course)) throw new Error(`${moduleFile}: module.course must be a course id from content/courses.json`);
-  const labs = doc.lessons.map((lesson) => {
+  // m*.json holds module metadata and lesson order only; every lesson's
+  // metadata, exercise and content come from content/lessons/<id>.json.
+  const labs = doc.lessons.map((lessonId) => {
+    const { id, title, summary, minutes, exercise } = read("lessons", `${lessonId}.json`);
+    if (id !== lessonId) throw new Error(`content/lessons/${lessonId}.json has id ${id}`);
+    const lesson = { id, title, summary, minutes, ...(exercise ? { exercise } : {}) };
     const bank = read("quizzes", `${lesson.id}.json`);
     lessonIndex.push({ id: lesson.id, moduleId: doc.module.id, title: lesson.title });
     if (practicePacks[lesson.id] || relatedReferences.lessons[lesson.id]) {
@@ -376,15 +381,6 @@ const stats = {
   lessonExercises,
   practiceLabs,
   exercises: lessonExercises + practiceLabs,
-  runnable: modules.reduce(
-    (sum, module) =>
-      sum +
-      module.lessons.reduce(
-        (n, lesson) => n + lesson.blocks.filter((block) => block.type === "code" && block.runnable).length,
-        0,
-      ),
-    0,
-  ),
   minutes: modules.reduce(
     (sum, module) => sum + module.lessons.reduce((n, lesson) => n + (lesson.minutes ?? 0), 0),
     0,
@@ -409,10 +405,10 @@ const indexModules = modules.map((module) => ({
   ...module,
   lessons: module.lessons.map((lesson) => {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(lesson.id)) throw new Error(`Unsafe lesson id for a file name: ${lesson.id}`);
-    const { blocks, keyPoints, quiz, exercise, practice, enriched, extras, ...meta } = lesson;
-    writeFileSync(join(lessonsDir, `${lesson.id}.json`), `${JSON.stringify({ blocks, keyPoints, quiz, exercise, practice, enriched, extras })}\n`);
+    const { quiz, exercise, practice, enriched, extras, ...meta } = lesson;
+    writeFileSync(join(lessonsDir, `${lesson.id}.json`), `${JSON.stringify({ quiz, exercise, practice, enriched, extras })}\n`);
     loaders.push(`  "${lesson.id}": () => import("./lessons/${lesson.id}.json").then((m) => m.default as unknown as LessonBody),`);
-    // Same text the in-memory search used to build from the full lesson.
+    // Searchable text: the published lesson content the renderer shows.
     searchLessons.push({
       id: lesson.id,
       title: lesson.title,
@@ -420,14 +416,10 @@ const indexModules = modules.map((module) => ({
       haystack: [
         lesson.title,
         lesson.summary,
-        ...(keyPoints ?? []),
-        ...blocks.map((block) => {
-          if (block.type === "text" || block.type === "note") return stripTags(block.html);
-          if (block.type === "heading") return block.text;
-          if (block.type === "code" || block.type === "syntax") return block.code;
-          if (block.type === "table") return [...block.headers, ...block.rows.flat()].join(" ");
-          return "";
-        }),
+        ...(enriched?.key_takeaways ?? []),
+        stripTags(enriched?.concept_html ?? ""),
+        enriched?.syntax_reference ?? "",
+        ...(enriched?.worked_examples ?? []).flatMap((example) => [example.title, example.code]),
       ].join(" ").toLowerCase(),
     });
     // Same digest assessment.ts used to compute at runtime over the full quiz; stored review rows match on it.

@@ -2,7 +2,8 @@
 
 All content lives in `/home/user/workspace/pylabs-app/content/`.
 
-- `m1.json` … `m6.json`, course modules (existing, do NOT restructure).
+- `m1.json` … `m12.json`, course modules: module metadata (`id`, `course`, `title`, `blurb`) and the ordered list of lesson ids, nothing else.
+- `lessons/<lessonId>.json`, the single source for each lesson: `id`, `title`, `summary`, `minutes`, optional `exercise`, and the lesson content (`enriched_content` plus any extra authored sections).
 - `cheatsheets.json`, per-module cheat sheets (existing).
 - `quizzes/<lessonId>.json`, NEW expanded quiz banks, one file per lesson.
 - `reference/<category>.json`, NEW Python reference library.
@@ -43,8 +44,8 @@ One file per lesson id (ids listed by module below). Shape:
 
 Rules:
 
-- **Exactly 10 questions per lesson.** Start by copying the 3 questions already in the lesson's
-  `quiz` array in `m*.json` (keep wording, add `id`, `difficulty`, `kind`), then add 7 new ones.
+- **Exactly 10 questions per lesson.** `quizzes/<lessonId>.json` is the only scored quiz source;
+  lesson files carry no `quiz` array.
 - `id`: `"<lessonId>-q<N>"`, N = 1..10, unique across the whole app.
 - `options`: exactly 4 strings, all plausible, no "all of the above", no duplicated options,
   no option that is obviously longer/more detailed than the rest (that leaks the answer).
