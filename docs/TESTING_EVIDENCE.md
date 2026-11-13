@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 R1 design directions
+
+Run by Claude Code (Opus 5.5) on `feat/three-courses`, in the `latest-branches-display-cb8ebe` working copy. Windows, Node 26.13.0, `@playwright/test` 1.64.1 driving installed Google Chrome (`channel: "chrome"`, because the pinned Playwright Chromium build was not downloaded), `@axe-core/playwright` 4.14.0. The script was ad hoc (session scratchpad, not committed) and served `docs/design/` from a local static server. Scope: the seven static mockups in `docs/design/mockups/` only, not production routes.
+
+| Executed check | Result |
+|---|---|
+| 7 pages (index, A/B/C Home and Lab) x desktop 1280x800 and mobile 375x740 x dark/light, desktop also with reduced motion: 42 page loads | No script errors. The only console error was `/favicon.ico` 404. Stored theme was applied on every load. No horizontal overflow at 375px. |
+| axe, first pass | `region` on every page (prototype notice and mock bar outside landmarks), `landmark-one-main` on c-lab, `aria-prohibited-attr` on the c-home `.steps` div, and light-theme `color-contrast`. |
+| Markup fixes, then the same 42 loads again | `region`, `landmark-one-main` and `aria-prohibited-attr` cleared. Only light-theme `color-contrast` remains (below). |
+| Keyboard: 40 Tab presses per page, desktop dark | 37 to 38 focus stops per page. Every focused element showed an outline or box-shadow ring. |
+| Lab Run (A, B, C), desktop dark | Editor bounding box identical before and after Run. Terminal, checks and result status regions updated. |
+| Remaining light-theme contrast (production tokens, unchanged by R1) | `--syn-string` `#40a02b` 3.05:1 on `#f1f5f9` and 3.34:1 on white; `--syn-keyword` `#8839ef` 4.28:1 on `#dae7ed`; `--syn-comment` `#7c7f93` 3.95:1 on white; Run label `--on-solid` white on `--success` `#059669` 3.76:1. All at 13 to 14px. These values come from `src/app/globals.css`, so they are R2 inputs, not mockup defects. |
+| New `a-home-signed-in.html`, same setup: 6 loads (desktop dark/light with and without reduced motion, mobile dark/light) | No script errors besides the favicon 404. No axe violations in either theme, no horizontal overflow, 39 focus stops, all with a visible ring. Screenshots `a-home-signed-in-{dark,light,mobile}.jpg` captured with reduced motion. |
+| Not run | Screen readers, real touch devices, Firefox/Safari, Lighthouse, bundle size, production integration. The original screenshots in `docs/design/screenshots/` were not regenerated; the markup fixes change no styling. |
+
 ## Addendum, 2026-11-07 P1 course structure
 
 Run by Claude Code on `feat/p1-course-structure` (worktree `.claude/worktrees/p1-course-structure`), Windows, local only, disposable SQLite databases. No migration, no hosted deployment.
