@@ -119,7 +119,7 @@ def build_routes_manifest():
             "auth": "Public / Optional",
             "auth_desc": "Open reading & practice. Guests can read and run code, but exercise completion and XP require sign-in.",
             "bindings": ["DB", "ASSETS", "Python Runner iframe"],
-            "description": "Primary interactive lesson view with embedded CodeMirror editor, Python Pyodide runner iframe, bespoke interactive diagrams, exercises, and study timer.",
+            "description": "Primary interactive lesson view with embedded CodeMirror editor, Python Pyodide runner iframe, bespoke interactive diagrams, exercises, and explicit lesson completion.",
             "cpu_risk": "Moderate (Loads bespoke lesson view chunks; ~45ms avg CPU; sandbox warms in iframe)"
         },
         {
@@ -688,19 +688,6 @@ def build_routes_manifest():
             "bindings": ["DB", "R2", "ASSETS"],
             "description": "Detailed learner profile inspector: session revocations, role promotion/demotion, and force-name-change flags.",
             "cpu_risk": "Moderate (~50ms avg CPU)"
-        },
-        {
-            "path": "/admin/users/[id]/timers",
-            "file": "src/app/admin/users/[id]/timers/page.tsx",
-            "type": "Page",
-            "category": "Administration",
-            "render": "Dynamic SSR",
-            "cache": "Private, no-store",
-            "auth": "Administrator Only",
-            "auth_desc": "Strict requireAdmin() check.",
-            "bindings": ["DB", "ASSETS"],
-            "description": "Manage per-lesson study timers for a specific learner.",
-            "cpu_risk": "Low (~30ms avg CPU)"
         },
         {
             "path": "/_logs",

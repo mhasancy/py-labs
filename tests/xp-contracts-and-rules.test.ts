@@ -76,17 +76,6 @@ describe("Round 3 XP Contracts and Rules", () => {
     });
   });
 
-  describe("Dynamic Quiz Timer (Section A4)", () => {
-    it("allocates exactly 1 minute per question (questions.length * 60_000 ms)", () => {
-      const questionsCount10 = 10;
-      const expectedDurationMs10 = questionsCount10 * 60_000;
-      expect(expectedDurationMs10).toBe(600_000); // 10 minutes
-
-      const questionsCount5 = 5;
-      const expectedDurationMs5 = questionsCount5 * 60_000;
-      expect(expectedDurationMs5).toBe(300_000); // 5 minutes
-    });
-  });
 
   describe("Bookmark Visits Stacking (Section F)", () => {
     it("allows first_bookmarks_visit and first_bookmark to stack independently", () => {

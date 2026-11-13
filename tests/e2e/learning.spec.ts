@@ -367,7 +367,7 @@ test("a note is saved against the lesson and found again in the notebook", async
   const note = page.getByTestId("input-note");
   await note.fill("sep changes what goes between printed values");
   // The editor debounces, and blur forces the write, so this does not depend on
-  // the timer.
+  // the debounce delay.
   await note.blur();
   await expect(page.getByTestId("text-note-status")).toHaveText("Saved");
 

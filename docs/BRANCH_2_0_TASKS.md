@@ -19,6 +19,13 @@ Hosted production and staging have only 0029 pending. `origin/main` (live code) 
 - [x] Update runbook/deployment docs, evidence and agent log.
 - [ ] Owner: move the `backups/` archives to access-controlled storage; deploy P0 code with `pnpm deploy:cf:staging`, then `pnpm deploy:cf`.
 
+## P0 re-audit (owner chose re-audit and fix over a rebuild, 2026-11-13)
+
+- [x] Search live code, routes, tests, migrations and copy for timer remnants against the P0 scope.
+- [x] Search docs (excluding logs and history) for stale timer statements.
+- [x] Fix any gap in a new commit.
+- [x] Run typecheck, lint and the affected tests; record results in TESTING_EVIDENCE.md and a log entry.
+
 ## Reimplemented, in order
 
 1. [ ] R1 research and directions: redone 2026-11-13 ([R1_REDO_TASKS.md](R1_REDO_TASKS.md)); owner picked Run it; its palette, fonts, `highlight`, default theme and Home budget await approval.

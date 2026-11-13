@@ -7,7 +7,7 @@ Status: proposal awaiting owner approval. Branch `feat/three-courses`. Companion
 - **Too many sources, some unrelated to learning.** XP comes from quizzes, lesson completion (+5), projects (+10), Lab exercises (`EXERCISE_BASE_XP`, about 15 each, minus hints), worked example runs (+1), notification views (+2 each), one-time rewards (first bookmark, note, upload: +5), account actions (+10), study timers (lesson, cheat sheet +3, docs +5), a "meaningful name" reward (+20) and name penalties (-20, then -5 per day).
 - **Breaks a project rule.** AGENTS.md says browser output never proves mastery and there is no verified exercise XP, yet Lab exercises award XP.
 - **Punishing and confusing.** Quiz XP subtracts 2 per wrong answer and only the first attempt counts, so a learner who studies and retakes earns nothing. Daily name penalties drain XP from people who are not learning.
-- **Spread across many tables** (`user_xp_events`, `user_one_time_rewards`, `user_exercise_records.xp_awarded`, `user_worked_example_records`, `user_timer_records`, `user_notification_xp`, `user_name_penalties`, quiz receipts) with triggers feeding `user_learning_stats.xp`.
+- **Spread across many tables** (`user_xp_events`, `user_one_time_rewards`, `user_exercise_records.xp_awarded`, `user_worked_example_records`, `user_timer_records` (dropped by P0's migration 0029; its awards stay in `user_xp_events`), `user_notification_xp`, `user_name_penalties`, quiz receipts) with triggers feeding `user_learning_stats.xp`.
 - **One all-time leaderboard.** Early learners stay on top forever; new learners have no reason to compete.
 
 ## 2. Principles of the new system

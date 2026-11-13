@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-13: P0 re-audit on branch 2.0
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
+- **Goal:** Owner asked to reimplement P0, then chose a from-scratch re-audit of the merged study-timer removal, with fixes for any gap, over reverting and rebuilding it.
+- **Files changed:** `scripts/build_routes_manifest.py` and its generated `pylabs-routes.html`, `routes-manifest.html` (removed the deleted admin timers route and timer copy); `tests/xp-contracts-and-rules.test.ts` (removed an arithmetic-only quiz-timer test); `tests/rate-budgets.test.ts` (test name); `tests/lesson-xp.test.ts`, `tests/e2e/learning.spec.ts` (comments); `docs/XP_SEASONS_PLAN.md`, `docs/BRANCH_2_0_TASKS.md`.
+- **Rationale:** P0 code, migration 0029 and its deploy ordering are already on 2.0 and hosted rollout depends on them, so a rebuild would only churn them. The audit found no live timer behavior, only stale descriptions. The `lesson_timer` XP source name stays, since the once-per-lesson guard must match historical awards.
+- **Risks:** The route manifest is hand-maintained; other routes in it may be stale. Repository lint stays red until `.taste-skill/` and `docs/design/mockups` are ignored or fixed.
+- **Rollback:** `git revert` this commit.
+- **Evidence:** [P0 re-audit on branch 2.0](TESTING_EVIDENCE.md#addendum-2026-11-13-p0-re-audit-on-branch-20).
+
 ## 2026-11-13: archive the timer tables and apply 0029 on deploy
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
