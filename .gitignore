@@ -58,3 +58,9 @@ backups/
 # Generated knowledge graph (graphify); keep local, rebuild with `graphify update .`
 graphify-out/
 .vitest/
+
+# Local taste browser profiles and pinned verification-tool cache
+.taste-skill/chrome*/
+.taste-skill/npm-cache/
+.taste-skill/fixture/
+.taste-skill/clean-deps/

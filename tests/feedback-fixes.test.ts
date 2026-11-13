@@ -4,6 +4,8 @@ import { XP } from "../src/lib/scoring";
 import { renderQuizOptionText } from "../src/components/quiz";
 import fs from "node:fs";
 import path from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { TerminalTyping } from "../src/components/terminal-typing";
 
 describe("feedback fixes regression test suite", () => {
   it("verifies header is fixed with layout spacer (#23, item 1)", () => {
@@ -145,14 +147,12 @@ describe("feedback fixes regression test suite", () => {
     // CodeMirror comments boosted
     expect(css).toContain("color: #2e6161;");
 
-    const terminalFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/terminal-typing.tsx"),
-      "utf-8",
-    );
-    // Terminal comments boosted from text-slate-400 to text-slate-600
-    expect(terminalFile).toContain("text-slate-600 dark:text-zinc-400 italic");
-    // Terminal strings boosted from text-amber-600 to text-amber-700
-    expect(terminalFile).toContain("text-amber-700 dark:text-[#fde047]");
+    // The homepage example is now complete before hydration. Contrast is
+    // measured by accessibility-tokens.test.ts rather than literal utilities.
+    const terminal = renderToStaticMarkup(TerminalTyping());
+    expect(terminal).toContain("Hello, Python!");
+    expect(terminal).toContain("Completed");
+    expect(terminal).not.toContain('aria-live=');
 
     const accountFile = fs.readFileSync(
       path.resolve(__dirname, "../src/app/account/page.tsx"),

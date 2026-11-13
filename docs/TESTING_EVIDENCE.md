@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 P0 independent review
+
+Scope: read-only implementation review and local checks against `.claude/worktrees/latest-branches-display-cb8ebe`, branch `feat/three-courses`, HEAD `159418e` plus its existing uncommitted P0 edits. Documentation from this review is written in the main checkout, without changing the other agent's implementation or its checked plan item.
+
+| Executed check | Result |
+|---|---|
+| Installed `tsc.cmd --noEmit`, then `tsc.cmd -p tsconfig.worker.json` | Pass, both exit 0. |
+| Installed `vp.cmd test run tests/lesson-xp.test.ts tests/quiz-economy.test.ts tests/assessment-security.test.ts tests/critical-paths.test.ts tests/rate-budgets.test.ts` | Pass, 5 files and 48 tests. Existing fixtures apply local migrations including 0029. No persistent/hosted migration applied. |
+| Installed `vp.cmd lint --max-warnings=0` | Fail, exit 1: unsupported aria-label on role=presentation at terminal-typing.tsx:208. File unchanged by P0. |
+| Installed `vp.cmd test run` | Fail, 111 files passed, 5 failed; 963 tests passed, 4 failed, 18 skipped. Assertion failures: lesson-public reveal-hook coverage (30 views), two lesson page-smoke cases. Environment failures: two D1 suites could not connect to local fixture ports (EACCES), and release archive Python fixture received PermissionError in its temporary directory. These environmental failures do not establish application regressions. |
+| Source comparison of browser completion tests and LessonClient | Shared studyLesson helper advances time without clicking; learning test expects button disabled, while component disables only for saving. This is static evidence, not a browser-run result. |
+
+Initial pnpm invocations produced no output and were interrupted; the installed local tool entry points were then used for the results above. No green pnpm result is claimed. No browser/a11y, coverage, verify, production build, Worker/bundle, hosted or PR-CI acceptance run was performed by this review. Other-agent historical results are not counted as fresh results.
+
+
 ## Addendum — 2026-10-05 Lesson answer-key projection, all 61 bespoke views
 
 Branch `codebase-architecture`, Windows, Node 24. Run by the agent. Supersedes the pilot-only addendum below. Scope: local build and a disposable local server (`script/e2e-server.mjs`, temp database); nothing hosted.
@@ -1065,3 +1080,126 @@ Source for the change: 15,217 rows of the `pylabs-logs` D1 `req_log` table (30 S
 | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass (15 checks pass, 0 fail) |
 | `pnpm audit --audit-level=high` | Exit 0; 2 low, 6 moderate |
 | Not run | Playwright suites, hosted staging |
+
+## Addendum 2026-11-08: PyLabs visual restyle
+
+**GATE: OPEN 37 (rounds used up).** This is an implemented restyle with outstanding taste-gate findings, not a fully passing design or deployment acceptance. The gate ran three rounds: 50, 41 and 37 open findings. Four waivers were accepted; 27 non-blocking warnings remain. The complete final output is [gate-final.txt](../.taste-skill/after/gate-final.txt), with structured state in [gate.json](../.taste-skill/gate.json).
+
+### Scope and design
+
+Branch: `agent/taste-restyle`, no commit or deployment. The scope options were unselected, so the narrower restyle interpretation preserved the section order, Next.js/Tailwind stack, routes, form handlers and payloads, logo, primary cyan colours and legal text. The shared font/colour/control system applies to other routes; visual acceptance below concerns the public homepage.
+
+Kind: software. First dealt pairing: Gabarito / Figtree, self-hosted under SIL OFL with licences and source/hash manifests in `public/fonts`. Existing cyan/slate palette through `start.mjs brand`, adapted collage hero with a complete Python example, neutral opaque surfaces, existing nav/footer, no new photo assets or stand-ins. Counter-rolls uses actual course counts and rests on phones/reduced motion. One hero entrance and pointer feedback remain. No new shader, scene, invented fact, client slot, canonical domain or stand-in form endpoint was added. Voice: a patient Python tutor using concrete course facts.
+
+### Before and after measurements
+
+| Measurement | Before | After |
+| --- | --- | --- |
+| Card body text | 12px | 16px |
+| Main action height | 40px | 48px |
+| Phone h1 (390px) | 29.6px | 42px |
+| Desktop h1 (1440px) | 45.6px | 68px |
+| Horizontal overflow at 320, 390, 768, 820, 1024, 1440px | None observed | None observed |
+| Desktop total transfer | 1377.5 KiB | 1586.7 KiB |
+| Desktop parsed JavaScript | 7461.9 KiB | 7483.1 KiB |
+| Desktop FCP / LCP | 372 ms / 508 ms | 300 ms / 616 ms |
+| Phone FCP / LCP | 284 ms / 284 ms | 232 ms / 232 ms |
+| Desktop / phone layout shift | 0.000 / 0.003 | 0.000 / 0.000 |
+| Broken requests (desktop / phone) | 0 / 0 | 0 / 0 |
+
+Measurements use the same local Next development server and default dark theme. The original clean app files were temporarily restored from the branch base for the later baseline measurements/performance run, then the finished restyle was restored in a finally block. The initial desktop/phone screenshots and source lint were recorded before app edits. Performance is one CPU-rendered run per size, not field data, production bundle analysis or a statistically established improvement. Both versions fail the skill's parsed-JavaScript budget on this development server. The after run adds font-transfer/total-transfer warnings; it is not an unqualified performance win. The three self-hosted app font files total 172,660 bytes; development tooling adds its own resources.
+
+Raw measurements: [before](../.taste-skill/before/measurements.json), [after](../.taste-skill/after/measurements.json), [before performance](../.taste-skill/before/perf.json), [after performance](../.taste-skill/after/perf.json).
+
+Before captures: [1440px](../.taste-skill/before/1440.png), [390px](../.taste-skill/before/390.png). After captures: [1440px](../.taste-skill/after/1440.png), [1024px](../.taste-skill/after/1024.png), [820px](../.taste-skill/after/820.png), [768px](../.taste-skill/after/768.png), [390px](../.taste-skill/after/390.png).
+
+### Functional and accessibility results
+
+- The original 35-link inventory is preserved. All 31 unique internal destinations in that inventory were exercised; no internal destination errors were recorded. Both desktop dropdowns opened; all eight dropdown destinations were clicked, including the certificate route absent from the guest mobile drawer. See [dropdown-journeys.json](../.taste-skill/after/dropdown-journeys.json). The mobile menu opened, closed on Escape and submitted its search query. Desktop search also navigated to `/search?q=print`. The benefits action focused `why-sign-up` while retaining the clean home URL. See [journeys.json](../.taste-skill/after/journeys.json) and [accessibility.json](../.taste-skill/after/accessibility.json).
+- Empty sign-in, signup and recovery submissions retained native validation (2, 5 and 1 invalid fields). No account creation, authenticated learner mutation, screenshot upload, real feedback send or external support contact was performed. The external support link was preserved, not used to message anyone.
+- Axe with WCAG 2 A/AA and 2.1 AA tags found zero violations on the public homepage at 1440px and 390px in both light and dark themes. All 38 checked keyboard stops remained in view with visible focus. Reduced-motion content remained visible. This is limited automated evidence, not whole-site or assistive-technology compliance.
+- Feedback empty-submit prevention and Escape draft preservation, font increase to 105% in an isolated browser context, and theme switching were exercised. The latest widget walkthrough recorded zero console errors and zero page errors. See [widgets.json](../.taste-skill/after/widgets.json).
+- The final capture review exposed a hydration warning caused by changing the root entrance class before hydration. Rendering that class on the server and scheduling only the completion flag after hydration resolved the runtime error in the follow-up check.
+
+### Source and repository verification
+
+| Check | Executed result |
+| --- | --- |
+| Initial source lint | Failed in installed third-party taste files; [raw output](../.taste-skill/before/source-lint.txt) |
+| Final project lint, max warnings zero | Passed after excluding local caches and unchanged third-party skill assets |
+| App and Worker TypeScript checks | Passed |
+| Unit tests | 113 files, 875 tests passed |
+| Security tests | 21 files, 288 tests passed |
+| Integration tests | 15 files, 120 tests passed |
+| Coverage gate | Passed: 82% lines, 88.19% functions, 72.95% branches, 78.61% statements; password metrics meet the separate threshold |
+| `docs:validate` and `verify` | Passed |
+| Local database benchmark | Completed; no hosted capacity claim |
+| Dependency audit | Exit 0 at high threshold; 8 findings remain (2 low, 6 moderate) |
+| Runner native ASSETS check | Failed: missing Pyodide asset returned HTTP 503 |
+| Configured runner-input command | Failed: Node 26 rejects `--experimental-wasm-jspi`; direct invocation then failed because the pinned local Pyodide assets are absent |
+| Configured a11y/runner browser fixtures | Attempted in an isolated source fixture, blocked by dependency resolution before acceptance |
+| Cloudflare build/bundle/analyse/Worker checks | Attempted in the isolated fixture, did not produce a valid deployable Worker; no Worker acceptance claimed |
+| SBOM generation | Failed in configured command environment: `bash` unavailable on PATH |
+| Configured secrets scan | Failed: `python3` unavailable; no clean scan claimed |
+
+Raw command records live under [verification](../.taste-skill/verification/). An early sandboxed suite run had subprocess failures; the recorded passing core results above used the required subprocess access. The isolated fixture's automatic pnpm setup rewrote dependency links through its junction. The original installation was repaired from the unchanged lockfile using an offline copy, missing files/internal links and command shims were restored, normal root pnpm lint passed, the full unit suite passed again and the homepage returned HTTP 200. Dependency versions and the lockfile were not changed. The benchmark's unrelated tracked JSON refresh was restored to its starting content.
+
+Pre-existing changes to `.claude/settings.json`, `CLAUDE.md`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`, `next-env.d.ts`, `skills-lock.json` and the already-present untracked tool/review files were preserved.
+
+### Gate limitations, waivers and open findings
+
+The standalone layout checker crashed with `TypeError: r.sections is not iterable`; it was not treated as a pass or edited. The full baseline consistency walk stalled and was interrupted. The gate's quick browser walk did complete. Many remaining findings depend on the kit's direct `main > section > .wrap` scaffold, full-screen section rhythm and picture requirements, which conflict with preserving this application's existing layout. Other findings remain real design requirements or unwaived checker findings. The static focus-outline warnings remain open even though the separate browser keyboard check demonstrated visible rings and in-view focus. Nothing was hidden from the checker and the kit files were not modified; copied assets have source/hash manifests.
+
+Accepted waivers:
+
+- **phone-number**, `footer.border-t.backdrop-blur-md > div.mx-auto.flex > p.flex.items-center:nth-of-type(2) > a.group.inline-flex "https://wa.me/+8801621737078"`: The existing published support channel belongs to this project and must remain usable under the user instructions and project privacy rules.
+- **copy-slop-word**, `copy "powerful" in "Master Python operators, user input, smart decision bra..."`: Existing curriculum title or description, preserved by the requested visual restyle scope. No marketing copy was invented.
+- **copy-slop-word**, `copy "powerful" in "Master sequences, slicing, strings, list algorithms, an..."`: Existing curriculum title or description, preserved by the requested visual restyle scope. No marketing copy was invented.
+- **copy-slop-word**, `copy "robust" in "Error Handling and Robust Code"`: Existing curriculum title or description, preserved by the requested visual restyle scope. No marketing copy was invented.
+
+Copy lint retained existing curriculum wording only. No assumed prices, hours, contact identity or proof figures were introduced. Existing in-page copy/heading/action findings remain listed below.
+
+<details>
+<summary>All 37 open findings from the final gate</summary>
+
+1. **flush** (1440, 390): its first line sits 0px under the top edge of section.grid.gap-4, where the ground changes Target: `main#main > div.home-page.space-y-14 > section.grid.gap-4 > div.flex.flex-col:nth-of-type(1) "Real Python, in the tab Every example, e"`.
+2. **flush** (1440): its button sits 0px above the lower edge of section:nth-of-type(3), where the ground changes to section#why-sign-up Target: `ol.mt-5.grid > li:nth-of-type(10) > a.block.h-full > div.rounded-xl.border "Module 10 0/5 lessons Protocols and Adva"`.
+3. **no-visual** (1440, 390): no picture, effect or mock in this section; a feature section needs a visual Target: `main#main > div.home-page.space-y-14 > section:nth-of-type(3) "The Course Syllabus"`.
+4. **copy-headings** (1440): "The Course Syllabus" names no product, part, place or section (4 headings like it; at most one brand line per page) (and 3 more like it: "What an ID Gets You", "And it is a username and", "Ready to be tested?") Target: `section:nth-of-type(3) > div.flex.flex-wrap > div > h2.text-2xl.font-extrabold "The Course Syllabus"`.
+5. **copy-actions** (1440, 390): 3 actions in the hero ("Start module 1", "Open playground", "See ID benefits"); at most 2 Target: `div.space-y-5.flex > div.space-y-4:nth-of-type(2) > div.flex.flex-wrap > a.inline-flex.shrink-0:nth-of-type(3) "See ID benefits"`.
+6. **section-tile** (1440): the section is 300px tall (0.33 screens at 1440x900), shorter than the screen: its tile (the screen from its top) shows 300px of it and 528px of the next section, its heading "The Course Syllabus" on screen Target: `main#main > div.home-page.space-y-14 > section.grid.gap-4 "Course features"`.
+7. **section-tile** (1440): the section is 1056px tall (1.17 screens at 1440x900), not one screen or two: the screen one screen on from its top (scroll 2244px) shows 156px of it and 672px of the next section, its heading "What an ID Gets You" on screen Target: `main#main > div.home-page.space-y-14 > section:nth-of-type(3) "The Course Syllabus"`.
+8. **section-tile** (1440): the section is 1439px tall (1.60 screens at 1440x900), not one screen or two: the screen one screen on from its top (scroll 3358px, held at the page's end) shows 553px of it and 166px of the next section, its heading "Ready to be tested?" on screen Target: `section#why-sign-up "What an ID Gets You"`.
+9. **section-tile** (1440, 390): the section is 166px tall (0.18 screens at 1440x900), shorter than the screen: its tile, held at the page's end (scroll 3358px) shows 166px of it and 553px of the section above, its heading "And it is a username and a pas" on screen Target: `main#main > div.home-page.space-y-14 > section.card.flex "Ready to be tested?"`.
+10. **field-label** (1440): a input[type=search] without a label you can see: only a placeholder ("classes & objects") names it Target: `div.ml-auto.flex > form.relative.hidden > div.relative.flex > input.border.px-3`.
+11. **focus-ring** (1440): ".focus\:outline-hidden:focus" in src_app_globals_162hn9oqc8uss.css removes the focus outline and sets nothing in its place Target: `.focus\:outline-hidden:focus`.
+12. **focus-ring** (1440): ".focus\:outline-none:focus" in src_app_globals_162hn9oqc8uss.css removes the focus outline and sets nothing in its place Target: `.focus\:outline-none:focus`.
+13. **focus-ring** (1440): ".focus-visible\:outline-none:focus-visible" in src_app_globals_162hn9oqc8uss.css removes the focus outline and sets nothing in its place Target: `.focus-visible\:outline-none:focus-visible`.
+14. **hero-screen** (1440): the hero ends at 4149px on a 900px screen, 3249px below the fold: it ends at the fold, 1px either way (SR-1) Target: `main#main > div.home-page.space-y-14 "PyLabsLearn Python.Write it here.12 modu"`.
+15. **section-height** (1440): the section is 69px tall (0.1 screens), 831px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2) Target: `footer.border-t.backdrop-blur-md "PyLabs|Learn Python by writing it.Docs·V"`.
+16. **section-height** (1440): the section starts at 96px, 96px below the screen grid (0 x 900px): sections start on whole screens (SR-2) Target: `main#main > div.home-page.space-y-14 "PyLabsLearn Python.Write it here.12 modu"`.
+17. **one-section** (1440): the screen at scroll 3358px (the top of section 2) shows 69px of section 2 and the content of 2 sections, over 24px each beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4) Target: `footer.border-t.backdrop-blur-md "PyLabs|Learn Python by writing it.Docs·V"`.
+18. **one-section** (1440): a <div> sits directly in <main>: every part of <main> is a <section> (SR-4) Target: `main#main > div.home-page.space-y-14 "PyLabsLearn Python.Write it here.12 modu"`.
+19. **one-heading** (1440): the hero holds an h2 (3): its heading is the h1, and an h2 opens the next section (SR-5) Target: `section:nth-of-type(3) > div.flex.flex-wrap > div > h2.text-2xl.font-extrabold "The Course Syllabus"`.
+20. **container-edges** (1440): the nav's content runs 97px from the left and 112px from the right (read from its outermost blocks: no .wrap): the page's container starts at 73px; 97 and 112px are not one margin (one container, equal margins, 2px either way) (SR-6) Target: `header#navigation "PyLabs/CoursePracticePlaygroundDriveQuiz"`.
+21. **container-edges** (1440): the content of section 1 runs 97px from the left and 112px from the right (read from its outermost blocks: no .wrap): the page's container starts at 73px; 97 and 112px are not one margin (one container, equal margins, 2px either way) (SR-6) Target: `main#main > div.home-page.space-y-14 "PyLabsLearn Python.Write it here.12 modu"`.
+22. **container-edges** (1440): the content of section 2 runs 73px from the left and 88px from the right (read from its outermost blocks: no .wrap): 73 and 88px are not one margin (one container, equal margins, 2px either way) (SR-6) Target: `footer.border-t.backdrop-blur-md "PyLabs|Learn Python by writing it.Docs·V"`.
+23. **container-edges** (1440): a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6) Target: `a.sr-only:nth-of-type(1) "Skip to content"`.
+24. **container-edges** (1440): a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6) Target: `a.sr-only:nth-of-type(2) "Skip to navigation"`.
+25. **container-edges** (1440): a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (and 7 more like it: "PyLabs/CoursePracticePla", div.h-14.w-full, "PyLabs|Learn Python by w") (SR-6) Target: `div.fixed.top-0`.
+26. **container-edges** (1440): 3 text blocks start on a left line at x 177, 104px from the container's left: text starts on the container's left, or on one split line (x 616, 725, 833) (also "No email address", "There is no inbox to check and n") (SR-6) Target: `div.space-y-5.flex > div.space-y-4:nth-of-type(1) > div.flex.items-center > span.text-xs.font-bold "PyLabs"`.
+27. **container-edges** (1440): 2 text blocks start on a left line at x 147, 74px from the container's left: text starts on the container's left, or on one split line (x 616, 725, 833) (also "The course, the playground, the ") (and 8 more like it: x 138, "Learn Python.Write it he", x 122) (SR-6) Target: `div.mt-6 > div.space-y-8 > div.card.p-6 > h3.text-lg.font-semibold "And it is a username and a password, not"`.
+28. **row-lines** (1440): a row of 4 items: its first item starts at 171px, the container's left line at 97px; its last item ends at 1255px, the container's right line at 1329px (2px either way) (SR-7) Target: `div.mt-6 > div.space-y-8 > div.card.p-6 > ul.mt-6.grid "No email addressThere is no inbox to che"`.
+29. **row-lines** (1440): a row of 4 items: its first item starts at 138px, the container's left line at 97px; its last item ends at 1288px, the container's right line at 1329px (2px either way) (SR-7) Target: `section#why-sign-up > div.mt-6 > div.space-y-8 > div.grid.gap-4 "It remembers where you stoppedFinished l"`.
+30. **split-pair** (1440): the two columns of the split start 14px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8) Target: `div.home-page.space-y-14 > section.hero.home-hero > div.home-hero-inner.relative > div.relative.z-10 "PyLabsLearn Python.Write it here.12 modu"`.
+31. **flush** (390): its last line sits 0px above the lower edge of section.grid.gap-4, where the ground changes to section:nth-of-type(3) Target: `main#main > div.home-page.space-y-14 > section.grid.gap-4 > div.flex.flex-col:nth-of-type(4) "Progress that sticks Sign in and your le"`.
+32. **flush** (390): its button sits 0px above the lower edge of section:nth-of-type(3), where the ground changes to section#why-sign-up Target: `ol.mt-5.grid > li:nth-of-type(12) > a.block.h-full > div.rounded-xl.border "Module 12 0/10 lessons Capstone Projects"`.
+33. **no-visual** (390): no picture, effect or mock in this section; a feature section needs a visual Target: `main#main > div.home-page.space-y-14 > section.grid.gap-4 "Course features"`.
+34. **text-only** (390): the section is only text: no picture, icon, mock or effect in it (2 sections like it at this width) Target: `section#why-sign-up "What an ID Gets You"`.
+35. **text-only** (390): the closing section is only text: no picture, icon, mock or effect in it (2 sections like it at this width) Target: `main#main > div.home-page.space-y-14 > section.card.flex "Ready to be tested?"`.
+36. **stagger** (390): 3 rows start at 3 different left offsets (+0, +14, +30px) Target: `main#main > div.home-page.space-y-14 > section.card.flex > div.flex.flex-wrap "Coding practice Browse quizzes Final exa"`.
+37. **container** (1440, 390): no .wrap Target: `page`.
+
+</details>
+
+The final gate also reports 27 warnings; [the full gate output](../.taste-skill/after/gate-final.txt) and [consistency report](../.taste-skill/gate/consistency/report.json) retain them. No further design-fix rounds were run after the gate exhausted its three rounds. Build integration for the entrance marker was reconciled with app lint afterward without changing the section design.

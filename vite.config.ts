@@ -48,6 +48,7 @@ export default defineConfig({
       ".next/**", "out/**", "build/**", "next-env.d.ts", ".open-next/**", ".wrangler/**",
       "runner/.wrangler/**", "runner/public/**", "public/codemirror/**", "artifacts/**",
       "coverage/**", "release/**", ".kilo/**", "cloudflare-env.d.ts", "script/worker-binding-check.ts",
+        ".taste-skill/**", ".claude/skills/**", ".commandcode/skills/**", "public/taste/**",
     ],
   },
   resolve: {

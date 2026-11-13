@@ -23,7 +23,39 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-08 - Restyle PyLabs for reading and phones
+
+- **Agent:** Codex, branch `agent/taste-restyle`, working tree only.
+- **Goal:** Apply the design-taste-frontend workflow to the existing site, preserving the stack, layout, routes, forms, logo, brand identity and legal copy.
+- **Task list:** [x] record baseline and lint source; [x] read framework and taste guidance; [x] restyle type, colour, frame, states and components; [x] repair local verification dependency links; [x] verify public interactions and accessibility; [x] finish final captures/gate and evidence.
+- **Files changed:** homepage and shared styles/layout, headline and Python example, button/input sizing, legacy terminal regression check, vendored taste motion assets and self-hosted licensed fonts. Lint configuration excludes local browser caches and unchanged third-party skill assets. Plan: [TASTE_RESTYLE_PLAN.md](TASTE_RESTYLE_PLAN.md).
+- **Rationale:** Keep the existing course structure while replacing small text, translucent decoration and perpetual headline/code animation with readable type, opaque surfaces and a complete code example. Existing curriculum wording and the published support channel take priority over conflicting skill copy rules.
+- **Risks:** The taste checker expects its own section scaffolding; open findings and incomplete configured browser/Worker gates are recorded separately. Authenticated learner journeys and hosted deployment remain unverified by this visual task.
+- **Rollback:** Restore this session's app/UI/test/config changes from the branch base, remove only the newly added `public/fonts`, `public/taste` and plan, and remove this log/evidence addendum. Preserve the pre-existing changes listed in the evidence.
+- **Evidence:** [2026-11-08 visual restyle](TESTING_EVIDENCE.md#addendum-2026-11-08-pylabs-visual-restyle).
+
+## 2026-11-08 — Install design-taste-frontend skill
+
+- **Agent:** Command Code (DeepSeek V4.1 Flash Ultrafast, high), session cc33fd4b, branch main, working tree only (not committed)
+- **Goal:** Install the taste skill from `Leonxlnx/taste-skill` as requested.
+- **Task list:** [x] check installed skills and prior install pattern · [x] list repo contents (`-l`) · [x] install with `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend -y --json` · [x] verify symlink/hash and log.
+- **Files changed:** `.agents/skills/design-taste-frontend/` (canonical copy of `skills/taste-skill` from `Leonxlnx/taste-skill`, hash `974e1bb...`), `.claude/skills/design-taste-frontend/` (symlink created by the installer), `skills-lock.json` (new pin entry), this entry. Pre-existing uncommitted changes to `CLAUDE.md`, `.claude/settings.json`, `next-env.d.ts`, `docs/TESTING_EVIDENCE.md` were not touched.
+- **Rationale:** Used the official `skills` installer instead of hand-copying so the lockfile pin matches the installed content hash. Project scope per earlier answers; the installer links the same files into `.agents/` and `.claude/` for Claude Code / Command Code.
+- **Risks:** Third-party skill text steers frontend work and ships a Stop-hook + `scripts/` (gate, shoot, photos, etc.); its scripts are not run by the install. Refresh only with `npx skills update design-taste-frontend`.
+- **Rollback:** `npx skills remove design-taste-frontend -y` and `git checkout -- skills-lock.json docs/AGENT_LOG.md`.
+- **Evidence:** none added.
+
 ---
+## 2026-11-07: Independently review three-course P0 completion
+
+- **Agent:** Codex, review session in main checkout; implementation inspected on feat/three-courses working copy, no commits.
+- **Goal:** Check the other agent's P0 completion claim against the plan, source and verification evidence.
+- **Files changed:** docs/P0_REVIEW.md, docs/TESTING_EVIDENCE.md, docs/AGENT_LOG.md. Application code and the other agent's working copy were not edited.
+- **Rationale:** Record a reviewable acceptance decision and unfinished tasks without changing the requested implementation.
+- **Risks:** Other-agent work may continue after this snapshot; no hosted, browser or CI acceptance is established by this review.
+- **Rollback:** Delete docs/P0_REVIEW.md and remove only this session's entries from the two existing documentation files.
+- **Evidence:** [P0 independent review](TESTING_EVIDENCE.md#addendum-2026-11-07-p0-independent-review).
+
 ## 2026-11-06 — Migrate to Vite+ (vite-plus) and update dependencies
 - **Agent:** Claude Code (Sonnet 5.5), branch agent/viteplus-migration-deps-f8fd29
 - **Goal:** Convert test/lint/format/check tooling to Vite+ (`vp`, oxlint replaces ESLint) and update packages to latest stable. Next.js/OpenNext build stays.
@@ -34,6 +66,56 @@ Template:
 - **Rollback:** git revert the branch commits, then pnpm install.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-11-06 Vite+ section
 
+
+## 2026-11-06 — Add grill-me skill
+
+- **Agent:** Claude Code (Sonnet 5.5), branch main, working tree only (not committed)
+- **Goal:** Install `grill-me` (project-only).
+- **Task list:** [x] clone `mattpocock/skills` to scratchpad · [x] read both SKILL.md, grep for exec/network (none) · [x] copy `grill-me` and `grilling` into `.claude/skills/` (without `agents/openai.yaml`) · [x] log.
+- **Files changed:** `.claude/skills/grill-me/`, `.claude/skills/grilling/`, this entry.
+- **Rationale:** `grill-me` is a manual-only stub that calls the `grilling` skill, so both are required. `grilling` has a model-invocable description (about 40 tokens always-on).
+- **Risks:** `grilling` also triggers on any "grill" phrase. It dispatches sub-agents to look up facts.
+- **Rollback:** `rm -rf .claude/skills/grill-me .claude/skills/grilling` and revert this entry.
+- **Evidence:** none added.
+
+---
+
+## 2026-11-06 — Install project-scoped agent skills
+
+- **Agent:** Claude Code (Sonnet 5.5), branch main, working tree only (not committed)
+- **Goal:** Add shadcn, web-design-guidelines, frontend-design, vercel-react-best-practices and ponytail as project-only skills; merge karpathy-guidelines into existing project rules.
+- **Task list:** [x] clone sources to scratchpad · [x] grep for network/exec/eval in skill files (none) · [x] copy into `.claude/skills/` · [x] pin web-design-guidelines rules locally · [x] merge karpathy rules into `CLAUDE.md` · [x] log.
+- **Files changed:** `.claude/skills/{shadcn,web-design-guidelines,frontend-design,vercel-react-best-practices,ponytail,ponytail-audit,ponytail-debt,ponytail-gain,ponytail-help,ponytail-review}/`, `CLAUDE.md` (new "Coding behaviour" section), this entry.
+- **Rationale:** Sources: `shadcn-ui/ui` (`skills/shadcn`, without `evals/` and `assets/`), `vercel-labs/agent-skills`, `anthropics/skills`, `DietrichGebert/ponytail` (skills only, not its plugin/hooks). `web-design-guidelines` originally fetched its rules from GitHub on every run; replaced with a reviewed local snapshot `guidelines.md` so remote text cannot change agent behaviour unreviewed. `vercel-react-best-practices` directory renamed from `react-best-practices` to match its `name:`. karpathy-guidelines was not installed as a skill: its honesty, verification and plan rules duplicate this repo's rules, so only the four non-overlapping rules were merged into `CLAUDE.md`.
+- **Risks:** Third-party instruction text now steers the agent (ponytail's lean-code bias can conflict with this repo's security invariants; AGENTS.md wins). `shadcn` ships `scripts/showcase-coverage.mjs`, not run. Skills are pinned snapshots and do not self-update.
+- **Rollback:** `rm -rf .claude/skills`, then `git checkout -- CLAUDE.md docs/AGENT_LOG.md`.
+- **Evidence:** none added.
+
+---
+
+## 2026-11-06 — Install graphify and add .graphifyignore
+
+- **Agent:** Claude Code (Sonnet 5.5), branch main, working tree only (not committed)
+- **Goal:** Install the `graphify` CLI (PyPI `graphifyy[sql]`) and build the code knowledge graph that the global RTK instructions reference.
+- **Files changed:** `.graphifyignore` (new: excludes vendored `public/codemirror/`, `runner/public/pyodide/`, and generated `cloudflare-env.d.ts`), this log entry. `graphify-out/` is generated and already git-ignored.
+- **Rationale:** Vendored and generated files flooded query results with unrelated nodes. `graphify update .` is AST-only, so no LLM calls or API cost.
+- **Risks:** Graph reflects the tree at build time; rerun `graphify update .` after code edits. Tool was installed with global `pip`, not pinned in the repo.
+- **Rollback:** `git rm .graphifyignore` (or delete it), `rm -rf graphify-out`, `pip uninstall graphifyy`.
+- **Evidence:** none added.
+
+---
+
+## 2026-11-06 — Remove project skill entries from skills-lock.json
+
+- **Agent:** Claude Code (Haiku 5.5), branch main, working tree only (not committed)
+- **Goal:** Remove the `find-skills` and `grill-me` entries from the project skills lock; the skill files were never present in the checkout.
+- **Files changed:** `skills-lock.json` (`skills` set to `{}`, `version` unchanged), this log entry.
+- **Rationale:** Lock entries pointed at SKILL.md files absent from the repo, so they did nothing. Other references in `docs/AGENT_LOG.md` are historical and left alone.
+- **Risks:** None known to runtime; if the skills were meant to be reinstalled, the lock must be regenerated.
+- **Rollback:** `git checkout -- skills-lock.json docs/AGENT_LOG.md`.
+- **Evidence:** none added.
+
+---
 
 ## 2026-10-06 — Clear new audit advisories (proxy-addr, source-map-js, sharp)
 
