@@ -1,0 +1,50 @@
+[
+  {
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 3147,
+    "cardBodyPx": "12px",
+    "heroHeadingPx": "45.6px",
+    "mainActionHeight": 40
+  },
+  {
+    "width": 1024,
+    "scrollWidth": 1009,
+    "height": 3458,
+    "cardBodyPx": "12px",
+    "heroHeadingPx": "45.6px",
+    "mainActionHeight": 40
+  },
+  {
+    "width": 820,
+    "scrollWidth": 805,
+    "height": 4583,
+    "cardBodyPx": "12px",
+    "heroHeadingPx": "45.6px",
+    "mainActionHeight": 40
+  },
+  {
+    "width": 768,
+    "scrollWidth": 753,
+    "height": 4648,
+    "cardBodyPx": "12px",
+    "heroHeadingPx": "45.6px",
+    "mainActionHeight": 40
+  },
+  {
+    "width": 390,
+    "scrollWidth": 375,
+    "height": 7593,
+    "cardBodyPx": "12px",
+    "heroHeadingPx": "29.6px",
+    "mainActionHeight": 40
+  },
+  {
+    "width": 320,
+    "scrollWidth": 305,
+    "height": 8692,
+    "cardBodyPx": "12px",
+    "heroHeadingPx": "29.6px",
+    "mainActionHeight": 40
+  }
+]

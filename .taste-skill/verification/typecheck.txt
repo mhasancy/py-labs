@@ -1,0 +1,4 @@
+Exit: 0
+
+$ tsc --noEmit && tsc -p tsconfig.worker.json
+

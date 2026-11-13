@@ -1,0 +1,16 @@
+Exit: 0
+
+ RUN  v5.1.0 V:/projects/py-labs
+
+
+ Test Files  113 passed (113)
+      Tests  875 passed (875)
+   Start at  23:15:50
+   Duration  19.88s (tests 75%, import 24%, transform 1%, worker 1%)
+
+    Isolate  113 workers spawned · ~219ms startup each (spawn + environment, per file)
+             at least ~2.03s faster with isolate: false — reuses workers across files instead of one per file
+
+
+note: You are running `vp test` as a Vite+ built-in command. If you meant to run the test npm script, use `vpr test` instead.
+

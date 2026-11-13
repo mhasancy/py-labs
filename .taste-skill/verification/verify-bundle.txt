@@ -1,0 +1,24 @@
+Isolated source fixture: V:\projects\py-labs\.taste-skill\fixture
+Exit: 1
+
+$ node script/verify-worker-bundle.mjs
+node:fs:1956
+  const result = binding.readdir(
+                         ^
+
+Error: ENOENT: no such file or directory, scandir 'V:\projects\py-labs\.taste-skill\fixture\.open-next'
+    at readdirSync (node:fs:1956:26)
+    at walk (file:///V:/projects/py-labs/.taste-skill/fixture/script/verify-worker-bundle.mjs:6:23)
+    at file:///V:/projects/py-labs/.taste-skill/fixture/script/verify-worker-bundle.mjs:12:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'V:\\projects\\py-labs\\.taste-skill\\fixture\\.open-next'
+}
+
+Node.js v26.13.0
+[ELIFECYCLE] Command failed with exit code 1.
+

@@ -1,0 +1,6 @@
+Exit: 0
+8 vulnerabilities found
+Severity: 2 low | 6 moderate
+
+$ pnpm audit --audit-level=high
+

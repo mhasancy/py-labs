@@ -1,0 +1,54 @@
+Exit: 1
+
+perf /localhost:3000/ @ 1440px
+  PASS  host CPU load (before/after)               37/20 %        
+  WARN  total transfer                             1586.7 KiB     html 56.2K  css 44.2K  js 1257.9K  font 169.4K  other 59K
+  PASS  requests                                   46             45 by load
+  PASS  images bytes                               0 KiB          0 files
+  FAIL  JS parsed                                  7483.1 KiB     33 files, 1257.9K gz
+  PASS  CSS                                        44.2 KiB       3 files
+  PASS  font families                              2              Figtree, Gabarito
+  WARN  font files                                 5              169.4K
+  WARN  font bytes                                 169.4 KiB      
+  PASS  images without width+height                0              
+  PASS  below-fold images not lazy                 0              
+  PASS  oversized images (natural > 2.2x shown)    0              
+  PASS  WebGL live at load                         0              
+  PASS  WebGL live at bottom                       0              
+  PASS  WebGL peak live                            0              0 contexts made in all
+  PASS  long tasks                                 2              runs 1, , max 71ms
+  PASS  blocking time                              42 ms          runs 1,  ms; at load 42ms
+  PASS  FCP (CPU, relative)                        300 ms         
+  PASS  LCP (CPU, relative)                        616 ms         h1.home-heading
+  PASS  layout shift                               0.000          at load 0.000
+  PASS  modules loaded, never mounted              0              
+  PASS  broken requests                            0              
+  PASS  page height                                4.7 screens    DOM 837 nodes
+
+perf /localhost:3000/ @ 390px
+  PASS  host CPU load (before/after)               37/20 %        
+  WARN  total transfer                             1583.8 KiB     html 56.2K  css 44.2K  js 1257.9K  font 169.4K  other 56.1K
+  PASS  requests                                   43             42 by load
+  PASS  images bytes                               0 KiB          0 files
+  FAIL  JS parsed                                  7483.1 KiB     33 files, 1257.9K gz
+  PASS  CSS                                        44.2 KiB       3 files
+  PASS  font families                              2              Figtree, Gabarito
+  WARN  font files                                 5              169.4K
+  WARN  font bytes                                 169.4 KiB      
+  PASS  images without width+height                0              
+  PASS  below-fold images not lazy                 0              
+  PASS  oversized images (natural > 2.2x shown)    0              
+  PASS  WebGL live at load                         0              
+  PASS  WebGL live at bottom                       0              
+  PASS  WebGL peak live                            0              0 contexts made in all
+  PASS  long tasks                                 1              runs 1, , max 69ms
+  PASS  blocking time                              19 ms          runs 1,  ms; at load 19ms
+  PASS  FCP (CPU, relative)                        232 ms         
+  PASS  LCP (CPU, relative)                        232 ms         pre
+  PASS  layout shift                               0.000          at load 0.000
+  PASS  modules loaded, never mounted              0              
+  PASS  broken requests                            0              
+  PASS  page height                                11.1 screens   DOM 696 nodes
+
+SUMMARY /localhost:3000/: 2 FAIL, 6 WARN  -> FAIL
+

@@ -1,0 +1,22 @@
+{
+  "consoleErrors": [],
+  "pageErrors": [],
+  "widgets": [
+    {
+      "name": "feedback",
+      "emptySubmitDisabled": true
+    },
+    {
+      "name": "feedback Escape draft",
+      "preserved": true
+    },
+    {
+      "name": "font increase",
+      "scale": "105%"
+    },
+    {
+      "name": "theme toggle",
+      "light": true
+    }
+  ]
+}

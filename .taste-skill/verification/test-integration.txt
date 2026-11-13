@@ -1,0 +1,13 @@
+Exit: 0
+
+ RUN  v5.1.0 V:/projects/py-labs
+
+
+ Test Files  15 passed (15)
+      Tests  120 passed (120)
+   Start at  23:02:51
+   Duration  15.53s (tests 90%, import 8%, transform 1%)
+
+
+$ vp test run tests/integration tests/assessment-security.test.ts tests/storage-accounting.integration.test.ts tests/database-atomicity.test.ts tests/database-scaling.test.ts tests/database-d1.integration.test.ts tests/auth-security.test.ts tests/database-import.integration.test.ts tests/p2-database-summaries.test.ts tests/d1-sessions.test.ts tests/critical-paths.test.ts tests/read-budget.test.ts tests/notification-read-cost.test.ts tests/page-smoke.test.tsx
+

@@ -1,0 +1,22 @@
+[
+  {
+    "check": "copy-slop-word",
+    "target": "copy \"powerful\" in \"Master Python operators, user input, smart decision bra...\"",
+    "reason": "Existing curriculum title or description, preserved by the requested visual restyle scope. No marketing copy was invented."
+  },
+  {
+    "check": "copy-slop-word",
+    "target": "copy \"powerful\" in \"Master sequences, slicing, strings, list algorithms, an...\"",
+    "reason": "Existing curriculum title or description, preserved by the requested visual restyle scope. No marketing copy was invented."
+  },
+  {
+    "check": "copy-slop-word",
+    "target": "copy \"robust\" in \"Error Handling and Robust Code\"",
+    "reason": "Existing curriculum title or description, preserved by the requested visual restyle scope. No marketing copy was invented."
+  },
+  {
+    "check": "phone-number",
+    "target": "https://wa.me/+8801621737078",
+    "reason": "The existing published support channel belongs to this project and must remain usable under the user instructions and project privacy rules."
+  }
+]

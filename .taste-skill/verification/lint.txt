@@ -1,0 +1,3 @@
+Exit: 0
+
+$ vp lint --max-warnings=0

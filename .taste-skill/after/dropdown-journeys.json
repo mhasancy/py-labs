@@ -1,0 +1,50 @@
+[
+  {
+    "menu": "Quizzes menu",
+    "href": "/quizzes",
+    "url": "http://localhost:3000/quizzes",
+    "ok": true
+  },
+  {
+    "menu": "Quizzes menu",
+    "href": "/flashcards",
+    "url": "http://localhost:3000/flashcards",
+    "ok": true
+  },
+  {
+    "menu": "Resources menu",
+    "href": "/reference",
+    "url": "http://localhost:3000/reference",
+    "ok": true
+  },
+  {
+    "menu": "Resources menu",
+    "href": "/cheatsheets",
+    "url": "http://localhost:3000/cheatsheets",
+    "ok": true
+  },
+  {
+    "menu": "Resources menu",
+    "href": "/docs",
+    "url": "http://localhost:3000/docs",
+    "ok": true
+  },
+  {
+    "menu": "Resources menu",
+    "href": "/leaderboard",
+    "url": "http://localhost:3000/leaderboard",
+    "ok": true
+  },
+  {
+    "menu": "Resources menu",
+    "href": "/certificate",
+    "url": "http://localhost:3000/certificate",
+    "ok": true
+  },
+  {
+    "menu": "Resources menu",
+    "href": "/xp",
+    "url": "http://localhost:3000/xp",
+    "ok": true
+  }
+]

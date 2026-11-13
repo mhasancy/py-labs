@@ -1,0 +1,4 @@
+# Vendored third-party code (see AGENTS.md); keep out of the knowledge graph
+public/codemirror/
+runner/public/pyodide/
+cloudflare-env.d.ts

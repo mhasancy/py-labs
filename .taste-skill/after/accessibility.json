@@ -1,0 +1,437 @@
+{
+  "menus": [
+    {
+      "name": "Quizzes menu",
+      "opened": true,
+      "links": [
+        "/quizzes",
+        "/flashcards"
+      ]
+    },
+    {
+      "name": "Resources menu",
+      "opened": true,
+      "links": [
+        "/reference",
+        "/cheatsheets",
+        "/docs",
+        "/leaderboard",
+        "/certificate",
+        "/xp"
+      ]
+    }
+  ],
+  "anchors": [
+    {
+      "target": "why-sign-up",
+      "url": "http://localhost:3000/"
+    }
+  ],
+  "focus": [
+    {
+      "tag": "A",
+      "text": "Skip to content",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 8,
+      "bottom": 48,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "Skip to navigation",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 8,
+      "bottom": 48,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "PyLabs",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 15,
+      "bottom": 41,
+      "scrollY": 0
+    },
+    {
+      "tag": "INPUT",
+      "text": "Search the course",
+      "outline": "solid 2px",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.797103 -0.114086 -0.0700009 / 0.114942) 0px 0px 0px 0.919537px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px",
+      "inView": true,
+      "top": 11,
+      "bottom": 45,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "Course",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 6,
+      "bottom": 50,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "Practice",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 6,
+      "bottom": 50,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "Playground",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 6,
+      "bottom": 50,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "Drive",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 6,
+      "bottom": 50,
+      "scrollY": 0
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Quizzes",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 6,
+      "bottom": 50,
+      "scrollY": 0
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Resources",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 6,
+      "bottom": 50,
+      "scrollY": 0
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Switch to light mode",
+      "outline": "solid 2px",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.797103 -0.114086 -0.0700009 / 0.119755) 0px 0px 0px 2.05871px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+      "inView": true,
+      "top": 6,
+      "bottom": 50,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "Sign in",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 6,
+      "bottom": 50,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "Start free",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 6,
+      "bottom": 50,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "Start module 1",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 600,
+      "bottom": 648,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "Open playground",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 600,
+      "bottom": 648,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "See ID benefits",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 600,
+      "bottom": 648,
+      "scrollY": 0
+    },
+    {
+      "tag": "A",
+      "text": "Full outline",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 428,
+      "bottom": 472,
+      "scrollY": 946
+    },
+    {
+      "tag": "A",
+      "text": "Module 10/5 lessonsPython BasicsStart writing and running clear P",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 504,
+      "bottom": 710,
+      "scrollY": 946
+    },
+    {
+      "tag": "A",
+      "text": "Module 20/6 lessonsOperators and Control FlowMaster Python operat",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 504,
+      "bottom": 710,
+      "scrollY": 946
+    },
+    {
+      "tag": "A",
+      "text": "Module 30/6 lessonsData StructuresMaster sequences, slicing, stri",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 504,
+      "bottom": 710,
+      "scrollY": 946
+    },
+    {
+      "tag": "A",
+      "text": "Module 40/6 lessonsDictionaries and SetsMap key-value relationshi",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 571,
+      "bottom": 804,
+      "scrollY": 1109
+    },
+    {
+      "tag": "A",
+      "text": "Module 50/6 lessonsFunctions and ScopeOrganize reusable code with",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 571,
+      "bottom": 804,
+      "scrollY": 1109
+    },
+    {
+      "tag": "A",
+      "text": "Module 60/5 lessonsFunctional Python and ModulesHarness lambdas, ",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 571,
+      "bottom": 804,
+      "scrollY": 1109
+    },
+    {
+      "tag": "A",
+      "text": "Module 70/6 lessonsFile Handling and Data FormatsRead and write f",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 571,
+      "bottom": 804,
+      "scrollY": 1366
+    },
+    {
+      "tag": "A",
+      "text": "Module 80/5 lessonsError Handling and Robust CodeHandle runtime e",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 571,
+      "bottom": 804,
+      "scrollY": 1366
+    },
+    {
+      "tag": "A",
+      "text": "Module 90/6 lessonsObject-Oriented ProgrammingModel real-world sy",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 571,
+      "bottom": 804,
+      "scrollY": 1366
+    },
+    {
+      "tag": "A",
+      "text": "Module 100/5 lessonsProtocols and Advanced IterationBuild memory-",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 598,
+      "bottom": 804,
+      "scrollY": 1596
+    },
+    {
+      "tag": "A",
+      "text": "Module 110/6 lessonsStandard Library Power ToolsSolve practical p",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 598,
+      "bottom": 804,
+      "scrollY": 1596
+    },
+    {
+      "tag": "A",
+      "text": "Module 120/10 lessonsCapstone ProjectsBuild complete, real-world ",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 598,
+      "bottom": 804,
+      "scrollY": 1596
+    },
+    {
+      "tag": "A",
+      "text": "Create a free ID",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 428,
+      "bottom": 472,
+      "scrollY": 2172
+    },
+    {
+      "tag": "A",
+      "text": "Coding practice",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 686,
+      "bottom": 730,
+      "scrollY": 3358
+    },
+    {
+      "tag": "A",
+      "text": "Browse quizzes",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 686,
+      "bottom": 730,
+      "scrollY": 3358
+    },
+    {
+      "tag": "A",
+      "text": "Final exam",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 686,
+      "bottom": 730,
+      "scrollY": 3358
+    },
+    {
+      "tag": "A",
+      "text": "Docs",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 844,
+      "bottom": 888,
+      "scrollY": 3358
+    },
+    {
+      "tag": "A",
+      "text": "Verify Certificate",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 844,
+      "bottom": 888,
+      "scrollY": 3358
+    },
+    {
+      "tag": "A",
+      "text": "Privacy",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 844,
+      "bottom": 888,
+      "scrollY": 3358
+    },
+    {
+      "tag": "A",
+      "text": "Terms",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 844,
+      "bottom": 888,
+      "scrollY": 3358
+    },
+    {
+      "tag": "A",
+      "text": "Mahadi",
+      "outline": "solid 2px",
+      "boxShadow": "none",
+      "inView": true,
+      "top": 844,
+      "bottom": 888,
+      "scrollY": 3358
+    }
+  ],
+  "axe": [
+    {
+      "theme": "light",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "violations": []
+    }
+  ],
+  "theme": [],
+  "desktopSearch": "http://localhost:3000/search?q=print",
+  "reducedMotion": true
+}

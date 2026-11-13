@@ -1,0 +1,6 @@
+Exit: 9
+
+$ node --experimental-wasm-jspi script/test-runner-input.mjs
+node: bad option: --experimental-wasm-jspi
+[ELIFECYCLE] Command failed with exit code 9.
+
