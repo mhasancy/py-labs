@@ -28,6 +28,11 @@ import type { LessonSummary } from "@/lib/assessment-contract";
 import type { EnrichedContent } from "@/content";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { LessonHeader } from "@/components/lesson-frame";
+import { useLessonSecrets } from "@/app/lesson/[id]/use-lesson-secrets";
+import { RevealNotice } from "@/app/lesson/[id]/shared";
+
+/** Dotted secrets path of a lab, task or question entry, used to scope its reveal notice. */
+const entryOf = (path?: string) => path?.replace(/\.[^.]+$/, "") ?? "";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
@@ -63,10 +68,16 @@ function stripCodeFences(code?: string): string {
 export function EnrichedLessonView({
   lesson,
   enriched,
+  signedIn = false,
 }: {
   lesson: LessonSummary;
   enriched: EnrichedContent;
+  signedIn?: boolean;
 }) {
+  // Hints, solutions, expected output and booster answers are not in `enriched`;
+  // they are fetched by path for signed-in learners only.
+  const secrets = useLessonSecrets(lesson.id, signedIn);
+  const deepDive = enriched.deep_dive || [];
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
   const realWorld = enriched.real_world_examples || [];
@@ -99,9 +110,12 @@ export function EnrichedLessonView({
     setRevealedHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const handleQuizAnswer = (qIdx: number, optIdx: number) => {
+  const handleQuizAnswer = async (qIdx: number, optIdx: number) => {
+    const question = quizBooster[qIdx];
+    if (!question || !(await secrets.reveal(question.answerPath, question.explainPath))) return;
     setSelectedQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
   };
+  const answerOf = (qIdx: number) => secrets.get<number>(quizBooster[qIdx]?.answerPath ?? "");
 
   const copyTimerRef = useRef<number | null>(null);
   useEffect(() => {
@@ -134,6 +148,7 @@ export function EnrichedLessonView({
     ...(guidedExercises.length ? [{ id: "guided-exercises", label: "Guided Labs" }] : []),
     ...(practiceTasks.length ? [{ id: "practice-tasks", label: "Tasks" }] : []),
     ...(quizBooster.length ? [{ id: "quiz-booster", label: "Quiz Booster" }] : []),
+    ...(deepDive.length ? [{ id: "deep-dive", label: "Deep Dive" }] : []),
     ...(keyTakeaways.length ? [{ id: "key-takeaways", label: "Takeaways" }] : []),
     ...(faq.length ? [{ id: "faq", label: "Questions" }] : []),
   ];
@@ -859,8 +874,11 @@ export function EnrichedLessonView({
 
           <div className="space-y-8">
             {guidedExercises.map((ex, idx) => {
-              const isSolutionRevealed = Boolean(revealedExerciseSolutions[idx]);
-              const areHintsRevealed = Boolean(revealedHints[idx]);
+              const solution = ex.solutionPath ? secrets.get<string>(ex.solutionPath) : undefined;
+              const hints = ex.hintsPath ? [secrets.get<string[] | string>(ex.hintsPath) ?? []].flat() : [];
+              const expectedOutput = ex.expectedOutputPath ? secrets.get<string>(ex.expectedOutputPath) : undefined;
+              const isSolutionRevealed = Boolean(revealedExerciseSolutions[idx] && solution);
+              const areHintsRevealed = Boolean(revealedHints[idx] && hints.length);
               const parsed = parseTierHeading(ex.title);
               const tierBadge =
                 idx === 0
@@ -912,18 +930,22 @@ export function EnrichedLessonView({
                   ) : null}
 
                   {/* Expandable Hints */}
-                  {ex.hints?.length ? (
+                  {ex.hintsPath && ex.hintCount ? (
                     <div className="space-y-2">
                       <button
                         type="button"
                         aria-expanded={areHintsRevealed}
                         aria-controls={`lab-hints-${idx}`}
-                        onClick={() => toggleHint(idx)}
+                        aria-busy={Boolean(secrets.loading[ex.hintsPath])}
+                        onClick={async () => {
+                          if (!areHintsRevealed && !(await secrets.reveal(ex.hintsPath!))) return;
+                          toggleHint(idx);
+                        }}
                         className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-warning-border bg-warning-subtle text-xs font-semibold text-warning-text hover:bg-warning-subtle transition-all cursor-pointer ${focusRing}`}
                       >
                         <Lightbulb size={13} className="text-warning-text" />
                         <span>
-                          {areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hints.length} available)`}
+                          {areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hintCount} available)`}
                         </span>
                       </button>
 
@@ -936,7 +958,7 @@ export function EnrichedLessonView({
                             Helpful Clues:
                           </span>
                           <ul className="space-y-1.5 list-disc pl-5 text-foreground">
-                            {ex.hints.map((hint, hIdx) => (
+                            {hints.map((hint, hIdx) => (
                               <li key={hIdx} className="leading-relaxed">
                                 {renderCodePills(hint)}
                               </li>
@@ -960,7 +982,7 @@ export function EnrichedLessonView({
                         code={ex.starter_code}
                         caption={`${(parsed.cleanTitle || ex.title).toLowerCase().replace(/[^a-z0-9]+/g, "_")}.py`}
                         runnable={true}
-                        expectedOutput={ex.expected_output}
+                        expectedOutput={expectedOutput}
                       />
                     </div>
                   ) : null}
@@ -980,14 +1002,20 @@ export function EnrichedLessonView({
                   ) : null}
 
                   {/* Model Solution Toggle */}
-                  {ex.solution ? (
+                  <RevealNotice message={secrets.noticeFor(entryOf(ex.solutionPath ?? ex.hintsPath))} />
+                  {ex.solutionPath ? (
                     <div className="space-y-3 pt-1 border-t border-border-subtle">
                       <div className="flex items-center justify-between">
                         <button
                           type="button"
                           aria-expanded={isSolutionRevealed}
                           aria-controls={`lab-solution-${idx}`}
-                          onClick={() => toggleExerciseSolution(idx)}
+                          aria-busy={Boolean(secrets.loading[ex.solutionPath])}
+                          onClick={async () => {
+                            const paths = [ex.solutionPath!, ...(ex.expectedOutputPath ? [ex.expectedOutputPath] : [])];
+                            if (!isSolutionRevealed && !(await secrets.reveal(...paths))) return;
+                            toggleExerciseSolution(idx);
+                          }}
                           className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-muted hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
                         >
                           {isSolutionRevealed ? (
@@ -1021,7 +1049,7 @@ export function EnrichedLessonView({
                             <button
                               type="button"
                               aria-label="Copy solution code"
-                              onClick={() => handleCopy(ex.solution || "", `lab-sol-${idx}`)}
+                              onClick={() => handleCopy(solution || "", `lab-sol-${idx}`)}
                               className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                             >
                               {copiedSnippet === `lab-sol-${idx}` ? (
@@ -1038,10 +1066,10 @@ export function EnrichedLessonView({
                             </button>
                           </div>
                           <CodeCard
-                            code={ex.solution}
+                            code={solution ?? ""}
                             caption={`${(parsed.cleanTitle || ex.title).toLowerCase().replace(/[^a-z0-9]+/g, "_")}_solution.py`}
                             runnable={true}
-                            expectedOutput={ex.expected_output}
+                            expectedOutput={expectedOutput}
                           />
                         </div>
                       )}
@@ -1071,7 +1099,8 @@ export function EnrichedLessonView({
 
           <div className="space-y-8">
             {practiceTasks.map((task, idx) => {
-              const isSolutionRevealed = Boolean(revealedSolutions[idx]);
+              const modelCode = task.solutionPath ? secrets.get<string>(task.solutionPath) : undefined;
+              const isSolutionRevealed = Boolean(revealedSolutions[idx] && modelCode);
 
               return (
                 <div
@@ -1142,14 +1171,19 @@ export function EnrichedLessonView({
                     </div>
                   ) : null}
 
-                  {task.modelCode ? (
+                  <RevealNotice message={secrets.noticeFor(entryOf(task.solutionPath))} />
+                  {task.solutionPath ? (
                     <div className="space-y-3 pt-1 border-t border-border-subtle">
                       <div className="flex items-center justify-between">
                         <button
                           type="button"
                           aria-expanded={isSolutionRevealed}
                           aria-controls={`practice-solution-${idx}`}
-                          onClick={() => toggleSolution(idx)}
+                          aria-busy={Boolean(secrets.loading[task.solutionPath])}
+                          onClick={async () => {
+                            if (!isSolutionRevealed && !(await secrets.reveal(task.solutionPath!))) return;
+                            toggleSolution(idx);
+                          }}
                           className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-muted hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
                         >
                           {isSolutionRevealed ? (
@@ -1183,7 +1217,7 @@ export function EnrichedLessonView({
                             <button
                               type="button"
                               aria-label="Copy solution code"
-                              onClick={() => handleCopy(task.modelCode || "", `task-sol-${idx}`)}
+                              onClick={() => handleCopy(modelCode || "", `task-sol-${idx}`)}
                               className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                             >
                               {copiedSnippet === `task-sol-${idx}` ? (
@@ -1200,7 +1234,7 @@ export function EnrichedLessonView({
                             </button>
                           </div>
                           <CodeCard
-                            code={task.modelCode}
+                            code={modelCode ?? ""}
                             caption={`${task.title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_solution.py`}
                             runnable={true}
                           />
@@ -1243,7 +1277,7 @@ export function EnrichedLessonView({
           >
             {quizBooster.map((item, qIdx) => {
               const hasAnswered = selectedQuizAnswers[qIdx] !== undefined;
-              const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === item.answer;
+              const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === answerOf(qIdx);
               const isActive = activeQuizIndex === qIdx;
 
               return (
@@ -1292,7 +1326,9 @@ export function EnrichedLessonView({
             if (!currentQ) return null;
             const selectedOpt = selectedQuizAnswers[activeQuizIndex];
             const hasAnswered = selectedOpt !== undefined;
-            const isCorrect = hasAnswered && selectedOpt === currentQ.answer;
+            const correctAnswer = answerOf(activeQuizIndex);
+            const explanation = secrets.get<string>(currentQ.explainPath);
+            const isCorrect = hasAnswered && selectedOpt === correctAnswer;
 
             // Split prompt by <pre> tag if present
             const preMatch = currentQ.q.match(/^(.*?)<pre>([\s\S]*?)<\/pre>$/);
@@ -1351,7 +1387,7 @@ export function EnrichedLessonView({
                 >
                   {currentQ.options.map((opt, optIdx) => {
                     const isSelected = selectedOpt === optIdx;
-                    const isTargetCorrect = optIdx === currentQ.answer;
+                    const isTargetCorrect = optIdx === correctAnswer;
 
                     let btnClass = "border-border bg-muted hover:bg-card hover:border-primary-border text-foreground";
                     let badgeClass = "border-border bg-card text-muted-foreground";
@@ -1398,6 +1434,8 @@ export function EnrichedLessonView({
                   })}
                 </div>
 
+                <RevealNotice message={secrets.noticeFor(entryOf(currentQ.answerPath))} />
+
                 {/* Explanation Banner */}
                 {hasAnswered && (
                   <div
@@ -1420,9 +1458,9 @@ export function EnrichedLessonView({
                         </>
                       )}
                     </div>
-                    {currentQ.explain && (
+                    {explanation && (
                       <p className="text-xs sm:text-sm text-foreground leading-relaxed pl-6">
-                        {renderCodePills(currentQ.explain)}
+                        {renderCodePills(explanation)}
                       </p>
                     )}
                   </div>
@@ -1458,6 +1496,22 @@ export function EnrichedLessonView({
               </div>
             );
           })()}
+        </section>
+      ) : null}
+
+      {/* Authored extras (mental model, edge cases, debugging and more), sanitized at build time */}
+      {deepDive.length > 0 ? (
+        <section id="deep-dive" className="space-y-6 scroll-mt-28">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Deep Dive</h2>
+          {deepDive.map((part) => (
+            <div key={part.id} id={`deep-dive-${part.id}`} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-3 shadow-xs">
+              <h3 className="text-lg font-bold text-foreground">{part.title}</h3>
+              <div
+                className="prose-lesson space-y-4 text-foreground leading-relaxed text-sm sm:text-base"
+                dangerouslySetInnerHTML={{ __html: part.html }}
+              />
+            </div>
+          ))}
         </section>
       ) : null}
 

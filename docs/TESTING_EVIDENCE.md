@@ -16,6 +16,25 @@ Run by Claude Code on `feat/p1-course-structure` (worktree `.claude/worktrees/p1
 | `pnpm docs:validate` | openapi.yaml valid |
 
 `tests/course-unlock.test.ts` releases two courses and moves one module into each inside its own worker, then covers: registry shape, final/placement target resolution, unlock through prerequisite, legacy, revoked and wrong-course certificates, forged versus verified placement passes, placement 24-hour limit and course-only question pool, placement never issuing a certificate, per-course issuance and verification name, legacy verification, and direct `beginQuiz`/`submitExercise` calls against a locked course. Not run here: `pnpm verify`, browser (`test:a11y`, `test:runner`, e2e), `build:cf`, `verify:bundle`, `test:worker`.
+## Addendum, 2026-11-07 P2 one lesson renderer
+
+Run by Claude Code on `feat/p2-one-renderer` (worktree `.claude/worktrees/p2-one-renderer`), Windows, local only. No migration, no hosted deployment.
+
+| Command | Result |
+|---|---|
+| `node script/content.mjs` | 12 modules, 72 lessons, 1080 quiz questions; 101 labs, 30 tasks, 208 booster questions, 308 deep-dive sections; `lesson-secrets.json` 677 revealable paths in 38 lessons, 0 root `quiz` paths |
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `pnpm test` | 117 files, 989 tests passed |
+| `pnpm test:security` | 21 files, 297 tests passed |
+| `pnpm test:integration` | 15 files, 126 tests passed |
+| `pnpm test:coverage:check` | passed: lines 82.66%, functions 88.94%, branches 74.05%, statements 79.23%; password module lines 100%, functions 100%, branches 97.29%, statements 98.21% |
+| `pnpm docs:validate` | openapi.yaml valid |
+| `pnpm build` | succeeded; lesson routes are dynamic (server-rendered on demand) |
+| `node script/verify-client-secrets.mjs` (now every authored secret, plus prerendered page payloads) | PASS: 2035 secret strings absent from 64 shipped files |
+| `node script/verify-assessment-boundary.mjs` | PASS: 91 client component graphs |
+
+`tests/page-smoke.test.tsx` renders all 72 lessons and asserts no authored secret (12+ characters, not repeated in public lesson text) appears in the renderer props, which are the dynamic RSC payload the static scan cannot see. `tests/lesson-public.test.ts` asserts `lesson-secrets.json` holds only renderer-referenced paths and no scored question; `tests/lesson-reveal.test.ts` asserts a root `quiz` key is never returned. Not run here: e2e, visual (`/lesson/first-program` baseline will change), `test:a11y`, `test:runner`, `build:cf`, `verify:bundle`, `test:worker`.
 
 ## Addendum, 2026-11-07 P0 completion follow-up
 
