@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-13: Agent tooling for 2.0 (shadcn MCP, frontend-design plugin, Playwright CLI skill)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch 2.0.
+- **Goal:** Add project-level agent tooling at the owner's request.
+- **Files changed:** `.mcp.json` (shadcn MCP, from `pnpm dlx shadcn@latest mcp init --client claude`), `package.json` and `pnpm-lock.yaml` (the init also added `shadcn` ^4.23.0 to dependencies), `.claude/settings.json` (`enabledPlugins` for `frontend-design@claude-plugins-official`), `.claude/skills/playwright-cli/` (from `playwright-cli install --skills`), `.gitignore` (`.playwright-cli/`, added by `playwright-cli install`). Left out: the untracked `.taste-skill/` folder.
+- **Rationale:** The Playwright CLI is a global install (`@playwright/cli`); the project-local part is the skill and the workspace folder. The existing `@playwright/test` 1.64.1 already satisfies the CLI's 1.59 minimum.
+- **Risks:** `shadcn` in `dependencies` is a side effect of the init and is not needed by the `npx` MCP entry; it adds an install-time package. The shadcn MCP still needs approval on the next `claude` start.
+- **Rollback:** Revert this commit; run `git checkout package.json pnpm-lock.yaml` first if only the dependency should go.
+- **Evidence:** None; no tests run for tooling files.
+
 ## 2026-11-13: Build branch 2.0 (Catppuccin theme, P0 to P3 and R1 so far)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch 2.0.
