@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-14: practice earns no XP
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
+- **Goal:** Owner decided coding practice gives no XP, settling the e2e/panel conflict found in the P2 rewrite, and reported R1 approved and the P1 re-audit done.
+- **Files changed:** `src/lib/xp/service.ts` (`recordExerciseAttempt` stores status only, `xp_awarded = 0`, no XP event), `src/lib/xp/contracts.ts` (removed `EXERCISE_BASE_XP`, hint-penalty and available-XP helpers), `src/lib/exercise-projection.ts` (removed `baseXp`, `exerciseDifficulty`), `src/app/actions/learn.ts`, `src/components/code.tsx` (no XP badges, hint penalties or "XP earned"; "Practice complete"), `src/components/lesson-client.tsx`, `src/components/module-labs.tsx`, lesson/module/practice pages; tests `tests/lesson-xp.test.ts`, `tests/xp-contracts-and-rules.test.ts`; `vite.config.ts` lint ignores and `docs/design/mockups/shared/run-it.js`; docs `README.md`, `docs/decision-log.md` (D-19 supersedes D-14), `docs/API_REFERENCE.md`, `docs/XP_SEASONS_PLAN.md`, `docs/BRANCH_2_0_TASKS.md`.
+- **Rationale:** AGENTS.md already said browser output never proves mastery; the server was still awarding exercise XP from client-reported output. Removing the write now, ahead of X2, makes the rule true. Hint and solution reveal records stay, so "solved" still excludes viewed solutions. No migration: historical exercise XP stays in totals for X1/X2 to decide.
+- **Risks:** Existing learners keep XP earned from exercises before this change, so totals are not comparable with new learners until X1/X2. Five desktop e2e tests were already failing and still fail (see evidence).
+- **Rollback:** `git revert` this commit; exercise XP awards resume on the next pass.
+- **Evidence:** [Practice earns no XP](TESTING_EVIDENCE.md#addendum-2026-11-14-practice-earns-no-xp-on-branch-20).
+
 ## 2026-11-14: P2 lesson renderer rewritten from scratch
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.

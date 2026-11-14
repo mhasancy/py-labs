@@ -129,7 +129,7 @@ describe("lesson completion XP", () => {
   });
 });
 
-describe("exercise XP is server-authoritative", () => {
+describe("coding practice earns no XP", () => {
   const easyLesson = "what-is-python";
   const expectedOutputFor = async (id: string) => {
     const { findExercise } = await import("@/lib/exercise-projection");
@@ -138,43 +138,57 @@ describe("exercise XP is server-authoritative", () => {
   const xpEvents = (exerciseId: string) =>
     sqlite.prepare("SELECT amount FROM user_xp_events WHERE user_id = ? AND source = 'exercise' AND target_id = ?")
       .all(testUser.id, exerciseId) as { amount: number }[];
+  const xp = () =>
+    (sqlite.prepare("SELECT xp FROM user_learning_stats WHERE user_id = ?").get(testUser.id) as { xp: number } | undefined)?.xp ?? 0;
+  const record = (exerciseId: string) =>
+    sqlite.prepare("SELECT status, xp_awarded, hints_used FROM user_exercise_records WHERE user_id = ? AND exercise_id = ?")
+      .get(testUser.id, exerciseId) as { status: string; xp_awarded: number; hints_used: number } | undefined;
 
-  it("ignores a client difficulty and awards the curriculum value", async () => {
-    const { exerciseDifficulty } = await import("@/lib/exercise-projection");
-    const { EXERCISE_BASE_XP } = await import("@/lib/xp/contracts");
+  it("saves a passing practice as complete without awarding XP, even with a forged difficulty", async () => {
+    const before = xp();
     const result = await learn.submitExercise({
       lessonId: easyLesson,
       code: "print('x')",
       reportedOutput: await expectedOutputFor(easyLesson),
       difficulty: "very_hard",
     });
-    expect(result.ok).toBe(true);
-    const expected = EXERCISE_BASE_XP[exerciseDifficulty(easyLesson)];
-    expect(expected).toBeLessThan(EXERCISE_BASE_XP.very_hard);
-    expect((result as { data: { earnedXp: number } }).data.earnedXp).toBe(expected);
-    expect(xpEvents(easyLesson)).toEqual([{ amount: expected }]);
+    expect(result).toMatchObject({ ok: true, message: "Practice complete.", data: { xpAwarded: 0, status: "solved" } });
+    expect(result.ok && "earnedXp" in result.data!).toBe(false);
+    expect(record(easyLesson)).toMatchObject({ status: "solved", xp_awarded: 0 });
+    expect(xpEvents(easyLesson)).toEqual([]);
+    expect(xp()).toBe(before);
+
+    const replay = await learn.submitExercise({
+      lessonId: easyLesson,
+      code: "print('x')",
+      reportedOutput: await expectedOutputFor(easyLesson),
+    });
+    expect(replay).toMatchObject({ ok: true, message: "Practice saved. Already completed.", data: { xpAwarded: 0 } });
+    expect(xp()).toBe(before);
   });
 
-  it("charges hints recorded by the server even when the client reports none", async () => {
-    const { findExercise, clientExercise } = await import("@/lib/exercise-projection");
-    const { calculateExerciseAvailableXp } = await import("@/lib/xp/contracts");
+  it("records hints revealed by the server even when the client reports none", async () => {
+    const { findExercise } = await import("@/lib/exercise-projection");
     const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.find((item) => item.id !== easyLesson && (item.exercise?.hints.length ?? 0) >= 2)!;
     const hint = await learn.revealExerciseHint(lesson.id, 1);
     expect(hint).toEqual({ ok: true, data: { hint: (await findExercise(lesson.id))!.hints[1] } });
     expect((await learn.revealExerciseHint(lesson.id, 99)).ok).toBe(false);
     expect((await learn.revealExerciseHint("invented", 0)).ok).toBe(false);
+    const before = xp();
     const result = await learn.submitExercise({
       lessonId: lesson.id,
       code: "print('x')",
       reportedOutput: await expectedOutputFor(lesson.id),
       hintsUsed: 0,
     });
-    const base = clientExercise(lesson.id, lesson.exercise!).baseXp;
-    expect((result as { data: { earnedXp: number } }).data.earnedXp).toBe(calculateExerciseAvailableXp(base, 2));
+    expect(result).toMatchObject({ ok: true, data: { xpAwarded: 0, status: "solved" } });
+    expect(record(lesson.id)).toMatchObject({ status: "solved", xp_awarded: 0, hints_used: 2 });
+    expect(xpEvents(lesson.id)).toEqual([]);
+    expect(xp()).toBe(before);
   });
 
-  it("awards nothing after a server-recorded solution reveal, whatever the client claims", async () => {
+  it("keeps a server-recorded solution reveal out of completion, whatever the client claims", async () => {
     const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.filter((item) => item.exercise && item.id !== easyLesson).at(-1)!;
     const revealed = await learn.revealExerciseSolution(lesson.id);
@@ -185,7 +199,7 @@ describe("exercise XP is server-authoritative", () => {
       reportedOutput: await expectedOutputFor(lesson.id),
       solutionViewed: false,
     });
-    expect((result as { data: { earnedXp: number } }).data.earnedXp).toBe(0);
+    expect(result).toMatchObject({ ok: true, message: "Practice saved.", data: { xpAwarded: 0, status: "solution_revealed" } });
     expect(xpEvents(lesson.id)).toEqual([]);
   });
 

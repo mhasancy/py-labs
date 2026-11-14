@@ -34,7 +34,7 @@ Status: proposal awaiting owner approval. Branch `feat/three-courses`. Companion
 | Daily streak | 0 XP | shown as a streak and badges |
 | Achievements (first bookmark, first note and so on) | 0 XP | badges only |
 
-**Decision:** the numbers above, and whether Lab tasks stay at 0 XP. Giving Lab XP would require changing the AGENTS.md rule, because browser results can be faked.
+**Decision:** the numbers above. Lab tasks stay at 0 XP: the owner decided practice earns no XP (decision-log D-19, 2026-11-14), and the exercise XP write was removed ahead of X2.
 
 **Removed:** notification XP, name rewards and penalties, timer XP, worked example XP, one-time reward XP, account action XP, first-attempt-only quiz policy, negative quiz XP.
 

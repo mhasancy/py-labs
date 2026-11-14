@@ -35,7 +35,7 @@ import {
   recordExerciseHintReveal,
   recordExerciseSolutionReveal,
 } from "@/lib/xp/service";
-import { exerciseDifficulty, findExercise, labModule } from "@/lib/exercise-projection";
+import { findExercise, labModule } from "@/lib/exercise-projection";
 import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
 import { COURSE_LOCKED_MESSAGE } from "@/lib/courses";
 import { courseUnlocked } from "@/db/queries/certificates";
@@ -65,7 +65,7 @@ export async function touchLesson(
   return { ok: true, data: { ...snapshot, xpAwarded } };
 }
 
-export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string; earnedXp?: number }>> {
+export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -88,30 +88,28 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     if (lockedBy && !await lessonsAndQuizzesComplete(me.id, lockedBy.lessons.map((lesson) => lesson.id))) {
       return { ok: false, message: LAB_LOCKED_MESSAGE };
     }
-    // recordPractice validates the payload shape and exercise id first. The
-    // difficulty (and so the XP value) is curriculum-owned; any client value is
-    // ignored, and hint/solution reveals recorded by the server still apply.
+    // recordPractice validates the payload shape and exercise id first. Practice
+    // never earns XP (browser output proves nothing), so this only stores the
+    // self-reported status; hint/solution reveals recorded by the server apply.
     await recordPractice(me.id, input);
-    const difficulty = exerciseDifficulty(raw.lessonId);
     const exercise = await findExercise(raw.lessonId);
     const passed = Boolean(exercise && exercise.expectedOutput !== undefined && raw.reportedOutput?.trim() === exercise.expectedOutput.trim());
 
-    const xpResult = await recordExerciseAttempt(me.id, {
+    const practice = await recordExerciseAttempt(me.id, {
       exerciseId: raw.lessonId,
       hintsUsed: raw.hintsUsed ?? 0,
       solutionViewed: Boolean(raw.solutionViewed),
       code: raw.code,
       passed,
-      difficulty,
     });
 
     const snapshot = await progressSnapshot(me.id);
     return {
       ok: true,
-      data: { ...snapshot, xpAwarded: 0, status: xpResult.status, earnedXp: xpResult.xpAwarded },
-      message: xpResult.xpAwarded > 0
-        ? `Practice complete! +${xpResult.xpAwarded} XP earned.`
-        : xpResult.alreadySolved
+      data: { ...snapshot, xpAwarded: 0, status: practice.status },
+      message: practice.status === "solved" && !practice.alreadySolved
+        ? "Practice complete."
+        : practice.alreadySolved
         ? "Practice saved. Already completed."
         : "Practice saved.",
     };
@@ -125,8 +123,8 @@ const exerciseIdSchema = z.string().min(1).max(120);
 
 /**
  * Returns hint `index` of an exercise after recording that `index + 1` hints
- * were used. The hint text is never shipped with the exercise, so the XP
- * penalty cannot be skipped by reading it from the page.
+ * were used. The hint text is never shipped with the exercise, so a hint
+ * cannot be read from the page without being recorded.
  */
 export async function revealExerciseHint(
   exerciseId: unknown,
@@ -145,7 +143,7 @@ export async function revealExerciseHint(
   return { ok: true, data: { hint: exercise.hints[position.data] } };
 }
 
-/** Returns the reference solution after recording the 0-XP reveal. */
+/** Returns the reference solution after recording the reveal. */
 export async function revealExerciseSolution(
   exerciseId: unknown,
 ): Promise<ActionResult<{ solution: string }>> {

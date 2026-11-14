@@ -26,7 +26,6 @@ export function ExerciseCollection({
   items,
   signedIn,
   initialPassed = {},
-  initialXp = {},
   initialStatuses = {},
   sectionId,
   allHref,
@@ -38,7 +37,6 @@ export function ExerciseCollection({
   items: ExerciseCollectionItem[];
   signedIn: boolean;
   initialPassed?: Record<string, boolean>;
-  initialXp?: Record<string, number>;
   initialStatuses?: Record<string, string>;
   sectionId?: string;
   allHref?: string;
@@ -129,13 +127,13 @@ export function ExerciseCollection({
           exerciseId={item.progressId}
           title={item.title}
           passed={Boolean(passed[item.progressId])}
-          earnedXp={initialXp[item.progressId]}
           initialStatus={initialStatuses[item.progressId]}
           signedIn={signedIn}
           onResult={async (result) => {
             const save = ++saveSequence.current;
             latestSaves.current.set(item.progressId, save);
-            if (result.passed) {
+            // A pass after viewing the solution is saved as practice, not completion.
+            if (result.passed && !result.solutionViewed) {
               setPassed((previous) => ({
                 ...previous,
                 [item.progressId]: true,
@@ -187,14 +185,12 @@ export function ModuleLabs({
   labs,
   signedIn,
   initialPassed = {},
-  initialXp = {},
   showPracticeLink = true,
 }: {
   moduleId: string;
   labs: ClientLab[];
   signedIn: boolean;
   initialPassed?: Record<string, boolean>;
-  initialXp?: Record<string, number>;
   showPracticeLink?: boolean;
 }) {
   const items = labs.map((lab, index) => ({
@@ -216,7 +212,6 @@ export function ModuleLabs({
       items={items}
       signedIn={signedIn}
       initialPassed={saved}
-      initialXp={initialXp}
       sectionId="coding-practice"
       allHref={showPracticeLink ? `/practice/${moduleId}` : undefined}
       icon="lab"

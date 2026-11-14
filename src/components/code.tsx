@@ -499,7 +499,6 @@ type ExerciseCardProps = {
   exerciseId: string;
   title?: string;
   passed: boolean;
-  earnedXp?: number;
   initialStatus?: string;
   signedIn?: boolean;
   onResult: (result: {
@@ -516,7 +515,6 @@ export function ExerciseCard({
   exerciseId,
   title = "Practice exercise",
   passed,
-  earnedXp,
   initialStatus,
   signedIn = true,
   onResult,
@@ -531,11 +529,7 @@ export function ExerciseCard({
   const [stopped, setStopped] = useState(false);
   const [pendingSaves, setPendingSaves] = useState(0);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [localEarnedXp, setLocalEarnedXp] = useState<number | null>(earnedXp ?? null);
-  const baseXp = exercise.baseXp;
-  const hintPenalty = Math.max(1, Math.round(baseXp * 0.1));
   const [solutionEverRevealed, setSolutionEverRevealed] = useState(initialStatus === "solution_revealed");
-  const potentialXp = solutionEverRevealed ? 0 : Math.max(0, baseXp - hintsShown * hintPenalty);
   const [verdict, setVerdict] = useState<{
     ok: boolean;
     message: string;
@@ -543,8 +537,8 @@ export function ExerciseCard({
   } | null>(null);
   const [line, setLine] = useState<number | null>(null);
   const [showSolution, setShowSolution] = useState(false);
-  // Hint and solution text is fetched from the server, which records the XP
-  // penalty before revealing it; it is never part of the page payload.
+  // Hint and solution text is fetched from the server, which records the
+  // reveal first; it is never part of the page payload.
   const [hints, setHints] = useState<string[]>([]);
   const [solution, setSolution] = useState<string | null>(null);
   const [revealing, setRevealing] = useState(false);
@@ -693,9 +687,6 @@ export function ExerciseCard({
         message: result.message,
         output: result.output,
       });
-      if (result.passed) {
-        setLocalEarnedXp(potentialXp);
-      }
       setLine(result.errorLine);
       // Browser execution has finished. A server save must not hold the Run
       // button or leave a Stop control attached to a completed interpreter.
@@ -737,7 +728,7 @@ export function ExerciseCard({
         releaseBusy(settled);
       }
     }
-  }, [source, exercise, hintsShown, solutionEverRevealed, onResult, potentialXp]);
+  }, [source, exercise, hintsShown, solutionEverRevealed, onResult]);
 
   const { hostRef, ready, failedToLoad } = useEditor({
     value: source,
@@ -777,7 +768,7 @@ export function ExerciseCard({
           </div>
           <h3 className="text-base font-semibold text-foreground">Coding Practice is Locked</h3>
           <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground leading-relaxed">
-            Sign in to access the interactive Python editor, write and run code checks against automated tests, use hints, and earn XP.
+            Sign in to access the interactive Python editor, write and run code checks against automated tests, use hints, and save your practice. Practice does not award XP.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
             <ButtonLink href={`/signin?next=${nextUrl}`} variant="primary" size="sm">
@@ -801,19 +792,14 @@ export function ExerciseCard({
     >
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="m-0 text-xl font-semibold">{title}</h2>
-        {passed || verdict?.ok ? (
+        {passed || (verdict?.ok && !solutionEverRevealed) ? (
           <Badge tone="good" className="gap-1">
-            <CircleCheck className="h-3.5 w-3.5" /> Completed, {localEarnedXp ?? earnedXp ?? potentialXp} XP earned
+            <CircleCheck className="h-3.5 w-3.5" /> Practice complete
           </Badge>
         ) : initialStatus === "solution_revealed" || solutionEverRevealed ? (
-          <Badge tone="warn">Solution viewed (0 XP)</Badge>
+          <Badge tone="warn">Solution viewed</Badge>
         ) : (
-          <Badge tone="neutral">Not passed yet ({potentialXp} XP available)</Badge>
-        )}
-        {solutionEverRevealed && !(passed || verdict?.ok) && (
-          <Badge tone="warn" className="text-xs">
-            Solution viewed
-          </Badge>
+          <Badge tone="neutral">Not passed yet</Badge>
         )}
       </div>
 
@@ -895,10 +881,10 @@ export function ExerciseCard({
         >
           <Lightbulb className="h-4 w-4" />
           {hintsShown === 0
-            ? `Show a hint (-${hintPenalty} XP)`
+            ? "Show a hint"
             : hintsShown >= exercise.hintCount
               ? "No hints left"
-              : `Next hint (${hintsShown}/${exercise.hintCount}, -${hintPenalty} XP)`}
+              : `Next hint (${hintsShown}/${exercise.hintCount})`}
         </Button>
         <Button
           type="button"
@@ -960,9 +946,6 @@ export function ExerciseCard({
 
       {hintsShown > 0 && signedIn && (
         <div className="mt-3 space-y-2">
-          <p className="text-xs text-muted-foreground">
-            Each hint revealed deducts {hintPenalty} XP. Remaining reward: <span className="font-semibold text-foreground">{potentialXp} XP</span>.
-          </p>
           <ol className="space-y-2 text-sm">
             {hints.slice(0, hintsShown).map((hint, index) => (
               <li
@@ -1015,10 +998,15 @@ export function ExerciseCard({
             ) : (
               <CircleAlert className="h-4 w-4 text-danger-text" />
             )}
-            {verdict.ok
-              ? `Checks passed! ${solutionEverRevealed ? "Solution was viewed (0 XP awarded)." : `+${localEarnedXp ?? potentialXp} XP earned!`}`
-              : "Not quite yet."}
+            {verdict.ok ? "Browser practice checks passed." : "Not quite yet."}
           </p>
+          {verdict.ok && (
+            <p className="mt-1 mb-0 text-muted-foreground">
+              {solutionEverRevealed && !passed
+                ? "The solution was viewed first, so this is saved as practice, not completion. Browser practice does not award assessment XP."
+                : "Practice complete. Browser practice is saved to your progress and does not award assessment XP."}
+            </p>
+          )}
           {!verdict.ok && (
             <p className="mt-1 mb-0 text-muted-foreground">{verdict.message}</p>
           )}
@@ -1032,9 +1020,6 @@ export function ExerciseCard({
             <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               One possible solution
             </p>
-            <Badge tone="warn" className="text-xs">
-              0 XP for this attempt
-            </Badge>
           </div>
           <p className="mb-2 text-xs text-muted-foreground">
             Use the solution to understand the approach, then try again on your own. Browser checks record practice, not verified mastery.
@@ -1078,7 +1063,7 @@ export function ExerciseCard({
         title={signInReason === "hint" ? "Sign In to View Hints" : "Sign In to Reveal Solution"}
         description={
           signInReason === "hint"
-            ? "Sign in to view exercise hints, track your progress, and earn XP."
+            ? "Sign in to view exercise hints and track your progress."
             : "Sign in to reveal solutions and save your practice code."
         }
         confirmText={signInReason === "hint" ? "Sign in to view hint" : "Sign in to view solution"}

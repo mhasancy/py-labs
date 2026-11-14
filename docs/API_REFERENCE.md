@@ -123,7 +123,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `touchLesson` | `(lessonId, completed?)` |
 | `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?})` |
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
-| `revealExerciseSolution` | `(exerciseId)`: signed in; records the 0-XP solution reveal before returning the solution |
+| `revealExerciseSolution` | `(exerciseId)`: signed in; records the solution reveal before returning the solution |
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
 | `recordPageVisit` | `(rewardKey: first_playground / first_reference / first_privacy / first_terms / first_bookmarks_visit / first_xp_tracker)`: signed in; +5 XP once per key. `{ok:true,data:{awarded,xpAwarded}}` |
 | `submitQuiz` | `({attemptId,selections:[{questionId,chosenOptionId}]})` |
