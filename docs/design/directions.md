@@ -125,5 +125,5 @@ The three share one information architecture, so the pick changes the look, not 
 ## Review and acceptance
 
 - [x] Owner picks one direction: Run it (2026-11-13), in its award-level cut.
-- [ ] Owner approves the palette, both themes, and the two font families of the pick.
-- [ ] Owner decides the `highlight` replacement and the dark or light default.
+- [x] Owner approves the palette, both themes, and the two font families of the pick (Outfit and DM Mono). Applied in R2 (2026-11-14).
+- [x] Owner decides the `highlight` replacement and the dark or light default: warm amber, dark default (2026-11-14). R2 also set `warning` to orange so it stays distinct from amber, kept the dark border at 14% ink for input readability, and put dark `popover` between ground and card so inputs stay recessed.

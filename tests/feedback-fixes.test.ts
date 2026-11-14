@@ -168,7 +168,7 @@ describe("feedback fixes regression test suite", () => {
       "utf-8",
     );
     // Borders are palette surfaces in both flavours; inputs get the stronger one.
-    expect(css).toContain("--border: #e2e8f0;");
+    expect(css).toContain("--border: #0f1f101f;");
     expect(css).toContain("--input: var(--border);");
     expect(css).toContain("--border: #ffffff24;");
 
@@ -186,7 +186,7 @@ describe("feedback fixes regression test suite", () => {
     // Recessed dark well and crisp borders on inputClass. The dark surface is
     // owned by the --input-bg token so it stays consistent across every input.
     expect(uiFile).toContain("bg-popover");
-    expect(css).toContain("--popover: #0d0d18;");
+    expect(css).toContain("--popover: #122413;");
 
     const searchPageFile = fs.readFileSync(
       path.resolve(__dirname, "../src/app/search/page.tsx"),

@@ -1,5 +1,27 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-14 R2 Run it foundations on branch 2.0
+
+Scope: local checks, a local `next build`, local axe and a local headless Chromium check. No Cloudflare build, Worker tests, visual baselines, real devices, assistive technology or hosted checks.
+
+| Command | Result |
+|---|---|
+| Contrast script over the new token values | Every `foreground`, `muted-foreground` and `X-text` token reaches 4.5:1 on background, muted, card and popover in both themes (lowest 5.52:1, light text on muted); `on-solid` reaches 3:1 on every solid (lowest 5.93:1). |
+| `pnpm test tests/accessibility-tokens.test.ts tests/theme-tokens.test.ts tests/motion-primitives.test.tsx` | Passed. The motion test covers the token mirror, collapse of every token under reduced and paused motion, server HTML final state, Reveal (below fold only, reduced and paused), Counter (paused, value change), useRipple, SpotlightCard and Magnetic (fine pointer, touch, reduced motion) and CheckDraw. |
+| `pnpm typecheck` | No errors. |
+| `pnpm lint --max-warnings=0` | Clean. |
+| `pnpm test` | 122 files, 1026 tests passed. |
+| `pnpm test:security` | 24 files, 326 tests passed. |
+| `pnpm test:integration` | 15 files, 126 tests passed. |
+| `pnpm test:coverage:check` | Passed. |
+| `pnpm docs:validate` | Passed. |
+| `pnpm build`, then `pnpm verify:client-secrets` and `pnpm verify` | Passed; fonts emitted to `.next/static/media` (Outfit 31.5 KiB, DM Mono 400 and 500 14.5 KiB each, woff2). |
+| `pnpm test:a11y` | 10 passed: dashboard has no automated WCAG 2.1 AA violations in light and dark, desktop and mobile; playground, skip links and splitter checks pass. |
+| Headless Chromium on the e2e server, `/` and `/lesson/what-is-python`, both themes | Body font resolves to Outfit, Outfit and DM Mono load, background matches the token (`#0f1f10` dark, `#f6f7f2` light), no console errors (no CSP violation). Screenshots taken but not reviewed by eye. |
+| esbuild, minified and gzipped, React external | `MotionProvider` 1.3 KiB (every page); Motion DOM features chunk 28.6 KiB, loaded only by a page showing `CheckDraw` or `Magnetic`; Counter 1.3 KiB, Reveal 0.4, useRipple 0.4, SpotlightCard 0.6 (no Motion). Estimates of these modules alone, not a measured page. |
+| `pnpm add motion@14.13.0 --save-exact` | Passed pnpm 12's release-age check with `pnpm-workspace.yaml` unchanged (14.14.0 was rejected as under a day old). Typecheck, lint, test, test:security, coverage, build and verify re-run on 14.13.0 and passed; module sizes unchanged. |
+| `pnpm audit:deps` | No high or critical; 9 low/moderate advisories, none in `motion` or `framer-motion` (fast-uri, deepmerge, qs, glob, minimatch through ajv-formats, shadcn and OpenNext). |
+
 ## Addendum, 2026-11-14 P3 content pipeline rewrite on branch 2.0
 
 Scope: local checks and a local `next build`. No Cloudflare build, Worker tests, Playwright, a11y suite or hosted checks.
