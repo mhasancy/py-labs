@@ -18,6 +18,8 @@ import { FontSizeControl } from "@/components/font-size-control";
 import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/font-size";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
+import { MotionProvider } from "@/components/motion/motion-provider";
+import { outfit, dmMono } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
 import "./globals.css";
 
@@ -85,8 +87,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   // --background, light and dark. A meta tag cannot read CSS variables.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#05050a" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1f10" },
   ],
 };
 
@@ -146,7 +148,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={theme === "dark" ? "dark" : undefined}
+      className={`${outfit.variable} ${dmMono.variable}${theme === "dark" ? " dark" : ""}`}
       style={{
         "--font-scale": String(initialScale),
         fontSize: `${Math.round(initialScale * 100)}%`,
@@ -182,6 +184,7 @@ export default async function RootLayout({
 }catch(e){}})();`,
           }}
         />
+        <MotionProvider>
         <FontSizeProvider
           initialScale={initialScale}
           accountPreferences={accountPreferences}
@@ -221,6 +224,7 @@ export default async function RootLayout({
             currentName={user?.name ?? ""}
           />
         </FontSizeProvider>
+        </MotionProvider>
         {analyticsToken ? (
           <Script
             id="cf-web-analytics"

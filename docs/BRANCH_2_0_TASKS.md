@@ -61,6 +61,23 @@ Owner chose to keep the one-source data layout (`content/lessons/<id>.json`, m*.
 - [x] Docs: CONTENT docs if behavior wording changes, AGENT_LOG entry, TESTING_EVIDENCE results.
 - [ ] Found, not in scope: guided exercises still carry `xp_reward` in generated renderer data; no UI reads it, and practice earns no XP (D-19). Drop it from `lesson-body.mjs` and the type in a separate change (changes generated output).
 
+## R2 foundations, Run it (owner request 2026-11-14)
+
+Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion React (`motion`, LazyMotion) for app primitives, GSAP and Lenis stay Home-only for R4; `highlight` becomes warm amber. Dark stays the default theme. Built from scratch; the earlier Direction A R2 (`46db0e7`) is not reused.
+
+- [x] Read DESIGN_SYSTEM.md rules, globals.css token layout, theme/font setup, CSP style policy and the token tests.
+- [x] Map Run it to every token family and step in both themes (primary, success, warning, danger, highlight amber, info, neutrals, scrim); keep `--syn-*`.
+- [x] Check contrast of every text pair in both themes (4.5:1 text, 3:1 borders/large) with a script; record it.
+- [x] Self-host Outfit and DM Mono and wire them as the sans and mono fonts.
+- [x] Add motion tokens (durations, easings, distances) as CSS variables and Tailwind theme values, with the reduced-motion rest state.
+- [x] Add pinned `motion`; a MotionProvider (LazyMotion, `MotionConfig reducedMotion="user"`) in the root layout.
+- [x] Primitives under `src/components/motion/`: press (pill press), check draw, ripple, counter (steps), reveal, spotlight card, magnetic button; fine-pointer only for pointer effects; server HTML always holds the final content.
+- [x] Tests: primitives (SSR final state, reduced motion, coarse pointer), theme tokens, contrast.
+- [x] Verify CSP still strict with Motion (no inline scripts, no unsafe-eval).
+- [x] Docs: DESIGN_SYSTEM.md tokens and Effects catalog, directions.md acceptance ticks, REDESIGN_PLAN R2 tick, AGENT_LOG, TESTING_EVIDENCE.
+- [x] Run typecheck, lint, test, test:security, test:integration, coverage, docs:validate, build, verify and bundle checks.
+- [ ] Found, not in scope: no page uses the primitives yet; R3 (shell, "Pause motion" control setting `data-motion`) and R4 adopt them. Pages were not checked by eye after the palette change (screenshots taken; the session could not view them); `pnpm test:visual` baselines need re-recording.
+
 ## Practice gives no XP (owner decision 2026-11-14)
 
 - [x] Trace every exercise/lab/practice XP path: client copy, server action, queries, scoring.
@@ -73,7 +90,7 @@ Owner chose to keep the one-source data layout (`content/lessons/<id>.json`, m*.
 ## Reimplemented, in order
 
 1. [x] R1 research and directions: redone 2026-11-13 ([R1_REDO_TASKS.md](R1_REDO_TASKS.md)); owner picked Run it and approved its palette, fonts, `highlight`, default theme and Home budget (2026-11-14).
-2. [ ] R2 motion tokens and interaction primitives, in the picked direction's motion language.
+2. [x] R2 motion tokens and interaction primitives, in the picked direction's motion language (with the Run it palette and fonts, 2026-11-14).
 3. [ ] P4 + R3 navigation, Lab rename and shell.
 4. [ ] P6 Lab engine.
 5. [ ] P7 quiz kinds.

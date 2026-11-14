@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-14: R2 Run it foundations
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
+- **Goal:** Owner asked to reimplement R2 from scratch on 2.0 and chose: apply the Run it palette and fonts too, Motion React for app primitives (GSAP and Lenis Home-only, R4), warm amber for `highlight`. Dark stays default.
+- **Files changed:** `src/app/globals.css` (token values in both themes, font stacks, motion tokens and rest state, `press` and `spotlight` utilities, ripple and reveal styles); `src/app/fonts.ts`, `src/app/fonts/` (Outfit and DM Mono woff2 with OFL licences); `src/app/layout.tsx` (font variables, `MotionProvider`, theme-color meta); new `src/components/motion/` (tokens, preferences, provider, CheckDraw, Counter, Reveal, useRipple, SpotlightCard, Magnetic); `package.json`, `pnpm-lock.yaml` (`motion` 14.13.0); tests `tests/motion-primitives.test.tsx`, `tests/feedback-fixes.test.ts`; docs `docs/DESIGN_SYSTEM.md`, `docs/design/directions.md`, `docs/REDESIGN_PLAN.md`, `docs/BRANCH_2_0_TASKS.md`.
+- **Rationale:** Values change only in `globals.css`, so every page takes the palette without class edits. `warning` became orange so it does not collide with amber `highlight`; the dark border stays at 14% ink and dark `popover` sits between ground and card, keeping inputs readable and recessed as the existing tests require. Root-level LazyMotion was rejected after measuring: it made every page fetch the 29 KiB features chunk, so only `CheckDraw` and `Magnetic` load it, and Counter, Reveal, ripple and spotlight use no animation library. `motion` is pinned to 14.13.0: `pnpm add` of 14.14.0 silently added it to `minimumReleaseAgeExclude` because it was under a day old, so that was reverted rather than weakening the supply-chain policy. Fonts are committed files through `next/font/local`, so builds need no network and `font-src 'self'` holds. The old Direction A R2 (`46db0e7`) was not reused.
+- **Risks:** Every page changes colour and font at once and was not reviewed by eye; `success` shares the brand green, so meaning must also come from icons and words. `pnpm test:visual` baselines are invalid until re-recorded. No page uses the primitives yet (R3, R4).
+- **Rollback:** `git revert` this commit; it removes `motion` from `package.json` and the lockfile, and the old colours, fonts and layout return.
+- **Evidence:** [R2 Run it foundations](TESTING_EVIDENCE.md#addendum-2026-11-14-r2-run-it-foundations-on-branch-20).
+
 ## 2026-11-14: P3 content pipeline rewritten from scratch
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.

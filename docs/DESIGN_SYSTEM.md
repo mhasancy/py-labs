@@ -39,14 +39,18 @@ All values are declared once in `src/app/globals.css` (`:root` for light, `.dark
 
 ### Families: pick by meaning
 
+The palette is Run it (R1 pick, applied in R2): forest ground and lime accent in dark, the default theme; pale ground and forest green in light.
+
 | Family | Use for | Light solid / text | Dark |
 |---|---|---|---|
-| `primary` | Actions, links, the main idea, brand | `#0b6a83` / `#0b6a83` | `#22d3ee` |
-| `success` | Correct, passed, output, "do this" | `#059669` / `#05664a` | `#34d399` |
-| `warning` | Caution, tips that prevent mistakes | `#d97706` / `#964307` | `#fbbf24` |
-| `danger` | Errors, failed, "avoid this", destructive actions | `#e11d48` / `#b3123a` | `#fb7185` |
-| `highlight` | Concepts, a second emphasis beside primary | `#7c3aed` / `#7c3aed` | `#a78bfa` |
-| `info` | Neutral notes, a third category | `#0284c7` / `#0369a1` | `#38bdf8` |
+| `primary` | Actions, links, the main idea, brand | `#2f6a12` / `#2f6a12` | `#c6f19d` |
+| `success` | Correct, passed, output, "do this" | `#2f6a12` / `#2f6a12` | `#c6f19d` |
+| `warning` | Caution, tips that prevent mistakes | `#a34700` / `#9a4300` | `#ff9f5a` |
+| `danger` | Errors, failed, "avoid this", destructive actions | `#b3261e` / `#b3261e` | `#ffb4a8` |
+| `highlight` | Concepts, a second emphasis beside primary (warm amber) | `#8a5a00` / `#7f5300` | `#f2c46d` |
+| `info` | Neutral notes, a third category | `#0b6178` / `#0b6178` | `#8fd3e8` |
+
+`success` shares the brand green on purpose (a Lab pass is the brand colour), so tell a success state apart by its icon and words, never by colour alone.
 
 ### Steps: pick by job
 
@@ -86,7 +90,7 @@ A callout is always `border border-X-border bg-X-subtle` with `text-X-text` for 
 
 - **Radius:** `--radius` is `0.75rem`. `rounded-sm/md/lg/xl` derive from it; `.card` uses `--radius-card` (same value).
 - **Shadow:** `shadow-card` (`--shadow-card`) is the only card elevation; it is tuned separately for each theme.
-- **Fonts:** `font-sans` is Inter with system fallbacks. `font-mono` is the Python documentation stack (Menlo, Consolas, Monaco…), used for code, the terminal and stat values.
+- **Fonts:** `font-sans` is Outfit and `font-mono` is DM Mono (code, the terminal and stat values), both self-hosted through `next/font/local` from `src/app/fonts/` (SIL OFL 1.1, licences beside the files), with system fallbacks.
 - **Headings:** `h1–h4` get `-0.02em` tracking and balanced wrapping. `PageHeader` renders the house heading: `>` prompt, gradient title, blinking cursor.
 - **Type scale:** Tailwind's `text-xs` (12px) … `text-4xl`, plus four app sizes defined in `@theme` in `globals.css`. Do not write `text-[11px]`: pixel sizes ignore the learner's font-size setting.
 
@@ -147,6 +151,41 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `page-center` | Vertically centered sparse pages (sign-in, errors) |
 
 `prefers-reduced-motion: reduce` shortens every animation and transition to near zero and stops the cursors blinking. A new animation needs nothing extra to respect it.
+
+## Motion
+
+Run it motion is crisp and quick: presses and state changes are short, things arriving and lines being drawn settle. New motion uses these tokens and primitives, nothing else.
+
+| Token | Value | Use for |
+|---|---|---|
+| `--motion-press` | 120ms | A press (`press`) |
+| `--motion-quick` | 180ms | Hover, colour and small state changes |
+| `--motion-base` | 260ms | Elements entering, layout changes, the spotlight fading in |
+| `--motion-slow` | 420ms | Reveal, ripple ink |
+| `--motion-draw` | 600ms | Drawn ticks and seals; a Counter runs twice this |
+| `--motion-rise` | 0.75rem | How far a Reveal rises |
+| `--motion-press-scale` | 0.96 | How far a press shrinks |
+| `ease-crisp` (`--ease-crisp`) | `cubic-bezier(0.2, 0.7, 0.2, 1)` | Presses and state changes |
+| `ease-settle` (`--ease-settle`) | `cubic-bezier(0.16, 1, 0.3, 1)` | Arrivals and drawing |
+
+In Tailwind write `duration-(--motion-quick) ease-crisp`. `src/components/motion/tokens.ts` mirrors the values for Motion React; `tests/motion-primitives.test.tsx` keeps them equal.
+
+**Rest state.** Under `prefers-reduced-motion: reduce`, and when the page sets `<html data-motion="off">` (the shell's "Pause motion" control, R3), every motion token collapses to zero, so each effect lands in its end state at once and every interaction still works. Pointer effects run only on a fine pointer that can hover. The server HTML always holds the final content.
+
+**Primitives** (`src/components/motion`, `motion` 14.13.0 for the two that animate transforms):
+
+| Primitive | What it does | Cost |
+|---|---|---|
+| `MotionProvider` | In the root layout: `MotionConfig` with `reducedMotion` following the rest state | about 1 KB gzip on every page |
+| `press` utility | Pill press: scales to `--motion-press-scale` while pressed | CSS |
+| `CheckDraw` | A tick that draws itself when `checked` turns true (Lab tests, saved steps); decorative | Motion `m` plus the lazily loaded features chunk |
+| `useRipple` | Ink from the press point of a `relative overflow-hidden` control | CSS plus 0.4 KB |
+| `Counter` | Counts up to its value once on screen; screen readers and the server get the final value | 1.3 KB, no Motion |
+| `Reveal` | Rises in once when scrolled to; only content still below the fold at hydration is hidden | 0.4 KB, no Motion |
+| `SpotlightCard` | Border and surface catch a light that follows a fine pointer (`spotlight` utility) | 0.6 KB, no Motion |
+| `Magnetic` | Wraps a control so it leans toward a fine pointer and springs back | Motion `m` and springs, plus the features chunk |
+
+`CheckDraw` and `Magnetic` load Motion's DOM animation features (about 29 KB gzip) as one shared chunk the first time a page shows one; pages without them load none. GSAP, Lenis and the WebGL hero are Home-only (R4) and never part of the app shell.
 
 ## Accessibility baseline
 
