@@ -42,15 +42,6 @@ export function lessonCompletionXp(lessonId: string): number {
     : XP_VALUES.LESSON_COMPLETION;
 }
 
-export type ExerciseDifficulty = "easy" | "medium" | "hard" | "very_hard";
-
-export const EXERCISE_BASE_XP: Record<ExerciseDifficulty, number> = {
-  easy: 5,
-  medium: 10,
-  hard: 15,
-  very_hard: 20,
-};
-
 const KNOWN_REAL_NAMES = new Set([
   // Bengali / South Asian given names & surnames
   "mahadi", "hasan", "tanvir", "rahman", "taiyeb", "ahmed", "snigdho", "reza",
@@ -847,30 +838,6 @@ export function isMeaningfulName(name: string): boolean {
 export type ExerciseSubmissionResult = {
   exerciseId: string;
   status: "solved" | "solution_revealed" | "unsolved";
-  xpAwarded: number;
-  availableXp: number;
   hintsUsed: number;
   alreadySolved: boolean;
 };
-
-/**
- * Calculates the XP penalty per hint based on proportional scaling:
- * Math.max(1, Math.round(startingXp * 0.10)) (10% of starting XP, minimum 1 XP).
- */
-export function calculateHintPenalty(startingXp: number): number {
-  return Math.max(1, Math.round(startingXp * 0.1));
-}
-
-/**
- * Calculates available XP for an exercise based on hints used and solution revelation.
- * Floor at 0.
- */
-export function calculateExerciseAvailableXp(
-  startingXp: number,
-  hintsUsed: number,
-  solutionRevealed = false,
-): number {
-  if (solutionRevealed) return 0;
-  const penaltyPerHint = calculateHintPenalty(startingXp);
-  return Math.max(0, startingXp - hintsUsed * penaltyPerHint);
-}

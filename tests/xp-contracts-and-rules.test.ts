@@ -1,47 +1,11 @@
 import { describe, it, expect } from "vite-plus/test";
 import {
-  calculateHintPenalty,
-  calculateExerciseAvailableXp,
   isMeaningfulName,
   ONE_TIME_REWARDS,
   XP_VALUES,
 } from "@/lib/xp/contracts";
 
 describe("Round 3 XP Contracts and Rules", () => {
-  describe("Proportional Hint Penalty (Section B)", () => {
-    it("calculates 10% penalty rounded half-up with minimum 1", () => {
-      expect(calculateHintPenalty(5)).toBe(1); // Math.round(0.5) = 1
-      expect(calculateHintPenalty(10)).toBe(1); // Math.round(1.0) = 1
-      expect(calculateHintPenalty(15)).toBe(2); // Math.round(1.5) = 2
-      expect(calculateHintPenalty(20)).toBe(2); // Math.round(2.0) = 2
-      expect(calculateHintPenalty(25)).toBe(3); // Math.round(2.5) = 3
-    });
-
-    it("calculates exercise available XP with progressive hint deductions", () => {
-      // Easy (5 XP base, penalty 1 XP per hint)
-      expect(calculateExerciseAvailableXp(5, 0, false)).toBe(5);
-      expect(calculateExerciseAvailableXp(5, 1, false)).toBe(4);
-      expect(calculateExerciseAvailableXp(5, 2, false)).toBe(3);
-      expect(calculateExerciseAvailableXp(5, 5, false)).toBe(0);
-      expect(calculateExerciseAvailableXp(5, 10, false)).toBe(0); // floored at 0
-
-      // Hard (15 XP base, penalty 2 XP per hint)
-      expect(calculateExerciseAvailableXp(15, 0, false)).toBe(15);
-      expect(calculateExerciseAvailableXp(15, 1, false)).toBe(13);
-      expect(calculateExerciseAvailableXp(15, 2, false)).toBe(11);
-      expect(calculateExerciseAvailableXp(15, 3, false)).toBe(9);
-
-      // Very Hard (20 XP base, penalty 2 XP per hint)
-      expect(calculateExerciseAvailableXp(20, 0, false)).toBe(20);
-      expect(calculateExerciseAvailableXp(20, 1, false)).toBe(18);
-
-      // Solution revealed awards zero XP unconditionally
-      expect(calculateExerciseAvailableXp(20, 0, true)).toBe(0);
-      expect(calculateExerciseAvailableXp(5, 0, true)).toBe(0);
-      expect(calculateExerciseAvailableXp(15, 1, true)).toBe(0);
-    });
-  });
-
   describe("Meaningful Name Rules (Section A2 / Section 9)", () => {
     it("accepts valid two-part real names", () => {
       expect(isMeaningfulName("Mahadi Hasan")).toBe(true);

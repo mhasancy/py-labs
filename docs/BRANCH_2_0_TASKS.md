@@ -26,6 +26,16 @@ Hosted production and staging have only 0029 pending. `origin/main` (live code) 
 - [x] Fix any gap in a new commit.
 - [x] Run typecheck, lint and the affected tests; record results in TESTING_EVIDENCE.md and a log entry.
 
+## P1 re-audit (same approach as P0, 2026-11-13)
+
+Owner reports this re-audit done (2026-11-14).
+
+- [x] Check every P1 deliverable is present and wired on 2.0 after the P2/P3 merges (registry, `course` field, `COURSES`, helpers, certificate queries, unlock on primary, placement limit, callers).
+- [x] Check P1 security properties: unreleased courses refuse, placement never issues a certificate, unlock checks read primary, verification accepts the legacy id.
+- [x] Check docs describe the current P1 behavior.
+- [x] Fix any gap in a new commit.
+- [x] Run typecheck, the P1 tests and the security/integration suites; record results and a log entry.
+
 ## P2 renderer rewrite (owner request 2026-11-14)
 
 Owner chose to rewrite the lesson renderer from scratch on top of P3 instead of reverting P2 and P3. Same P2 rules: one renderer for every lesson, no answer key, solution, hint or expected output in client props or rendered payloads, reveals only through `revealLessonSecret` after sign-in.
@@ -36,11 +46,20 @@ Owner chose to rewrite the lesson renderer from scratch on top of P3 instead of 
 - [x] Tests: secret-free props for every lesson, reveal paths, page smoke, theme tokens.
 - [x] Run typecheck, lint, test, test:security, test:integration, coverage, docs:validate, build and bundle secret checks.
 - [x] Docs: AGENT_LOG entry, TESTING_EVIDENCE results.
-- [ ] Found, not in scope: e2e `coding practice runs Python ... without mastery XP` expects "Practice complete" but the exercise panel (`src/components/code.tsx`) shows "Checks passed! +7 XP earned!"; the test title and the 7 XP award also disagree with the AGENTS.md rule that practice earns no verified XP. Owner to decide which is right.
+- [x] Found, not in scope (owner decided 2026-11-14: practice earns no XP; make the panel and any award path match, see "Practice gives no XP" below): e2e `coding practice runs Python ... without mastery XP` expects "Practice complete" but the exercise panel (`src/components/code.tsx`) shows "Checks passed! +7 XP earned!"; the test title and the 7 XP award also disagree with the AGENTS.md rule that practice earns no verified XP. Owner to decide which is right.
+
+## Practice gives no XP (owner decision 2026-11-14)
+
+- [x] Trace every exercise/lab/practice XP path: client copy, server action, queries, scoring.
+- [x] Make server practice saves award 0 XP and the exercise panel show no XP reward, hint penalty or "XP earned" copy.
+- [x] Update the coding-practice e2e and unit tests to match (the e2e already expected the no-XP copy; unit tests rewritten).
+- [x] Found: `pnpm lint` failed on vendored `docs/design/mockups/assets/**` and the local `.taste-skill/`; ignore both, fix the one floating promise in `docs/design/mockups/shared/run-it.js`.
+- [x] Run typecheck, lint, test, test:security, test:integration and the lesson e2e; record results and a log entry.
+- [ ] Found, not in scope: 5 desktop e2e tests fail on the clean P2 commit too (`execution-smoothness.spec.ts` x4: output loses its trailing newline, and editor warm-up loads Python on edit, which AGENTS.md now requires; `practice.spec.ts` "a module lab pass is saved": `lesson-completion-panel` missing on a basics lesson). Fix the tests or the renderer in a separate change.
 
 ## Reimplemented, in order
 
-1. [ ] R1 research and directions: redone 2026-11-13 ([R1_REDO_TASKS.md](R1_REDO_TASKS.md)); owner picked Run it; its palette, fonts, `highlight`, default theme and Home budget await approval.
+1. [x] R1 research and directions: redone 2026-11-13 ([R1_REDO_TASKS.md](R1_REDO_TASKS.md)); owner picked Run it and approved its palette, fonts, `highlight`, default theme and Home budget (2026-11-14).
 2. [ ] R2 motion tokens and interaction primitives, in the picked direction's motion language.
 3. [ ] P4 + R3 navigation, Lab rename and shell.
 4. [ ] P6 Lab engine.

@@ -115,7 +115,7 @@ else {
 }
 
 // ---------- three.js: a sea of Python glyphs ----------
-(async () => {
+void (async () => {
   const canvas = $('[data-gl]'); if (!canvas) return;
   let THREE;
   try { THREE = await import('../vendor/three/three.module.min.js'); } catch { return; }

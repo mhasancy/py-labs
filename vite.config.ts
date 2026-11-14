@@ -43,6 +43,8 @@ export default defineConfig({
       ".next/**", "out/**", "build/**", "next-env.d.ts", ".open-next/**", ".wrangler/**",
       "runner/.wrangler/**", "runner/public/**", "public/codemirror/**", "artifacts/**",
       "coverage/**", "release/**", ".kilo/**", "cloudflare-env.d.ts", "script/worker-binding-check.ts",
+      // Vendored design-mockup assets (taste-skill, see its LICENSE) and the local skill checkout.
+      "docs/design/mockups/assets/**", ".taste-skill/**",
     ],
   },
   resolve: {

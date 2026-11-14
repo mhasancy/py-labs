@@ -1,5 +1,22 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-14 practice earns no XP on branch 2.0
+
+Scope: local checks and local desktop Playwright runs. No Cloudflare build, Worker tests, a11y suite, mobile project or hosted checks.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | No errors. |
+| `pnpm lint --max-warnings=0` | Clean, after ignoring vendored `docs/design/mockups/assets/**` and the local `.taste-skill/**` and fixing one floating promise in `docs/design/mockups/shared/run-it.js`. |
+| `pnpm test` | 120 files, 999 tests passed (the hint-penalty and available-XP arithmetic tests were removed with those helpers). |
+| `pnpm test tests/lesson-xp.test.ts` | Passed: a passing practice save, with a forged difficulty, is "solved" with `xp_awarded = 0`, no `exercise` row in `user_xp_events` and unchanged `user_learning_stats.xp`; a replay awards nothing; server-recorded hints are kept; a server-recorded solution reveal keeps the attempt out of "solved". |
+| `pnpm test:security` | 23 files, 314 tests passed. |
+| `pnpm test:integration` | 15 files, 126 tests passed. |
+| `pnpm test:coverage:check` | Passed; 82.69% lines, password module 100% lines. |
+| `pnpm docs:validate` | Passed. |
+| `playwright test --project=desktop tests/e2e/learning.spec.ts tests/e2e/practice.spec.ts tests/e2e/execution-smoothness.spec.ts` | 19 passed, 5 failed. Passed includes "coding practice runs Python and persists self-reported completion without mastery XP", which failed before this change. |
+| Same 5 failing tests on the clean commit `e3a599f` (changes stashed) | All 5 fail there too, so they predate this change: four `execution-smoothness.spec.ts` tests (output trailing newline; Python assets load on editor mount) and `practice.spec.ts` "a module lab pass is saved" (`lesson-completion-panel` not found). |
+
 ## Addendum, 2026-11-14 P2 lesson renderer rewrite on branch 2.0
 
 Scope: local checks, a local `next build` and local Playwright runs. No Cloudflare build, Worker tests, a11y suite or hosted checks.

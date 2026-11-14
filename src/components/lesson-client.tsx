@@ -32,7 +32,6 @@ type Props = {
   signedIn: boolean;
   exercise?: ClientExercise;
   exercisePassed: boolean;
-  exerciseEarnedXp?: number;
   exerciseInitialStatus?: string;
   questions: PublicQuestion[];
   quizBest: { best: number; total: number } | null;
@@ -49,7 +48,6 @@ export function LessonClient({
   signedIn,
   exercise,
   exercisePassed,
-  exerciseEarnedXp,
   exerciseInitialStatus,
   questions,
   quizBest,
@@ -147,9 +145,6 @@ export function LessonClient({
         // editor unmounts. Only the latest save may change this editor's status.
         if (res.ok) {
           markLearningDirty();
-          if (res.data?.earnedXp && res.data.earnedXp > 0) {
-            emitXpToast(res.data.earnedXp, "Practice exercise solved");
-          }
         }
         if (!mounted.current || save !== exerciseSave.current.sequence) return;
         // The card already explains practice and zero assessment XP. Inserting
@@ -188,7 +183,6 @@ export function LessonClient({
             exerciseId={lessonId}
             title={`${lessonTitle} practice`}
             passed={exercisePassed}
-            earnedXp={exerciseEarnedXp}
             initialStatus={exerciseInitialStatus}
             signedIn={signedIn}
             onResult={onExerciseResult}
