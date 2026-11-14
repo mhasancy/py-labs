@@ -1,0 +1,264 @@
+/**
+ * Shapes of the generated curriculum (see script/content/build.mjs). Import
+ * them from "@/content"; this file only keeps the runtime module short.
+ */
+
+/* ---------------------------------------------------------------- course */
+
+/** A course from content/courses.json. Ids are permanent once a certificate is issued. */
+export type Course = {
+  id: string;
+  name: string;
+  badge: string;
+  prerequisite: string | null;
+  /** Unreleased courses serve no assessments and issue no certificates. */
+  released: boolean;
+  /** The original single course; its final keeps the historical target id "all". */
+  legacy: boolean;
+};
+
+export type Module = {
+  id: string;
+  /** Id of the owning course in content/courses.json. */
+  course: string;
+  title: string;
+  blurb: string;
+  lessons: LessonMeta[];
+  practice?: ModulePractice;
+};
+
+export type CourseStats = {
+  modules: number;
+  lessons: number;
+  questions: number;
+  lessonExercises: number;
+  practiceLabs: number;
+  exercises: number;
+  minutes: number;
+  referenceEntries: number;
+  cheatsheetRows: number;
+};
+
+/* ---------------------------------------------------------------- lesson */
+
+/**
+ * List-level lesson data, always in memory. The heavy body (quiz, exercise,
+ * renderer data) loads per lesson through loadLesson(), so a cold start does
+ * not parse the whole course.
+ */
+export type LessonMeta = {
+  id: string;
+  title: string;
+  summary: string;
+  minutes: number;
+  hasExercise: boolean;
+  quizCount: number;
+  /** SHA-256 of JSON.stringify(quiz); lets review code match stored rows without loading the body. */
+  quizRevision: string;
+};
+
+export type LessonBody = {
+  quiz: QuizQuestion[];
+  exercise?: Exercise;
+  practice?: PracticeSet;
+  enriched?: EnrichedContent;
+  extras?: LessonExtras;
+};
+
+export type Lesson = LessonMeta & LessonBody;
+
+export type QuizQuestion = {
+  id: string;
+  q: string;
+  options: string[];
+  answer: number;
+  explain: string;
+  difficulty: "easy" | "medium" | "hard";
+  kind: "concept" | "predict-output" | "spot-the-bug" | "syntax";
+};
+
+/** The lesson's coding exercise. Server-only: the client gets a projection without solution or hints. */
+export type Exercise = {
+  prompt: string;
+  starter: string;
+  solution: string;
+  expectedOutput?: string;
+  hints: string[];
+  tests?: string;
+};
+
+/** A worked example from a real-life situation: scenario, runnable code, output and reasoning. */
+export type WorkedExample = {
+  scenario: string;
+  code: string;
+  output?: string;
+  steps?: string[];
+};
+
+export type LessonReference = {
+  label: string;
+  url: string;
+  note?: string;
+};
+
+/** The optional end-of-lesson support pack: example and further reading. */
+export type PracticeSet = {
+  example?: WorkedExample;
+  references?: LessonReference[];
+};
+
+/** Per-lesson header and end-of-lesson data, authored in content/lesson-extras.json. */
+export type LessonExtras = {
+  /** Short "what you will learn" titles shown in the lesson header. */
+  learn?: string[];
+  /** Web searches to explore after the lesson. */
+  explore?: { query: string; desc: string }[];
+  /** Official documentation pages for the lesson's topic. */
+  docs?: { label: string; url: string }[];
+};
+
+/* ---------------------------------------------------------- module labs */
+
+/**
+ * A module-level coding exercise. Same shape as the lesson exercise, so it runs
+ * through the identical editor and checks, plus an id and display title.
+ */
+export type CodingLab = Exercise & {
+  id: string;
+  title: string;
+};
+
+/** The module-level pack: hands-on labs and topic-matched reading. */
+export type ModulePractice = {
+  labs: CodingLab[];
+  references?: LessonReference[];
+};
+
+/* ------------------------------------------------- lesson renderer data */
+
+export type EnrichedWorkedExample = {
+  title: string;
+  difficulty?: string;
+  problem: string;
+  code: string;
+  output?: string;
+  explanation?: string;
+};
+
+export type EnrichedPitfall = {
+  name: string;
+  buggy_code?: string;
+  error_behavior?: string;
+  why_it_happens?: string;
+  how_to_fix?: string;
+};
+
+export type EnrichedRealWorld = {
+  title: string;
+  industry?: string;
+  company_context?: string;
+  code?: string;
+  output?: string;
+  explanation?: string;
+};
+
+export type EnrichedPracticeTask = {
+  title: string;
+  description?: string;
+  requirements?: string[];
+  starterCode?: string;
+  /** `lesson-secrets.json` path of the model solution; revealed only to signed-in learners. */
+  solutionPath?: string;
+  time?: number;
+};
+
+export type EnrichedFaq = {
+  question: string;
+  answer: string;
+};
+
+export type EnrichedCaseStudy = {
+  scale?: string;
+  architecture_overview?: string;
+  code_pattern?: string;
+  key_takeaways?: string[];
+  company?: string;
+  how_they_use_it?: string;
+};
+
+export type EnrichedGuidedExercise = {
+  title: string;
+  type?: string;
+  difficulty?: string;
+  xp_reward?: number;
+  starter_code?: string;
+  instructions?: string;
+  common_mistakes?: string[];
+  /** Number of hints behind `hintsPath` (a string hint counts as one). */
+  hintCount?: number;
+  /** `lesson-secrets.json` paths; values are revealed only to signed-in learners. */
+  hintsPath?: string;
+  solutionPath?: string;
+  expectedOutputPath?: string;
+};
+
+/** Booster question without its key; answer and explanation are revealed by path. */
+export type EnrichedQuizQuestion = {
+  id: string;
+  q: string;
+  options: string[];
+  difficulty?: string;
+  kind?: string;
+  answerPath: string;
+  explainPath: string;
+};
+
+/** A build-time sanitized HTML section rendered from extra authored lesson fields. */
+export type EnrichedDeepDive = { id: string; title: string; html: string };
+
+export type EnrichedContent = {
+  concept_html: string;
+  syntax_reference?: string;
+  worked_examples: EnrichedWorkedExample[];
+  common_pitfalls: EnrichedPitfall[];
+  real_world_examples: EnrichedRealWorld[];
+  practice_tasks: EnrichedPracticeTask[];
+  key_takeaways: string[];
+  faq: EnrichedFaq[];
+  industry_case_study?: EnrichedCaseStudy | null;
+  guided_exercises?: EnrichedGuidedExercise[];
+  additional_quiz_questions?: EnrichedQuizQuestion[];
+  deep_dive?: EnrichedDeepDive[];
+};
+
+/* ------------------------------------------------- reference and sheets */
+
+export type CheatSheet = {
+  moduleId: string;
+  title: string;
+  intro: string;
+  sections: { heading: string; rows: { code: string; note: string }[] }[];
+};
+
+export type ReferenceEntry = {
+  id: string;
+  name: string;
+  signature: string;
+  summary: string;
+  description: string;
+  params?: { name: string; desc: string }[];
+  returns: string;
+  example: string;
+  output?: string;
+  example2?: string;
+  output2?: string;
+  notes?: string[];
+  related?: string[];
+};
+
+export type ReferenceGroup = {
+  category: string;
+  label: string;
+  blurb: string;
+  entries: ReferenceEntry[];
+};

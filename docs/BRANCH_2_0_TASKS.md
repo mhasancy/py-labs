@@ -48,6 +48,19 @@ Owner chose to rewrite the lesson renderer from scratch on top of P3 instead of 
 - [x] Docs: AGENT_LOG entry, TESTING_EVIDENCE results.
 - [x] Found, not in scope (owner decided 2026-11-14: practice earns no XP; make the panel and any award path match, see "Practice gives no XP" below): e2e `coding practice runs Python ... without mastery XP` expects "Practice complete" but the exercise panel (`src/components/code.tsx`) shows "Checks passed! +7 XP earned!"; the test title and the 7 XP award also disagree with the AGENTS.md rule that practice earns no verified XP. Owner to decide which is right.
 
+## P3 pipeline rewrite (owner request 2026-11-14)
+
+Owner chose to keep the one-source data layout (`content/lessons/<id>.json`, m*.json module metadata) and rewrite the code that reads it from scratch, instead of a re-audit or a revert-and-redo. The generated bundle must stay byte-identical.
+
+- [x] Snapshot every file `pnpm content` generates (hashes) as the baseline.
+- [x] Map the current contract: `script/content.mjs` inputs/outputs, `src/content/index.ts` and `lesson-loaders.ts` exports and their callers.
+- [x] Rewrite `script/content.mjs` from scratch as small, testable steps.
+- [x] Rewrite `src/content/index.ts` from scratch with the same exports, types moved to `src/content/types.ts` (`lesson-loaders.ts` is generated, so it is rewritten by the new build).
+- [x] Prove the regenerated output is byte-identical to the baseline, and add `tests/content-pipeline.test.ts` so any drift fails CI.
+- [x] Run typecheck, lint, test, test:security, test:integration, coverage, docs:validate, build and secret checks.
+- [x] Docs: CONTENT docs if behavior wording changes, AGENT_LOG entry, TESTING_EVIDENCE results.
+- [ ] Found, not in scope: guided exercises still carry `xp_reward` in generated renderer data; no UI reads it, and practice earns no XP (D-19). Drop it from `lesson-body.mjs` and the type in a separate change (changes generated output).
+
 ## Practice gives no XP (owner decision 2026-11-14)
 
 - [x] Trace every exercise/lab/practice XP path: client copy, server action, queries, scoring.

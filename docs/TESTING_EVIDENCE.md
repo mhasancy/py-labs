@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-14 P3 content pipeline rewrite on branch 2.0
+
+Scope: local checks and a local `next build`. No Cloudflare build, Worker tests, Playwright, a11y suite or hosted checks.
+
+| Command | Result |
+|---|---|
+| `node script/content.mjs` on the old pipeline, then `git status --short src/content` | Clean: baseline matches the committed files. |
+| `node script/content.mjs` on the new pipeline, then a raw-byte comparison of all 151 tracked generated files under `src/content` with `git show HEAD:<path>` | 0 mismatches, no extra files in `lessons/` or `lessons-public/`. |
+| `pnpm test tests/content-pipeline.test.ts tests/content-sanitizer.test.ts` | 18 passed. Negative control: appending one space to `src/content/stats.json` made the drift test fail on `stats.json`; restored. |
+| `pnpm typecheck` | No errors. |
+| `pnpm lint --max-warnings=0` | Clean. |
+| `pnpm test` | 121 files, 1012 tests passed. |
+| `pnpm test:security` (now includes `tests/content-pipeline.test.ts`) | 24 files, 326 tests passed. |
+| `pnpm test:integration` | 15 files, 126 tests passed. |
+| `pnpm test:coverage:check` | Passed; statements 79.39%, branches 74.41%. |
+| `pnpm docs:validate` | Passed. |
+| `pnpm build`, then `pnpm verify:client-secrets` | Build passed; 1173 lesson secret strings absent from 64 shipped files. |
+| `pnpm verify` | Passed; 92 client component graphs do not bundle the curriculum or answer bank. |
+
 ## Addendum, 2026-11-14 practice earns no XP on branch 2.0
 
 Scope: local checks and local desktop Playwright runs. No Cloudflare build, Worker tests, a11y suite, mobile project or hosted checks.
