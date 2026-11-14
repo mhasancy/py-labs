@@ -8,8 +8,9 @@ const bundle = [
   readFileSync(new URL("bundle.json", contentDir), "utf8"),
   ...readdirSync(new URL("lessons/", contentDir)).map((file) => readFileSync(new URL(`lessons/${file}`, contentDir), "utf8")),
 ].join("\n");
-// The build (script/content.mjs) is the single place lesson HTML is sanitized.
-const builder = readFileSync(new URL("../script/content.mjs", import.meta.url), "utf8");
+// The build (script/content/html.mjs) is the single place lesson HTML is sanitized.
+const builder = readFileSync(new URL("../script/content/html.mjs", import.meta.url), "utf8");
+const lessonBuilder = readFileSync(new URL("../script/content/lesson-body.mjs", import.meta.url), "utf8");
 
 /** A complete ladder text carries all three tier headings. */
 function isLadderText(text: string): boolean {
@@ -34,8 +35,17 @@ describe("lesson content sanitization", () => {
   });
 
   it("sanitizes at a single build-time choke point without import side effects", () => {
-    expect(builder).toContain("sanitizeLessonHtml");
     expect(builder).toContain("allowVulnerableTags: false");
+    // Lesson HTML reaches the bundle only through html.mjs helpers, never raw marked output.
+    expect(lessonBuilder).not.toMatch(/from "marked"|sanitize-html/);
+  });
+
+  it("strips active content from authored HTML at build time", async () => {
+    const { sanitize, markdownHtml } = await import("../script/content/html.mjs");
+    const html = sanitize('<p onclick="x()">a</p><script>alert(1)</script><a href="javascript:alert(1)">b</a><iframe src="//e"></iframe>');
+    expect(html).toBe("<p>a</p><a>b</a>");
+    expect(markdownHtml("**ok** <img src=x onerror=alert(1)>")).toBe("<p><strong>ok</strong> </p>\n");
+    expect(sanitize("")).toBe("");
   });
 });
 

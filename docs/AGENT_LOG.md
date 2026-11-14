@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-14: P3 content pipeline rewritten from scratch
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
+- **Goal:** Owner asked to reimplement P3 from scratch on 2.0 and chose to keep the one-source data layout and rewrite the code that reads it, over a re-audit or a revert-and-redo.
+- **Files changed:** `script/content.mjs` (now a thin writer), new `script/content/build.mjs` (pure `buildContent()`), `script/content/lesson-body.mjs`, `script/content/html.mjs`; `src/content/index.ts` rewritten, types moved to new `src/content/types.ts`; new `tests/content-pipeline.test.ts` (added to `test:security`), `tests/content-sanitizer.test.ts`; `docs/ARCHITECTURE.md`, `docs/CONTENT_AND_LEARNING_ENGINE.md`, `docs/BRANCH_2_0_TASKS.md`.
+- **Rationale:** The old 469-line script mixed reading, validation, rendering and writing at module level, so nothing could be tested without running it. The build is now a pure function, which lets a test hold the committed output to it byte for byte. Data layout, generated files and `@/content` exports are unchanged, so the P2 renderer and every caller keep working. `script/lesson-public.mjs` (the secret split) was kept as is: it is small, already tested and shared with the verifiers.
+- **Risks:** `lesson-secrets.json` key order now comes from a sorted directory listing instead of the OS listing; identical on Windows and deterministic elsewhere. The drift test makes a forgotten `pnpm content` fail CI.
+- **Rollback:** `git revert` this commit; generated files are unchanged, so no regeneration is needed.
+- **Evidence:** [P3 content pipeline rewrite](TESTING_EVIDENCE.md#addendum-2026-11-14-p3-content-pipeline-rewrite-on-branch-20).
+
 ## 2026-11-14: practice earns no XP
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
