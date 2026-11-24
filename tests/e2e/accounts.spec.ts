@@ -60,21 +60,24 @@ test("a new ID needs only a username, a name and a password", async ({
   await accountTrigger.click();
   const accountMenu = page.getByRole("menu");
   await expect(accountMenu.getByRole("menuitem", { name: "Dashboard", exact: true })).toBeVisible();
-  await expect(accountMenu.getByRole("menuitem", { name: "Account & Profile", exact: true })).toBeVisible();
-  await expect(accountMenu.getByRole("menuitem", { name: "My Drive", exact: true })).toBeVisible();
+  for (const name of ["XP and level", "Certificates", "Account", "Files"]) {
+    await expect(accountMenu.getByRole("menuitem", { name, exact: true })).toBeVisible();
+  }
   await accountMenu.getByRole("menuitem", { name: "Dashboard", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
-  // The desktop primary links collapse into a smaller resource drawer on mobile.
+  // The desktop top level collapses into the mobile menu below lg; signed in,
+  // the menu also carries the profile pages.
   if ((page.viewportSize()?.width ?? 0) >= 1024) {
-    for (const testId of ["link-practice", "link-playground", "link-drive"]) {
+    for (const testId of ["link-courses", "link-lab", "link-quizzes", "link-leaderboard", "link-playground"]) {
       await expect(page.getByTestId(testId)).toBeVisible();
     }
   } else {
     await page.getByTestId("button-menu").click();
     const menu = page.getByTestId("menu-panel");
-    await expect(menu.getByRole("link", { name: "Course", exact: true })).toBeVisible();
-    await expect(menu.getByRole("link", { name: "Quizzes", exact: true })).toBeVisible();
+    for (const name of ["Courses", "Lab", "Quiz", "Files"]) {
+      await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
+    }
   }
 
   await page.goto("/");

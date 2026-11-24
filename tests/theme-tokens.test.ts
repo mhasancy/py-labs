@@ -28,7 +28,7 @@ const hits = (pattern: RegExp, skip?: Set<string>) => files
 /** Values that cannot come from a CSS variable, or belong to someone else's brand. */
 const LITERAL_ALLOWED = new Set([
   "components/google-mark.tsx", // Google brand mark
-  "components/nav.tsx", // WhatsApp brand mark
+  "components/shell/whatsapp-mark.tsx", // WhatsApp brand mark
   "app/global-error.tsx", // renders without the stylesheet; light values inline
   "app/layout.tsx", // <meta name="theme-color">: --background, light and dark
 ]);

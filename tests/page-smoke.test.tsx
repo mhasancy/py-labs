@@ -229,27 +229,116 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
-  describe("/practice", () => {
+  describe("/lab", () => {
     const render = async () => {
-      const { default: PracticePage } = await import("@/app/practice/page");
-      return inspect(await PracticePage());
+      const { default: LabPage } = await import("@/app/lab/page");
+      return inspect(await LabPage());
     };
 
-    it("locks coding practice behind a sign-in card for a guest", async () => {
+    it("locks the Lab behind a sign-in card for a guest", async () => {
       asGuest();
       const tree = await render();
-      expect(tree.text).toContain("Sign in to practise");
-      expect(tree.text).toContain("Coding practice");
+      expect(tree.text).toContain("Sign in to use the Lab");
+      expect(tree.text).toContain("earns no XP");
+      expect(find(tree, "href")).toBeDefined();
+      expect(tree.elements.some((props) => props.href === "/signup?next=/lab")).toBe(true);
     });
 
-    it("shows personal pass counts and no sign-in lock to a signed-in learner", async () => {
+    it("shows personal pass counts and module Lab links to a signed-in learner", async () => {
       const { MODULES, exerciseIdsForModule } = await import("@/content");
       const total = MODULES.flatMap(exerciseIdsForModule).length;
       await asUser(1);
       const tree = await render();
       expect(tree.text).toContain(`0/${total}`);
       expect(tree.text).toContain("You have passed");
-      expect(tree.text).not.toContain("Sign in to practise");
+      expect(tree.text).not.toContain("Sign in to use the Lab");
+      expect(tree.elements.some((props) => props.href === `/lab/module/${MODULES[0].id}`)).toBe(true);
+      expect(tree.elements.some((props) => typeof props.href === "string" && props.href.startsWith("/practice"))).toBe(false);
+    });
+  });
+
+  describe("/lab/module/[moduleId]", () => {
+    const render = async (moduleId: string) => {
+      const { default: ModuleLabPage } = await import("@/app/lab/module/[moduleId]/page");
+      return inspect(await ModuleLabPage({ params: Promise.resolve({ moduleId }) }));
+    };
+
+    it("asks a guest to sign in and returns them to the new path", async () => {
+      asGuest();
+      const tree = await render("basics");
+      expect(tree.text).toContain("Sign in to use this Lab");
+      expect(tree.elements.some((props) => props.href === `/signin?next=${encodeURIComponent("/lab/module/basics")}`)).toBe(true);
+    });
+
+    it("is a 404 for an unknown module", async () => {
+      asGuest();
+      await expect(render("no-such-module")).rejects.toThrow("NOT_FOUND");
+    });
+  });
+
+  describe("/courses", () => {
+    const render = async () => {
+      const { default: CoursesPage } = await import("@/app/courses/page");
+      return inspect(await CoursesPage());
+    };
+
+    it("lists the live course and the three announced courses with their prerequisites", async () => {
+      asGuest();
+      const tree = await render();
+      for (const name of ["PyLabs | Python from scratch", "Python Foundations", "Practical Python", "Python in Depth"]) {
+        expect(tree.text).toContain(name);
+      }
+      const summaries = tree.elements
+        .map((props) => props.summary as { course: { id: string }; availability: string; href?: string } | undefined)
+        .filter((summary): summary is { course: { id: string }; availability: string; href?: string } => Boolean(summary));
+      expect(summaries.map((summary) => [summary.course.id, summary.availability, summary.href])).toEqual([
+        ["python-from-scratch-v1", "open", "/course/python-from-scratch-v1"],
+        ["python-foundations-v1", "coming-soon", undefined],
+        ["practical-python-v1", "coming-soon", undefined],
+        ["python-in-depth-v1", "coming-soon", undefined],
+      ]);
+    });
+  });
+
+  describe("/course/[courseId]", () => {
+    const render = async (courseId: string) => {
+      const { default: CoursePage } = await import("@/app/course/[courseId]/page");
+      return inspect(await CoursePage({ params: Promise.resolve({ courseId }) }));
+    };
+
+    it("shows the legacy course's modules, Labs and final exam to a guest", async () => {
+      const { courseModules } = await import("@/content");
+      asGuest();
+      const tree = await render("python-from-scratch-v1");
+      expect(tree.text).toContain("PyLabs | Python from scratch");
+      expect(tree.text).toContain("Sign in to track");
+      for (const courseModule of courseModules("python-from-scratch-v1")) {
+        expect(tree.elements.some((props) => props.href === `/lab/module/${courseModule.id}`)).toBe(true);
+      }
+      expect(tree.elements.some((props) => props.href === "/exam/final")).toBe(true);
+      const crumbs = tree.elements.find((props) => Array.isArray(props.items))?.items as { href?: string }[];
+      expect(crumbs[0].href).toBe("/courses");
+    });
+
+    it("shows progress and an in-progress certificate state to a signed-in learner", async () => {
+      await asUser(1);
+      const tree = await render("python-from-scratch-v1");
+      expect(tree.text).toContain("Your progress");
+      expect(tree.text).toContain("In progress");
+    });
+
+    it.each(["python-foundations-v1", "practical-python-v1", "python-in-depth-v1", "no-such-course"])(
+      "is a 404 for the unreleased or unknown id %s",
+      async (courseId) => {
+        asGuest();
+        await expect(render(courseId)).rejects.toThrow("NOT_FOUND");
+      },
+    );
+
+    it("prebuilds only released course ids", async () => {
+      const page = await import("@/app/course/[courseId]/page");
+      expect(page.dynamicParams).toBe(false);
+      expect(page.generateStaticParams()).toEqual([{ courseId: "python-from-scratch-v1" }]);
     });
   });
 

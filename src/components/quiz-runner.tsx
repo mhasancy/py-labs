@@ -146,7 +146,7 @@ export function QuizRunner({
       ? "This module exam is locked. You must complete all lessons, lesson quizzes, and coding practice in this module before taking the exam."
       : "This final exam is locked. You must complete all modules, quizzes, coding practice, and module exams before taking the final exam.";
 
-    const defaultHref = lockedActionHref ?? lessonUrl ?? (scope === "lesson" ? lessonHref(targetId) : scope === "module" ? `/module/${targetId}` : "/course");
+    const defaultHref = lockedActionHref ?? lessonUrl ?? (scope === "lesson" ? lessonHref(targetId) : scope === "module" ? `/module/${targetId}` : "/courses");
     const defaultLabel = lockedActionLabel ?? (scope === "lesson" ? "Go to lesson" : scope === "module" ? "Go to module" : "Go to course");
 
     return (

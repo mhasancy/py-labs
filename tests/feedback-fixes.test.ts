@@ -8,7 +8,7 @@ import path from "node:path";
 describe("feedback fixes regression test suite", () => {
   it("verifies header is fixed with layout spacer (#23, item 1)", () => {
     const file = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/nav.tsx"),
+      path.resolve(__dirname, "../src/components/shell/site-header.tsx"),
       "utf-8",
     );
     // Accessibility targets/labels may be added without changing fixed positioning.
@@ -112,14 +112,15 @@ describe("feedback fixes regression test suite", () => {
     expect(file).not.toContain('<Link\n        href="/forgot"');
   });
 
-  it("verifies nav icons are distinct and course has an icon (#34)", () => {
-    const file = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/nav.tsx"),
-      "utf-8",
-    );
-    expect(file).toContain('LINK_COURSE: NavLinkItem = { href: "/course", label: "Course", icon: GraduationCap }');
-    expect(file).toContain('LINK_ACHIEVEMENTS: NavLinkItem = { href: "/achievements", label: "Achievements", icon: Medal }');
-    expect(file).toContain('LINK_LEADERBOARD: NavLinkItem = { href: "/leaderboard", label: "Leaderboard", icon: Trophy }');
+  it("verifies nav icons are distinct and courses have an icon (#34)", async () => {
+    const items = await import("../src/components/shell/nav-items");
+    const all = [...items.PRIMARY_NAV, ...items.MORE_NAV, ...items.PROFILE_NAV, ...items.PROFILE_EXTRA_NAV, items.ADMIN_NAV, items.DOCS_NAV];
+    expect(new Set(all.map((item) => item.icon)).size).toBe(all.length);
+    expect(items.PRIMARY_NAV[0]).toMatchObject({ href: "/courses", label: "Courses", icon: "courses" });
+    const icons = fs.readFileSync(path.resolve(__dirname, "../src/components/shell/nav-icon.tsx"), "utf-8");
+    expect(icons).toContain("courses: GraduationCap,");
+    expect(icons).toContain("achievements: Medal,");
+    expect(icons).toContain("leaderboard: Trophy,");
   });
 
   it("verifies globals.css does not use background-attachment: fixed or SVG feTurbulence (#21)", () => {
@@ -195,19 +196,14 @@ describe("feedback fixes regression test suite", () => {
     expect(searchPageFile).not.toContain("dark:text-zinc");
   });
 
-  it("verifies user dropdown menu items have consistent icon and text colors", () => {
-    const dropdownFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/user-nav-dropdown.tsx"),
+  it("verifies profile menu items share one icon colour rule", () => {
+    const menus = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/shell/menus.tsx"),
       "utf-8",
     );
-    // All items should have text-muted-foreground on their icons (no ad-hoc text-primary-text on Dashboard or Certificate)
-    expect(dropdownFile).not.toContain('<LayoutDashboard size={15} className="text-primary-text"');
-    expect(dropdownFile).not.toContain('<Award size={15} className="text-primary-text"');
-    expect(dropdownFile).toContain('<LayoutDashboard size={15} className="text-muted-foreground shrink-0"');
-    expect(dropdownFile).toContain('<Award size={15} className="text-muted-foreground shrink-0"');
-    expect(dropdownFile).toContain('<UserRound size={15} className="text-muted-foreground shrink-0"');
-    expect(dropdownFile).toContain('<HardDrive size={15} className="text-muted-foreground shrink-0"');
-    expect(dropdownFile).toContain('<Trophy size={15} className="text-muted-foreground shrink-0"');
-    expect(dropdownFile).toContain('<Shield size={15} className="text-muted-foreground shrink-0"');
+    // Every menu row renders its icon through MenuLink: the current page's icon
+    // is primary, every other one muted. No per-item ad-hoc colours.
+    expect(menus).toContain('active ? "text-primary-text" : "text-muted-foreground"');
+    expect(menus).not.toMatch(/<(LayoutDashboard|Award|UserRound|HardDrive|Trophy|Shield)/);
   });
 });

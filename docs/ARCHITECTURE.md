@@ -39,8 +39,8 @@ Each page decides access itself with `currentUser`, `requireUser` or `requireAdm
 
 | Area | Pages | Access |
 | --- | --- | --- |
-| Course | `/`, `/course`, `/module/[id]`, `/lesson/[id]`, `/quiz/[lessonId]`, `/quizzes` | Public. Progress and verified attempts only for a signed-in learner. |
-| Practice and exams | `/practice`, `/practice/[moduleId]`, `/exam/module/[id]`, `/exam/final` | Pages are public; guests see exercises and exams behind a sign-in lock. |
+| Course | `/`, `/courses`, `/course/[courseId]`, `/module/[id]`, `/lesson/[id]`, `/quiz/[lessonId]`, `/quizzes` | Public. Progress and verified attempts only for a signed-in learner. Only released course ids have a course page (`dynamicParams = false`); `/course` is a temporary redirect to the live course in `next.config.ts`. |
+| Lab and exams | `/lab`, `/lab/module/[moduleId]`, `/exam/module/[id]`, `/exam/final` | Pages are public; guests see Lab tasks and exams behind a sign-in lock. `/practice` and `/practice/[moduleId]` are permanent redirects to the Lab. |
 | Tools and reference | `/playground`, `/flashcards`, `/cheatsheets`, `/cheatsheet/[id]`, `/reference`, `/reference/[category]`, `/reference/[category]/[id]`, `/docs`, `/search` | Public. |
 | Progress displays | `/leaderboard`, `/achievements`, `/xp`, `/notifications` | Public pages; the learner's own data only when signed in. |
 | Certificate lookup | `/certificate/verify`, `/certificate/verify/[id]` | Public. |
@@ -158,6 +158,8 @@ See the [observability runbook](OBSERVABILITY_RUNBOOK.md) and [observability imp
 ## UI kit
 
 `src/components/ui.tsx` is the app's UI vocabulary and the adapter in front of the shadcn/ui primitives copied into `src/components/ui/` (`components.json`). It wraps `Button`, `ButtonLink`, `Card`, `Badge`, `Input`, `Select` and `Label`, translating the app's semantic props (`<Badge tone="good">`, `<Button variant="danger">`) to shadcn variants and token classes in one place, and keeps `Progress`, `Field`, `PageHeader`, `Stat` and `EmptyState` hand-written. The adapter covers those names only: dialogs, dropdown menus, popovers, tooltips, toasts and skeletons are imported from `src/components/ui/` directly by components and route `loading.tsx` files.
+
+The site shell (R3) lives in `src/components/shell/`: `nav-items.ts` is the one list of destinations (top level, More, profile), rendered by the server `SiteHeader` and `SiteFooter` with small client islands for the current-section marking, the menus, the mobile menu and the footer's "Pause motion" control. `src/app/template.tsx` adds the CSS-only page transition. See [DESIGN_SYSTEM.md, Shell](DESIGN_SYSTEM.md#shell).
 
 Color tokens are CSS custom properties in `src/app/globals.css`, under `:root` for light and `.dark` for dark, exposed to Tailwind through `@theme inline`. Tokens, the kit's props, the effects catalog and the screenshot check for style changes are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
 

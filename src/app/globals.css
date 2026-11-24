@@ -224,6 +224,7 @@
 }
 
 html[data-motion="off"] {
+  scroll-behavior: auto;
   --motion-press: 0ms;
   --motion-quick: 0ms;
   --motion-base: 0ms;
@@ -309,6 +310,60 @@ html[data-motion="off"] *::after {
 [data-reveal="pending"] {
   opacity: 0;
   translate: 0 var(--motion-rise);
+}
+
+/* ---- R3 shell (docs/DESIGN_SYSTEM.md, Shell) ---------------------------- */
+
+/* The one content edge: header, main and footer share it, so every page's
+   left and right edges line up with the navigation. */
+@utility shell-container {
+  width: 100%;
+  max-width: var(--container-7xl);
+  margin-inline: auto;
+  padding-inline: calc(var(--spacing) * 4);
+  @media (width >= 40rem) {
+    padding-inline: calc(var(--spacing) * 6);
+  }
+}
+
+/* Header links: an underline that draws in from the left on hover and stays
+   under the current section. Lands at once when motion rests. */
+@utility shell-link {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--spacing) * 2.5);
+    right: calc(var(--spacing) * 2.5);
+    bottom: calc(var(--spacing) * 1);
+    height: 2px;
+    border-radius: 9999px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    transition: transform var(--motion-base) var(--ease-settle);
+  }
+  &:hover::after,
+  &[aria-current="page"]::after,
+  &[data-active="true"]::after {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+}
+
+/* Page change: the page rises a little into place (src/app/template.tsx).
+   No fill mode, so nothing (no transform, no stacking context) remains on the
+   wrapper afterwards; fixed elements inside a page keep the viewport. With
+   reduced or paused motion the duration is zero and the page is simply there.
+   Opacity never starts at 0, so the first paint still counts for LCP. */
+@keyframes page-enter {
+  from {
+    opacity: 0.4;
+    translate: 0 calc(var(--motion-rise) / 2);
+  }
+}
+.page-enter {
+  animation: page-enter var(--motion-base) var(--ease-settle);
 }
 
 @theme inline {
@@ -992,21 +1047,6 @@ html[data-motion="off"] *::after {
   }
 }
 
-.nav-gradient-line::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    oklch(from var(--primary) l c h / 50%) 50%,
-    transparent 100%
-  );
-}
-
 /* ---- Nav hide on scroll -------------------------------------------------
    The header is fixed, so it can slide out of the reading path while a learner
    scrolls down and come back on the first upward scroll. The client island
@@ -1032,6 +1072,13 @@ html[data-motion="off"] *::after {
   }
 }
 
+/* Paused motion (footer control, html[data-motion="off"]) rests the same way. */
+html[data-motion="off"] .nav-scroll-hide,
+html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
+  transition: none;
+  transform: none;
+}
+
 /* ---- Logo hover glow --------------------------------------------------- */
 
 .logo-glow {
@@ -1040,27 +1087,6 @@ html[data-motion="off"] *::after {
 
 .logo-glow:hover {
   filter: drop-shadow(0 0 8px oklch(from var(--primary) l c h / 50%));
-}
-
-/* ---- Footer enhancements ----------------------------------------------- */
-
-.footer-gradient-top {
-  position: relative;
-}
-
-.footer-gradient-top::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    oklch(from var(--primary) l c h / 40%) 50%,
-    transparent 100%
-  );
 }
 
 /* ---- Earned badge glow ------------------------------------------------- */

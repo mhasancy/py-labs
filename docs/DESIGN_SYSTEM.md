@@ -145,7 +145,8 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `float-up` (+ `-1…-9` delays), `slide-up` (+ `-1…-5`), `pop-in`, `stagger-grid` | Entrance animations |
 | `pulse-ring`, `gradient-border-spin`, `gradient-border-animated` | Call-to-action emphasis |
 | `progress-shimmer`, `row-sweep`, `heatmap-pop`, `earned-badge-glow` | Data displays |
-| `nav-scroll-hide`, `nav-gradient-line`, `logo-glow`, `footer-gradient-top` | Header and footer |
+| `nav-scroll-hide`, `logo-glow`, `shell-link`, `shell-container` | Header and footer (see Shell) |
+| `page-enter` | Page change rise (`src/app/template.tsx`) |
 | `flashcard-surface`, `flashcard-perspective`, `flashcard-face-in` | Flashcard flip |
 | `terminal-window`, `terminal-titlebar`, `terminal-cursor` | Home-page terminal and the heading cursor |
 | `page-center` | Vertically centered sparse pages (sign-in, errors) |
@@ -170,7 +171,7 @@ Run it motion is crisp and quick: presses and state changes are short, things ar
 
 In Tailwind write `duration-(--motion-quick) ease-crisp`. `src/components/motion/tokens.ts` mirrors the values for Motion React; `tests/motion-primitives.test.tsx` keeps them equal.
 
-**Rest state.** Under `prefers-reduced-motion: reduce`, and when the page sets `<html data-motion="off">` (the shell's "Pause motion" control, R3), every motion token collapses to zero, so each effect lands in its end state at once and every interaction still works. Pointer effects run only on a fine pointer that can hover. The server HTML always holds the final content.
+**Rest state.** Under `prefers-reduced-motion: reduce`, and when the page sets `<html data-motion="off">` (the footer's "Pause motion" control, see Shell), every motion token collapses to zero, so each effect lands in its end state at once and every interaction still works. Pointer effects run only on a fine pointer that can hover. The server HTML always holds the final content.
 
 **Primitives** (`src/components/motion`, `motion` 14.13.0 for the two that animate transforms):
 
@@ -186,6 +187,17 @@ In Tailwind write `duration-(--motion-quick) ease-crisp`. `src/components/motion
 | `Magnetic` | Wraps a control so it leans toward a fine pointer and springs back | Motion `m` and springs, plus the features chunk |
 
 `CheckDraw` and `Magnetic` load Motion's DOM animation features (about 29 KB gzip) as one shared chunk the first time a page shows one; pages without them load none. GSAP, Lenis and the WebGL hero are Home-only (R4) and never part of the app shell.
+
+## Shell
+
+The R3 shell, in the Run it direction (`src/components/shell/`).
+
+- **One list of places.** `nav-items.ts` holds every destination as plain data (the icon is a name, mapped in `nav-icon.tsx`), so the server header can pass items to client islands. Top level: Courses, Lab, Quiz, Leaderboard, Playground. "More": Reference, Cheat sheets, Review, Flashcards. Profile: Dashboard, XP and level, Certificates, Account, Files, then Achievements, Bookmarks and (for the administrator) Admin console.
+- **Header.** `SiteHeader` is a server component on a frosted bar (`nav-glass`) that hides while reading (`nav-scroll-hide`). Top-level links are text with a drawn underline (`shell-link`); the current section gets `aria-current="page"` and keeps the underline. Below `lg` the top level and More move into the mobile menu (a native `details`), which also carries the profile pages when signed in. Search is a field at `md` and from `xl`, an icon at `lg`. "Start free" is a pill with `press`.
+- **Footer.** `SiteFooter` (Run it footer-dark): wordmark and one line, the top-level sections, Docs and certificate lookup, then a legal row with the version, "Pause motion" and the maker link.
+- **Pause motion.** A button with a constant label and `aria-pressed`. It sets `<html data-motion="off">` and a `pylabs_motion=off` cookie; the root layout reads the cookie, so the first byte already rests and no inline script is needed. Paused, every motion token is zero, the header stops hiding, smooth scrolling stops, and Motion React lands on end states.
+- **Layout grid.** `shell-container` is the one content edge (80rem, 1rem side padding, 1.5rem from `sm`) shared by header, main and footer.
+- **Page transition.** `src/app/template.tsx` wraps each page in `page-enter`: a short rise from 40% opacity with the motion tokens, no fill mode (nothing is left on the wrapper, so `position: fixed` inside a page keeps the viewport) and never from zero opacity (first paint still counts for LCP). Reduced or paused motion makes it instant. The template remounts per top-level section, so moving between two lessons does not replay it.
 
 ## Accessibility baseline
 
@@ -210,4 +222,3 @@ Baselines live in `.visual-baseline/` (not committed): they depend on the machin
 - Hand-coloured code inside lesson views still uses family colours, not `text-syn-*`.
 - Existing pages use type, spacing, radius and shadow values outside the documented scales (for example `rounded-3xl`, spacing step 3.5, `font-extrabold`). Merging them moves pixels and needs a screenshot pass.
 - On a 412px phone (Pixel 7 emulation) five pages are wider than the screen: dashboard 675px, quizzes 618px, practice 552px, lessons 509px, admin files 419px. `overflow-x: clip` on `html` hides the sideways scroll, so the extra width is cut off. Found by the first screenshot run; fixing it changes the layout, so it needs owner approval.
-- The header spacer in `src/components/nav.tsx` lost its `nav-spacer` class in an earlier change, so at a non-default text size (A−/A+) the spacer scales while the header does not, and content starts a few pixels too high or low. Restoring the class is identical at 100% and fixes other sizes; it needs owner approval because it changes layout at those sizes.

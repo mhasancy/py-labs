@@ -24,6 +24,7 @@ import { emitXpToast } from "@/components/xp-toast";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import type { PublicQuestion } from "@/lib/assessment-contract";
 import { lessonCompletionXp } from "@/lib/xp/contracts";
+import { labModuleHref } from "@/lib/course-url";
 
 type Props = {
   lessonId: string;
@@ -189,12 +190,12 @@ export function LessonClient({
           />
           <div className="mt-3 flex justify-end">
             <ButtonLink
-              href={`/practice/${moduleId}`}
+              href={labModuleHref(moduleId)}
               variant="outline"
               size="sm"
               className="border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle"
             >
-              <Code2 size={15} /> More coding practice
+              <Code2 size={15} /> More in the module Lab
             </ButtonLink>
           </div>
         </section>

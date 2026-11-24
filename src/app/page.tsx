@@ -1,21 +1,23 @@
-import Link from "next/link";
 import {
   ArrowRight,
-  Code2,
+  FlaskConical,
   Library,
   ListChecks,
   Play,
   Terminal,
   Trophy,
 } from "lucide-react";
-import { Badge, ButtonLink, Card, Progress } from "@/components/ui";
+import { ButtonLink, Card, Progress } from "@/components/ui";
 import { Logo } from "@/components/logo";
 import { SignupBenefits } from "@/components/signup-benefits";
 import { CreateIdBenefitsLink } from "@/components/create-id-benefits-link";
 import { GlyphField } from "@/components/glyph-field";
 import { TerminalTyping } from "@/components/terminal-typing";
 import { TypewriterHeading } from "@/components/typewriter-heading";
-import { MODULES, STATS, LESSONS } from "@/content";
+import { STATS, LESSONS } from "@/content";
+import { CourseCard } from "@/components/course-card";
+import { courseCatalog } from "@/lib/course-catalog";
+import { COURSES_PATH, LAB_PATH } from "@/lib/course-url";
 import { lessonHref } from "@/lib/lesson-url";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
@@ -25,7 +27,7 @@ const HIGHLIGHTS = [
   {
     icon: Play,
     title: "Real Python, in the tab",
-    body: "Every example, exercise and the playground runs on CPython 3.14 compiled to WebAssembly. No install. Examples and the playground need no account; coding practice needs a free ID.",
+    body: "Every example, exercise and the playground runs on CPython 3.14 compiled to WebAssembly. No install. Examples and the playground need no account; the Lab needs a free ID.",
   },
   {
     icon: ListChecks,
@@ -54,6 +56,7 @@ export default async function HomePage() {
   const nextUp = user
     ? (LESSONS.find((lesson) => !progress.lessons[lesson.id]?.completed) ?? LESSONS[0])
     : LESSONS[0];
+  const catalog = courseCatalog(progress);
   const pct = completed > 0 ? Math.round((completed / LESSONS.length) * 100) : 0;
 
   return (
@@ -165,57 +168,26 @@ export default async function HomePage() {
         ))}
       </section>
 
-      {/* ── The course modules ── */}
-      <section>
-        <div className="flex flex-wrap items-end justify-between gap-3 slide-up">
+      {/* ── Courses first: the live course, then the announced ones ── */}
+      <section aria-labelledby="home-courses">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-extrabold gradient-heading">The Course Syllabus</h2>
+            <h2 id="home-courses" className="text-2xl font-bold tracking-tight">Courses</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Work through it in order, or jump to whatever you need.
+              Start with the open course. The new courses open in order, each after the one before it.
             </p>
           </div>
-          <ButtonLink href="/course" variant="outline" size="sm">
-            Full outline <ArrowRight size={15} />
+          <ButtonLink href={COURSES_PATH} variant="outline" size="sm" data-testid="link-home-courses">
+            All courses <ArrowRight size={15} />
           </ButtonLink>
         </div>
-
-        <ol className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3 stagger-grid">
-          {MODULES.map((courseModule, index) => {
-            const doneCount = user
-              ? courseModule.lessons.filter(
-                  (lesson) => progress.lessons[lesson.id]?.completed,
-                ).length
-              : 0;
-            return (
-              <li key={courseModule.id}>
-                <Link
-                  href={`/module/${courseModule.id}`}
-                  className="block h-full"
-                >
-                  <Card className="hover-lift card-glow-top flex h-full flex-col justify-between space-y-0 p-5 sm:p-6 border-border hover:border-primary-border">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <Badge tone="primary">Module {index + 1}</Badge>
-                        <span className="text-xs text-muted-foreground tabular-nums font-medium">
-                          {doneCount}/{courseModule.lessons.length} lessons
-                        </span>
-                      </div>
-                      <h3 className="font-bold text-base text-foreground">{courseModule.title}</h3>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
-                        {courseModule.blurb}
-                      </p>
-                    </div>
-                    <Progress
-                      className="mt-5 progress-shimmer"
-                      value={(doneCount / courseModule.lessons.length) * 100}
-                      label={`${courseModule.title} progress`}
-                    />
-                  </Card>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+        <ul className="mt-5 grid gap-4 md:grid-cols-2" aria-label="Courses">
+          {catalog.map((summary) => (
+            <li key={summary.course.id}>
+              <CourseCard summary={summary} signedIn={Boolean(user)} headingLevel="h3" />
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Signed-out visitors only: once you have an ID, the pitch is noise. */}
@@ -256,17 +228,17 @@ export default async function HomePage() {
         <div>
           <h2 className="text-xl font-extrabold gradient-heading">Ready to be tested?</h2>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground leading-relaxed">
-            Quizzes are front and center, featuring {STATS.questions}{" "}
-            questions across lesson checks, six module exams and a {30}-question
-            final drawn from the whole bank.
+            {STATS.questions} quiz questions across lesson checks, module exams
+            and a {30}-question final drawn from the whole bank. The Lab has a
+            coding task for every lesson.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ButtonLink href="/practice" variant="outline">
-            <Code2 size={16} className="text-primary-text" /> Coding practice
+          <ButtonLink href={LAB_PATH} variant="outline" data-testid="link-home-lab">
+            <FlaskConical size={16} className="text-primary-text" /> Open the Lab
           </ButtonLink>
-          <ButtonLink href="/quizzes" variant="outline">
-            Browse quizzes
+          <ButtonLink href="/quizzes" variant="outline" data-testid="link-home-quizzes">
+            <ListChecks size={16} className="text-primary-text" /> Browse quizzes
           </ButtonLink>
           <ButtonLink href="/exam/final" className="bg-primary text-primary-foreground font-semibold hover:opacity-90 shadow-md shadow-primary-border">Final exam</ButtonLink>
         </div>

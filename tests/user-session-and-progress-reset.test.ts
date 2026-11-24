@@ -56,9 +56,9 @@ describe("User session persistence, progress reset, and bonus XP", () => {
     expect(userAfterMonth?.id).toBe(userId);
   });
 
-  it("verifies nav.tsx and lesson page have removed extra FontSizeControl components", () => {
+  it("verifies the site header and lesson page have removed extra FontSizeControl components", () => {
     const navFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/nav.tsx"),
+      path.resolve(__dirname, "../src/components/shell/site-header.tsx"),
       "utf-8",
     );
     expect(navFile).not.toContain('<FontSizeControl variant="nav"');

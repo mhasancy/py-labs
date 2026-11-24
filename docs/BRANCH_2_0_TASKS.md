@@ -61,6 +61,23 @@ Owner chose to keep the one-source data layout (`content/lessons/<id>.json`, m*.
 - [x] Docs: CONTENT docs if behavior wording changes, AGENT_LOG entry, TESTING_EVIDENCE results.
 - [ ] Found, not in scope: guided exercises still carry `xp_reward` in generated renderer data; no UI reads it, and practice earns no XP (D-19). Drop it from `lesson-body.mjs` and the type in a separate change (changes generated output).
 
+## P4 + R3 navigation, Lab rename and shell, redo (owner request 2026-11-24)
+
+Rebuilt from scratch on 2.0 together, in the Run it direction. The 2026-11-14 attempt (uncommitted; its gates never all passed) is kept only as `git stash` "P4+R3 attempt 1 (2026-11-14), replaced by from-scratch redo 2026-11-24" and is not reused. Scope keeps the owner decisions of 2026-11-07: the legacy course is live and the three new courses show locked "Coming soon" cards with their prerequisite; `/course/<unreleased id>` is 404 and `/course` redirects to the legacy course; nav top level Courses, Lab, Quiz, Leaderboard, Playground, a "More" menu (Reference, Cheat sheets, Review, Flashcards) and a profile menu (Dashboard, XP, Certificates, Account, Files); Home and the module page get P4 content changes only, their visual rebuild stays in R4.
+
+- [x] Survey nav, footer, layout, `/practice`, `/course`, Home, module page, sitemap, redirects, revalidated paths and the tests that name them.
+- [x] Routes: `/practice` to `/lab`, `/practice/[moduleId]` to `/lab/module/[moduleId]`, permanent redirects for the old paths; internal links, revalidated paths, sitemap.
+- [x] UI copy: Practice becomes Lab (labels only; code identifiers and stored exercise ids unchanged).
+- [x] `/courses` course picker and `/course/[courseId]` course page (modules, progress, final exam and certificate state); `/course` redirect; unreleased ids 404.
+- [x] Home: course-first cards and Lab and Quiz links (content only).
+- [x] Module page: course breadcrumb, Lab wording and links (content only).
+- [x] R3 shell in Run it: nav (top level, More and profile menus, mobile menu), footer with the "Pause motion" control (`data-motion`), layout grid, page transition with the reduced-motion rest state.
+- [x] Tests: redirects, link integrity, page smoke for new routes, nav items and menus, pause-motion control; update existing unit, e2e and visual paths.
+- [x] Docs: THREE_COURSE_PLAN P4 tick, REDESIGN_PLAN R3 tick, DESIGN_SYSTEM shell notes, AGENT_LOG, TESTING_EVIDENCE.
+- [x] Gates: typecheck, lint, test, test:security, test:integration, coverage, docs:validate, build, verify, a11y, affected e2e.
+- [ ] Found, not in scope: `embedding.spec.ts` (3 tests) fails because the test page's CSP `frame-src` allows only the runner origin, so the app cannot be framed from itself; CSP and middleware are unchanged here. Fix the test or the policy in a separate change.
+- [ ] Found, not in scope: `pnpm scan:secrets` needs `python script/install-security-tools.py` on this machine; `pnpm test:visual` baselines need re-recording; no page was checked by eye.
+
 ## R2 foundations, Run it (owner request 2026-11-14)
 
 Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion React (`motion`, LazyMotion) for app primitives, GSAP and Lenis stay Home-only for R4; `highlight` becomes warm amber. Dark stays the default theme. Built from scratch; the earlier Direction A R2 (`46db0e7`) is not reused.
@@ -91,7 +108,7 @@ Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion R
 
 1. [x] R1 research and directions: redone 2026-11-13 ([R1_REDO_TASKS.md](R1_REDO_TASKS.md)); owner picked Run it and approved its palette, fonts, `highlight`, default theme and Home budget (2026-11-14).
 2. [x] R2 motion tokens and interaction primitives, in the picked direction's motion language (with the Run it palette and fonts, 2026-11-14).
-3. [ ] P4 + R3 navigation, Lab rename and shell.
+3. [x] P4 + R3 navigation, Lab rename and shell (redone from scratch 2026-11-24).
 4. [ ] P6 Lab engine.
 5. [ ] P7 quiz kinds.
 6. [ ] X1 XP ledger and authority (the migration after 0029).

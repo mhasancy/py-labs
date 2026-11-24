@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ui";
 import { FINAL_EXAM_SIZE, MODULES, allQuestions, exerciseIdsForModule, sampleQuestions } from "@/content";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
+import { DEFAULT_COURSE_PATH } from "@/lib/course-catalog";
 
 export const metadata: Metadata = {
   title: "Final exam",
@@ -20,8 +21,8 @@ export default async function FinalExamPage() {
 
   let locked = false;
   let lockedReason = "";
-  let lockedActionHref = "/course";
-  let lockedActionLabel = "View course curriculum";
+  let lockedActionHref = DEFAULT_COURSE_PATH;
+  let lockedActionLabel = "Open the course";
 
   if (!user) {
     locked = true;

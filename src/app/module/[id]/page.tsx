@@ -5,7 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  Code2,
+  FlaskConical,
   Clock3,
   FileText,
   GraduationCap,
@@ -37,6 +37,8 @@ import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientLab } from "@/lib/exercise-projection";
 import { LAB_LOCKED_MESSAGE, modulePracticeLock } from "@/lib/practice-lock";
+import { courseOfModule } from "@/lib/course-catalog";
+import { COURSES_PATH, courseHref, labModuleHref } from "@/lib/course-url";
 
 export function generateStaticParams() {
   return MODULES.map((courseModule) => ({ id: courseModule.id }));
@@ -62,6 +64,7 @@ export default async function ModulePage({
   const courseModule = getModule(id);
   if (!courseModule) notFound();
 
+  const course = courseOfModule(courseModule);
   const user = await currentUser();
   const index = MODULES.findIndex((item) => item.id === courseModule.id);
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
@@ -96,7 +99,8 @@ export default async function ModulePage({
     <div className="mx-auto max-w-5xl space-y-6">
       <Crumbs
         items={[
-          { label: "Course", href: "/course" },
+          { label: "Courses", href: COURSES_PATH },
+          { label: course.name, href: courseHref(course.id) },
           { label: courseModule.title },
         ]}
       />
@@ -107,10 +111,10 @@ export default async function ModulePage({
         actions={
           <>
             <ButtonLink
-              href={`/practice/${courseModule.id}`}
-              data-testid="button-practice"
+              href={labModuleHref(courseModule.id)}
+              data-testid="button-lab"
             >
-              <Code2 size={16} /> Coding practice
+              <FlaskConical size={16} /> Module Lab
             </ButtonLink>
             <ButtonLink
               href={`/exam/module/${courseModule.id}`}
@@ -224,12 +228,12 @@ export default async function ModulePage({
       {courseModule.practice?.labs.length && user && practiceLock.locked ? (
         <Card id="coding-practice" className="space-y-3 border-warning-border bg-warning-subtle" data-testid="labs-locked">
           <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <Lock size={18} className="text-warning-text" aria-hidden="true" /> Coding practice locked
+            <Lock size={18} className="text-warning-text" aria-hidden="true" /> Lab locked
           </h2>
           <p className="text-sm text-muted-foreground">
             {LAB_LOCKED_MESSAGE} ({courseModule.lessons.length - practiceLock.incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - practiceLock.incompleteQuizzes.length}/{courseModule.lessons.length} quizzes complete)
           </p>
-          <ButtonLink href={`/practice/${courseModule.id}`} variant="outline" size="sm">
+          <ButtonLink href={labModuleHref(courseModule.id)} variant="outline" size="sm">
             See what is left <ArrowRight size={15} />
           </ButtonLink>
         </Card>

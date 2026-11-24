@@ -8,7 +8,7 @@ const users = Number(values.users), seconds = Number(values.seconds);
 if (!Number.isInteger(users) || users < 1 || users > 10000 || !Number.isInteger(seconds) || seconds < 1 || seconds > 3600) throw new Error("users 1–10000; seconds 1–3600");
 const credentials = process.env.LOAD_SESSION_FILE ? JSON.parse(readFileSync(process.env.LOAD_SESSION_FILE, "utf8")) : [];
 if (credentials.length && credentials.length < users) throw new Error("Supply a distinct synthetic session cookie per virtual learner");
-const paths = credentials.length ? ["/dashboard", "/course", "/leaderboard", "/files", "/review"] : ["/", "/course", "/playground", "/reference"];
+const paths = credentials.length ? ["/dashboard", "/courses", "/leaderboard", "/files", "/review"] : ["/", "/courses", "/playground", "/reference"];
 const samples = [], counts = {};
 let failures = 0, completed = 0;
 const end = performance.now() + seconds * 1000;

@@ -32,6 +32,8 @@ import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientExercise } from "@/lib/exercise-projection";
 import { lessonHref, lessonSlug } from "@/lib/lesson-url";
+import { courseOfModule } from "@/lib/course-catalog";
+import { courseHref } from "@/lib/course-url";
 import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
 
 /**
@@ -117,7 +119,7 @@ export default async function LessonPage({
       <article className="mx-auto max-w-[960px]">
         <Crumbs
           items={[
-            { label: "Course", href: "/course" },
+            { label: courseOfModule(courseModule).name, href: courseHref(courseModule.course) },
             {
               label: courseModule.title,
               href: `/module/${courseModule.id}`,
