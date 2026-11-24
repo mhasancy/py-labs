@@ -9,6 +9,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
+import { courseHref } from "@/lib/courses";
+import { getCourse } from "@/content";
 import { LessonClient } from "@/components/lesson-client";
 import { NoteEditor } from "@/components/note-editor";
 import { PracticeSection } from "@/components/practice";
@@ -117,7 +119,8 @@ export default async function LessonPage({
       <article className="mx-auto max-w-[960px]">
         <Crumbs
           items={[
-            { label: "Course", href: "/course" },
+            { label: "Courses", href: "/courses" },
+            { label: getCourse(courseModule.course)?.name ?? "Course", href: courseHref(courseModule.course) },
             {
               label: courseModule.title,
               href: `/module/${courseModule.id}`,

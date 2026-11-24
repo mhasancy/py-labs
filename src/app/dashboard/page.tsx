@@ -137,7 +137,7 @@ export default async function DashboardPage() {
           value={`${completedLessons}/${STATS.lessons}`}
         />
         <Stat
-          label="Practice completed"
+          label="Lab tasks completed"
           value={`${passedExercises}/${STATS.exercises}`}
         />
         <Stat

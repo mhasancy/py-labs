@@ -157,7 +157,8 @@ Companion plans: [REDESIGN_PLAN.md](REDESIGN_PLAN.md) owns sections 9 and the pa
   Owner decision 2026-11-07: delete the views; JSON content wins. Also closed the generic renderer's answer leak and the scored-key exposure through `revealLessonSecret`. Tasks: [P2_COMPLETION_TASKS.md](P2_COMPLETION_TASKS.md).
 - [x] **P3 One content source.** `content/lessons/<id>.json` only; `m*.json` keeps module metadata and order; retire `content/enriched/` and `script/merge-enriched.ts`.
   Owner decisions 2026-11-07: also removed legacy `blocks`/`keyPoints`, the worked-example XP path, `data/curriculum/enriched/` and its sync scripts, and stale root copies in lesson files. Tasks: [P3_COMPLETION_TASKS.md](P3_COMPLETION_TASKS.md).
-- [ ] **P4 Navigation, Lab rename and redesign shell.** Nav, Home, `/courses`, `/course/[courseId]`, module page, redirects from `/practice` and `/course`.
+- [x] **P4 Navigation, Lab rename and redesign shell.** Nav, Home, `/courses`, `/course/[courseId]`, module page, redirects from `/practice` and `/course`.
+  Done on branch 2.0 (2026-11-14) with REDESIGN_PLAN R3 in the Run it direction. `/practice` and `/practice/[moduleId]` permanently redirect to `/lab` and `/lab/module/[moduleId]`; `/course` redirects to the legacy course; unreleased course pages are 404. Tasks: [BRANCH_2_0_TASKS.md](BRANCH_2_0_TASKS.md).
 - [ ] **P5 Per-course leaderboards.** Replaced by XP_SEASONS_PLAN.md phases X1 to X3 (per course, per season).
 - [ ] **P6 Lab engine.** Task types, `/lab` hub, `/lab/[lessonId]`, validator that runs every solution.
 - [ ] **P7 Quiz kinds.** Contract types, server grading, accessible UI, quiz hub filters.

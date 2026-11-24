@@ -740,7 +740,7 @@ export function ExerciseCard({
   });
 
   if (!signedIn) {
-    const nextUrl = encodeURIComponent(pathname || "/course");
+    const nextUrl = encodeURIComponent(pathname || "/courses");
     return (
       <section
         className="my-8 rounded-lg border border-border bg-card p-5 sm:p-6"
@@ -766,7 +766,7 @@ export function ExerciseCard({
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary-text">
             <Lock size={22} />
           </div>
-          <h3 className="text-base font-semibold text-foreground">Coding Practice is Locked</h3>
+          <h3 className="text-base font-semibold text-foreground">The Lab is locked</h3>
           <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground leading-relaxed">
             Sign in to access the interactive Python editor, write and run code checks against automated tests, use hints, and save your practice. Practice does not award XP.
           </p>
@@ -1071,7 +1071,7 @@ export function ExerciseCard({
         tone="primary"
         icon={Lock}
         onConfirm={() => {
-          router.push(`/signin?next=${encodeURIComponent(pathname || "/course")}`);
+          router.push(`/signin?next=${encodeURIComponent(pathname || "/courses")}`);
         }}
       />
       <span className="sr-only" role="status" aria-live="polite">{busy ? "Practice checks are running. Stop is available." : stopped ? "Practice checks stopped." : ""}</span>

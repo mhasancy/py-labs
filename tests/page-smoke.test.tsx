@@ -229,17 +229,17 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
-  describe("/practice", () => {
+  describe("/lab", () => {
     const render = async () => {
-      const { default: PracticePage } = await import("@/app/practice/page");
-      return inspect(await PracticePage());
+      const { default: LabPage } = await import("@/app/lab/page");
+      return inspect(await LabPage());
     };
 
-    it("locks coding practice behind a sign-in card for a guest", async () => {
+    it("locks the Lab behind a sign-in card for a guest", async () => {
       asGuest();
       const tree = await render();
       expect(tree.text).toContain("Sign in to practise");
-      expect(tree.text).toContain("Coding practice");
+      expect(tree.text).toContain("The Lab");
     });
 
     it("shows personal pass counts and no sign-in lock to a signed-in learner", async () => {
@@ -250,6 +250,39 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).toContain(`0/${total}`);
       expect(tree.text).toContain("You have passed");
       expect(tree.text).not.toContain("Sign in to practise");
+    });
+  });
+
+  describe("/courses and /course", () => {
+    it("lists every course with its state", async () => {
+      const { default: CoursesPage } = await import("@/app/courses/page");
+      asGuest();
+      const tree = inspect(await CoursesPage());
+      const cards = find(tree, "summaries", "signedIn") as { summaries: { course: { id: string }; state: string }[]; signedIn: boolean };
+      expect(cards.signedIn).toBe(false);
+      expect(cards.summaries.map((summary) => [summary.course.id, summary.state])).toEqual([
+        ["python-from-scratch-v1", "open"],
+        ["python-foundations-v1", "soon"],
+        ["practical-python-v1", "soon"],
+        ["python-in-depth-v1", "soon"],
+      ]);
+    });
+
+    it("sends /course to the released legacy course", async () => {
+      const { default: CourseRedirect } = await import("@/app/course/page");
+      expect(() => CourseRedirect()).toThrow("REDIRECT:/course/python-from-scratch-v1");
+    });
+
+    it("renders a released course and 404s an unreleased or unknown one", async () => {
+      const { default: CoursePage } = await import("@/app/course/[courseId]/page");
+      const page = (courseId: string) => CoursePage({ params: Promise.resolve({ courseId }) });
+      await asUser(1);
+      const tree = inspect(await page("python-from-scratch-v1"));
+      expect(tree.text).toContain("Modules");
+      expect(tree.text).toContain("Final exam and certificate");
+      expect(tree.text).toContain("Your progress");
+      await expect(page("python-foundations-v1")).rejects.toThrow("NOT_FOUND");
+      await expect(page("nope")).rejects.toThrow("NOT_FOUND");
     });
   });
 

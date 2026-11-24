@@ -43,7 +43,7 @@ export default async function XpTrackerPage() {
       <PageHeader
         eyebrow="Gamification & Progress"
         title="XP System & Tracker"
-        lead="Experience Points (XP) reward deliberate, hands-on learning across reading, coding practice, assessments, and exploration."
+        lead="Experience Points (XP) reward deliberate, hands-on learning across reading, assessments and exploration."
       />
 
       {/* User's Personal XP Summary */}
@@ -105,7 +105,7 @@ export default async function XpTrackerPage() {
                 </p>
               </div>
               <div className="rounded-lg border border-border bg-muted p-3">
-                <p className="text-xs text-muted-foreground">Practice & Exercises</p>
+                <p className="text-xs text-muted-foreground">Lab (earlier awards)</p>
                 <p className="text-lg font-bold tabular-nums text-foreground mt-0.5">
                   {(breakdown.exercise ?? 0) + (breakdown.worked_example ?? 0)} XP
                 </p>
@@ -216,54 +216,31 @@ export default async function XpTrackerPage() {
             </div>
           </Card>
 
-          {/* Section 2: Practice & Exercises */}
+          {/* Section 2: Lab */}
           <Card className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-success-subtle text-success-text">
                   <FileCode className="h-4 w-4" />
                 </div>
-                <h3 className="font-semibold text-base">2. Coding Practice & Exercises</h3>
+                <h3 className="font-semibold text-base">2. Lab and worked examples</h3>
               </div>
-              <Badge tone="neutral" className="text-2xs">Skill-Based</Badge>
+              <Badge tone="neutral" className="text-2xs">Practice</Badge>
             </div>
             <div className="space-y-2.5 text-xs">
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-foreground">Base Exercise XP</p>
+                  <p className="font-medium text-foreground">Lab tasks, hints and solutions</p>
                   <p className="text-muted-foreground leading-relaxed">
-                    Tiered by difficulty: 5 XP (Easy), 10 XP (Medium), 15 XP (Hard), 20 XP (Very Hard).
+                    Code checked in your browser is saved as practice and counts toward your Lab progress, but it earns no XP: browser output cannot prove mastery. Quizzes and exams carry the XP.
                   </p>
                 </div>
-                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">5 – 20 XP</Badge>
+                <Badge tone="neutral" className="shrink-0 font-semibold tabular-nums">0 XP</Badge>
               </div>
-
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-foreground">Worked Examples</p>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Earned once per lesson when you meaningfully edit starter code and run it to produce fresh output without errors.
-                  </p>
-                </div>
-                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+1 XP</Badge>
-              </div>
-
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
-                <div className="space-y-0.5">
-                  <p className="font-medium text-foreground">Proportional Hint Penalty</p>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Each hint costs 10% of base XP (rounded to nearest whole number, min 1 XP). XP cannot drop below 0.
-                  </p>
-                </div>
-                <Badge tone="bad" className="shrink-0 font-semibold tabular-nums">-10% / hint</Badge>
-              </div>
-
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
-                <div className="space-y-0.5">
-                  <p className="font-medium text-foreground">Solution Reveal</p>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Viewing the solution immediately zeroes out the XP for that exercise.
-                  </p>
+                  <p className="font-medium text-foreground">Worked examples</p>
+                  <p className="text-muted-foreground leading-relaxed">Run and edit them as much as you like; they earn no XP.</p>
                 </div>
                 <Badge tone="neutral" className="shrink-0 font-semibold tabular-nums">0 XP</Badge>
               </div>

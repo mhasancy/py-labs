@@ -248,6 +248,7 @@ export default function PrivacyPolicyPage() {
               <ul className="space-y-1.5 text-muted-foreground leading-relaxed">
                 <li>• <strong>Session Cookie:</strong> Host-only, <kbd className="font-mono text-2xs">Secure</kbd>, <kbd className="font-mono text-2xs">HttpOnly</kbd>, <kbd className="font-mono text-2xs">SameSite=Lax</kbd> token for authenticated access.</li>
                 <li>• <strong>Theme Preference:</strong> Stores your chosen theme (<kbd className="font-mono text-2xs">light</kbd> or <kbd className="font-mono text-2xs">dark</kbd>) locally.</li>
+                <li>• <strong>Motion Preference:</strong> If you press &quot;Pause motion&quot;, a <kbd className="font-mono text-2xs">pylabs_motion</kbd> cookie remembers it for a year so pages load without animation.</li>
                 <li>• <strong>Accessibility &amp; Font Size:</strong> Stores your text zoom scaling factor in <kbd className="font-mono text-2xs">localStorage</kbd> and syncs to your account so pages render at your preferred comfortable reading size.</li>
                 <li>• <strong>Sign-Out Invalidation:</strong> Signing out revokes tokens immediately; &quot;Sign out all devices&quot; revokes all bearer sessions.</li>
               </ul>

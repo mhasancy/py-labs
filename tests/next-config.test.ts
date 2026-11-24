@@ -71,4 +71,10 @@ describe("next.config", () => {
     // the Worker payload even though production always resolves env.DB first.
     expect(config.serverExternalPackages).not.toContain("better-sqlite3");
   });
+
+  it("permanently redirects the old Practice routes to the Lab", async () => {
+    const redirects = await config.redirects!();
+    expect(redirects).toContainEqual({ source: "/practice", destination: "/lab", permanent: true });
+    expect(redirects).toContainEqual({ source: "/practice/:moduleId", destination: "/lab/module/:moduleId", permanent: true });
+  });
 });

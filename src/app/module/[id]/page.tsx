@@ -31,6 +31,8 @@ import {
   practiceLabProgressId,
 } from "@/content";
 import { Crumbs } from "@/components/crumbs";
+import { courseHref } from "@/lib/courses";
+import { getCourse } from "@/content";
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
@@ -96,7 +98,8 @@ export default async function ModulePage({
     <div className="mx-auto max-w-5xl space-y-6">
       <Crumbs
         items={[
-          { label: "Course", href: "/course" },
+          { label: "Courses", href: "/courses" },
+          { label: getCourse(courseModule.course)?.name ?? "Course", href: courseHref(courseModule.course) },
           { label: courseModule.title },
         ]}
       />
@@ -107,10 +110,10 @@ export default async function ModulePage({
         actions={
           <>
             <ButtonLink
-              href={`/practice/${courseModule.id}`}
+              href={`/lab/module/${courseModule.id}`}
               data-testid="button-practice"
             >
-              <Code2 size={16} /> Coding practice
+              <Code2 size={16} /> Lab
             </ButtonLink>
             <ButtonLink
               href={`/exam/module/${courseModule.id}`}
@@ -224,12 +227,12 @@ export default async function ModulePage({
       {courseModule.practice?.labs.length && user && practiceLock.locked ? (
         <Card id="coding-practice" className="space-y-3 border-warning-border bg-warning-subtle" data-testid="labs-locked">
           <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <Lock size={18} className="text-warning-text" aria-hidden="true" /> Coding practice locked
+            <Lock size={18} className="text-warning-text" aria-hidden="true" /> Lab locked
           </h2>
           <p className="text-sm text-muted-foreground">
             {LAB_LOCKED_MESSAGE} ({courseModule.lessons.length - practiceLock.incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - practiceLock.incompleteQuizzes.length}/{courseModule.lessons.length} quizzes complete)
           </p>
-          <ButtonLink href={`/practice/${courseModule.id}`} variant="outline" size="sm">
+          <ButtonLink href={`/lab/module/${courseModule.id}`} variant="outline" size="sm">
             See what is left <ArrowRight size={15} />
           </ButtonLink>
         </Card>

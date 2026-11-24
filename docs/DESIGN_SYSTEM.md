@@ -185,6 +185,8 @@ In Tailwind write `duration-(--motion-quick) ease-crisp`. `src/components/motion
 | `SpotlightCard` | Border and surface catch a light that follows a fine pointer (`spotlight` utility) | 0.6 KB, no Motion |
 | `Magnetic` | Wraps a control so it leans toward a fine pointer and springs back | Motion `m` and springs, plus the features chunk |
 
+**Shell (R3).** `wrap` is the one content width (about 80rem, gutters that grow with the screen) for header, page and footer. Header links use `nav-underline` and mark the current section with `aria-current="page"`. `app/template.tsx` wraps each page in `page-enter`, which settles it in on navigation; opacity starts at 0.4, never 0, so first paint is not delayed. The footer's "Pause motion" button sets `<html data-motion="off">` and a `pylabs_motion` cookie, read on the server so paused pages arrive still. Nav destinations live only in `src/components/shell/nav-items.ts`.
+
 `CheckDraw` and `Magnetic` load Motion's DOM animation features (about 29 KB gzip) as one shared chunk the first time a page shows one; pages without them load none. GSAP, Lenis and the WebGL hero are Home-only (R4) and never part of the app shell.
 
 ## Accessibility baseline

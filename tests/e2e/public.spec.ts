@@ -36,23 +36,34 @@ test("a visitor is offered an account rather than a dashboard", async ({
   await expect(page.getByTestId("button-logout")).toHaveCount(0);
 });
 
-test("the course outline reaches a lesson through its module", async ({
+test("the course pages reach a lesson through its module", async ({
   page,
 }) => {
+  await page.goto("/courses");
+  await expect(page.getByRole("heading", { name: "Pick a course", level: 1 })).toBeVisible();
+  // The legacy course is open; the three new courses are shown but not linked.
+  await expect(page.getByTestId("course-card-python-from-scratch-v1")).toHaveAttribute("data-state", "open");
+  for (const id of ["python-foundations-v1", "practical-python-v1", "python-in-depth-v1"]) {
+    const card = page.getByTestId(`course-card-${id}`);
+    await expect(card).toContainText("Coming soon");
+    await expect(card.getByRole("link")).toHaveCount(0);
+  }
+  await page.getByTestId("course-card-python-from-scratch-v1").getByRole("link").click();
+  await expect(page).toHaveURL(/\/course\/python-from-scratch-v1$/);
+  await expect(page.getByTestId("course-final")).toBeVisible();
+  await page.getByTestId("course-module-basics").getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/module\/basics$/);
+});
+
+test("old Course and Practice URLs land on their new pages", async ({ page }) => {
   await page.goto("/course");
-  await expect(
-    page.getByRole("heading", { name: "Course Curriculum & Outline", level: 1 }),
-  ).toBeVisible();
-
-  // Six modules, each with its own exam, and every lesson linked by id.
-  await expect(page.getByTestId("button-module-exam-basics")).toBeVisible();
-  await expect(page.getByTestId("link-lesson-what-is-python")).toBeVisible();
-
-  await page.getByTestId("link-lesson-first-program").click();
-  await expect(page).toHaveURL(/\/lesson\/first-program$/);
-  await expect(
-    page.getByRole("heading", { name: "Your First Python Program", level: 1 }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/course\/python-from-scratch-v1$/);
+  await page.goto("/practice");
+  await expect(page).toHaveURL(/\/lab$/);
+  await page.goto("/practice/basics");
+  await expect(page).toHaveURL(/\/lab\/module\/basics$/);
+  const missing = await page.goto("/course/python-foundations-v1");
+  expect(missing?.status()).toBe(404);
 });
 
 test("a module page collects its lessons and its exam", async ({ page }) => {
@@ -156,7 +167,7 @@ test("an unknown address offers a way back into the course", async ({
   await expect(
     page.getByRole("heading", { name: "That page is not here" }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: /Browse the course/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Browse courses/i })).toBeVisible();
 });
 
 test("every private route sends a visitor to sign in and remembers where they were going", async ({
@@ -194,13 +205,13 @@ test("the burger drawer carries the learning links at this width", async ({
   await drawer.click();
 
   // The drawer is a native details element, so its contents are one group.
-  // It replaces the whole primary nav at this width, Practice and Playground
-  // included, since those inline links are hidden below lg.
+  // It replaces the whole primary nav at this width, since those inline links
+  // are hidden below lg.
   const panel = page.getByRole("group");
-  for (const label of ["Course", "Practice", "Playground", "Quizzes", "Flashcards", "Reference"]) {
+  for (const label of ["Courses", "Lab", "Quiz", "Playground", "Flashcards", "Reference"]) {
     await expect(panel.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
-  await expect(page.getByTestId("link-practice")).toBeHidden();
+  await expect(page.getByTestId("link-nav-lab")).toBeHidden();
   await expect(page.getByTestId("menu-panel")).toHaveCSS("overflow-y", "auto");
   // Signed out, the drawer ends in a way back to sign-in rather than a sign-out
   // control for a session that does not exist.

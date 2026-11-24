@@ -74,6 +74,9 @@ const nextConfig: NextConfig = {
         destination: "/lesson/introduction-to-python",
         permanent: true,
       },
+      // P4: Practice became Lab. Old links and bookmarks keep working.
+      { source: "/practice", destination: "/lab", permanent: true },
+      { source: "/practice/:moduleId", destination: "/lab/module/:moduleId", permanent: true },
     ];
   },
 };

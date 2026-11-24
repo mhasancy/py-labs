@@ -427,9 +427,9 @@ export function DocsClient() {
       },
       {
         id: "practice-flashcards",
-        title: "6. Practice Exercises, Worked Examples & Flashcards",
+        title: "6. Lab, Worked Examples & Flashcards",
         icon: Layers,
-        badge: "Practice",
+        badge: "Lab",
         description:
           "Work through 53 coding challenges, run modified worked examples, and review flashcards.",
         content: (
@@ -439,7 +439,7 @@ export function DocsClient() {
             </p>
 
             <div className="space-y-4">
-              {/* Box 1: 53 Coding Challenges */}
+              {/* Box 1: the Lab */}
               <div className="rounded-2xl border border-border bg-gradient-to-b from-card to-muted p-5 space-y-4 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2.5">
@@ -447,48 +447,30 @@ export function DocsClient() {
                       <Code2 size={18} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-foreground text-sm">53 Coding Challenges</h4>
-                      <p className="text-2xs text-muted-foreground">Graded practice problems across all curriculum modules</p>
+                      <h4 className="font-bold text-foreground text-sm">The Lab</h4>
+                      <p className="text-2xs text-muted-foreground">Coding tasks for every module, checked in your browser</p>
                     </div>
                   </div>
-                  <Badge tone="primary" className="text-xs font-semibold px-2 py-0.5">
-                    5 to 20 XP
+                  <Badge tone="neutral" className="text-xs font-semibold px-2 py-0.5">
+                    Practice, 0 XP
                   </Badge>
                 </div>
 
-                <div className="space-y-1.5">
-                  <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider block">XP Award by Difficulty</span>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                    <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
-                      <span className="text-3xs text-muted-foreground block">Easy</span>
-                      <span className="font-bold text-success-text">+5 XP</span>
-                    </div>
-                    <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
-                      <span className="text-3xs text-muted-foreground block">Medium</span>
-                      <span className="font-bold text-success-text">+10 XP</span>
-                    </div>
-                    <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
-                      <span className="text-3xs text-muted-foreground block">Hard</span>
-                      <span className="font-bold text-success-text">+15 XP</span>
-                    </div>
-                    <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
-                      <span className="text-3xs text-muted-foreground block">Very Hard</span>
-                      <span className="font-bold text-success-text">+20 XP</span>
-                    </div>
-                  </div>
-                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Write the code, press Run checks and keep going until it passes. A pass is saved to your Lab progress. Because browser output cannot prove mastery, the Lab earns no XP; quizzes and exams do.
+                </p>
 
                 <div className="grid sm:grid-cols-2 gap-2 text-xs">
                   <div className="flex items-start gap-2.5 rounded-lg border border-warning-border bg-warning-subtle p-2.5 text-muted-foreground">
                     <span className="font-bold text-warning-text shrink-0 inline-flex items-center gap-1.5">
                       <Lightbulb size={14} className="shrink-0" />
-                      Hint Penalty:
+                      Hints:
                     </span>
-                    <span>Each revealed hint deducts <strong>10% of base XP</strong> (minimum 1 XP). XP never drops below 0.</span>
+                    <span>Reveal hints one at a time when you are stuck. Lab work is saved as practice and earns <strong>no XP</strong>, with or without hints.</span>
                   </div>
                   <div className="flex items-start gap-2.5 rounded-lg border border-border-subtle bg-muted p-2.5 text-muted-foreground">
                     <span className="font-bold text-foreground shrink-0">🚫 Solution Reveal:</span>
-                    <span>Opening the full solution instantly zeroes out XP (<strong>0 XP</strong>) to preserve academic integrity.</span>
+                    <span>Read the solution once all hints are used. A task passed after viewing it is saved as practice, not as complete.</span>
                   </div>
                 </div>
               </div>
@@ -507,8 +489,8 @@ export function DocsClient() {
                         <p className="text-2xs text-muted-foreground">Interactive lesson demonstrations</p>
                       </div>
                     </div>
-                    <Badge tone="good" className="text-xs font-semibold px-2 py-0.5">
-                      +1 XP Each
+                    <Badge tone="neutral" className="text-xs font-semibold px-2 py-0.5">
+                      0 XP
                     </Badge>
                   </div>
 
@@ -516,12 +498,9 @@ export function DocsClient() {
                     <p className="leading-relaxed">
                       Every lesson provides a runnable worked example demonstrating key concepts in action.
                     </p>
-                    <div className="rounded-lg border border-success-border bg-success-subtle p-2.5 space-y-1 text-foreground">
-                      <span className="font-semibold text-xs block text-success-text">How to Claim XP:</span>
-                      <p className="text-2xs text-muted-foreground leading-relaxed">
-                        Modify the starter code with your own changes and run it in the browser to produce valid fresh output.
-                      </p>
-                    </div>
+                    <p className="leading-relaxed">
+                      Change the code and run it again to see what happens. Worked examples earn no XP.
+                    </p>
                   </div>
                 </div>
 
@@ -565,7 +544,7 @@ export function DocsClient() {
         icon: Trophy,
         badge: "Gamification",
         description:
-          "Earn XP across lessons, exercises, quizzes, and exploration. View full mechanics on the XP Tracker.",
+          "Earn XP from lessons, quizzes and exams. Lab practice earns none. View full mechanics on the XP Tracker.",
         content: (
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
@@ -1100,7 +1079,7 @@ export function DocsClient() {
               Jump into lesson one or open the playground right now to test out your Python skills.
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <ButtonLink href="/course" variant="primary">
+              <ButtonLink href="/courses" variant="primary">
                 Start Learning Course →
               </ButtonLink>
               <ButtonLink href="/playground" variant="outline">

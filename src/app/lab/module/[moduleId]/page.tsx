@@ -34,14 +34,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { moduleId } = await params;
   const courseModule = getModule(moduleId);
-  if (!courseModule) return { title: "Practice module not found" };
+  if (!courseModule) return { title: "Lab not found" };
   return {
-    title: `${courseModule.title} coding practice`,
+    title: `${courseModule.title} Lab`,
     description: `Write and check every ${courseModule.title} coding exercise in PyLabs.`,
   };
 }
 
-export default async function PracticeModulePage({
+export default async function ModuleLabPage({
   params,
 }: {
   params: Promise<{ moduleId: string }>;
@@ -97,13 +97,13 @@ export default async function PracticeModulePage({
     <div className="mx-auto max-w-5xl space-y-8">
       <Crumbs
         items={[
-          { label: "Practice", href: "/practice" },
+          { label: "Lab", href: "/lab" },
           { label: courseModule.title },
         ]}
       />
       <PageHeader
-        eyebrow={`Practice module ${moduleIndex + 1}`}
-        title={`${courseModule.title}: coding practice`}
+        eyebrow={`Module ${moduleIndex + 1} Lab`}
+        title={`${courseModule.title} Lab`}
         lead="Start with the lesson drills, then combine the ideas in the module labs. Every task has automatic checks, progressive hints, reset and a solution."
         actions={
           <ButtonLink href={`/module/${courseModule.id}`} variant="outline">
@@ -131,16 +131,16 @@ export default async function PracticeModulePage({
             <Lock className="h-7 w-7" />
           </div>
           <div className="space-y-1.5 max-w-lg mx-auto">
-            <h2 className="text-xl font-semibold text-foreground">Coding Practice Locked</h2>
+            <h2 className="text-xl font-semibold text-foreground">The Lab is locked</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Sign in to unlock interactive Python coding drills and labs for <strong className="text-foreground">{courseModule.title}</strong> and run automated checks. Practice saves your progress; it does not award XP.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-            <ButtonLink href={`/signin?next=${encodeURIComponent(`/practice/${courseModule.id}`)}`} variant="primary">
+            <ButtonLink href={`/signin?next=${encodeURIComponent(`/lab/module/${courseModule.id}`)}`} variant="primary">
               Sign in to practice
             </ButtonLink>
-            <ButtonLink href={`/signup?next=${encodeURIComponent(`/practice/${courseModule.id}`)}`} variant="outline">
+            <ButtonLink href={`/signup?next=${encodeURIComponent(`/lab/module/${courseModule.id}`)}`} variant="outline">
               Create free account
             </ButtonLink>
           </div>
@@ -151,9 +151,9 @@ export default async function PracticeModulePage({
             <Lock className="h-7 w-7" />
           </div>
           <div className="space-y-1.5 max-w-lg mx-auto">
-            <h2 className="text-xl font-semibold text-foreground">Module Practice Locked</h2>
+            <h2 className="text-xl font-semibold text-foreground">This Lab is locked</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              To unlock coding practice for <strong className="text-foreground">{courseModule.title}</strong>, you must first complete all lessons (including required reading time) and pass all lesson quizzes in this module ({courseModule.lessons.length - incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - incompleteQuizzes.length}/{courseModule.lessons.length} quizzes complete).
+              To open the Lab for <strong className="text-foreground">{courseModule.title}</strong>, you must first complete all lessons (including required reading time) and pass all lesson quizzes in this module ({courseModule.lessons.length - incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - incompleteQuizzes.length}/{courseModule.lessons.length} quizzes complete).
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
@@ -198,24 +198,24 @@ export default async function PracticeModulePage({
 
       <nav
         className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"
-        aria-label="Practice module navigation"
+        aria-label="Lab module navigation"
       >
         {previous ? (
-          <ButtonLink href={`/practice/${previous.id}`} variant="outline">
+          <ButtonLink href={`/lab/module/${previous.id}`} variant="outline">
             <ArrowLeft size={16} /> {previous.title}
           </ButtonLink>
         ) : (
-          <ButtonLink href="/practice" variant="outline">
-            <ArrowLeft size={16} /> All practice
+          <ButtonLink href="/lab" variant="outline">
+            <ArrowLeft size={16} /> All Labs
           </ButtonLink>
         )}
         {next ? (
-          <ButtonLink href={`/practice/${next.id}`} variant="outline">
+          <ButtonLink href={`/lab/module/${next.id}`} variant="outline">
             {next.title} <ArrowRight size={16} />
           </ButtonLink>
         ) : (
-          <ButtonLink href="/practice" variant="outline">
-            All practice <Code2 size={16} />
+          <ButtonLink href="/lab" variant="outline">
+            All Labs <Code2 size={16} />
           </ButtonLink>
         )}
       </nav>

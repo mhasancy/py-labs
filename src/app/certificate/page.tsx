@@ -8,6 +8,7 @@ import { Logo } from "@/components/logo";
 import { PrintCertificateButton } from "@/components/print-certificate-button";
 import { ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
 import { LEGACY_COURSE, LESSONS } from "@/content";
+import { courseHref } from "@/lib/courses";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { currentUser, signInPath } from "@/lib/session";
 
@@ -80,14 +81,14 @@ export default async function CertificatePage() {
               />
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-4">
                 <ButtonLink
-                  href={nextIncompleteLesson ? lessonHref(nextIncompleteLesson.id) : "/course"}
+                  href={nextIncompleteLesson ? lessonHref(nextIncompleteLesson.id) : courseHref(LEGACY_COURSE.id)}
                   size="sm"
                   data-testid="button-resume-lesson"
                 >
                   {nextIncompleteLesson ? `Resume: ${nextIncompleteLesson.title}` : "Go to lessons"}
                   <ArrowRight size={14} className="ml-1.5" />
                 </ButtonLink>
-                <ButtonLink href="/course" variant="outline" size="sm">
+                <ButtonLink href={courseHref(LEGACY_COURSE.id)} variant="outline" size="sm">
                   View course outline
                 </ButtonLink>
               </div>

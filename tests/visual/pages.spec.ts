@@ -18,7 +18,7 @@ import { GOOD_PASSWORD, signInAsAdmin, signUp } from "../e2e/helpers";
 const THEMES = ["light", "dark"] as const;
 
 const PUBLIC = [
-  "/", "/course", "/module/basics", "/lesson/first-program", "/quiz/first-program",
+  "/", "/courses", "/course/python-from-scratch-v1", "/lab", "/module/basics", "/lesson/first-program", "/quiz/first-program",
   "/playground", "/practice", "/cheatsheets", "/reference", "/docs", "/quizzes",
   "/exam/final", "/leaderboard", "/search?q=list", "/signin", "/signup", "/forgot",
   "/privacy", "/terms", "/certificate/verify", "/no-such-page",

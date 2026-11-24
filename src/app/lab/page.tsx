@@ -20,12 +20,12 @@ import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
 export const metadata: Metadata = {
-  title: "Python coding practice",
+  title: "Lab",
   description:
     "Write and run module-wise Python exercises with checks, hints, reset controls, solutions and saved completion progress.",
 };
 
-export default async function PracticePage() {
+export default async function LabPage() {
   const user = await currentUser();
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
   const allExerciseIds = MODULES.flatMap(exerciseIdsForModule);
@@ -36,7 +36,7 @@ export default async function PracticePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
-        eyebrow="Practice"
+        eyebrow="Lab"
         title="Learn Python by writing Python"
         lead="Choose a module, edit real code, run automatic checks, reveal hints one at a time and keep every pass on your ID."
         actions={
@@ -48,12 +48,12 @@ export default async function PracticePage() {
 
       <section
         className="grid gap-3 sm:grid-cols-3 stagger-grid"
-        aria-label="Practice statistics"
+        aria-label="Lab statistics"
       >
         <Stat label="Coding exercises" value={STATS.exercises} />
         <Stat label="Topic modules" value={STATS.modules} />
         <Stat
-          label={user ? "You have passed" : "Coding practice"}
+          label={user ? "You have passed" : "The Lab"}
           value={user ? `${totalPassed}/${allExerciseIds.length}` : "Sign in"}
         />
       </section>
@@ -71,7 +71,7 @@ export default async function PracticePage() {
             </p>
           </div>
           <ButtonLink
-            href="/signup?next=/practice"
+            href="/signup?next=/lab"
             className="sm:shrink-0 pulse-ring"
           >
             Create a free ID <ArrowRight size={16} />
@@ -112,7 +112,7 @@ export default async function PracticePage() {
                           </div>
                           <h2 className="mt-3 text-lg font-semibold">
                             <Link
-                              href={`/practice/${courseModule.id}`}
+                              href={`/lab/module/${courseModule.id}`}
                               className="hover:text-primary-text hover:underline"
                             >
                               {courseModule.title}
@@ -150,7 +150,7 @@ export default async function PracticePage() {
                       courseModule.lessons.some((l) => !progress.quizzes[`lesson:${l.id}`])
                     ) ? (
                       <ButtonLink
-                        href={`/practice/${courseModule.id}`}
+                        href={`/lab/module/${courseModule.id}`}
                         className="w-full"
                         variant="outline"
                         data-testid={`button-practice-${courseModule.id}`}
@@ -161,7 +161,7 @@ export default async function PracticePage() {
                       </ButtonLink>
                     ) : (
                       <ButtonLink
-                        href={`/practice/${courseModule.id}`}
+                        href={`/lab/module/${courseModule.id}`}
                         className="w-full"
                         variant={passed === exerciseIds.length && user ? "outline" : "primary"}
                         data-testid={`button-practice-${courseModule.id}`}
@@ -171,7 +171,7 @@ export default async function PracticePage() {
                           ? "Continue this module"
                           : passed === exerciseIds.length && user
                             ? "Review completed exercises"
-                            : "Start module practice"}
+                            : "Open the module Lab"}
                         <ArrowRight size={16} />
                       </ButtonLink>
                     )}
@@ -183,7 +183,7 @@ export default async function PracticePage() {
         </ol>
       ) : (
         <EmptyState
-          title="No practice modules yet"
+          title="No Labs yet"
           body="Coding exercises will appear here as course modules are added."
         />
       )}

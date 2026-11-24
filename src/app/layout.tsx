@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 import { Nav, Footer } from "@/components/nav";
@@ -19,6 +19,7 @@ import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/fon
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import { MotionProvider } from "@/components/motion/motion-provider";
+import { MOTION_COOKIE } from "@/lib/motion-preference";
 import { outfit, dmMono } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
 import "./globals.css";
@@ -143,6 +144,7 @@ export default async function RootLayout({
     currentUser(),
   ]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const motionPaused = (await cookies()).get(MOTION_COOKIE)?.value === "off";
   // Read at runtime from Wrangler vars; the middleware opens the CSP for it with the same check.
   const analyticsToken = webAnalyticsToken(process.env.CF_WEB_ANALYTICS_TOKEN);
   return (
@@ -154,6 +156,7 @@ export default async function RootLayout({
         fontSize: `${Math.round(initialScale * 100)}%`,
       } as React.CSSProperties}
       data-scroll-behavior="smooth"
+      data-motion={motionPaused ? "off" : undefined}
     >
       <head>
         <script
@@ -208,11 +211,11 @@ export default async function RootLayout({
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10"
+            className="wrap flex-1 py-8 sm:py-10"
           >
             {children}
           </main>
-          <Footer />
+          <Footer motionPaused={motionPaused} />
           <FeedbackButton />
           <BackToTop />
           <FontSizeControl variant="floating" />

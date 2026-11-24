@@ -10,17 +10,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  UserRound,
-  LayoutDashboard,
-  HardDrive,
-  Bookmark,
-  Trophy,
-  Award,
-  Shield,
-  LogOut,
-  ChevronDown,
-} from "lucide-react";
+import { Shield, LogOut, ChevronDown } from "lucide-react";
+import { PROFILE_NAV } from "@/components/shell/nav-items";
 import { signOut } from "@/app/actions/sign-out";
 import { cn } from "@/lib/utils";
 
@@ -99,77 +90,23 @@ export function UserNavDropdown({ user, displayEmail }: UserNavDropdownProps) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="my-1 bg-border" />
 
-        <DropdownMenuItem
-          asChild
-          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-foreground focus:bg-accent focus:text-foreground transition-colors"
-          style={{ animationDelay: "0ms" }}
-        >
-          <Link href="/dashboard" className="flex items-center gap-2.5 w-full">
-            <LayoutDashboard size={15} className="text-muted-foreground shrink-0" />
-            <span>Dashboard</span>
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem
-          asChild
-          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-foreground focus:bg-accent focus:text-foreground transition-colors"
-          style={{ animationDelay: "35ms" }}
-        >
-          <Link href="/account" className="flex items-center gap-2.5 w-full">
-            <UserRound size={15} className="text-muted-foreground shrink-0" />
-            <span>Account & Profile</span>
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem
-          asChild
-          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-foreground focus:bg-accent focus:text-foreground transition-colors"
-          style={{ animationDelay: "50ms" }}
-        >
-          <Link href="/bookmarks" className="flex items-center gap-2.5 w-full" data-testid="link-dropdown-bookmarks">
-            <Bookmark size={15} className="text-muted-foreground shrink-0" />
-            <span>Bookmarks</span>
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem
-          asChild
-          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-foreground focus:bg-accent focus:text-foreground transition-colors"
-          style={{ animationDelay: "70ms" }}
-        >
-          <Link href="/files" className="flex items-center gap-2.5 w-full">
-            <HardDrive size={15} className="text-muted-foreground shrink-0" />
-            <span>My Drive</span>
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem
-          asChild
-          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-foreground focus:bg-accent focus:text-foreground transition-colors"
-          style={{ animationDelay: "105ms" }}
-        >
-          <Link href="/achievements" className="flex items-center gap-2.5 w-full">
-            <Trophy size={15} className="text-muted-foreground shrink-0" />
-            <span>Achievements</span>
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem
-          asChild
-          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-foreground focus:bg-accent focus:text-foreground transition-colors"
-          style={{ animationDelay: "130ms" }}
-        >
-          <Link href="/certificate" className="flex items-center gap-2.5 w-full" data-testid="link-dropdown-certificate">
-            <Award size={15} className="text-muted-foreground shrink-0" />
-            <span>Course Certificate</span>
-          </Link>
-        </DropdownMenuItem>
+        {PROFILE_NAV.map((item) => (
+          <DropdownMenuItem
+            key={item.href}
+            asChild
+            className="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium text-foreground focus:bg-muted focus:text-foreground"
+          >
+            <Link href={item.href} className="flex w-full items-center gap-2.5" data-testid={`link-dropdown-${item.href.slice(1)}`}>
+              <item.icon size={15} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span>{item.label}</span>
+            </Link>
+          </DropdownMenuItem>
+        ))}
 
         {user.role === "admin" && (
           <DropdownMenuItem
             asChild
-            className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-foreground focus:bg-accent focus:text-foreground transition-colors"
-            style={{ animationDelay: "155ms" }}
+            className="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium text-foreground focus:bg-muted focus:text-foreground"
           >
             <Link href="/admin" className="flex items-center gap-2.5 w-full">
               <Shield size={15} className="text-muted-foreground shrink-0" />
@@ -184,11 +121,10 @@ export function UserNavDropdown({ user, displayEmail }: UserNavDropdownProps) {
           <button
             type="submit"
             data-testid="button-logout"
-            className="animate-dropdown-item flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-danger-text hover:bg-danger-subtle transition-colors cursor-pointer"
-            style={{ animationDelay: user.role === "admin" ? "175ms" : "140ms" }}
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-danger-text hover:bg-danger-subtle"
           >
             <LogOut size={15} />
-            <span>Sign Out</span>
+            <span>Sign out</span>
           </button>
         </form>
       </DropdownMenuContent>
