@@ -65,6 +65,18 @@ describe("next.config", () => {
     expect(bytes).toBeLessThan(MAX_FILE_BYTES);
   });
 
+  it("keeps the renamed Practice and Course addresses alive", async () => {
+    // P4: Practice became the Lab, and the one-course outline became a course
+    // page. Practice moves are permanent; /course is temporary because it may
+    // follow the learner's current course later.
+    const rules = await config.redirects!();
+    const bySource = new Map(rules.map((rule) => [rule.source, rule]));
+    expect(bySource.get("/practice")).toMatchObject({ destination: "/lab", permanent: true });
+    expect(bySource.get("/practice/:moduleId")).toMatchObject({ destination: "/lab/module/:moduleId", permanent: true });
+    const { DEFAULT_COURSE_PATH } = await import("../src/lib/course-catalog");
+    expect(bySource.get("/course")).toMatchObject({ destination: DEFAULT_COURSE_PATH, permanent: false });
+  });
+
   it("does not ask OpenNext to package better-sqlite3 as an external", () => {
     // The local fallback uses an opaque runtime import. Marking the package as
     // an external would make Next's output tracer copy the native addon into

@@ -66,13 +66,33 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  // The lesson's reader-facing slug changed; keep old links and bookmarks alive.
+  // Keep old links and bookmarks alive after renames.
   redirects() {
     return [
       {
+        // The lesson's reader-facing slug changed.
         source: "/lesson/what-is-python",
         destination: "/lesson/introduction-to-python",
         permanent: true,
+      },
+      {
+        // Practice became the Lab (P4).
+        source: "/practice",
+        destination: "/lab",
+        permanent: true,
+      },
+      {
+        source: "/practice/:moduleId",
+        destination: "/lab/module/:moduleId",
+        permanent: true,
+      },
+      {
+        // The one-course outline became a course page. Temporary on purpose:
+        // it lands on the live legacy course now (DEFAULT_COURSE_PATH in
+        // src/lib/course-catalog.ts) and may follow the learner's course later.
+        source: "/course",
+        destination: "/course/python-from-scratch-v1",
+        permanent: false,
       },
     ];
   },

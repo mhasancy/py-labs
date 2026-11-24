@@ -2,7 +2,7 @@
 
 /**
  * Shared coding-practice runner. Every item uses one stable progress id, so a
- * pass follows the learner between a lesson, module and the Practice area.
+ * pass follows the learner between a lesson, module and the Lab.
  */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -12,6 +12,7 @@ import { ExerciseCard } from "@/components/code";
 import { ButtonLink } from "@/components/ui";
 import { markLearningDirty } from "@/lib/learning-refresh";
 import type { ClientExercise, ClientLab } from "@/lib/exercise-projection";
+import { labModuleHref } from "@/lib/course-url";
 const practiceLabProgressId = (labId: string) => `practice:${labId}`;
 
 export type ExerciseCollectionItem = {
@@ -104,7 +105,7 @@ export function ExerciseCollection({
 
       {!signedIn ? (
         <p className="rounded-lg border border-primary-border bg-primary-subtle px-3 py-2 text-sm text-muted-foreground">
-          Coding practice needs an account.{" "}
+          The Lab needs an account.{" "}
           <Link href="/signin" className="font-medium text-primary-text underline">
             Sign in
           </Link>{" "}
@@ -207,13 +208,13 @@ export function ModuleLabs({
 
   return (
     <ExerciseCollection
-      title="Coding practice: write it yourself"
+      title="Lab: write it yourself"
       description="Real Python, real checks: write your answer, press Run checks, and keep going until it passes."
       items={items}
       signedIn={signedIn}
       initialPassed={saved}
       sectionId="coding-practice"
-      allHref={showPracticeLink ? `/practice/${moduleId}` : undefined}
+      allHref={showPracticeLink ? labModuleHref(moduleId) : undefined}
       icon="lab"
     />
   );

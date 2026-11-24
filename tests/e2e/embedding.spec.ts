@@ -91,7 +91,7 @@ test.describe("embedding", () => {
       `<!doctype html><html><body style="margin:0">
          <iframe
            id="frame"
-           src="${new URL("/course", baseURL).toString()}"
+           src="${new URL("/course/python-from-scratch-v1", baseURL).toString()}"
            sandbox="allow-scripts allow-forms allow-popups"
            style="width:100%;height:100vh;border:0"></iframe>
        </body></html>`,
@@ -99,7 +99,7 @@ test.describe("embedding", () => {
 
     const frame = page.frameLocator("#frame");
     await expect(
-      frame.getByRole("heading", { name: /full course outline/i }),
+      frame.getByRole("heading", { name: /Python from scratch/i, level: 1 }),
     ).toBeVisible({ timeout: 30_000 });
 
     // Route prefetching is blocked from an opaque origin, so this exercises the

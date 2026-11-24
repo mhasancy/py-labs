@@ -14,6 +14,7 @@ import {
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
+import { labModuleHref } from "@/lib/course-url";
 
 export function generateStaticParams() {
   return MODULES.map((courseModule) => ({ id: courseModule.id }));
@@ -74,9 +75,9 @@ export default async function ModuleExamPage({
       lockedActionLabel = `Take quiz for: ${incompleteQuizzes[0].title}`;
     } else if (incompleteExercises.length > 0) {
       locked = true;
-      lockedReason = `This module exam is locked. You must complete all coding practice in ${courseModule.title} before taking the module exam (${exerciseIds.length - incompleteExercises.length}/${exerciseIds.length} passed).`;
-      lockedActionHref = `/practice/${courseModule.id}`;
-      lockedActionLabel = "Go to module practice";
+      lockedReason = `This module exam is locked. You must pass every ${courseModule.title} Lab task before taking the module exam (${exerciseIds.length - incompleteExercises.length}/${exerciseIds.length} passed).`;
+      lockedActionHref = labModuleHref(courseModule.id);
+      lockedActionLabel = "Open the module Lab";
     }
   }
 

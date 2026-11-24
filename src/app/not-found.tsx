@@ -14,11 +14,11 @@ export default function NotFound() {
           <h1 className="text-3xl font-semibold">That page is not here</h1>
           <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
             The address may be outdated, or the page may have moved. You can
-            continue with the course or browse the reference library.
+            pick a course or browse the reference library.
           </p>
         </div>
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
-          <ButtonLink href="/course">Browse the course</ButtonLink>
+          <ButtonLink href="/courses">Browse courses</ButtonLink>
           <ButtonLink href="/reference" variant="outline">
             <Library size={16} /> Reference library
           </ButtonLink>

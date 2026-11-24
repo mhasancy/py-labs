@@ -92,7 +92,13 @@ describe("internal link integrity", () => {
   it("resolves every static in-app link to a real route or public asset", () => {
     const routes = collectRoutes();
     expect(routes).toContain("/");
-    expect(routes).toContain("/course");
+    expect(routes).toContain("/courses");
+    expect(routes).toContain("/course/:param");
+    expect(routes).toContain("/lab");
+    expect(routes).toContain("/lab/module/:param");
+    // Renamed in P4: only next.config.ts redirects serve these now.
+    expect(routes).not.toContain("/course");
+    expect(routes).not.toContain("/practice");
     const broken = collectLinks().filter(({ href }) => !matchesRoute(href, routes));
     expect(
       broken,

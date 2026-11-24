@@ -36,15 +36,35 @@ test("a visitor is offered an account rather than a dashboard", async ({
   await expect(page.getByTestId("button-logout")).toHaveCount(0);
 });
 
-test("the course outline reaches a lesson through its module", async ({
+test("the course picker shows the live course and the locked new courses", async ({ page }) => {
+  await page.goto("/courses");
+  await expect(page.getByRole("heading", { name: "Choose a course", level: 1 })).toBeVisible();
+  for (const id of ["python-foundations-v1", "practical-python-v1", "python-in-depth-v1"]) {
+    const card = page.getByTestId(`course-card-${id}`);
+    await expect(card).toContainText("Coming soon");
+    await expect(card.getByRole("link")).toHaveCount(0);
+  }
+  await expect(page.getByTestId("course-card-practical-python-v1")).toContainText("Needs Python Foundations first.");
+  await page.getByTestId("button-open-course-python-from-scratch-v1").click();
+  await expect(page).toHaveURL(/\/course\/python-from-scratch-v1$/);
+});
+
+test("old Course address lands on the live course, and unreleased courses are 404", async ({ page }) => {
+  await page.goto("/course");
+  await expect(page).toHaveURL(/\/course\/python-from-scratch-v1$/);
+  const response = await page.goto("/course/python-foundations-v1");
+  expect(response?.status()).toBe(404);
+});
+
+test("the course page reaches a lesson through its module", async ({
   page,
 }) => {
-  await page.goto("/course");
+  await page.goto("/course/python-from-scratch-v1");
   await expect(
-    page.getByRole("heading", { name: "Course Curriculum & Outline", level: 1 }),
+    page.getByRole("heading", { name: "PyLabs | Python from scratch", level: 1 }),
   ).toBeVisible();
 
-  // Six modules, each with its own exam, and every lesson linked by id.
+  // Every module has its own exam, and every lesson is linked by id.
   await expect(page.getByTestId("button-module-exam-basics")).toBeVisible();
   await expect(page.getByTestId("link-lesson-what-is-python")).toBeVisible();
 
@@ -156,7 +176,7 @@ test("an unknown address offers a way back into the course", async ({
   await expect(
     page.getByRole("heading", { name: "That page is not here" }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: /Browse the course/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Browse courses/i })).toBeVisible();
 });
 
 test("every private route sends a visitor to sign in and remembers where they were going", async ({
@@ -194,13 +214,13 @@ test("the burger drawer carries the learning links at this width", async ({
   await drawer.click();
 
   // The drawer is a native details element, so its contents are one group.
-  // It replaces the whole primary nav at this width, Practice and Playground
-  // included, since those inline links are hidden below lg.
+  // It replaces the whole top level and the More menu at this width, since
+  // those inline links are hidden below lg.
   const panel = page.getByRole("group");
-  for (const label of ["Course", "Practice", "Playground", "Quizzes", "Flashcards", "Reference"]) {
+  for (const label of ["Courses", "Lab", "Quiz", "Leaderboard", "Playground", "Reference", "Cheat sheets", "Review", "Flashcards"]) {
     await expect(panel.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
-  await expect(page.getByTestId("link-practice")).toBeHidden();
+  await expect(page.getByTestId("link-lab")).toBeHidden();
   await expect(page.getByTestId("menu-panel")).toHaveCSS("overflow-y", "auto");
   // Signed out, the drawer ends in a way back to sign-in rather than a sign-out
   // control for a session that does not exist.
@@ -222,4 +242,18 @@ test("lesson code samples become editors on the client", async ({ page }) => {
   });
   await expect(page.getByTestId("button-run").first()).toBeVisible();
   await expect(page.getByTestId("button-copy").first()).toBeVisible();
+});
+
+test("Pause motion in the footer rests the page and survives a reload", async ({ page }) => {
+  await page.goto("/");
+  const pause = page.getByTestId("button-pause-motion");
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+  await pause.click();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  // The server reads the cookie, so the first byte already rests.
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
+  await page.getByTestId("button-pause-motion").click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion", "off");
 });

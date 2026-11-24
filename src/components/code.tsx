@@ -740,7 +740,7 @@ export function ExerciseCard({
   });
 
   if (!signedIn) {
-    const nextUrl = encodeURIComponent(pathname || "/course");
+    const nextUrl = encodeURIComponent(pathname || "/courses");
     return (
       <section
         className="my-8 rounded-lg border border-border bg-card p-5 sm:p-6"
@@ -1071,7 +1071,7 @@ export function ExerciseCard({
         tone="primary"
         icon={Lock}
         onConfirm={() => {
-          router.push(`/signin?next=${encodeURIComponent(pathname || "/course")}`);
+          router.push(`/signin?next=${encodeURIComponent(pathname || "/courses")}`);
         }}
       />
       <span className="sr-only" role="status" aria-live="polite">{busy ? "Practice checks are running. Stop is available." : stopped ? "Practice checks stopped." : ""}</span>

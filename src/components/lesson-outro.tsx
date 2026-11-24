@@ -9,6 +9,7 @@ import { ArrowRight, Code2, ExternalLink, ListChecks, Rocket, Search } from "luc
 import type { LessonExtras, LessonReference } from "@/content";
 import { ButtonLink } from "@/components/ui";
 import { lessonHref } from "@/lib/lesson-url";
+import { labModuleHref } from "@/lib/course-url";
 
 const card = "rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary-border transition-colors";
 const h2 = "text-2xl font-bold tracking-tight text-foreground";
@@ -110,10 +111,10 @@ export function LessonOutro({
           <NextStep
             icon={<Code2 className="h-5 w-5" />}
             kicker="Lab"
-            title="Try it in the lab"
-            text="Write and run code for this module. The lab opens once every lesson and quiz in the module is done."
-            href={`/practice/${moduleId}`}
-            cta="Open the lab"
+            title="Try it in the Lab"
+            text="Write and run code for this module. Its Lab opens once every lesson and quiz in the module is done."
+            href={labModuleHref(moduleId)}
+            cta="Open the Lab"
           />
           {next ? (
             <NextStep

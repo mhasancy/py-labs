@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
-import { Nav, Footer } from "@/components/nav";
+import { SiteHeader } from "@/components/shell/site-header";
+import { SiteFooter } from "@/components/shell/site-footer";
+import { MOTION_COOKIE, motionPausedFromCookie } from "@/lib/motion-preference";
 import { BackToTop } from "@/components/back-to-top";
 import { CanonicalUrl } from "@/components/canonical-url";
 import { NavigationProgress } from "@/components/navigation-progress";
@@ -143,6 +145,8 @@ export default async function RootLayout({
     currentUser(),
   ]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // "Pause motion" (footer) rides in a cookie so the first byte already rests.
+  const motionPaused = motionPausedFromCookie((await cookies()).get(MOTION_COOKIE)?.value);
   // Read at runtime from Wrangler vars; the middleware opens the CSP for it with the same check.
   const analyticsToken = webAnalyticsToken(process.env.CF_WEB_ANALYTICS_TOKEN);
   return (
@@ -154,6 +158,7 @@ export default async function RootLayout({
         fontSize: `${Math.round(initialScale * 100)}%`,
       } as React.CSSProperties}
       data-scroll-behavior="smooth"
+      data-motion={motionPaused ? "off" : undefined}
     >
       <head>
         <script
@@ -204,15 +209,15 @@ export default async function RootLayout({
           <NavigationProgress />
           <CanonicalUrl />
           <LearningRefresh />
-          <Nav />
+          <SiteHeader />
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10"
+            className="shell-container flex-1 py-8 sm:py-10"
           >
             {children}
           </main>
-          <Footer />
+          <SiteFooter motionPaused={motionPaused} />
           <FeedbackButton />
           <BackToTop />
           <FontSizeControl variant="floating" />

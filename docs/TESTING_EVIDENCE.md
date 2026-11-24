@@ -1,5 +1,25 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-24 P4 + R3 redo on branch 2.0
+
+Scope: local checks, a local `next build`, local Playwright e2e and axe on the seeded e2e server. No Cloudflare build, Worker tests, visual baselines, real devices, assistive technology or hosted checks.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | No errors (after removing the stale `.next/types`). |
+| `pnpm lint --max-warnings=0` | Clean. |
+| `pnpm test` | 123 files, 1076 tests passed. |
+| `pnpm test:security` | 24 files, 336 tests passed. |
+| `pnpm test:integration` | 15 files, 136 tests passed (includes the page smoke for `/lab`, `/lab/module/[moduleId]`, `/courses` and `/course/[courseId]`, with the 404s for unreleased and unknown ids). |
+| `pnpm test:coverage:check` | Passed (all files 79.63% statements, 74.54% branches, 89.61% functions, 82.88% lines). |
+| `pnpm docs:validate` | Passed. |
+| `pnpm build` | Passed; `/courses`, `/course/[courseId]`, `/lab`, `/lab/module/[moduleId]` emitted. |
+| `pnpm verify` | Passed (148 async query exports; 101 client component graphs do not bundle the curriculum). |
+| `pnpm test:a11y` | 10 passed. The first run failed `label-content-name-mismatch` on the profile trigger (desktop, both themes) until the space between initial and name and the `Account menu for <initial> <name>` label were restored. |
+| `npx playwright test` public, accounts and practice specs, desktop and mobile | 76 passed, 2 failed: `practice.spec.ts` "a module lab pass is saved" (`lesson-completion-panel` not found), the failure recorded on the clean P2 commit on 2026-11-14. New checks that pass: `/practice` and `/practice/basics` redirect to the Lab, `/course` lands on the live course, `/course/python-foundations-v1` is 404, the course picker shows the locked cards, the mobile menu carries the top level and More, Pause motion survives a reload. |
+| `npx playwright test tests/e2e/embedding.spec.ts tests/e2e/nav-scroll.spec.ts` | nav-scroll passed. 3 embedding tests fail on desktop and mobile: the test frames the app from a page served by the app, and that page's CSP (`frame-src http://127.0.0.1:8788`) blocks it ("Framing ... violates the following Content Security Policy directive"). This branch did not change the CSP or the middleware. |
+| `pnpm scan:secrets` | Not run: `python3` is absent, and `python script/scan-secrets.py` reports the pinned scanner as missing (fails closed). |
+
 ## Addendum, 2026-11-14 R2 Run it foundations on branch 2.0
 
 Scope: local checks, a local `next build`, local axe and a local headless Chromium check. No Cloudflare build, Worker tests, visual baselines, real devices, assistive technology or hosted checks.
