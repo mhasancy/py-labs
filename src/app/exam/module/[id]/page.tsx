@@ -74,9 +74,9 @@ export default async function ModuleExamPage({
       lockedActionLabel = `Take quiz for: ${incompleteQuizzes[0].title}`;
     } else if (incompleteExercises.length > 0) {
       locked = true;
-      lockedReason = `This module exam is locked. You must complete all coding practice in ${courseModule.title} before taking the module exam (${exerciseIds.length - incompleteExercises.length}/${exerciseIds.length} passed).`;
-      lockedActionHref = `/practice/${courseModule.id}`;
-      lockedActionLabel = "Go to module practice";
+      lockedReason = `This module exam is locked. You must complete the ${courseModule.title} Lab before taking the module exam (${exerciseIds.length - incompleteExercises.length}/${exerciseIds.length} passed).`;
+      lockedActionHref = `/lab/module/${courseModule.id}`;
+      lockedActionLabel = "Go to the module Lab";
     }
   }
 

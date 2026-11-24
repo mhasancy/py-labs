@@ -299,6 +299,47 @@ html[data-motion="off"] *::after {
   animation: ripple-out var(--motion-slow) var(--ease-settle) forwards;
 }
 
+/* Shell layout (R3): one content width with equal edges for header, page and
+   footer, about 1280px wide with gutters that grow with the screen. */
+@utility wrap {
+  width: min(100% - 2 * clamp(1rem, 4vw, 2.5rem), 80rem);
+  margin-inline: auto;
+}
+
+/* Header links: an underline that draws in from the left on hover and stays
+   under the current section (aria-current="page"). */
+@utility nav-underline {
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.5rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    transition: transform var(--motion-base) var(--ease-crisp);
+  }
+  &:hover::after,
+  &[aria-current="page"]::after {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+}
+
+/* Page transition (app/template.tsx): each page settles in on navigation.
+   Opacity never starts at 0, so the largest paint is not delayed. */
+@keyframes page-enter {
+  from {
+    opacity: 0.4;
+    translate: 0 calc(var(--motion-rise) / 2);
+  }
+}
+.page-enter {
+  animation: page-enter var(--motion-base) var(--ease-settle) both;
+}
+
 /* Reveal: content is visible in the server HTML. Only an element still below
    the fold at hydration is set pending, then shown when it scrolls in. */
 [data-reveal] {

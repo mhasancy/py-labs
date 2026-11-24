@@ -110,10 +110,10 @@ export function LessonOutro({
           <NextStep
             icon={<Code2 className="h-5 w-5" />}
             kicker="Lab"
-            title="Try it in the lab"
-            text="Write and run code for this module. The lab opens once every lesson and quiz in the module is done."
-            href={`/practice/${moduleId}`}
-            cta="Open the lab"
+            title="Try it in the Lab"
+            text="Write and run code for this module. The module Lab opens once every lesson and quiz in the module is done."
+            href={`/lab/module/${moduleId}`}
+            cta="Open the Lab"
           />
           {next ? (
             <NextStep

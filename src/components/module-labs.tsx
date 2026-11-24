@@ -29,7 +29,7 @@ export function ExerciseCollection({
   initialStatuses = {},
   sectionId,
   allHref,
-  allLabel = "All module exercises",
+  allLabel = "All module Lab tasks",
   icon = "code",
 }: {
   title: string;
@@ -104,7 +104,7 @@ export function ExerciseCollection({
 
       {!signedIn ? (
         <p className="rounded-lg border border-primary-border bg-primary-subtle px-3 py-2 text-sm text-muted-foreground">
-          Coding practice needs an account.{" "}
+          The Lab needs an account.{" "}
           <Link href="/signin" className="font-medium text-primary-text underline">
             Sign in
           </Link>{" "}
@@ -207,13 +207,13 @@ export function ModuleLabs({
 
   return (
     <ExerciseCollection
-      title="Coding practice: write it yourself"
+      title="Lab: write it yourself"
       description="Real Python, real checks: write your answer, press Run checks, and keep going until it passes."
       items={items}
       signedIn={signedIn}
       initialPassed={saved}
       sectionId="coding-practice"
-      allHref={showPracticeLink ? `/practice/${moduleId}` : undefined}
+      allHref={showPracticeLink ? `/lab/module/${moduleId}` : undefined}
       icon="lab"
     />
   );

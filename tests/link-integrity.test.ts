@@ -92,7 +92,8 @@ describe("internal link integrity", () => {
   it("resolves every static in-app link to a real route or public asset", () => {
     const routes = collectRoutes();
     expect(routes).toContain("/");
-    expect(routes).toContain("/course");
+    for (const route of ["/course", "/courses", "/course/:param", "/lab", "/lab/module/:param"]) expect(routes).toContain(route);
+    expect(routes).not.toContain("/practice");
     const broken = collectLinks().filter(({ href }) => !matchesRoute(href, routes));
     expect(
       broken,

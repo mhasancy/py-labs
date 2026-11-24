@@ -6,6 +6,7 @@ import { QuizRunner } from "@/components/quiz-runner";
 import { ButtonLink } from "@/components/ui";
 import { FINAL_EXAM_SIZE, MODULES, allQuestions, exerciseIdsForModule, sampleQuestions } from "@/content";
 import { currentUser } from "@/lib/session";
+import { defaultCourseHref } from "@/lib/courses";
 import { progressSnapshot } from "@/db/queries/analytics";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export default async function FinalExamPage() {
 
   let locked = false;
   let lockedReason = "";
-  let lockedActionHref = "/course";
+  let lockedActionHref = defaultCourseHref();
   let lockedActionLabel = "View course curriculum";
 
   if (!user) {

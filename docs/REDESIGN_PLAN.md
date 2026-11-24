@@ -75,7 +75,7 @@ Navigation: top level Courses, Lab, Quiz, Leaderboard, Playground; secondary men
   - [x] Owner pick 2026-11-13: **Run it**, in an award-level cut with smooth scroll, scroll scenes and a three.js hero ([run-it.html](design/mockups/run-it.html)). Approved 2026-11-14: its palette and fonts, warm amber for `highlight`, dark as the default theme, and the Home JavaScript budget.
   - Session tasks and limitations: [R1_REDO_TASKS.md](R1_REDO_TASKS.md).
 - [x] **R2 Foundations of the system.** Motion tokens, shared interaction primitives (spotlight card, magnetic button, ripple, counter, reveal), reduced-motion handling, tests for the primitives. Done on branch 2.0 (2026-11-14) with the Run it palette and fonts, Motion React for `CheckDraw` and `Magnetic`, and a `press` utility; see DESIGN_SYSTEM.md, Motion.
-- [ ] **R3 Shell.** Navigation, footer, page transition, layout grid.
+- [x] **R3 Shell.** Navigation, footer, page transition, layout grid. Done with P4 on branch 2.0 (2026-11-14): Run it header with nav-underline links, More and profile menus and a mobile drawer from one item list (`src/components/shell/nav-items.ts`), footer with "Pause motion", `wrap` layout width and a `page-enter` transition in `app/template.tsx`.
 - [ ] **R4 Tier 1 pages**, in this order: Home, courses, course, module, lesson, Lab, quiz, exams, leaderboard, dashboard. Each page lands with its visual test update.
 - [ ] **R5 Tier 2 pages.**
 - [ ] **R6 Tier 3 pages.**

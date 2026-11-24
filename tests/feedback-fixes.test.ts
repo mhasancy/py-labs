@@ -13,13 +13,13 @@ describe("feedback fixes regression test suite", () => {
     );
     // Accessibility targets/labels may be added without changing fixed positioning.
     const header = file.match(/<header\b[^>]*>/)?.[0];
-    expect(header).toContain('className="fixed top-0 left-0 right-0');
+    expect(header).toMatch(/className="[^"]*\bfixed inset-x-0 top-0\b/);
     expect(header).toContain('id="navigation"');
     expect(header).toContain('tabIndex={-1}');
     // nav-spacer keeps the spacer at the header's fixed 56px at every font size.
-    expect(file).toContain(
-      '<div className="h-14 w-full shrink-0 nav-spacer" aria-hidden="true" />',
-    );
+    // The spacer matches the header height (h-16) in the same scale-locked units.
+    expect(file).toContain('<div className="nav-spacer h-16 w-full shrink-0" aria-hidden="true" />');
+    expect(file).toContain('className="wrap flex h-16 items-center');
     expect(file).not.toContain('<header className="sticky top-0');
   });
 
@@ -117,9 +117,12 @@ describe("feedback fixes regression test suite", () => {
       path.resolve(__dirname, "../src/components/nav.tsx"),
       "utf-8",
     );
-    expect(file).toContain('LINK_COURSE: NavLinkItem = { href: "/course", label: "Course", icon: GraduationCap }');
-    expect(file).toContain('LINK_ACHIEVEMENTS: NavLinkItem = { href: "/achievements", label: "Achievements", icon: Medal }');
-    expect(file).toContain('LINK_LEADERBOARD: NavLinkItem = { href: "/leaderboard", label: "Leaderboard", icon: Trophy }');
+    // Destinations live in shell/nav-items, which nav.tsx renders.
+    expect(file).toContain('from "./shell/nav-items"');
+    const items = fs.readFileSync(path.resolve(__dirname, "../src/components/shell/nav-items.ts"), "utf-8");
+    expect(items).toContain('{ href: "/courses", label: "Courses", icon: GraduationCap');
+    expect(items).toContain('{ href: "/achievements", label: "Achievements", icon: Medal }');
+    expect(items).toContain('{ href: "/leaderboard", label: "Leaderboard", icon: Trophy }');
   });
 
   it("verifies globals.css does not use background-attachment: fixed or SVG feTurbulence (#21)", () => {
@@ -201,13 +204,9 @@ describe("feedback fixes regression test suite", () => {
       "utf-8",
     );
     // All items should have text-muted-foreground on their icons (no ad-hoc text-primary-text on Dashboard or Certificate)
-    expect(dropdownFile).not.toContain('<LayoutDashboard size={15} className="text-primary-text"');
-    expect(dropdownFile).not.toContain('<Award size={15} className="text-primary-text"');
-    expect(dropdownFile).toContain('<LayoutDashboard size={15} className="text-muted-foreground shrink-0"');
-    expect(dropdownFile).toContain('<Award size={15} className="text-muted-foreground shrink-0"');
-    expect(dropdownFile).toContain('<UserRound size={15} className="text-muted-foreground shrink-0"');
-    expect(dropdownFile).toContain('<HardDrive size={15} className="text-muted-foreground shrink-0"');
-    expect(dropdownFile).toContain('<Trophy size={15} className="text-muted-foreground shrink-0"');
-    expect(dropdownFile).toContain('<Shield size={15} className="text-muted-foreground shrink-0"');
+    // Every profile item renders through one template with a muted icon.
+    expect(dropdownFile).toContain("PROFILE_NAV.map");
+    expect(dropdownFile).toContain('<item.icon size={15} className="shrink-0 text-muted-foreground" aria-hidden="true" />');
+    expect(dropdownFile).not.toMatch(/<[A-Z][A-Za-z]+ size=\{15\} className="[^"]*text-primary-text/);
   });
 });

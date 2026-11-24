@@ -10,9 +10,9 @@ The badge states the configured thresholds. Actual measured results are in [test
 
 ## What it is
 
-- **Course.** Modules of lessons with worked examples, lesson quizzes, module exams and a final exam (`/course`, `/lesson/[id]`, `/quiz/[lessonId]`, `/exam/module/[id]`, `/exam/final`). The server issues and scores every assessment; client scores are rejected. Curriculum counts are in the [learning engine](docs/CONTENT_AND_LEARNING_ENGINE.md).
+- **Course.** Modules of lessons with worked examples, lesson quizzes, module exams and a final exam (`/courses`, `/course/[courseId]`, `/lesson/[id]`, `/quiz/[lessonId]`, `/exam/module/[id]`, `/exam/final`). The server issues and scores every assessment; client scores are rejected. Curriculum counts are in the [learning engine](docs/CONTENT_AND_LEARNING_ENGINE.md).
 - **Certificates.** A verified final exam at 80% or better issues a certificate with a public verification page (`/certificate`, `/certificate/verify/[id]`).
-- **Coding practice.** Lesson exercises, module labs and the practice hub (`/practice`) require sign-in. A module's labs unlock once every lesson in it is complete and every lesson quiz has a verified attempt. Exercise checks run in the browser, so a pass is saved as self-reported practice and earns no XP ([decision D-19](docs/decision-log.md)).
+- **Lab.** Lesson exercises, module Labs and the Lab hub (`/lab`, `/lab/module/[moduleId]`; the old `/practice` URLs redirect) require sign-in. A module's labs unlock once every lesson in it is complete and every lesson quiz has a verified attempt. Exercise checks run in the browser, so a pass is saved as self-reported practice and earns no XP ([decision D-19](docs/decision-log.md)).
 - **Playground.** `/playground` is open to guests. Programs run in a fresh interpreter per Run, with live `input()` where the browser supports it and a Stop control. Previous output stays visible until new output arrives.
 - **Study tools.** Spaced review (`/review`), flashcards, a reference library, cheat sheets, notes, bookmarks, search and a user guide (`/docs`).
 - **Progress.** Dashboard, XP history (`/xp`), achievements, leaderboard, notifications, and global or per-page text size saved to the account.

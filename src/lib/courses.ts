@@ -5,6 +5,12 @@ const PLACEMENT_SUFFIX = ":placement";
 
 export const COURSE_LOCKED_MESSAGE = "This course is locked. Earn the previous course's certificate or pass its placement exam first.";
 
+/** The course page. Unreleased course ids are 404 there. */
+export const courseHref = (courseId: string): string => `/course/${courseId}`;
+
+/** Where "the course" goes while only the legacy course is released: its page. */
+export const defaultCourseHref = (): string => courseHref(COURSES.find((course) => course.legacy)!.id);
+
 /** Final exam target id. The legacy course keeps its historical "all" so existing attempts stay valid. */
 export const finalTargetId = (course: Course): string => course.legacy ? "all" : course.id;
 

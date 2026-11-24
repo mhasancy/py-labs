@@ -189,12 +189,12 @@ export function LessonClient({
           />
           <div className="mt-3 flex justify-end">
             <ButtonLink
-              href={`/practice/${moduleId}`}
+              href={`/lab/module/${moduleId}`}
               variant="outline"
               size="sm"
               className="border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle"
             >
-              <Code2 size={15} /> More coding practice
+              <Code2 size={15} /> Open the module Lab
             </ButtonLink>
           </div>
         </section>
