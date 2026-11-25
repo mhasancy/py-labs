@@ -213,6 +213,8 @@ The R3 shell, in the Run it direction (`src/components/shell/`).
 2. Run `pnpm test:visual` once more without changing anything. It must pass; if a page fails here, it has content that moves on its own and needs a mask in `tests/visual/pages.spec.ts`.
 3. Make the change, then `pnpm test:visual`. A change meant to look the same must pass with zero differing pixels. Failures leave expected/actual/diff images in `test-results/`.
 
+The spec already holds what moves still: a seeded `Math.random`, a paused clock, masked `time` elements at a fixed width, hidden canvases and a wait for streamed Suspense sections to resolve (the last two not yet verified).
+
 Baselines live in `.visual-baseline/` (not committed): they depend on the machine, fonts and browser build, so they are only valid on the machine that recorded them.
 
 ## Known debt

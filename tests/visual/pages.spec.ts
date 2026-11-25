@@ -72,10 +72,14 @@ async function capture(page: Page, baseURL: string, theme: string, path: string,
   // toHaveScreenshot already waits until two consecutive captures match.
   await page.goto(path, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
+  // Streamed sections (dashboard) arrive after "load": wait until React has
+  // resolved every Suspense boundary (its "B:" placeholders are gone), or a
+  // capture can match itself mid-stream.
+  await page.waitForFunction(() => !document.querySelector('template[id^="B:"]'), undefined, { timeout: 30_000 });
   await expect(page).toHaveScreenshot(snapshotName(theme, path), {
     fullPage: true,
     // The footer's "PyLabs" word rasterises differently on phone pages that
-    // resize while loading (admin reports, dashboard); nothing else moves.
+    // resize while loading (admin reports, dashboard).
     mask: [page.locator("time"), page.getByText(/^Session ID:/), page.locator("footer").getByText("PyLabs", { exact: true })],
   });
 }

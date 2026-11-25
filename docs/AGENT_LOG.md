@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-24: open items after P4 + R3 (embedding, lab-pass e2e, visual baselines)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
+- **Goal:** The owner asked to fix the open items found during the P4 + R3 redo.
+- **Files changed:** New `src/lib/browser-cookie.ts` (cookie read and write that never throw); `src/components/xp-toast.tsx` and `src/components/force-password-change-modal.tsx` use it; new `src/lib/lesson-completion-rules.ts` (`QUIZ_COMPLETED_LESSONS`, re-exported from `lesson-completion.ts`); tests `tests/browser-cookie.test.ts`, `tests/e2e/embedding.spec.ts`, `tests/e2e/practice.spec.ts`, `tests/visual/pages.spec.ts` and `tests/visual/screenshot.css`; docs `docs/DESIGN_SYSTEM.md`, `docs/BRANCH_2_0_TASKS.md`.
+- **Rationale:** In a sandboxed frame without `allow-same-origin`, reading `document.cookie` throws. XpToastContainer did that in a mount effect, so the error unmounted the whole client tree and an embedded playground stayed blank. The embedding test also hosted its frame on an app page, whose CSP allows framing only the runner and Turnstile. It now serves the host page from the app origin through `page.route`, and the CSP stays as it is. The runner accepts only exact parent origins, so in an opaque frame Run must report the bounded startup failure; a second test runs Python in a frame that keeps its origin. The lab-pass e2e clicked "complete" on `first-program`, which completes only through its quiz, and answered option 0 everywhere; it now skips that lesson's button and answers every quiz correctly. Visual captures now hide canvases (Home's glyph field keeps drawing) through `screenshot.css` and wait for streamed Suspense sections; this was stopped before it was verified.
+- **Risks:** The secret scan still cannot run on this Windows machine (the pinned scanner is Linux x86_64 only); CI remains the only place it runs. Visual baselines are per machine and are not committed.
+- **Rollback:** `git revert` this commit.
+- **Evidence:** [Open items after P4 + R3](TESTING_EVIDENCE.md#addendum-2026-11-24-open-items-after-p4--r3-on-branch-20).
+
 ## 2026-11-24: P4 + R3 navigation, Lab rename and shell, rebuilt together
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.

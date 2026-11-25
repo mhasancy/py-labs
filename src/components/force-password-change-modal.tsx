@@ -7,6 +7,7 @@ import { Button, Field } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
 import { PasswordChecklist } from "@/components/password-rules";
 import type { ActionResult } from "@/lib/scoring";
+import { readCookie, writeCookie } from "@/lib/browser-cookie";
 
 const initialState: ActionResult = { ok: false, message: "" };
 
@@ -21,7 +22,7 @@ export function ForcePasswordChangeModal() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      const hasCookie = typeof document !== "undefined" && document.cookie.includes("pylabs_require_password_upgrade=1");
+      const hasCookie = readCookie("pylabs_require_password_upgrade") === "1";
       const hasParam = typeof window !== "undefined" && window.location.search.includes("upgrade_password=1");
       if (hasCookie || hasParam) {
         setIsOpen(true);
@@ -36,7 +37,7 @@ export function ForcePasswordChangeModal() {
   useEffect(() => {
     if (state.ok) {
       // Clear cookie
-      document.cookie = "pylabs_require_password_upgrade=; path=/; max-age=0; SameSite=Lax";
+      writeCookie("pylabs_require_password_upgrade=; path=/; max-age=0; SameSite=Lax");
       const timer = setTimeout(() => {
         setIsOpen(false);
         // Remove query param if present without full reload

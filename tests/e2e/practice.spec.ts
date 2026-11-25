@@ -1,24 +1,28 @@
 import { expect, test, type Page } from "@playwright/test";
 import { getModule } from "../../src/content";
+import { QUIZ_COMPLETED_LESSONS } from "../../src/lib/lesson-completion-rules";
 import { FULL_LESSONS } from "../helpers/lessons";
 import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 const PYTHON_TIMEOUT = 180_000;
 
 /**
- * Unlocks a module's labs the way a learner does: study every lesson, then
- * finish every lesson quiz (any score counts). Needs `page.clock.install()`
- * before sign-up, for `studyLesson`.
+ * Unlocks a module's labs the way a learner does: complete every lesson, then
+ * finish every lesson quiz. A quiz-completed lesson (first-program) has no
+ * complete button; passing its quiz completes it, so every quiz is answered
+ * correctly. Needs `page.clock.install()` before sign-up, for `studyLesson`.
  */
 async function completeModule(page: Page, moduleId: string): Promise<void> {
   for (const meta of getModule(moduleId)!.lessons) {
     const lesson = FULL_LESSONS.find((item) => item.id === meta.id)!;
-    await page.goto(`/lesson/${lesson.id}`);
-    await studyLesson(page);
+    if (!QUIZ_COMPLETED_LESSONS.has(lesson.id)) {
+      await page.goto(`/lesson/${lesson.id}`);
+      await studyLesson(page);
+    }
     await page.goto(`/quiz/${lesson.id}`);
     await page.getByTestId("button-start-quiz").click();
     for (let index = 0; index < lesson.quiz.length; index++) {
-      await page.getByTestId("option-0").click();
+      await page.getByTestId(`option-${lesson.quiz[index].answer}`).click();
       if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();
       else await page.getByTestId("button-finish-quiz").click();
     }

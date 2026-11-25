@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-24 open items after P4 + R3 on branch 2.0
+
+Scope: local only. The owner stopped further local test runs partway; anything not listed was not run.
+
+| Command | Result |
+|---|---|
+| `npx playwright test tests/e2e/embedding.spec.ts` (after the cookie fix and the test host page) | 10 passed, desktop and mobile. |
+| `npx playwright test tests/e2e/practice.spec.ts -g "lab pass"` | 2 passed, desktop and mobile. |
+| `pnpm test` | 124 files, 1079 tests passed (includes `tests/browser-cookie.test.ts`). |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Clean. |
+| `pnpm scan:secrets` | Not run: the pinned scanner supports Linux x86_64 only; no WSL or Docker here. |
+| `pnpm test:visual:update`, `pnpm test:visual` | Incomplete. With the earlier spec, 152 of 164 captures were stable between two runs; Home (glyph canvas), dashboard and account (masked time edge, streamed sections) and admin learners did not match. The final `screenshot.css` canvas rule and the Suspense-placeholder wait were not verified (stopped by the owner). |
+
 ## Addendum, 2026-11-24 P4 + R3 redo on branch 2.0
 
 Scope: local checks, a local `next build`, local Playwright e2e and axe on the seeded e2e server. No Cloudflare build, Worker tests, visual baselines, real devices, assistive technology or hosted checks.
