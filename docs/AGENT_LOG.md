@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-25: P6 Lab engine, rebuilt from scratch
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.
+- **Goal:** The owner asked to reimplement P6 (Lab task kinds, `/lab` hub, `/lab/[lessonId]`, a validator that runs every solution) on 2.0 from scratch.
+- **Files changed:** New `src/lib/lab-tasks.ts` (kinds, ids, output, refactor and trace rules), `script/content/lab-tasks.mjs` (shape checks), `script/validate-labs.mjs` (CPython validator), `src/components/lab/lesson-lab.tsx`, `src/components/lab/trace-task.tsx`, `src/app/lab/[lessonId]/page.tsx`, `tests/lab-engine.test.ts`. Changed: `script/content/build.mjs`, `script/content.mjs`, `script/lesson-public.mjs`, `src/content/types.ts`, generated `src/content/*`, `src/lib/exercise-projection.ts`, `src/lib/assessment.ts` (`recordPractice` uses the shared lookup and pass rule, accepts `prediction`), `src/app/actions/learn.ts` (`checkLabTrace`, Lab-aware submit and reveal), `src/components/code.tsx` (ExerciseCard predict mode, kind badge, server verdict), `src/app/lab/page.tsx` (rebuilt hub with kind filter), lesson page link card, `src/app/sitemap.ts`, `src/lib/learning-refresh.ts`, sample `labTasks` in five lessons (for-loop, lists, functions, comprehensions, dictionaries), `package.json` (`validate:labs`, `verify`, `test:security`), `openapi.yaml`, `tests/page-smoke.test.tsx`, docs (CONTENT_SPEC, CONTENT_AND_LEARNING_ENGINE, API_REFERENCE, THREE_COURSE_PLAN, BRANCH_2_0_TASKS).
+- **Rationale:** The earlier `feat/p6-lab-engine` commit was not reused. Lab tasks are server-only and left out of the public lesson copy entirely; the splitter still knows their secret fields so the client-secret guard covers them. A `predict` task never ships its expected output, and a `trace` table is compared on the server (only wrong coordinates come back), because those are the answers. Refactor rules are regular expressions checked against comment-stripped source on the server, since substrings could not tell a for statement from a comprehension. Lesson Lab tasks use `lab:<lessonId>:<taskId>` ids in the existing tables (no migration) and are kept out of `exerciseIdsForModule`, so module and final exam gates do not change. The hub reads `labIndex` list metadata and never loads lesson bodies.
+- **Risks:** None of the new tests were run. Trace line events can differ between CPython versions; the table is validated on CPython, not Pyodide. Refactor patterns are authored regexes run on learner source (bounded at 20,000 characters, but a careless pattern could backtrack). Only seven sample tasks exist; P8 to P10 author the full 6 to 8 per lesson.
+- **Rollback:** `git revert` the commit. No migration or stored data changes; saved `lab:` exercise rows simply stop showing.
+- **Evidence:** [P6 Lab engine](TESTING_EVIDENCE.md#addendum-2026-11-25-p6-lab-engine-from-scratch-on-branch-20).
+
 ## 2026-11-24: open items after P4 + R3 (embedding, lab-pass e2e, visual baselines)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch 2.0.

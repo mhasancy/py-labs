@@ -382,5 +382,64 @@
     ]
   },
   "readingTime": 15,
-  "module": "flow"
+  "module": "flow",
+  "labTasks": [
+    {
+      "id": "countdown",
+      "kind": "write",
+      "title": "Countdown",
+      "prompt": "<p>Print a countdown from 3 to 1, one number per line, then print <code>Liftoff!</code>. Use a for loop with <code>range()</code>.</p>",
+      "starter": "# Write your code below\n",
+      "solution": "for n in range(3, 0, -1):\n    print(n)\nprint(\"Liftoff!\")\n",
+      "expectedOutput": "3\n2\n1\nLiftoff!",
+      "hints": [
+        "range(start, stop, step) can count down when step is negative.",
+        "range(3, 0, -1) gives 3, 2 and 1; print Liftoff! after the loop, not inside it."
+      ],
+      "tests": "assert LINES == [\"3\", \"2\", \"1\", \"Liftoff!\"], \"Print 3, 2 and 1 on their own lines, then Liftoff! once.\"\n"
+    },
+    {
+      "id": "running-total",
+      "kind": "trace",
+      "title": "Trace a running total",
+      "prompt": "<p>Read the program. Each row of the table is the moment <code>i</code> or <code>total</code> changes, starting once both exist. Fill in every value.</p>",
+      "starter": "total = 0\nfor i in range(1, 4):\n    total = total + i\n",
+      "hints": [
+        "The loop gives i the values 1, 2 and 3.",
+        "Each pass changes i first, then total. Add i to the old total."
+      ],
+      "trace": {
+        "columns": [
+          "i",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "2",
+            "3"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "6"
+          ]
+        ]
+      }
+    }
+  ]
 }

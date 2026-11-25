@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Play,
@@ -33,6 +33,7 @@ import { ConfirmModal } from "@/components/confirm-modal";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import { revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { normalizeOutput as normalizePrediction } from "@/lib/lab-tasks";
 
 /* --------------------------------------------------------------- editor */
 
@@ -501,14 +502,29 @@ type ExerciseCardProps = {
   passed: boolean;
   initialStatus?: string;
   signedIn?: boolean;
+  /**
+   * "Predict, then run": the program is read-only, the learner types what it
+   * will print, and a run compares the prediction with the real output.
+   */
+  predict?: boolean;
+  /** Shown next to the title, for example a Lab task kind. */
+  badge?: ReactNode;
+  /**
+   * Saves the attempt. It may resolve to the server's verdict when the server
+   * checks something the browser cannot (a Lab refactor rule or prediction);
+   * the card then shows that verdict instead of its own.
+   */
   onResult: (result: {
     passed: boolean;
     hintsUsed: number;
     code: string;
     reportedOutput: string;
     solutionViewed?: boolean;
-  }) => void | Promise<void>;
+    prediction?: string;
+  }) => void | ServerVerdict | Promise<void | ServerVerdict>;
 };
+
+export type ServerVerdict = { ok: boolean; message: string };
 
 export function ExerciseCard({
   exercise,
@@ -517,11 +533,15 @@ export function ExerciseCard({
   passed,
   initialStatus,
   signedIn = true,
+  predict = false,
+  badge,
   onResult,
 }: ExerciseCardProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [source, setSource] = useState(exercise.starter);
+  const [prediction, setPrediction] = useState("");
+  const predictionId = useId();
   const [hintsShown, setHintsShown] = useState(0);
   const [busy, setBusy] = useState(false);
   const [output, setOutput] = useState<string | null>(null);
@@ -632,6 +652,10 @@ export function ExerciseCard({
 
   const check = useCallback(async () => {
     if (activeRunRef.current) return;
+    if (predict && !prediction.trim()) {
+      setVerdict({ ok: false, message: "Type your prediction first, then run the program to compare.", output: "" });
+      return;
+    }
     const controller = new AbortController();
     activeRunRef.current = controller;
     const isCurrent = () => activeRunRef.current === controller;
@@ -682,9 +706,15 @@ export function ExerciseCard({
       }
       setOutput(result.output || "(no output)");
       setPreviousOutput(false);
+      const predictionMatches = normalizePrediction(prediction) === normalizePrediction(result.output);
+      const passedHere = predict ? result.passed && predictionMatches : result.passed;
       setVerdict({
-        ok: result.passed,
-        message: result.message,
+        ok: passedHere,
+        message: predict && result.passed
+          ? predictionMatches
+            ? "Your prediction matches the output."
+            : "Your prediction does not match the output. Compare the two and try again."
+          : result.message,
         output: result.output,
       });
       setLine(result.errorLine);
@@ -697,12 +727,18 @@ export function ExerciseCard({
       setSaveFailed(false);
       setPendingSaves((count) => count + 1);
       void Promise.resolve().then(() => onResult({
-          passed: result.passed,
+          passed: passedHere,
           hintsUsed: hintsShown,
           code: source,
           reportedOutput: result.output,
           solutionViewed: solutionEverRevealed,
-        })).catch(() => {
+          ...(predict ? { prediction } : {}),
+        })).then((serverVerdict) => {
+        // The server decides Lab rules the browser cannot see; a newer run wins.
+        if (serverVerdict && mountedRef.current && saveSequence === saveSequenceRef.current) {
+          setVerdict((current) => current && { ...current, ok: serverVerdict.ok, message: serverVerdict.message });
+        }
+      }).catch(() => {
         // The code was still graded correctly. Its parent owns the separate
         // save-status message, so a network failure must not erase the verdict.
         if (mountedRef.current && saveSequence === saveSequenceRef.current) setSaveFailed(true);
@@ -728,12 +764,13 @@ export function ExerciseCard({
         releaseBusy(settled);
       }
     }
-  }, [source, exercise, hintsShown, solutionEverRevealed, onResult]);
+  }, [source, exercise, hintsShown, solutionEverRevealed, onResult, predict, prediction]);
 
   const { hostRef, ready, failedToLoad } = useEditor({
     value: source,
     onChange: setSource,
     onRun: check,
+    readOnly: predict,
     errorLine: line,
     allowPaste: false,
     onPasteBlocked: handlePasteBlocked,
@@ -792,6 +829,7 @@ export function ExerciseCard({
     >
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="m-0 text-xl font-semibold">{title}</h2>
+        {badge}
         {passed || (verdict?.ok && !solutionEverRevealed) ? (
           <Badge tone="good" className="gap-1">
             <CircleCheck className="h-3.5 w-3.5" /> Practice complete
@@ -808,6 +846,24 @@ export function ExerciseCard({
         onCopy={(e) => e.preventDefault()}
         dangerouslySetInnerHTML={{ __html: exercise.prompt }}
       />
+
+      {predict ? (
+        <div className="mt-4 space-y-1.5">
+          <label htmlFor={predictionId} className="text-sm font-medium text-foreground">
+            Your prediction: what will this program print?
+          </label>
+          <textarea
+            id={predictionId}
+            value={prediction}
+            onChange={(event) => setPrediction(event.target.value)}
+            rows={4}
+            spellCheck={false}
+            autoComplete="off"
+            className="w-full resize-y rounded-md border border-border bg-background p-3 font-mono text-code leading-relaxed text-foreground"
+            data-testid="input-prediction"
+          />
+        </div>
+      ) : null}
 
       <div className="mt-4 overflow-hidden rounded-md border border-border">
         <div ref={hostRef} className="cm-bounded text-sm" />
@@ -854,7 +910,7 @@ export function ExerciseCard({
           type="button"
           onClick={check}
           disabled={busy}
-          className="w-36 shrink-0 transition-colors hover:translate-y-0 active:scale-100"
+          className={`${predict ? "w-44" : "w-36"} shrink-0 transition-colors hover:translate-y-0 active:scale-100`}
           data-testid="button-check"
         >
           {busy ? (
@@ -862,7 +918,7 @@ export function ExerciseCard({
           ) : (
             <Play className="h-4 w-4" />
           )}
-          {busy ? "Checking" : "Run checks"}
+          {busy ? "Checking" : predict ? "Run and compare" : "Run checks"}
         </Button>
         <Button type="button" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0 transition-colors hover:translate-y-0 active:scale-100" data-testid="button-stop"><Square className="h-4 w-4" /> Stop</Button>
         <Button
@@ -930,7 +986,7 @@ export function ExerciseCard({
             disabled={revealing}
             data-testid="button-toggle-solution"
           >
-            {showSolution ? "Hide solution" : "Show solution"}
+            {predict ? (showSolution ? "Hide the output" : "Show the output") : showSolution ? "Hide solution" : "Show solution"}
           </Button>
         )}
       </div>
@@ -1018,7 +1074,7 @@ export function ExerciseCard({
         <div className="mt-4">
           <div className="mb-2 flex items-center justify-between">
             <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              One possible solution
+              {predict ? "What the program prints" : "One possible solution"}
             </p>
           </div>
           <p className="mb-2 text-xs text-muted-foreground">

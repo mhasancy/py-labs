@@ -934,9 +934,42 @@ components:
           type: integer
           minimum: 0
           maximum: 10
+        solutionViewed:
+          type: boolean
+        difficulty:
+          type: string
+          enum:
+          - easy
+          - medium
+          - hard
+          - very_hard
+        prediction:
+          type: string
+          maxLength: 20000
+          description: Typed prediction for a "predict" Lab task (lessonId lab:<lessonId>:<taskId>), compared with the expected output on the server.
       required:
       - lessonId
       - code
+      additionalProperties: false
+    TraceSubmission:
+      type: object
+      properties:
+        taskId:
+          type: string
+          maxLength: 120
+          description: Progress id of a "trace" Lab task, lab:<lessonId>:<taskId>.
+        cells:
+          type: array
+          maxItems: 40
+          items:
+            type: array
+            maxItems: 6
+            items:
+              type: string
+              maxLength: 80
+      required:
+      - taskId
+      - cells
       additionalProperties: false
     CertificateVerification:
       type: object
@@ -1427,7 +1460,7 @@ x-next-server-actions:
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
   name: submitExercise
-  arguments: ({lessonId,code,reportedOutput?,hintsUsed?})
+  arguments: ({lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,prediction?})
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
   inputSchema:
@@ -1471,6 +1504,13 @@ x-next-server-actions:
   arguments: (exerciseId)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: checkLabTrace
+  arguments: ({taskId,cells})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/TraceSubmission'
 - module: src/app/actions/learn.ts
   name: revealFlashcardAnswer
   arguments: (questionId)

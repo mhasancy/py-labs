@@ -32,6 +32,18 @@ Python runs only in the learner's browser, using disposable workers on the separ
 
 Coding submissions contain bounded source, hint count and reported stdout. The server compares reported stdout with the canonical expected output for practice feedback. Because browsers can fabricate stdout, matching output is stored as **self-reported practice completion**, with `practice_only=1`, `passed=0` and **zero assessment XP**. Practice completion badges describe practice participation. Viewing a solution no longer pretends to be a server-enforceable mastery rule.
 
+### Lesson Lab tasks
+
+A lesson may carry a Lab: `labTasks[]` in `content/lessons/<id>.json` (authoring rules in `content/CONTENT_SPEC.md`, shape checks in `script/content/lab-tasks.mjs`, type `LabTask` in `src/content/types.ts`). Kinds: `write`, `complete`, `fix`, `predict`, `trace`, `refactor`, `challenge` (labels and pass rules in `src/lib/lab-tasks.ts`).
+
+- Tasks live only in the server lesson body (`src/content/lessons/<id>.json`); the public lesson copy and `lesson-secrets.json` never contain them. List metadata carries `labIndex` (task id and kind) so the `/lab` hub counts tasks without loading bodies, and `STATS.labTasks` counts them.
+- Progress id `lab:<lessonId>:<taskId>` in the same exercise tables, so no migration. Lesson Lab tasks gate nothing: module and final exam gates and the module capstone lock still use `exerciseIdsForModule`, which does not include them.
+- Clients get `clientLabTask` (`src/lib/exercise-projection.ts`): no solution, hints or refactor patterns; a `predict` task also omits its expected output and tests; a `trace` task sends only its column names and row count.
+- Pass rules (`practicePassed`), all self-reported practice with zero XP: reported output must match; `predict` also needs the typed `prediction` to match on the server; `refactor` needs the submitted source to meet the rule; `trace` passes only through `checkLabTrace`, which compares the table on the server and returns wrong coordinates only. A task's course must be unlocked (checked on primary through its lesson).
+- Hints and answers use the recorded reveal actions; the answer of a `predict` task is its output and of a `trace` task its table. A pass after a reveal stays "solution revealed".
+- Pages: `/lab` (course, module, lesson Labs with done/total, `?kind=<kind>` filter, module drills and capstone links), `/lab/[lessonId]` (404 unless the lesson has tasks in a released course), and a link card on the lesson page.
+- `pnpm validate:labs` (`script/validate-labs.mjs`, also the last step of `pnpm verify`) runs every task on CPython: solutions print the expected output and pass their tests; `write`, `complete`, `fix` and `challenge` starters do not already pass; `refactor` starters print the same output but break the rule; `predict` programs print the expected output; `trace` tables equal a real `sys.settrace` line trace.
+
 ## Review schedule
 
 A missed lesson quiz answer is immediately due. Review submissions contain the stable question ID, selected option ID, curriculum hash and row revision. The server computes correctness and conditionally changes a due row once. Replays, stale revisions, other users' rows, future cards and changed curricula cannot advance the schedule.

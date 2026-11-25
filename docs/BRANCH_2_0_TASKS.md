@@ -61,6 +61,24 @@ Owner chose to keep the one-source data layout (`content/lessons/<id>.json`, m*.
 - [x] Docs: CONTENT docs if behavior wording changes, AGENT_LOG entry, TESTING_EVIDENCE results.
 - [ ] Found, not in scope: guided exercises still carry `xp_reward` in generated renderer data; no UI reads it, and practice earns no XP (D-19). Drop it from `lesson-body.mjs` and the type in a separate change (changes generated output).
 
+## P6 Lab engine, from scratch (owner request 2026-11-24)
+
+Built from scratch on 2.0; the earlier `feat/p6-lab-engine` commit (`e3468fb`) is not reused. Scope from THREE_COURSE_PLAN.md: seven task kinds, `/lab` hub (course, module, lesson; kind filter; done/total per lesson), `/lab/[lessonId]`, a validator that runs every solution. Lab stays practice: sign-in, zero XP, browser output proves nothing; module capstone gate and module/final exam gates unchanged (lesson Lab tasks gate nothing). Owner rule: no local test runs, so tests are written and listed, not run.
+
+- [x] Survey content pipeline, secret split, exercise projection, ExerciseCard, submit and reveal actions, Lab pages.
+- [x] Content: `labTasks[]` in `content/lessons/<id>.json`, shape checks in `script/content/lab-tasks.mjs`, server body, `labIndex` (id and kind) in lesson meta, `labTasks` stat, secret split (solutions, hints, tests, expected output, trace rows, refactor patterns).
+- [x] Pure rules in `src/lib/lab-tasks.ts` (kinds, output compare, refactor rule, trace compare) shared by server and UI.
+- [x] Server: `lab:<lessonId>:<taskId>` ids in `findExercise`/`recordPractice`/`submitExercise` (course lock through the lesson, predict and refactor checked on the server), `checkLabTrace`, kind-aware solution reveal.
+- [x] Validator `script/validate-labs.mjs` (CPython): solution output, starters must not pass, refactor rule, predict output, trace rows from a real line trace; `pnpm validate:labs`.
+- [x] Sample tasks: every kind at least once on existing legacy lessons.
+- [x] UI: ExerciseCard predict mode and server verdict, trace table task, lesson Lab list, `/lab/[lessonId]`, rebuilt `/lab` hub with kind filter, lesson page link.
+- [x] Tests (written, not run): rules, pipeline shape/secret split, actions, page smoke.
+- [x] Docs: CONTENT_SPEC, CONTENT_AND_LEARNING_ENGINE, API_REFERENCE + openapi catalog, THREE_COURSE_PLAN tick, AGENT_LOG, TESTING_EVIDENCE (not run).
+- [x] Cheap checks only: `pnpm content`, typecheck, lint, docs:validate, `validate:labs` (see TESTING_EVIDENCE).
+- [ ] Owner or CI: `pnpm test`, test:security, test:integration, coverage, verify, build, verify:client-secrets, a11y, e2e; look at `/lab`, `/lab/for-loop` and `/lab/lists` in a browser.
+- [ ] Found, not in scope: only 7 sample tasks; full Labs (6 to 8 per lesson) are P8 to P10 content work.
+
+
 ## Open items after the P4 + R3 redo (owner request 2026-11-24)
 
 - [x] Embedding e2e: the test page inherited the app's CSP (`frame-src` allows only the runner and Turnstile). The host page is now served by the test on the app origin; a real bug found on the way is fixed (`document.cookie` throws in a sandboxed frame and unmounted the app).
@@ -117,7 +135,7 @@ Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion R
 1. [x] R1 research and directions: redone 2026-11-13 ([R1_REDO_TASKS.md](R1_REDO_TASKS.md)); owner picked Run it and approved its palette, fonts, `highlight`, default theme and Home budget (2026-11-14).
 2. [x] R2 motion tokens and interaction primitives, in the picked direction's motion language (with the Run it palette and fonts, 2026-11-14).
 3. [x] P4 + R3 navigation, Lab rename and shell (redone from scratch 2026-11-24).
-4. [ ] P6 Lab engine.
+4. [x] P6 Lab engine (rebuilt from scratch 2026-11-25; tests written, not run).
 5. [ ] P7 quiz kinds.
 6. [ ] X1 XP ledger and authority (the migration after 0029).
 7. [ ] X2 award paths through the ledger.

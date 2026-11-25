@@ -22,6 +22,6 @@ for (const [path, text] of files) writeFileSync(join(outDir, path), text);
 
 console.log(
   `[content] ${stats.modules} modules · ${stats.lessons} lessons · ${stats.questions} quiz questions · ` +
-    `${stats.exercises} exercises · ${stats.referenceEntries} reference entries · ` +
+    `${stats.exercises} exercises · ${stats.labTasks} Lab tasks · ${stats.referenceEntries} reference entries · ` +
     `${stats.cheatsheetRows} cheat sheet rows`,
 );

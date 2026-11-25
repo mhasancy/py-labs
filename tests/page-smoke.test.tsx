@@ -230,9 +230,9 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
   });
 
   describe("/lab", () => {
-    const render = async () => {
+    const render = async (kind?: string) => {
       const { default: LabPage } = await import("@/app/lab/page");
-      return inspect(await LabPage());
+      return inspect(await LabPage({ searchParams: Promise.resolve(kind === undefined ? {} : { kind }) }));
     };
 
     it("locks the Lab behind a sign-in card for a guest", async () => {
@@ -245,15 +245,75 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
 
     it("shows personal pass counts and module Lab links to a signed-in learner", async () => {
-      const { MODULES, exerciseIdsForModule } = await import("@/content");
-      const total = MODULES.flatMap(exerciseIdsForModule).length;
+      const { MODULES, STATS, exerciseIdsForModule } = await import("@/content");
+      const total = MODULES.flatMap(exerciseIdsForModule).length + STATS.labTasks;
       await asUser(1);
       const tree = await render();
       expect(tree.text).toContain(`0/${total}`);
-      expect(tree.text).toContain("You have passed");
+      expect(tree.text).toContain("You have done");
+      expect(tree.elements.some((props) => props.href === "/lab/for-loop")).toBe(true);
       expect(tree.text).not.toContain("Sign in to use the Lab");
       expect(tree.elements.some((props) => props.href === `/lab/module/${MODULES[0].id}`)).toBe(true);
       expect(tree.elements.some((props) => typeof props.href === "string" && props.href.startsWith("/practice"))).toBe(false);
+    });
+  });
+
+  describe("/lab kind filter", () => {
+    const render = async (kind?: string) => {
+      const { default: LabPage } = await import("@/app/lab/page");
+      return inspect(await LabPage({ searchParams: Promise.resolve(kind === undefined ? {} : { kind }) }));
+    };
+
+    it("lists only lessons with that task kind and marks the active filter", async () => {
+      asGuest();
+      const tree = await render("trace");
+      expect(tree.elements.some((props) => props.href === "/lab/for-loop")).toBe(true);
+      expect(tree.elements.some((props) => props.href === "/lab/lists")).toBe(false);
+      expect(tree.elements.some((props) => props.href === "/lab?kind=trace" && props["aria-current"] === "page")).toBe(true);
+    });
+
+    it("ignores an unknown kind", async () => {
+      asGuest();
+      const tree = await render("<script>");
+      expect(tree.elements.some((props) => props.href === "/lab" && props["aria-current"] === "page")).toBe(true);
+      expect(tree.elements.some((props) => props.href === "/lab/lists")).toBe(true);
+    });
+  });
+
+  describe("/lab/[lessonId]", () => {
+    const render = async (lessonId: string) => {
+      const { default: LessonLabPage } = await import("@/app/lab/[lessonId]/page");
+      return inspect(await LessonLabPage({ params: Promise.resolve({ lessonId }) }));
+    };
+
+    it("shows a guest the tasks behind a sign-in card, with no answers in the props", async () => {
+      asGuest();
+      const tree = await render("lists");
+      expect(tree.text).toContain("Sign in to use this Lab");
+      const lab = find(tree, "tasks", "signedIn") as { tasks: Record<string, unknown>[]; signedIn: boolean };
+      expect(lab.signedIn).toBe(false);
+      expect(lab.tasks.map((task) => task.kind)).toEqual(["predict", "fix"]);
+      const predict = lab.tasks[0];
+      expect(predict.progressId).toBe("lab:lists:append-vs-plus");
+      expect(predict).not.toHaveProperty("expectedOutput");
+      for (const task of lab.tasks) {
+        expect(task).not.toHaveProperty("solution");
+        expect(task).not.toHaveProperty("hints");
+      }
+    });
+
+    it("sends a trace task's columns and row count, never its rows", async () => {
+      await asUser(1);
+      const tree = await render("for-loop");
+      const lab = find(tree, "tasks", "signedIn") as { tasks: Record<string, unknown>[] };
+      const trace = lab.tasks.find((task) => task.kind === "trace")!;
+      expect(trace.trace).toEqual({ columns: ["i", "total"], rowCount: 6 });
+      expect(JSON.stringify(lab.tasks)).not.toContain('"rows"');
+    });
+
+    it("is a 404 for a lesson without Lab tasks", async () => {
+      asGuest();
+      await expect(render("first-program")).rejects.toThrow("NOT_FOUND");
     });
   });
 

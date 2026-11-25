@@ -14,7 +14,7 @@ function learningPath(pathname: string): string | null {
   const path = pathname === "/" ? pathname : pathname.replace(/\/$/, "");
   if (progressPages.has(path)) return path;
   // Public curriculum slugs only. Never retain arbitrary URLs or query strings.
-  return /^\/(?:lesson|module|course|lab\/module)\/[a-z0-9][a-z0-9-]{0,99}$/.test(path) ? path : null;
+  return /^\/(?:lesson|module|course|lab\/module|lab)\/[a-z0-9][a-z0-9-]{0,99}$/.test(path) ? path : null;
 }
 
 /** A controller belongs to the mounted root layout. Save completion alone does

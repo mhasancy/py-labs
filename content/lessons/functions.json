@@ -564,5 +564,21 @@
     "faq": [],
     "exercises": [],
     "practice_tasks": []
-  }
+  },
+  "labTasks": [
+    {
+      "id": "rectangle-area",
+      "kind": "complete",
+      "title": "Complete the area function",
+      "prompt": "<p>Replace <code>___</code> so <code>rectangle_area</code> returns the width times the height.</p>",
+      "starter": "def rectangle_area(width, height):\n    # Return width times height\n    ___\n\nprint(rectangle_area(3, 4))\nprint(rectangle_area(5, 2))\n",
+      "solution": "def rectangle_area(width, height):\n    # Return width times height\n    return width * height\n\nprint(rectangle_area(3, 4))\nprint(rectangle_area(5, 2))\n",
+      "expectedOutput": "12\n10",
+      "hints": [
+        "A function hands a value back with return.",
+        "Write: return width * height"
+      ],
+      "tests": "assert rectangle_area(2, 2) == 4, \"rectangle_area should return the product, not print it.\"\n"
+    }
+  ]
 }

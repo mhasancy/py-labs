@@ -6,7 +6,8 @@
  * Sources, one per kind of data:
  * - content/courses.json: courses (ids are permanent once a certificate exists)
  * - content/m<N>.json: module metadata and the ordered lesson ids
- * - content/lessons/<id>.json: everything about one lesson
+ * - content/lessons/<id>.json: everything about one lesson, including its
+ *   server-only Lab tasks (`labTasks`, checked by ./lab-tasks.mjs)
  * - content/quizzes/<id>.json: the scored lesson quiz
  * - content/coding-practice.json, practice*.json, lesson-extras.json,
  *   related-references.json, reference/*.json, cheatsheets.json
@@ -16,6 +17,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { splitLesson } from "../lesson-public.mjs";
 import { stripTags } from "./html.mjs";
+import { checkLabTasks } from "./lab-tasks.mjs";
 import { lessonBody, normalizeQuestion } from "./lesson-body.mjs";
 
 const REFERENCE_CATEGORIES = ["builtin", "list", "dict", "string", "set", "tuple", "file"];
@@ -70,6 +72,9 @@ function referenceResolver(reference, related) {
     (related[scope]?.[id] ?? []).map((referenceId) => links.get(referenceId) ?? fail(`Unknown related reference ${referenceId} for ${scope}.${id}`));
 }
 
+/** The authored lesson without its Lab tasks: they are server-only and never part of the public copy or renderer data. */
+const withoutLab = ({ labTasks, ...lesson }) => lesson;
+
 /** Module files m1.json, m2.json, ... in numeric order. */
 function moduleFiles(contentDir) {
   return readdirSync(contentDir)
@@ -106,17 +111,18 @@ export function buildContent(contentDir) {
       if (!SAFE_LESSON_ID.test(lessonId)) fail(`Unsafe lesson id for a file name: ${lessonId}`);
       const authored = read("lessons", `${lessonId}.json`);
       const { id, title, summary, minutes, exercise } = authored;
+      const labTasks = authored.labTasks === undefined ? undefined : checkLabTasks(lessonId, authored.labTasks);
       if (id !== lessonId) fail(`content/lessons/${lessonId}.json has id ${id}`);
       const quiz = read("quizzes", `${id}.json`).questions;
       const practice =
         practicePacks[id] || relatedReferences.lessons?.[id]
           ? { example: practicePacks[id]?.example, references: references("lessons", id) }
           : undefined;
-      const body = lessonBody(authored, scoredQuestions);
+      const body = lessonBody(withoutLab(authored), scoredQuestions);
       bodies.set(id, body);
       const { enriched } = body;
 
-      files.set(`lessons/${id}.json`, jsonLine({ quiz, exercise, practice, enriched, extras: lessonExtras[id] }));
+      files.set(`lessons/${id}.json`, jsonLine({ quiz, exercise, labTasks, practice, enriched, extras: lessonExtras[id] }));
       loaders.push(`  "${id}": () => import("./lessons/${id}.json").then((m) => m.default as unknown as LessonBody),`);
       searchLessons.push({
         id,
@@ -135,7 +141,18 @@ export function buildContent(contentDir) {
       });
       // Stored review rows match a quiz by this digest without loading its body.
       const quizRevision = createHash("sha256").update(JSON.stringify(quiz)).digest("hex");
-      return { id, title, summary, minutes, hasExercise: Boolean(exercise), quizCount: quiz.length, quizRevision, exercise, quiz };
+      return {
+        id,
+        title,
+        summary,
+        minutes,
+        hasExercise: Boolean(exercise),
+        ...(labTasks ? { labIndex: labTasks.map((task) => ({ id: task.id, kind: task.kind })) } : {}),
+        quizCount: quiz.length,
+        quizRevision,
+        exercise,
+        quiz,
+      };
     });
     const labs = moduleLabs?.[meta.id];
     return {
@@ -157,6 +174,7 @@ export function buildContent(contentDir) {
     lessonExercises,
     practiceLabs,
     exercises: lessonExercises + practiceLabs,
+    labTasks: sumOf(allLessons, (lesson) => lesson.labIndex?.length ?? 0),
     minutes: sumOf(allLessons, (lesson) => lesson.minutes ?? 0),
     referenceEntries: sumOf(reference, (group) => group.entries.length),
     cheatsheetRows: sumOf(cheatsheets, (sheet) => sumOf(sheet.sections, (section) => section.rows.length)),
@@ -183,7 +201,7 @@ export function buildContent(contentDir) {
   const lessonSecrets = {};
   for (const file of jsonFiles("lessons")) {
     const id = file.slice(0, -5);
-    const { publicLesson, secrets, revealable } = bodies.get(id) ?? { ...splitLesson(read("lessons", file)), revealable: new Set() };
+    const { publicLesson, secrets, revealable } = bodies.get(id) ?? { ...splitLesson(withoutLab(read("lessons", file))), revealable: new Set() };
     files.set(`lessons-public/${file}`, jsonLine(publicLesson));
     const allowed = Object.entries(secrets).filter(([path]) => revealable.has(path));
     if (allowed.length) lessonSecrets[id] = Object.fromEntries(allowed);

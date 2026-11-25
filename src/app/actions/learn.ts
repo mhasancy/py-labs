@@ -35,7 +35,8 @@ import {
   recordExerciseHintReveal,
   recordExerciseSolutionReveal,
 } from "@/lib/xp/service";
-import { findExercise, labModule } from "@/lib/exercise-projection";
+import { findExercise, isLabTask, labModule, moduleForExercise, practicePassed, revealedAnswer } from "@/lib/exercise-projection";
+import { parseLabTaskId, TRACE_LIMITS, traceMistakes } from "@/lib/lab-tasks";
 import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
 import { COURSE_LOCKED_MESSAGE } from "@/lib/courses";
 import { courseUnlocked } from "@/db/queries/certificates";
@@ -65,7 +66,13 @@ export async function touchLesson(
   return { ok: true, data: { ...snapshot, xpAwarded } };
 }
 
-export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string }>> {
+/**
+ * Saves one practice attempt: a lesson exercise, a module lab or a lesson Lab
+ * task. `passed` is the server's view of the attempt; `verdict` is set when
+ * the server's own check of a Lab task (prediction or refactor rule) decides
+ * differently from what the browser could see, so the card can show it.
+ */
+export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string; passed?: boolean; verdict?: { ok: boolean; message: string } }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -76,12 +83,14 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
       hintsUsed?: number;
       reportedOutput?: string;
       solutionViewed?: boolean;
+      prediction?: string;
     };
     // A module lab stays locked until that module's lessons and lesson quizzes
     // are done; the pages only hide it, so the rule is enforced here too.
     const lockedBy = typeof raw.lessonId === "string" ? labModule(raw.lessonId) : undefined;
     // The owning course must be unlocked on primary before any Lab is served or graded.
-    const courseId = (lockedBy ?? (typeof raw.lessonId === "string" ? moduleForLesson(raw.lessonId) : undefined))?.course;
+    // A Lab task (`lab:<lessonId>:<taskId>`) is gated by its lesson's course.
+    const courseId = (lockedBy ?? (typeof raw.lessonId === "string" ? moduleForExercise(raw.lessonId) : undefined))?.course;
     if (courseId && !await courseUnlocked(me.id, courseId)) {
       return { ok: false, message: COURSE_LOCKED_MESSAGE };
     }
@@ -93,7 +102,12 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     // self-reported status; hint/solution reveals recorded by the server apply.
     await recordPractice(me.id, input);
     const exercise = await findExercise(raw.lessonId);
-    const passed = Boolean(exercise && exercise.expectedOutput !== undefined && raw.reportedOutput?.trim() === exercise.expectedOutput.trim());
+    const passed = Boolean(exercise && practicePassed(exercise, {
+      code: raw.code,
+      reportedOutput: raw.reportedOutput ?? "",
+      prediction: raw.prediction,
+    }));
+    const verdict = isLabTask(exercise) && !passed ? labVerdict(exercise.kind, exercise.rule) : undefined;
 
     const practice = await recordExerciseAttempt(me.id, {
       exerciseId: raw.lessonId,
@@ -106,7 +120,7 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     const snapshot = await progressSnapshot(me.id);
     return {
       ok: true,
-      data: { ...snapshot, xpAwarded: 0, status: practice.status },
+      data: { ...snapshot, xpAwarded: 0, status: practice.status, passed, ...(verdict ? { verdict } : {}) },
       message: practice.status === "solved" && !practice.alreadySolved
         ? "Practice complete."
         : practice.alreadySolved
@@ -117,6 +131,13 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     if (!(error instanceof AssessmentError)) console.error("practice.save.failed");
     return { ok: false, message: error instanceof AssessmentError ? error.message : "Practice could not be saved. Please retry." };
   }
+}
+
+/** Server wording for a Lab task the server did not pass. Never includes the expected answer. */
+function labVerdict(kind: string, rule?: string): { ok: boolean; message: string } | undefined {
+  if (kind === "predict") return { ok: false, message: "Your prediction does not match what the program prints. Compare the two and try again." };
+  if (kind === "refactor") return { ok: false, message: `The output is checked, but the code does not follow the rule yet: ${rule ?? "see the task"}` };
+  return undefined;
 }
 
 const exerciseIdSchema = z.string().min(1).max(120);
@@ -146,7 +167,7 @@ export async function revealExerciseHint(
 /** Returns the reference solution after recording the reveal. */
 export async function revealExerciseSolution(
   exerciseId: unknown,
-): Promise<ActionResult<{ solution: string }>> {
+): Promise<ActionResult<{ solution: string; rows?: string[][] }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: "Sign in to reveal solutions." };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -154,7 +175,40 @@ export async function revealExerciseSolution(
   const exercise = id.success ? await findExercise(id.data) : undefined;
   if (!id.success || !exercise) return { ok: false, message: "Unknown exercise." };
   await recordExerciseSolutionReveal(me.id, id.data);
-  return { ok: true, data: { solution: exercise.solution } };
+  return { ok: true, data: revealedAnswer(exercise) };
+}
+
+const traceSubmissionSchema = z.object({
+  taskId: z.string().min(1).max(120),
+  cells: z.array(z.array(z.string().max(TRACE_LIMITS.cell)).max(TRACE_LIMITS.columns)).max(TRACE_LIMITS.rows),
+}).strict();
+
+/**
+ * Checks a "Trace it" table against the authored trace (verified against a
+ * real CPython line trace by script/validate-labs.mjs). Only the coordinates
+ * of wrong cells are returned, never the expected values. A right table is
+ * saved as solved practice, unless the answer was revealed first; no XP.
+ */
+export async function checkLabTrace(input: unknown): Promise<ActionResult<{ passed: boolean; wrong: [number, number][]; status: string }>> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: GUEST };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  const parsed = traceSubmissionSchema.safeParse(input);
+  const ids = parsed.success ? parseLabTaskId(parsed.data.taskId) : undefined;
+  const task = parsed.success && ids ? await findExercise(parsed.data.taskId) : undefined;
+  if (!parsed.success || !ids || !isLabTask(task) || !task.trace) return { ok: false, message: "Unknown trace task." };
+  const courseId = moduleForLesson(ids.lessonId)?.course;
+  if (courseId && !await courseUnlocked(me.id, courseId)) return { ok: false, message: COURSE_LOCKED_MESSAGE };
+
+  const wrong = traceMistakes(task.trace.rows, parsed.data.cells);
+  const practice = await recordExerciseAttempt(me.id, {
+    exerciseId: parsed.data.taskId,
+    hintsUsed: 0,
+    solutionViewed: false,
+    code: JSON.stringify(parsed.data.cells),
+    passed: wrong.length === 0,
+  });
+  return { ok: true, data: { passed: wrong.length === 0, wrong, status: practice.status } };
 }
 
 
