@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Running the app inside a sandboxed iframe.
@@ -14,6 +14,18 @@ import { expect, test } from "@playwright/test";
  */
 
 const RUN_TIMEOUT = 180_000;
+
+/**
+ * Opens a host page holding the frame. The host is served from the app's own
+ * origin (so the framed page's `frame-ancestors 'self'` allows it) but by the
+ * test, not the app: the app's pages may frame only the runner and Turnstile
+ * (`frame-src`), and must not be weakened to frame themselves.
+ */
+async function hostFrame(page: Page, baseURL: string, html: string): Promise<void> {
+  const host = new URL("/__embedding-host", baseURL).toString();
+  await page.route(host, (route) => route.fulfill({ status: 200, contentType: "text/html", body: html }));
+  await page.goto(host);
+}
 
 test.describe("embedding", () => {
   test("static assets are served with a permissive CORS header", async ({
@@ -36,11 +48,10 @@ test.describe("embedding", () => {
     expect(response.headers()["access-control-allow-origin"]).toBe("*");
   });
 
-  test("the playground hydrates and runs inside a sandboxed frame", async ({
+  test("the playground hydrates inside an opaque sandboxed frame", async ({
     page,
     baseURL,
   }) => {
-    await page.goto("/");
     // Only asset requests are checked. Next also prefetches route payloads with
     // a `?_rsc=` query, and those are refused from an opaque origin on purpose:
     // a permissive header there would either leak a signed-out page into a
@@ -59,7 +70,7 @@ test.describe("embedding", () => {
       }
     });
 
-    await page.setContent(
+    await hostFrame(page, baseURL!,
       `<!doctype html><html><body style="margin:0">
          <iframe
            id="frame"
@@ -74,20 +85,46 @@ test.describe("embedding", () => {
     // presence is the assertion that matters here.
     await expect(frame.locator(".CodeMirror")).toBeVisible({ timeout: 30_000 });
 
+    // Run responds. The runner accepts only exact, configured parent origins
+    // (runner/src/frame.ts), and an opaque frame's origin is "null", so Python
+    // must not start here: the playground reports the bounded startup failure
+    // instead of hanging.
+    test.setTimeout(RUN_TIMEOUT + 60_000);
     await frame.getByTestId("button-run").click();
-    await expect(frame.getByTestId("text-output")).toContainText("LINUS", {
+    await expect(frame.getByTestId("text-output")).toContainText("Python startup timed out", {
       timeout: RUN_TIMEOUT,
     });
 
     expect(failures.join("\n")).toBe("");
   });
 
+  test("the playground runs Python in a sandboxed frame that keeps its origin", async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(RUN_TIMEOUT + 60_000);
+    await hostFrame(page, baseURL!,
+      `<!doctype html><html><body style="margin:0">
+         <iframe
+           id="frame"
+           src="${new URL("/playground", baseURL).toString()}"
+           sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+           style="width:100%;height:100vh;border:0"></iframe>
+       </body></html>`,
+    );
+    const frame = page.frameLocator("#frame");
+    await expect(frame.locator(".CodeMirror")).toBeVisible({ timeout: 30_000 });
+    await frame.getByTestId("button-run").click();
+    await expect(frame.getByTestId("text-output")).toContainText("Hello, PyLabs!", {
+      timeout: RUN_TIMEOUT,
+    });
+  });
+
   test("links still navigate inside a sandboxed frame", async ({
     page,
     baseURL,
   }) => {
-    await page.goto("/");
-    await page.setContent(
+    await hostFrame(page, baseURL!,
       `<!doctype html><html><body style="margin:0">
          <iframe
            id="frame"
@@ -116,8 +153,7 @@ test.describe("embedding", () => {
   }) => {
     // The 60-second default cannot hold the CDN wait below.
     test.setTimeout(150_000);
-    await page.goto("/");
-    await page.setContent(
+    await hostFrame(page, baseURL!,
       `<!doctype html><html><body style="margin:0">
          <iframe
            id="frame"

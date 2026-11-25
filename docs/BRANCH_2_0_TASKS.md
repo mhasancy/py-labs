@@ -61,6 +61,14 @@ Owner chose to keep the one-source data layout (`content/lessons/<id>.json`, m*.
 - [x] Docs: CONTENT docs if behavior wording changes, AGENT_LOG entry, TESTING_EVIDENCE results.
 - [ ] Found, not in scope: guided exercises still carry `xp_reward` in generated renderer data; no UI reads it, and practice earns no XP (D-19). Drop it from `lesson-body.mjs` and the type in a separate change (changes generated output).
 
+## Open items after the P4 + R3 redo (owner request 2026-11-24)
+
+- [x] Embedding e2e: the test page inherited the app's CSP (`frame-src` allows only the runner and Turnstile). The host page is now served by the test on the app origin; a real bug found on the way is fixed (`document.cookie` throws in a sandboxed frame and unmounted the app).
+- [x] "a module lab pass is saved" e2e: `first-program` completes only through its quiz; the helper now skips its complete button and answers quizzes correctly.
+- [ ] `pnpm scan:secrets`: the pinned scanner installs on Linux x86_64 only; this machine has no WSL or Docker. CI only.
+- [ ] Visual baselines: stopped by the owner (no more local test runs). `tests/visual/screenshot.css` now also hides canvases and `pages.spec.ts` waits for Suspense placeholders; neither was verified. Home, dashboard, account and admin learners did not yet capture stably.
+- [x] Docs: AGENT_LOG, TESTING_EVIDENCE.
+
 ## P4 + R3 navigation, Lab rename and shell, redo (owner request 2026-11-24)
 
 Rebuilt from scratch on 2.0 together, in the Run it direction. The 2026-11-14 attempt (uncommitted; its gates never all passed) is kept only as `git stash` "P4+R3 attempt 1 (2026-11-14), replaced by from-scratch redo 2026-11-24" and is not reused. Scope keeps the owner decisions of 2026-11-07: the legacy course is live and the three new courses show locked "Coming soon" cards with their prerequisite; `/course/<unreleased id>` is 404 and `/course` redirects to the legacy course; nav top level Courses, Lab, Quiz, Leaderboard, Playground, a "More" menu (Reference, Cheat sheets, Review, Flashcards) and a profile menu (Dashboard, XP, Certificates, Account, Files); Home and the module page get P4 content changes only, their visual rebuild stays in R4.

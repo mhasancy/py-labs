@@ -10,11 +10,7 @@ import { markLessonViewed, logActivity, syncAchievements } from "@/db/queries/le
 import { recordLessonCompletionXp } from "@/lib/xp/service";
 import { lessonCompletionXp } from "@/lib/xp/contracts";
 
-/**
- * Lessons whose page carries no per-user state (no complete button).
- * Passing the lesson quiz completes them instead.
- */
-export const QUIZ_COMPLETED_LESSONS: ReadonlySet<string> = new Set(["first-program"]);
+export { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion-rules";
 
 /** Same 80% bar as the final exam. */
 export const passesLessonQuiz = (score: number, total: number) => total > 0 && score / total >= FINAL_PASS_RATIO;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AlertTriangle, Zap } from "lucide-react";
+import { readCookie, writeCookie } from "@/lib/browser-cookie";
 
 export type XpToastEvent = {
   id: string;
@@ -39,11 +40,10 @@ export function emitXpToast(amount: number, reason: string) {
  * Parses and consumes any server-set XP toast cookie (e.g. after OAuth redirect).
  */
 function consumeServerToastCookie() {
-  if (typeof document === "undefined") return;
-  const match = document.cookie.match(/(?:^|;\s*)pylabs_xp_toast=([^;]+)/);
-  if (match && match[1]) {
+  const raw = readCookie("pylabs_xp_toast");
+  if (raw) {
     try {
-      const decoded = decodeURIComponent(match[1]);
+      const decoded = decodeURIComponent(raw);
       const data = JSON.parse(decoded) as { amount: number; reason: string };
       if (data?.amount && data?.reason) {
         emitXpToast(data.amount, data.reason);
@@ -52,7 +52,7 @@ function consumeServerToastCookie() {
       // Ignore malformed cookie
     }
     // Delete the cookie
-    document.cookie = "pylabs_xp_toast=; path=/; max-age=0; SameSite=Lax";
+    writeCookie("pylabs_xp_toast=; path=/; max-age=0; SameSite=Lax");
   }
 }
 

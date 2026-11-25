@@ -9,3 +9,10 @@ time {
   white-space: nowrap !important;
   vertical-align: bottom !important;
 }
+
+/* Canvases (Home's glyph field) keep drawing, so two captures never match.
+ * Hidden rather than masked: the glyph canvas spans the hero, and a mask would
+ * hide the hero's words and buttons too. */
+canvas {
+  visibility: hidden !important;
+}
