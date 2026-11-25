@@ -392,5 +392,32 @@
     ]
   },
   "readingTime": 15,
-  "module": "data-structures"
+  "module": "data-structures",
+  "labTasks": [
+    {
+      "id": "append-vs-plus",
+      "kind": "predict",
+      "title": "append or +",
+      "prompt": "<p>Type exactly what this program prints, then run it to compare.</p>",
+      "starter": "items = [1, 2]\nitems.append(3)\nmore = items + [4]\nprint(len(items), len(more))\nprint(items[-1])\n",
+      "expectedOutput": "3 4\n3",
+      "hints": [
+        "append changes the list it is called on.",
+        "items + [4] builds a new list and leaves items as it was."
+      ]
+    },
+    {
+      "id": "last-item",
+      "kind": "fix",
+      "title": "Fix the last item",
+      "prompt": "<p>This program should print <code>Last score: 92</code> but stops with an error. Fix the indexing.</p>",
+      "starter": "scores = [70, 85, 92]\nlast = scores[len(scores)]\nprint(\"Last score:\", last)\n",
+      "solution": "scores = [70, 85, 92]\nlast = scores[-1]\nprint(\"Last score:\", last)\n",
+      "expectedOutput": "Last score: 92",
+      "hints": [
+        "A list of three items has the indexes 0, 1 and 2.",
+        "Index -1 is always the last item."
+      ]
+    }
+  ]
 }

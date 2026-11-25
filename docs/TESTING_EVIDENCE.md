@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-25 P6 Lab engine from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26, CPython 3.14 (CI uses the runner's `python3`; the browser runtime is Pyodide 3.12). The owner does not want local test runs, so only the cheap checks below ran.
+
+| Command | Result |
+|---|---|
+| `PYTHON=python node script/validate-labs.mjs` | PASS: 7 Lab tasks in 5 lessons run as authored on CPython. |
+| `node script/validate-labs.mjs --print-trace for-loop running-total` | Real trace equals the authored 6-row table. |
+| `pnpm content` | 7 Lab tasks generated; `src/content/lessons-public/` and `lesson-secrets.json` unchanged. |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Clean. |
+| `pnpm docs:validate` | Valid. |
+
+Not run (owner or CI): `pnpm test` (new `tests/lab-engine.test.ts`, updated `tests/page-smoke.test.tsx`), `pnpm test:security` (now includes `tests/lab-engine.test.ts`), `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify` (now ends with `validate-labs.mjs`), `pnpm build` and `pnpm verify:client-secrets`, `pnpm test:a11y`, e2e and visual suites. No page was checked in a browser.
+
 ## Addendum, 2026-11-24 open items after P4 + R3 on branch 2.0
 
 Scope: local only. The owner stopped further local test runs partway; anything not listed was not run.

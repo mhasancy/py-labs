@@ -461,5 +461,28 @@
     "practice_tasks": []
   },
   "readingTime": 15,
-  "module": "data-structures"
+  "module": "data-structures",
+  "labTasks": [
+    {
+      "id": "evens-comprehension",
+      "kind": "refactor",
+      "title": "Refactor to a comprehension",
+      "prompt": "<p>This code works. Rewrite it so <code>evens</code> is built by one list comprehension, with the same output.</p>",
+      "starter": "numbers = [1, 2, 3, 4, 5, 6]\nevens = []\nfor n in numbers:\n    if n % 2 == 0:\n        evens.append(n)\nprint(evens)\n",
+      "solution": "numbers = [1, 2, 3, 4, 5, 6]\nevens = [n for n in numbers if n % 2 == 0]\nprint(evens)\n",
+      "expectedOutput": "[2, 4, 6]",
+      "rule": "Build evens with one list comprehension: no for statement and no append.",
+      "requires": [
+        "\\[[^\\]]*\\bfor\\b[^\\]]*\\]"
+      ],
+      "forbids": [
+        "^\\s*for\\b",
+        "\\.append\\("
+      ],
+      "hints": [
+        "A comprehension has the shape [value for item in items if condition].",
+        "The condition from the if statement goes at the end of the comprehension."
+      ]
+    }
+  ]
 }

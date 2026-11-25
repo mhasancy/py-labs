@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
-import { CHEATSHEETS, COURSES, LESSONS, MODULES, REFERENCE } from "@/content";
+import { CHEATSHEETS, COURSES, LESSONS, MODULES, REFERENCE, getCourse, moduleForLesson } from "@/content";
 import { courseHref, labModuleHref } from "@/lib/course-url";
+import { labLessonHref } from "@/lib/lab-tasks";
 import { lessonHref } from "@/lib/lesson-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -46,6 +47,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified,
     changeFrequency: "weekly",
     priority: 0.8,
+  }));
+
+  // Lesson Lab routes (only lessons with Lab tasks in a released course have a page)
+  const lessonLabRoutes: MetadataRoute.Sitemap = LESSONS.filter(
+    (lesson) => lesson.labIndex && getCourse(moduleForLesson(lesson.id)?.course ?? "")?.released,
+  ).map((lesson) => ({
+    url: `${baseUrl}${labLessonHref(lesson.id)}`,
+    lastModified,
+    changeFrequency: "weekly",
+    priority: 0.75,
   }));
 
   // Lesson routes
@@ -106,6 +117,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...courseRoutes,
     ...moduleRoutes,
     ...labRoutes,
+    ...lessonLabRoutes,
     ...lessonRoutes,
     ...quizRoutes,
     ...cheatsheetRoutes,

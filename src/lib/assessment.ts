@@ -2,11 +2,12 @@ import "server-only";
 import { z } from "zod";
 import { rawAll, rawGet, rawRun } from "@/db/client";
 import { resolveFinalTarget } from "@/lib/courses";
-import { LESSONS, MODULE_EXAM_SIZE, FINAL_EXAM_SIZE, courseQuestions, getModule, loadLesson, moduleQuestions, sampleQuestions, MODULES } from "@/content";
+import { LESSONS, MODULE_EXAM_SIZE, FINAL_EXAM_SIZE, courseQuestions, getModule, loadLesson, moduleQuestions, sampleQuestions } from "@/content";
 import type { QuizQuestion } from "@/content";
 import { publicQuestion, optionId, quizSubmissionSchema } from "@/lib/assessment-contract";
 import type { AssessmentScope, IssuedAssessment, AssessmentResult, QuizSubmission } from "@/lib/assessment-contract";
 import { MASTERED_BOX, schedule } from "@/lib/review";
+import { findExercise, practicePassed } from "@/lib/exercise-projection";
 
 const issueSchema = z.object({scope:z.enum(["lesson","module","final"]),targetId:z.string().min(1).max(100)}).strict();
 /**
@@ -125,15 +126,18 @@ export const practiceSubmissionSchema = z.object({lessonId:z.string().max(100),c
 // Accepted and ignored here: every client save reports whether the reference
 // solution was ever revealed (used by the XP path, not the pass/fail check)
 // and may repeat the display difficulty. Unknown keys are still rejected.
-solutionViewed:z.boolean().optional(),difficulty:z.enum(["easy","medium","hard","very_hard"]).optional()}).strict();
+solutionViewed:z.boolean().optional(),difficulty:z.enum(["easy","medium","hard","very_hard"]).optional(),
+// A "predict" Lab task sends the learner's typed prediction; the server compares it with the expected output.
+prediction:z.string().max(20000).optional()}).strict();
 export async function recordPractice(userId:number,input:unknown):Promise<void> {
   const parsed = practiceSubmissionSchema.safeParse(input);
   if (!parsed.success) throw new AssessmentError("Invalid practice attempt.");
-  const {lessonId,code,reportedOutput,hintsUsed} = parsed.data;
-  const exercise = (await loadLesson(lessonId))?.exercise ?? MODULES.flatMap(m=>m.practice?.labs??[]).find(lab=>`practice:${lab.id}`===lessonId);
+  const {lessonId,code,reportedOutput,hintsUsed,prediction} = parsed.data;
+  const exercise = await findExercise(lessonId);
   if (!exercise) throw new AssessmentError("Unknown coding exercise.");
+  if ("kind" in exercise && exercise.kind === "trace") throw new AssessmentError("Check this task with its trace table.");
   // Output comparison is feedback only: browser output can be forged. Never award verified mastery or execution XP.
-  const completed = exercise.expectedOutput !== undefined && reportedOutput.trim() === exercise.expectedOutput.trim();
+  const completed = practicePassed(exercise,{code,reportedOutput,prediction});
   const stamp=Date.now();
   const written = await rawRun(`INSERT INTO exercise_attempts(user_id,lesson_id,passed,hints_used,code,created_at,practice_only,practice_completed,reported_output)
     SELECT ?,?,0,?,?,?,1,?,? WHERE (SELECT COUNT(*) FROM exercise_attempts WHERE user_id=? AND created_at>?) < 120`,

@@ -460,5 +460,21 @@
     "practice_tasks": []
   },
   "readingTime": 15,
-  "module": "dictionaries-sets"
+  "module": "dictionaries-sets",
+  "labTasks": [
+    {
+      "id": "word-count",
+      "kind": "challenge",
+      "title": "Count the words",
+      "prompt": "<p>Count how often each word appears in <code>sentence</code>, storing the counts in the dictionary <code>counts</code>. Then print each word and its count, in alphabetical order, one pair per line (for example <code>and 2</code>).</p>",
+      "starter": "sentence = \"the cat and the hat and the bat\"\ncounts = {}\n# Count each word, then print each word and its count in alphabetical order\n",
+      "solution": "sentence = \"the cat and the hat and the bat\"\ncounts = {}\nfor word in sentence.split():\n    counts[word] = counts.get(word, 0) + 1\nfor word in sorted(counts):\n    print(word, counts[word])\n",
+      "expectedOutput": "and 2\nbat 1\ncat 1\nhat 1\nthe 3",
+      "hints": [
+        "sentence.split() gives a list of the words.",
+        "counts.get(word, 0) + 1 works for a word you have not seen yet; sorted(counts) gives the keys in order."
+      ],
+      "tests": "assert counts == {\"the\": 3, \"cat\": 1, \"and\": 2, \"hat\": 1, \"bat\": 1}, \"counts should map every word to how often it appears.\"\n"
+    }
+  ]
 }

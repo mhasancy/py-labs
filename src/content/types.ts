@@ -2,6 +2,9 @@
  * Shapes of the generated curriculum (see script/content/build.mjs). Import
  * them from "@/content"; this file only keeps the runtime module short.
  */
+import type { LabTaskKind } from "../lib/lab-tasks";
+
+export type { LabTaskKind };
 
 /* ---------------------------------------------------------------- course */
 
@@ -34,6 +37,8 @@ export type CourseStats = {
   lessonExercises: number;
   practiceLabs: number;
   exercises: number;
+  /** Lesson Lab tasks across every lesson; not part of `exercises`, which the exam gates count. */
+  labTasks: number;
   minutes: number;
   referenceEntries: number;
   cheatsheetRows: number;
@@ -52,6 +57,8 @@ export type LessonMeta = {
   summary: string;
   minutes: number;
   hasExercise: boolean;
+  /** Id and kind of each Lab task in order; absent when the lesson has no Lab tasks. Hub counts read this, not the body. */
+  labIndex?: { id: string; kind: LabTaskKind }[];
   quizCount: number;
   /** SHA-256 of JSON.stringify(quiz); lets review code match stored rows without loading the body. */
   quizRevision: string;
@@ -60,6 +67,8 @@ export type LessonMeta = {
 export type LessonBody = {
   quiz: QuizQuestion[];
   exercise?: Exercise;
+  /** Server-only Lab tasks; clients get `clientLabTask` projections. */
+  labTasks?: LabTask[];
   practice?: PracticeSet;
   enriched?: EnrichedContent;
   extras?: LessonExtras;
@@ -85,6 +94,24 @@ export type Exercise = {
   expectedOutput?: string;
   hints: string[];
   tests?: string;
+};
+
+/**
+ * One task in a lesson's Lab (content/lessons/<id>.json `labTasks`). Server-only.
+ * For `predict` and `trace` the program is `starter` and `solution` equals it;
+ * `trace` has no expected output and is checked through its table instead.
+ */
+export type LabTask = Exercise & {
+  id: string;
+  kind: LabTaskKind;
+  title: string;
+  /** Refactor only: the rule in words, shown to the learner. */
+  rule?: string;
+  /** Refactor only: patterns the source must and must not match (see refactorRuleMet). */
+  requires?: string[];
+  forbids?: string[];
+  /** Trace only: tracked variables and the expected table, one row per change. */
+  trace?: { columns: string[]; rows: string[][] };
 };
 
 /** A worked example from a real-life situation: scenario, runnable code, output and reasoning. */

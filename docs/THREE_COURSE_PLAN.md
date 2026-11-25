@@ -159,7 +159,7 @@ Companion plans: [REDESIGN_PLAN.md](REDESIGN_PLAN.md) owns sections 9 and the pa
   Owner decisions 2026-11-07: also removed legacy `blocks`/`keyPoints`, the worked-example XP path, `data/curriculum/enriched/` and its sync scripts, and stale root copies in lesson files. Tasks: [P3_COMPLETION_TASKS.md](P3_COMPLETION_TASKS.md).
 - [x] **P4 Navigation, Lab rename and redesign shell.** Done on branch 2.0 (2026-11-24, rebuilt together with R3; see BRANCH_2_0_TASKS.md). Nav, Home, `/courses`, `/course/[courseId]`, module page, redirects from `/practice` and `/course`.
 - [ ] **P5 Per-course leaderboards.** Replaced by XP_SEASONS_PLAN.md phases X1 to X3 (per course, per season).
-- [ ] **P6 Lab engine.** Task types, `/lab` hub, `/lab/[lessonId]`, validator that runs every solution.
+- [x] **P6 Lab engine.** Done on branch 2.0 (2026-11-25, rebuilt from scratch; see BRANCH_2_0_TASKS.md). Task types, `/lab` hub, `/lab/[lessonId]`, validator that runs every solution. Tests written, not run.
 - [ ] **P7 Quiz kinds.** Contract types, server grading, accessible UI, quiz hub filters.
 - [ ] **P8 Foundations content.** Lesson trims and merges, full Labs and quiz banks for about 24 lessons; validator gates the PR.
 - [ ] **P9 Practical Python content and release**, with its placement exam.

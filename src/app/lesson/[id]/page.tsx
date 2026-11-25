@@ -7,6 +7,7 @@ import {
   Clock,
   ListChecks,
   CheckCircle2,
+  FlaskConical,
 } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { LessonClient } from "@/components/lesson-client";
@@ -35,6 +36,7 @@ import { lessonHref, lessonSlug } from "@/lib/lesson-url";
 import { courseOfModule } from "@/lib/course-catalog";
 import { courseHref } from "@/lib/course-url";
 import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
+import { labLessonHref } from "@/lib/lab-tasks";
 
 /**
  * All 29 lessons are known at build time, so they are pre-rendered as static
@@ -176,6 +178,26 @@ export default async function LessonPage({
           ).length}
         />
         </>)}
+
+        {lesson.labIndex && courseOfModule(courseModule).released ? (
+          <aside
+            className="mt-10 flex flex-col gap-3 rounded-lg border border-primary-border bg-primary-subtle p-5 sm:flex-row sm:items-center sm:justify-between"
+            aria-labelledby="lesson-lab-link"
+            data-testid="lesson-lab-link"
+          >
+            <div>
+              <h2 id="lesson-lab-link" className="flex items-center gap-2 text-lg font-semibold">
+                <FlaskConical size={18} className="text-primary-text" aria-hidden="true" /> Practice this lesson in the Lab
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {lesson.labIndex.length} {lesson.labIndex.length === 1 ? "task" : "tasks"} on this lesson, from writing code to tracing it by hand. Practice only, no XP.
+              </p>
+            </div>
+            <ButtonLink href={labLessonHref(lesson.id)} className="sm:shrink-0">
+              Open the lesson Lab <ArrowRight size={16} aria-hidden="true" />
+            </ButtonLink>
+          </aside>
+        ) : null}
 
         {outro}
 
