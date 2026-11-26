@@ -4,3 +4,4 @@
  */
 export { CodeWindow, type CodeLine } from "./code-window";
 export { Eyebrow, SectionHead } from "./section-head";
+export { ExamBrief, type ExamCheck, type ExamFact } from "./exam-brief";

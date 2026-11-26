@@ -20,7 +20,7 @@ const THEMES = ["light", "dark"] as const;
 const PUBLIC = [
   "/", "/courses", "/course/python-from-scratch-v1", "/module/basics", "/lesson/first-program", "/quiz/first-program",
   "/playground", "/lab", "/lab/for-loop", "/lab/module/basics", "/cheatsheets", "/reference", "/docs", "/quizzes",
-  "/exam/final", "/leaderboard", "/search?q=list", "/signin", "/signup", "/forgot",
+  "/exam/final", "/exam/module/basics", "/leaderboard", "/search?q=list", "/signin", "/signup", "/forgot",
   "/privacy", "/terms", "/certificate/verify", "/no-such-page",
 ];
 
