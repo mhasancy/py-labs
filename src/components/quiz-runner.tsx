@@ -109,9 +109,9 @@ export function QuizRunner({
     const signinUrl = `/signin?next=${encodeURIComponent(nextPath)}`;
     const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
     return (
-      <Card className="space-y-4 p-6 sm:p-8 text-center border-border" data-testid="quiz-locked">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-subtle text-primary-text">
-          <Lock className="h-7 w-7" />
+      <Card className="space-y-4 rounded-2xl border-border p-6 text-center sm:p-10" data-testid="quiz-locked">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-primary-border bg-primary-subtle text-primary-text">
+          <Lock className="h-7 w-7" aria-hidden="true" />
         </div>
         <div className="space-y-1.5 max-w-md mx-auto">
           <div className="flex items-center justify-center gap-2">
@@ -125,10 +125,10 @@ export function QuizRunner({
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-          <ButtonLink href={signinUrl} variant="primary" size="sm">
+          <ButtonLink href={signinUrl} variant="primary" size="sm" className="press rounded-full">
             Sign in to start {mode === "exam" ? "exam" : "quiz"}
           </ButtonLink>
-          <ButtonLink href={signupUrl} variant="outline" size="sm">
+          <ButtonLink href={signupUrl} variant="outline" size="sm" className="press rounded-full">
             Create free account
           </ButtonLink>
         </div>
@@ -172,7 +172,7 @@ export function QuizRunner({
     <div className="space-y-4">
       {message ? <p role="alert" className="rounded border border-danger-border bg-danger-subtle p-3 text-sm">{message}</p> : null}
       {!attempt ? (
-        <Card className="space-y-3 p-6 text-center" data-testid="quiz-start">
+        <Card className="space-y-3 rounded-2xl p-6 text-center sm:p-10" data-testid="quiz-start">
           <h2 className="text-xl font-semibold">{title}</h2>
           <p>{questions.length} questions. Take your time: there is no timer. Answers and explanations appear after final submission.</p>
           <p className="text-xs text-muted-foreground" data-testid="quiz-xp-rule">

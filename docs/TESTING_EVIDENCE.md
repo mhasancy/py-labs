@@ -9,6 +9,8 @@ Scope: local only, Windows, Node 26. The owner allowed only cheap checks per pag
 | `feat/r4-01-home` | `pnpm typecheck` | No errors. |
 | `feat/r4-01-home` | `pnpm lint --max-warnings=0` | Exit 0. |
 | `feat/r4-01-home` | `pnpm docs:validate` | Valid. |
+| `feat/r4-07-quiz` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r4-07-quiz` | `pnpm test tests/page-smoke.test.tsx tests/theme-tokens.test.ts tests/quiz-answer.test.tsx tests/quiz-kinds.test.ts`, then `tests/quiz-feedback.test.tsx tests/quiz-economy.test.ts` | 79 passed, 1 failed; 12 passed. The failure (`quiz-answer` "labels the fill-blank text box and turns off autocorrect", no `spellcheck="false"` in the markup) also fails on the branch base with these changes stashed. |
 | `feat/r4-06-lab` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r4-06-lab` | `pnpm test tests/page-smoke.test.tsx tests/theme-tokens.test.ts`, then `tests/lab-engine.test.ts` | 50 passed; 27 passed. |
 | `feat/r4-05-lesson` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |

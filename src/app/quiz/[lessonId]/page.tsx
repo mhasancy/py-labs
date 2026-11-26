@@ -6,7 +6,10 @@ import { Crumbs } from "@/components/crumbs";
 import { QuizRunner } from "@/components/quiz-runner";
 import { LESSONS, getLesson, loadLesson, moduleForLesson, nextLesson, previousLesson } from "@/content";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { ButtonLink } from "@/components/ui";
+import { Eyebrow } from "@/components/run-it";
+import { QUIZ_KIND_INFO, type QuizKind } from "@/lib/quiz-kinds";
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
@@ -49,8 +52,11 @@ export default async function LessonQuizPage({
   const prev = previousLesson(lesson.id);
   const next = nextLesson(lesson.id);
 
+  const kinds = Object.keys(getLesson(lesson.id)?.quizKinds ?? {}) as QuizKind[];
+  const count = lesson.quiz.length;
+
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-4xl space-y-8">
       <Crumbs
         items={[
           { label: "Quizzes", href: "/quizzes" },
@@ -61,15 +67,25 @@ export default async function LessonQuizPage({
           { label: lesson.title },
         ]}
       />
-      <header className="mb-6 border-b border-border pb-6">
-        <p className="text-xs font-semibold tracking-[0.14em] text-primary-text uppercase">
-          Practice quiz
+      <header className="space-y-5 rounded-2xl border border-border bg-card p-6 sm:p-8">
+        <Eyebrow>Practice quiz</Eyebrow>
+        <h1 className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">{lesson.title}</h1>
+        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+          {count} questions with explanations after submission, so you can correct course as you go. The server marks
+          every answer; keys stay hidden until you finish.
         </p>
-        <h1 className="mt-2 text-3xl font-semibold">{lesson.title}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Ten questions with explanations after submission, so you can correct course as
-          you go.
-        </p>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {kinds.map((kind) => (
+            <span key={kind} className="rounded-full border border-border bg-background px-2.5 py-0.5">
+              {QUIZ_KIND_INFO[kind]?.label ?? kind}
+            </span>
+          ))}
+          {best ? (
+            <span className="rounded-full border border-success-border bg-success-subtle px-2.5 py-0.5 font-mono tabular-nums text-success-text">
+              Best {best.best}/{best.total}
+            </span>
+          ) : null}
+        </div>
       </header>
       <QuizRunner
         questions={lesson.quiz.map(publicQuestion)}
@@ -82,34 +98,47 @@ export default async function LessonQuizPage({
         lessonCompleted={lessonCompleted}
         lessonUrl={lessonHref(lesson.id)}
       />
-    <nav
-        aria-label="Quiz navigation"
-        className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"
-      >
+      <nav aria-label="Quiz navigation" className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
         {prev ? (
-          <ButtonLink href={`/quiz/${prev.id}`} variant="outline" className="max-w-[45%]" data-testid="button-prev-quiz">
-            <ArrowLeft size={16} className="shrink-0" />
-            <span className="truncate">Previous quiz: {prev.title}</span>
-          </ButtonLink>
-        ) : (
-          <span />
-        )}
-        <ButtonLink href={lessonHref(lesson.id)} variant="outline" data-testid="button-back-to-lesson">
-          Back to lesson
-        </ButtonLink>
-        {next ? (
-          <ButtonLink href={`/quiz/${next.id}`} className="max-w-[45%]" data-testid="button-next-quiz">
-            <span className="truncate">Next quiz: {next.title}</span>
-            <ArrowRight size={16} className="shrink-0" />
-          </ButtonLink>
+          <Link
+            href={`/quiz/${prev.id}`}
+            className="flex items-center gap-3 rounded-xl border border-border p-4 transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border"
+            data-testid="button-prev-quiz"
+          >
+            <ArrowLeft size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block text-xs text-muted-foreground">Previous quiz</span>
+              <span className="block truncate font-medium">{prev.title}</span>
+            </span>
+          </Link>
         ) : (
           <span />
         )}
         {next ? (
-          <ButtonLink href={lessonHref(next.id)} variant="outline" className="basis-full justify-center" data-testid="button-next-lesson">
-            Next lesson: {next.title}
+          <Link
+            href={`/quiz/${next.id}`}
+            className="flex items-center justify-end gap-3 rounded-xl border border-primary-border bg-primary-subtle p-4 text-right transition-colors duration-(--motion-quick) ease-crisp hover:border-primary"
+            data-testid="button-next-quiz"
+          >
+            <span className="min-w-0">
+              <span className="block text-xs text-primary-text">Next quiz</span>
+              <span className="block truncate font-medium">{next.title}</span>
+            </span>
+            <ArrowRight size={18} className="shrink-0 text-primary-text" aria-hidden="true" />
+          </Link>
+        ) : (
+          <span />
+        )}
+        <div className="flex flex-wrap justify-center gap-2 sm:col-span-2">
+          <ButtonLink href={lessonHref(lesson.id)} variant="outline" className="press rounded-full" data-testid="button-back-to-lesson">
+            Back to lesson
           </ButtonLink>
-        ) : null}
+          {next ? (
+            <ButtonLink href={lessonHref(next.id)} variant="outline" className="press rounded-full" data-testid="button-next-lesson">
+              Next lesson: {next.title}
+            </ButtonLink>
+          ) : null}
+        </div>
       </nav>
     </div>
   );
