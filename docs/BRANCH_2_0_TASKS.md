@@ -243,7 +243,7 @@ Owner decisions 2026-11-27: commit the pending X1 to X4 and P8 to P10 work on 2.
 - [x] 3. Course `/course/[courseId]` (`feat/r4-03-course`): hero with the next lesson and the course in numbers, modules as one path on the vertical rail with two-column lesson lists, the final and certificate on the amber `highlight` ground.
 - [x] 4. Module `/module/[id]` (`feat/r4-04-module`): hero with the module's actions and a "module checks" panel read like Lab tests, the module in numbers, lessons down the rail, Labs or the locked card, neighbour cards; new page smoke tests.
 - [x] 5. Lesson `/lesson/[id]` (`feat/r4-05-lesson`): server `LessonHeader` with a "What you will learn" checks panel, rebuilt section bar (in-page links, IntersectionObserver spy, scroll-linked reading line, CSS-only header offset), Lab card, outro cards and prev/next cards; `lesson-frame.tsx` removed. Section renderers (P2) unchanged.
-- [ ] 6. Lab hub `/lab`, lesson Lab `/lab/[lessonId]`, module Lab `/lab/module/[moduleId]`.
+- [x] 6. Lab hub `/lab`, lesson Lab `/lab/[lessonId]`, module Lab `/lab/module/[moduleId]` (`feat/r4-06-lab`): Run it heroes with progress panels, a pill filter bar, module cards as windows with per-task squares; `LessonLab` gains a sticky task rail (tick draws on pass, scroll spy) while every task stays mounted; visual spec adds `/lab/for-loop`.
 - [ ] 7. Quiz hub `/quizzes`, lesson quiz `/quiz/[lessonId]`.
 - [ ] 8. Exams `/exam/module/[id]`, `/exam/final`, `/exam/placement/[courseId]`.
 - [ ] 9. Leaderboard `/leaderboard`.
