@@ -1371,6 +1371,22 @@ body {
   transform-origin: left center;
   pointer-events: none;
 }
+/* The vertical rail (the course picker): down the left of the list. */
+@keyframes rail-draw-y {
+  from {
+    scale: 1 0;
+  }
+}
+.rail-draw[data-axis="y"]::after {
+  inset-inline: auto;
+  left: 1.25rem;
+  top: 1.25rem;
+  bottom: 1.25rem;
+  width: 2px;
+  height: auto;
+  translate: -50% 0;
+  transform-origin: center top;
+}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     html:not([data-motion="off"]) .scroll-rise {
@@ -1392,6 +1408,10 @@ body {
       animation: rail-draw linear both;
       animation-timeline: view();
       animation-range: entry 30% cover 55%;
+    }
+    html:not([data-motion="off"]) .rail-draw[data-axis="y"]::after {
+      animation-name: rail-draw-y;
+      animation-range: entry 10% cover 70%;
     }
     html:not([data-motion="off"]) .tile-settle > * {
       animation: tile-settle linear both;
