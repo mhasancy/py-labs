@@ -433,6 +433,29 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/leaderboard", () => {
+    const render = async () => {
+      const { default: LeaderboardPage } = await import("@/app/leaderboard/page");
+      return inspect(await LeaderboardPage());
+    };
+
+    it("shows a guest the board or its empty state, with no personal panel", async () => {
+      asGuest();
+      const tree = await render();
+      expect(tree.text).toContain("Leaderboard");
+      const board = tree.elements.some((props) => props["data-testid"] === "leaderboard-refresh-note");
+      expect(board || tree.text.includes("No learners on the board yet")).toBe(true);
+      expect(tree.elements.some((props) => props["data-testid"] === "leaderboard-you")).toBe(false);
+    });
+
+    it("gives a signed-in learner their rank panel", async () => {
+      await asUser(1);
+      const tree = await render();
+      expect(tree.text).toContain("Your rank");
+      expect(tree.text).toContain("Your XP");
+    });
+  });
+
   describe("/module/[id]", () => {
     const render = async (id: string) => {
       const { default: ModulePage } = await import("@/app/module/[id]/page");
