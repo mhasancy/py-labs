@@ -246,7 +246,7 @@ Owner decisions 2026-11-27: commit the pending X1 to X4 and P8 to P10 work on 2.
 - [x] 6. Lab hub `/lab`, lesson Lab `/lab/[lessonId]`, module Lab `/lab/module/[moduleId]` (`feat/r4-06-lab`): Run it heroes with progress panels, a pill filter bar, module cards as windows with per-task squares; `LessonLab` gains a sticky task rail (tick draws on pass, scroll spy) while every task stays mounted; visual spec adds `/lab/for-loop`.
 - [x] 7. Quiz hub `/quizzes`, lesson quiz `/quiz/[lessonId]` (`feat/r4-07-quiz`): hero with the quiz numbers and the nine kinds, the final exam on the lime band, module exams as one list, lesson quizzes grouped by module in windows with a pill filter; lesson quiz hero with its real question count (was hard-coded "Ten"), kinds and best; quiz options press; runner lock and start cards restyled.
 - [x] 8. Exams `/exam/module/[id]`, `/exam/final`, `/exam/placement/[courseId]` (`feat/r4-08-exams`): shared `ExamBrief` hero with fact pills and a prerequisites checklist; the quiz runner below is unchanged; visual spec adds `/exam/module/basics`.
-- [ ] 9. Leaderboard `/leaderboard`.
+- [x] 9. Leaderboard `/leaderboard` (`feat/r4-09-leaderboard`): hero with your rank and XP, a stepped podium (champion on the amber `highlight` ground, not `warning`), the top 20 in a window with your row lit; same all-time data. Course tabs and the season picker stay X5. New page smoke cases.
 - [ ] 10. Dashboard `/dashboard`.
 - [ ] Each PR: visual spec routes, page smoke/unit tests touched, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run.
 - [ ] Owner or CI: e2e, `pnpm test:visual:update` baselines, a11y, Lighthouse and a look in a browser for every page.
