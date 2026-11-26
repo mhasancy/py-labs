@@ -11,8 +11,9 @@ import { ButtonLink } from "@/components/ui";
 import { lessonHref } from "@/lib/lesson-url";
 import { labModuleHref } from "@/lib/course-url";
 
-const card = "rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary-border transition-colors";
-const h2 = "text-2xl font-bold tracking-tight text-foreground";
+const card =
+  "rounded-xl border border-border bg-card p-5 transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border";
+const h2 = "text-2xl font-bold leading-snug tracking-tight text-foreground";
 const lead = "text-base text-muted-foreground mt-1";
 
 export function LessonOutro({
@@ -160,23 +161,23 @@ function NextStep({
 }) {
   return (
     <div
-      className={`flex flex-col justify-between rounded-2xl bg-card p-6 shadow-sm transition-all ${
-        primary ? "border-2 border-primary-border hover:border-primary" : "border border-border"
+      className={`flex flex-col justify-between rounded-xl border p-6 transition-colors duration-(--motion-quick) ease-crisp ${
+        primary ? "border-primary-border bg-primary-subtle hover:border-primary" : "border-border bg-card"
       }`}
     >
       <div className="space-y-3">
-        <div className="h-10 w-10 rounded-xl bg-primary-subtle flex items-center justify-center text-primary-text">
+        <div className="flex size-10 items-center justify-center rounded-full border border-primary-border bg-background text-primary-text">
           {icon}
         </div>
         <div>
-          <span className="text-xs font-mono font-semibold text-primary-text">{kicker}</span>
-          <h3 className="text-xl font-semibold text-foreground">{title}</h3>
+          <span className="font-mono text-xs font-medium uppercase tracking-wider text-primary-text">{kicker}</span>
+          <h3 className="text-xl font-semibold leading-snug text-foreground">{title}</h3>
         </div>
-        <p className="text-sm text-muted-foreground leading-relaxed">{text}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
       </div>
-      <div className="mt-6 pt-4 border-t border-border">
-        <ButtonLink href={href} variant={primary ? "primary" : "outline"} className="w-full justify-center text-base py-2.5">
-          {cta} <ArrowRight className="ml-1.5 h-4 w-4" />
+      <div className="mt-6">
+        <ButtonLink href={href} variant={primary ? "primary" : "outline"} className="press w-full rounded-full">
+          {cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </ButtonLink>
       </div>
     </div>

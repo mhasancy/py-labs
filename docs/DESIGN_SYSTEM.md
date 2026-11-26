@@ -150,6 +150,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `flashcard-surface`, `flashcard-perspective`, `flashcard-face-in` | Flashcard flip |
 | `terminal-cursor` | The heading cursor |
 | `code-window` (+ `code-line`, `data-mark="bug"\|"focus"`) | Run it code window: numbered, highlighted lines (`src/components/run-it`) |
+| `lesson-jump`, `reading-progress` | The lesson section bar's offset under the site header (moves up while the header hides, CSS `:has`) and its scroll-linked reading line |
 | `digit-roll` | One character rolls to the next (the Home Fix it demo) |
 | `scroll-rise`, `scroll-light`, `iris-open`, `rail-draw`, `tile-settle` | Scroll-driven moments (Home): rise in, words light up, the lime band opens, the course rail draws (`data-axis="y"` for the vertical one on `/courses`), lesson tiles settle. Only with `animation-timeline` support and unpaused motion; otherwise the end state |
 | `page-center` | Vertically centered sparse pages (sign-in, errors) |

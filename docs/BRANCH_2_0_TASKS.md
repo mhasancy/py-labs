@@ -242,7 +242,7 @@ Owner decisions 2026-11-27: commit the pending X1 to X4 and P8 to P10 work on 2.
 - [x] 2. Course picker `/courses` (`feat/r4-02-courses`): vertical course path with a drawn rail, "How courses open" rules beside it; `CourseCard` rebuilt (spotlight, module preview, step number option), used by Home too.
 - [x] 3. Course `/course/[courseId]` (`feat/r4-03-course`): hero with the next lesson and the course in numbers, modules as one path on the vertical rail with two-column lesson lists, the final and certificate on the amber `highlight` ground.
 - [x] 4. Module `/module/[id]` (`feat/r4-04-module`): hero with the module's actions and a "module checks" panel read like Lab tests, the module in numbers, lessons down the rail, Labs or the locked card, neighbour cards; new page smoke tests.
-- [ ] 5. Lesson `/lesson/[id]`.
+- [x] 5. Lesson `/lesson/[id]` (`feat/r4-05-lesson`): server `LessonHeader` with a "What you will learn" checks panel, rebuilt section bar (in-page links, IntersectionObserver spy, scroll-linked reading line, CSS-only header offset), Lab card, outro cards and prev/next cards; `lesson-frame.tsx` removed. Section renderers (P2) unchanged.
 - [ ] 6. Lab hub `/lab`, lesson Lab `/lab/[lessonId]`, module Lab `/lab/module/[moduleId]`.
 - [ ] 7. Quiz hub `/quizzes`, lesson quiz `/quiz/[lessonId]`.
 - [ ] 8. Exams `/exam/module/[id]`, `/exam/final`, `/exam/placement/[courseId]`.
