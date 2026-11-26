@@ -9,6 +9,8 @@ Scope: local only, Windows, Node 26. The owner allowed only cheap checks per pag
 | `feat/r4-01-home` | `pnpm typecheck` | No errors. |
 | `feat/r4-01-home` | `pnpm lint --max-warnings=0` | Exit 0. |
 | `feat/r4-01-home` | `pnpm docs:validate` | Valid. |
+| `feat/r4-05-lesson` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r4-05-lesson` | `pnpm test tests/page-smoke.test.tsx tests/lesson-body.test.tsx tests/theme-tokens.test.ts tests/lesson-reveal.test.ts` | 59 passed, 1 failed: `lesson-body` "puts no authored hint, solution, expected output or answer explanation in the HTML" (`sets labTasks.3.hints` text found in the lesson HTML). It fails the same way on the branch base with these changes stashed, so it comes from the P8 to P10 content, not R4. |
 | `feat/r4-04-module` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r4-04-module` | `pnpm test tests/page-smoke.test.tsx tests/theme-tokens.test.ts` | 50 passed (three new `/module/[id]` cases). |
 | `feat/r4-03-course` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
