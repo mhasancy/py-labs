@@ -1371,6 +1371,42 @@ body {
   transform-origin: left center;
   pointer-events: none;
 }
+/* Lesson section bar: under the site header, and up to the top while the
+   header hides for reading (the header marks itself data-nav-hidden). */
+.lesson-jump {
+  top: var(--nav-h);
+  transition: top var(--motion-base) var(--ease-crisp);
+}
+body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
+  top: 0;
+}
+/* Reading progress: a line along the bottom of the lesson bar that fills as
+   the page scrolls. Scroll-linked, so it shows only where the browser has
+   scroll timelines; it carries no information the pills do not. */
+.reading-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--primary);
+  transform-origin: left center;
+  scale: 0 1;
+  pointer-events: none;
+  display: none;
+}
+@keyframes reading-progress {
+  to {
+    scale: 1 1;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .reading-progress {
+    display: block;
+    animation: reading-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
 /* The vertical rail (the course picker): down the left of the list. */
 @keyframes rail-draw-y {
   from {

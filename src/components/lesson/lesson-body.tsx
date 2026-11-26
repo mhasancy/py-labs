@@ -9,7 +9,8 @@
  */
 import type { EnrichedContent } from "@/content";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import { LessonHeader } from "@/components/lesson-frame";
+import { LessonHeader } from "./lesson-header";
+import { LessonJumpNav } from "./jump-nav";
 import type { LessonSectionLink } from "./section";
 import {
   CaseStudySection,
@@ -59,7 +60,9 @@ export function LessonBody({
   const study = enriched.industry_case_study;
   return (
     <div className="space-y-12 sm:space-y-14">
-      <LessonHeader lesson={lesson} sections={sections} />
+      <LessonHeader lesson={lesson} />
+      {/* A direct child of the body, so it stays stuck for the whole lesson; pulled up to sit under the header. */}
+      <LessonJumpNav sections={sections} className="-mt-9 sm:-mt-11" />
       {shown.has("foundations") ? <ConceptSection html={enriched.concept_html} /> : null}
       {shown.has("syntax-reference") ? <SyntaxSection code={enriched.syntax_reference!} /> : null}
       {shown.has("examples") ? <ExamplesSection examples={enriched.worked_examples} /> : null}
