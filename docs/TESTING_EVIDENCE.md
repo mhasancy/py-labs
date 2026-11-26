@@ -9,6 +9,8 @@ Scope: local only, Windows, Node 26. The owner allowed only cheap checks per pag
 | `feat/r4-01-home` | `pnpm typecheck` | No errors. |
 | `feat/r4-01-home` | `pnpm lint --max-warnings=0` | Exit 0. |
 | `feat/r4-01-home` | `pnpm docs:validate` | Valid. |
+| `feat/r4-04-module` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r4-04-module` | `pnpm test tests/page-smoke.test.tsx tests/theme-tokens.test.ts` | 50 passed (three new `/module/[id]` cases). |
 | `feat/r4-03-course` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r4-03-course` | `pnpm test tests/page-smoke.test.tsx tests/placement-page.test.tsx tests/theme-tokens.test.ts` | 58 passed. |
 | `feat/r4-02-courses` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |

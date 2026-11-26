@@ -1,28 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  FlaskConical,
-  Clock3,
-  FileText,
-  GraduationCap,
-  ListChecks,
-  Lock,
-} from "lucide-react";
-import {
-  Badge,
-  ButtonLink,
-  Card,
-  PageHeader,
-  Progress,
-  Stat,
-} from "@/components/ui";
+import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Clock3, FileText, FlaskConical, GraduationCap, ListChecks, Lock } from "lucide-react";
+import { Badge, ButtonLink, Progress } from "@/components/ui";
+import { Eyebrow } from "@/components/run-it";
 import { ModuleLabs } from "@/components/module-labs";
 import { FurtherReading } from "@/components/practice";
 import {
+  courseModules,
   exerciseIdsForModule,
   getCheatSheet,
   getModule,
@@ -39,64 +24,73 @@ import { clientLab } from "@/lib/exercise-projection";
 import { LAB_LOCKED_MESSAGE, modulePracticeLock } from "@/lib/practice-lock";
 import { courseOfModule } from "@/lib/course-catalog";
 import { COURSES_PATH, courseHref, labModuleHref } from "@/lib/course-url";
+import { passesAt80 } from "@/lib/xp/rules";
+import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
   return MODULES.map((courseModule) => ({ id: courseModule.id }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const courseModule = getModule(id);
   if (!courseModule) return { title: "Module not found" };
   return { title: courseModule.title, description: courseModule.blurb };
 }
 
-export default async function ModulePage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+/**
+ * A module (R4, Run it): a hero with the module's actions and a checklist
+ * that reads like Lab tests (lessons, quizzes, Labs, exam), the module in
+ * numbers, its lessons down the drawn rail, the Labs (or why they are
+ * locked), further reading and the neighbouring modules.
+ */
+export default async function ModulePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const courseModule = getModule(id);
   if (!courseModule) notFound();
 
   const course = courseOfModule(courseModule);
+  const siblings = courseModules(course.id);
+  const position = siblings.findIndex((item) => item.id === courseModule.id);
   const user = await currentUser();
   const index = MODULES.findIndex((item) => item.id === courseModule.id);
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
-  const completed = courseModule.lessons.filter(
-    (lesson) => progress.lessons[lesson.id]?.completed,
-  ).length;
-  const questions = courseModule.lessons.reduce(
-    (total, lesson) => total + lesson.quizCount,
-    0,
-  );
-  const minutes = courseModule.lessons.reduce(
-    (total, lesson) => total + lesson.minutes,
-    0,
-  );
+  const lessonCount = courseModule.lessons.length;
+  const completed = courseModule.lessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length;
+  const quizzed = courseModule.lessons.filter((lesson) => progress.quizzes[`lesson:${lesson.id}`]).length;
+  const questions = courseModule.lessons.reduce((total, lesson) => total + lesson.quizCount, 0);
+  const minutes = courseModule.lessons.reduce((total, lesson) => total + lesson.minutes, 0);
   const sheet = getCheatSheet(courseModule.id);
   const examBest = progress.quizzes[`module:${courseModule.id}`];
+  const examPassed = Boolean(examBest && passesAt80(examBest.best, examBest.total));
   const prev = MODULES[index - 1];
   const next = MODULES[index + 1];
   const exerciseIds = exerciseIdsForModule(courseModule);
-  const passedExercises = exerciseIds.filter(
-    (exerciseId) => progress.exercises[exerciseId]?.passed,
-  ).length;
+  const passedExercises = exerciseIds.filter((exerciseId) => progress.exercises[exerciseId]?.passed).length;
   const practiceLock = modulePracticeLock(courseModule, progress);
+  const labs = courseModule.practice?.labs ?? [];
   const passedLabs = Object.fromEntries(
-    (courseModule.practice?.labs ?? []).map((lab) => [
-      lab.id,
-      Boolean(progress.exercises[practiceLabProgressId(lab.id)]?.passed),
-    ]),
+    labs.map((lab) => [lab.id, Boolean(progress.exercises[practiceLabProgressId(lab.id)]?.passed)]),
   );
+  const labsPassed = Object.values(passedLabs).filter(Boolean).length;
+
+  const checklist = [
+    { label: "Lessons complete", done: completed, total: lessonCount },
+    { label: "Lesson quizzes taken", done: quizzed, total: lessonCount },
+    ...(labs.length ? [{ label: "Module Labs passed", done: labsPassed, total: labs.length }] : []),
+    { label: "Module exam passed at 80%", done: examPassed ? 1 : 0, total: 1 },
+  ];
+
+  const numbers = [
+    { value: String(lessonCount), label: "lessons" },
+    { value: String(questions), label: "quiz questions" },
+    { value: `${minutes} min`, label: "reading time" },
+    { value: `${Math.min(MODULE_EXAM_SIZE, questions)} Q`, label: "exam length" },
+    { value: user ? `${passedExercises}/${exerciseIds.length}` : String(exerciseIds.length), label: "coding exercises" },
+  ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-12">
       <Crumbs
         items={[
           { label: "Courses", href: COURSES_PATH },
@@ -104,172 +98,201 @@ export default async function ModulePage({
           { label: courseModule.title },
         ]}
       />
-      <PageHeader
-        eyebrow={`Module ${index + 1}`}
-        title={courseModule.title}
-        lead={courseModule.blurb}
-        actions={
-          <>
-            <ButtonLink
-              href={labModuleHref(courseModule.id)}
-              data-testid="button-lab"
-            >
-              <FlaskConical size={16} /> Module Lab
+
+      <section aria-labelledby="module-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:p-10">
+        <div className="space-y-5 lg:col-span-7">
+          <Eyebrow>
+            Module {position + 1} of {siblings.length}, {course.name}
+          </Eyebrow>
+          <h1 id="module-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
+            {courseModule.title}
+          </h1>
+          <p className="max-w-xl text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
+          <div className="flex flex-wrap gap-2.5">
+            <ButtonLink href={labModuleHref(courseModule.id)} size="lg" className="press rounded-full px-6" data-testid="button-lab">
+              <FlaskConical size={16} aria-hidden="true" /> Module Lab
             </ButtonLink>
             <ButtonLink
               href={`/exam/module/${courseModule.id}`}
+              size="lg"
               variant="outline"
+              className="press rounded-full"
               data-testid="button-module-exam"
             >
-              <GraduationCap size={16} /> Module exam
+              <GraduationCap size={16} aria-hidden="true" /> Module exam
             </ButtonLink>
             {sheet ? (
-              <ButtonLink
-                href={`/cheatsheet/${courseModule.id}`}
-                variant="outline"
-              >
-                <FileText size={16} /> Cheat sheet
+              <ButtonLink href={`/cheatsheet/${courseModule.id}`} size="lg" variant="outline" className="press rounded-full">
+                <FileText size={16} aria-hidden="true" /> Cheat sheet
               </ButtonLink>
             ) : null}
-          </>
-        }
-      />
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <Stat label="Lessons" value={courseModule.lessons.length} />
-        <Stat label="Quiz questions" value={questions} />
-        <Stat label="Reading time" value={`${minutes} min`} />
-        <Stat
-          label="Exam length"
-          value={`${Math.min(MODULE_EXAM_SIZE, questions)} Q`}
-        />
-        <Stat
-          label="Coding exercises"
-          value={user ? `${passedExercises}/${exerciseIds.length}` : exerciseIds.length}
-        />
-      </div>
-
-      {user ? (
-        <Card className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="font-medium">Module progress</span>
-            <span className="tabular-nums text-muted-foreground">
-              {completed}/{courseModule.lessons.length} complete
-            </span>
           </div>
-          <Progress
-            value={(completed / courseModule.lessons.length) * 100}
-            label={`${courseModule.title} progress`}
-          />
-          {examBest ? (
-            <p className="text-xs text-muted-foreground">
-              Best module exam: {examBest.best}/{examBest.total}
-            </p>
-          ) : null}
-        </Card>
-      ) : null}
+        </div>
 
-      <ol className="grid gap-3 sm:grid-cols-2">
-        {courseModule.lessons.map((lesson, position) => {
-          const lessonState = progress.lessons[lesson.id];
-          const exercise = progress.exercises[lesson.id];
-          const quiz = progress.quizzes[`lesson:${lesson.id}`];
-          return (
-            <li key={lesson.id}>
-              <Link href={lessonHref(lesson.id)} className="block h-full">
-                <Card className="flex h-full gap-3 transition-colors hover:border-primary-border hover:bg-primary-subtle">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-sm font-semibold text-muted-foreground">
-                    {position + 1}
+        <div className="overflow-hidden rounded-xl border border-border bg-popover shadow-card lg:col-span-5" data-testid="module-checklist">
+          <p className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-2.5 text-xs">
+            <span className="font-mono text-muted-foreground">module checks</span>
+            <span className="text-muted-foreground">{user ? "Your progress" : "Sign in to track"}</span>
+          </p>
+          <ul className="divide-y divide-border-subtle">
+            {checklist.map((row) => {
+              const pass = Boolean(user) && row.done >= row.total;
+              return (
+                <li key={row.label} className="flex items-center gap-3 px-4 py-3 text-sm">
+                  {pass ? (
+                    <CheckCircle2 size={18} className="shrink-0 text-success-text" aria-hidden="true" />
+                  ) : (
+                    <Circle size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+                  )}
+                  <span className="min-w-0 flex-1">{row.label}</span>
+                  <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                    {user ? `${row.done}/${row.total}` : "-"}
                   </span>
-                  <span className="min-w-0 flex-1">
+                  <span className="sr-only">{pass ? ", done" : ", not done"}</span>
+                </li>
+              );
+            })}
+          </ul>
+          {user ? (
+            <div className="space-y-1.5 border-t border-border-subtle px-4 py-3">
+              <Progress value={(completed / lessonCount) * 100} label={`${courseModule.title} progress`} />
+              <p className="text-xs text-muted-foreground">
+                {completed}/{lessonCount} complete
+                {examBest ? `, best module exam ${examBest.best}/${examBest.total}` : ""}
+              </p>
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-5">
+        {numbers.map((item) => (
+          <div key={item.label} className="bg-background p-4">
+            <dt className="text-xs text-muted-foreground">{item.label}</dt>
+            <dd className="mt-1 font-mono text-xl font-medium tabular-nums text-primary-text">{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section aria-labelledby="module-lessons" className="space-y-6">
+        <h2 id="module-lessons" className="text-2xl font-bold tracking-tight">
+          Lessons
+        </h2>
+        <ol className="rail-draw space-y-4" data-axis="y" aria-label={`Lessons in ${courseModule.title}`}>
+          {courseModule.lessons.map((lesson, lessonIndex) => {
+            const lessonState = progress.lessons[lesson.id];
+            const exercise = progress.exercises[lesson.id];
+            const quiz = progress.quizzes[`lesson:${lesson.id}`];
+            const done = Boolean(lessonState?.completed);
+            return (
+              <li key={lesson.id} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4">
+                <span
+                  className={cn(
+                    "relative z-10 mt-4 flex size-10 items-center justify-center rounded-full font-mono text-sm font-medium",
+                    done ? "bg-primary text-primary-foreground" : "border border-border bg-background text-muted-foreground",
+                  )}
+                  aria-hidden="true"
+                >
+                  {done ? <CheckCircle2 size={18} /> : lessonIndex + 1}
+                </span>
+                <Link
+                  href={lessonHref(lesson.id)}
+                  className="group flex gap-4 rounded-xl border border-border bg-card p-5 transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border hover:bg-primary-subtle"
+                  data-testid={`link-module-lesson-${lesson.id}`}
+                >
+                  <span className="min-w-0 flex-1 space-y-1.5">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">{lesson.title}</span>
-                      {lessonState?.completed ? (
-                        <CheckCircle2
-                          size={16}
-                          className="text-success-text"
-                          aria-label="Completed"
-                        />
-                      ) : null}
-                      {exercise?.passed ? (
-                        <Badge tone="good">
-                          Exercise completed
-                        </Badge>
-                      ) : null}
+                      <span className="text-lg font-semibold leading-snug tracking-tight">{lesson.title}</span>
+                      {done ? <span className="sr-only">Completed</span> : null}
+                      {exercise?.passed ? <Badge tone="good">Exercise completed</Badge> : null}
                       {quiz ? (
                         <Badge tone="good">
                           Quiz completed ({quiz.best}/{quiz.total})
                         </Badge>
                       ) : null}
                     </span>
-                    <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                      {lesson.summary}
-                    </span>
-                    <span className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
+                    <span className="block text-sm leading-relaxed text-muted-foreground">{lesson.summary}</span>
+                    <span className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
-                        <Clock3 size={13} /> {lesson.minutes} min
+                        <Clock3 size={13} aria-hidden="true" /> {lesson.minutes} min
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <ListChecks size={13} /> {lesson.quizCount} questions
+                        <ListChecks size={13} aria-hidden="true" /> {lesson.quizCount} questions
                       </span>
                     </span>
                   </span>
                   <ArrowRight
-                    size={17}
-                    className="mt-1 shrink-0 text-muted-foreground"
+                    size={18}
+                    className="mt-1 shrink-0 text-muted-foreground transition-transform duration-(--motion-quick) ease-crisp group-hover:translate-x-1"
+                    aria-hidden="true"
                   />
-                </Card>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
 
-      {courseModule.practice?.labs.length && user && practiceLock.locked ? (
-        <Card id="coding-practice" className="space-y-3 border-warning-border bg-warning-subtle" data-testid="labs-locked">
-          <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <Lock size={18} className="text-warning-text" aria-hidden="true" /> Lab locked
+      {labs.length && user && practiceLock.locked ? (
+        <section
+          id="coding-practice"
+          aria-labelledby="module-labs-locked"
+          className="space-y-3 rounded-xl border border-warning-border bg-warning-subtle p-5 sm:p-6"
+          data-testid="labs-locked"
+        >
+          <h2 id="module-labs-locked" className="flex items-center gap-2 text-xl font-semibold tracking-tight text-warning-text">
+            <Lock size={18} aria-hidden="true" /> Lab locked
           </h2>
-          <p className="text-sm text-muted-foreground">
-            {LAB_LOCKED_MESSAGE} ({courseModule.lessons.length - practiceLock.incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - practiceLock.incompleteQuizzes.length}/{courseModule.lessons.length} quizzes complete)
+          <p className="text-sm text-foreground">
+            {LAB_LOCKED_MESSAGE} ({lessonCount - practiceLock.incompleteLessons.length}/{lessonCount} lessons complete,{" "}
+            {lessonCount - practiceLock.incompleteQuizzes.length}/{lessonCount} quizzes complete)
           </p>
-          <ButtonLink href={labModuleHref(courseModule.id)} variant="outline" size="sm">
-            See what is left <ArrowRight size={15} />
+          <ButtonLink href={labModuleHref(courseModule.id)} variant="outline" size="sm" className="press rounded-full">
+            See what is left <ArrowRight size={15} aria-hidden="true" />
           </ButtonLink>
-        </Card>
-      ) : courseModule.practice?.labs.length ? (
+        </section>
+      ) : labs.length ? (
         <ModuleLabs
           key={courseModule.id}
           moduleId={courseModule.id}
-          labs={courseModule.practice.labs.map(clientLab)}
+          labs={labs.map(clientLab)}
           signedIn={Boolean(user)}
           initialPassed={passedLabs}
         />
       ) : null}
 
-      {courseModule.practice?.references?.length ? (
-        <FurtherReading references={courseModule.practice.references} />
-      ) : null}
+      {courseModule.practice?.references?.length ? <FurtherReading references={courseModule.practice.references} /> : null}
 
-      <nav
-        className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"
-        aria-label="Module navigation"
-      >
+      <nav className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2" aria-label="Module navigation">
         {prev ? (
-          <ButtonLink href={`/module/${prev.id}`} variant="outline">
-            <ArrowLeft size={16} />{" "}
-            <span className="max-w-52 truncate">{prev.title}</span>
-          </ButtonLink>
+          <Link
+            href={`/module/${prev.id}`}
+            className="group flex items-center gap-3 rounded-xl border border-border p-4 transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border"
+          >
+            <ArrowLeft size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block text-xs text-muted-foreground">Previous module</span>
+              <span className="block truncate font-medium">{prev.title}</span>
+            </span>
+          </Link>
         ) : (
           <span />
         )}
         {next ? (
-          <ButtonLink href={`/module/${next.id}`} variant="outline">
-            <span className="max-w-52 truncate">{next.title}</span>{" "}
-            <ArrowRight size={16} />
-          </ButtonLink>
+          <Link
+            href={`/module/${next.id}`}
+            className="group flex items-center justify-end gap-3 rounded-xl border border-border p-4 text-right transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border"
+          >
+            <span className="min-w-0">
+              <span className="block text-xs text-muted-foreground">Next module</span>
+              <span className="block truncate font-medium">{next.title}</span>
+            </span>
+            <ArrowRight size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+          </Link>
         ) : (
-          <ButtonLink href="/exam/final">Final exam</ButtonLink>
+          <ButtonLink href="/exam/final" className="press justify-self-end rounded-full">
+            <GraduationCap size={16} aria-hidden="true" /> Final exam
+          </ButtonLink>
         )}
       </nav>
     </div>

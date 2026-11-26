@@ -433,6 +433,39 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/module/[id]", () => {
+    const render = async (id: string) => {
+      const { default: ModulePage } = await import("@/app/module/[id]/page");
+      return inspect(await ModulePage({ params: Promise.resolve({ id }) }));
+    };
+
+    it("links a guest to every lesson, the module Lab and the module exam", async () => {
+      const { getModule } = await import("@/content");
+      const { lessonHref } = await import("@/lib/lesson-url");
+      asGuest();
+      const tree = await render("basics");
+      expect(tree.text).toContain("Sign in to track");
+      expect(tree.text).toContain("Module exam passed at 80%");
+      for (const lesson of getModule("basics")!.lessons) {
+        expect(tree.elements.some((props) => props.href === lessonHref(lesson.id))).toBe(true);
+      }
+      expect(tree.elements.some((props) => props.href === "/lab/module/basics")).toBe(true);
+      expect(tree.elements.some((props) => props.href === "/exam/module/basics")).toBe(true);
+    });
+
+    it("shows a signed-in learner their module checks", async () => {
+      await asUser(1);
+      const tree = await render("basics");
+      expect(tree.text).toContain("Your progress");
+      expect(tree.text).toContain("Lessons complete");
+    });
+
+    it("is a 404 for an unknown module", async () => {
+      asGuest();
+      await expect(render("no-such-module")).rejects.toThrow("NOT_FOUND");
+    });
+  });
+
   describe("/exam/placement/[courseId]", () => {
     // No new course is released yet and the legacy course has no placement exam,
     // so every id is a 404 today. tests/placement-page.test.tsx covers a released course.
