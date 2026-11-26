@@ -9,6 +9,8 @@ Scope: local only, Windows, Node 26. The owner allowed only cheap checks per pag
 | `feat/r4-01-home` | `pnpm typecheck` | No errors. |
 | `feat/r4-01-home` | `pnpm lint --max-warnings=0` | Exit 0. |
 | `feat/r4-01-home` | `pnpm docs:validate` | Valid. |
+| `feat/r4-03-course` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r4-03-course` | `pnpm test tests/page-smoke.test.tsx tests/placement-page.test.tsx tests/theme-tokens.test.ts` | 58 passed. |
 | `feat/r4-02-courses` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r4-02-courses` | `pnpm test tests/page-smoke.test.tsx tests/shell.test.tsx tests/home-page.test.tsx tests/theme-tokens.test.ts` | 91 passed. |
 | `feat/r4-01-home` | `pnpm test tests/home-page.test.tsx tests/glyph-field.test.tsx tests/theme-tokens.test.ts tests/feedback-fixes.test.ts` | 32 passed, 1 failed: `feedback-fixes` "verifies exam answer defense protects answers when not signed in" fails the same way on the base commit `bfdfdb2` with this branch's changes stashed (it looks for `{mode === "exam" && !signedIn ?` in the quiz component, which the P7 work rewrote). Not caused by R4. |
