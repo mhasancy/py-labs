@@ -200,6 +200,8 @@ Shared by the Tier 1 pages (`src/components/run-it/`, server components):
 - `CodeWindow`: a file name bar with a status, numbered lines highlighted with the editor's `.cm-*` classes, an optional output well and footer. Lines may be marked `bug` or `focus`. Static, so it never moves the editor rule: only the marks and the output change.
 - `ExamBrief`: the exam hero (module, final, placement): eyebrow, title, lede, fact pills (questions, pass mark, XP, best) and an optional "before you start" checklist that shows the exam's prerequisites like Lab tests. Display only; the server still decides.
 - Pills: primary and outline `ButtonLink` with `press rounded-full` are the Run it call to action.
+- XP blocks (X5, `src/components/xp/`): `LevelMeter` (level, a `Progress` bar to the next level and the two XP lines; server-safe) on the XP page and dashboard; `SeasonBadges` (top 3 on the amber `highlight` ground like the podium champion, top 10 on `primary`, top 10% on `info`; icon and words name the tier, never colour alone). Course tabs on `/leaderboard` are pill links with `aria-current="page"`; the season picker is the kit `Select`.
+- XP moments (`xp-toast.tsx`, `nav-xp-badge.tsx`): the nav pill shows "Lv N" and pops its number in on each award; the "+N XP" toast and the level-up card arrive with `pop-in`, the card's level disc with `pulse-ring`. All rest under reduced or paused motion; one polite live region stays mounted.
 
 Home's client demos live in `src/components/home/` (`HeroLab`, `LabStory`, `OrderLinesDemo`, `FixItDemo`). Each server-renders its final state and rests there under reduced or paused motion.
 

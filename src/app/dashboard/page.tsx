@@ -24,8 +24,11 @@ import { DailyGoalForm } from "@/components/daily-goal-form";
 import {
   dailyGoalProgress,
   progressSnapshot,
-  rankForUser,
+  seasonRankForUser,
 } from "@/db/queries/analytics";
+import { LevelMeter } from "@/components/xp/level-meter";
+import { levelForXp } from "@/lib/xp/levels";
+import { currentSeason } from "@/lib/xp/seasons";
 import { reviewStats } from "@/db/queries/learning";
 import { getActiveSessionsForUser } from "@/db/queries/sessions";
 import { currentUser, currentSessionToken, signInPath } from "@/lib/session";
@@ -50,9 +53,10 @@ export default async function DashboardPage() {
   if (!user) redirect(await signInPath("/dashboard"));
 
   const currentToken = await currentSessionToken();
-  const [progress, userRank, dailyGoal, reviews, activeSessions] = await Promise.all([
+  const season = currentSeason();
+  const [progress, seasonRank, dailyGoal, reviews, activeSessions] = await Promise.all([
     progressSnapshot(user.id),
-    rankForUser(user.id),
+    seasonRankForUser(user.id, { seasonId: season.id, courseId: null }),
     dailyGoalProgress(user.id),
     reviewStats(user.id),
     getActiveSessionsForUser(user.id, currentToken ?? undefined),
@@ -92,8 +96,12 @@ export default async function DashboardPage() {
   const finalPassed = Boolean(finalExam && finalExam.best / finalExam.total >= FINAL_PASS_RATIO);
 
   const stats = [
-    { label: "Total XP", value: progress.xp.toLocaleString(), hint: "From lessons and server-marked quizzes and exams" },
-    { label: "Leaderboard rank", value: userRank ? `#${userRank}` : "-", hint: userRank ? "Your current course rank" : "Complete an activity to rank" },
+    { label: "Lifetime XP", value: progress.xp.toLocaleString(), hint: `Level ${levelForXp(progress.xp)}, from lessons and server-marked quizzes and exams` },
+    {
+      label: "Season rank",
+      value: seasonRank ? `#${seasonRank.toLocaleString()}` : "-",
+      hint: seasonRank ? `${season.year} Season ${season.index}, all courses` : "Earn XP this season to rank",
+    },
     { label: "Current streak", value: `${progress.streak} days`, hint: "Consecutive active days" },
     { label: "Lessons complete", value: `${completedLessons}/${STATS.lessons}` },
     { label: "Practice completed", value: `${passedExercises}/${STATS.exercises}` },
@@ -110,10 +118,19 @@ export default async function DashboardPage() {
             {`Welcome back, ${user.name}.`}
           </h1>
           <p className="max-w-xl text-base leading-relaxed text-muted-foreground">A clear view of your progress through the course.</p>
-          <ButtonLink href="/certificate" variant="outline" className="press rounded-full" data-testid="link-header-certificate">
-            <Award size={15} className="text-highlight-text" aria-hidden="true" />
-            {certificateReady ? "View Certificate" : "Certificate"}
-          </ButtonLink>
+          <Link href="/xp" className="block max-w-md rounded-xl border border-border bg-background p-4 transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border" data-testid="dashboard-level">
+            <span className="sr-only">Your level, see XP and level: </span>
+            <LevelMeter xp={progress.xp} />
+          </Link>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/certificate" variant="outline" className="press rounded-full" data-testid="link-header-certificate">
+              <Award size={15} className="text-highlight-text" aria-hidden="true" />
+              {certificateReady ? "View Certificate" : "Certificate"}
+            </ButtonLink>
+            <ButtonLink href="/leaderboard" variant="ghost" className="press rounded-full" data-testid="link-header-leaderboard">
+              <Trophy size={15} aria-hidden="true" /> Season board
+            </ButtonLink>
+          </div>
         </div>
 
         <div className="overflow-hidden rounded-xl border border-primary-border bg-popover shadow-card lg:col-span-6" data-testid="dashboard-next">

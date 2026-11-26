@@ -188,6 +188,7 @@ export const seasonArchive = sqliteTable("season_archive", {
 }, (table) => [
   primaryKey({ columns: [table.seasonId, table.userId] }),
   uniqueIndex("season_archive_rank").on(table.seasonId, table.rank),
+  index("season_archive_user").on(table.userId, table.seasonId, table.rank),
 ]);
 
 export const seasonCourseArchive = sqliteTable("season_course_archive", {
@@ -199,4 +200,5 @@ export const seasonCourseArchive = sqliteTable("season_course_archive", {
 }, (table) => [
   primaryKey({ columns: [table.seasonId, table.courseId, table.userId] }),
   uniqueIndex("season_course_archive_rank").on(table.seasonId, table.courseId, table.rank),
+  index("season_course_archive_user").on(table.userId, table.seasonId, table.courseId, table.rank),
 ]);

@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-27 X5 XP and leaderboard UI from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26, branch `feat/x5-xp-ui` (stacked on `feat/r4-10-dashboard`). Checks as for R4: typecheck, lint, docs:validate and the touched Vitest files only.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | No errors. |
+| `pnpm lint --max-warnings=0` | Exit 0. |
+| `pnpm docs:validate` | Valid. |
+| `pnpm test tests/xp-x5-rules.test.ts tests/xp-season-badges.test.ts tests/nav-xp-badge.test.tsx tests/nav-xp-badge-mounted.test.tsx tests/page-smoke.test.tsx tests/theme-tokens.test.ts tests/quiz-economy.test.ts tests/xp-season-close.test.ts` | First run: 105 passed, 2 failed, both wrong expectations in the new tests (150 XP is exactly level 2; two badges of one season and rank are ordered by course id). Fixed; `tests/xp-season-badges.test.ts tests/nav-xp-badge-mounted.test.tsx` rerun: 14 passed. |
+| `pnpm test tests/migration-backfill.test.ts tests/migration-fresh.test.ts` | 11 passed (migration chain through 0034). |
+| Em dash and `Sparkles` scan of every changed file | None. |
+
+Not run (owner or CI): `pnpm test` (full), `pnpm test:security` (now includes `tests/xp-season-badges.test.ts`), `pnpm test:integration` (0034 in workerd), `pnpm test:coverage:check`, `pnpm verify`, `pnpm build:cf`, `pnpm test:worker`, `pnpm test:a11y`, e2e, `pnpm test:visual:update`. No page was looked at in a browser.
+
 ## Addendum, 2026-11-27 R4 Tier 1 pages from scratch on branch 2.0
 
 Scope: local only, Windows, Node 26. The owner allowed only cheap checks per page (`pnpm content`, typecheck, lint, docs:validate and each page's own Vitest files); e2e, visual, a11y, full suites and builds are left to CI. One stacked PR per page; each row names the PR's branch.

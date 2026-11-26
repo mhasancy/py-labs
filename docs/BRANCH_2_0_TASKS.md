@@ -234,6 +234,25 @@ Built from scratch on 2.0; the earlier `feat/p6-lab-engine` commit (`e3468fb`) i
 - [ ] Found, not in scope: only 7 sample tasks; full Labs (6 to 8 per lesson) are P8 to P10 content work.
 
 
+## X5 XP and leaderboard UI, from scratch (owner request 2026-11-27)
+
+Built from scratch on `feat/x5-xp-ui`, stacked on `feat/r4-10-dashboard`, together with R4's leaderboard and dashboard pages. Scope from XP_SEASONS_PLAN.md X5 and REDESIGN_PLAN's XP row: XP page (lifetime, level, ledger history), leaderboard course tabs and season picker, season badges, XP gain and level-up moments. No earlier X5 or P5 UI is reused. Checks as for R4: typecheck, lint, docs:validate and the touched Vitest files only; e2e, visual, a11y and full suites go to CI. Decisions taken in-session: the leaderboard opens on the current season across all courses (all time stays one pick away); badges are read from the X4 archives at display time (no badge table), per course board, top 3, top 10 and top 10% (of the board's final entrant count, its highest rank), only for learners still eligible; the level-up moment is detected in the browser from the nav's server XP plus same-tab awards (display only, the ledger stays the authority); the season rank change toast is left out (it would need polling).
+
+- [x] Survey: season and archive queries, XP page, R4 leaderboard and dashboard, nav XP pill, XP toast and its emitters, achievements, tests that pin them.
+- [x] Pure rules: level curve `src/lib/xp/levels.ts`, badge tiers `src/lib/xp/badges.ts`, leaderboard view parsing `src/lib/leaderboard-view.ts`.
+- [x] Migration `0034_season_badge_indexes.sql`: learner-first indexes on both archives (badge reads and the erasure cascade), rollback companion, Drizzle declarations.
+- [x] Queries in `src/db/queries/analytics.ts`: a learner's season XP on a board, a learner's season badges.
+- [x] Leaderboard `/leaderboard`: season picker (current, a season still closing, closed seasons, all time), course tabs (all courses plus released courses), live, final and all-time boards, your rank and XP for the picked board.
+- [x] XP page `/xp`: Run it hero with level and meter, lifetime and season XP, rank, badges, XP by category, ledger history with season and course, the XP table, levels and seasons explained.
+- [x] Dashboard: lifetime XP with level and season rank in the stat strip, level meter in the hero, season board link.
+- [x] Moments: nav pill shows the level; XP toast rebuilt (positive only, the dead `pylabs_xp_toast` cookie path removed); level-up moment from same-tab awards.
+- [x] Tests: rules, queries on migrated SQLite (added to `test:security`), page smoke, nav pill and toast.
+- [x] Docs: XP_SEASONS_PLAN X5 tick, REDESIGN_PLAN, DESIGN_SYSTEM, MIGRATION_RUNBOOK row 34, ARCHITECTURE, AGENT_LOG, TESTING_EVIDENCE.
+- [x] Cheap checks (typecheck, lint, docs:validate, touched Vitest files); commit.
+- [ ] Owner or CI: `pnpm test`, test:security, test:integration (0034 in workerd), coverage, verify, build:cf, test:worker, a11y, e2e, `pnpm test:visual:update`; look at `/leaderboard` (each board kind), `/xp` and `/dashboard` in a browser, and earn XP across a level line to see the moment.
+- [ ] Owner: deploy 0034 with or after 0033 (index-only expand, before the Worker deploy); confirm the in-session decisions above (default board, badge rule and the overall board earning none, closing window of a week, no rank change toast).
+- [ ] Found, not in scope: `src/lib/browser-cookie.ts` and its test keep using the `pylabs_xp_toast` name as sample data only; nothing reads that cookie any more.
+
 ## R4 Tier 1 pages, from scratch (owner request 2026-11-27)
 
 Owner decisions 2026-11-27: commit the pending X1 to X4 and P8 to P10 work on 2.0 first (`bfdfdb2`, P10 stays open), then one stacked PR per page in this order, each branch on the one before (`feat/r4-NN-<page>`, the first on `2.0`). Checks per page: `pnpm content`, typecheck, lint, docs:validate and the page's own Vitest files only; e2e, visual, a11y and full suites are left to CI. The 2026-11-07 Direction A pages (`feat/r4-home`, PR #37) are not reused. Home uses no GSAP, Lenis or three.js (they would be new dependencies with supply-chain gates): scroll moments are CSS scroll-driven animation and small IntersectionObserver islands over the R2 primitives, all resting under reduced or paused motion.
@@ -250,7 +269,7 @@ Owner decisions 2026-11-27: commit the pending X1 to X4 and P8 to P10 work on 2.
 - [x] 10. Dashboard `/dashboard` (`feat/r4-10-dashboard`): hero with the up-next window, six stats in one strip, the heatmap, daily goal, review and weak areas as three cards, module progress as one bar segment per lesson; new page smoke cases.
 - [x] Each PR: visual spec routes, page smoke/unit tests touched, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run (PRs #40 to #49).
 - [ ] Found, not in scope: `tests/lesson-body.test.tsx` (a `sets` Lab hint string in the public lesson HTML), `tests/quiz-answer.test.tsx` (fill-blank `spellcheck`) and `tests/feedback-fixes.test.ts` (exam answer defense) fail on `bfdfdb2` before any R4 change.
-- [ ] Found, not in scope: X5 (leaderboard course tabs and season picker, XP page, season badges) is next in the order.
+- [x] Found, not in scope: X5 (leaderboard course tabs and season picker, XP page, season badges) is next in the order. Done on `feat/x5-xp-ui` (see the X5 section).
 - [ ] Owner or CI: e2e, `pnpm test:visual:update` baselines, a11y, Lighthouse and a look in a browser for every page.
 
 ## Open items after the P4 + R3 redo (owner request 2026-11-24)
@@ -319,7 +338,7 @@ Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion R
 11. [x] P9 Practical Python content and placement exam page (rebuilt from scratch 2026-11-26; release waits for the restructure step; tests written, not run).
 12. [ ] P10 Python in Depth content and release (settle 12 vs 15 questions per lesson first).
 13. [x] R4 Tier 1 pages, one PR per page (rebuilt from scratch 2026-11-27, PRs #40 to #49 stacked on 2.0; cheap checks only, CI and the owner's look still to come).
-14. [ ] X5 XP and leaderboard UI, with R4's leaderboard and dashboard pages.
+14. [x] X5 XP and leaderboard UI, with R4's leaderboard and dashboard pages (built from scratch 2026-11-27 on `feat/x5-xp-ui`, stacked on the R4 chain; `0034_season_badge_indexes.sql`; cheap checks only).
 15. [ ] X6 XP docs.
 16. [ ] R5 Tier 2 pages.
 17. [ ] R6 Tier 3 pages.
