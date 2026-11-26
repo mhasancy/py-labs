@@ -245,7 +245,7 @@ Owner decisions 2026-11-27: commit the pending X1 to X4 and P8 to P10 work on 2.
 - [x] 5. Lesson `/lesson/[id]` (`feat/r4-05-lesson`): server `LessonHeader` with a "What you will learn" checks panel, rebuilt section bar (in-page links, IntersectionObserver spy, scroll-linked reading line, CSS-only header offset), Lab card, outro cards and prev/next cards; `lesson-frame.tsx` removed. Section renderers (P2) unchanged.
 - [x] 6. Lab hub `/lab`, lesson Lab `/lab/[lessonId]`, module Lab `/lab/module/[moduleId]` (`feat/r4-06-lab`): Run it heroes with progress panels, a pill filter bar, module cards as windows with per-task squares; `LessonLab` gains a sticky task rail (tick draws on pass, scroll spy) while every task stays mounted; visual spec adds `/lab/for-loop`.
 - [x] 7. Quiz hub `/quizzes`, lesson quiz `/quiz/[lessonId]` (`feat/r4-07-quiz`): hero with the quiz numbers and the nine kinds, the final exam on the lime band, module exams as one list, lesson quizzes grouped by module in windows with a pill filter; lesson quiz hero with its real question count (was hard-coded "Ten"), kinds and best; quiz options press; runner lock and start cards restyled.
-- [ ] 8. Exams `/exam/module/[id]`, `/exam/final`, `/exam/placement/[courseId]`.
+- [x] 8. Exams `/exam/module/[id]`, `/exam/final`, `/exam/placement/[courseId]` (`feat/r4-08-exams`): shared `ExamBrief` hero with fact pills and a prerequisites checklist; the quiz runner below is unchanged; visual spec adds `/exam/module/basics`.
 - [ ] 9. Leaderboard `/leaderboard`.
 - [ ] 10. Dashboard `/dashboard`.
 - [ ] Each PR: visual spec routes, page smoke/unit tests touched, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run.

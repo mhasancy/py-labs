@@ -198,6 +198,7 @@ Shared by the Tier 1 pages (`src/components/run-it/`, server components):
 
 - `SectionHead`: mono eyebrow, a `text-3xl`/`sm:text-4xl` tight heading with an `id` for `aria-labelledby`, one lede, an optional action on the right. `Eyebrow` alone for a label.
 - `CodeWindow`: a file name bar with a status, numbered lines highlighted with the editor's `.cm-*` classes, an optional output well and footer. Lines may be marked `bug` or `focus`. Static, so it never moves the editor rule: only the marks and the output change.
+- `ExamBrief`: the exam hero (module, final, placement): eyebrow, title, lede, fact pills (questions, pass mark, XP, best) and an optional "before you start" checklist that shows the exam's prerequisites like Lab tests. Display only; the server still decides.
 - Pills: primary and outline `ButtonLink` with `press rounded-full` are the Run it call to action.
 
 Home's client demos live in `src/components/home/` (`HeroLab`, `LabStory`, `OrderLinesDemo`, `FixItDemo`). Each server-renders its final state and rests there under reduced or paused motion.

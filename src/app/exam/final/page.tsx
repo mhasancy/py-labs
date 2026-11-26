@@ -2,6 +2,8 @@ import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { Award } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
+import { ExamBrief } from "@/components/run-it";
+import { XP_RULES } from "@/lib/xp/rules";
 import { QuizRunner } from "@/components/quiz-runner";
 import { ButtonLink } from "@/components/ui";
 import { FINAL_EXAM_SIZE, MODULES, allQuestions, exerciseIdsForModule, sampleQuestions } from "@/content";
@@ -73,37 +75,42 @@ export default async function FinalExamPage() {
     await allQuestions(),
     FINAL_EXAM_SIZE,
   );
+  const allLessons = MODULES.flatMap((courseModule) => courseModule.lessons);
+  const allExercises = MODULES.flatMap(exerciseIdsForModule);
+  const checks = [
+    { label: "Lessons complete", done: progress ? allLessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length : 0, total: allLessons.length },
+    { label: "Lesson quizzes taken", done: progress ? allLessons.filter((lesson) => progress.quizzes[`lesson:${lesson.id}`]).length : 0, total: allLessons.length },
+    { label: "Coding exercises passed", done: progress ? allExercises.filter((id) => progress.exercises[id]?.passed).length : 0, total: allExercises.length },
+    { label: "Module exams taken", done: progress ? MODULES.filter((courseModule) => progress.quizzes[`module:${courseModule.id}`]).length : 0, total: MODULES.length },
+  ];
+
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-5xl space-y-8">
       <Crumbs
         items={[
           { label: "Quizzes", href: "/quizzes" },
           { label: "Final exam" },
         ]}
       />
-      <header className="mb-6 border-b border-border pb-6">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.14em] text-primary-text uppercase">
-              Whole course · Capstone
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold">Final exam</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {questions.length} questions drawn from across the curriculum. Answers stay
-              hidden until you finish. Score 80%+ to qualify for your course certificate.
-            </p>
-          </div>
-          <ButtonLink
-            href="/certificate"
-            variant="outline"
-            size="sm"
-            className="sm:shrink-0"
-            data-testid="button-final-exam-certificate"
-          >
-            <Award size={14} className="text-primary-text" /> Certificate
+      <ExamBrief
+        id="final-exam-title"
+        eyebrow="Whole course · Capstone"
+        title="Final exam"
+        lede={`${questions.length} questions drawn from across the curriculum. Answers stay hidden until you finish. Score 80%+ to qualify for your course certificate.`}
+        facts={[
+          { label: "Questions", value: String(questions.length) },
+          { label: "Pass mark", value: "80%" },
+          { label: "XP", value: String(XP_RULES.courseFinalPass) },
+          ...(best ? [{ label: "Best", value: `${best.best}/${best.total}` }] : []),
+        ]}
+        checks={checks}
+        signedIn={Boolean(user)}
+        action={
+          <ButtonLink href="/certificate" variant="outline" className="press rounded-full" data-testid="button-final-exam-certificate">
+            <Award size={15} className="text-highlight-text" aria-hidden="true" /> Certificate
           </ButtonLink>
-        </div>
-      </header>
+        }
+      />
       <QuizRunner
         questions={questions.map(publicQuestion)}
         title="Final exam"
