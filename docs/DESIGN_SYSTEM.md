@@ -148,7 +148,10 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `nav-scroll-hide`, `logo-glow`, `shell-link`, `shell-container` | Header and footer (see Shell) |
 | `page-enter` | Page change rise (`src/app/template.tsx`) |
 | `flashcard-surface`, `flashcard-perspective`, `flashcard-face-in` | Flashcard flip |
-| `terminal-window`, `terminal-titlebar`, `terminal-cursor` | Home-page terminal and the heading cursor |
+| `terminal-cursor` | The heading cursor |
+| `code-window` (+ `code-line`, `data-mark="bug"\|"focus"`) | Run it code window: numbered, highlighted lines (`src/components/run-it`) |
+| `digit-roll` | One character rolls to the next (the Home Fix it demo) |
+| `scroll-rise`, `scroll-light`, `iris-open`, `rail-draw`, `tile-settle` | Scroll-driven moments (Home): rise in, words light up, the lime band opens, the course rail draws, lesson tiles settle. Only with `animation-timeline` support and unpaused motion; otherwise the end state |
 | `page-center` | Vertically centered sparse pages (sign-in, errors) |
 
 `prefers-reduced-motion: reduce` shortens every animation and transition to near zero and stops the cursors blinking. A new animation needs nothing extra to respect it.
@@ -186,7 +189,17 @@ In Tailwind write `duration-(--motion-quick) ease-crisp`. `src/components/motion
 | `SpotlightCard` | Border and surface catch a light that follows a fine pointer (`spotlight` utility) | 0.6 KB, no Motion |
 | `Magnetic` | Wraps a control so it leans toward a fine pointer and springs back | Motion `m` and springs, plus the features chunk |
 
-`CheckDraw` and `Magnetic` load Motion's DOM animation features (about 29 KB gzip) as one shared chunk the first time a page shows one; pages without them load none. GSAP, Lenis and the WebGL hero are Home-only (R4) and never part of the app shell.
+`CheckDraw` and `Magnetic` load Motion's DOM animation features (about 29 KB gzip) as one shared chunk the first time a page shows one; pages without them load none. R4 Home uses no GSAP, Lenis or three.js: its scroll moments are CSS scroll-driven animation (Effects catalog) and small IntersectionObserver islands, so no new dependency is needed.
+
+## R4 page blocks
+
+Shared by the Tier 1 pages (`src/components/run-it/`, server components):
+
+- `SectionHead`: mono eyebrow, a `text-3xl`/`sm:text-4xl` tight heading with an `id` for `aria-labelledby`, one lede, an optional action on the right. `Eyebrow` alone for a label.
+- `CodeWindow`: a file name bar with a status, numbered lines highlighted with the editor's `.cm-*` classes, an optional output well and footer. Lines may be marked `bug` or `focus`. Static, so it never moves the editor rule: only the marks and the output change.
+- Pills: primary and outline `ButtonLink` with `press rounded-full` are the Run it call to action.
+
+Home's client demos live in `src/components/home/` (`HeroLab`, `LabStory`, `OrderLinesDemo`, `FixItDemo`). Each server-renders its final state and rests there under reduced or paused motion.
 
 ## Shell
 

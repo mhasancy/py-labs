@@ -1,0 +1,149 @@
+// @vitest-environment jsdom
+/**
+ * R4 Home (/). The page is rendered on the server path (renderToString) with
+ * session and progress stubbed, then the two client demos are driven in jsdom.
+ * What is checked: the e2e contracts (calls to action, the ID pitch for
+ * signed-out visitors only, Up next), the facts come from the bundle, the
+ * server HTML holds each demo's final state, and the order-lines sample checks
+ * and moves lines with buttons only.
+ */
+import type { ReactNode } from "react";
+import { renderToString } from "react-dom/server";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
+vi.mock("server-only", () => ({}));
+
+const state = vi.hoisted(() => ({
+  user: null as null | { id: number },
+  lessons: {} as Record<string, { completed: boolean }>,
+}));
+
+vi.mock("@/lib/session", () => ({ currentUser: async () => state.user }));
+vi.mock("@/db/queries/analytics", () => ({
+  progressSnapshot: async () => ({ lessons: state.lessons, quizzes: {}, exercises: {}, xp: 42 }),
+}));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+import HomePage from "../src/app/page";
+import { FixItDemo } from "../src/components/home/fix-it-demo";
+import { OrderLinesDemo } from "../src/components/home/order-lines-demo";
+import { LESSONS, STATS } from "../src/content";
+import { lessonHref } from "../src/lib/lesson-url";
+
+function media(reduce: boolean) {
+  window.matchMedia = ((query: string) => ({
+    matches: query.includes("reduced-motion") ? reduce : false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+}
+
+async function html() {
+  // React marks text boundaries with empty comments; drop them to match text.
+  return renderToString(await HomePage()).replaceAll("<!-- -->", "");
+}
+
+beforeEach(() => {
+  state.user = null;
+  state.lessons = {};
+  media(true);
+});
+afterEach(cleanup);
+
+describe("Home page", () => {
+  it("offers a visitor the first lesson, the playground and the ID pitch", async () => {
+    const page = await html();
+    expect(page).toMatch(/<h1[^>]*>Python courses that run in your browser<\/h1>/);
+    expect(page).toContain("Start module 1");
+    expect(page).toContain("Open playground");
+    expect(page).toContain('id="why-sign-up"');
+    expect(page).toContain("What an ID Gets You");
+    expect(page).toContain('data-testid="button-signup-benefits"');
+    expect(page).toContain(`href="${lessonHref(LESSONS[0].id)}"`);
+    expect(page).not.toContain('data-testid="button-up-next"');
+  });
+
+  it("gives a signed-in learner the today layer and drops the pitch", async () => {
+    state.user = { id: 7 };
+    state.lessons = { [LESSONS[0].id]: { completed: true } };
+    const page = await html();
+    expect(page).toContain('data-testid="home-today"');
+    expect(page).toContain("Continue learning");
+    expect(page).toContain(`1 of ${LESSONS.length} lessons complete`);
+    expect(page).toMatch(new RegExp(`data-testid="button-up-next"[^>]*>${LESSONS[1].title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+    expect(page).not.toContain('id="why-sign-up"');
+  });
+
+  it("states the real numbers and one tile per lesson", async () => {
+    const page = await html();
+    for (const value of [STATS.lessons, STATS.labTasks, STATS.questions]) {
+      expect(page).toContain(value.toLocaleString("en-US"));
+    }
+    expect(page.match(/class="size-4 rounded-sm/g)?.length).toBe(LESSONS.length);
+  });
+
+  it("server-renders the Fix it demo solved", async () => {
+    const page = await html();
+    expect(page).toContain("Practice saved");
+    expect(page).toContain('data-rolled="true"');
+    expect(page).not.toContain("1 test failing");
+  });
+});
+
+describe("Fix it demo", () => {
+  it("starts with one failing test and prints 15", () => {
+    render(<FixItDemo step={0} />);
+    expect(screen.getByText("1 test failing")).toBeTruthy();
+    expect(screen.getByText("15")).toBeTruthy();
+    expect(screen.getAllByText(/, failed/)).toHaveLength(2);
+  });
+
+  it("marks the bug line, then passes after the run", () => {
+    const { container, rerender } = render(<FixItDemo step={1} />);
+    expect(container.querySelector('[data-mark="bug"]')?.textContent).toContain("if n % 2 ==");
+    rerender(<FixItDemo step={4} />);
+    expect(container.querySelector("[data-mark]")).toBeNull();
+    expect(screen.getByText("30")).toBeTruthy();
+    expect(screen.getAllByText(/, passed/)).toHaveLength(3);
+  });
+});
+
+describe("order-lines sample", () => {
+  it("reports lines out of place, then solves with the arrow buttons", () => {
+    render(<OrderLinesDemo />);
+    fireEvent.click(screen.getByTestId("button-home-order-check"));
+    expect(screen.getByRole("status").textContent).toMatch(/Not yet: 4 lines are out of place/);
+
+    // Start: total += n, print(total), total = 0, for ... ; move to the working order.
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: "Move up: total = 0" }));
+    });
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: "Move up: total = 0" }));
+    });
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: "Move up: for n in range(1, 4):" }));
+    });
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: "Move up: for n in range(1, 4):" }));
+    });
+    fireEvent.click(screen.getByTestId("button-home-order-check"));
+    expect(screen.getByRole("status").textContent).toBe("Right: it prints 6.");
+  });
+
+  it("never offers a move past either end", () => {
+    render(<OrderLinesDemo />);
+    const ups = screen.getAllByRole("button", { name: /^Move up/ }) as HTMLButtonElement[];
+    const downs = screen.getAllByRole("button", { name: /^Move down/ }) as HTMLButtonElement[];
+    expect(ups[0].disabled).toBe(true);
+    expect(downs[downs.length - 1].disabled).toBe(true);
+  });
+});
