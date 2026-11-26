@@ -239,7 +239,7 @@ Built from scratch on 2.0; the earlier `feat/p6-lab-engine` commit (`e3468fb`) i
 Owner decisions 2026-11-27: commit the pending X1 to X4 and P8 to P10 work on 2.0 first (`bfdfdb2`, P10 stays open), then one stacked PR per page in this order, each branch on the one before (`feat/r4-NN-<page>`, the first on `2.0`). Checks per page: `pnpm content`, typecheck, lint, docs:validate and the page's own Vitest files only; e2e, visual, a11y and full suites are left to CI. The 2026-11-07 Direction A pages (`feat/r4-home`, PR #37) are not reused. Home uses no GSAP, Lenis or three.js (they would be new dependencies with supply-chain gates): scroll moments are CSS scroll-driven animation and small IntersectionObserver islands over the R2 primitives, all resting under reduced or paused motion.
 
 - [x] 1. Home `/` (`feat/r4-01-home`): Run it sections (hero with the self-solving Lab window, courses in numbers, course path, statement, Lab story, quiz kinds, seasons, ID pitch, close); shared `src/components/run-it/` blocks; visual spec adds signed-in Home.
-- [ ] 2. Course picker `/courses`.
+- [x] 2. Course picker `/courses` (`feat/r4-02-courses`): vertical course path with a drawn rail, "How courses open" rules beside it; `CourseCard` rebuilt (spotlight, module preview, step number option), used by Home too.
 - [ ] 3. Course `/course/[courseId]`.
 - [ ] 4. Module `/module/[id]`.
 - [ ] 5. Lesson `/lesson/[id]`.

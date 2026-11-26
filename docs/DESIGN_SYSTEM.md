@@ -151,7 +151,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `terminal-cursor` | The heading cursor |
 | `code-window` (+ `code-line`, `data-mark="bug"\|"focus"`) | Run it code window: numbered, highlighted lines (`src/components/run-it`) |
 | `digit-roll` | One character rolls to the next (the Home Fix it demo) |
-| `scroll-rise`, `scroll-light`, `iris-open`, `rail-draw`, `tile-settle` | Scroll-driven moments (Home): rise in, words light up, the lime band opens, the course rail draws, lesson tiles settle. Only with `animation-timeline` support and unpaused motion; otherwise the end state |
+| `scroll-rise`, `scroll-light`, `iris-open`, `rail-draw`, `tile-settle` | Scroll-driven moments (Home): rise in, words light up, the lime band opens, the course rail draws (`data-axis="y"` for the vertical one on `/courses`), lesson tiles settle. Only with `animation-timeline` support and unpaused motion; otherwise the end state |
 | `page-center` | Vertically centered sparse pages (sign-in, errors) |
 
 `prefers-reduced-motion: reduce` shortens every animation and transition to near zero and stops the cursors blinking. A new animation needs nothing extra to respect it.
