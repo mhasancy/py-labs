@@ -93,7 +93,7 @@ export function QuizOptionButton({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onChoose}
-      className={`flex w-full items-start gap-3 rounded-md border px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default ${OPTION_TONES[state]}`}
+      className={`press flex w-full items-start gap-3 rounded-lg border px-3.5 py-3 text-left text-sm transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default ${OPTION_TONES[state]}`}
       data-answer-state={state}
       data-testid={`option-${index}`}
     >
