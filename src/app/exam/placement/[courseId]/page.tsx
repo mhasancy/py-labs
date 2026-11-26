@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
+import { ExamBrief } from "@/components/run-it";
 import { QuizRunner } from "@/components/quiz-runner";
-import { ButtonLink, Card } from "@/components/ui";
+import { ButtonLink } from "@/components/ui";
 import { FINAL_EXAM_SIZE, courseQuestions, getCourse, sampleQuestions } from "@/content";
 import type { Course } from "@/content";
 import { FINAL_PASS_RATIO, publicQuestion } from "@/lib/assessment-contract";
@@ -76,7 +77,7 @@ export default async function PlacementExamPage({ params }: Params) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-5xl space-y-8">
       <Crumbs
         items={[
           { label: "Courses", href: COURSES_PATH },
@@ -84,27 +85,32 @@ export default async function PlacementExamPage({ params }: Params) {
           { label: "Placement exam" },
         ]}
       />
-      <header className="mb-6 border-b border-border pb-6">
-        <p className="text-xs font-semibold tracking-[0.14em] text-primary-text uppercase">{course.name} · Placement</p>
-        <h1 className="mt-2 text-3xl font-semibold">Placement exam</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          {questions.length} questions drawn from across {course.name}. Score {passPercent}% or more to unlock {unlocks.name} without taking{" "}
-          {course.name} first. You can take it once every 24 hours. It earns no XP and no certificate.
-        </p>
-      </header>
+      <ExamBrief
+        id="placement-exam-title"
+        eyebrow={`${course.name} · Placement`}
+        title="Placement exam"
+        lede={`${questions.length} questions drawn from across ${course.name}. Score ${passPercent}% or more to unlock ${unlocks.name} without taking ${course.name} first. You can take it once every 24 hours. It earns no XP and no certificate.`}
+        facts={[
+          { label: "Questions", value: String(questions.length) },
+          { label: "Pass mark", value: `${passPercent}%` },
+          { label: "Unlocks", value: unlocks.name },
+          ...(best ? [{ label: "Best", value: `${best.best}/${best.total}` }] : []),
+        ]}
+        signedIn={Boolean(user)}
+      />
 
       {alreadyUnlocked ? (
-        <Card className="mb-6 flex flex-col gap-3 border-success-border bg-success-subtle p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="placement-unlocked">
+        <section className="flex flex-col gap-3 rounded-xl border border-success-border bg-success-subtle p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="placement-unlocked">
           <p className="flex items-start gap-2 text-sm text-success-text">
             <CheckCircle2 size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
             You already have access to {unlocks.name}. Taking this exam again changes nothing.
           </p>
           {unlocks.released ? (
-            <ButtonLink href={courseHref(unlocks.id)} variant="outline" size="sm" className="sm:shrink-0">
+            <ButtonLink href={courseHref(unlocks.id)} variant="outline" size="sm" className="press rounded-full sm:shrink-0">
               Open {unlocks.name} <ArrowRight size={14} aria-hidden="true" />
             </ButtonLink>
           ) : null}
-        </Card>
+        </section>
       ) : null}
 
       <QuizRunner

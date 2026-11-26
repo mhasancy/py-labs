@@ -1,7 +1,9 @@
-import { publicQuestion } from "@/lib/assessment-contract";
+import { FINAL_PASS_RATIO, publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
+import { ExamBrief } from "@/components/run-it";
+import { XP_RULES } from "@/lib/xp/rules";
 import { QuizRunner } from "@/components/quiz-runner";
 import {
   MODULES,
@@ -46,6 +48,7 @@ export default async function ModuleExamPage({
   const user = await currentUser();
   const progress = user ? await progressSnapshot(user.id) : null;
   const best = progress ? (progress.quizzes[`module:${courseModule.id}`] ?? null) : null;
+  const exerciseIds = exerciseIdsForModule(courseModule);
 
   let locked = false;
   let lockedReason = "";
@@ -60,7 +63,6 @@ export default async function ModuleExamPage({
   } else if (progress) {
     const incompleteLessons = courseModule.lessons.filter((l) => !progress.lessons[l.id]?.completed);
     const incompleteQuizzes = courseModule.lessons.filter((l) => !progress.quizzes["lesson:" + l.id]);
-    const exerciseIds = exerciseIdsForModule(courseModule);
     const incompleteExercises = exerciseIds.filter((exId) => !progress.exercises[exId]?.passed);
 
     if (incompleteLessons.length > 0) {
@@ -86,8 +88,25 @@ export default async function ModuleExamPage({
     MODULE_EXAM_SIZE,
   );
 
+  const lessonCount = courseModule.lessons.length;
+  const checks = [
+    {
+      label: "Lessons complete",
+      done: progress ? courseModule.lessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length : 0,
+      total: lessonCount,
+    },
+    {
+      label: "Lesson quizzes taken",
+      done: progress ? courseModule.lessons.filter((lesson) => progress.quizzes[`lesson:${lesson.id}`]).length : 0,
+      total: lessonCount,
+    },
+    ...(exerciseIds.length
+      ? [{ label: "Lab tasks passed", done: progress ? exerciseIds.filter((exId) => progress.exercises[exId]?.passed).length : 0, total: exerciseIds.length }]
+      : []),
+  ];
+
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-5xl space-y-8">
       <Crumbs
         items={[
           { label: "Quizzes", href: "/quizzes" },
@@ -98,18 +117,20 @@ export default async function ModuleExamPage({
           { label: "Module exam" },
         ]}
       />
-      <header className="mb-6 border-b border-border pb-6">
-        <p className="text-xs font-semibold tracking-[0.14em] text-primary-text uppercase">
-          Module exam
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold">
-          {courseModule.title}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {questions.length} questions shuffled from every lesson in this
-          module. Answers stay hidden until you finish.
-        </p>
-      </header>
+      <ExamBrief
+        id="module-exam-title"
+        eyebrow="Module exam"
+        title={courseModule.title}
+        lede={`${questions.length} questions shuffled from every lesson in this module. Answers stay hidden until you finish.`}
+        facts={[
+          { label: "Questions", value: String(questions.length) },
+          { label: "Pass mark", value: `${Math.round(FINAL_PASS_RATIO * 100)}%` },
+          { label: "XP", value: `${XP_RULES.moduleExamPass} + ${XP_RULES.moduleExamPerfectBonus} perfect` },
+          ...(best ? [{ label: "Best", value: `${best.best}/${best.total}` }] : []),
+        ]}
+        checks={checks}
+        signedIn={Boolean(user)}
+      />
       <QuizRunner
         questions={questions.map(publicQuestion)}
         title={`${courseModule.title} exam`}
