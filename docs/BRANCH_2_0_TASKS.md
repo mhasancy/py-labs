@@ -247,8 +247,10 @@ Owner decisions 2026-11-27: commit the pending X1 to X4 and P8 to P10 work on 2.
 - [x] 7. Quiz hub `/quizzes`, lesson quiz `/quiz/[lessonId]` (`feat/r4-07-quiz`): hero with the quiz numbers and the nine kinds, the final exam on the lime band, module exams as one list, lesson quizzes grouped by module in windows with a pill filter; lesson quiz hero with its real question count (was hard-coded "Ten"), kinds and best; quiz options press; runner lock and start cards restyled.
 - [x] 8. Exams `/exam/module/[id]`, `/exam/final`, `/exam/placement/[courseId]` (`feat/r4-08-exams`): shared `ExamBrief` hero with fact pills and a prerequisites checklist; the quiz runner below is unchanged; visual spec adds `/exam/module/basics`.
 - [x] 9. Leaderboard `/leaderboard` (`feat/r4-09-leaderboard`): hero with your rank and XP, a stepped podium (champion on the amber `highlight` ground, not `warning`), the top 20 in a window with your row lit; same all-time data. Course tabs and the season picker stay X5. New page smoke cases.
-- [ ] 10. Dashboard `/dashboard`.
-- [ ] Each PR: visual spec routes, page smoke/unit tests touched, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run.
+- [x] 10. Dashboard `/dashboard` (`feat/r4-10-dashboard`): hero with the up-next window, six stats in one strip, the heatmap, daily goal, review and weak areas as three cards, module progress as one bar segment per lesson; new page smoke cases.
+- [x] Each PR: visual spec routes, page smoke/unit tests touched, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run (PRs #40 to #49).
+- [ ] Found, not in scope: `tests/lesson-body.test.tsx` (a `sets` Lab hint string in the public lesson HTML), `tests/quiz-answer.test.tsx` (fill-blank `spellcheck`) and `tests/feedback-fixes.test.ts` (exam answer defense) fail on `bfdfdb2` before any R4 change.
+- [ ] Found, not in scope: X5 (leaderboard course tabs and season picker, XP page, season badges) is next in the order.
 - [ ] Owner or CI: e2e, `pnpm test:visual:update` baselines, a11y, Lighthouse and a look in a browser for every page.
 
 ## Open items after the P4 + R3 redo (owner request 2026-11-24)
@@ -316,7 +318,7 @@ Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion R
 10. [x] P8 Foundations content (rebuilt from scratch 2026-11-25, content only; release is a later step; tests written, not run).
 11. [x] P9 Practical Python content and placement exam page (rebuilt from scratch 2026-11-26; release waits for the restructure step; tests written, not run).
 12. [ ] P10 Python in Depth content and release (settle 12 vs 15 questions per lesson first).
-13. [ ] R4 Tier 1 pages, one PR per page.
+13. [x] R4 Tier 1 pages, one PR per page (rebuilt from scratch 2026-11-27, PRs #40 to #49 stacked on 2.0; cheap checks only, CI and the owner's look still to come).
 14. [ ] X5 XP and leaderboard UI, with R4's leaderboard and dashboard pages.
 15. [ ] X6 XP docs.
 16. [ ] R5 Tier 2 pages.

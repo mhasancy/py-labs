@@ -433,6 +433,32 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/dashboard", () => {
+    const render = async () => {
+      const { default: DashboardPage } = await import("@/app/dashboard/page");
+      return inspect(await DashboardPage());
+    };
+
+    it("sends a guest to sign in", async () => {
+      asGuest();
+      await expect(render()).rejects.toThrow(/REDIRECT/);
+    });
+
+    it("shows a learner the next lesson, the day's cards and every module", async () => {
+      const { MODULES } = await import("@/content");
+      await asUser(1);
+      const tree = await render();
+      expect(tree.text).toContain("Welcome back,");
+      expect(tree.text).toContain("Continue learning");
+      for (const testId of ["dashboard-next", "card-daily-goal", "card-review-due", "card-weak-areas", "link-header-certificate"]) {
+        expect(tree.elements.some((props) => props["data-testid"] === testId), testId).toBe(true);
+      }
+      for (const courseModule of MODULES) {
+        expect(tree.elements.some((props) => props.href === `/module/${courseModule.id}`)).toBe(true);
+      }
+    });
+  });
+
   describe("/leaderboard", () => {
     const render = async () => {
       const { default: LeaderboardPage } = await import("@/app/leaderboard/page");
