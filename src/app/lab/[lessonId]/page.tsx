@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, FlaskConical, Lock } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { LessonLab } from "@/components/lab/lesson-lab";
-import { ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
+import Link from "next/link";
+import { ButtonLink, Progress } from "@/components/ui";
+import { Eyebrow } from "@/components/run-it";
 import { getLesson, LESSONS, loadLesson, moduleForLesson, type LessonMeta } from "@/content";
 import { courseUnlocked } from "@/db/queries/certificates";
 import { progressSnapshot } from "@/db/queries/analytics";
@@ -67,43 +69,53 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
   const next = siblings[position + 1];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="mx-auto max-w-6xl space-y-10">
       <Crumbs items={[{ label: "Lab", href: LAB_PATH }, { label: courseModule.title, href: labModuleHref(courseModule.id) }, { label: lesson.title }]} />
-      <PageHeader
-        eyebrow={`Lab, ${courseModule.title}`}
-        title={`${lesson.title} Lab`}
-        lead={`${tasks.length} tasks, easy to hard: ${kinds.map((kind) => LAB_KIND_INFO[kind].label).join(", ")}. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP.`}
-        actions={
-          <ButtonLink href={lessonHref(lesson.id)} variant="outline">
+
+      <section aria-labelledby="lesson-lab-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+        <div className="space-y-4 lg:col-span-8">
+          <Eyebrow>Lab, {courseModule.title}</Eyebrow>
+          <h1 id="lesson-lab-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
+            {`${lesson.title} Lab`}
+          </h1>
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+            {`${tasks.length} tasks, easy to hard: ${kinds.map((kind) => LAB_KIND_INFO[kind].label).join(", ")}. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP.`}
+          </p>
+          <ButtonLink href={lessonHref(lesson.id)} variant="outline" className="press rounded-full">
             <BookOpen size={16} aria-hidden="true" /> Open the lesson
           </ButtonLink>
-        }
-      />
-
-      {user ? (
-        <Card className="space-y-2 border-primary-border bg-primary-subtle">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="font-medium">Lesson Lab progress</span>
-            <span className="tabular-nums text-muted-foreground">{`${passed}/${tasks.length} done`}</span>
+        </div>
+        {user ? (
+          <div className="space-y-2 rounded-xl border border-border bg-popover p-4 lg:col-span-4" data-testid="lesson-lab-progress">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="font-medium">Lesson Lab progress</span>
+              <span className="font-mono tabular-nums text-muted-foreground">{`${passed}/${tasks.length} done`}</span>
+            </div>
+            <Progress value={tasks.length ? (passed / tasks.length) * 100 : 0} label={`${lesson.title} Lab progress`} />
+            <p className="text-xs text-muted-foreground">Practice is saved; it earns no XP. Quizzes do.</p>
           </div>
-          <Progress value={tasks.length ? (passed / tasks.length) * 100 : 0} label={`${lesson.title} Lab progress`} />
-        </Card>
-      ) : (
-        <Card className="flex flex-col gap-3 border-primary-border bg-primary-subtle sm:flex-row sm:items-center sm:justify-between" data-testid="lab-locked">
-          <div>
+        ) : (
+          <div
+            className="space-y-3 rounded-xl border border-primary-border bg-primary-subtle p-4 lg:col-span-4"
+            data-testid="lab-locked"
+          >
             <h2 className="flex items-center gap-2 font-semibold">
-              <Lock size={16} aria-hidden="true" /> Sign in to use this Lab
+              <Lock size={16} className="text-primary-text" aria-hidden="true" /> Sign in to use this Lab
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-sm text-foreground">
               You can read every task below. Running, checking and saving them needs a free ID.
             </p>
+            <div className="flex flex-wrap gap-2">
+              <ButtonLink href={`/signin?next=${encodeURIComponent(here)}`} size="sm" className="press rounded-full">
+                Sign in
+              </ButtonLink>
+              <ButtonLink href={`/signup?next=${encodeURIComponent(here)}`} size="sm" variant="outline" className="press rounded-full">
+                Create a free ID
+              </ButtonLink>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2 sm:shrink-0">
-            <ButtonLink href={`/signin?next=${encodeURIComponent(here)}`}>Sign in</ButtonLink>
-            <ButtonLink href={`/signup?next=${encodeURIComponent(here)}`} variant="outline">Create a free ID</ButtonLink>
-          </div>
-        </Card>
-      )}
+        )}
+      </section>
 
       {unlocked ? (
         <LessonLab
@@ -114,30 +126,36 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
           initialStatuses={Object.fromEntries(ids.flatMap((id) => (progress.exercises[id]?.status ? [[id, progress.exercises[id]!.status!]] : [])))}
         />
       ) : (
-        <Card className="border-warning-border bg-warning-subtle text-sm" data-testid="lab-course-locked">
+        <p className="rounded-xl border border-warning-border bg-warning-subtle p-5 text-sm" data-testid="lab-course-locked">
           {COURSE_LOCKED_MESSAGE}
-        </Card>
+        </p>
       )}
 
-      <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5" aria-label="Lesson Lab navigation">
-        {previous ? (
-          <ButtonLink href={labLessonHref(previous.id)} variant="outline">
-            <ArrowLeft size={16} aria-hidden="true" /> {previous.title} Lab
-          </ButtonLink>
-        ) : (
-          <ButtonLink href={LAB_PATH} variant="outline">
-            <ArrowLeft size={16} aria-hidden="true" /> All Labs
-          </ButtonLink>
-        )}
-        {next ? (
-          <ButtonLink href={labLessonHref(next.id)} variant="outline">
-            {next.title} Lab <ArrowRight size={16} aria-hidden="true" />
-          </ButtonLink>
-        ) : (
-          <ButtonLink href={labModuleHref(courseModule.id)} variant="outline">
-            {courseModule.title} capstone <FlaskConical size={16} aria-hidden="true" />
-          </ButtonLink>
-        )}
+      <nav className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2" aria-label="Lesson Lab navigation">
+        <Link
+          href={previous ? labLessonHref(previous.id) : LAB_PATH}
+          className="flex items-center gap-3 rounded-xl border border-border p-4 transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border"
+        >
+          <ArrowLeft size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="min-w-0">
+            <span className="block text-xs text-muted-foreground">{previous ? "Previous Lab" : "Back to"}</span>
+            <span className="block truncate font-medium">{previous ? `${previous.title} Lab` : "All Labs"}</span>
+          </span>
+        </Link>
+        <Link
+          href={next ? labLessonHref(next.id) : labModuleHref(courseModule.id)}
+          className="flex items-center justify-end gap-3 rounded-xl border border-primary-border bg-primary-subtle p-4 text-right transition-colors duration-(--motion-quick) ease-crisp hover:border-primary"
+        >
+          <span className="min-w-0">
+            <span className="block text-xs text-primary-text">{next ? "Next Lab" : "Module drills"}</span>
+            <span className="block truncate font-medium">{next ? `${next.title} Lab` : `${courseModule.title} capstone`}</span>
+          </span>
+          {next ? (
+            <ArrowRight size={18} className="shrink-0 text-primary-text" aria-hidden="true" />
+          ) : (
+            <FlaskConical size={18} className="shrink-0 text-primary-text" aria-hidden="true" />
+          )}
+        </Link>
       </nav>
     </div>
   );

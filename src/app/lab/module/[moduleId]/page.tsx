@@ -4,7 +4,9 @@ import { ArrowLeft, ArrowRight, BookOpen, FlaskConical, Lock } from "lucide-reac
 import { Crumbs } from "@/components/crumbs";
 import { ExerciseCollection, ModuleLabs, type ExerciseCollectionItem } from "@/components/module-labs";
 import { FurtherReading } from "@/components/practice";
-import { ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
+import Link from "next/link";
+import { ButtonLink, Progress } from "@/components/ui";
+import { Eyebrow } from "@/components/run-it";
 import { exerciseIdsForModule, getModule, loadLesson, MODULES, practiceLabProgressId } from "@/content";
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
@@ -67,71 +69,75 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
   );
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="mx-auto max-w-6xl space-y-10">
       <Crumbs items={[{ label: "Lab", href: LAB_PATH }, { label: courseModule.title }]} />
-      <PageHeader
-        eyebrow={`Lab, module ${moduleIndex + 1}`}
-        title={`${courseModule.title} Lab`}
-        lead="Start with the lesson drills, then combine the ideas in the capstone tasks. Every task has automatic checks, hints one at a time, reset and a solution."
-        actions={
-          <ButtonLink href={`/module/${courseModule.id}`} variant="outline">
-            <BookOpen size={16} /> Open the module lessons
-          </ButtonLink>
-        }
-      />
 
-      <Card className="space-y-2 border-primary-border bg-primary-subtle">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span className="font-medium">Module Lab progress</span>
-          <span className="tabular-nums text-muted-foreground">
-            {user ? `${passed}/${taskIds.length} passed` : `${taskIds.length} tasks`}
-          </span>
+      <section aria-labelledby="module-lab-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+        <div className="space-y-4 lg:col-span-8">
+          <Eyebrow>Lab, module {moduleIndex + 1}</Eyebrow>
+          <h1 id="module-lab-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
+            {`${courseModule.title} Lab`}
+          </h1>
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+            Start with the lesson drills, then combine the ideas in the capstone tasks. Every task has automatic checks, hints one at a time, reset and a solution.
+          </p>
+          <ButtonLink href={`/module/${courseModule.id}`} variant="outline" className="press rounded-full">
+            <BookOpen size={16} aria-hidden="true" /> Open the module lessons
+          </ButtonLink>
         </div>
-        <Progress value={user && taskIds.length ? (passed / taskIds.length) * 100 : 0} label={`${courseModule.title} Lab progress`} />
-      </Card>
+        <div className="space-y-2 rounded-xl border border-border bg-popover p-4 lg:col-span-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="font-medium">Module Lab progress</span>
+            <span className="font-mono tabular-nums text-muted-foreground">
+              {user ? `${passed}/${taskIds.length} passed` : `${taskIds.length} tasks`}
+            </span>
+          </div>
+          <Progress value={user && taskIds.length ? (passed / taskIds.length) * 100 : 0} label={`${courseModule.title} Lab progress`} />
+        </div>
+      </section>
 
       {!user ? (
-        <Card className="space-y-4 border-warning-border bg-warning-subtle p-6 text-center sm:p-8" data-testid="lab-locked">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-warning-subtle text-warning-text">
+        <section className="space-y-4 rounded-2xl border border-warning-border bg-warning-subtle p-6 text-center sm:p-10" data-testid="lab-locked">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-warning-border bg-background text-warning-text">
             <Lock className="h-7 w-7" aria-hidden="true" />
           </div>
           <div className="mx-auto max-w-lg space-y-1.5">
             <h2 className="text-xl font-semibold text-foreground">Sign in to use this Lab</h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="text-sm leading-relaxed text-foreground">
               Sign in to write and check the <strong className="text-foreground">{courseModule.title}</strong> drills and capstone tasks. The Lab saves your passes as practice; it does not award XP.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-            <ButtonLink href={`/signin?next=${encodeURIComponent(here)}`} variant="primary">
+            <ButtonLink href={`/signin?next=${encodeURIComponent(here)}`} variant="primary" className="press rounded-full">
               Sign in
             </ButtonLink>
-            <ButtonLink href={`/signup?next=${encodeURIComponent(here)}`} variant="outline">
+            <ButtonLink href={`/signup?next=${encodeURIComponent(here)}`} variant="outline" className="press rounded-full">
               Create a free ID
             </ButtonLink>
           </div>
-        </Card>
+        </section>
       ) : isLabLocked ? (
-        <Card className="space-y-4 border-warning-border bg-warning-subtle p-6 text-center sm:p-8" data-testid="lab-locked">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-warning-subtle text-warning-text">
+        <section className="space-y-4 rounded-2xl border border-warning-border bg-warning-subtle p-6 text-center sm:p-10" data-testid="lab-locked">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-warning-border bg-background text-warning-text">
             <Lock className="h-7 w-7" aria-hidden="true" />
           </div>
           <div className="mx-auto max-w-lg space-y-1.5">
             <h2 className="text-xl font-semibold text-foreground">This Lab is locked</h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="text-sm leading-relaxed text-foreground">
               The <strong className="text-foreground">{courseModule.title}</strong> Lab opens once every lesson in the module is complete and every lesson quiz has a marked attempt ({courseModule.lessons.length - incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - incompleteQuizzes.length}/{courseModule.lessons.length} quizzes taken).
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
             {incompleteLessons.length > 0 ? (
-              <ButtonLink href={lessonHref(incompleteLessons[0].id)}>Next lesson: {incompleteLessons[0].title}</ButtonLink>
+              <ButtonLink href={lessonHref(incompleteLessons[0].id)} className="press rounded-full">Next lesson: {incompleteLessons[0].title}</ButtonLink>
             ) : incompleteQuizzes.length > 0 ? (
-              <ButtonLink href={`/quiz/${incompleteQuizzes[0].id}`}>Next quiz: {incompleteQuizzes[0].title}</ButtonLink>
+              <ButtonLink href={`/quiz/${incompleteQuizzes[0].id}`} className="press rounded-full">Next quiz: {incompleteQuizzes[0].title}</ButtonLink>
             ) : null}
-            <ButtonLink href={`/module/${courseModule.id}`} variant="outline">
+            <ButtonLink href={`/module/${courseModule.id}`} variant="outline" className="press rounded-full">
               Open the module
             </ButtonLink>
           </div>
-        </Card>
+        </section>
       ) : (
         <>
           <ExerciseCollection
@@ -156,25 +162,31 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
 
       <FurtherReading references={courseModule.practice?.references ?? []} />
 
-      <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5" aria-label="Lab module navigation">
-        {previous ? (
-          <ButtonLink href={labModuleHref(previous.id)} variant="outline">
-            <ArrowLeft size={16} /> {previous.title}
-          </ButtonLink>
-        ) : (
-          <ButtonLink href={LAB_PATH} variant="outline">
-            <ArrowLeft size={16} /> All Labs
-          </ButtonLink>
-        )}
-        {next ? (
-          <ButtonLink href={labModuleHref(next.id)} variant="outline">
-            {next.title} <ArrowRight size={16} />
-          </ButtonLink>
-        ) : (
-          <ButtonLink href={LAB_PATH} variant="outline">
-            All Labs <FlaskConical size={16} />
-          </ButtonLink>
-        )}
+      <nav className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2" aria-label="Lab module navigation">
+        <Link
+          href={previous ? labModuleHref(previous.id) : LAB_PATH}
+          className="flex items-center gap-3 rounded-xl border border-border p-4 transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border"
+        >
+          <ArrowLeft size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="min-w-0">
+            <span className="block text-xs text-muted-foreground">{previous ? "Previous module Lab" : "Back to"}</span>
+            <span className="block truncate font-medium">{previous ? previous.title : "All Labs"}</span>
+          </span>
+        </Link>
+        <Link
+          href={next ? labModuleHref(next.id) : LAB_PATH}
+          className="flex items-center justify-end gap-3 rounded-xl border border-primary-border bg-primary-subtle p-4 text-right transition-colors duration-(--motion-quick) ease-crisp hover:border-primary"
+        >
+          <span className="min-w-0">
+            <span className="block text-xs text-primary-text">{next ? "Next module Lab" : "Back to"}</span>
+            <span className="block truncate font-medium">{next ? next.title : "All Labs"}</span>
+          </span>
+          {next ? (
+            <ArrowRight size={18} className="shrink-0 text-primary-text" aria-hidden="true" />
+          ) : (
+            <FlaskConical size={18} className="shrink-0 text-primary-text" aria-hidden="true" />
+          )}
+        </Link>
       </nav>
     </div>
   );
