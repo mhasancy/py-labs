@@ -16,8 +16,6 @@ import { GOOGLE_STATE_COOKIE, exchangeCode, googleEnabled, oauthLinkBinding } fr
 import { linkOauthToUser, upsertOauthUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
 import { currentSessionToken, currentUser, startSession } from "@/lib/session";
-import { awardOneTimeReward } from "@/lib/xp/service";
-import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
 
 type Pending = {
   state: string;
@@ -104,16 +102,7 @@ const handleGET = async function GET(request: NextRequest) {
         );
       }
       await logActivity(me.id, "google-link", profile.email);
-      const linkReward = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.ACTION_GOOGLE_LOGIN, 10, "Google account linked");
-      const redirectRes = NextResponse.redirect(new URL("/account?link=ok", origin));
-      if (linkReward.awarded) {
-        redirectRes.cookies.set("pylabs_xp_toast", JSON.stringify({ amount: 10, reason: "Google account linked" }), {
-          path: "/",
-          maxAge: 30,
-          sameSite: "lax",
-        });
-      }
-      return redirectRes;
+      return NextResponse.redirect(new URL("/account?link=ok", origin));
     }
 
     const user = await upsertOauthUser({
@@ -128,17 +117,7 @@ const handleGET = async function GET(request: NextRequest) {
 
     await startSession(user.id);
     await logActivity(user.id, "login", "google");
-    const signinReward = await awardOneTimeReward(user.id, ONE_TIME_REWARDS.ACTION_GOOGLE_LOGIN, 10, "Signed in with Google");
-
-    const redirectRes = NextResponse.redirect(new URL(safeInternalDestination(pending.next, "/dashboard"), origin));
-    if (signinReward.awarded) {
-      redirectRes.cookies.set("pylabs_xp_toast", JSON.stringify({ amount: 10, reason: "Signed in with Google" }), {
-        path: "/",
-        maxAge: 30,
-        sameSite: "lax",
-      });
-    }
-    return redirectRes;
+    return NextResponse.redirect(new URL(safeInternalDestination(pending.next, "/dashboard"), origin));
   } catch {
     return fail("/signin", "google-failed");
   }

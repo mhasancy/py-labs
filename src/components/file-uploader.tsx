@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { Button, Card } from "@/components/ui";
 import { useRouter } from "next/navigation";
-import { emitXpToast } from "@/components/xp-toast";
 
 type FileUploaderProps = {
   maxFileBytes: number;
@@ -174,9 +173,6 @@ export function FileUploader({
               if(!body||typeof body!=="object"||!("ok" in body)||!("message" in body)||typeof body.message!=="string")throw new Error("Invalid upload response");
               const ok=body.ok===true&&result.ok;setState({ok,message:body.message});
               if(ok){
-                if ("xpAwarded" in (body as Record<string, unknown>) && typeof (body as Record<string, unknown>).xpAwarded === "number" && ((body as Record<string, unknown>).xpAwarded as number) > 0) {
-                  emitXpToast((body as Record<string, unknown>).xpAwarded as number, "First file uploaded");
-                }
                 clear();
                 router.refresh();
               }

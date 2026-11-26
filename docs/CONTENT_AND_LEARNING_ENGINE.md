@@ -1,6 +1,14 @@
 # Content and learning engine
 
-The source of curriculum truth is `content/`; `pnpm content` compiles it to `src/content/bundle.json` and typed accessors. Current inventory is 12 modules, 72 lessons, 1080 questions and 120 exercises. Treat `STATS` in the compiled bundle as authoritative when content changes.
+The source of curriculum truth is `content/`; `pnpm content` compiles it to `src/content/bundle.json` and typed accessors. Current inventory is 12 modules, 72 lessons, 1011 questions, 120 exercises and 162 Lab tasks. Treat `STATS` in the compiled bundle as authoritative when content changes.
+
+## Course plan and lesson budget (P8)
+
+`content/course-plan.json` lists the lessons each new course will hold, its projects, its merges (the survivor teaches both topics; the absorbed lesson keeps its file, id and progress rows) and its prose budget. Modules still decide which course serves a lesson: every module stays in the legacy course and Foundations stays unreleased until the restructure (owner decision 2026-11-25). The build does not read the plan; `pnpm validate:lessons` does.
+
+`script/validate-lessons.mjs` (`pnpm validate:lessons`, also in `pnpm verify`) fails a course-plan lesson that breaks the budget in `docs/THREE_COURSE_PLAN.md` section 4: 1,200 to 1,800 prose words for Foundations, 1,200 to 2,000 for Practical Python and 1,200 to 2,500 for Python in Depth (code, outputs and the syntax reference do not count); one concept section, 2 worked examples, 3 pitfalls and 1 real-world example; no case study, guided exercises, in-lesson tasks, booster questions or deep-dive fields; no Level 3 tier; `minutes`, `readingTime` and `time_estimate_minutes` equal and within 25% of words / 150; no emoji or em dash. It also checks the targets of sections 7 and 8: 6 to 8 Lab tasks with every kind and the challenge last, and 12 quiz questions with every kind, at least 3 predict-output, 5 easy / 5 medium / 2 hard. Every worked and real-world example runs on CPython and must print its stated output. All 20 Foundations lessons and 3 projects, and all 16 Practical Python lessons and 3 projects (P9, `datetime-parsing` merged into `datetime-dates`), and all 15 Python in Depth lessons and 3 projects (P10), pass; each has 7 Lab tasks (one per kind) and 12 questions.
+
+The placement exam (`/exam/placement/[courseId]`, P9) tests out of a course: a verified pass of 80% on the `scope='final'` attempt `<courseId>:placement` unlocks the course that requires it (Foundations unlocks Practical Python). Its questions are sampled from the tested course's modules; it has no lesson gates, earns no XP, never issues a certificate and can be started once every 24 hours. The page is a 404 for unknown, unreleased and legacy ids and for a course nothing requires, so it stays unreachable until the restructure releases the courses. A locked course page links to its prerequisite's placement exam.
 
 ## Lesson completion without study timers
 
@@ -14,7 +22,13 @@ Every lesson page renders through one component, `LessonBody` in `src/components
 
 ## Assessments
 
-`src/actions/quiz-submit.ts` exposes authenticated `beginQuiz(scope, targetId)` and `submitQuiz({attemptId,selections})`. Each selection contains only `questionId` and `chosenOptionId`. Client scores, total counts, elapsed times and correctness flags are rejected.
+`src/actions/quiz-submit.ts` exposes authenticated `beginQuiz(scope, targetId)` and `submitQuiz({attemptId,selections})`. Each selection contains only `questionId` and one answer shape for that question's kind. Client scores, total counts, elapsed times and correctness flags are rejected.
+
+### Question kinds
+
+Nine kinds, with their shapes, public projection and grading in `src/lib/quiz-kinds.ts` (pure, shared by server and UI): four single-choice kinds (concept, predict-output, syntax, spot-the-bug) plus true-false, multi-select, fill-blank, order-lines and match-output. The browser gets `publicQuestion`, which lists every kind explicitly, so a new kind cannot leak a key by default: no `answer`, `explain` or match `pairs`; order-lines lines and match-output outputs arrive in a fixed per-question shuffle with opaque ids (`line-N`, `output-N` by display position), never the authored order. `gradeResponse` grades on the server from the attempt's stored snapshot: single choice and true-false by the keyed option, multi-select as an exact set, fill-blank after trimming surrounding whitespace only, order-lines by line id (every line once), match-output only when every snippet has its own output. An answer shaped for another kind, an unknown id or a repeated item is invalid, not wrong. The shuffle (`permutation`) must stay stable, because open attempts and review cards are graded by recomputing it.
+
+Controls work without a pointer: order-lines moves lines with labelled up and down buttons and announces each move; match-output has one labelled select per snippet; fill-blank is a labelled text box. The same controls serve the quiz runner and spaced review (`src/components/quiz-answer.tsx`). Authored shapes are checked by `script/content/quiz-questions.mjs` in the content build; `pnpm validate:quiz` runs every predict-output, fill-blank, order-lines and match-output program on CPython. Lesson meta carries `quizKinds` (questions per kind), which the `/quizzes` kind filter reads without loading quiz bodies.
 
 The server validates a canonical lesson/module/final target, chooses questions, and issues an unpredictable UUID owned by the session user. The attempt expires after 60 minutes. Lesson questions preserve curriculum order; module and final exams sample 15 and 30 questions respectively. Issuance is limited to 30 attempts per user per hour, including abandoned attempts.
 
@@ -46,7 +60,7 @@ A lesson may carry a Lab: `labTasks[]` in `content/lessons/<id>.json` (authoring
 
 ## Review schedule
 
-A missed lesson quiz answer is immediately due. Review submissions contain the stable question ID, selected option ID, curriculum hash and row revision. The server computes correctness and conditionally changes a due row once. Replays, stale revisions, other users' rows, future cards and changed curricula cannot advance the schedule.
+A missed lesson quiz answer is immediately due. Review submissions contain the stable question ID, one answer shape for its kind, curriculum hash and row revision. The server computes correctness and conditionally changes a due row once. Replays, stale revisions, other users' rows, future cards and changed curricula cannot advance the schedule.
 
 | Box | Wait after a review |
 |---|---|

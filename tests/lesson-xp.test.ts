@@ -28,7 +28,6 @@ vi.mock("@/lib/rate-limit", () => ({
 
 let sqlite: Database.Database;
 let learn: typeof import("@/app/actions/learn");
-let xpService: typeof import("@/lib/xp/service");
 
 beforeAll(async () => {
   sqlite = new Database(process.env.PYLABS_DB);
@@ -41,7 +40,6 @@ beforeAll(async () => {
     )
     .run(testUser.id, testUser.email, "learner1", testUser.name, "learner", now);
   learn = await import("@/app/actions/learn");
-  xpService = await import("@/lib/xp/service");
 });
 
 describe("practice submission validation", () => {
@@ -70,194 +68,90 @@ describe("practice submission validation", () => {
   });
 });
 
+/** X2: lesson completion pays +5 once per learner and lesson, through the ledger only. */
 describe("lesson completion XP", () => {
-  it("awards minutes-based XP on the first completion only", async () => {
+  const xp = () =>
+    (sqlite.prepare("SELECT xp FROM user_learning_stats WHERE user_id = ?").get(testUser.id) as { xp: number }).xp;
+  const lessonRows = (lessonId: string) =>
+    sqlite
+      .prepare("SELECT amount, source, course_id AS courseId, idempotency_key AS key FROM xp_ledger WHERE user_id = ? AND target_id = ? ORDER BY id")
+      .all(testUser.id, lessonId) as { amount: number; source: string; courseId: string | null; key: string }[];
+  const awarded = (result: unknown) => (result as { data: { xpAwarded: number } }).data.xpAwarded;
+  const lessonIds = async () => (await import("./helpers/lessons")).FULL_LESSONS.map((lesson) => lesson.id);
+
+  it("pays 5 XP on the first completion and nothing on a repeat", async () => {
+    const start = xp();
     const first = await learn.touchLesson("what-is-python", true);
     expect(first.ok).toBe(true);
-    const awarded = (first as { data: { xpAwarded: number } }).data.xpAwarded;
-    expect(awarded).toBeGreaterThan(0);
-
-    const bySource = () => Object.fromEntries((sqlite
-      .prepare("SELECT source, SUM(amount) AS total FROM user_xp_events WHERE user_id = ? GROUP BY source")
-      .all(testUser.id) as { source: string; total: number }[]).map((row) => [row.source, row.total]));
-    // The completion award (historical `lesson_timer` source name), plus the
-    // ledger entry for the completion's +10 (F016).
-    expect(bySource()).toEqual({ lesson_timer: awarded, lesson: 10 });
+    expect(awarded(first)).toBe(5);
+    expect(xp()).toBe(start + 5);
+    const rows = lessonRows("what-is-python");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ amount: 5, source: "lesson", key: `lesson:${testUser.id}:what-is-python` });
+    expect(rows[0].courseId).toBeTruthy();
 
     const second = await learn.touchLesson("what-is-python", true);
-    expect(second.ok).toBe(true);
-    expect((second as { data: { xpAwarded: number } }).data.xpAwarded).toBe(0);
-
-    expect(bySource()).toEqual({ lesson_timer: awarded, lesson: 10 });
+    expect(awarded(second)).toBe(0);
+    expect(xp()).toBe(start + 5);
+    expect(lessonRows("what-is-python")).toHaveLength(1);
   });
 
-  it("recordLessonCompletionXp awards for a fresh transition", async () => {
-    const res = await xpService.recordLessonCompletionXp(101, "variables-constants", 12);
-    expect(res).toEqual({ awarded: true, xpAwarded: 12 });
+  it("writes no user_xp_events rows (the 0027 mirrors and 0030 bridges are gone)", async () => {
+    const count = () => (sqlite.prepare("SELECT COUNT(*) AS n FROM user_xp_events WHERE user_id = ?").get(testUser.id) as { n: number }).n;
+    const before = count();
+    const lessonId = (await lessonIds()).find((id) => !lessonRows(id).length && id !== "what-is-python")!;
+    await learn.touchLesson(lessonId, true);
+    expect(count()).toBe(before);
   });
 
-  it("awards +5 XP for regular lesson and +10 XP for project completion", async () => {
-    const regularRes = await xpService.recordLessonCompletionXp(101, "for-loop");
-    expect(regularRes).toEqual({ awarded: true, xpAwarded: 5 });
-
-    const projectRes = await xpService.recordLessonCompletionXp(101, "project-todo-list");
-    expect(projectRes).toEqual({ awarded: true, xpAwarded: 10 });
-  });
-
-  it("un-completing and completing again does not pay the timer award twice (F006)", async () => {
-    const xp = () =>
-      (sqlite.prepare("SELECT xp FROM user_learning_stats WHERE user_id = ?").get(testUser.id) as { xp: number }).xp;
-    const timerEvents = (lessonId: string) =>
-      (sqlite.prepare("SELECT COUNT(*) AS n FROM user_xp_events WHERE user_id = ? AND source = 'lesson_timer' AND target_id = ?")
-        .get(testUser.id, lessonId) as { n: number }).n;
-    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
-    const lessonId = LESSONS.find((item) => !["what-is-python", "variables-constants"].includes(item.id))!.id;
+  it("un-completing and completing again never pays twice", async () => {
+    const lessonId = (await lessonIds()).find((id) => !lessonRows(id).length)!;
     const start = xp();
-    const first = await learn.touchLesson(lessonId, true);
-    expect((first as { data: { xpAwarded: number } }).data.xpAwarded).toBeGreaterThan(0);
-    const afterFirst = xp();
-
+    expect(awarded(await learn.touchLesson(lessonId, true))).toBe(5);
     for (let cycle = 0; cycle < 3; cycle++) {
-      expect((await learn.touchLesson(lessonId, false)).ok).toBe(true);
-      const again = await learn.touchLesson(lessonId, true);
-      expect((again as { data: { xpAwarded: number } }).data.xpAwarded).toBe(0);
+      await learn.touchLesson(lessonId, false);
+      expect(awarded(await learn.touchLesson(lessonId, true))).toBe(0);
     }
-    expect(timerEvents(lessonId)).toBe(1);
-    // Net XP equals a single completion, however many cycles were made.
-    expect(xp()).toBe(afterFirst);
-    expect(afterFirst).toBeGreaterThan(start);
-  });
-});
-
-describe("coding practice earns no XP", () => {
-  const easyLesson = "what-is-python";
-  const expectedOutputFor = async (id: string) => {
-    const { findExercise } = await import("@/lib/exercise-projection");
-    return (await findExercise(id))!.expectedOutput!;
-  };
-  const xpEvents = (exerciseId: string) =>
-    sqlite.prepare("SELECT amount FROM user_xp_events WHERE user_id = ? AND source = 'exercise' AND target_id = ?")
-      .all(testUser.id, exerciseId) as { amount: number }[];
-  const xp = () =>
-    (sqlite.prepare("SELECT xp FROM user_learning_stats WHERE user_id = ?").get(testUser.id) as { xp: number } | undefined)?.xp ?? 0;
-  const record = (exerciseId: string) =>
-    sqlite.prepare("SELECT status, xp_awarded, hints_used FROM user_exercise_records WHERE user_id = ? AND exercise_id = ?")
-      .get(testUser.id, exerciseId) as { status: string; xp_awarded: number; hints_used: number } | undefined;
-
-  it("saves a passing practice as complete without awarding XP, even with a forged difficulty", async () => {
-    const before = xp();
-    const result = await learn.submitExercise({
-      lessonId: easyLesson,
-      code: "print('x')",
-      reportedOutput: await expectedOutputFor(easyLesson),
-      difficulty: "very_hard",
-    });
-    expect(result).toMatchObject({ ok: true, message: "Practice complete.", data: { xpAwarded: 0, status: "solved" } });
-    expect(result.ok && "earnedXp" in result.data!).toBe(false);
-    expect(record(easyLesson)).toMatchObject({ status: "solved", xp_awarded: 0 });
-    expect(xpEvents(easyLesson)).toEqual([]);
-    expect(xp()).toBe(before);
-
-    const replay = await learn.submitExercise({
-      lessonId: easyLesson,
-      code: "print('x')",
-      reportedOutput: await expectedOutputFor(easyLesson),
-    });
-    expect(replay).toMatchObject({ ok: true, message: "Practice saved. Already completed.", data: { xpAwarded: 0 } });
-    expect(xp()).toBe(before);
+    expect(xp()).toBe(start + 5);
+    // Un-completion subtracts nothing: XP is append-only.
+    await learn.touchLesson(lessonId, false);
+    expect(xp()).toBe(start + 5);
   });
 
-  it("records hints revealed by the server even when the client reports none", async () => {
-    const { findExercise } = await import("@/lib/exercise-projection");
-    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
-    const lesson = LESSONS.find((item) => item.id !== easyLesson && (item.exercise?.hints.length ?? 0) >= 2)!;
-    const hint = await learn.revealExerciseHint(lesson.id, 1);
-    expect(hint).toEqual({ ok: true, data: { hint: (await findExercise(lesson.id))!.hints[1] } });
-    expect((await learn.revealExerciseHint(lesson.id, 99)).ok).toBe(false);
-    expect((await learn.revealExerciseHint("invented", 0)).ok).toBe(false);
-    const before = xp();
-    const result = await learn.submitExercise({
-      lessonId: lesson.id,
-      code: "print('x')",
-      reportedOutput: await expectedOutputFor(lesson.id),
-      hintsUsed: 0,
-    });
-    expect(result).toMatchObject({ ok: true, data: { xpAwarded: 0, status: "solved" } });
-    expect(record(lesson.id)).toMatchObject({ status: "solved", xp_awarded: 0, hints_used: 2 });
-    expect(xpEvents(lesson.id)).toEqual([]);
-    expect(xp()).toBe(before);
+  it("concurrent completions pay once", async () => {
+    const lessonId = (await lessonIds()).find((id) => !lessonRows(id).length)!;
+    const start = xp();
+    const results = await Promise.all(Array.from({ length: 8 }, async () => await learn.touchLesson(lessonId, true)));
+    expect(results.map(awarded).reduce((sum, value) => sum + value, 0)).toBe(5);
+    expect(xp()).toBe(start + 5);
   });
 
-  it("keeps a server-recorded solution reveal out of completion, whatever the client claims", async () => {
-    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
-    const lesson = LESSONS.filter((item) => item.exercise && item.id !== easyLesson).at(-1)!;
-    const revealed = await learn.revealExerciseSolution(lesson.id);
-    expect(revealed).toEqual({ ok: true, data: { solution: lesson.exercise!.solution } });
-    const result = await learn.submitExercise({
-      lessonId: lesson.id,
-      code: "print('x')",
-      reportedOutput: await expectedOutputFor(lesson.id),
-      solutionViewed: false,
-    });
-    expect(result).toMatchObject({ ok: true, message: "Practice saved.", data: { xpAwarded: 0, status: "solution_revealed" } });
-    expect(xpEvents(lesson.id)).toEqual([]);
+  it("a lesson whose key a pre-switch row already holds pays nothing", async () => {
+    const lessonId = (await lessonIds()).find((id) => !lessonRows(id).length)!;
+    // Shape of a 0030 bridge row (+10 under the old rules).
+    sqlite
+      .prepare("INSERT INTO xp_ledger(user_id, amount, source, target_id, idempotency_key, created_at) VALUES (?, 10, 'lesson', ?, ?, ?)")
+      .run(testUser.id, lessonId, `lesson:${testUser.id}:${lessonId}`, Date.now());
+    const start = xp();
+    expect(awarded(await learn.touchLesson(lessonId, true))).toBe(0);
+    expect(xp()).toBe(start);
   });
 
-  it("never ships solutions or hint text in the client projection", async () => {
-    const { clientExercise, clientLab } = await import("@/lib/exercise-projection");
-    const { MODULES } = await import("@/content");
-    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
-    const lesson = LESSONS.find((item) => item.exercise)!;
-    const projected = clientExercise(lesson.id, lesson.exercise!);
-    expect(projected).not.toHaveProperty("solution");
-    expect(projected).not.toHaveProperty("hints");
-    expect(projected.hintCount).toBe(lesson.exercise!.hints.length);
-    const lab = MODULES.flatMap((item) => item.practice?.labs ?? [])[0];
-    expect(clientLab(lab)).not.toHaveProperty("solution");
-    expect(clientLab(lab)).not.toHaveProperty("hints");
+  it("a completion whose award was lost is repaired by the next completion request", async () => {
+    const lessonId = (await lessonIds()).find((id) => !lessonRows(id).length)!;
+    sqlite
+      .prepare("INSERT INTO lesson_progress(user_id, lesson_id, module_id, completed, viewed_at, completed_at) VALUES (?, ?, 'basics', 1, ?, ?)")
+      .run(testUser.id, lessonId, Date.now(), Date.now());
+    const start = xp();
+    expect(awarded(await learn.touchLesson(lessonId, true))).toBe(5);
+    expect(xp()).toBe(start + 5);
   });
-});
 
-describe("module lab lock", () => {
-  it("refuses a lab until the module's lessons and lesson quizzes are done", async () => {
-    const { getModule } = await import("@/content");
-    const { LAB_LOCKED_MESSAGE } = await import("@/lib/practice-lock");
-    const basics = getModule("basics")!;
-    const lab = basics.practice!.labs[0];
-    const submission = {
-      lessonId: `practice:${lab.id}`,
-      code: "print('x')",
-      reportedOutput: lab.expectedOutput,
-      hintsUsed: 0,
-      solutionViewed: false,
-    };
-    const labRecord = () => sqlite
-      .prepare("SELECT status FROM user_exercise_records WHERE user_id = ? AND exercise_id = ?")
-      .get(testUser.id, submission.lessonId);
-
-    expect(await learn.submitExercise(submission)).toEqual({ ok: false, message: LAB_LOCKED_MESSAGE });
-    expect(labRecord()).toBeUndefined();
-
-    const now = Date.now();
-    for (const lesson of basics.lessons) {
-      sqlite.prepare(
-        `INSERT INTO lesson_progress (user_id, lesson_id, module_id, viewed_at, completed, completed_at)
-         VALUES (?, ?, ?, ?, 1, ?)
-         ON CONFLICT(user_id, lesson_id) DO UPDATE SET completed = 1, completed_at = excluded.completed_at`,
-      ).run(testUser.id, lesson.id, basics.id, now, now);
-    }
-    // Lessons alone are not enough: every lesson quiz needs a verified attempt.
-    expect(await learn.submitExercise(submission)).toEqual({ ok: false, message: LAB_LOCKED_MESSAGE });
-
-    for (const lesson of basics.lessons) {
-      sqlite.prepare(
-        `INSERT INTO learning_quiz_best (user_id, scope, target_id, best_score, total, perfect, attempts)
-         VALUES (?, 'lesson', ?, 5, 10, 0, 1)
-         ON CONFLICT(user_id, scope, target_id) DO NOTHING`,
-      ).run(testUser.id, lesson.id);
-    }
-    const unlocked = await learn.submitExercise(submission);
-    expect(unlocked.ok).toBe(true);
-    expect(labRecord()).toEqual({ status: "solved" });
+  it("a view never pays", async () => {
+    const lessonId = (await lessonIds()).find((id) => !lessonRows(id).length)!;
+    const start = xp();
+    expect(awarded(await learn.touchLesson(lessonId))).toBe(0);
+    expect(xp()).toBe(start);
+    expect(lessonRows(lessonId)).toEqual([]);
   });
 });

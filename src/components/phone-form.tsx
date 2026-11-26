@@ -4,11 +4,10 @@
  * Add, replace or clear the optional recovery number. A number is not written
  * to the account until its one-time verification code is confirmed.
  */
-import { useEffect, useActionState } from "react";
+import { useActionState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";
-import { emitXpToast } from "@/components/xp-toast";
 import type { FormResult } from "@/lib/scoring";
 import {
   confirmPhoneVerification,
@@ -50,15 +49,6 @@ export function PhoneForm({
   const showStart = useAutoDismiss(start);
   const showConfirmSuccess = useAutoDismiss(confirm?.ok ? confirm : null);
   const showRemoved = useAutoDismiss(removed);
-
-  useEffect(() => {
-    if (confirm?.ok && (confirm as { xpAwarded?: number }).xpAwarded) {
-      const xp = (confirm as { xpAwarded?: number }).xpAwarded;
-      if (xp && xp > 0) {
-        emitXpToast(xp, "Phone number verified");
-      }
-    }
-  }, [confirm]);
 
   return (
     <div className="space-y-4">

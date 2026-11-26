@@ -16,8 +16,6 @@ async function filesBudget(userId: number): Promise<{ ok: false; message: string
 }
 import { normalizeUsername, USERNAME_PATTERN } from "@/lib/scoring";
 import { describeExtension, sanitizeName } from "@/lib/storage";
-import { awardOneTimeReward } from "@/lib/xp/service";
-import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
 
 type ActionResult = { ok: boolean; message?: string };
 
@@ -51,12 +49,6 @@ export async function uploadFile(
 
   if (!admission.ok) {
     return { ok: false, message: admission.message };
-  }
-
-  try {
-    await awardOneTimeReward(user.id, ONE_TIME_REWARDS.FIRST_FILE_UPLOAD, 5, "First file uploaded");
-  } catch {
-    // Ancillary reward failure must not abort file upload
   }
 
   revalidatePath("/files");

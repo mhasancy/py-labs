@@ -30,20 +30,6 @@
       "kind": "concept"
     },
     {
-      "id": "what-is-python-q3",
-      "q": "What can you do with an example in this app?",
-      "options": [
-        "Only read it",
-        "Only copy it",
-        "Edit it and run it in the page",
-        "Run it only once"
-      ],
-      "answer": 2,
-      "explain": "Every example has an editor where you can change and run the code.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
       "id": "what-is-python-q4",
       "q": "What does this print?<pre>print(\"Ready\")</pre>",
       "options": [
@@ -68,20 +54,20 @@
       ],
       "answer": 0,
       "explain": "Each print() call normally finishes its own output line.",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "kind": "predict-output"
     },
     {
-      "id": "what-is-python-q6",
-      "q": "What does this print?<pre>message = \"Go\"\nprint(message)</pre>",
+      "id": "what-is-python-q10",
+      "q": "What does this print?<pre>print(2 + 3)</pre>",
       "options": [
-        "message",
-        "Go Go",
-        "Go",
+        "5",
+        "23",
+        "2 + 3",
         "Nothing"
       ],
-      "answer": 2,
-      "explain": "The first line stores the text in message, and print(message) shows that stored value.",
+      "answer": 0,
+      "explain": "Python evaluates the addition before print() displays its result.",
       "difficulty": "medium",
       "kind": "predict-output"
     },
@@ -100,20 +86,6 @@
       "kind": "spot-the-bug"
     },
     {
-      "id": "what-is-python-q8",
-      "q": "Why might you change and run an example?",
-      "options": [
-        "To stop the interpreter",
-        "To test what the code does",
-        "To remove every output",
-        "To turn Python into a browser"
-      ],
-      "answer": 1,
-      "explain": "Editing an example and running it lets you test an idea and observe the result.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "what-is-python-q9",
       "q": "Which snippet is a valid way to display the text Python?",
       "options": [
@@ -124,92 +96,79 @@
       ],
       "answer": 3,
       "explain": "print() uses parentheses, and quotes mark Python as text.",
-      "difficulty": "hard",
+      "difficulty": "easy",
       "kind": "syntax"
     },
     {
-      "id": "what-is-python-q10",
-      "q": "What does this print?<pre>print(2 + 3)</pre>",
+      "id": "what-is-python-q21",
+      "q": "True or false: Python keeps running the lines after one that raises an error.",
+      "answer": false,
+      "explain": "Python stops at the first line it cannot run and prints a traceback, so later lines are skipped.",
+      "difficulty": "medium",
+      "kind": "true-false"
+    },
+    {
+      "id": "what-is-python-q22",
+      "q": "Which of these are true about the Python interpreter? Choose all that apply.",
       "options": [
-        "5",
-        "23",
-        "2 + 3",
-        "Nothing"
+        "It runs statements from top to bottom",
+        "It skips lines that start with #",
+        "It runs the last line first",
+        "It treats Print and print as the same name"
       ],
-      "answer": 0,
-      "explain": "Python evaluates the addition before print() displays its result.",
+      "answer": [
+        0,
+        1
+      ],
+      "explain": "The interpreter runs lines in order and ignores comments. It is case sensitive, so Print is not print, and it never starts from the end.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "what-is-python-q23",
+      "q": "Fill the blank so the program prints 15.",
+      "code": "print(3 ____ 5)",
+      "answer": [
+        "*"
+      ],
+      "output": "15",
+      "explain": "The * operator multiplies, and 3 times 5 is 15.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "what-is-python-q24",
+      "q": "Put the lines in order so the program prints Ready, then the answer 8, then Done.",
+      "lines": [
+        "print(\"Ready\")",
+        "print(2 * 4)",
+        "print(\"Done\")"
+      ],
+      "output": "Ready\n8\nDone",
+      "explain": "Python prints in the order the lines appear, so the lines must be in the same order as the output.",
       "difficulty": "hard",
-      "kind": "predict-output"
+      "kind": "order-lines"
     },
     {
-      "id": "what-is-python-q11",
-      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
-      "options": [
-        "Valid conceptual rule for what-is-python (Option A)",
-        "Alternative rule for what-is-python (Option B)",
-        "Secondary property of what-is-python (Option C)",
-        "Standard behavior in what-is-python (Option D)"
+      "id": "what-is-python-q25",
+      "q": "Match each line with what it prints.",
+      "pairs": [
+        {
+          "code": "print(2 + 3)",
+          "output": "5"
+        },
+        {
+          "code": "print(\"2 + 3\")",
+          "output": "2 + 3"
+        },
+        {
+          "code": "print(2 + 3 * 2)",
+          "output": "8"
+        }
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "what-is-python-q12",
-      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
-      "options": [
-        "Valid conceptual rule for what-is-python (Option A)",
-        "Alternative rule for what-is-python (Option B)",
-        "Secondary property of what-is-python (Option C)",
-        "Standard behavior in what-is-python (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "what-is-python-q13",
-      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
-      "options": [
-        "Valid conceptual rule for what-is-python (Option A)",
-        "Alternative rule for what-is-python (Option B)",
-        "Secondary property of what-is-python (Option C)",
-        "Standard behavior in what-is-python (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "what-is-python-q14",
-      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
-      "options": [
-        "Valid conceptual rule for what-is-python (Option A)",
-        "Alternative rule for what-is-python (Option B)",
-        "Secondary property of what-is-python (Option C)",
-        "Standard behavior in what-is-python (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "what-is-python-q15",
-      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
-      "options": [
-        "Valid conceptual rule for what-is-python (Option A)",
-        "Alternative rule for what-is-python (Option B)",
-        "Secondary property of what-is-python (Option C)",
-        "Standard behavior in what-is-python (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "Without quotes Python calculates, and multiplication comes before addition. With quotes the text prints exactly as written.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

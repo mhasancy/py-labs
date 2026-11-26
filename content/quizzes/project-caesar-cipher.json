@@ -2,214 +2,180 @@
   "lessonId": "project-caesar-cipher",
   "questions": [
     {
-      "q": "How does a Caesar cipher encrypt text?",
+      "id": "project-caesar-cipher-q1",
+      "q": "Why does a Caesar cipher use % 26 after adding the shift?",
       "options": [
-        "By shifting each letter by a fixed number of positions down the alphabet",
-        "By hashing with SHA-256",
-        "By reversing the whole sentence",
-        "By substituting words with synonyms"
-      ],
-      "answer": 0,
-      "explain": "A Caesar cipher shifts each letter forward in the alphabet by a fixed key offset (e.g. A + 3 = D).",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "project-caesar-cipher-q1"
-    },
-    {
-      "q": "What does this print?<pre>char = 'A'\nprint(chr(ord(char) + 1))</pre>",
-      "options": [
-        "A",
-        "B",
-        "66",
-        "Error"
-      ],
-      "answer": 1,
-      "explain": "ord('A') is 65. 65 + 1 = 66. chr(66) is 'B'.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "project-caesar-cipher-q2"
-    },
-    {
-      "q": "Why is the modulo operator % 26 used when shifting letters in a Caesar cipher?",
-      "options": [
-        "To encrypt punctuation",
-        "To verify checksums",
-        "To wrap around from 'Z' back to 'A'",
-        "To double the key"
-      ],
-      "answer": 2,
-      "explain": "There are 26 letters in the English alphabet; % 26 ensures shifts wrap seamlessly.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "project-caesar-cipher-q3"
-    },
-    {
-      "q": "What does this print?<pre>offset = (ord('Z') - ord('A') + 1) % 26\nprint(chr(ord('A') + offset))</pre>",
-      "options": [
-        "Z",
-        "None",
-        "B",
-        "A"
+        "To make the cipher secure",
+        "To make the result a capital letter",
+        "To remove punctuation",
+        "So positions past z wrap round to the start of the alphabet"
       ],
       "answer": 3,
-      "explain": "(25 + 1) % 26 is 0. ord('A') + 0 is 65, which is 'A'. It wrapped around.",
+      "explain": "The remainder keeps every position between 0 and 25, so z plus 1 becomes a.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "project-caesar-cipher-q4"
+      "kind": "concept"
     },
     {
-      "q": "How do you decrypt a message that was encrypted with a Caesar cipher with key = K?",
+      "id": "project-caesar-cipher-q2",
+      "q": "Which expression gives the position of a lowercase letter ch, from 0 to 25?",
       "options": [
-        "Shift letters backward by K (or forward by 26 - K)",
-        "Shift letters forward by K * 2",
-        "Multiply ASCII codes by K",
-        "Reverse string"
+        "ord(ch) - ord('a')",
+        "chr(ch) - 97",
+        "ord(ch) % 97",
+        "ch - 'a'"
       ],
       "answer": 0,
-      "explain": "Decryption reverses the shift: either subtract K or add 26 - K modulo 26.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "project-caesar-cipher-q5"
+      "explain": "ord gives the code point, and subtracting the code of a gives the position.",
+      "difficulty": "easy",
+      "kind": "syntax"
     },
     {
-      "q": "What does this print?<pre>def shift_char(c, k=3):\n    if c.isalpha():\n        return chr((ord(c) - 65 + k) % 26 + 65)\n    return c\nprint(\"\".join(shift_char(c) for c in \"ABC\"))</pre>",
+      "id": "project-caesar-cipher-q3",
+      "q": "True or false: applying ROT13 twice gives back the original text.",
+      "answer": true,
+      "explain": "13 + 13 is 26, a full trip round the alphabet.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "project-caesar-cipher-q4",
+      "q": "What does this print?<pre>print(ord('c') - ord('a'), chr(ord('a') + 25))</pre>",
       "options": [
-        "ABC",
-        "DEF",
-        "BCD",
-        "CDE"
+        "3 z",
+        "2 z",
+        "2 y",
+        "99 z"
       ],
       "answer": 1,
-      "explain": "A, B, C shifted by 3 becomes D, E, F.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "project-caesar-cipher-q6"
+      "explain": "c is two places after a, and a plus 25 is z.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "Which line has a bug if non-alphabetic characters (spaces, commas) should remain untouched?",
+      "id": "project-caesar-cipher-q5",
+      "q": "What does this print?<pre>print((24 + 5) % 26, (2 - 5) % 26)</pre>",
       "options": [
-        "if c.isalpha(): res.append(shift(c)) else: res.append(c)",
-        "res.append(shift(c) if c.isalpha() else c)",
-        "res.append(shift(c))",
-        "if not c.isalpha(): res.append(c)"
+        "3 -3",
+        "29 -3",
+        "3 23",
+        "29 23"
       ],
       "answer": 2,
-      "explain": "Shifting all characters unconditionally corrupts spaces, digits, and punctuation.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "project-caesar-cipher-q7"
+      "explain": "Python's % always returns 0 to 25 here, even for a negative number.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>msg = \"HELLO\"\nkey = 1\nenc = \"\".join(chr((ord(c) - 65 + key) % 26 + 65) for c in msg)\nprint(enc)</pre>",
+      "id": "project-caesar-cipher-q6",
+      "q": "This should print Khoor!, but it prints Ehoor!. Which line is the bug?<pre>def enc(c):\n    if c.isupper():\n        return chr((ord(c) - 97 + 3) % 26 + 65)\n    if c.islower():\n        return chr((ord(c) - 97 + 3) % 26 + 97)\n    return c\nprint(''.join(enc(c) for c in 'Hello!'))</pre>",
       "options": [
-        "HELLO",
-        "Error",
-        "GDKKN",
-        "IFMMP"
-      ],
-      "answer": 3,
-      "explain": "H->I, E->F, L->M, L->M, O->P. 'IFMMP'.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "project-caesar-cipher-q8"
-    },
-    {
-      "q": "What built-in function returns the Unicode code point of a single character in Python?",
-      "options": [
-        "ord()",
-        "ascii()",
-        "code()",
-        "char()"
-      ],
-      "answer": 0,
-      "explain": "ord('A') returns 65.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "project-caesar-cipher-q9"
-    },
-    {
-      "q": "What does this print?<pre>print(ord(\"B\") - ord(\"A\"))</pre>",
-      "options": [
-        "0",
-        "1",
-        "65",
-        "66"
+        "if c.isupper():",
+        "return chr((ord(c) - 97 + 3) % 26 + 65)",
+        "return chr((ord(c) - 97 + 3) % 26 + 97)",
+        "return c"
       ],
       "answer": 1,
-      "explain": "66 - 65 = 1.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "project-caesar-cipher-q10"
+      "explain": "A capital's position must subtract 65, the code of A, not 97.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "project-caesar-cipher-q7",
+      "q": "What does this print?<pre>table = str.maketrans('abc', 'xyz')\nprint('a cab!'.translate(table))</pre>",
+      "options": [
+        "xyz!",
+        "a cab!",
+        "x zxy",
+        "x zxy!"
+      ],
+      "answer": 3,
+      "explain": "Each mapped letter is replaced; the space and ! are not in the table, so they stay.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-caesar-cipher-q8",
+      "q": "Which characters does a well-written Caesar cipher leave unchanged? Choose all that apply.",
+      "options": [
+        "The space",
+        "The digit 7",
+        "The letter Q",
+        "The comma"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "Only letters are shifted; everything else is copied as it is.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "project-caesar-cipher-q9",
+      "q": "Fill the blank so the program prints xyz.",
+      "code": "def encrypt(t, k):\n    return ''.join(chr((ord(c) - 97 + k) % 26 + 97) for c in t)\n\ndef decrypt(t, k):\n    return encrypt(t, ____)\n\nprint(decrypt('abc', 3))",
+      "answer": [
+        "-k",
+        "26 - k"
+      ],
+      "output": "xyz",
+      "explain": "Shifting by -k, or by 26 - k, undoes a shift of k.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "project-caesar-cipher-q10",
+      "q": "Why is the Caesar cipher easy to break?",
+      "options": [
+        "There are only 26 shifts, so all of them can be tried",
+        "Python stores the key in the text",
+        "It only works on capital letters",
+        "It cannot encrypt spaces"
+      ],
+      "answer": 0,
+      "explain": "With so few keys, an attacker tries every one and picks the readable result.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "project-caesar-cipher-q11",
-      "q": "Why is the Caesar cipher considered completely insecure for modern confidential communications?",
-      "options": [
-        "There are only 25 possible keys, allowing trivial brute-force decryption in milliseconds",
-        "It cannot encrypt lowercase letters",
-        "CPython generates cryptographic warnings when running ord()",
-        "It requires quantum computing to compute the modulo operator"
+      "q": "Put the lines in order so the program prints dbc.",
+      "lines": [
+        "import string",
+        "lower = string.ascii_lowercase",
+        "table = str.maketrans(lower, lower[1:] + lower[:1])",
+        "print('cab'.translate(table))"
       ],
-      "answer": 0,
-      "explain": "With only 25 non-trivial shifts in the English alphabet, an attacker can test every possible key or use frequency analysis immediately.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "output": "dbc",
+      "explain": "Each line needs the name made by the line before it: string, then lower, then table.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "project-caesar-cipher-q12",
-      "q": "What is the result of applying ROT13 encryption twice to a message in Python?",
-      "options": [
-        "The exact original plaintext",
-        "A shift of 26 positions backwards",
-        "An empty string",
-        "All uppercase letters"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "import codecs\nprint(codecs.encode('Hi', 'rot13'))",
+          "output": "Uv"
+        },
+        {
+          "code": "print(chr((ord('z') - 97 + 1) % 26 + 97))",
+          "output": "a"
+        },
+        {
+          "code": "print('abc'[1:] + 'abc'[:1])",
+          "output": "bca"
+        },
+        {
+          "code": "print(max(range(4), key=lambda k: -abs(k - 2)))",
+          "output": "2"
+        }
       ],
-      "answer": 0,
-      "explain": "Because 13 + 13 = 26 (modulo 26 is 0), ROT13 is an involutory cipher where encryption and decryption are identical operations.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-caesar-cipher-q13",
-      "q": "What does this print?<pre>c = 'y'\nshift = 5\nprint(chr((ord(c) - 97 + shift) % 26 + 97))</pre>",
-      "options": [
-        "d",
-        "c",
-        "e",
-        "z"
-      ],
-      "answer": 0,
-      "explain": "ord('y') - 97 is 24. 24 + 5 = 29. 29 % 26 = 3. chr(3 + 97) is 'd'. The alphabet wrapped around correctly.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "project-caesar-cipher-q14",
-      "q": "How can frequency analysis break a Caesar cipher without knowing the shift key in advance?",
-      "options": [
-        "In English text, 'e' is typically the most frequent letter; finding the most common ciphertext letter reveals the shift relative to 'e'",
-        "By computing the SHA-256 hash of the alphabet",
-        "By checking if the text length is prime",
-        "By converting characters to floating point numbers"
-      ],
-      "answer": 0,
-      "explain": "Because monoalphabetic substitution preserves letter frequency distributions, matching the highest frequency token to 'e' exposes the key.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "project-caesar-cipher-q15",
-      "q": "What is the bug in this code intended to encrypt lowercase letters?<pre>def encrypt_lower(c, shift):\n    return chr((ord(c) + shift) % 26 + 97)</pre>",
-      "options": [
-        "It forgets to subtract 97 before the modulo operation, causing corrupt character mappings",
-        "ord(c) cannot be added to an integer",
-        "% 26 is illegal on character codes",
-        "chr() requires two arguments"
-      ],
-      "answer": 0,
-      "explain": "The character must be normalized to a 0-based offset with ord(c) - 97 before applying % 26. Without subtracting 97, the modulo operation truncates the ASCII offset incorrectly.",
+      "explain": "ROT13 turns Hi into Uv; z wraps to a; slicing rotates the string; the key is highest when k is 2.",
       "difficulty": "hard",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

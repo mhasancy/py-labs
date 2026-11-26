@@ -73,7 +73,6 @@ export async function seedSyntheticLearners(env: SeedEnvironment = process.env):
     const insertView = db.prepare("INSERT INTO lesson_progress (user_id, lesson_id, module_id, viewed_at, completed, completed_at) VALUES (?, ?, ?, ?, 0, NULL)");
     const insertNote = db.prepare("INSERT INTO notes (user_id, lesson_id, body, updated_at) VALUES (?, ?, ?, ?)");
     const insertBookmark = db.prepare("INSERT INTO bookmarks (user_id, kind, target_id, created_at) VALUES (?, 'lesson', ?, ?)");
-    const insertXpEvent = db.prepare("INSERT INTO user_xp_events (user_id, amount, source, created_at) VALUES (?, ?, ?, ?)");
     const updateStats = db.prepare(`
       UPDATE user_learning_stats SET
         lessons_completed = ?,
@@ -81,9 +80,13 @@ export async function seedSyntheticLearners(env: SeedEnvironment = process.env):
         quizzes_taken     = ?,
         quiz_points       = ?,
         answered          = ?,
-        perfect_quizzes   = ?,
-        xp                = xp + ?
+        perfect_quizzes   = ?
       WHERE user_id = ?`);
+    // XP moves only through the ledger (migrations 0030 and 0031); seeded lesson
+    // XP is one synthetic award row per demo learner. Platform actions (Google,
+    // phone, names) earn no XP since X2, so platformXp is display data only.
+    const insertLessonXp = db.prepare(`INSERT INTO xp_ledger (user_id, amount, source, target_id, idempotency_key, created_at)
+      VALUES (?, ?, 'lesson', 'seed-demo', ?, ?)`);
     const stamp = Date.now();
     let viewedLessons = 0;
     db.transaction(() => {
@@ -105,13 +108,8 @@ export async function seedSyntheticLearners(env: SeedEnvironment = process.env):
       // that require the full app action context (quiz finalization, exercise grading).
       for (const demo of demoPersonas) {
         const userId = Number(insertUser.run(`${demo.username}@accounts.invalid`, demo.username, demo.name, passwordHash, stamp, stamp).lastInsertRowid);
-        // Platform / one-time XP event (Google account, phone, name reward, etc.)
-        if (demo.platformXp > 0) {
-          insertXpEvent.run(userId, demo.platformXp, "one_time_reward", stamp);
-        }
-        // Set all activity stats and total XP in one UPDATE
-        const lessonXp = demo.views * 10;         // 10 XP per completed lesson
-        const totalXp = lessonXp + demo.platformXp;
+        // Activity stats in one UPDATE; XP comes only from the ledger row below.
+        const lessonXp = demo.views * 5;          // 5 XP per completed lesson (X2)
         updateStats.run(
           demo.views,
           demo.exercisesPassed,
@@ -119,9 +117,9 @@ export async function seedSyntheticLearners(env: SeedEnvironment = process.env):
           demo.quizPoints,
           demo.answered,
           demo.perfectQuizzes,
-          totalXp,
           userId,
         );
+        if (lessonXp > 0) insertLessonXp.run(userId, lessonXp, `seed:${userId}:lessons`, stamp);
         // Ensure leaderboard eligible
         db.prepare("UPDATE user_learning_stats SET included=1, active=1 WHERE user_id=?").run(userId);
       }

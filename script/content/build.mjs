@@ -8,7 +8,7 @@
  * - content/m<N>.json: module metadata and the ordered lesson ids
  * - content/lessons/<id>.json: everything about one lesson, including its
  *   server-only Lab tasks (`labTasks`, checked by ./lab-tasks.mjs)
- * - content/quizzes/<id>.json: the scored lesson quiz
+ * - content/quizzes/<id>.json: the scored lesson quiz (checked by ./quiz-questions.mjs)
  * - content/coding-practice.json, practice*.json, lesson-extras.json,
  *   related-references.json, reference/*.json, cheatsheets.json
  */
@@ -19,6 +19,7 @@ import { splitLesson } from "../lesson-public.mjs";
 import { stripTags } from "./html.mjs";
 import { checkLabTasks } from "./lab-tasks.mjs";
 import { lessonBody, normalizeQuestion } from "./lesson-body.mjs";
+import { checkQuizQuestions, quizKindCounts } from "./quiz-questions.mjs";
 
 const REFERENCE_CATEGORIES = ["builtin", "list", "dict", "string", "set", "tuple", "file"];
 const PRACTICE_PACKS = ["practice.json", "practice2.json", "practice3.json"];
@@ -113,7 +114,7 @@ export function buildContent(contentDir) {
       const { id, title, summary, minutes, exercise } = authored;
       const labTasks = authored.labTasks === undefined ? undefined : checkLabTasks(lessonId, authored.labTasks);
       if (id !== lessonId) fail(`content/lessons/${lessonId}.json has id ${id}`);
-      const quiz = read("quizzes", `${id}.json`).questions;
+      const quiz = checkQuizQuestions(id, read("quizzes", `${id}.json`));
       const practice =
         practicePacks[id] || relatedReferences.lessons?.[id]
           ? { example: practicePacks[id]?.example, references: references("lessons", id) }
@@ -149,6 +150,7 @@ export function buildContent(contentDir) {
         hasExercise: Boolean(exercise),
         ...(labTasks ? { labIndex: labTasks.map((task) => ({ id: task.id, kind: task.kind })) } : {}),
         quizCount: quiz.length,
+        quizKinds: quizKindCounts(quiz),
         quizRevision,
         exercise,
         quiz,

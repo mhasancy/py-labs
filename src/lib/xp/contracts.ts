@@ -1,46 +1,7 @@
 /**
- * Contracts, constants, and validation rules for the unified XP service.
+ * Display-name validation rules and the practice result contract. The XP
+ * table itself lives in ./rules.ts.
  */
-
-export const ONE_TIME_REWARDS = {
-  FIRST_BOOKMARK: "first_bookmark",
-  FIRST_BOOKMARKS_VISIT: "first_bookmarks_visit",
-  FIRST_XP_TRACKER: "first_xp_tracker",
-  FIRST_NOTE: "first_note",
-  FIRST_FILE_UPLOAD: "first_file_upload",
-  FIRST_PLAYGROUND: "first_playground",
-  FIRST_GOAL: "first_goal",
-  FIRST_REFERENCE: "first_reference",
-  FIRST_PRIVACY: "first_privacy",
-  FIRST_TERMS: "first_terms",
-  ACTION_SECURITY_QUESTIONS: "action_security_questions",
-  ACTION_GOOGLE_LOGIN: "action_google_login",
-  ACTION_PHONE_VERIFIED: "action_phone_verified",
-} as const;
-
-export type OneTimeRewardKey = typeof ONE_TIME_REWARDS[keyof typeof ONE_TIME_REWARDS];
-
-export const XP_VALUES = {
-  ONE_TIME_REWARD: 5,
-  NOTIFICATION_VIEW: 2,
-  LESSON_COMPLETION: 5,
-  PROJECT_COMPLETION: 10,
-  // Quiz awards live in the atomic finalization statement (assessment.ts:
-  // first completed attempt only, +2 per correct, -2 per incorrect floored
-  // at zero, +10 first perfect) and reach user_learning_stats.xp through the
-  // migration 0024 receipt trigger, so no QUIZ_* keys belong here.
-  ACCOUNT_ACTION: 10,
-  MEANINGFUL_NAME_REWARD: 20,
-  NON_MEANINGFUL_NAME_PENALTY: -20,
-  DAILY_NAME_PENALTY: -5,
-} as const;
-
-/** Calculates completion XP: +10 XP for projects, +5 XP for regular lessons. */
-export function lessonCompletionXp(lessonId: string): number {
-  return lessonId.startsWith("project-")
-    ? XP_VALUES.PROJECT_COMPLETION
-    : XP_VALUES.LESSON_COMPLETION;
-}
 
 const KNOWN_REAL_NAMES = new Set([
   // Bengali / South Asian given names & surnames

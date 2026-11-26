@@ -1,8 +1,8 @@
 {
   "id": "oop-classes",
-  "title": "Classes, Objects & Blueprints",
-  "summary": "Instantiate custom types, bind instance attributes, and define state-modifying behavior.",
-  "minutes": 30,
+  "title": "Classes and Objects",
+  "summary": "Build your own types: define a class, create objects from it, give them attributes and methods, and see why bundling data with behaviour keeps programs tidy.",
+  "minutes": 8,
   "exercise": {
     "prompt": "<p>Create a <code>Circle</code> class. Its <code>__init__</code> method should save a <code>radius</code>. Add a <code>show_radius</code> method that prints <code>Radius: 4</code> for a circle with radius 4.</p>",
     "starter": "# Write your code below\n",
@@ -15,174 +15,249 @@
     ],
     "tests": "import io\nfrom contextlib import redirect_stdout\nassert callable(globals().get('Circle')), \"Define a class named Circle.\"\ncircle_for_test = Circle(4)\nassert getattr(circle_for_test, 'radius', None) == 4, \"Store the constructor's radius value as self.radius.\"\nassert callable(getattr(circle_for_test, 'show_radius', None)), \"Add a show_radius method to Circle.\"\ncircle_output = io.StringIO()\nwith redirect_stdout(circle_output):\n    circle_for_test.show_radius()\nassert '4' in circle_output.getvalue() and '4' in OUTPUT, \"Have show_radius use the saved radius, then call it for Circle(4).\""
   },
-  "module": "oop",
-  "order": 1,
-  "readingTime": 30,
-  "description": "Deep-dive into Python's unified object model. Understand classes as first-class objects, instance vs class namespaces (__dict__), attribute lookup resolution order, dynamic attribute reflection with getattr(), setattr(), and hasattr(), the role of type(), and introducing managed attributes with property().",
-  "learningObjectives": [
-    "Understand Python's 'everything is an object' philosophy and how classes are instances of the type metaclass",
-    "Differentiate between class attributes (shared) and instance attributes (unique to each object)",
-    "Trace how Python resolves attribute lookups through instance and class __dict__ dictionaries",
-    "Dynamically inspect, set, and delete attributes using getattr(), setattr(), and hasattr()",
-    "Introduce managed attributes using the property() descriptor protocol and @property decorator",
-    "Avoid catastrophic shared mutable state bugs caused by defining lists/dicts at the class level"
-  ],
-  "references": [
-    "builtin-type",
-    "builtin-property",
-    "builtin-getattr",
-    "builtin-setattr"
-  ],
-  "sections": [
-    {
-      "id": "python-object-model",
-      "title": "Python's Object Model & The type Metaclass",
-      "content": "<p>In Python, <strong>everything is an object</strong>. Functions, modules, strings, integers, and even classes themselves are runtime objects with identity, type, and value.</p><h4>Classes Are Instances of <code>type</code>:</h4><p>When you define a class with the <code>class</code> keyword, Python executes the class body as a code block and invokes the built-in metaclass <strong><code>type</code></strong> to construct the class object itself:</p><pre><code>class Point:\n    pass\n\nprint(type(Point))  # &lt;class 'type'&gt;</code></pre><p>Because classes are first-class runtime objects, you can pass them to functions, assign them to variables, store them in dictionaries, and inspect them at runtime using <code>type()</code>.</p>",
-      "codeExamples": [
-        {
-          "title": "Inspecting Types and Class Objects",
-          "code": "class ServerConfig:\n    pass\n\n# Creating an instance\nconfig = ServerConfig()\n\nprint(\"Instance type:\", type(config))\nprint(\"Class type (metaclass):\", type(ServerConfig))\nprint(\"Is instance of ServerConfig:\", isinstance(config, ServerConfig))\nprint(\"Is ServerConfig instance of type:\", isinstance(ServerConfig, type))",
-          "output": "Instance type: <class '__main__.ServerConfig'>\nClass type (metaclass): <class 'type'>\nIs instance of ServerConfig: True\nIs ServerConfig instance of type: True",
-          "explanation": "config is an instance of ServerConfig, and ServerConfig is an instance of type. Python's object model is fully unified."
-        }
-      ]
-    },
-    {
-      "id": "class-vs-instance-namespaces",
-      "title": "Class Attributes vs Instance Attributes (__dict__)",
-      "content": "<p>Understanding namespaces is essential to mastering Python OOP. Every class and every instance maintains its own internal mapping of attributes called <strong><code>__dict__</code></strong>.</p><h4>Class Attributes:</h4><p>Variables declared directly inside the class body belong to the class namespace. They are shared across all instances of that class. Modifying a class attribute via <code>ClassName.attr = val</code> affects all instances that do not override that attribute.</p><h4>Instance Attributes:</h4><p>Variables bound to <code>self</code> (typically inside <code>__init__</code>) belong to the specific instance's <code>__dict__</code>. They are completely isolated to that single object.</p><h4>Attribute Resolution Order:</h4><p>When you evaluate <code>obj.x</code>, Python first checks <code>obj.__dict__</code>. If <code>x</code> is found, it is returned immediately. If not, Python searches <code>type(obj).__dict__</code>, followed by its parent classes.</p>",
-      "codeExamples": [
-        {
-          "title": "Class vs Instance Attributes & Namespace Inspection",
-          "code": "class DatabasePool:\n    driver = \"asyncpg\"  # Shared Class Attribute\n\n    def __init__(self, host, port):\n        self.host = host  # Instance Attribute\n        self.port = port  # Instance Attribute\n\npool1 = DatabasePool(\"db1.internal\", 5432)\npool2 = DatabasePool(\"db2.internal\", 5432)\n\n# Inspecting namespaces\nprint(\"pool1.__dict__:\", pool1.__dict__)\nprint(\"DatabasePool.driver:\", DatabasePool.driver)\n\n# Overriding attribute on a single instance\npool1.driver = \"psycopg2\"  # Writes to pool1.__dict__!\n\nprint(\"pool1.driver:\", pool1.driver)\nprint(\"pool2.driver:\", pool2.driver)  # Unaffected!\nprint(\"pool1.__dict__ after override:\", pool1.__dict__)",
-          "output": "pool1.__dict__: {'host': 'db1.internal', 'port': 5432}\nDatabasePool.driver: asyncpg\npool1.driver: psycopg2\npool2.driver: asyncpg\npool1.__dict__ after override: {'host': 'db1.internal', 'port': 5432, 'driver': 'psycopg2'}",
-          "explanation": "Assigning pool1.driver creates an entry in pool1.__dict__, masking the class attribute for pool1 without mutating DatabasePool.driver for pool2."
-        }
-      ]
-    },
-    {
-      "id": "dynamic-attributes-reflection",
-      "title": "Dynamic Reflection with getattr, setattr, and hasattr",
-      "content": "<p>Python is a dynamic language that allows programmatic inspection and manipulation of attributes at runtime using built-in reflection primitives:</p><ul><li><strong><code>getattr(obj, name[, default])</code></strong>: Retrieves the value of an attribute by string name. If the attribute does not exist and a default is provided, returns default; otherwise raises <code>AttributeError</code>.</li><li><strong><code>setattr(obj, name, value)</code></strong>: Binds or updates an attribute on the object using a string name.</li><li><strong><code>hasattr(obj, name)</code></strong>: Returns <code>True</code> if the attribute exists on the object or its class hierarchy.</li><li><strong><code>delattr(obj, name)</code></strong>: Deletes an attribute from the object's namespace.</li></ul><p>These reflection functions are indispensable when serializing models, building ORMs, handling dynamic JSON configurations, and dependency injection frameworks.</p>",
-      "codeExamples": [
-        {
-          "title": "Dynamic Configuration Hydration via setattr and getattr",
-          "code": "class ApplicationSettings:\n    def __init__(self, **kwargs):\n        for key, value in kwargs.items():\n            setattr(self, key, value)\n\nconfig = ApplicationSettings(host=\"localhost\", port=8080, debug=True)\n\n# Dynamic retrieval\nkeys_to_query = [\"host\", \"port\", \"timeout\", \"debug\"]\nfor k in keys_to_query:\n    val = getattr(config, k, \"NOT_CONFIGURED\")\n    print(f\"{k}: {val}\")\n\nprint(\"Has timeout?\", hasattr(config, \"timeout\"))\nsetattr(config, \"timeout\", 30)\nprint(\"After setattr, timeout:\", getattr(config, \"timeout\"))",
-          "output": "host: localhost\nport: 8080\ntimeout: NOT_CONFIGURED\ndebug: True\nHas timeout? False\nAfter setattr, timeout: 30",
-          "explanation": "getattr and setattr allow building flexible configuration models without hardcoding every possible attribute in advance."
-        }
-      ]
-    },
-    {
-      "id": "properties-managed-attributes",
-      "title": "Managed Attributes with property() and @property",
-      "content": "<p>In languages like Java or C++, developers routinely write boilerplate getters and setters (e.g. <code>getBalance()</code>, <code>setBalance()</code>) to safeguard encapsulation. In Python, this is considered an antipattern.</p><p>Instead, Python uses <strong>managed attributes</strong> via the <strong><code>property()</code></strong> built-in and the <strong><code>@property</code></strong> decorator. This allows you to expose public attributes directly to consumers (e.g. <code>account.balance</code>) while transparently intercepting access to run validation, compute derived values on the fly, or log mutations.</p>",
-      "codeExamples": [
-        {
-          "title": "Exposing Computed State via @property",
-          "code": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    @property\n    def area(self):\n        \"\"\"Computed property: dynamically calculated when accessed.\"\"\"\n        return self.width * self.height\n\n    @property\n    def perimeter(self):\n        return 2 * (self.width + self.height)\n\nrect = Rectangle(10, 5)\nprint(\"Width:\", rect.width)\nprint(\"Height:\", rect.height)\n# Accessed like a standard attribute without parentheses!\nprint(\"Area:\", rect.area)\nprint(\"Perimeter:\", rect.perimeter)\n\n# Dynamic recalculation when dimensions change\nrect.width = 20\nprint(\"Updated Area:\", rect.area)",
-          "output": "Width: 10\nHeight: 5\nArea: 50\nPerimeter: 30\nUpdated Area: 100",
-          "explanation": "rect.area is accessed without parentheses, yet evaluates dynamically whenever rect.width or rect.height change."
-        }
-      ]
-    }
-  ],
   "lesson_id": "oop-classes",
   "module_id": "oop",
+  "module": "oop",
+  "readingTime": 8,
   "enriched_content": {
-    "title": "Classes & Objects: Blueprint and Instance Creation",
+    "title": "Classes and Objects: class, Instances, Attributes, Methods and self",
     "prerequisites": [
       "functions",
-      "dictionaries"
+      "dictionaries",
+      "custom-exceptions"
     ],
-    "time_estimate_minutes": 30,
-    "concept_explanation": "> 💡 **Prerequisites**: `functions`, `dictionaries`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Classes and Objects (OOP)?\nA class is an architectural blueprint for a house; an object is the physical house built from that blueprint on a real lot.\n\n<p>Deep-dive into Python's unified object model. Understand classes as first-class objects, instance vs class namespaces (__dict__), attribute lookup resolution order, dynamic attribute reflection with getattr(), setattr(), and hasattr(), the role of type(), and introducing managed attributes with property().</p>\n\n<p>In Python, <strong>everything is an object</strong>. Functions, modules, strings, integers, and even classes themselves are runtime objects with identity, type, and value.</p><h4>Classes Are Instances of <code>type</code>:</h4><p>When you define a class with the <code>class</code> keyword, Python executes the class body as a code block and invokes the built-in metaclass <strong><code>type</code></strong> to construct the class object itself:</p>\n\n<pre><code>class Point:\n    pass\n\nprint(type(Point))  # &lt;class 'type'&gt;</code></pre>\n\n<p>Because classes are first-class runtime objects, you can pass them to functions, assign them to variables, store them in dictionaries, and inspect them at runtime using <code>type()</code>.</p>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Robot:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return f\"Greetings, I am {self.name}.\"\n\nbot = Robot(\"Atlas\")\nprint(bot.speak())\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Class Attributes vs Instance Attributes (__dict__)\n<p>Understanding namespaces is essential to mastering Python OOP. Every class and every instance maintains its own internal mapping of attributes called <strong><code>__dict__</code></strong>.</p><h4>Class Attributes:</h4><p>Variables declared directly inside the class body belong to the class namespace. They are shared across all instances of that class. Modifying a class attribute via <code>ClassName.attr = val</code> affects all instances that do not override that attribute.</p><h4>Instance Attributes:</h4><p>Variables bound to <code>self</code> (typically inside <code>__init__</code>) belong to the specific instance's <code>__dict__</code>. They are completely isolated to that single object.</p><h4>Attribute Resolution Order:</h4><p>When you evaluate <code>obj.x</code>, Python first checks <code>obj.__dict__</code>. If <code>x</code> is found, it is returned immediately. If not, Python searches <code>type(obj).__dict__</code>, followed by its parent classes.</p>\n\n#### Dynamic Reflection with getattr, setattr, and hasattr\n<p>Python is a dynamic language that allows programmatic inspection and manipulation of attributes at runtime using built-in reflection primitives:</p><ul><li><strong><code>getattr(obj, name[, default])</code></strong>: Retrieves the value of an attribute by string name. If the attribute does not exist and a default is provided, returns default; otherwise raises <code>AttributeError</code>.</li><li><strong><code>setattr(obj, name, value)</code></strong>: Binds or updates an attribute on the object using a string name.</li><li><strong><code>hasattr(obj, name)</code></strong>: Returns <code>True</code> if the attribute exists on the object or its class hierarchy.</li><li><strong><code>delattr(obj, name)</code></strong>: Deletes an attribute from the object's namespace.</li></ul><p>These reflection functions are indispensable when serializing models, building ORMs, handling dynamic JSON configurations, and dependency injection frameworks.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Managed Attributes with property() and @property\n<p>In languages like Java or C++, developers routinely write boilerplate getters and setters (e.g. <code>getBalance()</code>, <code>setBalance()</code>) to safeguard encapsulation. In Python, this is considered an antipattern.</p><p>Instead, Python uses <strong>managed attributes</strong> via the <strong><code>property()</code></strong> built-in and the <strong><code>@property</code></strong> decorator. This allows you to expose public attributes directly to consumers (e.g. <code>account.balance</code>) while transparently intercepting access to run validation, compute derived values on the fly, or log mutations.</p>\n\n#### Enterprise Scale Context\nEnterprise applications model complex domains (Users, Accounts, Subscriptions, Invoices) using cleanly encapsulated class models.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Explain the difference between a class and an object made from it.",
+      "Define a class with a simple __init__ that stores attributes.",
+      "Write methods that read and change an object's attributes through self.",
+      "Create several independent objects from one class.",
+      "Check an object's type with type and isinstance."
+    ],
+    "why_this_matters": "So far you have kept related data in dictionaries and written separate functions to work on them. That works, until a program has dozens of functions that all expect a dictionary with exactly the right keys. A class puts the data and the functions that belong to it in one place. Python itself is built this way: strings, lists and files are all objects with methods. Writing your own classes lets you model the things your program is about, such as accounts, players or orders.",
+    "time_estimate_minutes": 8,
+    "concept_explanation": "## You have been using objects all along\n\nEvery value in Python is an **object**, and every object has a **type**, also called its **class**:\n\n```python\nprint(type(\"hello\"))      # <class 'str'>\nprint(type([1, 2]))       # <class 'list'>\nprint(\"hello\".upper())    # HELLO\n```\n\n`\"hello\"` is an object of class `str`. `upper` is a **method**: a function that belongs to the class and works on the object it is called on. The class `str` is the blueprint; each string is one object built from it. A **class** is the design, an **object** (or **instance**) is one thing made from that design.\n\n### Defining a class\n\nThe `class` statement creates a new type:\n\n```python\nclass Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def describe(self):\n        return f\"{self.name} is {self.age} years old\"\n```\n\nClass names use **CapitalisedWords** by convention. Inside the class body are function definitions, which become the class's methods.\n\n`__init__` (with two underscores on each side) is a special method that Python calls automatically whenever a new object is created. Its job is to set the object up. The next lesson looks at it in detail.\n\n### Creating objects\n\nCall the class like a function to create an object:\n\n```python\nrex = Dog(\"Rex\", 4)\nfido = Dog(\"Fido\", 9)\nprint(rex.describe())     # Rex is 4 years old\nprint(fido.name)          # Fido\n```\n\n`Dog(\"Rex\", 4)` creates a new, empty `Dog` object, then runs `__init__` with `self` set to that object, `name` set to `\"Rex\"` and `age` set to `4`. The lines `self.name = name` store the values **on the object**. These stored values are called **attributes**, and you read them with a dot: `rex.name`.\n\nEach object has its own attributes. `rex` and `fido` were made from the same class, but changing one does not affect the other:\n\n```python\nrex.age = 5\nprint(rex.age, fido.age)  # 5 9\n```\n\n### Methods and self\n\nA method is a function defined inside a class. Its first parameter, called `self` by convention, is the object the method was called on. When you write `rex.describe()`, Python passes `rex` in as `self` automatically, so inside the method `self.name` means `rex.name`. Called on `fido`, the same method reads `fido.name`.\n\nThat is why every method needs `self` as its first parameter, and why you never pass it yourself. `rex.describe()` is really shorthand for `Dog.describe(rex)`.\n\nMethods can also change the object:\n\n```python\nclass Counter:\n    def __init__(self):\n        self.count = 0\n\n    def click(self):\n        self.count += 1\n\n    def reset(self):\n        self.count = 0\n\nc = Counter()\nc.click()\nc.click()\nprint(c.count)            # 2\n```\n\nThe object remembers its state between calls. That is the big difference from a plain function, whose local variables vanish when it returns.\n\n### Data plus behaviour\n\nCompare a dictionary-based design with a class:\n\n```python\n# Dictionary version: the rules live elsewhere\naccount = {\"owner\": \"Ana\", \"balance\": 100}\ndef deposit(acc, amount):\n    acc[\"balance\"] += amount\n\n# Class version: the rules live with the data\nclass Account:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n```\n\nBoth work. The class version keeps the operations next to the data they change, gives the thing a name (`Account`) and makes typos such as `acc[\"balanse\"]` far less likely. With a class, everything you can do to an account is listed in one place.\n\n### Designing a class\n\nBefore writing a class, answer two questions in plain words. What does each object need to **remember**? Those become attributes, set in `__init__`. What should each object be able to **do**? Those become methods, named with verbs: `deposit`, `scan`, `is_square`. A method that answers a question usually returns a value; a method that changes the object usually returns nothing. If you find a method that does not use `self` at all, it may not belong in the class.\n\n### Checking types\n\n`type(obj)` gives an object's class, and `isinstance(obj, Class)` asks whether an object belongs to a class:\n\n```python\nprint(type(rex).__name__)        # Dog\nprint(isinstance(rex, Dog))      # True\nprint(isinstance(\"rex\", Dog))    # False\n```\n\n`isinstance` is usually the better question, because, as the inheritance lesson shows, it also understands families of classes, just as `except` did with exception families.\n\n### Two names, one object\n\nAssigning an object to another name does not copy it. Both names refer to the **same** object:\n\n```python\na = Counter()\nb = a\nb.click()\nprint(a.count)            # 1\n```\n\nThis is the same behaviour you saw with lists. To get a second, independent object, call the class again.\n\n### Printing objects\n\nPrinting an object of your own class shows something like `<__main__.Dog object at 0x7f3a...>`, with a memory address that changes every run. That is not very helpful. Until the next lesson shows how to fix it, print the attributes or a method's result instead, as in `print(rex.describe())`.",
+    "syntax_reference": "class Dog:                          # define a class\n    def __init__(self, name):       # runs on creation\n        self.name = name            # attribute on this object\n    def speak(self):                # method: self is the object\n        return self.name + \" says woof\"\n\nrex = Dog(\"Rex\")                    # create an instance\nrex.name                            # read an attribute\nrex.speak()                         # call a method\nisinstance(rex, Dog)                # True\n",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Inspecting Types and Class Objects",
+        "title": "A rectangle that knows its own maths",
         "difficulty": "Beginner",
-        "problem": "config is an instance of ServerConfig, and ServerConfig is an instance of type. Python's object model is fully unified.",
-        "solution": "class ServerConfig:\n    pass\n\n# Creating an instance\nconfig = ServerConfig()\n\nprint(\"Instance type:\", type(config))\nprint(\"Class type (metaclass):\", type(ServerConfig))\nprint(\"Is instance of ServerConfig:\", isinstance(config, ServerConfig))\nprint(\"Is ServerConfig instance of type:\", isinstance(ServerConfig, type))",
-        "output": "Instance type: <class '__main__.ServerConfig'>\nClass type (metaclass): <class 'type'>\nIs instance of ServerConfig: True\nIs ServerConfig instance of type: True",
-        "explanation": "config is an instance of ServerConfig, and ServerConfig is an instance of type. Python's object model is fully unified."
+        "problem": "Model rectangles so each one can report its area and perimeter and say whether it is a square. Create three and describe them.",
+        "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def perimeter(self):\n        return 2 * (self.width + self.height)\n\n    def is_square(self):\n        return self.width == self.height\n\nshapes = [Rectangle(3, 4), Rectangle(5, 5), Rectangle(10, 2)]\nfor shape in shapes:\n    kind = \"square\" if shape.is_square() else \"rectangle\"\n    print(f\"{shape.width}x{shape.height} {kind}: area {shape.area()}, perimeter {shape.perimeter()}\")\n",
+        "output": "3x4 rectangle: area 12, perimeter 14\n5x5 square: area 25, perimeter 20\n10x2 rectangle: area 20, perimeter 24",
+        "explanation": "Each Rectangle object stores its own width and height. The methods use `self` to reach them, so the same `area` code works for every rectangle. A list of objects can be looped over like any other list."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Class vs Instance Attributes & Namespace Inspection",
-        "difficulty": "Intermediate",
-        "problem": "Assigning pool1.driver creates an entry in pool1.__dict__, masking the class attribute for pool1 without mutating DatabasePool.driver for pool2.",
-        "solution": "class DatabasePool:\n    driver = \"asyncpg\"  # Shared Class Attribute\n\n    def __init__(self, host, port):\n        self.host = host  # Instance Attribute\n        self.port = port  # Instance Attribute\n\npool1 = DatabasePool(\"db1.internal\", 5432)\npool2 = DatabasePool(\"db2.internal\", 5432)\n\n# Inspecting namespaces\nprint(\"pool1.__dict__:\", pool1.__dict__)\nprint(\"DatabasePool.driver:\", DatabasePool.driver)\n\n# Overriding attribute on a single instance\npool1.driver = \"psycopg2\"  # Writes to pool1.__dict__!\n\nprint(\"pool1.driver:\", pool1.driver)\nprint(\"pool2.driver:\", pool2.driver)  # Unaffected!\nprint(\"pool1.__dict__ after override:\", pool1.__dict__)",
-        "output": "pool1.__dict__: {'host': 'db1.internal', 'port': 5432}\nDatabasePool.driver: asyncpg\npool1.driver: psycopg2\npool2.driver: asyncpg\npool1.__dict__ after override: {'host': 'db1.internal', 'port': 5432, 'driver': 'psycopg2'}",
-        "explanation": "Assigning pool1.driver creates an entry in pool1.__dict__, masking the class attribute for pool1 without mutating DatabasePool.driver for pool2."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Exposing Computed State via @property",
-        "difficulty": "Advanced",
-        "problem": "rect.area is accessed without parentheses, yet evaluates dynamically whenever rect.width or rect.height change.",
-        "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    @property\n    def area(self):\n        \"\"\"Computed property: dynamically calculated when accessed.\"\"\"\n        return self.width * self.height\n\n    @property\n    def perimeter(self):\n        return 2 * (self.width + self.height)\n\nrect = Rectangle(10, 5)\nprint(\"Width:\", rect.width)\nprint(\"Height:\", rect.height)\n# Accessed like a standard attribute without parentheses!\nprint(\"Area:\", rect.area)\nprint(\"Perimeter:\", rect.perimeter)\n\n# Dynamic recalculation when dimensions change\nrect.width = 20\nprint(\"Updated Area:\", rect.area)",
-        "output": "Width: 10\nHeight: 5\nArea: 50\nPerimeter: 30\nUpdated Area: 100",
-        "explanation": "rect.area is accessed without parentheses, yet evaluates dynamically whenever rect.width or rect.height change."
+        "title": "A playlist that changes over time",
+        "difficulty": "Beginner",
+        "problem": "Write a playlist class that can add songs, remove a song and report its total running time in minutes and seconds.",
+        "solution": "class Playlist:\n    def __init__(self, name):\n        self.name = name\n        self.songs = []\n\n    def add(self, title, seconds):\n        self.songs.append((title, seconds))\n\n    def remove(self, title):\n        self.songs = [song for song in self.songs if song[0] != title]\n\n    def length(self):\n        total = sum(seconds for title, seconds in self.songs)\n        return f\"{total // 60}:{total % 60:02d}\"\n\nroad_trip = Playlist(\"Road trip\")\nroad_trip.add(\"Highway\", 215)\nroad_trip.add(\"Sunset\", 187)\nroad_trip.add(\"Static\", 240)\nroad_trip.remove(\"Static\")\nprint(road_trip.name, len(road_trip.songs), \"songs,\", road_trip.length())\n",
+        "output": "Road trip 2 songs, 6:42",
+        "explanation": "`__init__` gives every new playlist its own empty list; each call to `add` changes that list. `remove` rebuilds it with a comprehension. `length` formats the total, with `:02d` padding the seconds to two digits."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Classes and Objects (OOP)",
-        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = classes_and_objects__oop__val",
-        "error_behavior": "NameError: name is not defined",
-        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+        "name": "Forgetting self in a method",
+        "buggy_code": "class Lamp:\n    def switch_on():\n        print('on')\n\nLamp().switch_on()",
+        "error_behavior": "TypeError: Lamp.switch_on() takes 0 positional arguments but 1 was given",
+        "why_it_happens": "Python always passes the object as the first argument, so the method must have a parameter to receive it.",
+        "how_to_fix": "class Lamp:\n    def switch_on(self):\n        print('on')\n\nLamp().switch_on()"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+        "name": "Storing a value in a local variable instead of an attribute",
+        "buggy_code": "class Player:\n    def __init__(self, name):\n        name = name\n\nprint(Player('Ana').name)",
+        "error_behavior": "AttributeError: 'Player' object has no attribute 'name'",
+        "why_it_happens": "Without self., the assignment only creates a local variable that disappears when __init__ ends.",
+        "how_to_fix": "class Player:\n    def __init__(self, name):\n        self.name = name\n\nprint(Player('Ana').name)"
       },
       {
-        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+        "name": "Calling the method without parentheses",
+        "buggy_code": "class Coin:\n    def flip(self):\n        return 'heads'\n\nprint(Coin().flip)",
+        "error_behavior": "Prints <bound method Coin.flip of ...> instead of heads",
+        "why_it_happens": "coin.flip names the method; only coin.flip() calls it.",
+        "how_to_fix": "class Coin:\n    def flip(self):\n        return 'heads'\n\nprint(Coin().flip())"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "class Robot:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return f\"Greetings, I am {self.name}.\"\n\nbot = Robot(\"Atlas\")\nprint(bot.speak())",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "Enterprise applications model complex domains (Users, Accounts, Subscriptions, Invoices) using cleanly encapsulated class models.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "Enterprise applications model complex domains (Users, Accounts, Subscriptions, Invoices) using cleanly encapsulated class models."
+        "title": "Tracking parcels",
+        "industry": "Courier services",
+        "company_context": "A courier's app follows each parcel from collection to delivery. Every parcel object keeps its own history of scans, and knows whether it has arrived.",
+        "code": "class Parcel:\n    def __init__(self, code, destination):\n        self.code = code\n        self.destination = destination\n        self.history = [\"collected\"]\n\n    def scan(self, place):\n        self.history.append(place)\n\n    def delivered(self):\n        return self.history[-1] == self.destination\n\na = Parcel(\"PX1\", \"Leeds\")\nb = Parcel(\"PX2\", \"York\")\na.scan(\"hub\")\na.scan(\"Leeds\")\nb.scan(\"hub\")\n\nfor parcel in [a, b]:\n    status = \"delivered\" if parcel.delivered() else \"in transit\"\n    print(parcel.code, status, \"->\", \" > \".join(parcel.history))\n",
+        "output": "PX1 delivered -> collected > hub > Leeds\nPX2 in transit -> collected > hub",
+        "explanation": "Both parcels come from one class but keep separate histories, because `__init__` creates a new list for each. The `delivered` method puts the business rule in one place, next to the data it checks."
       }
     ],
     "key_takeaways": [
-      "Everything in Python is an object, and every class is an instance of the type metaclass.",
-      "Class attributes are defined in the class body and shared; instance attributes are bound to self and unique per object.",
-      "Python resolves obj.x by first inspecting obj.__dict__ before checking type(obj).__dict__ and parent classes.",
-      "Use getattr(obj, name, default) for safe, dynamic attribute retrieval and setattr(obj, name, val) for dynamic assignment.",
-      "Never declare mutable defaults (like [] or {}) at the class body level as they become shared mutable state across instances.",
-      "Use the @property decorator to define calculated or managed attributes accessed with standard dot syntax."
+      "A class is a blueprint; calling it creates an object (an instance).",
+      "__init__ runs on creation and stores attributes with self.name = value.",
+      "Methods are functions in the class; their first parameter self is the object.",
+      "Every object keeps its own attributes; assigning an object to another name does not copy it.",
+      "isinstance(obj, Class) checks an object's type."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
-  }
+    "faq": [
+      {
+        "question": "Does self have to be called self?",
+        "answer": "Python only requires a first parameter, but every Python programmer calls it self. Using another name would confuse readers and tools."
+      },
+      {
+        "question": "When should I write a class instead of using a dictionary?",
+        "answer": "When the data comes with rules or actions, such as a balance that must never go negative, or when you pass the same shape of dictionary to many functions. For simple records, a dictionary is fine."
+      },
+      {
+        "question": "Can a method call another method?",
+        "answer": "Yes, through self: inside a method, `self.area()` calls the area method on the same object. This is a good way to build bigger behaviour from small methods."
+      },
+      {
+        "question": "Can I add a new attribute later?",
+        "answer": "Yes, obj.colour = 'red' works on most objects. It is clearer to create every attribute in __init__, so readers see the full shape of the object in one place."
+      }
+    ],
+    "summary_next_steps": "You can now define classes, create objects and give them methods. Next, Constructors and self looks closely at __init__, default values, class-wide attributes and how to make objects print nicely.",
+    "cheat_sheet_reference": [
+      "class Name:",
+      "def __init__(self, x):",
+      "self.x = x",
+      "obj = Name(1)",
+      "obj.method()",
+      "isinstance(obj, Name)"
+    ],
+    "related_reference_entries": []
+  },
+  "labTasks": [
+    {
+      "id": "predict-two-objects",
+      "kind": "predict",
+      "title": "Predict two objects",
+      "prompt": "<p>Type exactly what this program prints. Each object keeps its own attributes.</p>",
+      "starter": "class Cup:\n    def __init__(self, drink):\n        self.drink = drink\n        self.sips = 0\n\n    def sip(self):\n        self.sips += 1\n\na = Cup(\"tea\")\nb = Cup(\"coffee\")\na.sip()\na.sip()\nb.sip()\nc = a\nc.sip()\nprint(a.drink, a.sips)\nprint(b.drink, b.sips)\n",
+      "expectedOutput": "tea 3\ncoffee 1",
+      "hints": [
+        "c is another name for the same object as a.",
+        "a is sipped three times in total."
+      ]
+    },
+    {
+      "id": "write-book-class",
+      "kind": "write",
+      "title": "Write a Book class",
+      "prompt": "<p>Write a class <code>Book</code> whose <code>__init__</code> stores <code>title</code> and <code>pages</code>, with a method <code>reading_time()</code> that returns the minutes to read it at 2 pages per minute. Print the title and reading time of <code>Book(\"Dune\", 412)</code> as <code>Dune 206.0</code>.</p>",
+      "starter": "# Define Book, then print one line\n",
+      "solution": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\n    def reading_time(self):\n        return self.pages / 2\n\nbook = Book(\"Dune\", 412)\nprint(book.title, book.reading_time())\n",
+      "expectedOutput": "Dune 206.0",
+      "hints": [
+        "__init__(self, title, pages) stores both with self.",
+        "reading_time returns self.pages / 2."
+      ],
+      "tests": "b = Book(\"X\", 10)\nassert b.pages == 10 and b.reading_time() == 5, \"Book stores pages and reading_time divides by 2.\"\n"
+    },
+    {
+      "id": "complete-method",
+      "kind": "complete",
+      "title": "Complete the method",
+      "prompt": "<p>Replace <code>___</code> so <code>grow</code> increases the plant's height by the given amount.</p>",
+      "starter": "class Plant:\n    def __init__(self, height):\n        self.height = height\n\n    def grow(self, amount):\n        ___\n\nfern = Plant(10)\nfern.grow(3)\nfern.grow(2)\nprint(fern.height)\n",
+      "solution": "class Plant:\n    def __init__(self, height):\n        self.height = height\n\n    def grow(self, amount):\n        self.height += amount\n\nfern = Plant(10)\nfern.grow(3)\nfern.grow(2)\nprint(fern.height)\n",
+      "expectedOutput": "15",
+      "hints": [
+        "Change the attribute through self.",
+        "self.height += amount"
+      ]
+    },
+    {
+      "id": "fix-missing-self",
+      "kind": "fix",
+      "title": "Fix the methods",
+      "prompt": "<p>The program should print <code>Lamp is on</code>. Two mistakes stop it: a method without <code>self</code>, and a value stored in a local variable instead of an attribute. Fix both.</p>",
+      "starter": "class Lamp:\n    def __init__(self):\n        state = \"off\"\n\n    def switch_on():\n        self.state = \"on\"\n\nlamp = Lamp()\nlamp.switch_on()\nprint(\"Lamp is\", lamp.state)\n",
+      "solution": "class Lamp:\n    def __init__(self):\n        self.state = \"off\"\n\n    def switch_on(self):\n        self.state = \"on\"\n\nlamp = Lamp()\nlamp.switch_on()\nprint(\"Lamp is\", lamp.state)\n",
+      "expectedOutput": "Lamp is on",
+      "hints": [
+        "Every method needs self as its first parameter.",
+        "Store the starting state as self.state in __init__."
+      ],
+      "tests": "assert Lamp().state == \"off\", \"A new lamp should start with state off.\"\n"
+    },
+    {
+      "id": "trace-counter-object",
+      "kind": "trace",
+      "title": "Trace an object's state",
+      "prompt": "<p>The program copies an attribute into a variable after each click. Each row shows <code>presses</code> and <code>total</code> each time one of them changes, once both exist.</p>",
+      "starter": "class Clicker:\n    def __init__(self):\n        self.count = 0\n\n    def click(self, times):\n        self.count += times\n\nc = Clicker()\ntotal = 0\nfor presses in [2, 1, 3]:\n    c.click(presses)\n    total = c.count\n",
+      "hints": [
+        "c.count keeps growing between calls.",
+        "total copies it: 2, then 3, then 6."
+      ],
+      "trace": {
+        "columns": [
+          "presses",
+          "total"
+        ],
+        "rows": [
+          [
+            "2",
+            "0"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "1",
+            "2"
+          ],
+          [
+            "1",
+            "3"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "6"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dict-to-class",
+      "kind": "refactor",
+      "title": "Turn a dictionary into a class",
+      "prompt": "<p>This code works but keeps the timer in a dictionary with separate functions. Rewrite it as a class <code>Timer</code> with <code>__init__</code>, <code>add(seconds)</code> and <code>show()</code> methods, and no dictionary. The output must not change.</p>",
+      "starter": "def make_timer(label):\n    return {\"label\": label, \"seconds\": 0}\n\ndef add(timer, seconds):\n    timer[\"seconds\"] += seconds\n\ndef show(timer):\n    return f\"{timer['label']}: {timer['seconds']}s\"\n\ntea = make_timer(\"tea\")\nadd(tea, 120)\nadd(tea, 60)\nprint(show(tea))\n",
+      "solution": "class Timer:\n    def __init__(self, label):\n        self.label = label\n        self.seconds = 0\n\n    def add(self, seconds):\n        self.seconds += seconds\n\n    def show(self):\n        return f\"{self.label}: {self.seconds}s\"\n\ntea = Timer(\"tea\")\ntea.add(120)\ntea.add(60)\nprint(tea.show())\n",
+      "expectedOutput": "tea: 180s",
+      "hints": [
+        "The dictionary keys become attributes: self.label and self.seconds.",
+        "Each function becomes a method whose first parameter is self."
+      ],
+      "rule": "Define class Timer with add and show methods; no dictionary for the timer.",
+      "requires": [
+        "class\\s+Timer\\b",
+        "def\\s+add\\(self",
+        "def\\s+show\\(self"
+      ],
+      "forbids": [
+        "\\[\\s*['\\\"]seconds['\\\"]\\s*\\]",
+        "\\{\\s*['\\\"]label['\\\"]"
+      ]
+    },
+    {
+      "id": "shopping-basket",
+      "kind": "challenge",
+      "title": "Shopping basket",
+      "prompt": "<p>Write a class <code>Basket</code> that starts empty and has <code>add(item, price, qty=1)</code>, <code>remove(item)</code> (removes every line with that item), <code>total()</code> and <code>count()</code> (the number of items, counting quantities). Run the steps in the starter so the output is:</p><pre>5 items, total 14.5\n2 items, total 13.0</pre>",
+      "starter": "# Define Basket here\n\nb = Basket()\nb.add(\"apple\", 0.5, 3)\nb.add(\"cheese\", 4.0)\nb.add(\"bread\", 2.5)\nb.remove(\"bread\")\nb.add(\"wine\", 9.0)\nprint(f\"{b.count()} items, total {b.total()}\")\nb.remove(\"apple\")\nprint(f\"{b.count()} items, total {b.total()}\")\n",
+      "solution": "class Basket:\n    def __init__(self):\n        self.lines = []\n\n    def add(self, item, price, qty=1):\n        self.lines.append((item, price, qty))\n\n    def remove(self, item):\n        self.lines = [line for line in self.lines if line[0] != item]\n\n    def total(self):\n        return sum(price * qty for item, price, qty in self.lines)\n\n    def count(self):\n        return sum(qty for item, price, qty in self.lines)\n\nb = Basket()\nb.add(\"apple\", 0.5, 3)\nb.add(\"cheese\", 4.0)\nb.add(\"bread\", 2.5)\nb.remove(\"bread\")\nb.add(\"wine\", 9.0)\nprint(f\"{b.count()} items, total {b.total()}\")\nb.remove(\"apple\")\nprint(f\"{b.count()} items, total {b.total()}\")\n",
+      "expectedOutput": "5 items, total 14.5\n2 items, total 13.0",
+      "hints": [
+        "Store a list of (item, price, qty) tuples, created in __init__.",
+        "remove can rebuild the list with a comprehension.",
+        "total and count use sum over the lines."
+      ],
+      "tests": "x = Basket()\nx.add(\"pen\", 2.0, 2)\nassert x.total() == 4.0 and x.count() == 2, \"total multiplies price by quantity; count adds quantities.\"\nassert Basket().count() == 0, \"Each basket starts empty.\"\n"
+    }
+  ]
 }

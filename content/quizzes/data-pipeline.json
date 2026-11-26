@@ -2,214 +2,180 @@
   "lessonId": "data-pipeline",
   "questions": [
     {
-      "q": "In data engineering, what does the acronym ETL stand for?",
+      "id": "data-pipeline-q1",
+      "q": "In an extract, transform, load pipeline, what does the transform stage do?",
       "options": [
-        "Extract, Transform, Load",
-        "Execute, Test, Log",
-        "Evaluate, Transfer, Locate",
-        "Encrypt, Terminate, Launch"
-      ],
-      "answer": 0,
-      "explain": "ETL stands for Extract (fetch raw data), Transform (clean and normalize), and Load (save structured output).",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "data-pipeline-q1"
-    },
-    {
-      "q": "What does this print?<pre>raw = [\" 10 \", \"20\", \"  30  \"]\nclean = [int(x.strip()) for x in raw]\nprint(sum(clean))</pre>",
-      "options": [
-        "102030",
-        "60",
-        "30",
-        "Error"
+        "Reads the raw input from a file or service",
+        "Changes valid records into the shape the output needs",
+        "Writes the final results",
+        "Deletes the input file"
       ],
       "answer": 1,
-      "explain": "Strips and casts to integers [10, 20, 30]. Their sum is 60.",
+      "explain": "Extract reads, transform reshapes and converts, load writes.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "data-pipeline-q2"
+      "kind": "concept"
     },
     {
-      "q": "What is the benefit of filtering invalid or corrupted records early in a data pipeline?",
+      "id": "data-pipeline-q2",
+      "q": "Which line reads CSV rows as dictionaries keyed by the header?",
       "options": [
-        "Slows down execution",
-        "Uses more CPU",
-        "Prevents crashes and bad calculations downstream",
-        "Duplicates rows"
+        "csv.reader(f, header=True)",
+        "csv.load(f)",
+        "csv.DictReader(f)",
+        "dict(csv.reader(f))"
       ],
       "answer": 2,
-      "explain": "Early validation ensures subsequent transformations only operate on clean, conforming records.",
+      "explain": "csv.DictReader uses the first line as the keys for every row.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "data-pipeline-q3"
+      "kind": "syntax"
     },
     {
-      "q": "What does this print?<pre>records = [{\"val\": 5}, {\"val\": None}, {\"val\": 15}]\nvalid = [r[\"val\"] for r in records if r[\"val\"] is not None]\nprint(len(valid))</pre>",
+      "id": "data-pipeline-q3",
+      "q": "True or false: every value csv.DictReader gives you is a str, even in a column of numbers.",
+      "answer": true,
+      "explain": "CSV has no types, so numbers arrive as text and must be converted.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "data-pipeline-q4",
+      "q": "What does this print?<pre>def stage(items):\n    for x in items:\n        yield x + 1\n\nprint(list(stage([1, 2, 3])))</pre>",
       "options": [
-        "3",
-        "0",
-        "1",
-        "2"
+        "6",
+        "[1, 2, 3]",
+        "None",
+        "[2, 3, 4]"
       ],
       "answer": 3,
-      "explain": "The filter drops the record with None, leaving 2 valid entries.",
+      "explain": "The stage adds one to each item, and list() collects the results.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "data-pipeline-q4"
+      "kind": "predict-output"
     },
     {
-      "q": "Why use generator pipelines (generator expressions) over lists for multi-step processing of huge files?",
+      "id": "data-pipeline-q5",
+      "q": "What does this print?<pre>rows = ['4', 'x', '6']\ngood = [int(r) for r in rows if r.isdigit()]\nprint(good, len(rows) - len(good))</pre>",
       "options": [
-        "They stream one item at a time through the pipeline, requiring minimal memory",
-        "They automatically parallelize across GPUs",
-        "They write directly to disk",
-        "They bypass Python security"
+        "[4, 6] 1",
+        "[4, 6] 0",
+        "['4', '6'] 1",
+        "ValueError: invalid literal for int() with base 10: 'x'"
       ],
       "answer": 0,
-      "explain": "Chained generators stream records lazily, avoiding holding massive datasets in memory at once.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "data-pipeline-q5"
+      "explain": "The filter skips x before int() runs, so two values are kept and one is rejected.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>lines = [\"user1,SUCCESS\", \"user2,FAIL\", \"user3,SUCCESS\"]\nsuccesses = sum(1 for line in lines if \"SUCCESS\" in line)\nprint(successes)</pre>",
+      "id": "data-pipeline-q6",
+      "q": "This should print 3 and then 7, but it prints 3 and then 0. Which line should change?<pre>rows = (int(x) for x in ['3', '4'])\nprint(len(list(rows)) + 1)\nprint(sum(rows))</pre>",
       "options": [
-        "1",
-        "2",
-        "3",
-        "None"
+        "rows = (int(x) for x in ['3', '4'])",
+        "print(len(list(rows)) + 1)",
+        "print(sum(rows))",
+        "There is no bug"
+      ],
+      "answer": 0,
+      "explain": "rows is a generator, used up by list(). Build a list with square brackets so both lines see the values.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "data-pipeline-q7",
+      "q": "What does this print?<pre>def read():\n    for n in [1, 2, 3]:\n        print('read', n, end=' ')\n        yield n\n\nfirst = next(read())\nprint('first', first)</pre>",
+      "options": [
+        "read 1 read 2 read 3 first 1",
+        "read 1 first 1",
+        "first 1",
+        "read 1"
       ],
       "answer": 1,
-      "explain": "There are 2 lines containing 'SUCCESS'.",
+      "explain": "next() runs the generator only up to its first yield, so only one read happens.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "data-pipeline-q6"
+      "kind": "predict-output"
     },
     {
-      "q": "Which line has a bug when calculating average score from list scores if scores may be empty?",
+      "id": "data-pipeline-q8",
+      "q": "Which are good reasons to collect rejected rows instead of raising on the first bad one? Choose all that apply.",
       "options": [
-        "avg = sum(scores) / len(scores) if scores else 0.0",
-        "avg = 0.0 if not scores else sum(scores) / len(scores)",
-        "avg = sum(scores) / len(scores)",
-        "avg = sum(scores) / max(len(scores), 1)"
+        "One bad row does not stop thousands of good ones",
+        "The rejects can be reported and fixed at the source",
+        "It turns invalid data into valid data",
+        "The counts can show that read equals loaded plus rejected"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "Rejecting keeps the good rows and gives a fix list; it does not repair the bad data.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "data-pipeline-q9",
+      "q": "Fill the blank so the program prints ['b', 'a'].",
+      "code": "seen = set()\nout = []\nfor key in ['b', 'a', 'b']:\n    if key ____ seen:\n        continue\n    seen.add(key)\n    out.append(key)\nprint(out)",
+      "answer": [
+        "in"
+      ],
+      "output": "['b', 'a']",
+      "explain": "Keys already in seen are skipped, so the second b is dropped.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "data-pipeline-q10",
+      "q": "Why do generator stages suit very large input files?",
+      "options": [
+        "They sort the records for you",
+        "They run on several CPU cores automatically",
+        "They handle one record at a time, so memory use stays small",
+        "They make the file smaller on disk"
       ],
       "answer": 2,
-      "explain": "Dividing by len(scores) without checking raises ZeroDivisionError when scores is empty.",
+      "explain": "Each record flows through the chain and is gone before the next one is read.",
       "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "data-pipeline-q7"
-    },
-    {
-      "q": "What does this print?<pre>data = [\"apple\", \"banana\", \"apricot\"]\nby_letter = {}\nfor word in data:\n    by_letter.setdefault(word[0], []).append(word)\nprint(len(by_letter[\"a\"]))</pre>",
-      "options": [
-        "1",
-        "0",
-        "3",
-        "2"
-      ],
-      "answer": 3,
-      "explain": "Words starting with 'a' are 'apple' and 'apricot' (2 words).",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "data-pipeline-q8"
-    },
-    {
-      "q": "Which tool in standard library itertools helps chunk large streams into smaller batches?",
-      "options": [
-        "itertools.batched",
-        "itertools.chunk",
-        "itertools.split",
-        "itertools.group"
-      ],
-      "answer": 0,
-      "explain": "itertools.batched (introduced in Python 3.12) cleanly divides an iterable into fixed-size batches.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "data-pipeline-q9"
-    },
-    {
-      "q": "What does this print?<pre>rows = [(\"A\", 10), (\"B\", 20), (\"A\", 30)]\ntotals = {}\nfor cat, val in rows:\n    totals[cat] = totals.get(cat, 0) + val\nprint(totals[\"A\"])</pre>",
-      "options": [
-        "10",
-        "40",
-        "30",
-        "20"
-      ],
-      "answer": 1,
-      "explain": "Category 'A' accumulates 10 + 30 = 40.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "data-pipeline-q10"
+      "kind": "concept"
     },
     {
       "id": "data-pipeline-q11",
-      "q": "What is the purpose of a Dead-Letter Queue (DLQ) in an enterprise data pipeline?",
-      "options": [
-        "To delete expired files permanently",
-        "To quarantine corrupted or unparseable records for audit and retry without crashing the pipeline",
-        "To compress old records",
-        "To encrypt database passwords"
+      "q": "Put the lines in order so the program prints 9.",
+      "lines": [
+        "def evens(items):",
+        "    for n in items:",
+        "        if n % 2 == 0:",
+        "            yield n",
+        "print(sum(evens(range(5))) + 3)"
       ],
-      "answer": 1,
-      "explain": "A DLQ isolates malformed records, allowing the rest of the batch to complete while capturing errors for diagnosis.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "9",
+      "explain": "The generator must be defined before it is used; it yields 0, 2 and 4, which sum to 6, plus 3.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "data-pipeline-q12",
-      "q": "How can you sort a list of dictionary records in descending order by key 'revenue' using sorted()?",
-      "options": [
-        "sorted(records, key='revenue', reverse=True)",
-        "sorted(records, key=lambda r: r['revenue'], reverse=True)",
-        "records.sort(by='revenue', desc=True)",
-        "sorted(records, reverse=True)"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(list(map(str.strip, [' a ', 'b '])))",
+          "output": "['a', 'b']"
+        },
+        {
+          "code": "print(float('2.50') + 1)",
+          "output": "3.5"
+        },
+        {
+          "code": "print(sorted({'b': 2, 'a': 1}.items()))",
+          "output": "[('a', 1), ('b', 2)]"
+        },
+        {
+          "code": "print('north,12'.split(','))",
+          "output": "['north', '12']"
+        }
       ],
-      "answer": 1,
-      "explain": "sorted() accepts key=lambda r: r['revenue'] to extract the sort metric and reverse=True for descending order.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "data-pipeline-q13",
-      "q": "What occurs if you attempt to call sum(gen) twice on the same generator expression 'gen'?",
-      "options": [
-        "Both sum calls return the identical total",
-        "The second sum(gen) evaluates to 0 because the generator is exhausted",
-        "Python raises a GeneratorExhaustedError",
-        "The generator resets automatically"
-      ],
-      "answer": 1,
-      "explain": "Generators are single-use iterators; after being exhausted by the first sum(), the second sum() yields 0.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "data-pipeline-q14",
-      "q": "Why is dict.get(key, 0) commonly used during stream aggregation?",
-      "options": [
-        "It ensures keys are stored as integers",
-        "It retrieves the existing value or provides 0 as a default if the key does not exist yet",
-        "It sorts dictionary entries",
-        "It prevents keys from being deleted"
-      ],
-      "answer": 1,
-      "explain": "dict.get(key, default) avoids KeyError exceptions by returning default (0) when a key is first seen.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "data-pipeline-q15",
-      "q": "What does it mean for a data pipeline operation to be 'idempotent'?",
-      "options": [
-        "It executes in under one second",
-        "Running the operation multiple times with the same input produces the exact same state without unintended duplicates",
-        "It only processes JSON files",
-        "It requires no CPU resources"
-      ],
-      "answer": 1,
-      "explain": "Idempotency means re-running an operation produces identical results without unwanted side effects or duplicated data.",
+      "explain": "strip cleans each value; float turns text into a number; sorted items give key and value pairs in key order; split breaks a CSV line into strings.",
       "difficulty": "hard",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

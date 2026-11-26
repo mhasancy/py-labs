@@ -2,214 +2,179 @@
   "lessonId": "datetime-dates",
   "questions": [
     {
-      "q": "Which standard library module handles dates, times, and intervals in Python?",
+      "id": "datetime-dates-q1",
+      "q": "What does subtracting one date from another give?",
       "options": [
-        "time",
-        "calendar",
-        "datetime",
-        "dateutil"
+        "A new date",
+        "A string",
+        "A number of months",
+        "A timedelta"
       ],
-      "answer": 2,
-      "explain": "The 'datetime' module provides date, time, datetime, and timedelta classes.",
+      "answer": 3,
+      "explain": "The difference between two dates is a length of time, a timedelta; its .days gives the count.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "datetime-dates-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>from datetime import date\nd = date(2026, 9, 14)\nprint(d.year)</pre>",
+      "id": "datetime-dates-q2",
+      "q": "What does this print?<pre>from datetime import date, timedelta\nprint(date(2024, 12, 30) + timedelta(days=3))</pre>",
       "options": [
-        "2026",
-        "9",
-        "14",
-        "date"
+        "2025-01-02",
+        "2024-12-33",
+        "2025-01-03",
+        "2024-01-02"
       ],
       "answer": 0,
-      "explain": "d.year accesses the year component (2026).",
+      "explain": "timedelta handles the year end, so three days after 30 December is 2 January.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "datetime-dates-q2"
+      "kind": "predict-output"
     },
     {
-      "q": "Which class in datetime represents the duration between two dates or times?",
+      "id": "datetime-dates-q3",
+      "q": "True or false: timedelta(months=1) adds one month to a date.",
+      "answer": false,
+      "explain": "timedelta has no months argument, because months have different lengths; it raises TypeError.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "datetime-dates-q4",
+      "q": "Which line creates the date 9 August 2024?",
       "options": [
-        "timespan",
-        "duration",
-        "timedelta",
-        "interval"
+        "date(9, 8, 2024)",
+        "date(2024, 8, 9)",
+        "date('9 August 2024')",
+        "date(year=2024, day=8, month=9)"
+      ],
+      "answer": 1,
+      "explain": "date takes the year, month and day in that order.",
+      "difficulty": "easy",
+      "kind": "syntax"
+    },
+    {
+      "id": "datetime-dates-q5",
+      "q": "What does this print?<pre>from datetime import date\nprint(date(2024, 3, 5).strftime(\"%d/%m/%Y\"))</pre>",
+      "options": [
+        "5/3/2024",
+        "03/05/2024",
+        "05/03/2024",
+        "2024/03/05"
       ],
       "answer": 2,
-      "explain": "timedelta represents the difference between two datetime or date objects.",
+      "explain": "%d and %m pad the day and month to two digits, in the order written.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "datetime-dates-q3"
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>from datetime import date, timedelta\nd = date(2026, 1, 1) + timedelta(days=10)\nprint(d.day)</pre>",
+      "id": "datetime-dates-q6",
+      "q": "What does this print?<pre>from datetime import datetime\nd = datetime.strptime(\"2024-06-01 07:05\", \"%Y-%m-%d %H:%M\")\nprint(d.month, d.minute)</pre>",
       "options": [
+        "06 05",
+        "1 7",
+        "7 6",
+        "6 5"
+      ],
+      "answer": 3,
+      "explain": "strptime gives a datetime whose month is 6 and minute is 5, stored as ints; print shows them without padding.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "datetime-dates-q7",
+      "q": "This prints 2024-30-15 instead of 2024-05-15. Which part is the bug?<pre>from datetime import datetime\nd = datetime(2024, 5, 15, 10, 30)\nprint(d.strftime('%Y-%M-%d'))</pre>",
+      "options": [
+        "datetime(2024, 5, 15, 10, 30)",
+        "%Y",
+        "%M, which is minutes, not the month",
+        "%d"
+      ],
+      "answer": 2,
+      "explain": "%M is the minute (30); the month code is a lower-case %m. Note %d is the day, 15.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "datetime-dates-q8",
+      "q": "Which are good reasons to store dates as ISO 8601 text such as 2024-03-15? Choose all that apply.",
+      "options": [
+        "It is unambiguous about day and month",
+        "It sorts correctly as plain text",
+        "Python reads it with fromisoformat",
+        "It is shorter than every other format"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "ISO dates are clear, sort as text and round-trip easily; they are not always the shortest form.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "datetime-dates-q9",
+      "q": "Fill the blank so the program prints 2024-02-29.",
+      "code": "from datetime import date, timedelta\nprint(date(2024, 3, 1) ____ timedelta(days=1))",
+      "answer": [
+        "-"
+      ],
+      "output": "2024-02-29",
+      "explain": "Subtracting one day from 1 March 2024 lands on the leap day.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "datetime-dates-q10",
+      "q": "What does this print?<pre>from datetime import date\nprint(date(2024, 3, 17).weekday())</pre>",
+      "options": [
+        "6",
         "1",
-        "10",
-        "11",
+        "7",
         "0"
       ],
-      "answer": 2,
-      "explain": "Jan 1 + 10 days is Jan 11. d.day is 11.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "datetime-dates-q4"
-    },
-    {
-      "q": "What does date.today() return?",
-      "options": [
-        "Current UTC timestamp integer",
-        "A date object with the current local date",
-        "A string of current date",
-        "Current time in seconds"
-      ],
-      "answer": 1,
-      "explain": "date.today() returns a date object containing current year, month, and day.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "datetime-dates-q5"
-    },
-    {
-      "q": "What does this print?<pre>from datetime import date\nd1 = date(2026, 1, 10)\nd2 = date(2026, 1, 5)\nprint((d1 - d2).days)</pre>",
-      "options": [
-        "5",
-        "15",
-        "-5",
-        "None"
-      ],
       "answer": 0,
-      "explain": "Subtracting two date objects yields a timedelta. (d1 - d2).days is 5.",
+      "explain": "17 March 2024 was a Sunday, and weekday counts Monday as 0, so Sunday is 6.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "datetime-dates-q6"
-    },
-    {
-      "q": "Which line has a bug when creating a date object?",
-      "options": [
-        "date(2026, 9, 14)",
-        "date(2026, 13, 1)",
-        "date(year=2026, month=5, day=1)",
-        "date.today()"
-      ],
-      "answer": 1,
-      "explain": "Month must be in range 1..12. Month 13 raises ValueError.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "datetime-dates-q7"
-    },
-    {
-      "q": "What does this print?<pre>from datetime import timedelta\nt = timedelta(days=1, hours=2)\nprint(t.total_seconds())</pre>",
-      "options": [
-        "93600.0",
-        "86400.0",
-        "7200.0",
-        "26.0"
-      ],
-      "answer": 0,
-      "explain": "1 day (86400s) + 2 hours (7200s) = 93600.0 seconds.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "datetime-dates-q8"
-    },
-    {
-      "q": "Which method returns the day of the week as an integer (Monday=0, Sunday=6)?",
-      "options": [
-        "d.day_index()",
-        "d.weekday()",
-        "d.week()",
-        "d.day_of_week()"
-      ],
-      "answer": 1,
-      "explain": "d.weekday() returns the day of the week as an integer where Monday is 0 and Sunday is 6.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "datetime-dates-q9"
-    },
-    {
-      "q": "What does this print?<pre>from datetime import date\nd = date(2026, 9, 14)\nprint(d.isoformat())</pre>",
-      "options": [
-        "2026-09-14",
-        "14/09/2026",
-        "2026/09/14",
-        "Sep 14, 2026"
-      ],
-      "answer": 0,
-      "explain": "d.isoformat() outputs the date in standard ISO 8601 'YYYY-MM-DD' format.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "datetime-dates-q10"
+      "kind": "predict-output"
     },
     {
       "id": "datetime-dates-q11",
-      "q": "What distinguishes a 'naive' datetime object from an 'aware' datetime object in Python?",
-      "options": [
-        "Naive objects cannot be subtracted from one another",
-        "An aware datetime possesses timezone information (tzinfo is not None); a naive datetime does not and assumes local system context",
-        "Naive datetimes only support dates before the year 2000",
-        "Aware datetimes are mutable"
+      "q": "Put the lines in order so the program prints 2024-03-06.",
+      "lines": [
+        "from datetime import date, timedelta",
+        "start = date.fromisoformat(\"2024-02-25\")",
+        "end = start + timedelta(days=10)",
+        "print(end.isoformat())"
       ],
-      "answer": 1,
-      "explain": "Aware datetime objects carry timezone offsets (tzinfo), making them unambiguous across geographical regions, whereas naive objects lack timezone metadata.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "2024-03-06",
+      "explain": "The import comes first, the start date must exist before ten days are added to it, and the result is printed last; the leap day is counted automatically.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "datetime-dates-q12",
-      "q": "What is the return type and value of timedelta(days=2, hours=12).total_seconds()?",
-      "options": [
-        "An integer: 60",
-        "A float representing the total duration in seconds: 216000.0",
-        "A string: '2.5 days'",
-        "An integer: 36"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "from datetime import date\nprint(date(2023, 3, 1) - date(2023, 2, 1))",
+          "output": "28 days, 0:00:00"
+        },
+        {
+          "code": "from datetime import date\nprint(date(2024, 3, 1) - date(2024, 2, 1))",
+          "output": "29 days, 0:00:00"
+        },
+        {
+          "code": "from datetime import timedelta\nprint(timedelta(hours=36).days)",
+          "output": "1"
+        },
+        {
+          "code": "from datetime import datetime\nprint(datetime(2024, 1, 1, 9).strftime(\"%I %p\"))",
+          "output": "09 AM"
+        }
       ],
-      "answer": 1,
-      "explain": "total_seconds() computes the entire elapsed duration expressed in seconds (2*86400 + 12*3600 = 216000.0).",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "datetime-dates-q13",
-      "q": "Which standard library constant is the recommended representation for UTC timezone in modern Python?",
-      "options": [
-        "datetime.timezone.utc",
-        "datetime.UTC_ZONE",
-        "time.GMT",
-        "datetime.DEFAULT_TZ"
-      ],
-      "answer": 0,
-      "explain": "datetime.timezone.utc (or datetime.UTC in Python 3.11+) is the canonical standard representation for UTC.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "datetime-dates-q14",
-      "q": "How do date.weekday() and date.isoweekday() differ for Monday?",
-      "options": [
-        "weekday() returns 1; isoweekday() returns 0",
-        "weekday() returns 0; isoweekday() returns 1",
-        "Both return 0",
-        "Both return 1"
-      ],
-      "answer": 1,
-      "explain": "Python's standard weekday() indexes Monday as 0 (Sunday=6); ISO 8601 isoweekday() indexes Monday as 1 (Sunday=7).",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "datetime-dates-q15",
-      "q": "What does this code print?<pre>from datetime import date, timedelta\nd = date(2026, 3, 1) - timedelta(days=1)\nprint(d.day)</pre>",
-      "options": [
-        "29",
-        "28",
-        "31",
-        "30"
-      ],
-      "answer": 1,
-      "explain": "2026 is not a leap year (2026 is not divisible by 4), so February has 28 days. March 1 minus 1 day is February 28.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "February has 28 days in 2023 and 29 in 2024, 36 hours is one whole day plus 12 hours, and %I %p shows a 12-hour clock with AM or PM.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

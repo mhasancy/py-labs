@@ -272,21 +272,21 @@ export function DocsClient() {
                   <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
                     <div className="rounded-lg border border-success-border bg-success-subtle p-2">
                       <span className="block font-bold text-success-text">+2 XP</span>
-                      <span className="text-3xs text-muted-foreground">Correct</span>
-                    </div>
-                    <div className="rounded-lg border border-danger-border bg-danger-subtle p-2">
-                      <span className="block font-bold text-danger-text">-2 XP</span>
-                      <span className="text-3xs text-muted-foreground">Incorrect</span>
+                      <span className="text-3xs text-muted-foreground">Per correct (best score)</span>
                     </div>
                     <div className="rounded-lg border border-primary-border bg-primary-subtle p-2">
-                      <span className="block font-bold text-primary-text">+10 XP</span>
-                      <span className="text-3xs text-muted-foreground">Perfect Bonus</span>
+                      <span className="block font-bold text-primary-text">+6 XP</span>
+                      <span className="text-3xs text-muted-foreground">Perfect bonus, once</span>
+                    </div>
+                    <div className="rounded-lg border border-border-subtle bg-muted p-2">
+                      <span className="block font-bold text-foreground">0 XP</span>
+                      <span className="text-3xs text-muted-foreground">No penalties</span>
                     </div>
                   </div>
                 </div>
 
                 <p className="text-2xs text-muted-foreground bg-muted rounded-lg p-2.5 border border-border-subtle">
-                  <strong className="text-foreground">First attempt only:</strong> XP is awarded once, on your first completed attempt at each quiz or exam. Retakes are for practice.
+                  <strong className="text-foreground">Retakes count:</strong> a retake earns only the improvement over your previous best score, so studying and trying again is always worth it.
                 </p>
 
               </div>
@@ -315,7 +315,7 @@ export function DocsClient() {
                   </div>
                   <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
                     <span className="text-3xs uppercase font-bold tracking-wider text-muted-foreground block">Completion Award</span>
-                    <span className="font-bold text-success-text">+50 XP Award</span>
+                    <span className="font-bold text-success-text">+150 XP Award</span>
                   </div>
                 </div>
 
@@ -451,46 +451,14 @@ export function DocsClient() {
                       <p className="text-2xs text-muted-foreground">Graded practice problems across all curriculum modules</p>
                     </div>
                   </div>
-                  <Badge tone="primary" className="text-xs font-semibold px-2 py-0.5">
-                    5 to 20 XP
+                  <Badge tone="neutral" className="text-xs font-semibold px-2 py-0.5">
+                    Practice, 0 XP
                   </Badge>
                 </div>
 
-                <div className="space-y-1.5">
-                  <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider block">XP Award by Difficulty</span>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                    <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
-                      <span className="text-3xs text-muted-foreground block">Easy</span>
-                      <span className="font-bold text-success-text">+5 XP</span>
-                    </div>
-                    <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
-                      <span className="text-3xs text-muted-foreground block">Medium</span>
-                      <span className="font-bold text-success-text">+10 XP</span>
-                    </div>
-                    <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
-                      <span className="text-3xs text-muted-foreground block">Hard</span>
-                      <span className="font-bold text-success-text">+15 XP</span>
-                    </div>
-                    <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
-                      <span className="text-3xs text-muted-foreground block">Very Hard</span>
-                      <span className="font-bold text-success-text">+20 XP</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-2 text-xs">
-                  <div className="flex items-start gap-2.5 rounded-lg border border-warning-border bg-warning-subtle p-2.5 text-muted-foreground">
-                    <span className="font-bold text-warning-text shrink-0 inline-flex items-center gap-1.5">
-                      <Lightbulb size={14} className="shrink-0" />
-                      Hint Penalty:
-                    </span>
-                    <span>Each revealed hint deducts <strong>10% of base XP</strong> (minimum 1 XP). XP never drops below 0.</span>
-                  </div>
-                  <div className="flex items-start gap-2.5 rounded-lg border border-border-subtle bg-muted p-2.5 text-muted-foreground">
-                    <span className="font-bold text-foreground shrink-0">🚫 Solution Reveal:</span>
-                    <span>Opening the full solution instantly zeroes out XP (<strong>0 XP</strong>) to preserve academic integrity.</span>
-                  </div>
-                </div>
+                <p className="rounded-lg border border-border-subtle bg-muted p-2.5 text-xs text-muted-foreground">
+                  Practice earns no XP: output produced in your browser never proves mastery. Solved challenges count toward Lab progress, badges and streaks, and hints or a revealed solution never cost you anything.
+                </p>
               </div>
 
               {/* 2-Column Row for Worked Examples & Active Recall Cards */}
@@ -507,8 +475,8 @@ export function DocsClient() {
                         <p className="text-2xs text-muted-foreground">Interactive lesson demonstrations</p>
                       </div>
                     </div>
-                    <Badge tone="good" className="text-xs font-semibold px-2 py-0.5">
-                      +1 XP Each
+                    <Badge tone="neutral" className="text-xs font-semibold px-2 py-0.5">
+                      Practice
                     </Badge>
                   </div>
 
@@ -517,9 +485,9 @@ export function DocsClient() {
                       Every lesson provides a runnable worked example demonstrating key concepts in action.
                     </p>
                     <div className="rounded-lg border border-success-border bg-success-subtle p-2.5 space-y-1 text-foreground">
-                      <span className="font-semibold text-xs block text-success-text">How to Claim XP:</span>
+                      <span className="font-semibold text-xs block text-success-text">Try it:</span>
                       <p className="text-2xs text-muted-foreground leading-relaxed">
-                        Modify the starter code with your own changes and run it in the browser to produce valid fresh output.
+                        Change the starter code and run it to see what happens. Examples are for exploring and earn no XP.
                       </p>
                     </div>
                   </div>
@@ -565,11 +533,11 @@ export function DocsClient() {
         icon: Trophy,
         badge: "Gamification",
         description:
-          "Earn XP across lessons, exercises, quizzes, and exploration. View full mechanics on the XP Tracker.",
+          "Earn XP from completed lessons and verified quiz and exam results. View the full table on the XP Tracker.",
         content: (
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
-              PyLabs features an intuitive, transparent XP reward system where every educational milestone is verified. Review complete mechanics on the{" "}
+              XP rewards verified learning only: server-graded quizzes and exams, plus a small step for each completed lesson. There are no penalties. See the full table on the{" "}
               <Link href="/xp" className="text-primary-text hover:underline font-semibold">
                 XP System &amp; Tracker page
               </Link>
@@ -580,14 +548,14 @@ export function DocsClient() {
               <div className="rounded-xl border border-border bg-muted p-3.5 space-y-2">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                   <span className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Clock size={14} className="text-primary-text" /> Lessons &amp; Projects
+                    <Clock size={14} className="text-primary-text" /> Lessons
                   </span>
                   <Badge tone="neutral" className="text-3xs">Completion</Badge>
                 </div>
                 <div className="space-y-1.5 text-muted-foreground">
                   <div className="flex justify-between items-center">
-                    <span>Lesson Completion:</span>
-                    <span className="font-semibold text-success-text tabular-nums">+5 XP (+10 for projects)</span>
+                    <span>Lesson completed:</span>
+                    <span className="font-semibold text-success-text tabular-nums">+5 XP, once</span>
                   </div>
                 </div>
               </div>
@@ -595,22 +563,26 @@ export function DocsClient() {
               <div className="rounded-xl border border-border bg-muted p-3.5 space-y-2">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                   <span className="font-semibold text-foreground flex items-center gap-1.5">
-                    <HelpCircle size={14} className="text-highlight-text" /> Quizzes &amp; Final Exam
+                    <HelpCircle size={14} className="text-highlight-text" /> Quizzes &amp; Exams
                   </span>
                   <Badge tone="neutral" className="text-3xs">Assessments</Badge>
                 </div>
                 <div className="space-y-1.5 text-muted-foreground">
                   <div className="flex justify-between items-center">
-                    <span>Improved Answer (beats your best):</span>
-                    <span className="font-semibold text-success-text tabular-nums">+5 XP</span>
+                    <span>Lesson quiz, per correct (best score):</span>
+                    <span className="font-semibold text-success-text tabular-nums">+2 XP</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>First 100% at Each Quiz:</span>
-                    <span className="font-semibold text-success-text tabular-nums">+15 XP</span>
+                    <span>Perfect lesson quiz:</span>
+                    <span className="font-semibold text-success-text tabular-nums">+6 XP, once</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>Wrong Answers / Retakes:</span>
-                    <span className="font-semibold tabular-nums text-muted-foreground">0 XP</span>
+                    <span>Module exam pass (80%+) / perfect:</span>
+                    <span className="font-semibold text-success-text tabular-nums">+40 / +20 XP, once</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span>Course final pass (80%+):</span>
+                    <span className="font-semibold text-success-text tabular-nums">+150 XP, once</span>
                   </div>
                 </div>
               </div>
@@ -624,16 +596,12 @@ export function DocsClient() {
                 </div>
                 <div className="space-y-1.5 text-muted-foreground">
                   <div className="flex justify-between items-center">
-                    <span>Practice Challenges (Easy–V.Hard):</span>
-                    <span className="font-semibold text-success-text tabular-nums">5 to 20 XP</span>
+                    <span>Lab tasks and practice:</span>
+                    <span className="font-semibold text-muted-foreground tabular-nums">0 XP</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>Worked Example Modified:</span>
-                    <span className="font-semibold text-success-text tabular-nums">+1 XP</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span>Hint Penalty:</span>
-                    <span className="font-semibold text-danger-text tabular-nums">-10% base XP</span>
+                    <span>Worked examples:</span>
+                    <span className="font-semibold text-muted-foreground tabular-nums">0 XP</span>
                   </div>
                 </div>
               </div>
@@ -641,22 +609,18 @@ export function DocsClient() {
               <div className="rounded-xl border border-border bg-muted p-3.5 space-y-2">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                   <span className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Trophy size={14} className="text-warning-text" /> Identity &amp; Discovery
+                    <Trophy size={14} className="text-warning-text" /> Account &amp; Discovery
                   </span>
-                  <Badge tone="neutral" className="text-3xs">One-Time</Badge>
+                  <Badge tone="neutral" className="text-3xs">Badges</Badge>
                 </div>
                 <div className="space-y-1.5 text-muted-foreground">
                   <div className="flex justify-between items-center">
-                    <span>Security Question Setup:</span>
-                    <span className="font-semibold text-success-text tabular-nums">+10 XP</span>
+                    <span>Recovery setup, names, visits:</span>
+                    <span className="font-semibold text-muted-foreground tabular-nums">0 XP</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>Google Link / Phone Verification:</span>
-                    <span className="font-semibold text-success-text tabular-nums">+10 XP each</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span>Real Name Added / Removed:</span>
-                    <span className="font-semibold tabular-nums text-foreground"><span className="text-success-text">+20</span> / <span className="text-danger-text">-20 XP</span></span>
+                    <span>Streaks and achievements:</span>
+                    <span className="font-semibold text-muted-foreground tabular-nums">Badges</span>
                   </div>
                 </div>
               </div>
@@ -700,7 +664,7 @@ export function DocsClient() {
                     <ShieldCheck size={16} className="text-primary-text" />
                     Security Questions
                   </h4>
-                  <Badge tone="good" className="text-3xs">+10 XP</Badge>
+                  <Badge tone="neutral" className="text-3xs">Recovery</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Choose 3 security prompts and configure secret answers. Answers are securely hashed, enabling self-service password reset if you forget credentials.
@@ -713,7 +677,7 @@ export function DocsClient() {
                     <Smartphone size={16} className="text-primary-text" />
                     Verified Mobile Phone
                   </h4>
-                  <Badge tone="good" className="text-3xs">+10 XP</Badge>
+                  <Badge tone="neutral" className="text-3xs">Recovery</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Attach an SMS-verified phone number to your account to receive one-time SMS passcodes for instantaneous password recovery.
@@ -726,7 +690,7 @@ export function DocsClient() {
                     <CheckCircle2 size={16} className="text-success-text" />
                     Google Account Link
                   </h4>
-                  <Badge tone="good" className="text-3xs">+10 XP</Badge>
+                  <Badge tone="neutral" className="text-3xs">Recovery</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Link your Google identity for 1-click sign-in convenience and instant account recovery without remembering separate passwords.

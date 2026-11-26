@@ -406,9 +406,6 @@ export default async function AccountPage({
                       <ShieldQuestion size={15} />
                     </span>
                     Private Security Questions
-                    <span className="rounded-full border border-primary-border bg-primary-subtle px-2 py-0.5 text-3xs font-semibold text-primary-text">
-                      +10 XP
-                    </span>
                   </h4>
                   {securityQuestions.length >= 2 ? (
                     <span className="rounded-md bg-success-subtle px-2 py-0.5 text-2xs font-semibold text-success-text">
@@ -422,8 +419,8 @@ export default async function AccountPage({
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {securityQuestions.length >= 2
-                    ? "Two private security questions active. Answer them on /forgot to reset (+10 XP earned)."
-                    : "Save answers to two private questions to recover without email/phone (+10 XP on setup)."}
+                    ? "Two private security questions active. Answer them on /forgot to reset."
+                    : "Save answers to two private questions to recover without email/phone."}
                 </p>
                 <SecurityQuestionsForm
                   configuredKeys={securityQuestions.map((q) => q.questionKey)}
@@ -439,9 +436,6 @@ export default async function AccountPage({
                       <GoogleMark size={15} />
                     </span>
                     Google Linking
-                    <span className="rounded-full border border-primary-border bg-primary-subtle px-2 py-0.5 text-3xs font-semibold text-primary-text">
-                      +10 XP
-                    </span>
                   </h4>
                   {googleLinked ? (
                     <span
@@ -458,8 +452,8 @@ export default async function AccountPage({
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {googleLinked
-                    ? "Linked for 1-click “Continue with Google” login (+10 XP earned)."
-                    : "Link your Google account for 1-click login and verified recovery (+10 XP on link)."}
+                    ? "Linked for 1-click “Continue with Google” login."
+                    : "Link your Google account for 1-click login and verified recovery."}
                 </p>
                 {googleEnabled() && !googleLinked ? (
                   <a
@@ -468,7 +462,7 @@ export default async function AccountPage({
                     data-testid="button-link-google"
                   >
                     <GoogleMark size={13} />
-                    Link Google account (+10 XP)
+                    Link Google account
                   </a>
                 ) : null}
               </div>
@@ -481,9 +475,6 @@ export default async function AccountPage({
                       <Smartphone size={15} />
                     </span>
                     SMS Phone Recovery
-                    <span className="rounded-full border border-primary-border bg-primary-subtle px-2 py-0.5 text-3xs font-semibold text-primary-text">
-                      +10 XP
-                    </span>
                   </h4>
                   {verifiedPhone ? (
                     <span className="rounded-md bg-success-subtle px-2 py-0.5 text-2xs font-semibold text-success-text">
@@ -501,11 +492,10 @@ export default async function AccountPage({
                       Codes sent to:{" "}
                       <strong className="font-semibold text-foreground" data-testid="text-phone-masked">
                         {maskPhone(verifiedPhone)}
-                      </strong>{" "}
-                      (+10 XP earned)
+                      </strong>
                     </>
                   ) : (
-                    "Add and verify a recovery phone number (+10 XP on verification)."
+                    "Add and verify a recovery phone number."
                   )}
                 </p>
                 <PhoneForm

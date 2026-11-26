@@ -2,214 +2,181 @@
   "lessonId": "encapsulation-property",
   "questions": [
     {
-      "q": "What naming convention indicates that an attribute is intended as private or internal in Python?",
+      "id": "encapsulation-property-q1",
+      "q": "What does a single leading underscore, as in self._total, mean in Python?",
       "options": [
-        "A single leading underscore (_x)",
-        "A trailing exclamation mark (x!)",
-        "All capital letters (X)",
-        "A dollar sign prefix ($x)"
+        "It is a convention meaning internal: do not use it from outside the class",
+        "Python makes the attribute impossible to read from outside",
+        "The attribute is deleted after __init__",
+        "It makes the attribute a property"
       ],
       "answer": 0,
-      "explain": "A single leading underscore (e.g. _balance) indicates internal implementation details by convention (PEP 8).",
+      "explain": "One underscore is a signal between programmers; Python does not enforce it.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "encapsulation-property-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does the @property decorator do to a method?",
+      "id": "encapsulation-property-q2",
+      "q": "Which decorator makes a method readable as obj.area with no brackets?",
       "options": [
-        "Deletes the method",
-        "Allows the method to be accessed like a simple attribute (without parentheses)",
-        "Encrypts the return value",
-        "Makes the class static"
+        "@attribute",
+        "@property",
+        "@getter",
+        "@staticmethod"
       ],
       "answer": 1,
-      "explain": "@property defines a getter method that callers can access using attribute syntax: obj.attr.",
+      "explain": "@property turns a method into an attribute-like getter.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "encapsulation-property-q2"
+      "kind": "syntax"
     },
     {
-      "q": "What does this print?<pre>class Circle:\n    def __init__(self, r):\n        self._r = r\n    @property\n    def radius(self):\n        return self._r\nc = Circle(5)\nprint(c.radius)</pre>",
+      "id": "encapsulation-property-q3",
+      "q": "True or false: assigning to a property that has no setter raises AttributeError.",
+      "answer": true,
+      "explain": "A getter-only property is read-only by design.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "encapsulation-property-q4",
+      "q": "What does this print?<pre>class R:\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n    @property\n    def area(self):\n        return self.w * self.h\n\nr = R(2, 3)\nr.w = 5\nprint(r.area)</pre>",
       "options": [
         "None",
-        "radius",
-        "5",
-        "Error"
+        "6",
+        "15",
+        "area"
       ],
       "answer": 2,
-      "explain": "c.radius calls the @property getter, returning self._r (5).",
+      "explain": "The property is computed each time it is read, from the current width 5.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "encapsulation-property-q3"
+      "kind": "predict-output"
     },
     {
-      "q": "What happens if a caller tries to set obj.radius = 10 when only a getter @property is defined?",
+      "id": "encapsulation-property-q5",
+      "q": "What does this print?<pre>class A:\n    def __init__(self):\n        self.__x = 1\n\nprint([name for name in vars(A()) if 'x' in name])</pre>",
       "options": [
-        "Succeeds silently",
-        "Returns None",
-        "Creates a new global variable",
-        "Raises AttributeError: property 'radius' has no setter"
+        "[]",
+        "['__x']",
+        "['x']",
+        "['_A__x']"
       ],
       "answer": 3,
-      "explain": "Without a corresponding @radius.setter, attempting to assign to the property raises AttributeError.",
+      "explain": "Name mangling renames __x inside class A to _A__x.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "encapsulation-property-q4"
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>class Account:\n    def __init__(self):\n        self._bal = 100\n    @property\n    def balance(self):\n        return self._bal\n    @balance.setter\n    def balance(self, v):\n        if v >= 0: self._bal = v\na = Account()\na.balance = 250\nprint(a.balance)</pre>",
+      "id": "encapsulation-property-q6",
+      "q": "Reading p.size fails with RecursionError. Which line is the bug?<pre>class Pot:\n    def __init__(self):\n        self._size = 3\n    @property\n    def size(self):\n        return self.size</pre>",
       "options": [
-        "250",
-        "100",
-        "350",
-        "None"
-      ],
-      "answer": 0,
-      "explain": "a.balance = 250 invokes the setter, which updates self._bal to 250.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "encapsulation-property-q5"
-    },
-    {
-      "q": "What name mangling occurs for attributes with double leading underscores (e.g. __secret in class Bank)?",
-      "options": [
-        "The attribute is deleted on runtime",
-        "It is renamed internally to _Bank__secret to prevent accidental name collisions in subclasses",
-        "It is encrypted with SHA-256",
-        "Nothing happens"
-      ],
-      "answer": 1,
-      "explain": "Double leading underscores trigger name mangling, rewriting __secret to _ClassName__secret.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "encapsulation-property-q6"
-    },
-    {
-      "q": "Which line contains a bug when defining a property setter for property 'temp'?",
-      "options": [
-        "@temp.setter\ndef temp(self, val): self._temp = val",
-        "def set_temp(self, val): self._temp = val",
-        "@property.setter\ndef temp(self, val): self._temp = val",
-        "@temp.setter\ndef temp(self, val): if val > 0: self._temp = val"
-      ],
-      "answer": 2,
-      "explain": "The setter decorator must reference the property name: @temp.setter, not @property.setter.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "encapsulation-property-q7"
-    },
-    {
-      "q": "What does this print?<pre>class Temp:\n    def __init__(self, c):\n        self._c = c\n    @property\n    def fahrenheit(self):\n        return self._c * 1.8 + 32\nprint(int(Temp(0).fahrenheit))</pre>",
-      "options": [
-        "0",
-        "212",
-        "100",
-        "32"
+        "    def __init__(self):",
+        "        self._size = 3",
+        "    def size(self):",
+        "        return self.size"
       ],
       "answer": 3,
-      "explain": "0 * 1.8 + 32 = 32.0, converted to int is 32.",
+      "explain": "The getter reads the property itself; it should return self._size.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "encapsulation-property-q8"
+      "kind": "spot-the-bug"
     },
     {
-      "q": "Which decorator defines a deleter for property 'name'?",
+      "id": "encapsulation-property-q7",
+      "q": "What does this print?<pre>class T:\n    def __init__(self, v):\n        self.v = v\n    @property\n    def v(self):\n        return self._v\n    @v.setter\n    def v(self, value):\n        self._v = abs(value)\n\nprint(T(-4).v)</pre>",
       "options": [
-        "@name.deleter",
-        "@delete.name",
-        "@property.del",
-        "@name.destroy"
+        "4",
+        "-4",
+        "None",
+        "AttributeError"
       ],
       "answer": 0,
-      "explain": "@name.deleter is the decorator for property deletion handlers (del obj.name).",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "encapsulation-property-q9"
+      "explain": "__init__ assigns self.v, which runs the setter and stores abs(-4).",
+      "difficulty": "medium",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>class Score:\n    def __init__(self):\n        self._pts = 0\n    @property\n    def points(self):\n        return self._pts\n    @points.setter\n    def points(self, p):\n        self._pts = max(0, p)\ns = Score()\ns.points = -10\nprint(s.points)</pre>",
+      "id": "encapsulation-property-q8",
+      "q": "Which of these suit a property rather than a method? Choose all that apply.",
       "options": [
-        "-10",
-        "0",
-        "10",
-        "None"
+        "full_name built from first and last names",
+        "send_invoice() that emails a customer",
+        "is_overdue computed from a due date",
+        "withdraw(amount)"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explain": "Properties suit cheap facts without arguments or side effects; actions with arguments or effects are methods.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "encapsulation-property-q9",
+      "q": "Fill the blank so the setter is attached to the level property and the program prints 9.",
+      "code": "class Game:\n    @property\n    def level(self):\n        return self._level\n    @level.____\n    def level(self, value):\n        self._level = min(value, 9)\n\ng = Game()\ng.level = 12\nprint(g.level)",
+      "answer": [
+        "setter"
+      ],
+      "output": "9",
+      "explain": "@level.setter registers the second method as the property's setter.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "encapsulation-property-q10",
+      "q": "Why should __init__ assign self.age rather than self._age when age has a validating setter?",
+      "options": [
+        "Because self._age is not allowed in __init__",
+        "So the starting value is checked by the setter too",
+        "To make age read-only",
+        "It makes no difference"
       ],
       "answer": 1,
-      "explain": "max(0, -10) clamps negative points to 0.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "encapsulation-property-q10"
+      "explain": "Going through the property means an object can never start with an invalid value.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "encapsulation-property-q11",
-      "q": "Why is Python's double-underscore name mangling (__attr) not considered a true private security mechanism?",
-      "options": [
-        "It gets erased during garbage collection",
-        "The attribute is merely renamed to _ClassName__attr in the instance namespace and can still be accessed or modified directly",
-        "Subclasses automatically un-mangle the name",
-        "Double underscores are ignored by the compiler in Python 3"
+      "q": "Put the lines in order so the program prints 12.",
+      "lines": [
+        "class Box:",
+        "    @property",
+        "    def dozen(self):",
+        "        return self.n * 12",
+        "box = Box()",
+        "box.n = 1",
+        "print(box.dozen)"
       ],
-      "answer": 1,
-      "explain": "Name mangling exists solely to prevent accidental namespace collisions in inheritance hierarchies, not to enforce security. The attribute is stored as _ClassName__attr and remains accessible.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "12",
+      "explain": "@property sits directly above the method it turns into a getter; the object must exist before n is set, and the property can only be read once n exists.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "encapsulation-property-q12",
-      "q": "Why is it best practice to assign 'self.attribute = value' inside __init__ when a @property setter exists?",
-      "options": [
-        "It runs faster than setting the private attribute directly",
-        "It channels constructor arguments directly through the property setter validation logic, preventing invalid initial state without duplicate code",
-        "Python syntax requires calling the setter in __init__",
-        "It creates a class attribute instead of an instance attribute"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "class A:\n    @property\n    def x(self):\n        return 1\nprint(A().x)",
+          "output": "1"
+        },
+        {
+          "code": "class A:\n    @property\n    def x(self):\n        return 1\ntry:\n    A().x = 2\nexcept AttributeError:\n    print('read-only')",
+          "output": "read-only"
+        },
+        {
+          "code": "class A:\n    def __init__(self):\n        self._x = 3\nprint(A()._x)",
+          "output": "3"
+        },
+        {
+          "code": "class A:\n    def __init__(self):\n        self.__x = 4\ntry:\n    print(A().__x)\nexcept AttributeError:\n    print('mangled')",
+          "output": "mangled"
+        }
       ],
-      "answer": 1,
-      "explain": "Assigning to the property inside __init__ ensures all initialization data undergoes the exact same boundary and type validation enforced during later mutations.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "encapsulation-property-q13",
-      "q": "What happens if code executes 'del obj.data' on an instance where the property 'data' has no defined @data.deleter?",
-      "options": [
-        "Python deletes the underlying private variable automatically",
-        "Python raises an AttributeError: property 'data' of 'ClassName' object has no deleter",
-        "The property evaluates to None thereafter",
-        "It issues a RuntimeWarning and continues"
-      ],
-      "answer": 1,
-      "explain": "Attempting to delete a property that lacks an explicit deleter method raises an AttributeError.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "encapsulation-property-q14",
-      "q": "What built-in function forms the underlying foundation of the @property decorator?",
-      "options": [
-        "property(fget=None, fset=None, fdel=None, doc=None)",
-        "attribute(getter, setter)",
-        "descriptor(get, set)",
-        "bind(fget, fset)"
-      ],
-      "answer": 0,
-      "explain": "The @property syntax is syntactic sugar for the built-in property(fget, fset, fdel, doc) descriptor constructor.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "encapsulation-property-q15",
-      "q": "What does this code print?<pre>class Box:\n    def __init__(self, size):\n        self.size = size\n    @property\n    def size(self):\n        return self._size\n    @size.setter\n    def size(self, val):\n        self._size = max(0, val)\nb = Box(-10)\nprint(b.size)</pre>",
-      "options": [
-        "-10",
-        "0",
-        "None",
-        "ValueError"
-      ],
-      "answer": 1,
-      "explain": "In __init__, self.size = -10 triggers the size setter, which computes max(0, -10) = 0 and assigns it to self._size.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "explain": "A property is read without brackets; a getter-only property refuses assignment; a single underscore is only a convention; the double-underscore name is stored as _A__x.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

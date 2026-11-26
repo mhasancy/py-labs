@@ -8,12 +8,17 @@ import {
   Lock,
   Play,
 } from "lucide-react";
-import { ButtonLink, Card, Badge, PageHeader, Stat } from "@/components/ui";
-import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS, exerciseIdsForModule } from "@/content";
+import Link from "next/link";
+import { ButtonLink, Card, Badge, EmptyState, PageHeader, Stat } from "@/components/ui";
+import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS, exerciseIdsForModule, type LessonMeta } from "@/content";
+import { courseCatalog } from "@/lib/course-catalog";
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
+import { isQuizKind, QUIZ_KIND_INFO, QUIZ_KINDS, type QuizKind } from "@/lib/quiz-kinds";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
+
+const QUIZZES_PATH = "/quizzes";
 
 export const metadata: Metadata = {
   title: "Quizzes & Examinations",
@@ -21,7 +26,15 @@ export const metadata: Metadata = {
     "Practice lesson quizzes, take module exams, and prepare for the final exam.",
 };
 
-export default async function QuizzesPage() {
+/** Questions of one kind in a lesson quiz, or all of them; read from list metadata, never the quiz body. */
+function kindCount(lesson: LessonMeta, kind: QuizKind | undefined): number {
+  return kind ? (lesson.quizKinds[kind] ?? 0) : lesson.quizCount;
+}
+
+export default async function QuizzesPage({ searchParams }: { searchParams: Promise<{ kind?: string | string[] }> }) {
+  const { kind: kindParam } = await searchParams;
+  const kind = isQuizKind(kindParam) ? kindParam : undefined;
+  const kindHref = (value?: QuizKind) => (value ? `${QUIZZES_PATH}?kind=${value}#lesson-quizzes` : `${QUIZZES_PATH}#lesson-quizzes`);
   const user = await currentUser();
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
   const lessonQuizzesTaken = Object.keys(progress.quizzes).filter((key) =>
@@ -178,33 +191,71 @@ export default async function QuizzesPage() {
         </div>
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-4" id="lesson-quizzes" aria-labelledby="lesson-quizzes-heading">
         <div className="flex items-center gap-2">
           <ListChecks size={18} className="text-primary-text" />
           <div>
-            <h2 className="text-xl font-semibold">Lesson quizzes</h2>
+            <h2 id="lesson-quizzes-heading" className="text-xl font-semibold">Lesson quizzes</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              Ten-question practice sets grouped by module.
+              One quiz per lesson, grouped by course and module. Filter by question kind to find the lessons that practise it.
             </p>
           </div>
         </div>
-        <div className="space-y-6">
-          {MODULES.map((courseModule) => (
+        <nav aria-label="Filter by question kind" className="flex flex-wrap gap-2" data-testid="quiz-kind-filter">
+          {[undefined, ...QUIZ_KINDS].map((value) => {
+            const active = value === kind;
+            return (
+              <Link
+                key={value ?? "all"}
+                href={kindHref(value)}
+                aria-current={active ? "page" : undefined}
+                className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${active ? "border-primary-border bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}
+              >
+                {value ? QUIZ_KIND_INFO[value].label : "All kinds"}
+              </Link>
+            );
+          })}
+        </nav>
+        {kind ? <p className="text-sm text-muted-foreground">{QUIZ_KIND_INFO[kind].instruction}</p> : null}
+        {(() => {
+          const shown = courseCatalog(progress)
+            .filter((summary) => summary.availability === "open")
+            .map(({ course, modules }) => ({
+              course,
+              modules: modules
+                .map((courseModule) => ({ courseModule, lessons: courseModule.lessons.filter((lesson) => kindCount(lesson, kind) > 0) }))
+                .filter((item) => item.lessons.length > 0),
+            }))
+            .filter((item) => item.modules.length > 0);
+          if (shown.length === 0) {
+            return (
+              <EmptyState
+                title={kind ? `No ${QUIZ_KIND_INFO[kind].label.toLowerCase()} questions yet` : "No lesson quizzes yet"}
+                body="Lesson quizzes gain every question kind as course content is added."
+              />
+            );
+          }
+          return shown.map(({ course, modules }) => (
+        <section key={course.id} aria-labelledby={`quiz-course-${course.id}`} className="space-y-6">
+          <h3 id={`quiz-course-${course.id}`} className="text-lg font-semibold tracking-tight">
+            {course.name}
+          </h3>
+          {modules.map(({ courseModule, lessons }) => (
             <section
               key={courseModule.id}
               aria-labelledby={`module-${courseModule.id}-quizzes`}
             >
-              <h3
+              <h4
                 id={`module-${courseModule.id}-quizzes`}
-                className="mb-3 flex items-center gap-2 text-lg font-semibold"
+                className="mb-3 flex items-center gap-2 text-md font-semibold"
               >
                 <span className="rounded-md bg-primary-subtle p-1.5 text-primary-text">
                   <BookOpen size={14} />
                 </span>
                 {courseModule.title}
-              </h3>
+              </h4>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-grid">
-                {courseModule.lessons.map((lesson) => {
+                {lessons.map((lesson) => {
                   const best = progress.quizzes[`lesson:${lesson.id}`];
                   const isLessonComplete = Boolean(progress.lessons[lesson.id]?.completed);
                   return (
@@ -221,7 +272,9 @@ export default async function QuizzesPage() {
                             {lesson.title}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            {lesson.quizCount}-question practice quiz
+                            {kind
+                              ? `${kindCount(lesson, kind)} of ${lesson.quizCount} questions: ${QUIZ_KIND_INFO[kind].label.toLowerCase()}`
+                              : `${lesson.quizCount}-question practice quiz, ${Object.keys(lesson.quizKinds).length} ${Object.keys(lesson.quizKinds).length === 1 ? "kind" : "kinds"}`}
                           </p>
                         </div>
                       </div>
@@ -280,7 +333,9 @@ export default async function QuizzesPage() {
               </div>
             </section>
           ))}
-        </div>
+        </section>
+          ));
+        })()}
       </section>
     </div>
   );

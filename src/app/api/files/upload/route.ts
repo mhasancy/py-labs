@@ -2,13 +2,11 @@ import { withApiContext } from "@/lib/api-context";
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/session";
 import { admitAndSaveFile } from "@/lib/storage-accounting";
-import { awardOneTimeReward } from "@/lib/xp/service";
-import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
 const handlePOST = async function POST(request: Request) {
   const response = (
-    body: { ok: boolean; message: string; xpAwarded?: number },
+    body: { ok: boolean; message: string },
     status: number,
   ) =>
     NextResponse.json(body, {
@@ -50,24 +48,7 @@ const handlePOST = async function POST(request: Request) {
     return response({ ok: false, message: admission.message }, admission.status);
   }
 
-  let xpAwarded = 0;
-  try {
-    const reward = await awardOneTimeReward(
-      user.id,
-      ONE_TIME_REWARDS.FIRST_FILE_UPLOAD,
-      5,
-      "First file uploaded",
-    );
-    if (reward.awarded && reward.xpAwarded > 0) {
-      xpAwarded = reward.xpAwarded;
-    }
-  } catch {
-    // Ancillary reward failure must not abort file upload
-  }
-  return response(
-    { ok: true, message: `${admission.name} uploaded.`, ...(xpAwarded > 0 ? { xpAwarded } : {}) },
-    201,
-  );
+  return response({ ok: true, message: `${admission.name} uploaded.` }, 201);
 };
 
 export const POST = withApiContext("/api/files/upload", handlePOST);

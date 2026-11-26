@@ -3,213 +3,180 @@
   "questions": [
     {
       "id": "file-handling-q1",
-      "q": "Which mode adds text to the end of a file?",
+      "q": "What happens to an existing file opened with mode \"w\"?",
       "options": [
-        "'r'",
-        "'w'",
-        "'a'",
-        "'x'"
+        "New text is added at the end",
+        "Python raises FileExistsError",
+        "It is emptied as soon as it opens",
+        "Nothing until close() is called"
       ],
       "answer": 2,
-      "explain": "The a mode appends new text without replacing existing content.",
+      "explain": "Write mode truncates the file the moment it opens, so the old contents are lost before anything is written.",
       "difficulty": "easy",
       "kind": "concept"
     },
     {
       "id": "file-handling-q2",
-      "q": "What does file.read() return?",
-      "options": [
-        "One character",
-        "The whole file as a string",
-        "A dictionary",
-        "Only the first line"
-      ],
-      "answer": 1,
-      "explain": "read() returns all remaining file contents as one string.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "q": "True or false: a with block closes its file automatically when the block ends.",
+      "answer": true,
+      "explain": "with guarantees the file is closed at the end of the block, even if an error happens inside it.",
+      "difficulty": "easy",
+      "kind": "true-false"
     },
     {
       "id": "file-handling-q3",
-      "q": "Why use with open(...) as file?",
+      "q": "What does this print?<pre>with open(\"a.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"hi\")\n    f.write(\"there\")\nwith open(\"a.txt\", encoding=\"utf-8\") as f:\n    print(f.read())</pre>",
       "options": [
-        "It makes files faster",
-        "It closes the file automatically",
-        "It prevents all errors",
-        "It only reads files"
+        "hi there",
+        "hi\nthere",
+        "['hi', 'there']",
+        "hithere"
       ],
-      "answer": 1,
-      "explain": "The with block closes the file when its block finishes.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q4",
-      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q4.txt', 'w', encoding='utf-8') as file:\n    file.write('sun\\nmoon')\n\nwith open('/tmp/pylabs_file_q4.txt', 'r', encoding='utf-8') as file:\n    print(file.read())</pre>",
-      "options": [
-        "sun\nmoon",
-        "sun moon",
-        "moon",
-        "sun\\nmoon"
-      ],
-      "answer": 0,
-      "explain": "write stores the newline in the file, and read returns both lines as one string. print displays that stored newline.",
+      "answer": 3,
+      "explain": "write adds no newline or space, so the two strings end up joined.",
       "difficulty": "easy",
       "kind": "predict-output"
     },
     {
-      "id": "file-handling-q5",
-      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q5.txt', 'w', encoding='utf-8') as file:\n    file.write('A')\nwith open('/tmp/pylabs_file_q5.txt', 'a', encoding='utf-8') as file:\n    file.write('B')\nwith open('/tmp/pylabs_file_q5.txt', 'r', encoding='utf-8') as file:\n    print(file.read())</pre>",
+      "id": "file-handling-q4",
+      "q": "Which line opens data.txt for appending text safely?",
       "options": [
-        "A",
-        "B",
-        "A\nB",
-        "AB"
+        "with open(\"data.txt\", \"a\", encoding=\"utf-8\") as f:",
+        "with open(\"data.txt\", append) as f:",
+        "open \"data.txt\" as f in \"a\":",
+        "with f = open(\"data.txt\", \"a\"):"
       ],
-      "answer": 3,
-      "explain": "Append mode keeps the existing A and adds B at the end, so reading the file returns AB.",
+      "answer": 0,
+      "explain": "open takes the path, the mode string and the encoding, and with ... as names the file object.",
+      "difficulty": "easy",
+      "kind": "syntax"
+    },
+    {
+      "id": "file-handling-q5",
+      "q": "What does this print?<pre>with open(\"n.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"1\\n2\\n3\\n\")\nwith open(\"n.txt\", encoding=\"utf-8\") as f:\n    print(len(f.read().splitlines()))</pre>",
+      "options": [
+        "1",
+        "3",
+        "6",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "splitlines breaks the text at each newline, giving the three lines 1, 2 and 3.",
       "difficulty": "easy",
       "kind": "predict-output"
     },
     {
       "id": "file-handling-q6",
-      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q6.txt', 'w', encoding='utf-8') as file:\n    file.write('one\\ntwo\\nthree\\n')\nwith open('/tmp/pylabs_file_q6.txt', 'r', encoding='utf-8') as file:\n    first = file.readline().strip()\n    rest = file.readlines()\nprint(first)\nprint(len(rest))</pre>",
+      "q": "This should add a line to an existing journal. Which line is the bug?<pre>entry = 'Ran 5 km'\nwith open('journal.txt', 'w', encoding='utf-8') as f:\n    f.write(entry + '\\n')</pre>",
       "options": [
-        "one\n2",
-        "one\n3",
-        "two\n2",
-        "one"
+        "entry = 'Ran 5 km'",
+        "with open('journal.txt', 'w', encoding='utf-8') as f:",
+        "    f.write(entry + '\\n')",
+        "There is no bug"
       ],
-      "answer": 0,
-      "explain": "readline gets the first line. readlines then gets the two lines that remain, so its list has length 2.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "file-handling-q7",
-      "q": "Which line is the bug if this code should add 'New task' without replacing the old text?\nwith open('tasks.txt', 'w', encoding='utf-8') as file:\n    file.write('New task\\n')",
-      "options": [
-        "file.write('New task\\n')",
-        "encoding='utf-8'",
-        "with open('tasks.txt', 'w', encoding='utf-8') as file:",
-        "No line is a bug"
-      ],
-      "answer": 2,
-      "explain": "Write mode replaces existing content. The mode should be 'a' when the program needs to keep old text and add new text.",
+      "answer": 1,
+      "explain": "Mode w empties the journal first. Appending needs mode a.",
       "difficulty": "medium",
       "kind": "spot-the-bug"
     },
     {
-      "id": "file-handling-q8",
-      "q": "Which line correctly reads an existing UTF-8 text file with a with block?",
+      "id": "file-handling-q7",
+      "q": "What does this print?<pre>with open(\"t.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"ab\\ncd\\n\")\nwith open(\"t.txt\", encoding=\"utf-8\") as f:\n    first = f.read()\n    second = f.read()\nprint(len(first), len(second))</pre>",
       "options": [
-        "with open('notes.txt', 'r', encoding='utf-8') as file:",
-        "open with 'notes.txt' as file:",
-        "with file.open('notes.txt'):",
-        "with read('notes.txt') as file:"
+        "6 6",
+        "2 2",
+        "6 0",
+        "0 6"
       ],
-      "answer": 3,
-      "explain": "A with statement uses open(), the filename, a mode, and as to name the file object.",
+      "answer": 2,
+      "explain": "The first read moves the file position to the end, so the second read finds nothing and returns an empty string.",
       "difficulty": "medium",
-      "kind": "syntax"
+      "kind": "predict-output"
+    },
+    {
+      "id": "file-handling-q8",
+      "q": "Which modes create the file when it does not exist? Choose all that apply.",
+      "options": [
+        "\"r\"",
+        "\"w\"",
+        "\"a\"",
+        "\"x\""
+      ],
+      "answer": [
+        1,
+        2,
+        3
+      ],
+      "explain": "Write, append and exclusive create all make a new file; read mode raises FileNotFoundError instead.",
+      "difficulty": "medium",
+      "kind": "multi-select"
     },
     {
       "id": "file-handling-q9",
-      "q": "After calling readline() once, what does readlines() return?",
-      "options": [
-        "The first line again",
-        "Every line as one string",
-        "The remaining lines as a list",
-        "Only the final character"
+      "q": "Fill the blank so each line prints without an extra blank line after it.",
+      "code": "with open(\"c.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"x\\ny\\n\")\nwith open(\"c.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        print(line.____())",
+      "answer": [
+        "strip",
+        "rstrip"
       ],
-      "answer": 2,
-      "explain": "The file position has moved past the first line, so readlines returns the lines that remain in a list.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "output": "x\ny",
+      "explain": "Each line ends with a newline; strip or rstrip removes it so print does not add a second one.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
     },
     {
       "id": "file-handling-q10",
-      "q": "Which mode creates a new file only and avoids overwriting an existing one?",
+      "q": "Why should text files be opened with encoding=\"utf-8\"?",
       "options": [
-        "'r'",
-        "'w'",
-        "'a'",
-        "'x'"
+        "It makes files smaller than any other choice",
+        "It encrypts the file",
+        "It is required for mode w only",
+        "It makes the file read the same on every computer, for every character"
       ],
       "answer": 3,
-      "explain": "The x mode is for creating a new file only. It avoids silently replacing a file that already exists.",
-      "difficulty": "hard",
+      "explain": "Default encodings differ between systems; naming UTF-8 means accented letters and symbols survive on any machine.",
+      "difficulty": "medium",
       "kind": "concept"
     },
     {
       "id": "file-handling-q11",
-      "q": "What exception is raised when trying to open a non-existent file in 'r' mode?",
-      "options": [
-        "FileExistsError",
-        "FileNotFoundError",
-        "PermissionError",
-        "EOFError"
+      "q": "Put the lines in order so the program prints 2.",
+      "lines": [
+        "with open(\"w.txt\", \"w\", encoding=\"utf-8\") as f:",
+        "    f.write(\"one\\ntwo\\n\")",
+        "with open(\"w.txt\", encoding=\"utf-8\") as f:",
+        "    count = len(f.readlines())",
+        "print(count)"
       ],
-      "answer": 1,
-      "explain": "Attempting to open a missing file in read mode ('r') raises a FileNotFoundError.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "output": "2",
+      "explain": "The file must be written before it is read, each body is indented under its with, and count exists only after the second block.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "file-handling-q12",
-      "q": "Why is 'for line in file:' preferred over 'file.readlines()' when processing large files?",
-      "options": [
-        "file.readlines() is deprecated in Python 3",
-        "Iterating directly over file streams lines lazily in O(1) memory without buffering the entire file into a list",
-        "file.readlines() does not preserve newlines",
-        "'for line in file:' automatically parses CSV headers"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "with open(\"m.txt\", \"w\", encoding=\"utf-8\") as f:\n    print(f.write(\"abc\"))",
+          "output": "3"
+        },
+        {
+          "code": "with open(\"m.txt\", \"w\", encoding=\"utf-8\") as f:\n    print(\"hi\", file=f)\nwith open(\"m.txt\", encoding=\"utf-8\") as f:\n    print(repr(f.read()))",
+          "output": "'hi\\n'"
+        },
+        {
+          "code": "with open(\"m.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"a\\nb\\n\")\nwith open(\"m.txt\", encoding=\"utf-8\") as f:\n    print(f.readline().strip())",
+          "output": "a"
+        },
+        {
+          "code": "with open(\"m.txt\", \"w\", encoding=\"utf-8\") as f:\n    pass\nprint(f.closed)",
+          "output": "True"
+        }
       ],
-      "answer": 1,
-      "explain": "Iterating over the file object directly streams one line at a time into memory, preventing Out-Of-Memory errors on massive files.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q13",
-      "q": "What does file.tell() return?",
-      "options": [
-        "The total number of lines in the file",
-        "The current byte position cursor in the file stream",
-        "The file size in megabytes",
-        "The file encoding format"
-      ],
-      "answer": 1,
-      "explain": "file.tell() returns an integer representing the current byte position offset within the open file stream.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q14",
-      "q": "What does file.seek(0) accomplish?",
-      "options": [
-        "Deletes the first line of the file",
-        "Resets the read/write stream cursor back to the beginning (byte 0) of the file",
-        "Closes the file handle",
-        "Flushes buffers to the physical disk"
-      ],
-      "answer": 1,
-      "explain": "file.seek(0) repositions the file pointer back to the start of the file, allowing contents to be read or overwritten from byte 0.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q15",
-      "q": "Why should encoding='utf-8' always be explicitly passed to open() for text files?",
-      "options": [
-        "Python refuses to compile open() without an encoding argument",
-        "It ensures cross-platform consistency and prevents platform-dependent default encodings (e.g. cp1252) from causing decode errors",
-        "It speeds up file writes by 50%",
-        "It enables binary byte reading"
-      ],
-      "answer": 1,
-      "explain": "Without an explicit encoding, Python defaults to the OS-dependent system locale (which varies between Windows, Linux, and macOS), leading to decoding errors.",
+      "explain": "write returns how many characters it wrote, print to a file adds a newline, readline reads only the first line, and the file is closed once the with block ends.",
       "difficulty": "hard",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

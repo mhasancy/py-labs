@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { getModule } from "../../src/content";
 import { QUIZ_COMPLETED_LESSONS } from "../../src/lib/lesson-completion-rules";
 import { FULL_LESSONS } from "../helpers/lessons";
+import { choice } from "../helpers/quiz";
 import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 const PYTHON_TIMEOUT = 180_000;
@@ -22,7 +23,7 @@ async function completeModule(page: Page, moduleId: string): Promise<void> {
     await page.goto(`/quiz/${lesson.id}`);
     await page.getByTestId("button-start-quiz").click();
     for (let index = 0; index < lesson.quiz.length; index++) {
-      await page.getByTestId(`option-${lesson.quiz[index].answer}`).click();
+      await page.getByTestId(`option-${choice(lesson.quiz[index]).answer}`).click();
       if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();
       else await page.getByTestId("button-finish-quiz").click();
     }

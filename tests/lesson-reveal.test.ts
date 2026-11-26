@@ -44,7 +44,8 @@ describe("revealLessonSecret", () => {
   });
 
   it("never reveals a scored lesson-quiz key, even for an authored path", async () => {
-    // content/lessons/assert-defensive.json authors a root `quiz` bank that repeats the scored quiz.
+    // content/lessons/assert-defensive.json used to author a root `quiz` bank that repeated the scored
+    // quiz (dropped in the P10 rewrite); the path must stay refused if any lesson authors one again.
     for (const [lesson, path] of [["assert-defensive", "quiz.0.answer"], [lessonId, "quiz.0.answer"]]) {
       const result = await revealLessonSecret(lesson, [path]);
       expect(result.ok ? result.data.values[path] : null, `${lesson} ${path}`).toBeNull();

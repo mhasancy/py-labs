@@ -2,214 +2,178 @@
   "lessonId": "regex-advanced",
   "questions": [
     {
-      "q": "How do you define a capturing group inside a regular expression?",
+      "id": "regex-advanced-q1",
+      "q": "What does (?:abc) do in a pattern?",
       "options": [
-        "Inside brackets [ ]",
-        "Inside parentheses ( )",
-        "Inside curly braces { }",
-        "Inside angle brackets < >"
+        "Matches abc only at the end",
+        "Makes abc optional",
+        "Groups abc without capturing it",
+        "Captures abc under the name ?"
       ],
-      "answer": 1,
-      "explain": "Parentheses ( ) create capturing groups that isolate specific parts of a match.",
+      "answer": 2,
+      "explain": "(?:...) groups for repetition or alternatives but adds no capture group.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "regex-advanced-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>import re\nm = re.search(r\"(\\w+)@(\\w+)\", \"dev@pylabs\")\nprint(m.group(1))</pre>",
+      "id": "regex-advanced-q2",
+      "q": "Which pattern names a group year that matches four digits?",
       "options": [
-        "dev@pylabs",
-        "dev",
-        "pylabs",
-        "@"
-      ],
-      "answer": 1,
-      "explain": "group(1) references the first capturing group ('dev').",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "regex-advanced-q2"
-    },
-    {
-      "q": "Which regex flag enables case-insensitive matching in Python?",
-      "options": [
-        "re.I or re.IGNORECASE",
-        "re.NOCASE",
-        "re.CASELESS",
-        "re.INSENSITIVE"
-      ],
-      "answer": 0,
-      "explain": "re.IGNORECASE (or shortcut re.I) ignores case distinctions.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "regex-advanced-q3"
-    },
-    {
-      "q": "What does this print?<pre>import re\ntext = \"Cat and CAT\"\nprint(len(re.findall(r\"cat\", text, re.IGNORECASE)))</pre>",
-      "options": [
-        "1",
-        "2",
-        "0",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "Case-insensitive search matches both 'Cat' and 'CAT' (2 matches).",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "regex-advanced-q4"
-    },
-    {
-      "q": "What does the non-capturing group syntax (?:...) do?",
-      "options": [
-        "Groups tokens for repetition without saving them in the capture groups",
-        "Negates the pattern",
-        "Deletes characters",
-        "Marks as optional"
-      ],
-      "answer": 0,
-      "explain": "(?:...) creates a non-capturing group, avoiding group index allocation.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "regex-advanced-q5"
-    },
-    {
-      "q": "What does this print?<pre>import re\ntext = \"Order #1234 on 2026-09-14\"\nprint(re.sub(r\"\\d{4}-\\d{2}-\\d{2}\", \"[DATE]\", text))</pre>",
-      "options": [
-        "Order #1234 on [DATE]",
-        "[DATE]",
-        "Order #1234 on 2026",
-        "None"
-      ],
-      "answer": 0,
-      "explain": "The ISO date string is replaced with '[DATE]', preserving the rest of the text.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "regex-advanced-q6"
-    },
-    {
-      "q": "Which line has a bug when trying to access all capturing groups as a tuple?",
-      "options": [
-        "m.groups()",
-        "m.group()",
-        "m.group(0)",
-        "m.all_groups()"
+        "{year}\\d{4}",
+        "(year:\\d{4})",
+        "(?<year>=\\d{4})",
+        "(?P<year>\\d{4})"
       ],
       "answer": 3,
-      "explain": "Match objects have .groups(), not .all_groups().",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "regex-advanced-q7"
+      "explain": "Named groups are written (?P<name>pattern) in Python.",
+      "difficulty": "easy",
+      "kind": "syntax"
     },
     {
-      "q": "What does this print?<pre>import re\npat = re.compile(r\"^\\w+$\")\nprint(bool(pat.match(\"user_123\")))</pre>",
+      "id": "regex-advanced-q3",
+      "q": "True or false: .*? matches as little text as possible while the rest of the pattern can still match.",
+      "answer": true,
+      "explain": "The ? after * makes the repetition lazy.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "regex-advanced-q4",
+      "q": "What does this print?<pre>import re\nm = re.search(r'(?P<h>\\d+):(?P<m>\\d+)', 'at 9:45')\nprint(m.groupdict())</pre>",
       "options": [
-        "False",
-        "True",
-        "user_123",
-        "None"
+        "{'h': '9', 'm': '45'}",
+        "{'9': '45'}",
+        "('9', '45')",
+        "9:45"
+      ],
+      "answer": 0,
+      "explain": "groupdict maps each group name to its matched text.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "regex-advanced-q5",
+      "q": "What does this print?<pre>import re\nprint(re.findall(r'\\d+(?=%)', '50% of 80 is 40, 10%'))</pre>",
+      "options": [
+        "['50%', '10%']",
+        "['50', '10']",
+        "['50', '80', '40', '10']",
+        "['%', '%']"
       ],
       "answer": 1,
-      "explain": "'user_123' contains only word characters (letters, digits, underscore), returning True.",
+      "explain": "The lookahead requires a % after the digits but does not include it.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "regex-advanced-q6",
+      "q": "This should find words at the start of every line, but it only finds the first. Which line is the bug?<pre>import re\ntext = 'one\\ntwo\\nthree'\nprint(re.findall(r'^\\w', text))</pre>",
+      "options": [
+        "import re",
+        "text = 'one\\ntwo\\nthree'",
+        "print(re.findall(r'^\\w', text))",
+        "There is no bug"
+      ],
+      "answer": 2,
+      "explain": "Without re.MULTILINE as a third argument, ^ only matches at the start of the whole text.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "regex-advanced-q8"
+      "kind": "spot-the-bug"
     },
     {
-      "q": "Which syntax defines a named capturing group in Python regex?",
+      "id": "regex-advanced-q7",
+      "q": "What does this print?<pre>import re\nprint(re.sub(r'(\\w+) (\\w+)', r'\\2 \\1', 'hello world'))</pre>",
       "options": [
-        "(?P<name>pattern)",
-        "(?<name>pattern)",
-        "(:name:pattern)",
-        "(name=pattern)"
+        "\\2 \\1",
+        "hello world",
+        "world hello",
+        "world"
       ],
-      "answer": 0,
-      "explain": "Python uses (?P<name>pattern) for named capturing groups.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "regex-advanced-q9"
+      "answer": 2,
+      "explain": "\\2 and \\1 in the replacement insert the groups in swapped order.",
+      "difficulty": "medium",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>import re\nm = re.search(r\"(?P<year>\\d{4})\", \"2026-09-14\")\nprint(m.group(\"year\"))</pre>",
+      "id": "regex-advanced-q8",
+      "q": "Which flags change what ^, $ or . match? Choose all that apply.",
       "options": [
-        "2026",
-        "09",
-        "14",
-        "year"
+        "re.MULTILINE",
+        "re.DOTALL",
+        "re.VERBOSE",
+        "re.IGNORECASE"
       ],
-      "answer": 0,
-      "explain": "m.group('year') accesses the named group, returning '2026'.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "regex-advanced-q10"
+      "answer": [
+        0,
+        1
+      ],
+      "explain": "MULTILINE changes ^ and $, DOTALL changes the dot; VERBOSE changes how the pattern is written and IGNORECASE changes letter case.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "regex-advanced-q9",
+      "q": "Fill the blank so the user's text is matched literally and the program prints ['a.b'].",
+      "code": "import re\nneedle = 'a.b'\nprint(re.findall(re.____(needle), 'axb a.b'))",
+      "answer": [
+        "escape"
+      ],
+      "output": "['a.b']",
+      "explain": "re.escape adds backslashes so the dot matches only a real dot.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "regex-advanced-q10",
+      "q": "What does a replacement function passed to re.sub receive?",
+      "options": [
+        "The whole text",
+        "Only the group names",
+        "A list of all matches",
+        "Each match object, one call per match"
+      ],
+      "answer": 3,
+      "explain": "re.sub calls the function once per match with its match object and uses the returned string.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "regex-advanced-q11",
-      "q": "What data structure does match.groupdict() return when using named capture groups?",
-      "options": [
-        "A list of tuples",
-        "A dictionary mapping each group name string to its matched substring",
-        "A JSON string",
-        "A namedtuple"
+      "q": "Put the lines in order so the program prints ['is', 'the'].",
+      "lines": [
+        "import re",
+        "REPEAT = re.compile(r'\\b(\\w+) \\1\\b')",
+        "found = REPEAT.findall('this is is the the end')",
+        "print(found)"
       ],
-      "answer": 1,
-      "explain": "match.groupdict() generates a dictionary containing all named capture groups defined via (?P<name>...) and their corresponding matched text.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "output": "['is', 'the']",
+      "explain": "re is imported before compiling, the compiled pattern exists before findall runs, and the result exists before it is printed. The backreference finds each repeated word.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "regex-advanced-q12",
-      "q": "What is the memory advantage of re.finditer() over re.findall() when scanning large files?",
-      "options": [
-        "re.finditer() runs on multiple threads",
-        "re.finditer() returns a lazy iterator of Match objects, yielding one match at a time instead of constructing a full list of all matches in memory upfront",
-        "re.finditer() skips whitespace automatically",
-        "There is no difference in memory"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "import re\nprint(re.findall(r'(?<=#)\\w+', 'tag #red and #blue'))",
+          "output": "['red', 'blue']"
+        },
+        {
+          "code": "import re\nprint(len(list(re.finditer(r'o', 'foo boo'))))",
+          "output": "4"
+        },
+        {
+          "code": "import re\nprint(re.sub(r'\\d', lambda m: str(int(m.group()) + 1), 'a1b8'))",
+          "output": "a2b9"
+        },
+        {
+          "code": "import re\nprint(re.findall(r'(?:ha)+', 'hahaha ha'))",
+          "output": "['hahaha', 'ha']"
+        }
       ],
-      "answer": 1,
-      "explain": "re.finditer() streams matches on demand as an iterator of Match objects, avoiding large list allocations when parsing gigabyte-scale logs.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "regex-advanced-q13",
-      "q": "What argument type can be provided to re.sub() as the replacement parameter besides a string template?",
-      "options": [
-        "A list of strings",
-        "A callable function that accepts a Match object and returns a replacement string",
-        "A compiled regex pattern",
-        "An integer index"
-      ],
-      "answer": 1,
-      "explain": "Passing a function to re.sub(pattern, repl_func, text) invokes repl_func(match) for every match, enabling dynamic programmatic replacements.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "regex-advanced-q14",
-      "q": "What does the re.VERBOSE (re.X) flag allow in regular expression patterns?",
-      "options": [
-        "It enables printing debug logs to stdout",
-        "It allows formatting patterns across multiple lines with whitespace and inline comments (#) that are ignored by the compiler",
-        "It slows down regex execution to trace steps",
-        "It enables fuzzy string matching"
-      ],
-      "answer": 1,
-      "explain": "re.VERBOSE allows formatting complex regexes across multiple lines with comments and whitespace, drastically improving maintainability.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "regex-advanced-q15",
-      "q": "What does this code print?<pre>import re\ntext = '2026-09-17'\nm = re.search(r'(?P<y>\\d{4})-(?P<m>\\d{2})-(?P<d>\\d{2})', text)\nprint(m.group('m'))</pre>",
-      "options": [
-        "2026",
-        "09",
-        "17",
-        "m"
-      ],
-      "answer": 1,
-      "explain": "The named group 'm' matches the 2-digit month string '09'.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "explain": "The lookbehind needs a # before the word; finditer yields four matches; the function adds one to each digit; the non-capturing group lets findall return whole matches.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

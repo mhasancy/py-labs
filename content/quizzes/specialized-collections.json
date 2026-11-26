@@ -2,6 +2,7 @@
   "lessonId": "specialized-collections",
   "questions": [
     {
+      "id": "specialized-collections-q1",
       "q": "Which standard library module provides Counter, defaultdict, and deque?",
       "options": [
         "itertools",
@@ -12,24 +13,10 @@
       "answer": 1,
       "explain": "The 'collections' module provides high-performance container datatypes.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "specialized-collections-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>from collections import Counter\nc = Counter(\"banana\")\nprint(c[\"a\"])</pre>",
-      "options": [
-        "1",
-        "2",
-        "3",
-        "0"
-      ],
-      "answer": 2,
-      "explain": "The letter 'a' appears 3 times in 'banana'. Counter automatically tracks frequencies.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "specialized-collections-q2"
-    },
-    {
+      "id": "specialized-collections-q3",
       "q": "What happens when accessing a missing key in a collections.defaultdict(int)?",
       "options": [
         "Raises KeyError",
@@ -40,10 +27,24 @@
       "answer": 1,
       "explain": "defaultdict(int) calls int() (which returns 0) for any missing key and inserts it.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "specialized-collections-q3"
+      "kind": "concept"
     },
     {
+      "id": "specialized-collections-q2",
+      "q": "What does this print?<pre>from collections import Counter\nc = Counter(\"banana\")\nprint(c[\"a\"])</pre>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "The letter 'a' appears 3 times in 'banana'. Counter automatically tracks frequencies.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "specialized-collections-q4",
       "q": "What does this print?<pre>from collections import defaultdict\nd = defaultdict(int)\nd[\"clicks\"] += 5\nprint(d[\"clicks\"])</pre>",
       "options": [
         "0",
@@ -54,24 +55,18 @@
       "answer": 1,
       "explain": "The key is initialized to 0, then 5 is added, resulting in 5.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "specialized-collections-q4"
+      "kind": "predict-output"
     },
     {
-      "q": "Why use collections.deque instead of a standard list for queues?",
-      "options": [
-        "It uses less disk space",
-        "Fast O(1) appends and pops from both ends",
-        "It sorts numbers automatically",
-        "It prevents duplicate items"
-      ],
-      "answer": 1,
-      "explain": "deque provides O(1) pops and appends at both left and right, whereas list.pop(0) is O(N).",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "specialized-collections-q5"
+      "id": "specialized-collections-q16",
+      "q": "True or false: a namedtuple's fields can be changed after it is created.",
+      "answer": false,
+      "explain": "A named tuple is still a tuple, so it is immutable. _replace() returns a new one with a field changed.",
+      "difficulty": "easy",
+      "kind": "true-false"
     },
     {
+      "id": "specialized-collections-q6",
       "q": "What does this print?<pre>from collections import deque\nq = deque([1, 2])\nq.appendleft(0)\nprint(list(q))</pre>",
       "options": [
         "[1, 2, 0]",
@@ -82,10 +77,10 @@
       "answer": 1,
       "explain": "q.appendleft(0) inserts 0 at the front, producing [0, 1, 2].",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "specialized-collections-q6"
+      "kind": "predict-output"
     },
     {
+      "id": "specialized-collections-q7",
       "q": "Which line has a bug when importing namedtuple from collections?",
       "options": [
         "from collections import namedtuple",
@@ -96,24 +91,10 @@
       "answer": 1,
       "explain": "In Python, the syntax is 'from module import name', not 'import name from module'.",
       "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "specialized-collections-q7"
+      "kind": "spot-the-bug"
     },
     {
-      "q": "What does this print?<pre>from collections import Counter\nc = Counter([\"apple\", \"apple\", \"pear\"])\nprint(c.most_common(1)[0][0])</pre>",
-      "options": [
-        "pear",
-        "apple",
-        "2",
-        "1"
-      ],
-      "answer": 1,
-      "explain": "most_common(1) returns [('apple', 2)]. [0][0] is 'apple'.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "specialized-collections-q8"
-    },
-    {
+      "id": "specialized-collections-q9",
       "q": "Which syntax correctly defines a Point namedtuple with fields x and y?",
       "options": [
         "Point = namedtuple('Point', ['x', 'y'])",
@@ -123,93 +104,79 @@
       ],
       "answer": 0,
       "explain": "namedtuple('TypeName', ['field1', 'field2']) creates a named tuple class.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "specialized-collections-q17",
+      "q": "Which statements about the collections tools are true? Choose all that apply.",
+      "options": [
+        "A Counter gives 0 for a missing item",
+        "defaultdict(list) raises KeyError for a new key",
+        "deque.popleft() removes the first item",
+        "A namedtuple can be unpacked like a tuple",
+        "Counter only works on lists"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explain": "Counter returns 0 for missing items and works on any iterable, including strings. defaultdict creates a new list instead of raising, popleft takes from the front, and a named tuple unpacks like any tuple.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "specialized-collections-q18",
+      "q": "Fill the blank so the program prints [('b', 3)].",
+      "code": "from collections import Counter\nc = Counter(\"abbcb\")\nprint(c.____(1))",
+      "answer": [
+        "most_common"
+      ],
+      "output": "[('b', 3)]",
+      "explain": "most_common(1) returns a list with the single most common item and its count.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "specialized-collections-q19",
+      "q": "Put the lines in order so the program prints ['ant', 'ape'].",
+      "lines": [
+        "from collections import defaultdict",
+        "groups = defaultdict(list)",
+        "for word in [\"ant\", \"bee\", \"ape\"]:",
+        "    groups[word[0]].append(word)",
+        "print(groups[\"a\"])"
+      ],
+      "output": "['ant', 'ape']",
+      "explain": "The import comes first, then the defaultdict, then the loop that fills it, and the print comes after the loop.",
       "difficulty": "hard",
-      "kind": "syntax",
-      "id": "specialized-collections-q9"
+      "kind": "order-lines"
     },
     {
-      "q": "What does this print?<pre>from collections import namedtuple\nPoint = namedtuple('Point', ['x', 'y'])\np = Point(3, 4)\nprint(p.x + p.y)</pre>",
-      "options": [
-        "7",
-        "12",
-        "34",
-        "Error"
+      "id": "specialized-collections-q20",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "from collections import Counter\nprint(Counter(\"aab\")[\"a\"])",
+          "output": "2"
+        },
+        {
+          "code": "from collections import deque\nq = deque([1, 2, 3])\nq.rotate(1)\nprint(list(q))",
+          "output": "[3, 1, 2]"
+        },
+        {
+          "code": "from collections import deque\nq = deque(maxlen=2)\nfor n in [1, 2, 3]:\n    q.append(n)\nprint(list(q))",
+          "output": "[2, 3]"
+        },
+        {
+          "code": "from collections import namedtuple\nP = namedtuple(\"P\", [\"x\", \"y\"])\nprint(P(1, 2))",
+          "output": "P(x=1, y=2)"
+        }
       ],
-      "answer": 0,
-      "explain": "Named tuple fields can be accessed as attributes: p.x is 3, p.y is 4. 3 + 4 = 7.",
+      "explain": "Counter counts two a letters, rotate(1) moves the last item to the front, maxlen drops the oldest item, and a named tuple prints its field names.",
       "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "specialized-collections-q10"
-    },
-    {
-      "id": "specialized-collections-q11",
-      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
-      "options": [
-        "Valid conceptual rule for specialized-collections (Option A)",
-        "Alternative rule for specialized-collections (Option B)",
-        "Secondary property of specialized-collections (Option C)",
-        "Standard behavior in specialized-collections (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "specialized-collections-q12",
-      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
-      "options": [
-        "Valid conceptual rule for specialized-collections (Option A)",
-        "Alternative rule for specialized-collections (Option B)",
-        "Secondary property of specialized-collections (Option C)",
-        "Standard behavior in specialized-collections (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "specialized-collections-q13",
-      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
-      "options": [
-        "Valid conceptual rule for specialized-collections (Option A)",
-        "Alternative rule for specialized-collections (Option B)",
-        "Secondary property of specialized-collections (Option C)",
-        "Standard behavior in specialized-collections (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "specialized-collections-q14",
-      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
-      "options": [
-        "Valid conceptual rule for specialized-collections (Option A)",
-        "Alternative rule for specialized-collections (Option B)",
-        "Secondary property of specialized-collections (Option C)",
-        "Standard behavior in specialized-collections (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "specialized-collections-q15",
-      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
-      "options": [
-        "Valid conceptual rule for specialized-collections (Option A)",
-        "Alternative rule for specialized-collections (Option B)",
-        "Secondary property of specialized-collections (Option C)",
-        "Standard behavior in specialized-collections (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

@@ -3,213 +3,178 @@
   "questions": [
     {
       "id": "project-word-stats-q1",
-      "q": "What does text.splitlines() produce?",
+      "q": "Why is the text lower-cased before counting words?",
       "options": [
-        "A list of lines",
-        "One longest word",
-        "A dictionary",
-        "A random order"
+        "So The and the are counted as the same word",
+        "Lower-case text uses less memory",
+        "Because regular expressions only work on lower case",
+        "To remove punctuation"
       ],
       "answer": 0,
-      "explain": "splitlines() separates a string into a list containing each line.",
+      "explain": "Without lower(), capitalised words at the start of sentences would be counted separately.",
       "difficulty": "easy",
       "kind": "concept"
     },
     {
       "id": "project-word-stats-q2",
-      "q": "What does counts.get(word, 0) provide for a new word?",
+      "q": "What does this print?<pre>text = \"a b a\"\ncounts = {}\nfor w in text.split():\n    counts[w] = counts.get(w, 0) + 1\nprint(counts)</pre>",
       "options": [
-        "The word length",
-        "A starting count of zero",
-        "The last word",
-        "An error"
+        "{'a': 1, 'b': 1}",
+        "{'a': 2, 'b': 1}",
+        "['a', 'b', 'a']",
+        "{'a': 2}"
       ],
       "answer": 1,
-      "explain": "get returns the stored count or zero when the word is not in the dictionary yet.",
+      "explain": "get returns the current count or 0, so a is counted twice and b once.",
       "difficulty": "easy",
-      "kind": "concept"
+      "kind": "predict-output"
     },
     {
       "id": "project-word-stats-q3",
-      "q": "Which key sorts highest counts first, then words alphabetically?",
-      "options": [
-        "(item[1], item[0])",
-        "(-item[1], item[0])",
-        "(item[0], -item[1])",
-        "len(item)"
-      ],
-      "answer": 1,
-      "explain": "The negative count reverses numeric order while the word stays in ascending alphabetical order.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "q": "True or false: len(set(words)) gives the number of different words.",
+      "answer": true,
+      "explain": "A set keeps one copy of each value, so its length is the number of distinct words.",
+      "difficulty": "easy",
+      "kind": "true-false"
     },
     {
       "id": "project-word-stats-q4",
-      "q": "What does this print?<pre>text = 'one two\\nthree'\nprint(len(text.splitlines()))\nprint(len(text.split()))</pre>",
+      "q": "What does this print?<pre>words = [\"ant\", \"beetle\", \"fly\"]\nprint(max(words, key=len))</pre>",
       "options": [
-        "2\n2",
-        "3\n2",
-        "3\n3",
-        "2\n3"
+        "fly",
+        "ant",
+        "beetle",
+        "6"
       ],
-      "answer": 3,
-      "explain": "There are two lines, while split separates the three whitespace-separated words.",
+      "answer": 2,
+      "explain": "key=len compares the lengths, and max returns the word itself, not its length.",
       "difficulty": "easy",
       "kind": "predict-output"
     },
     {
       "id": "project-word-stats-q5",
-      "q": "What does this print?<pre>words = 'ant bear cat'.split()\nprint(max(words, key=len))</pre>",
+      "q": "Which line finds every lower-case word in text, including words with apostrophes?",
       "options": [
-        "ant",
-        "bear",
-        "cat",
-        "3"
+        "text.findall(r\"\\w+\")",
+        "re.findall(\"[a-z]\", text)",
+        "re.search(r\"[a-z']+\", text.lower())",
+        "re.findall(r\"[a-z']+\", text.lower())"
       ],
-      "answer": 1,
-      "explain": "max with key=len compares word lengths, and bear is the longest word in the list.",
+      "answer": 3,
+      "explain": "findall returns every match, the class allows letters and apostrophes, and lower() comes first.",
       "difficulty": "easy",
-      "kind": "predict-output"
+      "kind": "syntax"
     },
     {
       "id": "project-word-stats-q6",
-      "q": "What does this print?<pre>counts = {}\nfor word in 'red red blue'.split():\n    counts[word] = counts.get(word, 0) + 1\nprint(counts['red'])</pre>",
+      "q": "What does this print?<pre>counts = {\"b\": 3, \"a\": 3, \"c\": 1}\nprint(sorted(counts.items(), key=lambda p: (-p[1], p[0])))</pre>",
       "options": [
-        "2",
-        "1",
-        "red",
-        "3"
+        "[('a', 3), ('b', 3), ('c', 1)]",
+        "[('c', 1), ('a', 3), ('b', 3)]",
+        "[('b', 3), ('a', 3), ('c', 1)]",
+        "[('a', 3), ('b', 3)]"
       ],
       "answer": 0,
-      "explain": "The loop sees red twice, starting at zero and increasing its count by one each time.",
+      "explain": "The negative count sorts high counts first, and the word breaks the tie between a and b.",
       "difficulty": "medium",
       "kind": "predict-output"
     },
     {
       "id": "project-word-stats-q7",
-      "q": "Which line is the bug if the goal is to increase each word's frequency?",
+      "q": "For an empty document this crashes. Which line needs a guard?<pre>def average_length(words):\n    total = sum(len(w) for w in words)\n    return total / len(words)</pre>",
       "options": [
-        "counts = {}",
-        "for word in words:",
-        "counts[word] = counts.get(word, 0)",
-        "print(counts)"
+        "def average_length(words):",
+        "    total = sum(len(w) for w in words)",
+        "    return total / len(words)",
+        "None, it never crashes"
       ],
       "answer": 2,
-      "explain": "The assignment reads the current count but never adds one. It needs + 1 to record the new occurrence.",
+      "explain": "With no words, len(words) is 0 and the division raises ZeroDivisionError.",
       "difficulty": "medium",
       "kind": "spot-the-bug"
     },
     {
       "id": "project-word-stats-q8",
-      "q": "Which expression creates the lesson's deterministic ranking of count pairs?",
+      "q": "Which are good reasons to keep file reading in its own function? Choose all that apply.",
       "options": [
-        "sorted(counts.items(), key=lambda item: (-item[1], item[0]))",
-        "sorted(counts, key=len)",
-        "counts.sort()",
-        "max(counts.items())"
+        "The other functions can be tested with plain strings",
+        "A missing file is handled in one place",
+        "It makes the program run faster",
+        "The analysis can be reused on text from anywhere"
       ],
-      "answer": 3,
-      "explain": "Sorting items by negative count then word puts larger frequencies first and resolves ties alphabetically.",
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "Separating input from processing helps testing, error handling and reuse; it does not change speed.",
       "difficulty": "medium",
-      "kind": "syntax"
+      "kind": "multi-select"
     },
     {
       "id": "project-word-stats-q9",
-      "q": "Why does the sort key use -item[1] rather than item[1] for a word count?",
-      "options": [
-        "It removes duplicate words",
-        "It turns counts into strings",
-        "It puts larger counts before smaller counts",
-        "It finds the longest word"
+      "q": "Fill the blank so the program prints [('x', 2)].",
+      "code": "from collections import Counter\nprint(Counter(\"xxyz\").____(1))",
+      "answer": [
+        "most_common"
       ],
-      "answer": 2,
-      "explain": "sorted normally places smaller numbers first. Negating counts reverses that order so the highest count comes first.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "output": "[('x', 2)]",
+      "explain": "most_common(n) returns the n most frequent items with their counts.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
     },
     {
       "id": "project-word-stats-q10",
-      "q": "If two words have the same count, what part of (-item[1], item[0]) decides their order?",
+      "q": "Why does the ranking key include the word as well as the count?",
       "options": [
-        "The text length",
-        "The original list position",
-        "A random choice",
-        "The word itself alphabetically"
+        "To make sorting faster",
+        "So words with equal counts always appear in the same order",
+        "Because sorted needs two values",
+        "To remove duplicate words"
       ],
-      "answer": 3,
-      "explain": "When the first key values tie, Python compares the second value, which is the word string.",
-      "difficulty": "hard",
+      "answer": 1,
+      "explain": "Without a tie-breaker, equal counts keep the order they happened to appear in, so the report changes with the input order.",
+      "difficulty": "medium",
       "kind": "concept"
     },
     {
       "id": "project-word-stats-q11",
-      "q": "Why does `key=lambda item: (-item[1], item[0])` sort frequencies descending while words sort ascending?",
-      "options": [
-        "Negating the integer count inverts the numeric order, while the string is compared lexicographically in natural ascending order",
-        "Tuples are always evaluated from right to left in Python's sorted() function",
-        "The minus sign instructs Python to reverse all elements in the tuple",
-        "Dictionaries automatically invert negative numbers during sorting"
+      "q": "Put the lines in order so the program prints 3.",
+      "lines": [
+        "import re",
+        "words = re.findall(r\"[a-z]+\", \"One fish, two fish, red fish.\".lower())",
+        "counts = {w: words.count(w) for w in set(words)}",
+        "print(counts[\"fish\"])"
       ],
-      "answer": 0,
-      "explain": "Python sorts tuples element-by-element. Negating the count reverses numeric order (-3 comes before -1), and if counts tie, item[0] compares strings ascending ('apple' before 'zebra').",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "3",
+      "explain": "re must be imported before findall is used, the words must exist before they are counted, and the dictionary must exist before it is read.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "project-word-stats-q12",
-      "q": "What is the standard library alternative to manual word frequency counting with dictionaries?",
-      "options": [
-        "collections.Counter(text.split())",
-        "math.frequency(text)",
-        "itertools.count(text)",
-        "functools.counter(text)"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(len(\"to be or not to be\".split()))",
+          "output": "6"
+        },
+        {
+          "code": "print(len(set(\"to be or not to be\".split())))",
+          "output": "4"
+        },
+        {
+          "code": "import re\nprint(len(re.findall(r\"[.!?]+\", \"Hi. Bye!! Ok?\")))",
+          "output": "3"
+        },
+        {
+          "code": "print(sorted({\"b\": 1, \"a\": 2}, key=lambda k: -{\"b\": 1, \"a\": 2}[k]))",
+          "output": "['a', 'b']"
+        }
       ],
-      "answer": 0,
-      "explain": "collections.Counter is a dict subclass specifically optimized in C for multiset frequency counting and provides .most_common(n).",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-word-stats-q13",
-      "q": "What does this print?<pre>text = 'Apple apple APPLE'\nwords = [w.lower() for w in text.split()]\nprint(len(set(words)))</pre>",
-      "options": [
-        "3",
-        "2",
-        "1",
-        "0"
-      ],
-      "answer": 2,
-      "explain": "Normalizing with lower() turns all tokens into 'apple', resulting in a set of length 1.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-word-stats-q14",
-      "q": "When processing large text files, why is `max(words, key=len)` faster than sorting words by length with `words.sort(key=len)` and taking the last element?",
-      "options": [
-        "max() runs in O(N) single-pass time, whereas sorting takes O(N log N) time",
-        "max() compiles into GPU machine code in CPython 3.12",
-        "sort() allocates a new dictionary for every element",
-        "max() ignores strings longer than 255 characters"
-      ],
-      "answer": 0,
-      "explain": "Finding the extreme element requires only a single O(N) pass with O(1) memory, avoiding the O(N log N) overhead of full sorting.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "project-word-stats-q15",
-      "q": "What is the bug in this code intended to find the longest word?<pre>words = ['hello', 'world', 'extraordinary']\nlongest = ''\nfor word in words:\n    if len(word) < len(longest):\n        longest = word\nprint(longest)</pre>",
-      "options": [
-        "The comparison uses < instead of >, so longest remains empty ''",
-        "len() cannot be called inside a loop",
-        "longest must be initialized to None",
-        "print(longest) raises a NameError"
-      ],
-      "answer": 0,
-      "explain": "Because len(word) is never less than 0 (the length of ''), the if condition is never True and longest remains ''. It should be >.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "There are six words, four of them different, three runs of sentence-ending marks, and sorting keys by negative value puts a first.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

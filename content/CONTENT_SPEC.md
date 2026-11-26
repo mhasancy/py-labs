@@ -4,11 +4,24 @@ All content lives in `/home/user/workspace/pylabs-app/content/`.
 
 - `m1.json` … `m12.json`, course modules: module metadata (`id`, `course`, `title`, `blurb`) and the ordered list of lesson ids, nothing else.
 - `lessons/<lessonId>.json`, the single source for each lesson: `id`, `title`, `summary`, `minutes`, optional `exercise`, and the lesson content (`enriched_content` plus any extra authored sections).
-- Optional `labTasks[]` in a lesson file: the lesson's Lab, ordered easy to hard (target 6 to 8 per lesson, at most 12). Each task has `id` (slug), `kind`, `title`, `prompt` (HTML), `starter`, `hints[]` and, by kind: `write`, `complete`, `fix`, `challenge` add `solution`, `expectedOutput` and optional `tests` (asserts run with `OUTPUT` and `LINES`); `refactor` adds the same plus `rule` (words) and `requires`/`forbids` (regular expressions the solution must and must not match, comments ignored); `predict` puts the program in `starter` and what it prints in `expectedOutput` (no `solution`); `trace` puts the program in `starter` and `trace: { columns, rows }` (variable names, then one row of Python reprs each time those values change, once all exist; no `expectedOutput`). Shapes are checked by `script/content/lab-tasks.mjs` during `pnpm content`; `pnpm validate:labs` runs every task on CPython, and `node script/validate-labs.mjs --print-trace <lessonId> <taskId>` prints a trace table while authoring.
+- Optional `labTasks[]` in a lesson file: the lesson's Lab, ordered easy to hard (target 6 to 8 per lesson, at most 12). Each task has `id` (slug), `kind`, `title`, `prompt` (HTML), `starter`, `hints[]` and, by kind: `write`, `complete`, `fix`, `challenge` add `solution`, `expectedOutput` and optional `tests` (asserts run with `OUTPUT` and `LINES`); `refactor` adds the same plus `rule` (words) and `requires`/`forbids` (regular expressions the solution must and must not match, comments ignored); `predict` puts the program in `starter` and what it prints in `expectedOutput` (no `solution`); `trace` puts the program in `starter` and `trace: { columns, rows }` (variable names, then one row of Python reprs each time those values change, once all exist; no `expectedOutput`). Shapes are checked by `script/content/lab-tasks.mjs` during `pnpm content`; `pnpm validate:labs` runs every task on CPython in its own empty temporary folder (like the browser runner's fresh interpreter, so a file task must create any file it reads), and `node script/validate-labs.mjs --print-trace <lessonId> <taskId>` prints a trace table while authoring.
 - `cheatsheets.json`, per-module cheat sheets (existing).
 - `quizzes/<lessonId>.json`, NEW expanded quiz banks, one file per lesson.
 - `reference/<category>.json`, NEW Python reference library.
 - `lesson-extras.json`, per lesson id: `learn` (4 short header titles), `explore` (`{ query, desc }` web searches) and `docs` (`{ label, url }` official documentation). Shown by the shared lesson header and end-of-lesson block.
+- `course-plan.json`, per new course: the `lessons` and `projects` it will hold, `merges` (survivor to absorbed lesson ids) and the prose `budget`. Read only by `pnpm validate:lessons`; modules still decide which course serves a lesson.
+
+### Lesson budget (course-plan lessons)
+
+Every lesson and project listed in `course-plan.json` follows the budget in `docs/THREE_COURSE_PLAN.md` section 4, enforced by `pnpm validate:lessons` (`script/validate-lessons.mjs`):
+
+- `enriched_content` with `learning_objectives`, `why_this_matters`, one `concept_explanation` (markdown, `##` title and `###` subsections, code in fenced blocks), `syntax_reference`, exactly 2 `worked_examples`, 3 `common_pitfalls`, 1 relatable `real_world_examples` entry, `key_takeaways`, `faq`, `summary_next_steps`. No `industry_case_study`, guided `exercises`, `practice_tasks`, booster questions or deep-dive fields: the Lab and the quiz replace in-lesson practice.
+- Prose is 1,200 to 1,800 words in Foundations, 1,200 to 2,000 in Practical Python and 1,200 to 2,500 in Python in Depth (owner decisions 2026-11-26); each course's `budget` in `course-plan.json` holds its limits. Code, outputs, titles and the syntax reference do not count. `minutes`, `readingTime` and `time_estimate_minutes` are equal and within 25% of words / 150.
+- No Level 3 tier, no emoji, no em dash.
+- Worked and real-world examples must run without `input()` and print their stated `output` exactly; the gate runs them. Code inside `concept_explanation` is not run and may use `input()`.
+- A merge survivor teaches the absorbed lesson's topic; the absorbed lesson file stays unchanged until the restructure.
+- The Lab has 6 to 8 tasks with every kind at least once and the `challenge` last; the quiz has exactly 12 questions with every kind, at least 3 `predict-output`, and 5 easy, 5 medium and 2 hard.
+- Labs and quiz code avoid `input()`: give the typed answer in a variable instead. Never print a set of strings, whose order changes between runs; print `sorted(...)`.
 
 Audience: absolute beginners. Tone: plain, warm, concrete. British/American neutral English.
 Lesson and module further-reading links are curated in `related-references.json`. Each value
@@ -45,24 +58,36 @@ One file per lesson id (ids listed by module below). Shape:
 
 Rules:
 
-- **Exactly 10 questions per lesson.** `quizzes/<lessonId>.json` is the only scored quiz source;
-  lesson files carry no `quiz` array.
-- `id`: `"<lessonId>-q<N>"`, N = 1..10, unique across the whole app.
-- `options`: exactly 4 strings, all plausible, no "all of the above", no duplicated options,
-  no option that is obviously longer/more detailed than the rest (that leaks the answer).
-- `answer`: 0-based index. **Spread correct answers across all four positions**, roughly
-  2-3 questions per index across the 10.
+- **10 to 40 questions per lesson.** Course-plan lessons have exactly 12, at least one of each
+  kind (owner decision 2026-11-25 for Foundations); other legacy banks still have 15.
+  `quizzes/<lessonId>.json` is the only scored quiz source; lesson files carry no `quiz` array.
+- `id`: starts with the lesson id, `"<lessonId>-q<N>"`, unique across the whole app.
 - `explain`: 1-2 sentences saying WHY, not just restating the answer.
-- `difficulty`: `"easy"` | `"medium"` | `"hard"`. Per lesson: 4 easy, 4 medium, 2 hard.
-- `kind`: `"concept"` (what/why) | `"predict-output"` (given code, what prints) |
-  `"spot-the-bug"` (which line/choice is wrong) | `"syntax"` (which snippet is valid).
-  Per lesson include at least 3 `predict-output` and at least 1 `spot-the-bug`.
+- `difficulty`: `"easy"` | `"medium"` | `"hard"`. Per course-plan lesson: 5 easy, 5 medium, 2 hard.
+- Every question has `id`, `q`, `explain`, `difficulty`, `kind` and only the fields its kind
+  lists below; the content build (`script/content/quiz-questions.mjs`) fails on anything else.
+- Questions must only use ideas already taught in that lesson or earlier lessons.
+
+Kinds and their fields:
+
+| `kind` | Fields | Rules |
+|---|---|---|
+| `concept` (what/why), `predict-output` (given code, what prints), `spot-the-bug` (which line or choice is wrong), `syntax` (which snippet is valid) | `options`, `answer` (0-based index) | 4 plausible options (2 to 6 accepted), no duplicates, no "all of the above", no option obviously longer than the rest. Spread correct answers across positions. Per lesson at least 3 `predict-output` and 1 `spot-the-bug`. |
+| `true-false` | `answer` (`true` or `false`) | `q` is one statement. No `options`: the UI shows True and False. |
+| `multi-select` | `options` (3 to 8), `answer` (ascending indexes) | At least one correct option and never all of them. Graded as the exact set. |
+| `fill-blank` | `code` with exactly one `____`, `answer` (accepted tokens), `output` | Each accepted token, put in the blank, makes `code` print `output`. Tokens are one line with no surrounding spaces; the learner's answer is trimmed, nothing else, so case and inner spaces count. |
+| `order-lines` | `lines` (3 to 12, in the correct order), `output` | Lines are unique (indentation is part of a line) and, in order, print `output`. The UI shuffles them; check that no other order also prints `output`. |
+| `match-output` | `pairs` (2 to 6 `{ "code", "output" }`) | Each snippet prints its own output; outputs and snippets are unique. |
+
+Examples (one per new kind) are in `quizzes/for-loop.json`, questions q16 to q20.
+
 - For `predict-output`, put the code inline in `q` using this exact HTML form:
   `"What does this print?<pre>x = [1, 2, 3]\nprint(len(x))</pre>"``<pre>` only, no other tags,
   real newlines inside the string.
-- **Every `predict-output` question MUST be verified by running the snippet with real Python**
-  (`python3`) and checking the correct option matches the real output exactly.
-- Questions must only use ideas already taught in that lesson or earlier lessons.
+- **Every `predict-output`, `fill-blank`, `order-lines` and `match-output` answer MUST come from
+  running the code with real Python.** `pnpm validate:quiz` (`script/validate-quiz.mjs`, also in
+  `pnpm verify`) runs each one on CPython and fails on any mismatch. A predict-output option may
+  name an exception the code raises (for example `TypeError`).
 
 ## 2. Reference library`reference/<category>.json`
 
@@ -118,6 +143,9 @@ Rules:
 
 ## 3. Validation
 
-`python3 /home/user/workspace/pylabs-app/content/validate_content.py` checks quizzes and
-reference files (counts, ids, option counts, answer index spread, and re-runs every snippet and
-compares real stdout to the declared output). Run it and fix everything it reports before finishing.
+`pnpm content` checks every quiz question's shape; `pnpm validate:quiz` runs the code in quiz
+questions, `pnpm validate:labs` the Lab tasks and `pnpm validate:lessons` the lesson budget and
+examples of every course-plan lesson. `python3 content/validate_content.py` checks
+reference files and the choice questions (counts, ids, option counts, answer index spread, and
+re-runs every snippet and compares real stdout to the declared output). Run them and fix
+everything they report before finishing.

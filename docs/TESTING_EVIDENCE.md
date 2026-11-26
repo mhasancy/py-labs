@@ -1,5 +1,136 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-27 P10 Python in Depth content from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26, CPython 3.14.7 (not the 3.12 target; Pyodide 3.12 in the browser was not exercised). The owner does not want local test runs, so only the cheap checks below ran. Content was authored through a scratch builder that ran every example, Lab task and quiz program and filled their outputs; the repository validators below then re-checked the written files.
+
+| Command | Result |
+|---|---|
+| `node script/validate-lessons.mjs` (stdin now decoded as UTF-8) | PASS: 60 course-plan lessons (23 Foundations, 19 Practical Python, 18 Python in Depth) meet their budgets; 180 worked and real-world examples print their stated output. Python in Depth prose per lesson 1,238 to 1,621 words. |
+| `node script/validate-labs.mjs` (stdin now decoded as UTF-8) | PASS: 420 Lab tasks in 60 lessons run as authored. |
+| `node script/validate-quiz.mjs` (stdin now decoded as UTF-8) | PASS: 612 programs in 425 quiz questions run as authored. |
+| Same three validators before the UTF-8 fix | FAIL on Windows: `python -I` ignores `PYTHONIOENCODING`, so non-ASCII programs were decoded with the ANSI code page (encodings-binary: 4 lesson, 8 Lab and 3 quiz problems; project-caesar-cipher: 1 lesson problem). Also flagged a real issue: `\p{Extended_Pictographic}` matches the `©` in the mojibake sample `CafÃ©`, so the encodings-binary samples now use `MÃ¼ller` and `FranÃ§oise`. |
+| `pnpm content` | 12 modules, 72 lessons, 900 quiz questions, 120 exercises, 420 Lab tasks. |
+| Ad-hoc: prompts with a `<pre>` block against each task's real `expectedOutput` | Two mismatches found in encodings-binary (`safe-truncate`, and a stray emoji left in `complete-decode`) and fixed; none left. |
+| Ad-hoc: worked and real-world example outputs read by eye | One typo in the Caesar breaker ciphertext ("maper") and one wrong pitfall claim (Caesar non-letter shift output) found and fixed. |
+| Ad-hoc: correct-answer positions over the Python in Depth choice questions | Index 0 to 3: 31, 35, 30, 30. |
+| `pnpm typecheck` | No errors. |
+| `pnpm lint --max-warnings=0` | Exit 0. |
+| `pnpm docs:validate` | Valid. |
+
+Not run (owner or CI): `pnpm test` (updated `tests/lesson-budget.test.ts`, `tests/page-smoke.test.tsx`, `tests/lesson-reveal.test.ts`), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, `pnpm build`, `pnpm test:a11y`, e2e. No lesson page, `/lab/<id>` or `/quiz/<id>` was opened in a browser, and no Lab task was run in the Pyodide runner.
+
+## Addendum, 2026-11-26 P9 Practical Python content and placement exam from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26, CPython 3.14.7 (not the 3.12 target; Pyodide 3.12 in the browser was not exercised). The owner does not want local test runs, so only the cheap checks below ran. Content was authored through a scratch builder that ran every example, Lab task and quiz program and filled their outputs; the repository validators below then re-checked the written files.
+
+| Command | Result |
+|---|---|
+| `node script/validate-lessons.mjs` | PASS: 42 course-plan lessons (23 Foundations, 19 Practical Python) meet their budgets; 126 worked and real-world examples print their stated output. Practical Python prose per lesson 1,205 to 1,355 words. |
+| `node script/validate-labs.mjs` (now one empty temporary folder per run) | PASS: 294 Lab tasks in 42 lessons run as authored. |
+| `node script/validate-quiz.mjs` | PASS: 534 programs in 402 quiz questions run as authored. |
+| `pnpm content` | 12 modules, 72 lessons, 954 quiz questions, 120 exercises, 294 Lab tasks. |
+| Ad-hoc: challenge prompts with a `<pre>` block against each task's real `expectedOutput` | One mismatch found (project-word-stats `word-report`) and fixed; none left. |
+| Ad-hoc: fill-blank and order-lines question text claiming "prints X" against the real `output` | One wrong claim found (project-word-stats q9) and fixed. |
+| Ad-hoc: correct-answer positions over the Practical Python choice questions | Index 0 to 3: 32, 35, 38, 28. |
+| `pnpm typecheck` | No errors. |
+| `pnpm lint --max-warnings=0` | Exit 0. |
+| `pnpm docs:validate` | Valid. |
+
+Not run (owner or CI): `pnpm test` (new `tests/placement-page.test.tsx`; updated `tests/lesson-budget.test.ts` and `tests/page-smoke.test.tsx`), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, `pnpm build`, `pnpm test:a11y`, e2e. No lesson page, `/lab/<id>`, `/quiz/<id>`, course page or placement page was opened in a browser, and no Lab task was run in the Pyodide runner.
+
+## Addendum, 2026-11-26 P8 Foundations content from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26, CPython 3.14.7 (not the 3.12 target; Pyodide 3.12 in the browser was not exercised). The owner does not want local test runs, so only the cheap checks below ran.
+
+| Command | Result |
+|---|---|
+| `node script/validate-lessons.mjs` | PASS: 23 course-plan lessons (20 Foundations lessons, 3 projects) meet the budget; 69 worked and real-world examples print their stated output. Prose per lesson 1,203 to 1,320 words. |
+| `node script/validate-labs.mjs` | PASS: 162 Lab tasks in 24 lessons run as authored (161 in the course plan, plus the P6 `comprehensions` sample). |
+| `node script/validate-quiz.mjs` | PASS: 443 programs in 369 quiz questions run as authored. |
+| `pnpm content` | 12 modules, 72 lessons, 1011 quiz questions, 120 exercises, 162 Lab tasks. |
+| `pnpm typecheck` | No errors. |
+| `pnpm lint --max-warnings=0` (run as `rtk bypass pnpm lint --max-warnings=0`) | Exit 0. |
+| `pnpm docs:validate` | Valid. |
+| Ad-hoc: `proseWords` on the `tests/lesson-budget.test.ts` fixture | 150, as the fixture comment states. |
+
+Not run (owner or CI): `pnpm test` (new `tests/lesson-budget.test.ts`; updated `tests/lab-engine.test.ts` and `tests/page-smoke.test.tsx`), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify` (now ends with `validate:lessons`), `pnpm build`, `pnpm verify:client-secrets`, `pnpm test:a11y`, e2e. No lesson page, `/lab/<id>` or `/quiz/<id>` was opened in a browser, and no Lab task was run in the Pyodide runner.
+
+## Addendum, 2026-11-25 X4 season close job from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26, better-sqlite3 in memory. The owner does not want local test runs, so only the cheap checks below ran.
+
+| Command | Result |
+|---|---|
+| Ad-hoc script: apply `migrations/0001` to `0033` in order, then insert calendar rows | `2025-S1` and `2025-S3` (year rollover) accepted; `2025-S2` with S1 bounds refused by CHECK; closing `2031-S1` refused (`season_not_ended`, database clock). |
+| Same script: four learners in 2025-S1 (two tie at 50 XP, one in a second course, one without a course and then excluded), one more award in 2025-S2, then the close statements as `src/jobs/season-close.ts` sends them, in one transaction | Overall archive: the earlier of the two 50 XP learners rank 1, the other rank 2, the 30 XP learner rank 3; the excluded learner absent. Course archive: one board per course, ranks from 1. `seasons` row closed with `archived_rows` 6. A forged archive XP was refused before the close. |
+| Same script, after the close | Reopening, deleting the season, updating or deleting an archive row refused (`season_closed_is_final`, `season_archive_only_from_close`). A late award into 2025-S1 refused (`season_closed_no_awards`) and the learner's season summary stayed at 50; an award into 2025-S2 accepted. Account deletion removed the learner's archive rows through the cascade. |
+| Same script: pending-season walk, current season 2026-S3 | Returned `2025-S2` (awards, open) and `2025-S3` (calendar row, open), not the closed `2025-S1` nor the future `2031-S1`. `EXPLAIN QUERY PLAN`: covering index `season_rank` seeks (`season_id>?`), no table scan of the summaries. |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` (run as `rtk bypass pnpm run lint`, since the shell hook rewrites `pnpm lint` to an ESLint wrapper that cannot run here) | Clean (exit 0). |
+| `pnpm docs:validate` | Valid. |
+
+Not run (owner or CI): `pnpm test` (new `tests/xp-season-close.test.ts`, also in `test:security`; updated `tests/health-route.test.ts` and `tests/failure-logging.test.ts`), `pnpm test:security`, `pnpm test:integration` (applies 0033 in workerd through the full chain), `pnpm test:coverage:check`, `pnpm verify`, `pnpm build:cf`, `pnpm test:worker`. No hosted D1 measurement of a close batch or of the extra `seasons` key read per award. No UI reads the archives yet (X5). No alert has been delivered for the new warning row.
+
+## Addendum, 2026-11-25 X3 seasons and season leaderboards from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26, better-sqlite3 in memory. The owner does not want local test runs, so only the cheap checks below ran.
+
+| Command | Result |
+|---|---|
+| Ad-hoc script: apply `migrations/0001` to `0031`, write three ledger rows (two in 2027-S2 for the legacy course, one in 2027-S1 without a course), apply `0032_season_summaries.sql` | Backfill: per-course row 2027-S2 xp 13, 1 lesson, latest award time; overall rows 2027-S1 xp 5 and 2027-S2 xp 13. The course-less award is on the overall board only. |
+| Same script, after 0032 | Three more awards (second learner, same course, second course) raised the right rows; a new course got its own row. Direct UPDATE, non-empty INSERT and DELETE refused (`season_xp_changes_only_through_ledger`); `2026-S4` refused by CHECK; a forged empty row with a far-future `reached_at` did not block or distort the next award. Account deletion cascaded both summaries; `foreign_key_check` empty. |
+| Same script: 108 ledger rows at every UTC month start, minus and plus 1 ms, 2026 to 2028 | 0 mismatches between the generated `season_id` and the `seasonIdAt` formula. |
+| Same script, `EXPLAIN QUERY PLAN` | Course board: covering index `season_course_rank`, no temp B-tree. Overall board: covering index `season_rank`, no temp B-tree. Guard aggregate: index `xp_ledger_user_season`. |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Clean. |
+| `pnpm docs:validate` | Valid. |
+
+Not run (owner or CI): `pnpm test` (new `tests/xp-seasons.test.ts`, also in `test:security`; updated `tests/health-route.test.ts`), `pnpm test:security`, `pnpm test:integration` (applies 0032 in workerd through the full chain), `pnpm test:coverage:check`, `pnpm verify`, `pnpm build:cf`, `pnpm test:worker`. No hosted D1 row metrics for the extra per-award summary writes. No UI uses the season boards yet (X5).
+
+## Addendum, 2026-11-25 X2 award paths through the ledger from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26, better-sqlite3 in memory. The owner does not want local test runs, so only the cheap checks below ran.
+
+| Command | Result |
+|---|---|
+| Ad-hoc script: apply `migrations/0001` to `0029`, add a learner with a completed lesson, a 9/12 lesson quiz, a perfect module exam, a passed final and a perfect placement exam (0024 receipts), plus a second learner with a failed module exam; apply `0030`, add a bridged perfect 4/4 lesson quiz (18 XP under 0024); apply `0031_xp_award_paths.sql` | Every learner's xp unchanged across 0031. `xp_award_baseline`: `course_final` 150, `module_exam` 40, `module_exam_perfect` 20, `quiz` for-loop 18, `quiz` lists -10 (8 credited minus 18 bridged), `quiz_perfect` lists 6; no placement row; nothing for the failed exam. |
+| Same script, after 0031 | A verified attempt with an old-style receipt, a `user_xp_events` row and a lesson completion flag each paid nothing. Improvement SQL (the `xpImprovementStatement` shape): retake 9/12 paid 0, 11/12 paid 4, replay 0; module pass paid 0 for the pre-switch pass and 40 for the pre-switch failure. CHECK refused `xp_in_ledger = 1` with `xp_earned`. Baseline INSERT, UPDATE and DELETE refused (`xp_award_baseline_is_frozen`); `event` source refused (`xp_ledger_source_closed`). Account deletion cascaded baseline and ledger rows; `foreign_key_check` empty; 0 learners whose xp differs from the ledger sum. |
+| Full chain 0001 to 0031, the guarded fixed-award SQL (`xpAwardStatement` shape with `RETURNING amount`) | Guard false: no row. Guard true: 5, replay: no row. Unguarded: 6. xp 11. |
+| `node` import of `src/lib/xp/contracts.ts` | "Qwerty Asdfgh" forbidden (keyboard pattern), "Maria Garcia" valid, "Alexandra" not meaningful and not forbidden (inputs of `tests/name-reward.test.ts`). |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Clean. |
+| `pnpm docs:validate` | Valid. |
+
+Not run (owner or CI): `pnpm test` (rewritten or updated: `tests/xp-ledger.test.ts`, `tests/assessment-security.test.ts`, `tests/lesson-xp.test.ts` (now also in `test:security`), `tests/name-reward.test.ts`, `tests/xp-contracts-and-rules.test.ts`, `tests/quiz-economy.test.ts`, `tests/feedback-fixes.test.ts`, `tests/benefits.test.ts`, `tests/database-scaling.test.ts`, `tests/failure-logging.test.ts`, `tests/health-route.test.ts`, `tests/page-smoke.test.tsx`), `pnpm test:security`, `pnpm test:integration` (`tests/database-d1.integration.test.ts` applies 0031 in workerd and checks the award query plan), `pnpm test:coverage:check`, `pnpm verify`, `pnpm build:cf`, `pnpm test:worker`, and the e2e `tests/e2e/quiz-feedback.spec.ts` (best-score retake copy). No page was opened in a browser.
+
+## Addendum, 2026-11-25 X1 XP ledger and authority from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26, better-sqlite3 in memory. The owner does not want local test runs, so only the cheap checks below ran.
+
+| Command | Result |
+|---|---|
+| Ad-hoc script: apply `migrations/0001` to `0029`, add learners with lesson, event and penalty XP, apply `0030_xp_ledger.sql` | Current xp unchanged; one `legacy` total per learner with XP and a zero-amount marker per completed lesson; un-completing and re-completing a pre-0030 lesson paid nothing, a new lesson paid +10. |
+| Same script, after 0030 | Refused: direct `UPDATE user_learning_stats SET xp` (`xp_changes_only_through_ledger`), ledger UPDATE/DELETE (`xp_ledger_is_append_only`), new legacy rows, zero/negative/real amounts, unknown sources. Bridges: module receipt became one `module_exam` row, zero receipt none, `one_time` +5 one `event` row, `name_penalty` -20, `exercise` and mirror events none. Account deletion cascaded, `foreign_key_check` empty. Seasons: 1 Jan and 30 Apr 23:59:59.999 UTC = S1, 1 May and 31 Aug = S2, 1 Sep and 31 Dec = S3. Capped improvement SQL paid 10, 0 (replay), 0 (worse), 6, 8, 0 for cap 24. Both sums use `COVERING INDEX xp_ledger_user_target`. |
+| Same script, full chain 0001 to 0030 on an empty database | Applies cleanly. |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Clean. |
+
+Not run (owner or CI): `pnpm test` (new `tests/xp-ledger.test.ts`, now also in `test:security`; updated `tests/health-route.test.ts`; existing XP tests that the bridges must keep green: `tests/lesson-xp.test.ts`, `tests/name-reward.test.ts`, `tests/assessment-security.test.ts`, `tests/critical-paths.test.ts`), `pnpm test:security`, `pnpm test:integration` (`tests/database-d1.integration.test.ts` applies 0030 in workerd), `pnpm test:coverage:check`, `pnpm verify`, `pnpm build:cf`, `pnpm test:worker`.
+
+## Addendum, 2026-11-25 P7 quiz kinds from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26, CPython 3.14 (CI uses the runner's `python3`). The owner does not want local test runs, so only the cheap checks below ran.
+
+| Command | Result |
+|---|---|
+| `node script/validate-quiz.mjs` (first run, before the new questions) | 322 of 328 predict-output programs matched; the 6 misses were the validator's own bugs (it stripped `<` from raw `<pre>` code, and Windows has no `/tmp`). Both fixed; no authored answer was wrong. |
+| `node script/validate-quiz.mjs` (final) | PASS: 338 programs in 334 quiz questions run as authored on CPython (328 predict-output plus the 10 new questions). |
+| `pnpm content` | 1090 quiz questions; only `bundle.json`, `stats.json`, `lessons/for-loop.json` and `lessons/lists.json` changed; `lessons-public/` and `lesson-secrets.json` unchanged. |
+| `node script/verify-assessment-boundary.mjs` | PASS: 104 client component graphs do not bundle the complete curriculum/answer bank. |
+| `node script/validate-labs.mjs` | PASS: 7 Lab tasks in 5 lessons. |
+| `python content/validate_content.py` | 3 errors, all `file-handling` q4 to q6 opening `/tmp/...` on Windows (environment; `validate-quiz.mjs` runs them in a temp dir and they pass). New kinds are skipped by this legacy script as intended. |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Clean. |
+| `pnpm docs:validate` | Valid. |
+
+Not run (owner or CI): `pnpm test` (new `tests/quiz-kinds.test.ts` and `tests/quiz-answer.test.tsx`; updated `tests/assessment-security.test.ts`, `tests/quiz-feedback.test.tsx`, `tests/page-smoke.test.tsx`, `tests/security/answer-key-boundary.test.tsx`, `tests/content-pipeline.test.ts`, `tests/course-unlock.test.ts`, `tests/critical-paths.test.ts`, `tests/feedback-fixes.test.ts`), `pnpm test:security` (now includes `tests/quiz-kinds.test.ts`), `pnpm test:integration` (`tests/database-d1.integration.test.ts` updated), `pnpm test:coverage:check`, `pnpm verify` (now ends with `validate-quiz.mjs`), `pnpm build` and `pnpm verify:client-secrets`, `pnpm test:a11y`, e2e (`quiz-feedback.spec.ts`, `practice.spec.ts` updated) and visual suites. No page was checked in a browser, and no screen reader was used on the order-lines or match-output controls.
+
 ## Addendum, 2026-11-25 P6 Lab engine from scratch on branch 2.0
 
 Scope: local only, Windows, Node 26, CPython 3.14 (CI uses the runner's `python3`; the browser runtime is Pyodide 3.12). The owner does not want local test runs, so only the cheap checks below ran.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate PyLabs quiz banks and reference entries.
 
-- quizzes/<lessonId>.json : 10 questions, 4 options, unique ids, answer spread,
+- quizzes/<lessonId>.json : 10 to 40 questions, 4 options per choice question, unique ids, answer spread,
   every <pre> snippet in predict-output questions runs and matches an option.
 - reference/<category>.json : id/name/signature/example present, examples run and
   their real stdout equals the declared output, related ids resolve.
@@ -29,6 +29,8 @@ for m_path in module_files:
 
 CATEGORIES = ["builtin", "list", "dict", "string", "set", "tuple", "file"]
 KINDS = {"concept", "predict-output", "spot-the-bug", "syntax"}
+# P7 kinds without four options; the content build and script/validate-quiz.mjs check them.
+OTHER_KINDS = {"true-false", "multi-select", "fill-blank", "order-lines", "match-output"}
 DIFFS = {"easy", "medium", "hard"}
 
 errors: list[str] = []
@@ -62,8 +64,8 @@ def check_quizzes() -> int:
         if bank.get("lessonId") != lesson_id:
             errors.append(f"{path.name}: lessonId mismatch")
         questions = bank.get("questions", [])
-        if len(questions) not in (10, 15):
-            errors.append(f"{path.name}: expected 10 or 15 questions, found {len(questions)}")
+        if not 10 <= len(questions) <= 40:
+            errors.append(f"{path.name}: expected 10 to 40 questions, found {len(questions)}")
         answer_positions = Counter()
         kinds = Counter()
         diffs = Counter()
@@ -77,6 +79,10 @@ def check_quizzes() -> int:
                 errors.append(f"{label}: duplicate id {qid}")
             else:
                 seen_ids.add(qid)
+            if question.get("kind") in OTHER_KINDS:
+                # Shapes: script/content/quiz-questions.mjs; code runs: script/validate-quiz.mjs.
+                kinds[question.get("kind")] += 1
+                continue
             options = question.get("options", [])
             if len(options) != 4:
                 errors.append(f"{label}: expected 4 options, found {len(options)}")

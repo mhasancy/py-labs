@@ -3,6 +3,7 @@
  * them from "@/content"; this file only keeps the runtime module short.
  */
 import type { LabTaskKind } from "../lib/lab-tasks";
+import type { QuizKind, QuizQuestion } from "../lib/quiz-kinds";
 
 export type { LabTaskKind };
 
@@ -60,6 +61,8 @@ export type LessonMeta = {
   /** Id and kind of each Lab task in order; absent when the lesson has no Lab tasks. Hub counts read this, not the body. */
   labIndex?: { id: string; kind: LabTaskKind }[];
   quizCount: number;
+  /** Questions per kind in the lesson quiz, in QUIZ_KINDS order; the quiz hub filter reads this, not the body. */
+  quizKinds: Partial<Record<QuizKind, number>>;
   /** SHA-256 of JSON.stringify(quiz); lets review code match stored rows without loading the body. */
   quizRevision: string;
 };
@@ -76,15 +79,17 @@ export type LessonBody = {
 
 export type Lesson = LessonMeta & LessonBody;
 
-export type QuizQuestion = {
-  id: string;
-  q: string;
-  options: string[];
-  answer: number;
-  explain: string;
-  difficulty: "easy" | "medium" | "hard";
-  kind: "concept" | "predict-output" | "spot-the-bug" | "syntax";
-};
+/** Scored quiz questions, one shape per kind; defined with their rules in src/lib/quiz-kinds.ts. */
+export type {
+  ChoiceQuestion,
+  FillBlankQuestion,
+  MatchOutputQuestion,
+  MultiSelectQuestion,
+  OrderLinesQuestion,
+  QuizKind,
+  QuizQuestion,
+  TrueFalseQuestion,
+} from "../lib/quiz-kinds";
 
 /** The lesson's coding exercise. Server-only: the client gets a projection without solution or hints. */
 export type Exercise = {

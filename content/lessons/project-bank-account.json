@@ -1,8 +1,8 @@
 {
   "id": "project-bank-account",
   "title": "Project: OOP Bank Account System",
-  "summary": "Architect an object-oriented account model with transaction ledgers, balance guards, and deposit audits.",
-  "minutes": 20,
+  "summary": "Model a small bank with classes: accounts that keep a transaction history, a family of exceptions for refused operations, savings and current accounts with their own rules, and safe transfers.",
+  "minutes": 8,
   "exercise": {
     "prompt": "<p>Create a <code>BankAccount</code> class with <code>__init__(self, owner, balance=0.0)</code>. Add <code>deposit(amount)</code> and <code>withdraw(amount)</code> (raising <code>ValueError(\"Insufficient funds\")</code> if <code>amount &gt; balance</code>). Create an account for <code>\"Alice\"</code> with <code>$100.0</code>, deposit <code>$50.0</code>, withdraw <code>$30.0</code>, and print: <code>Alice balance: $120.00</code>.</p>",
     "starter": "# Define BankAccount class with deposit and withdraw\n# Run operations and print Alice balance\n",
@@ -15,179 +15,238 @@
     ],
     "tests": "assert acct.balance == 120.0, 'Balance must be 120.0.'\nassert OUTPUT.strip() == 'Alice balance: $120.00', 'Output must match exactly.'"
   },
-  "module": "projects",
-  "moduleId": "projects",
-  "references": [],
-  "overview": "The OOP Bank Account System project explores the architecture of mission-critical financial software. In enterprise banking, fintech, and accounting systems, data invariants must be strictly preserved: balances must never be corrupted by direct variable reassignments, overdraft conditions must be rejected before state mutations occur, and every single monetary movement must be recorded in an immutable, append-only transaction ledger. In this project, you build an industrial-grade `BankAccount` domain model utilizing properties, defensive exception handling, interest calculation, and double-entry transaction auditing.",
-  "cpython_internals": "In CPython 3.12, properties (`@property`) are implemented via the descriptor protocol (`Objects/descrobject.c`). A `property` object is an attribute on the class dictionary containing `prop_get`, `prop_set`, and `prop_del` function pointers. When `acct.balance` is accessed, Python's `type.__getattribute__` detects the descriptor and executes the getter function in C. Because no setter is provided, any attempt to execute `acct.balance = 100` triggers `property_set()`, which immediately raises `AttributeError: can't set attribute`. Behind the scenes, the internal state `_balance` is stored in the instance's split dictionary. To prevent floating-point representation drift (e.g. `0.1 + 0.2 != 0.3`), production systems leverage `decimal.Decimal` or store balances as 64-bit integer minor currency units (cents), eliminating floating-point rounding errors entirely.",
-  "syntax_breakdown": {
-    "encapsulated_property": "@property def balance(self): read-only getter providing secure, controlled access to private state.",
-    "precondition_guard": "if amount <= 0: raise ValueError(...): defensive validation blocking non-positive amounts before modifying state.",
-    "overdraft_guard": "if amount > self._balance: raise ValueError('Insufficient funds'): invariant check safeguarding balance non-negativity.",
-    "ledger_append": "self.transactions.append((timestamp, 'WITHDRAWAL', amount)): append-only audit trail logging state transitions.",
-    "f_string_currency": "f'${self.balance:.2f}': fixed-point 2-decimal presentation formatting."
-  },
-  "mental_model": "Think of the `BankAccount` as a physical high-security vault. Inside the vault sits the actual cash drawer (`_balance`). The vault has no open windows where anyone from the street can reach in and adjust the cash pile. Instead, all interactions take place through a teller window (`deposit()` and `withdraw()`). The teller enforces strict rules: they verify that you have enough funds, count the cash, update the drawer, and simultaneously write an indelible entry in the bank's physical audit ledger (`transactions`).",
-  "interactive_examples": [
-    {
-      "title": "1. Encapsulated Account with Pre-Condition Checks",
-      "code": "class BankAccount:\n    def __init__(self, owner, balance=0.0):\n        self.owner = owner\n        self._balance = float(balance)\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError('Deposit must be positive')\n        self._balance += amount\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError('Withdrawal must be positive')\n        if amount > self._balance:\n            raise ValueError('Insufficient funds')\n        self._balance -= amount\n\nacct = BankAccount('Rahim', 200.0)\nacct.deposit(150.0)\nacct.withdraw(50.0)\nprint(f'{acct.owner} balance: ${acct.balance:.2f}')",
-      "output": "Rahim balance: $300.00",
-      "explanation": "State mutations are completely encapsulated behind deposit and withdraw methods that guard data invariants."
-    },
-    {
-      "title": "2. Append-Only Transaction Audit Ledger",
-      "code": "class AuditedAccount:\n    def __init__(self, owner, initial=100.0):\n        self.owner = owner\n        self._balance = initial\n        self.ledger = [('INIT', initial, initial)]\n\n    def deposit(self, amount):\n        self._balance += amount\n        self.ledger.append(('DEPOSIT', amount, self._balance))\n\n    def withdraw(self, amount):\n        if amount > self._balance: raise ValueError('No funds')\n        self._balance -= amount\n        self.ledger.append(('WITHDRAW', -amount, self._balance))\n\nacct = AuditedAccount('Maya', 500.0)\nacct.deposit(100.0)\nacct.withdraw(250.0)\nprint('Audit Ledger:')\nfor action, delta, bal in acct.ledger:\n    print(f'{action:<10} Delta: ${delta:>7.2f} | Balance: ${bal:.2f}')",
-      "output": "Audit Ledger:\nINIT       Delta: $ 500.00 | Balance: $500.00\nDEPOSIT    Delta: $ 100.00 | Balance: $600.00\nWITHDRAW   Delta: $-250.00 | Balance: $350.00",
-      "explanation": "Every single operation records an immutable historical tuple documenting the delta and the resulting balance."
-    },
-    {
-      "title": "3. Atomic Inter-Account Transfer",
-      "code": "def transfer(from_acct, to_acct, amount):\n    if amount <= 0:\n        raise ValueError('Transfer amount must be positive')\n    # Atomic check-and-execute\n    from_acct.withdraw(amount)\n    to_acct.deposit(amount)\n\na1 = BankAccount('Alice', 300.0)\na2 = BankAccount('Bob', 100.0)\ntransfer(a1, a2, 120.0)\nprint(f'Alice: ${a1.balance:.2f} | Bob: ${a2.balance:.2f}')",
-      "output": "Alice: $180.00 | Bob: $220.00",
-      "explanation": "Funds are withdrawn from the source account before being deposited into the target, guaranteeing no double-spending."
-    }
-  ],
-  "anti_patterns": [
-    {
-      "bad": "class Account:\n    def __init__(self, balance):\n        self.balance = balance # Public attribute allows external code to set acct.balance = -1000",
-      "good": "class Account:\n    def __init__(self, balance):\n        self._balance = float(balance)\n    @property\n    def balance(self):\n        return self._balance",
-      "explanation": "Public mutable attributes violate encapsulation, allowing bugs or rogue code to bypass validation logic."
-    },
-    {
-      "bad": "# Using floating-point numbers directly in production ledgers\nbalance = 0.1 + 0.1 + 0.1 # Evaluates to 0.30000000000000004",
-      "good": "from decimal import Decimal\nbalance = Decimal('0.1') + Decimal('0.1') + Decimal('0.1') # Exactly Decimal('0.3')",
-      "explanation": "Binary floating-point math causes cumulative precision drift in financial applications. Always use Decimal or integer cents."
-    },
-    {
-      "bad": "def transfer(src, dst, amount):\n    dst.deposit(amount) # Depositing before confirming withdrawal can create money if withdraw() fails!\n    src.withdraw(amount)",
-      "good": "def transfer(src, dst, amount):\n    src.withdraw(amount) # Verify and debit source first\n    dst.deposit(amount)",
-      "explanation": "Inverting transfer operations risks crediting the destination account even if the source account lacks adequate funds."
-    }
-  ],
-  "real_world_projects": [
-    {
-      "title": "Double-Entry General Ledger Service",
-      "description": "A financial core banking ledger enforcing the fundamental accounting equation (Assets = Liabilities + Equity) where every transaction consists of balanced debits and credits.",
-      "code": "from dataclasses import dataclass\nfrom decimal import Decimal\n\n@dataclass(frozen=True)\nclass LedgerEntry:\n    account_id: str\n    amount: Decimal # Positive for Debit, Negative for Credit\n\nclass JournalTransaction:\n    def __init__(self, tx_id):\n        self.tx_id = tx_id\n        self.entries = []\n\n    def add_entry(self, account_id, amount):\n        self.entries.append(LedgerEntry(account_id, Decimal(str(amount))))\n\n    def commit(self):\n        if sum(e.amount for e in self.entries) != Decimal('0'):\n            raise ValueError('Transaction unbalanced: Debits must equal Credits')\n        return True\n\ntx = JournalTransaction('TX-9901')\ntx.add_entry('CASH', 500.0)\ntx.add_entry('REVENUE', -500.0)\nprint('Balanced transaction committed:', tx.commit())"
-    },
-    {
-      "title": "High-Yield Savings Account with Compounding Interest",
-      "description": "An interest-bearing savings model that simulates daily compounding interest over annualized rates with leap year adjustment.",
-      "code": "class SavingsAccount(BankAccount):\n    def __init__(self, owner, balance, apr=0.045):\n        super().__init__(owner, balance)\n        self.apr = apr\n\n    def apply_monthly_interest(self):\n        interest = self._balance * (self.apr / 12)\n        self.deposit(round(interest, 2))\n        return interest\n\nsavings = SavingsAccount('Karim', 10000.0, apr=0.05)\ngained = savings.apply_monthly_interest()\nprint(f'Monthly interest earned: ${gained:.2f} | New balance: ${savings.balance:.2f}')"
-    }
-  ],
-  "security_implications": "Financial domain models face critical security threats including race conditions (Time-of-Check to Time-of-Use / TOCTOU), negative amount injection, and integer overflow. In concurrent multi-threaded or distributed environments, two simultaneous withdrawal requests of $100 against a $100 balance could both pass the `if amount <= self.balance` check before either updates the balance, resulting in a double-spend overdraft. In production systems, database row-level locking (`SELECT ... FOR UPDATE`), distributed Redis locks, or atomic optimistic concurrency control (CAS / version checking) are mandatory.",
-  "performance_benchmarks": "Throughput and allocation characteristics in CPython 3.12:\n- Method call overhead with `@property`: ~35 nanoseconds (optimized via inline caching in 3.12).\n- Transaction ledger appending: `list.append()` executes in amortized O(1) time (~28 ns).\n- Memory footprint per account: A standard class with `__dict__` takes ~152 bytes; using `__slots__ = ('owner', '_balance', 'transactions')` reduces memory to 56 bytes per instance, critical when hosting millions of accounts in memory.",
-  "edge_cases": "Critical edge cases in financial domain logic:\n1. Zero or negative amounts: Calling `deposit(0)` or `deposit(-50)` must be rejected; deposits must be strictly positive (`amount > 0`).\n2. Sub-penny fractions: When calculating interest (e.g. 5% on $12.33 is $0.6165), financial rules (like Bankers' Rounding / `ROUND_HALF_EVEN`) dictate how fractions of a cent are allocated.\n3. Floating-point equality: Never test `if self.balance == 0.0:` after repeated subtraction due to residual precision remnants like `1e-17`.\n4. Type safety: Reject boolean arguments (e.g. `deposit(True)`) because `bool` is a subclass of `int` in Python and would silently deposit $1!",
-  "debugging_guide": "When troubleshooting banking systems:\n- Guard against boolean types: Check `if type(amount) is bool: raise TypeError(...)` because `isinstance(True, int)` is True in Python.\n- Trace transaction balances: Ensure that the sum of all transaction deltas in `transactions` mathematically matches `self.balance` exactly.\n- Verify exception types: Ensure overdrafts raise a predictable, structured exception (such as `ValueError` or a custom `InsufficientFundsError`) that calling code can catch cleanly.",
-  "design_patterns": "This project exemplifies key enterprise design patterns:\n1. Encapsulation & Data Hiding: Guarding internal mutable state behind properties and validation methods.\n2. Event Sourcing: Reconstructing the current account balance by replaying the sequence of events from the immutable transaction ledger.\n3. Template Method Pattern: Subclasses (e.g. `SavingsAccount`, `CheckingAccount`) inherit core accounting while overriding overdraft fee or interest calculation behaviors.",
-  "ecosystem_context": "The banking domain model integrates with Python's enterprise ecosystem:\n- Standard library: `decimal.Decimal` for fixed-point arithmetic, `uuid` for generating unique transaction IDs, and `logging` for audit compliance.\n- ORMs: SQLAlchemy and Django ORM map `BankAccount` models directly to ACID-compliant PostgreSQL tables with transactional isolation.\n- Asynchronous event streams: Kafka (`confluent-kafka`) and Celery for streaming transaction events across microservices.",
-  "self_study_exercises": [
-    {
-      "prompt": "Create a custom exception InsufficientFundsError and raise it in withdraw() when funds are inadequate.",
-      "solution": "class InsufficientFundsError(Exception):\n    pass\n\nclass SecureAccount:\n    def __init__(self, bal):\n        self.balance = bal\n    def withdraw(self, amt):\n        if amt > self.balance:\n            raise InsufficientFundsError('Not enough money')\n        self.balance -= amt\n\ntry:\n    SecureAccount(50).withdraw(100)\nexcept InsufficientFundsError as e:\n    print('Caught:', e)"
-    },
-    {
-      "prompt": "Refactor BankAccount to use decimal.Decimal for all monetary calculations.",
-      "solution": "from decimal import Decimal\n\nclass DecimalAccount:\n    def __init__(self, owner, balance='0.00'):\n        self.owner = owner\n        self.balance = Decimal(balance)\n    def deposit(self, amount):\n        self.balance += Decimal(str(amount))\n\nacct = DecimalAccount('Zack', '100.50')\nacct.deposit('49.50')\nprint(f'{acct.owner}: ${acct.balance}')"
-    }
-  ],
   "lesson_id": "project-bank-account",
   "module_id": "projects",
-  "readingTime": 20,
+  "module": "projects",
+  "readingTime": 8,
   "enriched_content": {
-    "title": "Project: OOP Bank Account - Classes, Encapsulation, and Methods",
+    "title": "Project: Bank Accounts with Inheritance and Custom Exceptions",
     "prerequisites": [
-      "oop-classes",
+      "inheritance",
       "init-self-attributes",
-      "encapsulation-property"
+      "custom-exceptions",
+      "try-except-blocks"
     ],
-    "time_estimate_minutes": 20,
-    "concept_explanation": "> 💡 **Prerequisites**: `oop-classes`, `init-self-attributes`, `encapsulation-property`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Project: OOP Bank Account Model?\nA digital bank branch: opening accounts, depositing funds, validating overdraft protection, and maintaining an immutable transaction ledger.\n\nThink of the `BankAccount` as a physical high-security vault. Inside the vault sits the actual cash drawer (`_balance`). The vault has no open windows where anyone from the street can reach in and adjust the cash pile. Instead, all interactions take place through a teller window (`deposit()` and `withdraw()`). The teller enforces strict rules: they verify that you have enough funds, count the cash, update the drawer, and simultaneously write an indelible entry in the bank's physical audit ledger (`transactions`).\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Elena\", 500)\nprint(f\"{acc.owner} balance: ${acc.balance}\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\nMastering Project: OOP Bank Account Model requires understanding both standard syntax patterns and common operational workflows.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Enterprise Scale Context\nCore banking platforms (Finacle, Stripe Treasury) enforce strict encapsulation, balance invariants, and audit trails for accounts.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Protect an object's state so every change goes through a checked method.",
+      "Record a history of changes and build a statement from it.",
+      "Report refused operations with a family of custom exceptions.",
+      "Share common behaviour in a parent class and vary the rules in subclasses.",
+      "Write a transfer that never leaves money half-moved."
+    ],
+    "why_this_matters": "A bank account is the classic example of why classes exist: a balance that must only change in controlled ways, rules that differ between account types, and errors that must never be ignored. The same design appears in shopping carts, game inventories, booking systems and stock control. Building it brings together everything from the classes and errors lessons in one program where the rules really matter.",
+    "time_estimate_minutes": 8,
+    "concept_explanation": "## Building the bank\n\n### The brief\n\nEvery account has an owner, a balance and a history of transactions. Customers can deposit and withdraw, and money can be transferred between accounts. A **current** account may go overdrawn down to an agreed limit. A **savings** account may never go below zero, earns interest, and allows only three withdrawals a month. Any refused operation must raise an exception that says exactly why, and must leave every balance untouched.\n\n### The exception family\n\nStart with the ways things can go wrong, because the rest of the design depends on them:\n\n```python\nclass BankError(Exception):\n    pass\n\nclass InvalidAmountError(BankError):\n    pass\n\nclass InsufficientFundsError(BankError):\n    pass\n\nclass LimitReachedError(BankError):\n    pass\n```\n\nA caller who only wants to show a friendly message can catch `BankError`. A caller who wants to offer an overdraft when funds are short can catch `InsufficientFundsError` on its own.\n\n### The base account\n\n```python\nclass Account:\n    def __init__(self, owner, balance=0.0):\n        self.owner = owner\n        self._balance = 0.0\n        self.history = []\n        if balance:\n            self.deposit(balance)\n\n    @property\n    def balance(self):\n        return self._balance\n```\n\nThe balance is stored as `_balance`, with a leading underscore, as a signal that only the class's own methods should change it. The `@property` line, which the Python in Depth course explains fully, lets callers read `account.balance` like a normal attribute but not assign to it. Even the opening balance goes through `deposit`, so it is checked and appears in the history.\n\n### Checked changes and a history\n\n```python\n    def _check_amount(self, amount):\n        if amount <= 0:\n            raise InvalidAmountError(f\"amount must be positive, got {amount}\")\n\n    def deposit(self, amount):\n        self._check_amount(amount)\n        self._balance = round(self._balance + amount, 2)\n        self.history.append((\"deposit\", amount, self._balance))\n\n    def available(self):\n        return self._balance\n\n    def withdraw(self, amount):\n        self._check_amount(amount)\n        if amount > self.available():\n            raise InsufficientFundsError(f\"{self.owner} can withdraw at most {self.available():.2f}\")\n        self._balance = round(self._balance - amount, 2)\n        self.history.append((\"withdraw\", amount, self._balance))\n```\n\nNotice the order inside `withdraw`: every check happens **before** anything changes. If a check fails, the exception leaves the method with the balance and history exactly as they were. Getting this order right is the most important habit in the whole project.\n\n`available()` answers \"how much may be taken out?\". In the base class that is just the balance, but subclasses will change the answer without touching `withdraw` at all.\n\n### Subclasses with their own rules\n\n```python\nclass Current(Account):\n    def __init__(self, owner, balance=0.0, overdraft=100.0):\n        super().__init__(owner, balance)\n        self.overdraft = overdraft\n\n    def available(self):\n        return self._balance + self.overdraft\n\nclass Savings(Account):\n    max_withdrawals = 3\n\n    def __init__(self, owner, balance=0.0, rate=0.02):\n        super().__init__(owner, balance)\n        self.rate = rate\n        self.withdrawals = 0\n\n    def withdraw(self, amount):\n        if self.withdrawals >= Savings.max_withdrawals:\n            raise LimitReachedError(\"only 3 withdrawals a month\")\n        super().withdraw(amount)\n        self.withdrawals += 1\n\n    def add_interest(self):\n        interest = round(self._balance * self.rate, 2)\n        if interest > 0:\n            self.deposit(interest)\n```\n\n`Current` only overrides `available`, and the inherited `withdraw` automatically allows the overdraft. `Savings` extends `withdraw`: it checks its own limit, then hands over to the parent with `super()`, and only counts the withdrawal after the parent succeeded. Each subclass contains only what is different.\n\n### A safe transfer\n\nA transfer is a withdrawal from one account and a deposit into another. If the withdrawal fails, nothing must have been deposited:\n\n```python\ndef transfer(source, target, amount):\n    source.withdraw(amount)     # raises before any money moves if refused\n    target.deposit(amount)\n```\n\nBecause `withdraw` raises before changing anything, and the deposit only runs after it succeeded, a refused transfer leaves both accounts unchanged. Real banks use database transactions for the same guarantee.\n\n### Statements\n\nThe history makes a statement easy: loop over it and format each entry. Printing balances with `:.2f` and amounts right-aligned turns raw tuples into something a customer can read. Because the history is a list of plain tuples, it could also be saved to CSV or JSON exactly as in the earlier projects.\n\n### Interest and the month end\n\n`add_interest` deposits the interest through `deposit`, so it is recorded in the history like any other credit and goes through the same checks. A month-end routine for a whole bank is then a loop over every account: savings accounts add their interest, and the withdrawal counter goes back to zero. Because each kind of account knows its own rules, the loop does not need to check types; it can call a `month_end()` method that the parent defines as doing nothing and `Savings` overrides.\n\n### Testing as you build\n\nCheck each rule with one good case and one bad case: a deposit and a negative deposit, a withdrawal within the balance and one beyond it, an overdraft just inside and just outside the limit, a fourth savings withdrawal, and a transfer that fails. After every refused operation, check that the balance did not change. The Lab tasks below walk the same path.",
+    "syntax_reference": "class BankError(Exception): pass\nclass InsufficientFundsError(BankError): pass\nself._balance                         # internal: change via methods\ndef withdraw(self, amount):\n    check(amount)                     # every check first\n    self._balance -= amount           # then change state\n    self.history.append((\"withdraw\", amount, self._balance))\nclass Savings(Account):\n    def withdraw(self, amount):\n        ...                           # own rule\n        super().withdraw(amount)      # then the parent's\n",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Intro to Project: OOP Bank Account Model",
-        "difficulty": "Beginner",
-        "problem": "Write a simple script demonstrating the fundamental syntax of Project: OOP Bank Account Model.",
-        "solution": "class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Elena\", 500)\nprint(f\"{acc.owner} balance: ${acc.balance}\")",
-        "output": "",
-        "explanation": "This simple example proves that Project: OOP Bank Account Model is easy to get started with."
-      },
-      {
-        "title": "🟡 Level 2 (Building Up): Practical Project: OOP Bank Account Model Workflow",
+        "title": "Accounts in action",
         "difficulty": "Intermediate",
-        "problem": "Build a functional data processing script using Project: OOP Bank Account Model.",
-        "solution": "# Level 2 practical workflow\nclass Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Elena\", 500)\nprint(f\"{acc.owner} balance: ${acc.balance}\")\nprint(\"Processed successfully.\")",
-        "output": "Processed successfully.",
-        "explanation": "Intermediate implementation showing clean separation of concerns and robust logic."
+        "problem": "Build the account family, run a series of operations including refused ones, and show each account's balance afterwards.",
+        "solution": "class BankError(Exception):\n    pass\n\nclass InsufficientFundsError(BankError):\n    pass\n\nclass LimitReachedError(BankError):\n    pass\n\nclass Account:\n    def __init__(self, owner, balance=0.0):\n        self.owner = owner\n        self.balance = balance\n\n    def available(self):\n        return self.balance\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise BankError(\"amount must be positive\")\n        if amount > self.available():\n            raise InsufficientFundsError(f\"{self.owner}: only {self.available():.2f} available\")\n        self.balance = round(self.balance - amount, 2)\n\nclass Current(Account):\n    def __init__(self, owner, balance=0.0, overdraft=100.0):\n        super().__init__(owner, balance)\n        self.overdraft = overdraft\n\n    def available(self):\n        return self.balance + self.overdraft\n\nclass Savings(Account):\n    def __init__(self, owner, balance=0.0):\n        super().__init__(owner, balance)\n        self.withdrawals = 0\n\n    def withdraw(self, amount):\n        if self.withdrawals >= 3:\n            raise LimitReachedError(\"only 3 withdrawals a month\")\n        super().withdraw(amount)\n        self.withdrawals += 1\n\nana = Current(\"Ana\", 50.0)\nben = Savings(\"Ben\", 500.0)\nsteps = [(ana, 120), (ana, 40), (ben, 50), (ben, 50), (ben, 50), (ben, 50), (ben, -5)]\nfor account, amount in steps:\n    try:\n        account.withdraw(amount)\n        print(f\"{account.owner} took {amount}, balance {account.balance:.2f}\")\n    except BankError as error:\n        print(f\"Refused ({type(error).__name__}): {error}\")\n",
+        "output": "Ana took 120, balance -70.00\nRefused (InsufficientFundsError): Ana: only 30.00 available\nBen took 50, balance 450.00\nBen took 50, balance 400.00\nBen took 50, balance 350.00\nRefused (LimitReachedError): only 3 withdrawals a month\nRefused (LimitReachedError): only 3 withdrawals a month",
+        "explanation": "Ana's current account goes overdrawn to -70.00, then the next withdrawal would pass the 100 overdraft, so it is refused. Ben's fourth withdrawal hits the savings limit before any money moves. One `except BankError` handles every refusal, and the exception's class name says which rule was broken."
       },
       {
-        "title": "🔴 Level 3 (Mastery): Enterprise Resilience for Project: OOP Bank Account Model",
-        "difficulty": "Advanced",
-        "problem": "Implement production-grade error handling and performance guardrails for Project: OOP Bank Account Model.",
-        "solution": "try:\n    # High-reliability execution block\n    class Account:\n        def __init__(self, owner, balance=0):\n            self.owner = owner\n            self.balance = balance\n    \n    acc = Account(\"Elena\", 500)\n    print(f\"{acc.owner} balance: ${acc.balance}\")\nexcept Exception as err:\n    print(f\"Handled error safely: {err}\")",
-        "output": "",
-        "explanation": "Production pattern ensuring fail-safe execution and zero resource leaks."
+        "title": "Transfers and a statement",
+        "difficulty": "Intermediate",
+        "problem": "Add a history to each account, transfer money between two accounts including one transfer that fails, and print a statement showing every transaction.",
+        "solution": "class BankError(Exception):\n    pass\n\nclass Account:\n    def __init__(self, owner):\n        self.owner = owner\n        self.balance = 0.0\n        self.history = []\n\n    def deposit(self, amount, note=\"deposit\"):\n        if amount <= 0:\n            raise BankError(\"amount must be positive\")\n        self.balance = round(self.balance + amount, 2)\n        self.history.append((note, amount, self.balance))\n\n    def withdraw(self, amount, note=\"withdraw\"):\n        if amount <= 0 or amount > self.balance:\n            raise BankError(f\"cannot take {amount} from {self.owner}\")\n        self.balance = round(self.balance - amount, 2)\n        self.history.append((note, -amount, self.balance))\n\n    def statement(self):\n        lines = [f\"Statement for {self.owner}\"]\n        for note, amount, balance in self.history:\n            lines.append(f\"  {note:<16}{amount:>9.2f}{balance:>9.2f}\")\n        return \"\\n\".join(lines)\n\ndef transfer(source, target, amount):\n    source.withdraw(amount, f\"to {target.owner}\")\n    target.deposit(amount, f\"from {source.owner}\")\n\nana, ben = Account(\"Ana\"), Account(\"Ben\")\nana.deposit(200)\ntransfer(ana, ben, 75)\ntry:\n    transfer(ben, ana, 500)\nexcept BankError as error:\n    print(\"Transfer refused:\", error)\nprint(ana.statement())\nprint(ben.statement())\n",
+        "output": "Transfer refused: cannot take 500 from Ben\nStatement for Ana\n  deposit            200.00   200.00\n  to Ben             -75.00   125.00\nStatement for Ben\n  from Ana            75.00    75.00",
+        "explanation": "The failed transfer raises inside `withdraw` before anything changes, so neither history gains an entry. Each transaction stores the running balance, so the statement needs no extra arithmetic. Format widths line the columns up."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Project: OOP Bank Account Model",
-        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = project__oop_bank_account_model_val",
-        "error_behavior": "NameError: name is not defined",
-        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+        "name": "Changing the balance before checking",
+        "buggy_code": "def withdraw(self, amount):\n    self.balance -= amount\n    if self.balance < 0:\n        raise BankError('insufficient funds')",
+        "error_behavior": "The exception is raised, but the balance has already gone negative and stays that way",
+        "why_it_happens": "The state changed before the check, so raising afterwards cannot undo it.",
+        "how_to_fix": "def withdraw(self, amount):\n    if amount > self.balance:\n        raise BankError('insufficient funds')\n    self.balance -= amount"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+        "name": "Counting a withdrawal that failed",
+        "buggy_code": "def withdraw(self, amount):\n    self.withdrawals += 1\n    super().withdraw(amount)",
+        "error_behavior": "A refused withdrawal still uses up one of the three allowed each month",
+        "why_it_happens": "The counter changes before the parent's checks have passed.",
+        "how_to_fix": "def withdraw(self, amount):\n    super().withdraw(amount)\n    self.withdrawals += 1"
       },
       {
-        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+        "name": "Catching every exception in a transfer",
+        "buggy_code": "try:\n    transfer(a, b, 50)\nexcept:\n    print('transfer failed')",
+        "error_behavior": "A typo or bug in the code is reported as a refused transfer, and the real cause is hidden",
+        "why_it_happens": "A bare except also catches NameError, TypeError and every other mistake.",
+        "how_to_fix": "try:\n    transfer(a, b, 50)\nexcept BankError as error:\n    print('transfer failed:', error)"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Elena\", 500)\nprint(f\"{acc.owner} balance: ${acc.balance}\")",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "Core banking platforms (Finacle, Stripe Treasury) enforce strict encapsulation, balance invariants, and audit trails for accounts.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "Core banking platforms (Finacle, Stripe Treasury) enforce strict encapsulation, balance invariants, and audit trails for accounts."
+        "title": "Prepaid cards for a school canteen",
+        "industry": "Education services",
+        "company_context": "A school gives each pupil a prepaid canteen card. Parents top cards up, the till charges meals, and staff cards are allowed a small negative balance until payday. A daily report lists every refused payment.",
+        "code": "class CardError(Exception):\n    pass\n\nclass Card:\n    def __init__(self, holder, balance=0.0):\n        self.holder = holder\n        self.balance = balance\n\n    def limit(self):\n        return 0.0\n\n    def pay(self, amount):\n        if self.balance - amount < -self.limit():\n            raise CardError(f\"{self.holder}: balance {self.balance:.2f}, meal {amount:.2f}\")\n        self.balance = round(self.balance - amount, 2)\n\nclass StaffCard(Card):\n    def limit(self):\n        return 10.0\n\ncards = {\"Mo\": Card(\"Mo\", 4.0), \"Lin\": Card(\"Lin\", 12.0), \"Mr Ode\": StaffCard(\"Mr Ode\", 2.0)}\nrefused = []\nfor holder, meal in [(\"Mo\", 3.2), (\"Lin\", 3.2), (\"Mo\", 3.2), (\"Mr Ode\", 3.2)]:\n    try:\n        cards[holder].pay(meal)\n    except CardError as error:\n        refused.append(str(error))\n\nfor card in cards.values():\n    print(f\"{card.holder:<7}{card.balance:>6.2f}\")\nprint(\"Refused:\", refused)\n",
+        "output": "Mo       0.80\nLin      8.80\nMr Ode  -1.20\nRefused: ['Mo: balance 0.80, meal 3.20']",
+        "explanation": "The staff card only overrides `limit`, and the shared `pay` method applies it, exactly like the overdraft in the main project. Mo's second meal is refused before the balance changes, and the refusal is recorded for the daily report rather than stopping the till."
       }
     ],
     "key_takeaways": [
-      "🟢 Foundation: Master core Project: OOP Bank Account Model syntax and mental models before moving to edge cases.",
-      "🟡 Building Up: Apply idiomatic Python patterns and clean functional design to everyday tasks.",
-      "🔴 Mastery: Understand CPython execution mechanics, memory tradeoffs, and production resilience."
+      "Keep state such as a balance behind methods, and change it only after every check passes.",
+      "A family of exceptions lets callers handle all refusals at once or one kind precisely.",
+      "Put shared behaviour in the parent; override small hook methods such as available() for different rules.",
+      "Extend a parent method with super() and update counters only after it succeeds.",
+      "A transfer is safe when the withdrawal's checks run before any money moves."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
-  }
+    "faq": [
+      {
+        "question": "Why use exceptions instead of returning False?",
+        "answer": "A returned False is easy to ignore, and the money would silently not move. An exception forces the caller to deal with the refusal or stop."
+      },
+      {
+        "question": "Should balances be floats?",
+        "answer": "This project rounds to two places, which is fine for learning. Real banking software stores whole cents as integers or uses the decimal module, so amounts like 0.10 are exact."
+      },
+      {
+        "question": "How would the accounts be saved?",
+        "answer": "The same way as the expense tracker: write each account's owner, type and history to a file, CSV or JSON, and rebuild the objects by replaying the history through deposit and withdraw when loading."
+      }
+    ],
+    "summary_next_steps": "You have finished Practical Python: you can work with files and data formats, handle errors, design classes and use the standard library. Python in Depth builds on this with iterators, decorators, context managers, type hints and more.",
+    "cheat_sheet_reference": [
+      "class BankError(Exception)",
+      "check, then change state",
+      "def available(self): (hook)",
+      "super().withdraw(amount)",
+      "except BankError as error:"
+    ],
+    "related_reference_entries": []
+  },
+  "labTasks": [
+    {
+      "id": "predict-overdraft",
+      "kind": "predict",
+      "title": "Predict an overdraft",
+      "prompt": "<p>Type exactly what this program prints. The current account overrides only <code>available</code>.</p>",
+      "starter": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def available(self):\n        return self.balance\n\n    def withdraw(self, amount):\n        if amount > self.available():\n            return \"refused\"\n        self.balance -= amount\n        return \"ok\"\n\nclass Current(Account):\n    def available(self):\n        return self.balance + 50\n\nfor account in [Account(30), Current(30)]:\n    print(account.withdraw(60), account.balance)\n",
+      "expectedOutput": "refused 30\nok -30",
+      "hints": [
+        "The plain account can only give 30.",
+        "The current account can give 30 + 50 = 80."
+      ]
+    },
+    {
+      "id": "write-deposit-history",
+      "kind": "write",
+      "title": "Deposits with a history",
+      "prompt": "<p>Write a class <code>Account</code> with <code>owner</code>, a balance starting at 0 and an empty <code>history</code> list. Its <code>deposit(amount)</code> raises <code>ValueError</code> for amounts that are not positive, otherwise adds the amount and appends <code>(\"deposit\", amount, new_balance)</code>. Deposit 40 and 2.5 for <code>Ana</code>, then print the balance and the history.</p>",
+      "starter": "# Define Account, make two deposits, print the balance and history\n",
+      "solution": "class Account:\n    def __init__(self, owner):\n        self.owner = owner\n        self.balance = 0\n        self.history = []\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self.balance += amount\n        self.history.append((\"deposit\", amount, self.balance))\n\nana = Account(\"Ana\")\nana.deposit(40)\nana.deposit(2.5)\nprint(ana.balance)\nprint(ana.history)\n",
+      "expectedOutput": "42.5\n[('deposit', 40, 40), ('deposit', 2.5, 42.5)]",
+      "hints": [
+        "Check the amount before changing anything.",
+        "Append the tuple after updating the balance."
+      ],
+      "tests": "a = Account(\"X\")\ntry:\n    a.deposit(-1)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"A negative deposit must raise ValueError.\")\nassert a.balance == 0 and a.history == [], \"A refused deposit changes nothing.\"\n"
+    },
+    {
+      "id": "complete-exception-family",
+      "kind": "complete",
+      "title": "Complete the exception family",
+      "prompt": "<p>Replace <code>___</code> so <code>InsufficientFundsError</code> belongs to the <code>BankError</code> family and is caught by the general except.</p>",
+      "starter": "class BankError(Exception):\n    pass\n\nclass ___:\n    pass\n\ntry:\n    raise InsufficientFundsError(\"only 5.00 left\")\nexcept BankError as error:\n    print(type(error).__name__, \"-\", error)\n",
+      "solution": "class BankError(Exception):\n    pass\n\nclass InsufficientFundsError(BankError):\n    pass\n\ntry:\n    raise InsufficientFundsError(\"only 5.00 left\")\nexcept BankError as error:\n    print(type(error).__name__, \"-\", error)\n",
+      "expectedOutput": "InsufficientFundsError - only 5.00 left",
+      "hints": [
+        "A subclass names its parent in brackets.",
+        "class InsufficientFundsError(BankError):"
+      ]
+    },
+    {
+      "id": "fix-check-order",
+      "kind": "fix",
+      "title": "Fix the order of checks",
+      "prompt": "<p>A refused withdrawal must leave the balance unchanged, so the program should print <code>refused</code> and then <code>20</code>. Right now the balance is changed before the check. Fix <code>withdraw</code>.</p>",
+      "starter": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def withdraw(self, amount):\n        self.balance -= amount\n        if self.balance < 0:\n            raise ValueError(\"insufficient funds\")\n\nacc = Account(20)\ntry:\n    acc.withdraw(50)\nexcept ValueError:\n    print(\"refused\")\nprint(acc.balance)\n",
+      "solution": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            raise ValueError(\"insufficient funds\")\n        self.balance -= amount\n\nacc = Account(20)\ntry:\n    acc.withdraw(50)\nexcept ValueError:\n    print(\"refused\")\nprint(acc.balance)\n",
+      "expectedOutput": "refused\n20",
+      "hints": [
+        "Check first, then change the balance.",
+        "Compare amount with self.balance before subtracting."
+      ]
+    },
+    {
+      "id": "trace-savings-limit",
+      "kind": "trace",
+      "title": "Trace a withdrawal limit",
+      "prompt": "<p>A savings account allows two withdrawals. Each row shows <code>taken</code> and <code>refused</code> each time one of them changes, once both exist.</p>",
+      "starter": "class Savings:\n    def __init__(self, balance):\n        self.balance = balance\n        self.count = 0\n\n    def withdraw(self, amount):\n        if self.count >= 2 or amount > self.balance:\n            raise ValueError(\"refused\")\n        self.balance -= amount\n        self.count += 1\n\ns = Savings(100)\ntaken = 0\nrefused = 0\nfor amount in [30, 90, 20, 10]:\n    try:\n        s.withdraw(amount)\n        taken = taken + amount\n    except ValueError:\n        refused = refused + 1\n",
+      "hints": [
+        "90 is more than the 70 left after the first withdrawal.",
+        "After two successful withdrawals, every further one is refused."
+      ],
+      "trace": {
+        "columns": [
+          "taken",
+          "refused"
+        ],
+        "rows": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "30",
+            "0"
+          ],
+          [
+            "30",
+            "1"
+          ],
+          [
+            "50",
+            "1"
+          ],
+          [
+            "50",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hook-method",
+      "kind": "refactor",
+      "title": "Override a hook, not the whole method",
+      "prompt": "<p>This code works, but <code>Current</code> copies the whole <code>withdraw</code> method just to change the limit. Add an <code>available()</code> method to <code>Account</code>, use it inside <code>withdraw</code>, and make <code>Current</code> override only <code>available</code>. The output must not change.</p>",
+      "starter": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            return \"refused\"\n        self.balance -= amount\n        return \"ok\"\n\nclass Current(Account):\n    def withdraw(self, amount):\n        if amount > self.balance + 100:\n            return \"refused\"\n        self.balance -= amount\n        return \"ok\"\n\nfor acc in [Account(50), Current(50)]:\n    print(acc.withdraw(120), acc.balance)\n",
+      "solution": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def available(self):\n        return self.balance\n\n    def withdraw(self, amount):\n        if amount > self.available():\n            return \"refused\"\n        self.balance -= amount\n        return \"ok\"\n\nclass Current(Account):\n    def available(self):\n        return self.balance + 100\n\nfor acc in [Account(50), Current(50)]:\n    print(acc.withdraw(120), acc.balance)\n",
+      "expectedOutput": "refused 50\nok -70",
+      "hints": [
+        "The only difference is how much may be withdrawn.",
+        "Move that into available() and override it in Current."
+      ],
+      "rule": "Account.withdraw uses self.available(); Current overrides only available and has no withdraw of its own.",
+      "requires": [
+        "def\\s+available\\(self\\)",
+        "self\\.available\\(\\)"
+      ],
+      "forbids": [
+        "class\\s+Current\\(Account\\):[\\s\\S]*def\\s+withdraw"
+      ]
+    },
+    {
+      "id": "bank-transfers",
+      "kind": "challenge",
+      "title": "Bank with transfers",
+      "prompt": "<p>Write <code>BankError</code> and <code>InsufficientFundsError(BankError)</code>, and an <code>Account(owner, balance=0)</code> with <code>deposit</code>, <code>withdraw</code> (raising InsufficientFundsError with the message <code>OWNER has BALANCE</code>, balance shown with two decimals) and a <code>__str__</code> returning <code>OWNER: BALANCE</code> with two decimals. Write <code>transfer(source, target, amount)</code> so a refused transfer changes nothing. Run the starter steps so the output is:</p><pre>Ana: 70.00\nBen: 80.00\nrefused: Ben has 80.00\nAna: 70.00\nBen: 80.00</pre>",
+      "starter": "# Define the exceptions, Account and transfer here\n\nana = Account(\"Ana\", 100)\nben = Account(\"Ben\", 50)\ntransfer(ana, ben, 30)\nprint(ana)\nprint(ben)\ntry:\n    transfer(ben, ana, 200)\nexcept BankError as error:\n    print(\"refused:\", error)\nprint(ana)\nprint(ben)\n",
+      "solution": "class BankError(Exception):\n    pass\n\nclass InsufficientFundsError(BankError):\n    pass\n\nclass Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise BankError(\"amount must be positive\")\n        self.balance += amount\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            raise InsufficientFundsError(f\"{self.owner} has {self.balance:.2f}\")\n        self.balance -= amount\n\n    def __str__(self):\n        return f\"{self.owner}: {self.balance:.2f}\"\n\ndef transfer(source, target, amount):\n    source.withdraw(amount)\n    target.deposit(amount)\n\nana = Account(\"Ana\", 100)\nben = Account(\"Ben\", 50)\ntransfer(ana, ben, 30)\nprint(ana)\nprint(ben)\ntry:\n    transfer(ben, ana, 200)\nexcept BankError as error:\n    print(\"refused:\", error)\nprint(ana)\nprint(ben)\n",
+      "expectedOutput": "Ana: 70.00\nBen: 80.00\nrefused: Ben has 80.00\nAna: 70.00\nBen: 80.00",
+      "hints": [
+        "withdraw checks before it subtracts.",
+        "transfer withdraws first; if that raises, the deposit never runs.",
+        "__str__ formats the balance with :.2f."
+      ],
+      "tests": "assert issubclass(InsufficientFundsError, BankError), \"InsufficientFundsError belongs to the BankError family.\"\nx, y = Account(\"X\", 5), Account(\"Y\")\ntry:\n    transfer(x, y, 9)\nexcept InsufficientFundsError:\n    pass\nassert (x.balance, y.balance) == (5, 0), \"A refused transfer must not move any money.\"\n"
+    }
+  ]
 }

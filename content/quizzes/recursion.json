@@ -2,6 +2,7 @@
   "lessonId": "recursion",
   "questions": [
     {
+      "id": "recursion-q1",
       "q": "What is the essential condition that stops a recursive function from calling itself infinitely?",
       "options": [
         "A loop guard",
@@ -12,24 +13,10 @@
       "answer": 1,
       "explain": "A base case terminates recursion; without it, the function calls itself until the recursion limit is exceeded.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "recursion-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>def countdown(n):\n    if n <= 0:\n        return \"Liftoff!\"\n    return countdown(n - 1)\nprint(countdown(3))</pre>",
-      "options": [
-        "3",
-        "1",
-        "Liftoff!",
-        "0"
-      ],
-      "answer": 2,
-      "explain": "countdown recurses from 3 to 2 to 1 to 0, where the base case returns 'Liftoff!'.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "recursion-q2"
-    },
-    {
+      "id": "recursion-q3",
       "q": "What structure in memory keeps track of active function calls during recursion?",
       "options": [
         "The call stack",
@@ -40,10 +27,24 @@
       "answer": 0,
       "explain": "Each recursive call pushes a new stack frame onto the call stack until a base case unwinds it.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "recursion-q3"
+      "kind": "concept"
     },
     {
+      "id": "recursion-q2",
+      "q": "What does this print?<pre>def countdown(n):\n    if n <= 0:\n        return \"Liftoff!\"\n    return countdown(n - 1)\nprint(countdown(3))</pre>",
+      "options": [
+        "3",
+        "1",
+        "Liftoff!",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "countdown recurses from 3 to 2 to 1 to 0, where the base case returns 'Liftoff!'.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "recursion-q4",
       "q": "What does this print?<pre>def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\nprint(fact(4))</pre>",
       "options": [
         "24",
@@ -54,10 +55,18 @@
       "answer": 0,
       "explain": "fact(4) is 4 * 3 * 2 * 1 = 24.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "recursion-q4"
+      "kind": "predict-output"
     },
     {
+      "id": "recursion-q16",
+      "q": "True or false: a variable created inside a function can be used after the function returns.",
+      "answer": false,
+      "explain": "Local variables exist only while the call runs. Return the value if the caller needs it.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "recursion-q5",
       "q": "What does this print?<pre>def sum_to(n):\n    if n == 1:\n        return 1\n    return n + sum_to(n - 1)\nprint(sum_to(3))</pre>",
       "options": [
         "3",
@@ -68,24 +77,10 @@
       "answer": 1,
       "explain": "sum_to(3) is 3 + 2 + 1 = 6.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "recursion-q5"
+      "kind": "predict-output"
     },
     {
-      "q": "What exception does Python raise when a function recurses too deeply without hitting a base case?",
-      "options": [
-        "StackOverflowError",
-        "RecursionError",
-        "MemoryError",
-        "TimeoutError"
-      ],
-      "answer": 1,
-      "explain": "Python guards against stack overflow by raising RecursionError (default depth ~1000).",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "recursion-q6"
-    },
-    {
+      "id": "recursion-q7",
       "q": "Which line in this recursive function is buggy because it causes infinite recursion for n > 0?",
       "options": [
         "def count(n): if n == 0: return",
@@ -96,120 +91,94 @@
       "answer": 1,
       "explain": "Calling count(n) without decrementing n passes the same value forever without approaching the base case.",
       "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "recursion-q7"
+      "kind": "spot-the-bug"
     },
     {
-      "q": "What does this print?<pre>def count_down(n):\n    if n == 0:\n        return 0\n    return 1 + count_down(n - 1)\nprint(count_down(5))</pre>",
+      "id": "recursion-q17",
+      "q": "Which line lets a function assign to the global variable score?",
       "options": [
-        "5",
-        "0",
-        "1",
-        "15"
+        "global score",
+        "score = global",
+        "import score",
+        "local score"
       ],
       "answer": 0,
-      "explain": "count_down(5) executes 5 additions of 1, yielding 5.",
+      "explain": "global score, written inside the function, makes assignments to score change the global variable instead of creating a local one.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "recursion-q8"
+      "kind": "syntax"
     },
     {
-      "q": "Which module allows you to check or increase the recursion limit in Python?",
+      "id": "recursion-q18",
+      "q": "Which statements about recursion are true? Choose all that apply.",
       "options": [
-        "sys",
-        "os",
-        "limits",
-        "stack"
+        "Every recursive function needs a base case",
+        "Each call has its own local variables",
+        "Recursion can go as deep as you like",
+        "Each recursive call should work on a smaller problem",
+        "A recursive function cannot return a value"
       ],
-      "answer": 0,
-      "explain": "sys.getrecursionlimit() and sys.setrecursionlimit() manage Python's recursion limit.",
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "A base case stops the recursion, each frame has its own variables, and calls must move towards the base case. Python stops very deep recursion with RecursionError, and recursive functions return values all the time.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "recursion-q19",
+      "q": "Fill the blank so the function returns the factorial and the program prints 120.",
+      "code": "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(____)\n\nprint(fact(5))",
+      "answer": [
+        "n - 1",
+        "n-1"
+      ],
+      "output": "120",
+      "explain": "Each call must work on a smaller problem, so the recursive call uses n - 1 until the base case is reached.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "recursion-q20",
+      "q": "Put the lines in order so the recursive function prints 3, 2, 1 on separate lines.",
+      "lines": [
+        "def down(n):",
+        "    if n == 0:",
+        "        return",
+        "    print(n)",
+        "    down(n - 1)",
+        "down(3)"
+      ],
+      "output": "3\n2\n1",
+      "explain": "The base case comes first inside the function, then the work for this call, then the smaller recursive call. The first call is made after the definition.",
       "difficulty": "hard",
-      "kind": "syntax",
-      "id": "recursion-q9"
+      "kind": "order-lines"
     },
     {
-      "q": "What does this print?<pre>def fib(n):\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)\nprint(fib(4))</pre>",
-      "options": [
-        "3",
-        "2",
-        "5",
-        "4"
+      "id": "recursion-q21",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "x = 1\ndef f():\n    x = 2\nf()\nprint(x)",
+          "output": "1"
+        },
+        {
+          "code": "x = 1\ndef f():\n    global x\n    x = 2\nf()\nprint(x)",
+          "output": "2"
+        },
+        {
+          "code": "def f(n):\n    if n == 0:\n        return 0\n    return 2 + f(n - 1)\nprint(f(3))",
+          "output": "6"
+        },
+        {
+          "code": "def f(s):\n    if not s:\n        return 0\n    return 1 + f(s[1:])\nprint(f('abcd'))",
+          "output": "4"
+        }
       ],
-      "answer": 0,
-      "explain": "Fibonacci sequence: 0, 1, 1, 2, 3... fib(4) is 3.",
+      "explain": "An assignment inside a function is local unless declared global, adding 2 three times gives 6, and counting one per character recursively gives the length.",
       "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "recursion-q10"
-    },
-    {
-      "id": "recursion-q11",
-      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
-      "options": [
-        "Valid conceptual rule for recursion (Option A)",
-        "Alternative rule for recursion (Option B)",
-        "Secondary property of recursion (Option C)",
-        "Standard behavior in recursion (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "recursion-q12",
-      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
-      "options": [
-        "Valid conceptual rule for recursion (Option A)",
-        "Alternative rule for recursion (Option B)",
-        "Secondary property of recursion (Option C)",
-        "Standard behavior in recursion (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "recursion-q13",
-      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
-      "options": [
-        "Valid conceptual rule for recursion (Option A)",
-        "Alternative rule for recursion (Option B)",
-        "Secondary property of recursion (Option C)",
-        "Standard behavior in recursion (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "recursion-q14",
-      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
-      "options": [
-        "Valid conceptual rule for recursion (Option A)",
-        "Alternative rule for recursion (Option B)",
-        "Secondary property of recursion (Option C)",
-        "Standard behavior in recursion (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "recursion-q15",
-      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
-      "options": [
-        "Valid conceptual rule for recursion (Option A)",
-        "Alternative rule for recursion (Option B)",
-        "Secondary property of recursion (Option C)",
-        "Standard behavior in recursion (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }
