@@ -215,18 +215,25 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     it("shows the XP guide and a sign-in prompt, not personal XP, to a guest", async () => {
       asGuest();
       const tree = await render();
-      expect(tree.text).toContain("XP System & Tracker");
+      expect(tree.text).toContain("XP and level");
       expect(tree.text).toContain("Sign in to earn XP for verified results");
       expect(tree.text).toContain("Course final pass (80% or more)");
-      expect(tree.text).not.toContain("Your XP Summary");
+      expect(tree.elements.some((props) => props.href === "/signin?next=%2Fxp")).toBe(true);
+      for (const testId of ["xp-stats", "xp-history"]) {
+        expect(tree.elements.some((props) => props["data-testid"] === testId), testId).toBe(false);
+      }
+      expect(find(tree, "badges")).toBeUndefined();
     });
 
-    it("shows the personal XP summary to a signed-in learner", async () => {
+    it("shows a signed-in learner their level, standing, badges and ledger history", async () => {
       await asUser(1);
       const tree = await render();
-      expect(tree.text).toContain("Your XP Summary");
-      expect(tree.text).toContain("Total Verified XP");
-      expect(tree.text).toContain("Recent XP Awards");
+      expect(tree.text).toMatch(/Level \d+/);
+      expect(tree.text).toContain("Season rank");
+      expect(tree.text).toContain("XP history");
+      expect(tree.elements.some((props) => props["data-testid"] === "xp-stats")).toBe(true);
+      expect(find(tree, "badges")).toMatchObject({ badges: expect.any(Array) });
+      expect(typeof (find(tree, "xp") as { xp: unknown } | undefined)?.xp).toBe("number");
       expect(tree.text).not.toContain("Sign in to earn XP for verified results");
     });
   });
@@ -450,7 +457,9 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const tree = await render();
       expect(tree.text).toContain("Welcome back,");
       expect(tree.text).toContain("Continue learning");
-      for (const testId of ["dashboard-next", "card-daily-goal", "card-review-due", "card-weak-areas", "link-header-certificate"]) {
+      expect(tree.text).toContain("Season rank");
+      expect(tree.elements.some((props) => props.href === "/xp" && props["data-testid"] === "dashboard-level")).toBe(true);
+      for (const testId of ["dashboard-next", "card-daily-goal", "card-review-due", "card-weak-areas", "link-header-certificate", "link-header-leaderboard"]) {
         expect(tree.elements.some((props) => props["data-testid"] === testId), testId).toBe(true);
       }
       for (const courseModule of MODULES) {
@@ -460,25 +469,49 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
   });
 
   describe("/leaderboard", () => {
-    const render = async () => {
+    const render = async (params: Record<string, string> = {}) => {
       const { default: LeaderboardPage } = await import("@/app/leaderboard/page");
-      return inspect(await LeaderboardPage());
+      return inspect(await LeaderboardPage({ searchParams: Promise.resolve(params) }));
     };
+    const LEGACY = "python-from-scratch-v1";
 
-    it("shows a guest the board or its empty state, with no personal panel", async () => {
+    it("opens a guest on the current season across all courses, with course tabs and no personal panel", async () => {
+      const { currentSeason } = await import("@/lib/xp/seasons");
       asGuest();
       const tree = await render();
       expect(tree.text).toContain("Leaderboard");
+      expect(tree.text).toContain("Season board");
       const board = tree.elements.some((props) => props["data-testid"] === "leaderboard-refresh-note");
-      expect(board || tree.text.includes("No learners on the board yet")).toBe(true);
+      expect(board || tree.text.includes("No learners on this board yet")).toBe(true);
       expect(tree.elements.some((props) => props["data-testid"] === "leaderboard-you")).toBe(false);
+      expect(tree.elements.some((props) => props.href === "/leaderboard" && props["aria-current"] === "page")).toBe(true);
+      expect(tree.elements.some((props) => props.href === `/leaderboard?course=${LEGACY}`)).toBe(true);
+      const picker = find(tree, "options", "value") as { value: string; options: { value: string; href: string }[] };
+      expect(picker.value).toBe(currentSeason().id);
+      expect(picker.options.at(-1)).toMatchObject({ value: "all-time", href: "/leaderboard?season=all-time" });
     });
 
-    it("gives a signed-in learner their rank panel", async () => {
+    it("shows a course board with its tab current", async () => {
+      asGuest();
+      const tree = await render({ course: LEGACY });
+      expect(tree.elements.some((props) => props.href === `/leaderboard?course=${LEGACY}` && props["aria-current"] === "page")).toBe(true);
+    });
+
+    it("shows the all-time board without course tabs", async () => {
+      asGuest();
+      const tree = await render({ season: "all-time", course: LEGACY });
+      expect(tree.text).toContain("All time");
+      expect(tree.elements.some((props) => props["data-testid"] === "leaderboard-courses-note")).toBe(true);
+      expect(tree.elements.some((props) => props["data-testid"] === "leaderboard-courses")).toBe(false);
+    });
+
+    it("gives a signed-in learner their rank and XP for the picked board", async () => {
       await asUser(1);
-      const tree = await render();
-      expect(tree.text).toContain("Your rank");
-      expect(tree.text).toContain("Your XP");
+      const season = await render();
+      expect(season.text).toContain("Your rank");
+      expect(season.text).toContain("Your season XP");
+      const allTime = await render({ season: "all-time" });
+      expect(allTime.text).toContain("Your lifetime XP");
     });
   });
 

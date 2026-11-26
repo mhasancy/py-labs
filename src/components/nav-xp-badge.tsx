@@ -1,42 +1,56 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Zap } from "lucide-react";
 import { NavTooltip } from "./nav-tooltip";
-import { XP_CHANNEL } from "./xp-toast";
+import { emitLevelUp, onXpAward } from "./xp-toast";
+import { levelForXp, levelUpBetween } from "@/lib/xp/levels";
 
 /**
- * Navbar XP pill. Server renders `initialXp`; XP earned since then arrives on
- * the BroadcastChannel, which reaches this tab's other channel objects too, so
- * one listener covers same-tab and cross-tab. Parent keys it on initialXp so a
- * fresh server value remounts it with a zero offset.
+ * Navbar XP pill with the learner's level (XP_SEASONS_PLAN.md section 3).
+ * The server renders `initialXp`; awards confirmed since then arrive through
+ * `onXpAward` (same tab and other tabs, each once). A same-tab award that
+ * crosses a level line starts the level-up moment. The parent keys this on
+ * `initialXp`, so a fresh server value remounts it with nothing added.
  */
 export function NavXpBadge({ initialXp }: { initialXp: number }) {
   const [earned, setEarned] = useState(0);
+  // The running total, read synchronously when an award lands.
+  const total = useRef(initialXp);
 
-  useEffect(() => {
-    // ponytail: no BroadcastChannel (very old browsers) = no live update until reload
-    if (typeof BroadcastChannel === "undefined") return;
-    const bc = new BroadcastChannel(XP_CHANNEL);
-    bc.onmessage = (e) => {
-      if (typeof e.data?.amount === "number") setEarned((n) => n + e.data.amount);
-    };
-    return () => bc.close();
-  }, []);
+  useEffect(
+    () =>
+      onXpAward(({ amount, sameTab }) => {
+        const before = total.current;
+        total.current = before + amount;
+        setEarned((n) => n + amount);
+        const level = sameTab ? levelUpBetween(before, amount) : null;
+        if (level !== null) emitLevelUp(level, before + amount);
+      }),
+    [],
+  );
 
-  const xp = (initialXp + earned).toLocaleString();
+  const xpValue = initialXp + earned;
+  const xp = xpValue.toLocaleString("en-US");
+  const level = levelForXp(xpValue);
 
   return (
-    <NavTooltip label={`${xp} total XP earned, View XP Tracker`}>
+    <NavTooltip label={`Level ${level}, ${xp} total XP. View XP and level`}>
       <Link
         href="/xp"
-        className="hidden shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-primary-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text transition hover:bg-primary-subtle sm:flex"
-        aria-label={`${xp} XP, View XP Tracker`}
+        className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-primary-border bg-primary-subtle py-1 pr-2.5 pl-1 text-xs font-semibold text-primary-text transition-colors duration-(--motion-quick) ease-crisp sm:flex"
+        aria-label={`Level ${level}, ${xp} XP. View XP and level`}
         data-testid="link-xp"
       >
-        <Zap size={11} className="fill-primary-text text-primary-text" />
-        <span>{xp}</span>
+        <span className="rounded-full bg-primary px-1.5 py-px font-mono text-3xs text-primary-foreground" data-testid="nav-level">
+          Lv {level}
+        </span>
+        <Zap size={11} className="fill-primary-text text-primary-text" aria-hidden="true" />
+        {/* Re-keyed on each award so the number pops in (rests under reduced or paused motion). */}
+        <span key={earned} className={earned > 0 ? "pop-in tabular-nums" : "tabular-nums"} data-testid="nav-xp">
+          {xp}
+        </span>
       </Link>
     </NavTooltip>
   );

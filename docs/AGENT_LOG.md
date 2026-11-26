@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-27: X5 XP and leaderboard UI, built from scratch
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/x5-xp-ui`, stacked on `feat/r4-10-dashboard`.
+- **Goal:** The owner asked to reimplement X5 (XP page, leaderboard course tabs and season picker, season badges, level-up moments) from scratch, together with R4's leaderboard and dashboard pages.
+- **Files changed:** New `migrations/0034_season_badge_indexes.sql` and its rollback companion; `src/db/learning-schema.ts` (the two indexes); `src/db/queries/analytics.ts` (`seasonXpForUser`, `seasonBadgesForUser`); new `src/lib/xp/levels.ts`, `src/lib/xp/badges.ts`, `src/lib/leaderboard-view.ts`; new `src/components/xp/level-meter.tsx`, `src/components/xp/season-badges.tsx`, `src/components/leaderboard/season-picker.tsx`; rewritten `src/app/leaderboard/page.tsx`, `src/app/xp/page.tsx`, `src/components/xp-toast.tsx` (positive only, tab-tagged channel, level-up card; the dead `pylabs_xp_toast` cookie path removed), `src/components/nav-xp-badge.tsx` (level, level-up detection); `src/app/dashboard/page.tsx` (season rank, level meter). Tests: new `tests/xp-x5-rules.test.ts`, `tests/xp-season-badges.test.ts` (added to `test:security`), rewritten `tests/nav-xp-badge*.test.tsx`, `/xp`, `/dashboard` and `/leaderboard` cases in `tests/page-smoke.test.tsx`. Docs: XP_SEASONS_PLAN (X5 tick, as-built), REDESIGN_PLAN (XP row), DESIGN_SYSTEM (XP blocks and moments), MIGRATION_RUNBOOK row 34, ARCHITECTURE, BRANCH_2_0_TASKS.
+- **Rationale:** Badges are a view of the X4 archives, not a stored award, so erasure, exclusion and the immutable archive stay the only truth; the 10% line uses the board's highest final rank (one index seek) instead of a count. 0034 was needed because both archives are keyed season first, so a learner's badges, and the erasure cascade, scanned the whole archive. The level-up moment is detected in the browser from the nav's server total and same-tab awards, so no server action or API contract changed; tagging channel posts with a tab id lets the pill count each award once and keeps the moment in the earning tab. Moments reuse `pop-in`, `pulse-ring` and `Counter`; no canvas or new keyframe. The season picker is the kit `Select`; course tabs are links, so every board has a shareable URL.
+- **Risks:** Nothing was looked at in a browser. The level-up moment can be missed or shown late if the nav total is stale (another tab's award arrives after this tab's), and it never shows when JavaScript fails; the XP page remains correct. The season picker needs JavaScript (no no-JS fallback). Hosted row reads of the badge query are unmeasured. The rank change toast is not built.
+- **Rollback:** Close the X5 PR, or `git revert` its commit. 0034 is index-only and safe to retain; to drop it run `migrations/rollback/0034_season_badge_indexes.sql`.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-11-27 X5 addendum](TESTING_EVIDENCE.md#addendum-2026-11-27-x5-xp-and-leaderboard-ui-from-scratch-on-branch-20).
+
 ## 2026-11-27: R4 Tier 1 pages, rebuilt from scratch
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch 2.0, one stacked PR per page (`feat/r4-01-home` first). Before it, the pending X1 to X4 and P8 to P10 work was committed on 2.0 as `bfdfdb2` at the owner's request.
