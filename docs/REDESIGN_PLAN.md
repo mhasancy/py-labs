@@ -76,7 +76,7 @@ Navigation: top level Courses, Lab, Quiz, Leaderboard, Playground; secondary men
   - Session tasks and limitations: [R1_REDO_TASKS.md](R1_REDO_TASKS.md).
 - [x] **R2 Foundations of the system.** Motion tokens, shared interaction primitives (spotlight card, magnetic button, ripple, counter, reveal), reduced-motion handling, tests for the primitives. Done on branch 2.0 (2026-11-14) with the Run it palette and fonts, Motion React for `CheckDraw` and `Magnetic`, and a `press` utility; see DESIGN_SYSTEM.md, Motion.
 - [x] **R3 Shell.** Navigation, footer, page transition, layout grid. Done on branch 2.0 (2026-11-24) with P4; see DESIGN_SYSTEM.md, Shell.
-- [ ] **R4 Tier 1 pages**, in this order: Home, courses, course, module, lesson, Lab, quiz, exams, leaderboard, dashboard. Each page lands with its visual test update.
+- [x] **R4 Tier 1 pages**, in this order: Home, courses, course, module, lesson, Lab, quiz, exams, leaderboard, dashboard. Each page lands with its visual test update. Rebuilt from scratch on branch 2.0 (2026-11-27) as ten stacked PRs; shared blocks in `src/components/run-it/`; no GSAP, Lenis or three.js (CSS scroll-driven moments instead); visual baselines still to be recorded (see BRANCH_2_0_TASKS.md).
 - [ ] **R5 Tier 2 pages.**
 - [ ] **R6 Tier 3 pages.**
 - [ ] **R7 Verification.** `pnpm test:a11y`, visual tests, Lighthouse on Home and lesson, reduced-motion pass, keyboard pass, mobile pass; results recorded in `docs/TESTING_EVIDENCE.md`.
