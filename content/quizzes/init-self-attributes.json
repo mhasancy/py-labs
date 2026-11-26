@@ -2,214 +2,182 @@
   "lessonId": "init-self-attributes",
   "questions": [
     {
-      "q": "What is the purpose of the __init__ method in a Python class?",
+      "id": "init-self-attributes-q1",
+      "q": "What should __init__ return?",
       "options": [
-        "Initializes attributes on newly created class instances",
-        "Destroys the object when finished",
-        "Imports modules into the class",
-        "Converts the class to a string"
-      ],
-      "answer": 0,
-      "explain": "__init__ is the initializer method called automatically when instantiating a new object.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "init-self-attributes-q1"
-    },
-    {
-      "q": "What does the first parameter 'self' represent in an instance method?",
-      "options": [
-        "The Python interpreter itself",
-        "The specific instance of the class being operated upon",
-        "The parent superclass",
-        "A global variable"
-      ],
-      "answer": 1,
-      "explain": "'self' points to the specific object instance, giving access to its attributes and methods.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "init-self-attributes-q2"
-    },
-    {
-      "q": "What does this print?<pre>class Dog:\n    def __init__(self, name):\n        self.name = name\nd = Dog(\"Rex\")\nprint(d.name)</pre>",
-      "options": [
-        "Dog",
-        "name",
-        "Rex",
-        "None"
-      ],
-      "answer": 2,
-      "explain": "The __init__ method binds 'Rex' to self.name, which d.name accesses.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "init-self-attributes-q3"
-    },
-    {
-      "q": "What does this print?<pre>class Counter:\n    def __init__(self):\n        self.count = 0\nc1 = Counter()\nc2 = Counter()\nc1.count += 5\nprint(c2.count)</pre>",
-      "options": [
-        "5",
-        "None",
-        "1",
-        "0"
+        "The new object",
+        "A dictionary of attributes",
+        "True if setup worked",
+        "Nothing (None)"
       ],
       "answer": 3,
-      "explain": "Instance attributes are unique to each instance. Modifying c1.count does not change c2.count (0).",
+      "explain": "Python creates the object and returns it; __init__ only fills it in and must return None.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "init-self-attributes-q4"
+      "kind": "concept"
     },
     {
-      "q": "What is the difference between a class attribute and an instance attribute?",
+      "id": "init-self-attributes-q2",
+      "q": "What does this print?<pre>class Pet:\n    def __init__(self, name, legs=4):\n        self.name = name\n        self.legs = legs\n\nprint(Pet(\"Rex\").legs, Pet(\"Tweety\", 2).legs)</pre>",
       "options": [
-        "Class attributes are shared by all instances; instance attributes belong to a specific object",
-        "Instance attributes must be integers",
-        "Class attributes are private",
-        "There is no difference"
+        "4 2",
+        "4 4",
+        "2 2",
+        "Rex Tweety"
       ],
       "answer": 0,
-      "explain": "Class attributes are defined on the class body and shared across all instances.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "init-self-attributes-q5"
+      "explain": "The first pet uses the default of 4; the second passes 2.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>class Car:\n    wheels = 4\n    def __init__(self, color):\n        self.color = color\nc = Car(\"blue\")\nprint(c.wheels, c.color)</pre>",
+      "id": "init-self-attributes-q3",
+      "q": "True or false: a class attribute is shared by every object of the class.",
+      "answer": true,
+      "explain": "A class attribute lives on the class, so every object that has no attribute of its own with that name sees it.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "init-self-attributes-q4",
+      "q": "What does this print?<pre>class Pen:\n    def __init__(self, colour):\n        self.colour = colour\n    def __str__(self):\n        return self.colour + \" pen\"\n\nprint(Pen(\"red\"))</pre>",
       "options": [
-        "blue 4",
-        "4 blue",
-        "4 None",
-        "Error"
+        "Pen",
+        "red pen",
+        "red",
+        "Pen('red')"
       ],
       "answer": 1,
-      "explain": "c accesses the class attribute wheels (4) and its instance attribute color ('blue').",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "init-self-attributes-q6"
+      "explain": "print uses __str__ to turn the object into text.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "Which line has a common beginner bug in an __init__ method?",
+      "id": "init-self-attributes-q5",
+      "q": "Which __init__ gives every object its own empty list safely?",
       "options": [
-        "def __init__(self, name): self.name = name",
-        "def __init__(self): self.items = []",
-        "def __init__(name): self.name = name",
-        "def __init__(self, x=0): self.x = x"
+        "def __init__(self, items=[]):\n    self.items = items",
+        "def __init__(self):\n    items = []",
+        "def __init__(self):\n    self.items = []",
+        "items = []\ndef __init__(self):\n    pass"
       ],
       "answer": 2,
-      "explain": "Omitting 'self' as the first parameter causes a TypeError when creating an instance.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "init-self-attributes-q7"
+      "explain": "Creating the list inside __init__ and storing it on self gives each object a fresh list.",
+      "difficulty": "easy",
+      "kind": "syntax"
     },
     {
-      "q": "What does this print?<pre>class Item:\n    def __init__(self, price=10):\n        self.price = price\nprint(Item().price + Item(20).price)</pre>",
+      "id": "init-self-attributes-q6",
+      "q": "What does this print?<pre>class Bag:\n    items = []\n    def add(self, x):\n        self.items.append(x)\n\na, b = Bag(), Bag()\na.add(1)\nb.add(2)\nprint(a.items)</pre>",
       "options": [
-        "None",
-        "10",
-        "20",
-        "30"
+        "[1]",
+        "[2]",
+        "[]",
+        "[1, 2]"
       ],
       "answer": 3,
-      "explain": "Item() uses default price 10; Item(20) sets price 20. 10 + 20 = 30.",
+      "explain": "items is a class attribute, so both bags append to the same list.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "init-self-attributes-q8"
+      "kind": "predict-output"
     },
     {
-      "q": "Can __init__ return an explicit non-None value such as return 42?",
+      "id": "init-self-attributes-q7",
+      "q": "This raises TypeError: __init__() should return None. Which line is the bug?<pre>class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n        return (x, y)</pre>",
       "options": [
-        "No, returning anything other than None raises TypeError",
-        "Yes, it returns that value from instantiation",
-        "Only in subclasses",
-        "Only if it returns a string"
+        "class Point:",
+        "    def __init__(self, x, y):",
+        "        self.x = x",
+        "        return (x, y)"
+      ],
+      "answer": 3,
+      "explain": "__init__ must not return a value; Python returns the new object itself.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "init-self-attributes-q8",
+      "q": "Which use __repr__ rather than __str__ when both are defined? Choose all that apply.",
+      "options": [
+        "print(obj)",
+        "print([obj])",
+        "str(obj)",
+        "repr(obj)",
+        "f\"{obj!r}\""
+      ],
+      "answer": [
+        1,
+        3,
+        4
+      ],
+      "explain": "Containers, repr() and the !r conversion use __repr__; print and str use __str__.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "init-self-attributes-q9",
+      "q": "Fill the blank so every Ticket shares the price and the program prints 15 15.",
+      "code": "class Ticket:\n    price = 12\n\na, b = Ticket(), Ticket()\n____.price = 15\nprint(a.price, b.price)",
+      "answer": [
+        "Ticket"
+      ],
+      "output": "15 15",
+      "explain": "Changing the attribute on the class changes what every object without its own price sees.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "init-self-attributes-q10",
+      "q": "Why is __init__ a good place to validate arguments?",
+      "options": [
+        "Every object passes through it, so an invalid object can never exist",
+        "It runs faster than other methods",
+        "Exceptions only work inside __init__",
+        "Python checks types there automatically"
       ],
       "answer": 0,
-      "explain": "In Python, __init__ must return None. Returning any non-None value raises TypeError.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "init-self-attributes-q9"
-    },
-    {
-      "q": "What does this print?<pre>class Box:\n    def __init__(self, w, h):\n        self.area = w * h\nprint(Box(3, 4).area)</pre>",
-      "options": [
-        "7",
-        "12",
-        "3",
-        "4"
-      ],
-      "answer": 1,
-      "explain": "self.area is calculated as 3 * 4 = 12.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "init-self-attributes-q10"
+      "explain": "Raising in __init__ refuses bad data before any object with it is handed back.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "init-self-attributes-q11",
-      "q": "What is the technical role of __new__ versus __init__ when creating a new object instance in Python?",
-      "options": [
-        "__new__ is only used for classes with multiple inheritance",
-        "__new__ allocates and returns the uninitialized object instance; __init__ receives that instance as self to populate initial attributes",
-        "__init__ allocates memory and __new__ frees it",
-        "__new__ is deprecated in Python 3"
+      "q": "Put the lines in order so the program prints 15.",
+      "lines": [
+        "class Card:",
+        "    def __init__(self, n):",
+        "        self.n = n * 2",
+        "c = Card(7)",
+        "c.n = c.n + 1",
+        "print(c.n)"
       ],
-      "answer": 1,
-      "explain": "Object construction is a two-step process: the static/class method __new__(cls) allocates the instance, and then __init__(self) initializes its state.",
+      "output": "15",
+      "explain": "The class must be complete before an object is made, __init__ doubles the argument when the object is created, and the attribute is changed before it is printed.",
       "difficulty": "hard",
-      "kind": "concept"
+      "kind": "order-lines"
     },
     {
       "id": "init-self-attributes-q12",
-      "q": "What happens if an __init__ method contains the statement 'return 100'?",
-      "options": [
-        "The constructor returns 100 instead of the new instance",
-        "Python raises a TypeError: __init__() should return None",
-        "The value 100 is assigned to self",
-        "The class instantiation succeeds silently"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "class A:\n    x = 1\na = A()\na.x = 2\nprint(A.x)",
+          "output": "1"
+        },
+        {
+          "code": "class A:\n    x = 1\na = A()\nA.x = 3\nprint(a.x)",
+          "output": "3"
+        },
+        {
+          "code": "class A:\n    def __repr__(self):\n        return \"A!\"\nprint([A()])",
+          "output": "[A!]"
+        },
+        {
+          "code": "class A:\n    def __init__(self, v=5):\n        self.v = v\nprint(A().v)",
+          "output": "5"
+        }
       ],
-      "answer": 1,
-      "explain": "Python strictly enforces that __init__() must return None; returning any non-None value raises a TypeError at runtime.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "init-self-attributes-q13",
-      "q": "What does id(self) provide in CPython?",
-      "options": [
-        "The number of methods on the object",
-        "An integer representing the memory address of the specific object instance in CPython",
-        "A random UUID generated per instance",
-        "The hash value of the object's class"
-      ],
-      "answer": 1,
-      "explain": "In CPython, id(obj) returns the memory address of the object in memory as an integer, uniquely identifying the instance during its lifetime.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "init-self-attributes-q14",
-      "q": "How does Python desugar an instance method call like 'player.attack(enemy)' behind the scenes?",
-      "options": [
-        "attack(player, enemy)",
-        "Player.attack(player, enemy)",
-        "player['attack'](enemy)",
-        "eval('player.attack(enemy)')"
-      ],
-      "answer": 1,
-      "explain": "Method invocation on an instance passes the instance as the first explicit argument: Player.attack(player, enemy).",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "init-self-attributes-q15",
-      "q": "How can a method inspect the class of its self instance dynamically without hardcoding the class name?",
-      "options": [
-        "type(self) or self.__class__",
-        "self.type()",
-        "class(self)",
-        "self.get_class()"
-      ],
-      "answer": 0,
-      "explain": "Both type(self) and self.__class__ return the dynamic class object of the instance.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "explain": "Assigning through an object leaves the class attribute alone, changing the class changes what objects see, lists use __repr__, and the default fills in a missing argument.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

@@ -65,15 +65,21 @@ describe("native D1 integration",()=>{
  it("has one winner for simultaneous lesson-completion CAS requests",async()=>{
   const results=await Promise.all(Array.from({length:16},async()=>await query("INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at) VALUES(1,'what-is-python','basics',1,0,0) ON CONFLICT(user_id,lesson_id) DO UPDATE SET completed=1 WHERE lesson_progress.completed=0 RETURNING id")));
   expect(results.filter(rows=>rows.length===1)).toHaveLength(1);
-  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=1")).toEqual([{xp:10}]);
+  // Since 0031 the flag pays nothing; the completion request writes the +5
+  // ledger award, keyed once per learner and lesson.
+  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=1")).toEqual([{xp:0}]);
+  const award="INSERT INTO xp_ledger(user_id,amount,source,target_id,idempotency_key,created_at) SELECT 1,5,'lesson','what-is-python','lesson:1:what-is-python',1788782400000 WHERE EXISTS(SELECT 1 FROM lesson_progress WHERE user_id=1 AND lesson_id='what-is-python' AND completed=1) ON CONFLICT(idempotency_key) DO NOTHING RETURNING amount";
+  const paid=await Promise.all(Array.from({length:8},async()=>await query(award)));
+  expect(paid.filter(rows=>rows.length===1)).toHaveLength(1);
+  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=1")).toEqual([{xp:5}]);
  });
  it("counts only immutable verified assessments and rejects issuance replay",async()=>{
   await query("INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at) VALUES(1,'final','forged',9999,1,0,'[]',0)");
-  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=1")).toEqual([{xp:10}]);
+  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=1")).toEqual([{xp:5}]);
   await query("INSERT INTO issued_assessment_attempts(id,user_id,scope,target_id,curriculum_revision,questions_json,created_at,expires_at) VALUES('issued-d1',1,'final','all','test-revision','[\"question-one\"]',0,9999999999999)");
   const result=await query("INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at,verified,issued_attempt_id) VALUES(1,'final','all',1,1,1,'[]',1000,1,'issued-d1') RETURNING id");
   expect(result).toHaveLength(1);
-  expect(await query("SELECT xp,quiz_points,perfect_quizzes FROM user_learning_stats WHERE user_id=1")).toEqual([{xp:10,quiz_points:1,perfect_quizzes:1}]);
+  expect(await query("SELECT xp,quiz_points,perfect_quizzes FROM user_learning_stats WHERE user_id=1")).toEqual([{xp:5,quiz_points:1,perfect_quizzes:1}]);
   await expect(query("INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at,verified,issued_attempt_id) VALUES(1,'final','all',1,1,1,'[]',1000,1,'issued-d1')")).rejects.toThrow();
   await expect(query("UPDATE quiz_attempts SET score=0 WHERE issued_attempt_id='issued-d1'")).rejects.toThrow();
  });
@@ -98,7 +104,7 @@ describe("native D1 integration",()=>{
  it("maintains new practice/day summaries without trusting legacy scores", async()=>{
   await query("INSERT INTO exercise_attempts(user_id,lesson_id,passed,practice_completed,created_at) VALUES(1,'what-is-python',0,1,1788782400000)");
   await query("INSERT INTO exercise_attempts(user_id,lesson_id,passed,practice_completed,created_at) VALUES(1,'what-is-python',0,1,1788782400000)");
-  expect(await query("SELECT completed_exercises,total_xp FROM user_learning_totals WHERE user_id=1")).toEqual([{completed_exercises:1,total_xp:10}]);
+  expect(await query("SELECT completed_exercises,total_xp FROM user_learning_totals WHERE user_id=1")).toEqual([{completed_exercises:1,total_xp:5}]);
   expect(await query("SELECT attempts,completions FROM learning_exercise_summary WHERE user_id=1")).toEqual([{attempts:2,completions:2}]);
   expect(await query("SELECT attempts FROM learning_target_analytics WHERE kind='quiz'")).toEqual([{attempts:1}]);
   const plan=await query<{detail:string}>("EXPLAIN QUERY PLAN SELECT * FROM user_daily_activity WHERE user_id=1 AND day>='2026-08-01' ORDER BY day");
@@ -118,29 +124,29 @@ describe("native D1 integration",()=>{
    expect(await jobs.rebuildLeaderboardCache()).toEqual({status:"complete",rows:1});
   });
   expect(await query("SELECT active_users,exercises FROM daily_activity_stats WHERE date='2026-09-07'")).toEqual([{active_users:1,exercises:2}]);
-  expect(await query("SELECT rank,user_id,total_xp FROM leaderboard_cache")).toEqual([{rank:1,user_id:1,total_xp:10}]);
+  expect(await query("SELECT rank,user_id,total_xp FROM leaderboard_cache")).toEqual([{rank:1,user_id:1,total_xp:5}]);
  });
 
  it("records the actual application's per-attempt awards atomically on native D1",async()=>{
   const {runWithDatabaseBinding}=await import("@/db/client");
   const {createQuizAttempt,finalizeQuizAttempt}=await import("@/lib/assessment");
   const {FULL_LESSONS:LESSONS}=await import("./helpers/lessons");
-  const {optionId}=await import("@/lib/assessment-contract");
+  const {selectionFor}=await import("./helpers/quiz");
   await query("INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(201,'awards@example.invalid','awards','Award Learner','',0)");
   const inserts:{rowsRead:number;changes:number}[]=[];
   const binding=applicationBinding((sql,result)=>{
    if(sql.startsWith("INSERT INTO quiz_attempts"))inserts.push({rowsRead:result.meta.rows_read,changes:result.meta.changes});
   });
   const lesson=LESSONS[0];
-  const answers=(count:number)=>lesson.quiz.map((q,i)=>({questionId:q.id,chosenOptionId:optionId(q.id,i<count?q.answer:(q.answer+1)%q.options.length)}));
+  const answers=(count:number)=>lesson.quiz.map((q,i)=>selectionFor(q,i<count));
   await runWithDatabaseBinding(binding,async()=>{
    const initial=await createQuizAttempt(201,"lesson",lesson.id);
    const first=await finalizeQuizAttempt(201,{attemptId:initial.attemptId,selections:answers(lesson.quiz.length)});
-   // First completed attempt: perfect score → 2 per correct + 10 perfect bonus.
-   expect(first.xpEarned).toBe(lesson.quiz.length*2+10);
+   // X2: perfect score → 2 per correct + 6 perfect bonus, through the ledger.
+   expect(first.xpEarned).toBe(lesson.quiz.length*2+6);
    const issued=await Promise.all(Array.from({length:6},()=>createQuizAttempt(201,"lesson",lesson.id)));
    const results=await Promise.all(issued.map(a=>finalizeQuizAttempt(201,{attemptId:a.attemptId,selections:answers(2)})));
-   // Later attempts earn nothing, even when they would improve the score.
+   // Lower retakes earn nothing and take nothing back.
    expect(results.every(r=>r.xpEarned===0)).toBe(true);
    expect(await finalizeQuizAttempt(201,{attemptId:initial.attemptId,selections:[]})).toEqual(first);
    const replayed=await Promise.all(Array.from({length:6},()=>finalizeQuizAttempt(201,{attemptId:issued[0].attemptId,selections:[]})));
@@ -151,13 +157,17 @@ describe("native D1 integration",()=>{
   // attempt rows separately instead of mistaking that metadata for insert count.
   expect(inserts.every(r=>r.changes>0&&r.rowsRead>0),JSON.stringify(inserts)).toBe(true);
   expect(await query("SELECT COUNT(*) AS attempts FROM quiz_attempts WHERE user_id=201")).toEqual([{attempts:7}]);
-  expect(await query("SELECT SUM(xp_earned) AS awarded FROM quiz_attempts WHERE user_id=201")).toEqual([{awarded:lesson.quiz.length*2+10}]);
-  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=201")).toEqual([{xp:lesson.quiz.length*2+10}]);
+  expect(await query("SELECT COUNT(*) AS n FROM quiz_attempts WHERE user_id=201 AND xp_in_ledger=1 AND xp_earned IS NULL")).toEqual([{n:7}]);
+  expect(await query("SELECT SUM(amount) AS awarded FROM xp_ledger WHERE user_id=201")).toEqual([{awarded:lesson.quiz.length*2+6}]);
+  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=201")).toEqual([{xp:lesson.quiz.length*2+6}]);
   await expect(query("UPDATE quiz_attempts SET xp_earned=999 WHERE user_id=201")).rejects.toThrow("immutable");
-  const plan=await query<{detail:string}>(`EXPLAIN QUERY PLAN SELECT a.id,b.best_score,b.perfect FROM issued_assessment_attempts a
-   LEFT JOIN learning_quiz_best b ON b.user_id=a.user_id AND b.scope=a.scope AND b.target_id=a.target_id
-   WHERE a.id=? AND a.user_id=? AND a.finalized_at IS NULL AND a.expires_at>?`,"bounded-award",201,Date.now());
-  expect(plan.some(row=>row.detail.includes("sqlite_autoindex_learning_quiz_best_1"))).toBe(true);
+  // The award's credit read is two indexed point lookups, never a history scan.
+  const plan=await query<{detail:string}>(`EXPLAIN QUERY PLAN SELECT
+   COALESCE((SELECT credit FROM xp_award_baseline WHERE user_id=? AND source='quiz' AND target_id=?),0)
+   + COALESCE((SELECT SUM(amount) FROM xp_ledger WHERE user_id=? AND source='quiz' AND target_id=?),0)`,201,lesson.id,201,lesson.id);
+  expect(plan.some(row=>row.detail.includes("xp_ledger_user_target"))).toBe(true);
+  expect(plan.some(row=>/xp_award_baseline USING PRIMARY KEY/.test(row.detail))).toBe(true);
+  expect(plan.some(row=>/SCAN xp_ledger\b/.test(row.detail))).toBe(false);
   expect(plan.some(row=>row.detail.includes("SCAN"))).toBe(false);
  },30000);
 

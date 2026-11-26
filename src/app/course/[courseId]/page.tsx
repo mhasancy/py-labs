@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Award, BookOpen, CheckCircle2, Clock3, FileText, FlaskConical, GraduationCap, ListChecks } from "lucide-react";
+import { ArrowRight, Award, BookOpen, CheckCircle2, Clock3, FileText, FlaskConical, GraduationCap, ListChecks, Lock } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { Badge, ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
 import { COURSES, getCheatSheet } from "@/content";
@@ -9,12 +9,12 @@ import type { Course } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { formatStudyTime, releasedCourse, summarizeCourse } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
-import { COURSES_PATH, labModuleHref } from "@/lib/course-url";
+import { COURSES_PATH, courseHref, labModuleHref, placementHref } from "@/lib/course-url";
 import { lessonHref } from "@/lib/lesson-url";
 import { currentUser } from "@/lib/session";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { progressSnapshot } from "@/db/queries/analytics";
-import { certificateForUser } from "@/db/queries/certificates";
+import { certificateForUser, courseUnlocked } from "@/db/queries/certificates";
 
 /** Only released courses have a page; any other id is a 404 at routing. */
 export const dynamicParams = false;
@@ -44,6 +44,9 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
   const summary = summarizeCourse(course, progress);
   const certificate = user ? await certificateForUser(user.id, course.id) : undefined;
+  // Display only: the server actions re-check the unlock on primary before serving or grading anything.
+  const prerequisite = summary.prerequisite;
+  const locked = prerequisite !== undefined && !(user && (await courseUnlocked(user.id, course.id)));
   const finalBest = progress.quizzes[`final:${finalTargetId(course)}`];
   const finalScore = finalBest && finalBest.total > 0 ? Math.round((finalBest.best / finalBest.total) * 100) : undefined;
   const finalHref = finalExamHref(course);
@@ -80,6 +83,32 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
           </>
         }
       />
+
+      {locked && prerequisite ? (
+        <Card className="flex flex-col gap-4 border-warning-border bg-warning-subtle p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6" data-testid="course-locked">
+          <div className="flex items-start gap-3">
+            <Lock size={18} className="mt-0.5 shrink-0 text-warning-text" aria-hidden="true" />
+            <div className="space-y-1">
+              <h2 className="font-semibold">This course is locked</h2>
+              <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+                {user
+                  ? `Earn the ${prerequisite.name} certificate, or pass its placement exam, to take this course's Labs, quizzes and exams.`
+                  : `Sign in, then earn the ${prerequisite.name} certificate or pass its placement exam, to take this course's Labs, quizzes and exams.`}
+              </p>
+            </div>
+          </div>
+          {prerequisite.released ? (
+            <div className="flex flex-wrap gap-2 sm:shrink-0">
+              <ButtonLink href={courseHref(prerequisite.id)} variant="outline" size="sm">
+                {prerequisite.name}
+              </ButtonLink>
+              <ButtonLink href={placementHref(prerequisite.id)} size="sm" data-testid="button-placement-exam">
+                Placement exam <ArrowRight size={14} aria-hidden="true" />
+              </ButtonLink>
+            </div>
+          ) : null}
+        </Card>
+      ) : null}
 
       {user ? (
         <Card className="space-y-3" data-testid="course-progress">

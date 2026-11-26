@@ -1,21 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FULL_LESSONS as LESSONS } from "../helpers/lessons";
+import { choice } from "../helpers/quiz";
 import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 const lesson = LESSONS.find(item => item.id === "syntax-comments")!;
 const quizPath = `/quiz/${lesson.id}`;
 
 /**
- * Quiz XP policy from migration 0024: only the first completed attempt earns
- * XP, +2 per correct answer and -2 per wrong one (floored at zero), plus 10 for
- * a perfect score. Every later attempt earns nothing.
+ * Quiz XP policy from XP_SEASONS_PLAN.md X2 (src/lib/xp/rules.ts): 2 XP per
+ * correct answer of the learner's best score, plus 6 once for a perfect score.
+ * A retake pays only the improvement; wrong answers cost nothing.
  */
-function firstAttemptXp(correct: number, total: number): number {
-  return Math.max(4 * correct - 2 * total, 0) + (correct === total ? 10 : 0);
-}
+const bestScoreXp = (correct: number) => 2 * correct;
 
 async function finishWithCorrectCount(page: Page, correctCount: number) {
-  for (const [index, question] of lesson.quiz.entries()) {
+  for (const [index, item] of lesson.quiz.entries()) {
+    const question = choice(item);
     const chosen = index < correctCount ? question.answer : (question.answer + 1) % question.options.length;
     await page.getByTestId(`option-${chosen}`).click();
     if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();
@@ -49,16 +49,19 @@ test("selected quiz colors persist through navigation and review shows authorita
   const firstCorrect = total - 2;
   await finishWithCorrectCount(page, firstCorrect);
   const result = page.getByTestId("quiz-results");
-  await expect(result.getByTestId("quiz-xp")).toContainText(`+${firstAttemptXp(firstCorrect, total)} XP earned`);
+  await expect(result.getByTestId("quiz-xp")).toContainText(`+${bestScoreXp(firstCorrect)} XP earned`);
   await expect(result.locator('li[data-answer-state="correct"]')).toHaveCount(firstCorrect);
   await expect(result.locator('li[data-answer-state="incorrect"]')).toHaveCount(total - firstCorrect);
-  await expect(result.getByText("You chose:", { exact: true })).toHaveCount(lesson.quiz.length);
+  await expect(result.getByText("You answered:", { exact: true })).toHaveCount(lesson.quiz.length);
   const greenBackground = await result.locator('li[data-answer-state="correct"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
   const redBackground = await result.locator('li[data-answer-state="incorrect"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
   expect(greenBackground).not.toBe(redBackground);
   await expect(page.getByTestId("button-retry-quiz").locator("svg.lucide-rotate-ccw")).toBeVisible();
 
-  // Retakes are practice: even a perfect one earns nothing more.
+  // A perfect retake pays the improvement plus the perfect bonus, once.
+  await page.getByTestId("button-retry-quiz").click();
+  await finishWithCorrectCount(page, total);
+  await expect(result.getByTestId("quiz-xp")).toContainText(`+${bestScoreXp(total - firstCorrect) + 6} XP earned`);
   await page.getByTestId("button-retry-quiz").click();
   await finishWithCorrectCount(page, total);
   await expect(result.getByTestId("quiz-xp")).toContainText("+0 XP earned");

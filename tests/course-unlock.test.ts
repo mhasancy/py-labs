@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../script/migrations";
 import { COURSES, MODULES, getCourse } from "../src/content";
 import type { QuizQuestion } from "../src/content";
-import { optionId } from "../src/lib/assessment-contract";
+import { selectionFor } from "./helpers/quiz";
 import { COURSE_LOCKED_MESSAGE, resolveFinalTarget } from "../src/lib/courses";
 
 vi.mock("server-only", () => ({}));
@@ -59,7 +59,7 @@ function keys(attemptId: string): QuizQuestion[] {
 }
 async function takeFinal(userId: number, targetId: string, correct: number) {
   const issued = await assessment.createQuizAttempt(userId, "final", targetId);
-  const selections = keys(issued.attemptId).map((q, i) => ({ questionId: q.id, chosenOptionId: optionId(q.id, i < correct ? q.answer : (q.answer + 1) % q.options.length) }));
+  const selections = keys(issued.attemptId).map((q, i) => selectionFor(q, i < correct));
   return { issued, result: await assessment.finalizeQuizAttempt(userId, { attemptId: issued.attemptId, selections }) };
 }
 function completeModule(userId: number, moduleId: string) {

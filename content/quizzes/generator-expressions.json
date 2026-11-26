@@ -2,214 +2,180 @@
   "lessonId": "generator-expressions",
   "questions": [
     {
-      "q": "What is the primary difference between a list comprehension and a generator expression?",
+      "id": "generator-expressions-q1",
+      "q": "What does (n * 2 for n in nums) create?",
       "options": [
-        "Comprehensions use parentheses, generators use brackets",
-        "Comprehensions build the whole list in memory; generators produce items lazily on demand",
-        "Generators are always slower",
-        "There is no difference"
+        "A tuple of doubled numbers",
+        "A list of doubled numbers",
+        "A syntax error",
+        "A generator that doubles each number when asked"
       ],
-      "answer": 1,
-      "explain": "Generator expressions evaluate lazily, consuming virtually zero memory regardless of sequence size.",
+      "answer": 3,
+      "explain": "Round brackets around a comprehension make a generator expression, which produces items lazily.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "generator-expressions-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>gen = (x * 2 for x in range(3))\nprint(next(gen))</pre>",
+      "id": "generator-expressions-q2",
+      "q": "Which line adds up the squares of nums without building a list?",
       "options": [
-        "0",
-        "2",
-        "4",
-        "[0, 2, 4]"
+        "sum(n * n for n in nums)",
+        "sum[n * n for n in nums]",
+        "sum(for n in nums: n * n)",
+        "sum(n * n in nums)"
       ],
       "answer": 0,
-      "explain": "For range(3), the first item is 0. 0 * 2 = 0.",
+      "explain": "A generator expression can be passed as the only argument of sum without extra brackets.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "generator-expressions-q2"
+      "kind": "syntax"
     },
     {
-      "q": "What does this print?<pre>gen = (x for x in [10, 20])\nprint(sum(gen))</pre>",
+      "id": "generator-expressions-q3",
+      "q": "True or false: creating a generator expression immediately calculates all of its items.",
+      "answer": false,
+      "explain": "Generators are lazy: each item is calculated only when the generator is asked for it.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "generator-expressions-q4",
+      "q": "What does this print?<pre>nums = [3, 8, 1]\nprint(max(n * 10 for n in nums))</pre>",
       "options": [
-        "10",
-        "20",
-        "30",
-        "0"
+        "8",
+        "80",
+        "[30, 80, 10]",
+        "30"
+      ],
+      "answer": 1,
+      "explain": "max consumes the generator 30, 80, 10 and returns the largest.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "generator-expressions-q5",
+      "q": "What does this print?<pre>gen = (c.upper() for c in 'ab')\nprint(list(gen))\nprint(list(gen))</pre>",
+      "options": [
+        "AB\nAB",
+        "['A', 'B']\n['A', 'B']",
+        "['A', 'B']\n[]",
+        "['a', 'b']\n[]"
       ],
       "answer": 2,
-      "explain": "sum() exhausts the generator: 10 + 20 = 30.",
+      "explain": "The first list() uses up the generator, so the second is empty.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "generator-expressions-q3"
+      "kind": "predict-output"
     },
     {
-      "q": "What happens when you call next() on an exhausted generator?",
+      "id": "generator-expressions-q6",
+      "q": "This should print 3, then the average 20.0. It prints 3 and then fails with ZeroDivisionError. Which line is the bug?<pre>vals = (v for v in [10, 20, 30])\ncount = sum(1 for _ in vals)\nprint(count)\nprint(sum(vals) / len([v for v in vals]))</pre>",
       "options": [
-        "Returns None",
-        "Starts over from the beginning",
-        "Raises StopIteration",
-        "Returns 0"
-      ],
-      "answer": 2,
-      "explain": "Iterators and generators raise StopIteration when there are no more items.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "generator-expressions-q4"
-    },
-    {
-      "q": "What does this print?<pre>gen = (x for x in range(5) if x % 2 != 0)\nprint(list(gen))</pre>",
-      "options": [
-        "[0, 2, 4]",
-        "[1, 3]",
-        "[1, 2, 3]",
-        "[5]"
-      ],
-      "answer": 1,
-      "explain": "Odd numbers under 5 are 1 and 3.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "generator-expressions-q5"
-    },
-    {
-      "q": "Can a generator expression be rewound or iterated over a second time?",
-      "options": [
-        "Yes, using gen.reset()",
-        "No, generators are one-pass streams that are exhausted after consumption",
-        "Yes, using the rewind() built-in",
-        "Only if created with range()"
-      ],
-      "answer": 1,
-      "explain": "Generators can only be consumed once. A second pass yields nothing.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "generator-expressions-q6"
-    },
-    {
-      "q": "Which line has a bug if you want to inspect element at index 2 of a generator g?",
-      "options": [
-        "val = list(g)[2]",
-        "val = g[2]",
-        "for i, x in enumerate(g): if i == 2: val = x; break",
-        "import itertools; val = next(itertools.islice(g, 2, 3))"
-      ],
-      "answer": 1,
-      "explain": "Generators do not support indexing (g[2] raises TypeError: 'generator' object is not subscriptable).",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "generator-expressions-q7"
-    },
-    {
-      "q": "What does this print?<pre>gen = (x * 10 for x in [1, 2])\na = next(gen)\nb = next(gen)\nprint(a + b)</pre>",
-      "options": [
-        "30",
-        "10",
-        "20",
-        "Error"
+        "vals = (v for v in [10, 20, 30])",
+        "count = sum(1 for _ in vals)",
+        "print(count)",
+        "There is no bug"
       ],
       "answer": 0,
-      "explain": "First next() yields 10, second yields 20. 10 + 20 = 30.",
+      "explain": "vals is a one-shot generator, so the counting line uses it up; vals should be a list.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "generator-expressions-q8"
+      "kind": "spot-the-bug"
     },
     {
-      "q": "Which syntax passes a generator expression directly to sum() without duplicate parentheses?",
+      "id": "generator-expressions-q7",
+      "q": "What does this print?<pre>def check(n):\n    print('check', n)\n    return n > 1\n\nprint(any(check(n) for n in [1, 2, 3]))</pre>",
       "options": [
-        "sum((x for x in nums))",
-        "sum(x for x in nums)",
-        "sum[x for x in nums]",
-        "sum{x for x in nums}"
+        "check 1\nFalse",
+        "check 1\ncheck 2\ncheck 3\nTrue",
+        "True",
+        "check 1\ncheck 2\nTrue"
       ],
-      "answer": 1,
-      "explain": "When a generator expression is the single argument to a function, outer parentheses can be omitted.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "generator-expressions-q9"
+      "answer": 3,
+      "explain": "any stops as soon as check(2) returns True, so 3 is never checked.",
+      "difficulty": "medium",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>gen = (len(w) for w in [\"a\", \"bb\"])\nprint(max(gen))</pre>",
+      "id": "generator-expressions-q8",
+      "q": "When is a list comprehension a better choice than a generator expression? Choose all that apply.",
       "options": [
-        "2",
-        "1",
-        "\"bb\"",
-        "3"
+        "You need len() of the result",
+        "You loop over the result twice",
+        "You pass it once into sum()",
+        "You need result[0]"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "A generator has no length or index and can be consumed only once; summing once is exactly what generators suit.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "generator-expressions-q9",
+      "q": "Fill the blank so the program prints the first even number, 4, or None if there is none.",
+      "code": "nums = [7, 3, 4, 9, 6]\nprint(____((n for n in nums if n % 2 == 0), None))",
+      "answer": [
+        "next"
+      ],
+      "output": "4",
+      "explain": "next takes the first item of the generator, and returns the default when there is none.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "generator-expressions-q10",
+      "q": "Why can a pipeline of generator expressions process a file bigger than the computer's memory?",
+      "options": [
+        "Only one item at a time travels through the stages",
+        "Generators compress the data",
+        "Python stores generators on disk",
+        "Each stage runs in parallel"
       ],
       "answer": 0,
-      "explain": "Lengths are 1 and 2. max(1, 2) is 2.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "generator-expressions-q10"
+      "explain": "Each stage pulls one item from the previous one when asked, so only the current item is held in memory.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "generator-expressions-q11",
-      "q": "How can you safely retrieve the next value from a generator 'g' without raising StopIteration if it is exhausted?",
-      "options": [
-        "g.peek()",
-        "next(g, default_value)",
-        "g.get_next()",
-        "iter(g).fallback(default_value)"
+      "q": "Put the lines in order so the program prints 13.",
+      "lines": [
+        "words = ['  hi ', '', 'there ', 'friend']",
+        "stripped = (w.strip() for w in words)",
+        "kept = (w for w in stripped if w)",
+        "lengths = (len(w) for w in kept)",
+        "print(sum(lengths))"
       ],
-      "answer": 1,
-      "explain": "The next() built-in accepts an optional second argument: next(iterator, default), returning default instead of raising StopIteration.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "13",
+      "explain": "Each stage reads from the one before it, so it must be created after it. sum then pulls hi, there and friend through the pipeline: 2 + 5 + 6.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "generator-expressions-q12",
-      "q": "What is the result of evaluating iter(g) is g for a generator expression g?",
-      "options": [
-        "True, because generator objects implement __iter__() by returning themselves",
-        "False, because iter() creates a new wrapper iterator object",
-        "TypeError, because generators cannot be passed to iter()",
-        "None"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(sum(n for n in range(4)))",
+          "output": "6"
+        },
+        {
+          "code": "print(all(n > 0 for n in []))",
+          "output": "True"
+        },
+        {
+          "code": "print(next((n for n in [1, 3] if n > 5), 'none'))",
+          "output": "none"
+        },
+        {
+          "code": "print(sorted((n % 3 for n in [4, 5, 6]), reverse=True))",
+          "output": "[2, 1, 0]"
+        }
       ],
-      "answer": 0,
-      "explain": "Generators in Python are their own iterators; calling iter(g) returns g directly.",
+      "explain": "0+1+2+3 is 6; all() of nothing is True; no item is over 5 so next returns the default; the remainders 1, 2, 0 sort to [2, 1, 0].",
       "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "generator-expressions-q13",
-      "q": "What is the memory complexity of a generator expression over an iterable with N elements?",
-      "options": [
-        "O(N)",
-        "O(log N)",
-        "O(1)",
-        "O(N^2)"
-      ],
-      "answer": 2,
-      "explain": "Generators evaluate elements lazily on demand and consume O(1) constant memory regardless of N.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "generator-expressions-q14",
-      "q": "Which pair of dunder methods does a generator object implement to satisfy the Python iterator protocol?",
-      "options": [
-        "__iter__() and __next__()",
-        "__getitem__() and __len__()",
-        "__call__() and __yield__()",
-        "__enter__() and __exit__()"
-      ],
-      "answer": 0,
-      "explain": "Python's iterator protocol requires __iter__() to return the iterator itself and __next__() to yield successive elements or raise StopIteration.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "generator-expressions-q15",
-      "q": "What does this code print?<pre>g = (x for x in [1, 2, 3])\nprint(sum(g), sum(g))</pre>",
-      "options": [
-        "6 6",
-        "6 0",
-        "6 None",
-        "Error: generator already consumed"
-      ],
-      "answer": 1,
-      "explain": "The first sum(g) fully exhausts the generator, returning 6. The second sum(g) over the exhausted generator returns 0.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

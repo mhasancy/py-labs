@@ -5,6 +5,8 @@ import { getDb, rawAll, rawGet, rawReadAll, rawReadGet } from "@/db/client";
 import { getUserLearningTotals, getPracticeProgress, getCurrentStreak, getDailyGoalCount, getActivityDayCounts, getPlaygroundRunCount } from "@/db/summary-queries";
 import { lessonProgress } from "@/db/schema";
 import type { ProgressSnapshot, LeaderboardRow } from "@/lib/scoring";
+import { getCourse } from "@/content";
+import { parseSeasonId } from "@/lib/xp/seasons";
 import { eq } from "drizzle-orm";
 import { DAY } from "./shared";
 import { getUserById } from "./users";
@@ -222,6 +224,178 @@ export async function rankForUser(userId: number): Promise<number | null> {
        (s.xp=t.xp AND s.lessons_completed=t.lessons_completed AND s.name COLLATE NOCASE=t.name COLLATE NOCASE AND s.user_id<t.user_id))) AS position
      FROM user_learning_stats t WHERE t.user_id=? AND t.eligible=1 AND t.xp>0`, userId,
   );
+  return row?.position ?? null;
+}
+
+/**
+ * Season leaderboards (XP_SEASONS_PLAN.md section 4, phase X3). One board per
+ * course per season (`user_season_course_xp`) and one overall board per season
+ * (`user_season_xp`), both derived from the XP ledger by migration 0032's
+ * trigger. Ranked by season XP, then lessons completed that season, then the
+ * earliest to reach that XP, then user id. Lifetime XP is unaffected.
+ *
+ * Reads stay on primary, as for the all-time board: current names and
+ * eligibility (exclusion, deactivation, erasure) are a privacy boundary.
+ */
+export type SeasonBoard = { seasonId: string; courseId: string | null };
+export type SeasonBoardRow = {
+  userId: number;
+  name: string;
+  xp: number;
+  lessonsCompleted: number;
+  /** Epoch ms of the learner's latest award that season. */
+  reachedAt: number;
+  position: number;
+};
+
+/** Season id and course checked against the calendar and the course registry; null for an unknown board. */
+function checkedBoard(board: SeasonBoard): SeasonBoard | null {
+  const season = parseSeasonId(board.seasonId);
+  if (!season) return null;
+  if (board.courseId !== null && !getCourse(board.courseId)) return null;
+  return { seasonId: season.id, courseId: board.courseId };
+}
+
+// Fixed SQL per board kind; only bound values vary. The ORDER BY matches the
+// rank indexes from 0032, so the board reads in index order and stops early.
+const SEASON_ROW_COLUMNS = "s.user_id AS userId, u.name, s.xp, s.lessons_completed AS lessonsCompleted, s.reached_at AS reachedAt";
+const SEASON_ORDER = "ORDER BY s.xp DESC, s.lessons_completed DESC, s.reached_at, s.user_id";
+const SEASON_AHEAD = `(s.xp > t.xp OR (s.xp = t.xp AND (s.lessons_completed > t.lessons_completed OR
+  (s.lessons_completed = t.lessons_completed AND (s.reached_at < t.reached_at OR
+  (s.reached_at = t.reached_at AND s.user_id < t.user_id))))))`;
+const SEASON_SQL = {
+  course: {
+    board: `SELECT ${SEASON_ROW_COLUMNS} FROM user_season_course_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
+      WHERE s.season_id = ? AND s.course_id = ? AND s.xp > 0 AND u.eligible = 1 ${SEASON_ORDER} LIMIT ?`,
+    rank: `SELECT 1 + (SELECT COUNT(*) FROM user_season_course_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
+        WHERE s.season_id = t.season_id AND s.course_id = t.course_id AND s.xp >= t.xp AND s.xp > 0 AND u.eligible = 1 AND ${SEASON_AHEAD}) AS position
+      FROM user_season_course_xp t JOIN user_learning_stats tu ON tu.user_id = t.user_id
+      WHERE t.user_id = ? AND t.season_id = ? AND t.course_id = ? AND t.xp > 0 AND tu.eligible = 1`,
+  },
+  overall: {
+    board: `SELECT ${SEASON_ROW_COLUMNS} FROM user_season_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
+      WHERE s.season_id = ? AND s.xp > 0 AND u.eligible = 1 ${SEASON_ORDER} LIMIT ?`,
+    rank: `SELECT 1 + (SELECT COUNT(*) FROM user_season_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
+        WHERE s.season_id = t.season_id AND s.xp >= t.xp AND s.xp > 0 AND u.eligible = 1 AND ${SEASON_AHEAD}) AS position
+      FROM user_season_xp t JOIN user_learning_stats tu ON tu.user_id = t.user_id
+      WHERE t.user_id = ? AND t.season_id = ? AND t.xp > 0 AND tu.eligible = 1`,
+  },
+} as const;
+
+/** Top of one season board on primary; empty for an unknown season or course. */
+export async function seasonLeaderboard(board: SeasonBoard, limit = 50): Promise<SeasonBoardRow[]> {
+  const checked = checkedBoard(board);
+  if (!checked) return [];
+  const bounded = Math.min(1000, Math.max(1, Math.trunc(limit) || 1));
+  const rows = checked.courseId === null
+    ? await rawAll<Omit<SeasonBoardRow, "position">>(SEASON_SQL.overall.board, checked.seasonId, bounded)
+    : await rawAll<Omit<SeasonBoardRow, "position">>(SEASON_SQL.course.board, checked.seasonId, checked.courseId, bounded);
+  return rows.map((row, index) => ({ ...row, position: index + 1 }));
+}
+
+/** A learner's position on one season board, counting every eligible learner; null when not on it. */
+export async function seasonRankForUser(userId: number, board: SeasonBoard): Promise<number | null> {
+  const checked = checkedBoard(board);
+  if (!checked || !Number.isSafeInteger(userId) || userId <= 0) return null;
+  const row = checked.courseId === null
+    ? await rawGet<{ position: number }>(SEASON_SQL.overall.rank, userId, checked.seasonId)
+    : await rawGet<{ position: number }>(SEASON_SQL.course.rank, userId, checked.seasonId, checked.courseId);
+  return row?.position ?? null;
+}
+
+/** Boards kept frozen per isolate; at most this many, oldest dropped first. */
+const SEASON_SNAPSHOT_BOARDS = 32;
+const seasonSnapshots = new Map<string, { bucket: number; rows: SeasonBoardRow[] }>();
+
+/**
+ * The season board's top 20, frozen per UTC 2-hour window like the all-time
+ * board (same `LEADERBOARD_REFRESH_MS` buckets), one snapshot per season and
+ * course. Order and XP come from the snapshot; names and eligibility are
+ * re-read on primary for just those rows, so exclusion and erasure apply
+ * immediately. Per isolate, like `leaderboardSnapshot`.
+ */
+export async function seasonLeaderboardSnapshot(board: SeasonBoard, now = Date.now()) {
+  const bucket = Math.floor(now / LEADERBOARD_REFRESH_MS);
+  const timing = {
+    updatedAt: bucket * LEADERBOARD_REFRESH_MS,
+    nextRefreshAt: (bucket + 1) * LEADERBOARD_REFRESH_MS,
+    msUntilRefresh: (bucket + 1) * LEADERBOARD_REFRESH_MS - now,
+  };
+  const checked = checkedBoard(board);
+  if (!checked) return { rows: [] as SeasonBoardRow[], ...timing };
+  const key = `${checked.seasonId}|${checked.courseId ?? "*"}`;
+  let snapshot = seasonSnapshots.get(key);
+  if (snapshot?.bucket !== bucket) {
+    snapshot = { bucket, rows: await seasonLeaderboard(checked, LEADERBOARD_TOP) };
+    seasonSnapshots.delete(key);
+    seasonSnapshots.set(key, snapshot);
+    while (seasonSnapshots.size > SEASON_SNAPSHOT_BOARDS) seasonSnapshots.delete(seasonSnapshots.keys().next().value!);
+  }
+  const { rows } = snapshot;
+  const live = rows.length
+    ? await rawAll<{ userId: number; name: string }>(
+        `SELECT user_id AS userId, name FROM user_learning_stats WHERE eligible=1 AND user_id IN (${rows.map(() => "?").join(",")})`,
+        ...rows.map((row) => row.userId))
+    : [];
+  const names = new Map(live.map((row) => [row.userId, row.name] as const));
+  return {
+    rows: rows.filter((row) => names.has(row.userId)).map((row) => ({ ...row, name: names.get(row.userId)! })),
+    ...timing,
+  };
+}
+
+/**
+ * Final standings of closed seasons (migration 0033, written by
+ * src/jobs/season-close.ts). Archives hold ids, rank and XP only; names and
+ * eligibility are read here on primary, so renames, exclusion and erasure
+ * apply to past seasons at once. Ranks are the final ones and are not
+ * renumbered when a learner above drops out.
+ */
+export type ClosedSeason = { seasonId: string; closedAt: number };
+export type SeasonArchiveRow = { userId: number; name: string; xp: number; position: number };
+
+/** Closed seasons, newest first, for a season picker. */
+export async function closedSeasons(limit = 12): Promise<ClosedSeason[]> {
+  const bounded = Math.min(60, Math.max(1, Math.trunc(limit) || 1));
+  return await rawAll<ClosedSeason>(
+    "SELECT season_id AS seasonId, closed_at AS closedAt FROM seasons WHERE closed_at IS NOT NULL ORDER BY season_id DESC LIMIT ?", bounded);
+}
+
+const CLOSED = "EXISTS (SELECT 1 FROM seasons WHERE season_id = a.season_id AND closed_at IS NOT NULL)";
+const ARCHIVE_SQL = {
+  course: {
+    board: `SELECT a.user_id AS userId, u.name, a.xp, a.rank AS position FROM season_course_archive a
+      JOIN user_learning_stats u ON u.user_id = a.user_id
+      WHERE a.season_id = ? AND a.course_id = ? AND u.eligible = 1 AND ${CLOSED} ORDER BY a.rank LIMIT ?`,
+    rank: `SELECT a.rank AS position FROM season_course_archive a JOIN user_learning_stats u ON u.user_id = a.user_id
+      WHERE a.season_id = ? AND a.course_id = ? AND a.user_id = ? AND u.eligible = 1 AND ${CLOSED}`,
+  },
+  overall: {
+    board: `SELECT a.user_id AS userId, u.name, a.xp, a.rank AS position FROM season_archive a
+      JOIN user_learning_stats u ON u.user_id = a.user_id
+      WHERE a.season_id = ? AND u.eligible = 1 AND ${CLOSED} ORDER BY a.rank LIMIT ?`,
+    rank: `SELECT a.rank AS position FROM season_archive a JOIN user_learning_stats u ON u.user_id = a.user_id
+      WHERE a.season_id = ? AND a.user_id = ? AND u.eligible = 1 AND ${CLOSED}`,
+  },
+} as const;
+
+/** Top of a closed season's final standings; empty for an open or unknown season or course. */
+export async function seasonArchiveBoard(board: SeasonBoard, limit = 50): Promise<SeasonArchiveRow[]> {
+  const checked = checkedBoard(board);
+  if (!checked) return [];
+  const bounded = Math.min(1000, Math.max(1, Math.trunc(limit) || 1));
+  return checked.courseId === null
+    ? await rawAll<SeasonArchiveRow>(ARCHIVE_SQL.overall.board, checked.seasonId, bounded)
+    : await rawAll<SeasonArchiveRow>(ARCHIVE_SQL.course.board, checked.seasonId, checked.courseId, bounded);
+}
+
+/** A learner's final rank on a closed season board; null when not on it or no longer eligible. */
+export async function seasonArchiveRankForUser(userId: number, board: SeasonBoard): Promise<number | null> {
+  const checked = checkedBoard(board);
+  if (!checked || !Number.isSafeInteger(userId) || userId <= 0) return null;
+  const row = checked.courseId === null
+    ? await rawGet<{ position: number }>(ARCHIVE_SQL.overall.rank, checked.seasonId, userId)
+    : await rawGet<{ position: number }>(ARCHIVE_SQL.course.rank, checked.seasonId, checked.courseId, userId);
   return row?.position ?? null;
 }
 

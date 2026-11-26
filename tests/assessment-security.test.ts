@@ -6,8 +6,8 @@ import { beforeAll, afterAll, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../script/migrations";
 import { MODULES, MODULE_EXAM_SIZE } from "../src/content";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
-import { optionId } from "../src/lib/assessment-contract";
 import type { QuizQuestion } from "../src/content";
+import { correctResponse, selectionFor } from "./helpers/quiz";
 vi.mock("server-only",()=>({}));
 process.env.PYLABS_DB=join(mkdtempSync(join(tmpdir(),"pylabs-assessment-")),"test.db");
 let db:Database.Database;
@@ -24,7 +24,7 @@ beforeAll(async()=>{
 afterAll(()=>{closeDb();db.close();});
 function keys(attemptId:string):QuizQuestion[]{return (db.prepare(`SELECT s.question_json FROM issued_assessment_attempts a,json_each(a.questions_json) q
  JOIN assessment_question_snapshots s ON s.curriculum_revision=a.curriculum_revision AND s.question_id=q.value WHERE a.id=? ORDER BY CAST(q.key AS INTEGER)`).all(attemptId) as {question_json:string}[]).map(row=>JSON.parse(row.question_json) as QuizQuestion);}
-function selections(attemptId:string,correctCount=100){return keys(attemptId).map((q,i)=>({questionId:q.id,chosenOptionId:optionId(q.id,i<correctCount?q.answer:(q.answer+1)%q.options.length)}));}
+function selections(attemptId:string,correctCount=100){return keys(attemptId).map((q,i)=>selectionFor(q,i<correctCount));}
 function completeLessons(userId:number){for(const lesson of LESSONS)db.prepare("INSERT INTO lesson_progress(user_id,lesson_id,module_id,viewed_at,completed,completed_at) VALUES(?,?,?, ?,1,?)").run(userId,lesson.id,"test",Date.now(),Date.now());}
 
 describe("server-issued assessment integrity",()=>{
@@ -49,58 +49,94 @@ describe("server-issued assessment integrity",()=>{
   const issued=await assessment.createQuizAttempt(3,"lesson",first.id);
   const result=await assessment.finalizeQuizAttempt(3,{attemptId:issued.attemptId,selections:selections(issued.attemptId).slice(0,2)});
   expect(result.score).toBe(2);expect(result.total).toBe(first.quiz.length);expect(result.answers.filter(a=>a.chosen===-1)).toHaveLength(first.quiz.length-2);
-  // First completed attempt: 2 correct, rest wrong → 2*2 - 2*(total-2) < 0 → floored at 0.
-  expect(result.xpEarned).toBe(0);
+  // X2: 2 XP per correct answer of the best score; wrong answers cost nothing.
+  expect(result.xpEarned).toBe(4);
  });
  it("finalizes once under concurrent replay and returns the original committed result",async()=>{
   const issued=await assessment.createQuizAttempt(4,"lesson",first.id);const input={attemptId:issued.attemptId,selections:selections(issued.attemptId)};
   const results=await Promise.all(Array.from({length:8},()=>assessment.finalizeQuizAttempt(4,input)));
   expect(results.every(r=>r.score===first.quiz.length)).toBe(true);
-  expect(results.every(r=>r.xpEarned===first.quiz.length*2+10)).toBe(true);
+  expect(results.every(r=>r.xpEarned===first.quiz.length*2+6)).toBe(true);
+  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=4").get()).toEqual({xp:first.quiz.length*2+6});
   expect(db.prepare("SELECT COUNT(*) AS c FROM quiz_attempts WHERE issued_attempt_id=?").get(issued.attemptId)).toEqual({c:1});
   const replay=await assessment.finalizeQuizAttempt(4,{attemptId:issued.attemptId,selections:[]});expect(replay.score).toBe(first.quiz.length);
   expect(db.prepare("SELECT finalized_at FROM issued_assessment_attempts WHERE id=?").get(issued.attemptId)).toMatchObject({finalized_at:expect.any(Number)});
+ });
+ it("grades every question kind from the stored snapshot, stores each validated answer and reviews a missed one",async()=>{
+  const issued=await assessment.createQuizAttempt(19,"lesson","for-loop");
+  const kinds=new Set(issued.questions.map(q=>q.kind));
+  for(const kind of ["concept","true-false","multi-select","fill-blank","order-lines","match-output"]) expect(kinds.has(kind as never)).toBe(true);
+  expect(JSON.stringify(issued.questions)).not.toMatch(/"answer"|"explain"|"pairs"/);
+  const stored=keys(issued.attemptId);
+  const truth=stored.find(q=>q.kind==="true-false")!;
+  await expect(assessment.finalizeQuizAttempt(19,{attemptId:issued.attemptId,selections:[{questionId:truth.id,chosenOptionId:`${truth.id}:0`}]})).rejects.toThrow("match");
+  const correctIds=new Set(stored.filter((_,i)=>i%2===0).map(q=>q.id));
+  const result=await assessment.finalizeQuizAttempt(19,{attemptId:issued.attemptId,selections:stored.map(q=>selectionFor(q,correctIds.has(q.id)))});
+  expect(result.score).toBe(correctIds.size);
+  for(const answer of result.answers){
+   const question=stored.find(q=>q.id===answer.questionId)!;
+   expect(answer.correct).toBe(correctIds.has(question.id));
+   const responseKind=["multi-select","fill-blank","order-lines","match-output"].includes(question.kind);
+   expect(answer.response!==undefined).toBe(responseKind);
+  }
+  const row=db.prepare("SELECT answers FROM quiz_attempts WHERE issued_attempt_id=?").get(issued.attemptId) as {answers:string};
+  expect(JSON.parse(row.answers)).toEqual(result.answers);
+  // The trigger queued the missed questions; a missed non-choice card is reviewed with its own answer shape.
+  const missed=stored.find(q=>!correctIds.has(q.id)&&!["concept","predict-output","syntax","spot-the-bug","true-false"].includes(q.kind))!;
+  const card=(await assessment.dueAssessmentReviews(19)).find(item=>item.questionId===missed.id)!;
+  expect(card.question).not.toHaveProperty("answer");
+  const reviewed=await assessment.finalizeReview(19,{id:card.id,questionId:card.questionId,revision:card.revision,curriculumRevision:card.curriculumRevision,...correctResponse(missed)});
+  expect(reviewed).toMatchObject({correct:true,question:{id:missed.id,explain:missed.explain}});
  });
  it("bounds issuance even when many tabs issue simultaneously",async()=>{
   const results=await Promise.allSettled(Array.from({length:35},()=>assessment.createQuizAttempt(5,"lesson",first.id)));
   expect(results.filter(r=>r.status==="fulfilled")).toHaveLength(30);
  });
 });
-describe("immutable per-attempt XP awards",()=>{
- async function finish(userId:number,correctCount:number,targetId=first.id){
-  const issued=await assessment.createQuizAttempt(userId,"lesson",targetId);
+describe("X2 assessment XP through the ledger",()=>{
+ const T=first.quiz.length;
+ const xpOf=(userId:number)=>(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=?").get(userId) as {xp:number}).xp;
+ async function finish(userId:number,correctCount:number,targetId=first.id,scope:"lesson"|"module"="lesson"){
+  const issued=await assessment.createQuizAttempt(userId,scope,targetId);
   return await assessment.finalizeQuizAttempt(userId,{attemptId:issued.attemptId,selections:selections(issued.attemptId,correctCount)});
  }
- it("awards XP once on the first completed attempt: +2 correct, -2 incorrect, +10 first perfect",async()=>{
-  const perfectFirst=await finish(13,first.quiz.length);
+ it("pays 2 per correct answer of the best score and the +6 perfect bonus once",async()=>{
+  const perfectFirst=await finish(13,T);
   const repeated=await finish(13,2);
   const lower=await finish(13,1);
   const improved=await finish(13,4);
-  const perfectAgain=await finish(13,first.quiz.length);
-  expect([perfectFirst,repeated,lower,improved,perfectAgain].map(r=>r.xpEarned)).toEqual([first.quiz.length*2+10,0,0,0,0]);
-  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=13").get()).toEqual({xp:first.quiz.length*2+10});
+  const perfectAgain=await finish(13,T);
+  expect([perfectFirst,repeated,lower,improved,perfectAgain].map(r=>r.xpEarned)).toEqual([T*2+6,0,0,0,0]);
+  expect(xpOf(13)).toBe(T*2+6);
  });
- it("floors a majority-wrong first attempt at zero and never pays improved retakes",async()=>{
-  const initial=await finish(18,2); // 2 correct, rest wrong: net is negative → floored at 0.
-  const improved=await finish(18,first.quiz.length-2); // second attempt earns nothing, even though the net would be positive.
-  expect(initial.xpEarned).toBe(0);
-  expect(improved.xpEarned).toBe(0);
-  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=18").get()).toEqual({xp:0});
+ it("a retake pays only the improvement over the previous best, and never takes XP back",async()=>{
+  const initial=await finish(18,2);
+  const worse=await finish(18,1);
+  const improved=await finish(18,T-2);
+  expect([initial.xpEarned,worse.xpEarned,improved.xpEarned]).toEqual([4,0,2*(T-2)-4]);
+  expect(xpOf(18)).toBe(2*(T-2));
+  const perfect=await finish(18,T);
+  expect(perfect.xpEarned).toBe(4+6);
+  expect(xpOf(18)).toBe(2*T+6);
  });
- it("persists the original award across later improvements and submission replay",async()=>{
-  const initial=await finish(14,8); // first attempt: 8 correct → 2*8 - 2*(total-8).
-  await finish(14,first.quiz.length);
+ it("keeps the attempt's receipt in the ledger and returns it on replay",async()=>{
+  const initial=await finish(14,8);
+  expect(initial.xpEarned).toBe(16);
+  await finish(14,T);
   const replay=await assessment.finalizeQuizAttempt(14,{attemptId:initial.attemptId,selections:[]});
   expect(replay).toEqual(initial);
-  expect(db.prepare("SELECT xp_earned FROM quiz_attempts WHERE issued_attempt_id=?").get(initial.attemptId)).toEqual({xp_earned:Math.max(2*8-2*(first.quiz.length-8),0)});
+  expect(db.prepare("SELECT xp_earned,xp_in_ledger FROM quiz_attempts WHERE issued_attempt_id=?").get(initial.attemptId)).toEqual({xp_earned:null,xp_in_ledger:1});
+  expect(db.prepare("SELECT source,amount,target_id,course_id IS NOT NULL AS hasCourse FROM xp_ledger WHERE idempotency_key=?").get(`attempt:14:${initial.attemptId}`))
+   .toEqual({source:"quiz",amount:16,target_id:first.id,hasCourse:1});
   expect(()=>db.prepare("UPDATE quiz_attempts SET xp_earned=99 WHERE issued_attempt_id=?").run(initial.attemptId)).toThrow("immutable");
+  expect(xpOf(14)).toBe(2*T+6);
  });
  it("serializes concurrent attempts for the same target without double-counting awards",async()=>{
   const issued=await Promise.all(Array.from({length:8},()=>assessment.createQuizAttempt(15,"lesson",first.id)));
   const results=await Promise.all(issued.map(a=>assessment.finalizeQuizAttempt(15,{attemptId:a.attemptId,selections:selections(a.attemptId)})));
-  expect(results.filter(r=>r.xpEarned===first.quiz.length*2+10)).toHaveLength(1);
+  expect(results.filter(r=>r.xpEarned===T*2+6)).toHaveLength(1);
   expect(results.filter(r=>r.xpEarned===0)).toHaveLength(7);
-  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=15").get()).toEqual({xp:first.quiz.length*2+10});
+  expect(xpOf(15)).toBe(T*2+6);
  });
  it("keeps awards scoped to their target",async()=>{
   const targets=[first,LESSONS[1]];
@@ -108,13 +144,32 @@ describe("immutable per-attempt XP awards",()=>{
    const strong=Math.min(8,lesson.quiz.length);
    const partial=await finish(16,strong,lesson.id);
    const perfect=await finish(16,lesson.quiz.length,lesson.id);
-   expect(partial.xpEarned).toBe(Math.max(2*strong-2*(lesson.quiz.length-strong),0));
-   expect(perfect.xpEarned).toBe(0);
+   expect(partial.xpEarned).toBe(2*strong);
+   expect(perfect.xpEarned).toBe(2*(lesson.quiz.length-strong)+6);
   }
-  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=16").get()).toEqual({xp:targets.reduce((sum,l)=>{
-   const strong=Math.min(8,l.quiz.length);
-   return sum+Math.max(2*strong-2*(l.quiz.length-strong),0);
-  },0)});
+  expect(xpOf(16)).toBe(targets.reduce((sum,l)=>sum+2*l.quiz.length+6,0));
+ });
+ it("a module exam pays 40 for a pass and +20 for a perfect score, each once, and nothing below 80%",async()=>{
+  const moduleId=MODULES[0].id;
+  const probe=await assessment.createQuizAttempt(11,"module",moduleId);
+  const total=probe.questions.length;
+  expect(total).toBeLessThanOrEqual(MODULE_EXAM_SIZE);
+  const bar=Math.ceil(total*0.8);
+  expect((await assessment.finalizeQuizAttempt(11,{attemptId:probe.attemptId,selections:selections(probe.attemptId,bar-1)})).xpEarned).toBe(0);
+  expect((await finish(11,bar,moduleId,"module")).xpEarned).toBe(40);
+  expect((await finish(11,bar,moduleId,"module")).xpEarned).toBe(0);
+  expect((await finish(11,total,moduleId,"module")).xpEarned).toBe(20);
+  expect((await finish(11,total,moduleId,"module")).xpEarned).toBe(0);
+  expect(xpOf(11)).toBe(60);
+  expect(db.prepare("SELECT source,SUM(amount) AS total FROM xp_ledger WHERE user_id=11 GROUP BY source ORDER BY source").all())
+   .toEqual([{source:"module_exam",total:40},{source:"module_exam_perfect",total:20}]);
+ });
+ it("an expired attempt pays nothing and records nothing",async()=>{
+  const issued=await assessment.createQuizAttempt(20,"lesson",first.id);
+  db.prepare("UPDATE issued_assessment_attempts SET expires_at=? WHERE id=?").run(Date.now()-1,issued.attemptId);
+  await expect(assessment.finalizeQuizAttempt(20,{attemptId:issued.attemptId,selections:selections(issued.attemptId)})).rejects.toThrow("expired");
+  expect(xpOf(20)).toBe(0);
+  expect(db.prepare("SELECT COUNT(*) AS n FROM xp_ledger WHERE user_id=20").get()).toEqual({n:0});
  });
  it("returns unknown for an older hardened writer's unrecorded award without inventing or granting XP",async()=>{
   const issued=await assessment.createQuizAttempt(17,"lesson",first.id);
@@ -143,8 +198,9 @@ describe("immutable per-attempt XP awards",()=>{
  });
  it("rejects client-supplied XP alongside a valid server-issued submission",async()=>{
   const issued=await assessment.createQuizAttempt(18,"lesson",first.id);
+  const before=db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=18").get();
   await expect(assessment.finalizeQuizAttempt(18,{attemptId:issued.attemptId,selections:selections(issued.attemptId),xpEarned:99999})).rejects.toThrow("Invalid assessment");
-  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=18").get()).toEqual({xp:0});
+  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=18").get()).toEqual(before);
  });
 });
 describe("practice and review integrity",()=>{
@@ -159,7 +215,7 @@ describe("practice and review integrity",()=>{
   await assessment.finalizeQuizAttempt(7,{attemptId:issued.attemptId,selections:[]});
   const cards=await assessment.dueAssessmentReviews(7);expect(cards).toHaveLength(first.quiz.length);
   const card=cards[0],q=first.quiz.find(q=>q.id===card.questionId)!;
-  const input={id:card.id,questionId:card.questionId,chosenOptionId:optionId(q.id,q.answer),revision:card.revision,curriculumRevision:card.curriculumRevision};
+  const input={id:card.id,questionId:card.questionId,...correctResponse(q),revision:card.revision,curriculumRevision:card.curriculumRevision};
   await expect(assessment.finalizeReview(8,input)).rejects.toThrow("no longer due");
   await expect(assessment.finalizeReview(7,{...input,revision:999})).rejects.toThrow("no longer due");
   const results=await Promise.allSettled([assessment.finalizeReview(7,input),assessment.finalizeReview(7,input)]);

@@ -10,7 +10,7 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { applyLocalMigrations } from "../script/migrations";
 import { MODULES, exerciseIdsForModule, type QuizQuestion } from "@/content";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
-import { optionId } from "@/lib/assessment-contract";
+import { selectionFor } from "./helpers/quiz";
 
 const boundary = vi.hoisted(() => ({
   values: new Map<string, string>(),
@@ -57,14 +57,11 @@ async function signup(username: string) {
   expect(user.username).toBe(username);
   return user;
 }
-function correctSelections(attemptId: string) {
+function correctSelections(attemptId: string, correct = true) {
   const rows = sqlite.prepare(`SELECT s.question_json FROM issued_assessment_attempts a,json_each(a.questions_json) q
     JOIN assessment_question_snapshots s ON s.curriculum_revision=a.curriculum_revision AND s.question_id=q.value
     WHERE a.id=? ORDER BY CAST(q.key AS INTEGER)`).all(attemptId) as { question_json: string }[];
-  return rows.map(({ question_json }) => {
-    const question = JSON.parse(question_json) as QuizQuestion;
-    return { questionId: question.id, chosenOptionId: optionId(question.id, question.answer) };
-  });
+  return rows.map(({ question_json }) => selectionFor(JSON.parse(question_json) as QuizQuestion, correct));
 }
 beforeAll(async () => {
   sqlite = new Database(process.env.PYLABS_DB);
@@ -122,10 +119,7 @@ describe("complete critical application paths", () => {
     // A failing attempt answers a valid wrong option for every question.
     const failing = await quizzes.beginQuiz("lesson", "first-program");
     if (!failing.ok || !failing.data) throw new Error("Expected issued lesson attempt");
-    const wrong = correctSelections(failing.data.attemptId).map((s) => {
-      const answer = Number(s.chosenOptionId.split(":").pop());
-      return { ...s, chosenOptionId: optionId(s.questionId, answer === 0 ? 1 : 0) };
-    });
+    const wrong = correctSelections(failing.data.attemptId, false);
     expect((await learn.submitQuiz({ attemptId: failing.data.attemptId, selections: wrong })).ok).toBe(true);
     expect((await queries.progressSnapshot(user.id)).lessons["first-program"]?.completed).toBeFalsy();
     const passing = await quizzes.beginQuiz("lesson", "first-program");

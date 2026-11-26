@@ -1,8 +1,8 @@
 {
   "id": "try-except-blocks",
-  "title": "Exception Handling Patterns",
-  "summary": "Catch specific error hierarchies, isolate success paths with else, and ensure resource cleanup with finally.",
-  "minutes": 25,
+  "title": "Handling Exceptions with try and except",
+  "summary": "Keep a program running when something goes wrong: catch specific exceptions with try and except, read the error with as, and use else, finally and raise in the right places.",
+  "minutes": 8,
   "exercise": {
     "prompt": "<p>Write a function <code>calculate_ratio(a, b)</code> that tries <code>a / b</code>. If <code>ZeroDivisionError</code>, print <code>Error: division by zero</code>. If successful (using <code>else</code>), print <code>Ratio: {result:.1f}</code>. Test by calling <code>calculate_ratio(10, 4)</code>.</p>",
     "starter": "# Write calculate_ratio with try-except-else\n# Call calculate_ratio(10, 4)\n",
@@ -15,184 +15,241 @@
     ],
     "tests": "assert callable(calculate_ratio), 'Must define calculate_ratio.'\nassert OUTPUT.strip() == 'Ratio: 2.5', 'Output must match exactly.'"
   },
-  "module": "next-steps",
-  "order": 2,
-  "readingTime": 25,
-  "description": "Master advanced exception control flow in Python. Deep-dive into the four-clause architecture (try, except, else, finally), narrow try scoping, multi-exception tuple handling, error re-raising with bare raise, truth value testing of exceptions with bool(), exception shadowing prevention, and guaranteed resource cleanup.",
-  "learningObjectives": [
-    "Master the four-clause lifecycle (try, except, else, finally) and trace complex execution pathways",
-    "Apply narrow try-scoping to avoid unintentionally masking unrelated downstream bugs",
-    "Group multiple exception types into tuple clauses (except (TypeError, ValueError):)",
-    "Understand exception shadowing and order handlers from most specific to least specific",
-    "Re-raise active exceptions cleanly using bare raise statements for audit logging and observability",
-    "Leverage finally blocks to guarantee resource reclamation across returns and uncaught exceptions"
-  ],
-  "references": [
-    "builtin-bool"
-  ],
-  "sections": [
-    {
-      "id": "four-clause-lifecycle",
-      "title": "The Four-Clause Lifecycle: try, except, else, finally",
-      "content": "<p>While many developers write simple <code>try/except</code> pairs, Python's complete exception control structure includes two additional, highly specialized clauses: <strong><code>else</code></strong> and <strong><code>finally</code></strong>. Mastering all four clauses creates clean, defensive, and self-documenting code.</p><h4>Execution Matrix:</h4><table><thead><tr><th>Clause</th><th>When It Executes</th><th>Primary Responsibility</th></tr></thead><tbody><tr><td><strong><code>try</code></strong></td><td>Always entered first</td><td>Execute the minimal code block that could fail.</td></tr><tr><td><strong><code>except</code></strong></td><td>Only when a matching exception is raised in <code>try</code></td><td>Handle errors, log diagnostics, or compute fallbacks.</td></tr><tr><td><strong><code>else</code></strong></td><td><strong>Only if <code>try</code> succeeded</strong> without exceptions</td><td>Execute logic dependent on success without widening the <code>try</code> scope.</td></tr><tr><td><strong><code>finally</code></strong></td><td><strong>Unconditionally</strong> under all execution paths</td><td>Reclaim resources, close handles, and reset locks.</td></tr></tbody></table>",
-      "codeExamples": [
-        {
-          "title": "Tracing Complete Four-Clause Execution Paths",
-          "code": "def process_payment(amount, balance):\n    execution_path = []\n    try:\n        execution_path.append('try')\n        if amount <= 0:\n            raise ValueError(\"Non-positive amount\")\n        balance -= amount\n    except ValueError as err:\n        execution_path.append(f'except({err})')\n        return None, execution_path\n    else:\n        execution_path.append('else')\n        return balance, execution_path\n    finally:\n        execution_path.append('finally')\n\n# Path 1: Success -> try, else, finally\nbal1, path1 = process_payment(50, 100)\nprint(\"Success path:\", ' -> '.join(path1))\n\n# Path 2: Failure -> try, except, finally\nbal2, path2 = process_payment(-10, 100)\nprint(\"Failure path:\", ' -> '.join(path2))",
-          "output": "Success path: try -> else -> finally\nFailure path: try -> except(Non-positive amount) -> finally",
-          "explanation": "In both outcomes, finally executes before the function exits, guaranteeing cleanup regardless of success or failure."
-        }
-      ]
-    },
-    {
-      "id": "narrow-try-scoping",
-      "title": "Narrow try Scoping vs Monolithic Blocks",
-      "content": "<p>A prevalent antipattern in software engineering is wrapping broad chunks of code inside a single monolithic <code>try</code> block. When 50 lines of business logic sit inside <code>try: ... except ValueError:</code>, an accidental typo or an internal library failure will trigger the <code>except</code> block, misleading the developer into thinking the input was invalid when in fact a bug was introduced.</p><h4>Best Practice: Narrow Scope + else:</h4><p>Enclose only the specific operation that risks the anticipated exception inside <code>try</code>. Move all subsequent processing that depends on the result into the <code>else</code> block. This ensures that any unexpected error in the processing logic crashes loudly rather than being swallowed by the handler.</p>",
-      "codeExamples": [
-        {
-          "title": "Refactoring Monolithic try into Narrow Scoping",
-          "code": "def parse_and_record(raw_input, database):\n    # 1. Narrow try: ONLY parse the integer\n    try:\n        user_id = int(raw_input)\n    except (ValueError, TypeError):\n        print(\"Invalid user ID format\")\n        return False\n    else:\n        # 2. Database call runs in else: if DB fails, it raises loudly!\n        database[user_id] = \"PROCESSED\"\n        print(f\"User {user_id} recorded successfully.\")\n        return True\n\ndb = {}\nparse_and_record(\"1042\", db)\nparse_and_record(\"bad_str\", db)",
-          "output": "User 1042 recorded successfully.\nInvalid user ID format",
-          "explanation": "If the database operation fails, it raises an exception directly rather than being mistakenly caught as a ValueError by the parser."
-        }
-      ]
-    },
-    {
-      "id": "multi-exception-handling",
-      "title": "Catching Multiple Exceptions & Shadowing Rules",
-      "content": "<p>When an operation can fail in multiple distinct ways, Python allows handling different exceptions through multiple <code>except</code> blocks or grouping related exceptions into a tuple:</p><pre><code># Grouping related exceptions\nexcept (TypeError, ValueError, KeyError) as err:</code></pre><h4>Exception Shadowing Rule:</h4><p>Python evaluates <code>except</code> clauses from top to bottom. If a broader parent class appears before a narrower child class (e.g. <code>except Exception:</code> before <code>except ValueError:</code>), the parent will catch the exception, completely <strong>shadowing</strong> the child handler. Handlers must always be ordered from <strong>most specific to most general</strong>.</p>",
-      "codeExamples": [
-        {
-          "title": "Correct Ordering: Specific to General",
-          "code": "def inspect_error_matching(err_instance):\n    try:\n        raise err_instance\n    except ZeroDivisionError:\n        return \"Intercepted: ZeroDivisionError (Most specific)\"\n    except ArithmeticError:\n        return \"Intercepted: ArithmeticError (General arithmetic)\"\n    except Exception:\n        return \"Intercepted: Exception (Fallback)\"\n\nprint(inspect_error_matching(ZeroDivisionError()))\nprint(inspect_error_matching(OverflowError()))\nprint(inspect_error_matching(KeyError()))",
-          "output": "Intercepted: ZeroDivisionError (Most specific)\nIntercepted: ArithmeticError (General arithmetic)\nIntercepted: Exception (Fallback)",
-          "explanation": "ZeroDivisionError is matched by its specific handler. OverflowError bypasses the first block and is caught by ArithmeticError. KeyError falls through to Exception."
-        }
-      ]
-    },
-    {
-      "id": "re-raising-bare-raise",
-      "title": "Observability & Error Re-Raising with bare raise",
-      "content": "<p>In production microservices, middleware often needs to inspect or log an exception (e.g. incrementing a Prometheus metric or logging an error trace) without actually handling or silencing it. In Python, calling a bare <code>raise</code> inside an <code>except</code> block re-raises the active exception with its original traceback intact.</p><h4>Bare raise vs raise err:</h4><ul><li><strong><code>raise</code> (Bare):</strong> Preserves the original stack trace and line numbers where the error originated.</li><li><strong><code>raise err</code>:</strong> Slightly alters the traceback by re-raising from the current handler line.</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Audit Logging with Bare raise",
-          "code": "def audit_and_pass_through(action):\n    try:\n        if action == 'CRITICAL_FAIL':\n            raise ConnectionResetError(\"Peer dropped connection\")\n    except ConnectionResetError:\n        print(\"[TELEMETRY] Alert sent to on-call engineer!\")\n        # Re-raise active error with full traceback intact\n        raise\n\ntry:\n    audit_and_pass_through('CRITICAL_FAIL')\nexcept ConnectionResetError as caught:\n    print(\"Caller caught re-raised error:\", caught)",
-          "output": "[TELEMETRY] Alert sent to on-call engineer!\nCaller caught re-raised error: Peer dropped connection",
-          "explanation": "The bare raise statement triggers telemetry logging while letting the original exception propagate upwards to the caller."
-        }
-      ]
-    },
-    {
-      "id": "truth-value-testing-bool",
-      "title": "Exception Introspection & Truth Values with bool()",
-      "content": "<p>Python exception instances interact with the built-in <code>bool()</code> function through truth value testing. By default, an exception instance evaluates to <code>bool(err) == True</code> if it was initialized with non-empty arguments (such as an error message string), and <code>bool(err) == False</code> if instantiated with empty arguments.</p><p>Understanding this behavior allows defensive pipelines to check whether an exception carries diagnostic details before logging.</p>",
-      "codeExamples": [
-        {
-          "title": "Truth Value Testing on Exception Instances",
-          "code": "err_with_msg = ValueError(\"Invalid username format\")\nerr_empty = ValueError()\n\nprint(\"Exception with message is truthy?\", bool(err_with_msg))\nprint(\"Exception without message is truthy?\", bool(err_empty))\nprint(\"err_with_msg.args:\", err_with_msg.args)\nprint(\"err_empty.args:\", err_empty.args)",
-          "output": "Exception with message is truthy? True\nException without message is truthy? False\nerr_with_msg.args: ('Invalid username format',)\nerr_empty.args: ()",
-          "explanation": "The built-in bool() tests the presence of arguments in err.args, demonstrating that Python exceptions participate in standard truth value semantics."
-        }
-      ]
-    }
-  ],
   "lesson_id": "try-except-blocks",
   "module_id": "next-steps",
+  "module": "next-steps",
+  "readingTime": 8,
   "enriched_content": {
-    "title": "Advanced try/except/else/finally: Exception Handling Patterns",
+    "title": "try and except: Catching, else, finally and Re-raising Exceptions",
     "prerequisites": [
-      "errors-exceptions"
+      "errors-exceptions",
+      "functions",
+      "file-handling",
+      "while-break-continue"
     ],
-    "time_estimate_minutes": 25,
-    "concept_explanation": "> 💡 **Prerequisites**: `errors-exceptions`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Advanced try/except/else/finally?\nThe try-except-else-finally block is like a legal trial: try the case, handle exceptions, run \"else\" if innocent, and \"finally\" close court.\n\n<p>Master advanced exception control flow in Python. Deep-dive into the four-clause architecture (try, except, else, finally), narrow try scoping, multi-exception tuple handling, error re-raising with bare raise, truth value testing of exceptions with bool(), exception shadowing prevention, and guaranteed resource cleanup.</p>\n\n<p>While many developers write simple <code>try/except</code> pairs, Python's complete exception control structure includes two additional, highly specialized clauses: <strong><code>else</code></strong> and <strong><code>finally</code></strong>. Mastering all four clauses creates clean, defensive, and self-documenting code.</p><h4>Execution Matrix:</h4><table><thead><tr><th>Clause</th><th>When It Executes</th><th>Primary Responsibility</th></tr></thead><tbody><tr><td><strong><code>try</code></strong></td><td>Always entered first</td><td>Execute the minimal code block that could fail.</td></tr><tr><td><strong><code>except</code></strong></td><td>Only when a matching exception is raised in <code>try</code></td><td>Handle errors, log diagnostics, or compute fallbacks.</td></tr><tr><td><strong><code>else</code></strong></td><td><strong>Only if <code>try</code> succeeded</strong> without exceptions</td><td>Execute logic dependent on success without widening the <code>try</code> scope.</td></tr><tr><td><strong><code>finally</code></strong></td><td><strong>Unconditionally</strong> under all execution paths</td><td>Reclaim resources, close handles, and reset locks.</td></tr></tbody></table>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    val = int(\"42\")\nexcept ValueError:\n    print(\"Invalid number!\")\nelse:\n    print(\"Success! Number is:\", val)\nfinally:\n    print(\"Cleanup step executed.\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Narrow try Scoping vs Monolithic Blocks\n<p>A prevalent antipattern in software engineering is wrapping broad chunks of code inside a single monolithic <code>try</code> block. When 50 lines of business logic sit inside <code>try: ... except ValueError:</code>, an accidental typo or an internal library failure will trigger the <code>except</code> block, misleading the developer into thinking the input was invalid when in fact a bug was introduced.</p><h4>Best Practice: Narrow Scope + else:</h4><p>Enclose only the specific operation that risks the anticipated exception inside <code>try</code>. Move all subsequent processing that depends on the result into the <code>else</code> block. This ensures that any unexpected error in the processing logic crashes loudly rather than being swallowed by the handler.</p>\n\n#### Catching Multiple Exceptions & Shadowing Rules\n<p>When an operation can fail in multiple distinct ways, Python allows handling different exceptions through multiple <code>except</code> blocks or grouping related exceptions into a tuple:</p>\n\n<pre><code># Grouping related exceptions\nexcept (TypeError, ValueError, KeyError) as err:</code></pre>\n\n<h4>Exception Shadowing Rule:</h4><p>Python evaluates <code>except</code> clauses from top to bottom. If a broader parent class appears before a narrower child class (e.g. <code>except Exception:</code> before <code>except ValueError:</code>), the parent will catch the exception, completely <strong>shadowing</strong> the child handler. Handlers must always be ordered from <strong>most specific to most general</strong>.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Exception Introspection & Truth Values with bool()\n<p>Python exception instances interact with the built-in <code>bool()</code> function through truth value testing. By default, an exception instance evaluates to <code>bool(err) == True</code> if it was initialized with non-empty arguments (such as an error message string), and <code>bool(err) == False</code> if instantiated with empty arguments.</p><p>Understanding this behavior allows defensive pipelines to check whether an exception carries diagnostic details before logging.</p>\n\n#### Enterprise Scale Context\nDatabase connection pools utilize finally blocks to guarantee that pooled connections return to the pool even during fatal query crashes.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Wrap risky code in try and handle a specific exception in except.",
+      "Handle different exceptions differently, or several together with a tuple.",
+      "Use as to read the exception's message.",
+      "Know when else and finally run.",
+      "Choose between checking first and trying first, and avoid catching too much."
+    ],
+    "why_this_matters": "Some problems are not bugs at all. A user types \"ten\" where a number was expected, a file someone deleted is missing, a network is down for a moment. A good program expects these situations and reacts sensibly: it asks again, uses a default, or explains what went wrong, instead of crashing with a traceback. try and except are how Python lets you plan for things that can go wrong.",
+    "time_estimate_minutes": 8,
+    "concept_explanation": "## Catching an exception\n\nPut the code that might fail inside a `try` block, and say what to do if it fails in an `except` block:\n\n```python\ntext = \"ten\"\ntry:\n    number = int(text)\n    print(\"Got\", number)\nexcept ValueError:\n    print(\"Please enter digits, such as 10.\")\nprint(\"Carrying on\")\n```\n\nPython runs the `try` block line by line. If a line raises a `ValueError`, the rest of the `try` block is skipped and the matching `except` block runs instead. Afterwards the program continues after the whole statement, so `Carrying on` is printed either way. If no exception happens, the `except` block is skipped entirely.\n\nIf the exception that happens is **not** the one named, for example a `KeyError` when you only catch `ValueError`, the `except` does not match. The exception carries on outward as if there were no `try` at all, and stops the program with a traceback unless something further out handles it.\n\n### Be specific\n\nAlways name the exception you expect. A bare `except:` or a broad `except Exception:` also catches the mistakes you did not expect: a misspelled variable name, a wrong argument, a bug in a function you called. The program then carries on with nonsense and the real cause is hidden. Catch the narrowest exception that describes the situation, and keep the `try` block short, ideally just the line that can fail.\n\n### Several exceptions\n\nA `try` can have several `except` blocks; the first one that matches runs:\n\n```python\ndef safe_divide(a_text, b_text):\n    try:\n        return int(a_text) / int(b_text)\n    except ValueError:\n        return \"not a number\"\n    except ZeroDivisionError:\n        return \"cannot divide by zero\"\n\nprint(safe_divide(\"8\", \"2\"))    # 4.0\nprint(safe_divide(\"8\", \"x\"))    # not a number\nprint(safe_divide(\"8\", \"0\"))    # cannot divide by zero\n```\n\nTo handle several exceptions the same way, list them in a tuple: `except (ValueError, TypeError):`. Because exceptions form a family tree, `except LookupError:` catches both `KeyError` and `IndexError`, and `except OSError:` covers `FileNotFoundError` and other file problems.\n\n### Reading the error with as\n\n`except ValueError as error:` gives the exception object a name, so you can show or record its message:\n\n```python\ntry:\n    int(\"4.5\")\nexcept ValueError as error:\n    print(\"Problem:\", error)    # Problem: invalid literal for int() with base 10: '4.5'\n```\n\n`str(error)` is the message; `type(error).__name__` is the exception's name. The name after `as` only exists inside that `except` block.\n\n### else and finally\n\nTwo optional blocks complete the statement:\n\n```python\ntry:\n    value = int(\"42\")\nexcept ValueError:\n    print(\"bad number\")\nelse:\n    print(\"converted\", value)      # runs only if no exception happened\nfinally:\n    print(\"check finished\")        # always runs\n```\n\n`else` holds the code that should run only when the `try` succeeded. Putting it in `else` instead of at the end of `try` keeps the `try` short, so an exception raised by that follow-up code is not mistaken for the one you meant to catch.\n\n`finally` runs no matter what: after success, after a handled exception, and even when an unhandled exception is on its way out or a `return` leaves the function. It is for clean-up that must always happen, such as closing a connection or printing a summary. For files, `with` already does this clean-up for you.\n\n### Trying again\n\nA common pattern combines `try` with a loop that repeats until it gets good data. In the browser the answers would come from `input()`; here they come from a list:\n\n```python\nanswers = [\"\", \"twelve\", \"12\"]\nfor answer in answers:\n    try:\n        age = int(answer)\n        break\n    except ValueError:\n        print(f\"{answer!r} is not a whole number, try again\")\nprint(\"Age:\", age)\n```\n\n`break` leaves the loop as soon as a conversion works.\n\n### Ask permission or forgiveness?\n\nThe previous lesson checked before acting, for example `if key in data:`. Python programmers also often write the opposite style: just try it, and handle the failure. Both are fine. Trying first is better when the check would be complicated or repeat the work, such as deciding whether a string is a valid number including decimals and minus signs; `float(text)` inside `try` answers that perfectly. It is also the only safe choice when the situation can change between checking and acting, as with files that another program might delete. Checking first reads better when the failure is ordinary and cheap to test, such as an empty list.\n\n### Raising again\n\nSometimes you want to note a problem and still let it stop the program. A plain `raise` inside an `except` block re-raises the same exception:\n\n```python\ntry:\n    value = {\"a\": 1}[\"b\"]\nexcept KeyError:\n    print(\"lookup failed, giving up\")\n    raise\n```\n\nYou can also raise an exception yourself with `raise ValueError(\"age cannot be negative\")`. The next lesson builds on that to create exceptions of your own.",
+    "syntax_reference": "try:\n    risky()\nexcept ValueError:                 # one specific exception\n    ...\nexcept (KeyError, IndexError) as e:   # several, with the object\n    print(e)\nelse:\n    ...                            # only when try succeeded\nfinally:\n    ...                            # always\nraise                              # re-raise inside except\nraise ValueError(\"message\")        # raise your own\n",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Tracing Complete Four-Clause Execution Paths",
+        "title": "Reading numbers from messy text",
         "difficulty": "Beginner",
-        "problem": "In both outcomes, finally executes before the function exits, guaranteeing cleanup regardless of success or failure.",
-        "solution": "def process_payment(amount, balance):\n    execution_path = []\n    try:\n        execution_path.append('try')\n        if amount <= 0:\n            raise ValueError(\"Non-positive amount\")\n        balance -= amount\n    except ValueError as err:\n        execution_path.append(f'except({err})')\n        return None, execution_path\n    else:\n        execution_path.append('else')\n        return balance, execution_path\n    finally:\n        execution_path.append('finally')\n\n# Path 1: Success -> try, else, finally\nbal1, path1 = process_payment(50, 100)\nprint(\"Success path:\", ' -> '.join(path1))\n\n# Path 2: Failure -> try, except, finally\nbal2, path2 = process_payment(-10, 100)\nprint(\"Failure path:\", ' -> '.join(path2))",
-        "output": "Success path: try -> else -> finally\nFailure path: try -> except(Non-positive amount) -> finally",
-        "explanation": "In both outcomes, finally executes before the function exits, guaranteeing cleanup regardless of success or failure."
+        "problem": "A file of temperature readings contains some broken lines. Convert what can be converted, count the bad lines and print the average of the good ones.",
+        "solution": "from pathlib import Path\n\nPath(\"temps.txt\").write_text(\"21.5\\n19\\nerror\\n22.0\\n\\n-3.5\\n\", encoding=\"utf-8\")\n\nreadings = []\nbad = 0\nfor line in Path(\"temps.txt\").read_text(encoding=\"utf-8\").splitlines():\n    try:\n        readings.append(float(line))\n    except ValueError:\n        bad += 1\n\nprint(\"Good:\", readings)\nprint(\"Bad lines:\", bad)\nprint(\"Average:\", round(sum(readings) / len(readings), 2))\n",
+        "output": "Good: [21.5, 19.0, 22.0, -3.5]\nBad lines: 2\nAverage: 14.75",
+        "explanation": "`float` already understands decimals and minus signs, so trying it is simpler than writing checks for every format. The word error and the empty line both raise `ValueError` and are counted instead of stopping the loop."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Refactoring Monolithic try into Narrow Scoping",
-        "difficulty": "Intermediate",
-        "problem": "If the database operation fails, it raises an exception directly rather than being mistakenly caught as a ValueError by the parser.",
-        "solution": "def parse_and_record(raw_input, database):\n    # 1. Narrow try: ONLY parse the integer\n    try:\n        user_id = int(raw_input)\n    except (ValueError, TypeError):\n        print(\"Invalid user ID format\")\n        return False\n    else:\n        # 2. Database call runs in else: if DB fails, it raises loudly!\n        database[user_id] = \"PROCESSED\"\n        print(f\"User {user_id} recorded successfully.\")\n        return True\n\ndb = {}\nparse_and_record(\"1042\", db)\nparse_and_record(\"bad_str\", db)",
-        "output": "User 1042 recorded successfully.\nInvalid user ID format",
-        "explanation": "If the database operation fails, it raises an exception directly rather than being mistakenly caught as a ValueError by the parser."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Truth Value Testing on Exception Instances",
-        "difficulty": "Advanced",
-        "problem": "The built-in bool() tests the presence of arguments in err.args, demonstrating that Python exceptions participate in standard truth value semantics.",
-        "solution": "err_with_msg = ValueError(\"Invalid username format\")\nerr_empty = ValueError()\n\nprint(\"Exception with message is truthy?\", bool(err_with_msg))\nprint(\"Exception without message is truthy?\", bool(err_empty))\nprint(\"err_with_msg.args:\", err_with_msg.args)\nprint(\"err_empty.args:\", err_empty.args)",
-        "output": "Exception with message is truthy? True\nException without message is truthy? False\nerr_with_msg.args: ('Invalid username format',)\nerr_empty.args: ()",
-        "explanation": "The built-in bool() tests the presence of arguments in err.args, demonstrating that Python exceptions participate in standard truth value semantics."
+        "title": "Loading settings with a fallback",
+        "difficulty": "Beginner",
+        "problem": "Load settings from a JSON file. If the file is missing, use defaults; if it is not valid JSON, report it and use defaults; otherwise merge the saved values over the defaults.",
+        "solution": "import json\nfrom pathlib import Path\n\nDEFAULTS = {\"theme\": \"light\", \"size\": 12}\n\ndef load_settings(name):\n    try:\n        text = Path(name).read_text(encoding=\"utf-8\")\n        saved = json.loads(text)\n    except FileNotFoundError:\n        return dict(DEFAULTS)\n    except json.JSONDecodeError as error:\n        print(f\"{name} is broken ({error.msg}), using defaults\")\n        return dict(DEFAULTS)\n    else:\n        return {**DEFAULTS, **saved}\n\nprint(load_settings(\"missing.json\"))\nPath(\"bad.json\").write_text(\"{theme: dark}\", encoding=\"utf-8\")\nprint(load_settings(\"bad.json\"))\nPath(\"good.json\").write_text('{\"theme\": \"dark\"}', encoding=\"utf-8\")\nprint(load_settings(\"good.json\"))\n",
+        "output": "{'theme': 'light', 'size': 12}\nbad.json is broken (Expecting property name enclosed in double quotes), using defaults\n{'theme': 'light', 'size': 12}\n{'theme': 'dark', 'size': 12}",
+        "explanation": "Each expected problem has its own `except`, with its own response. `error.msg` is the short reason a `JSONDecodeError` carries. The merge in `else` runs only after a successful load; `{**DEFAULTS, **saved}` builds a new dictionary where saved values replace the defaults."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Advanced try/except/else/finally",
-        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = advanced_try_except_else_finally_val",
-        "error_behavior": "NameError: name is not defined",
-        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+        "name": "A bare except that hides bugs",
+        "buggy_code": "try:\n    total = sum(pricse)\nexcept:\n    total = 0",
+        "error_behavior": "total is silently 0; the NameError from the typo pricse is never seen",
+        "why_it_happens": "A bare except catches every exception, including the ones caused by mistakes in your own code.",
+        "how_to_fix": "try:\n    total = sum(prices)\nexcept TypeError:\n    total = 0"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+        "name": "A try block that is too long",
+        "buggy_code": "try:\n    n = int(text)\n    result = data[n]\nexcept ValueError:\n    print(\"not a number\")",
+        "error_behavior": "An IndexError from data[n] is not handled, and it is unclear which line the except was meant for",
+        "why_it_happens": "Several risky lines share one try, so a different exception from another line escapes or is mistaken for the expected one.",
+        "how_to_fix": "try:\n    n = int(text)\nexcept ValueError:\n    print(\"not a number\")\nelse:\n    result = data[n] if n < len(data) else None"
       },
       {
-        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+        "name": "Using a variable the try never set",
+        "buggy_code": "try:\n    value = int(\"x\")\nexcept ValueError:\n    print(\"bad\")\nprint(value + 1)",
+        "error_behavior": "NameError: name 'value' is not defined",
+        "why_it_happens": "int failed before value was assigned, and the except did not give it a fallback.",
+        "how_to_fix": "try:\n    value = int(\"x\")\nexcept ValueError:\n    value = 0\nprint(value + 1)"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "try:\n    val = int(\"42\")\nexcept ValueError:\n    print(\"Invalid number!\")\nelse:\n    print(\"Success! Number is:\", val)\nfinally:\n    print(\"Cleanup step executed.\")",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "Database connection pools utilize finally blocks to guarantee that pooled connections return to the pool even during fatal query crashes.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "Database connection pools utilize finally blocks to guarantee that pooled connections return to the pool even during fatal query crashes."
+        "title": "Processing payments without stopping the batch",
+        "industry": "Payments",
+        "company_context": "A billing job charges a list of customers each night. One broken record must not stop everyone else from being billed, but every failure must be reported for a person to check.",
+        "code": "customers = [\n    {\"id\": \"c1\", \"amount\": \"19.99\"},\n    {\"id\": \"c2\", \"amount\": \"free\"},\n    {\"id\": \"c3\"},\n    {\"id\": \"c4\", \"amount\": \"5\"},\n]\n\ncharged, failed = [], []\nchecked = 0\nfor customer in customers:\n    try:\n        amount = float(customer[\"amount\"])\n    except KeyError:\n        failed.append((customer[\"id\"], \"no amount\"))\n    except ValueError:\n        failed.append((customer[\"id\"], f\"bad amount {customer['amount']!r}\"))\n    else:\n        charged.append(amount)\n    finally:\n        checked += 1\n\nprint(f\"Checked {checked}, charged {len(charged)}, total {sum(charged):.2f}\")\nfor cid, reason in failed:\n    print(\"Check\", cid, \"-\", reason)\n",
+        "output": "Checked 4, charged 2, total 24.99\nCheck c2 - bad amount 'free'\nCheck c3 - no amount",
+        "explanation": "Each customer is handled in its own try, so a failure affects only that record. Two specific excepts give precise reasons, and the else records only successful conversions. The finally block counts every customer, charged or not, the way a real system would write one audit line per record."
       }
     ],
     "key_takeaways": [
-      "The else clause runs only if the try block succeeded without raising an exception.",
-      "The finally clause runs unconditionally under all execution paths, including returns.",
-      "Narrow try scopes prevent unrelated bugs from being swallowed by broad exception handlers.",
-      "Catch multiple exception types by passing a tuple: except (ValueError, TypeError) as err:.",
-      "Always order except handlers from most specific child class to most general parent class.",
-      "Use a bare raise statement to log or inspect an error and re-raise it without mangling tracebacks.",
-      "Never return inside a finally block; doing so silently suppresses active exceptions."
+      "Code in try runs until an exception; the matching except then runs and the program continues.",
+      "Catch specific exceptions; a bare except hides your own bugs.",
+      "Use a tuple for several exceptions, and as to read the message.",
+      "else runs only on success; finally runs every time.",
+      "Keep try blocks short, and re-raise with plain raise when you cannot handle the problem."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
-  }
+    "faq": [
+      {
+        "question": "Does try make my program slower?",
+        "answer": "Hardly at all when no exception happens. Raising and catching costs a little more, but far less than you would notice for user input or file problems."
+      },
+      {
+        "question": "Can I catch an exception from a function I called?",
+        "answer": "Yes. An exception travels up through every function call until some try handles it, so a try around the call catches errors raised deep inside."
+      },
+      {
+        "question": "Should every line be inside a try?",
+        "answer": "No. Only wrap code where you expect a specific, recoverable problem and know what to do about it. Let real bugs crash, so you see and fix them."
+      }
+    ],
+    "summary_next_steps": "You can now handle problems on purpose instead of crashing. Next, Custom Exceptions shows how to define your own exception classes so your functions can report their own kinds of problems clearly.",
+    "cheat_sheet_reference": [
+      "try: ... except ValueError:",
+      "except (A, B) as e:",
+      "else: (on success)",
+      "finally: (always)",
+      "raise"
+    ],
+    "related_reference_entries": []
+  },
+  "labTasks": [
+    {
+      "id": "predict-try-flow",
+      "kind": "predict",
+      "title": "Predict the flow",
+      "prompt": "<p>Type exactly what this program prints. Follow which blocks run for each value.</p>",
+      "starter": "for text in [\"4\", \"four\"]:\n    try:\n        n = int(text)\n    except ValueError:\n        print(\"bad\", text)\n    else:\n        print(\"ok\", n * 2)\n    finally:\n        print(\"done\", text)\n",
+      "expectedOutput": "ok 8\ndone 4\nbad four\ndone four",
+      "hints": [
+        "else runs only when the conversion worked.",
+        "finally runs for both values."
+      ]
+    },
+    {
+      "id": "write-to-number",
+      "kind": "write",
+      "title": "A forgiving converter",
+      "prompt": "<p>Write <code>to_number(text)</code>, which returns <code>float(text)</code>, or <code>None</code> if the text is not a number. Use try and except ValueError. Print the results for <code>\"3.5\"</code>, <code>\"-2\"</code> and <code>\"abc\"</code>.</p>",
+      "starter": "# Define to_number, then print three results\n",
+      "solution": "def to_number(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nprint(to_number(\"3.5\"))\nprint(to_number(\"-2\"))\nprint(to_number(\"abc\"))\n",
+      "expectedOutput": "3.5\n-2.0\nNone",
+      "hints": [
+        "Return float(text) inside try.",
+        "The except ValueError block returns None."
+      ],
+      "tests": "assert to_number(\"1e3\") == 1000.0, \"float understands 1e3.\"\nassert to_number(\"\") is None, \"An empty string is not a number.\"\n"
+    },
+    {
+      "id": "complete-zero-division",
+      "kind": "complete",
+      "title": "Catch the right exception",
+      "prompt": "<p>Replace <code>___</code> with the exception that dividing by zero raises, so the program prints <code>5.0</code> and then <code>no players</code>.</p>",
+      "starter": "def per_player(points, players):\n    try:\n        return points / players\n    except ___:\n        return \"no players\"\n\nprint(per_player(20, 4))\nprint(per_player(20, 0))\n",
+      "solution": "def per_player(points, players):\n    try:\n        return points / players\n    except ZeroDivisionError:\n        return \"no players\"\n\nprint(per_player(20, 4))\nprint(per_player(20, 0))\n",
+      "expectedOutput": "5.0\nno players",
+      "hints": [
+        "The exception is named after the problem.",
+        "ZeroDivisionError"
+      ]
+    },
+    {
+      "id": "fix-missing-fallback",
+      "kind": "fix",
+      "title": "Give the except a fallback",
+      "prompt": "<p>The program should print <code>0</code> when the stock file is missing. It catches the error but then raises a NameError. Fix the except block.</p>",
+      "starter": "try:\n    with open(\"stock.txt\", encoding=\"utf-8\") as f:\n        count = int(f.read())\nexcept FileNotFoundError:\n    print(\"no stock file\")\nprint(count)\n",
+      "solution": "try:\n    with open(\"stock.txt\", encoding=\"utf-8\") as f:\n        count = int(f.read())\nexcept FileNotFoundError:\n    print(\"no stock file\")\n    count = 0\nprint(count)\n",
+      "expectedOutput": "no stock file\n0",
+      "hints": [
+        "count is never assigned when the file is missing.",
+        "Set count = 0 inside the except block."
+      ]
+    },
+    {
+      "id": "trace-retry-loop",
+      "kind": "trace",
+      "title": "Trace a retry loop",
+      "prompt": "<p>The answers stand in for what a user typed. Each row shows <code>answer</code> and <code>tries</code> each time one of them changes, once both exist.</p>",
+      "starter": "tries = 0\nfor answer in [\"\", \"x\", \"7\", \"9\"]:\n    tries = tries + 1\n    try:\n        age = int(answer)\n        break\n    except ValueError:\n        pass\n",
+      "hints": [
+        "break stops the loop at the first answer that converts.",
+        "\"9\" is never reached."
+      ],
+      "trace": {
+        "columns": [
+          "answer",
+          "tries"
+        ],
+        "rows": [
+          [
+            "''",
+            "0"
+          ],
+          [
+            "''",
+            "1"
+          ],
+          [
+            "'x'",
+            "1"
+          ],
+          [
+            "'x'",
+            "2"
+          ],
+          [
+            "'7'",
+            "2"
+          ],
+          [
+            "'7'",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-narrow-except",
+      "kind": "refactor",
+      "title": "Narrow the except",
+      "prompt": "<p>This code works, but its bare <code>except:</code> would hide any bug. Rewrite it to catch only <code>KeyError</code>. The output must not change.</p>",
+      "starter": "prices = {\"tea\": 2.5, \"cake\": 3.0}\nfor item in [\"tea\", \"soup\"]:\n    try:\n        print(item, prices[item])\n    except:\n        print(item, \"not on the menu\")\n",
+      "solution": "prices = {\"tea\": 2.5, \"cake\": 3.0}\nfor item in [\"tea\", \"soup\"]:\n    try:\n        print(item, prices[item])\n    except KeyError:\n        print(item, \"not on the menu\")\n",
+      "expectedOutput": "tea 2.5\nsoup not on the menu",
+      "hints": [
+        "A missing dictionary key raises KeyError.",
+        "Write except KeyError:"
+      ],
+      "rule": "Catch KeyError by name; no bare except.",
+      "requires": [
+        "except\\s+KeyError\\s*:"
+      ],
+      "forbids": [
+        "except\\s*:"
+      ]
+    },
+    {
+      "id": "order-parser",
+      "kind": "challenge",
+      "title": "Order line parser",
+      "prompt": "<p>Each order line is <code>item,qty</code>. Write <code>parse(line)</code> that returns <code>(item, qty)</code> with qty as an int, and raises ValueError if the line has no comma or the quantity is not a whole number. Loop over the lines, collect good orders and print each bad line with <code>skip:</code>, then the total quantity. The output should be:</p><pre>skip: 'bread'\nskip: 'jam,lots'\nTotal: 5</pre>",
+      "starter": "lines = [\"milk,2\", \"bread\", \"eggs,3\", \"jam,lots\"]\n# Define parse, then process the lines\n",
+      "solution": "lines = [\"milk,2\", \"bread\", \"eggs,3\", \"jam,lots\"]\n\ndef parse(line):\n    if \",\" not in line:\n        raise ValueError(\"no comma\")\n    item, qty = line.split(\",\", 1)\n    return item, int(qty)\n\ngood = []\nfor line in lines:\n    try:\n        good.append(parse(line))\n    except ValueError:\n        print(f\"skip: {line!r}\")\nprint(\"Total:\", sum(qty for item, qty in good))\n",
+      "expectedOutput": "skip: 'bread'\nskip: 'jam,lots'\nTotal: 5",
+      "hints": [
+        "int(qty) raises ValueError for \"lots\" by itself.",
+        "For a missing comma, raise ValueError(\"no comma\") yourself.",
+        "Wrap each parse call in try and except ValueError."
+      ],
+      "tests": "assert parse(\"tea,4\") == (\"tea\", 4), \"parse returns the item and an int.\"\ntry:\n    parse(\"tea\")\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"parse should raise ValueError for a line with no comma.\")\n"
+    }
+  ]
 }

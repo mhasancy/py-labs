@@ -4,12 +4,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Lock, Play, RotateCcw, Trophy } from "lucide-react";
 import { beginQuiz, submitQuiz } from "@/actions/quiz-submit";
 import { withTimeout } from "@/lib/with-timeout";
-import { QuizOptionButton, QuizReview, QuizXpAward } from "@/components/quiz";
+import { QuizReview, QuizXpAward } from "@/components/quiz";
+import { AnswerInput, QuestionPrompt } from "@/components/quiz-answer";
 import { Button, ButtonLink, Card, Progress, Badge } from "@/components/ui";
-import { optionId, FINAL_PASS_RATIO } from "@/lib/assessment-contract";
+import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { emitXpToast } from "@/components/xp-toast";
+import { assessmentXpRule } from "@/lib/xp/rules";
 import { lessonHref } from "@/lib/lesson-url";
-import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion } from "@/lib/assessment-contract";
+import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion, QuizResponse } from "@/lib/assessment-contract";
 
 type QuizRunnerProps = {
   questions: PublicQuestion[];
@@ -44,7 +46,7 @@ export function QuizRunner({
   lockedActionLabel,
 }: QuizRunnerProps) {
   const [attempt, setAttempt] = useState<IssuedAssessment | null>(null);
-  const [picked, setPicked] = useState<Record<string, number>>({});
+  const [picked, setPicked] = useState<Record<string, QuizResponse>>({});
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -86,10 +88,7 @@ export function QuizRunner({
     try {
       const response = await withTimeout(submitQuiz({
         attemptId: attempt.attemptId,
-        selections: Object.entries(picked).map(([questionId, chosen]) => ({
-          questionId,
-          chosenOptionId: optionId(questionId, chosen),
-        })),
+        selections: Object.entries(picked).map(([questionId, response]) => ({ questionId, ...response })),
       }));
       if (response.ok) {
         setResult(response.data);
@@ -175,12 +174,9 @@ export function QuizRunner({
       {!attempt ? (
         <Card className="space-y-3 p-6 text-center" data-testid="quiz-start">
           <h2 className="text-xl font-semibold">{title}</h2>
-          <p>{questions.length} questions. You have 15 seconds per question. Answers and explanations appear after final submission.</p>
-          <p className="text-xs text-muted-foreground">
-            Scoring: <span className="font-medium text-success-text">+2 XP correct</span>,{" "}
-            <span className="font-medium text-danger-text">-2 XP incorrect</span>,{" "}
-            <span className="font-medium text-primary-text">+10 XP perfect bonus</span>.{" "}
-            XP is awarded only on your first completed attempt; retakes earn nothing.
+          <p>{questions.length} questions. Take your time: there is no timer. Answers and explanations appear after final submission.</p>
+          <p className="text-xs text-muted-foreground" data-testid="quiz-xp-rule">
+            {signedIn ? assessmentXpRule(scope, targetId.endsWith(":placement")) : "Guest practice awards no XP. Sign in to earn XP for verified results."}
           </p>
           {best ? (
             <div className="mt-2 space-y-1">
@@ -190,17 +186,17 @@ export function QuizRunner({
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground">
-                You have already completed this quiz. Retakes are for practice without re-awarding XP.
+                You have completed this before. A retake earns XP only for a result you have not been credited for yet.
               </p>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Earn XP on your first completed attempt.
+              XP is added when you submit your answers.
             </p>
           )}
           <Button onClick={start} disabled={busy || questions.length === 0} data-testid="button-start-quiz">
             <Play aria-hidden="true" className="h-4 w-4" />
-            {busy ? "Preparing…" : best ? "Retake quiz for practice" : "Start quiz"}
+            {busy ? "Preparing…" : best ? "Retake quiz" : "Start quiz"}
           </Button>
         </Card>
       ) : result ? (
@@ -229,20 +225,15 @@ export function QuizRunner({
             </div>
           </div>
           <Progress value={answered / attempt.questions.length * 100} label="Answered questions" />
-          <div id={questionLabelId} className="quiz-prompt text-lg" dangerouslySetInnerHTML={{ __html: question.q }} />
-          <div role="group" aria-labelledby={questionLabelId} className="space-y-2">
-            {question.options.map((option, optionIndex) => (
-              <QuizOptionButton
-                key={optionId(question.id, optionIndex)}
-                option={option}
-                index={optionIndex}
-                selected={picked[question.id] === optionIndex}
-                state={picked[question.id] === optionIndex ? "selected" : "unselected"}
-                disabled={busy}
-                onChoose={() => setPicked(previous => ({ ...previous, [question.id]: optionIndex }))}
-              />
-            ))}
-          </div>
+          <QuestionPrompt key={`prompt-${question.id}`} question={question} id={questionLabelId} />
+          <AnswerInput
+            key={question.id}
+            question={question}
+            value={picked[question.id]}
+            disabled={busy}
+            labelledBy={questionLabelId}
+            onChange={response => setPicked(previous => ({ ...previous, [question.id]: response }))}
+          />
           <div className="flex gap-3">
             <Button variant="ghost" disabled={index === 0 || busy} onClick={() => setIndex(value => value - 1)}><ArrowLeft aria-hidden="true" className="h-4 w-4" />Back</Button>
             {index < attempt.questions.length - 1 ? (
@@ -252,7 +243,7 @@ export function QuizRunner({
             )}
           </div>
           <p className="text-xs text-muted-foreground">{answered} of {attempt.questions.length} answered. Missing answers count as incorrect.</p>
-          <p className="text-xs text-muted-foreground">Your selected answer is highlighted. Correct answers appear after you finish.</p>
+          <p className="text-xs text-muted-foreground">Your answer is kept when you move between questions. Correct answers appear after you finish.</p>
         </Card>
       ) : null}
     </div>

@@ -15,6 +15,14 @@ export function courseHref(courseId: string): string {
   return `/course/${courseId}`;
 }
 
+/**
+ * The placement exam that tests out of `courseId` and, when passed, unlocks the
+ * course that requires it. Only released courses that another course requires resolve.
+ */
+export function placementHref(courseId: string): string {
+  return `/exam/placement/${courseId}`;
+}
+
 /** A module's capstone Lab (formerly `/practice/<moduleId>`). */
 export function labModuleHref(moduleId: string): string {
   return `${LAB_PATH}/module/${moduleId}`;

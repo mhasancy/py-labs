@@ -2,214 +2,179 @@
   "lessonId": "itertools-tools",
   "questions": [
     {
-      "q": "What does itertools.chain(*iterables) do?",
+      "id": "itertools-tools-q1",
+      "q": "Why does list(itertools.count()) never finish?",
       "options": [
-        "Treats multiple iterables as a single continuous sequence",
-        "Encrypts strings together",
-        "Sorts sequences",
-        "Calculates hashes"
+        "count only works inside zip",
+        "count needs a stop argument or it raises an error",
+        "list() cannot take iterators",
+        "count is endless, so list() keeps asking for more items"
       ],
-      "answer": 0,
-      "explain": "itertools.chain('ABC', 'DEF') iterates over A, B, C, D, E, F sequentially.",
+      "answer": 3,
+      "explain": "count counts for ever; take a limited number with islice, zip or a loop with break.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "itertools-tools-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>import itertools\nres = list(itertools.chain([1, 2], [3, 4]))\nprint(res)</pre>",
+      "id": "itertools-tools-q2",
+      "q": "Which line takes the first 3 items of the iterator it?",
       "options": [
-        "[[1, 2], [3, 4]]",
+        "itertools.islice(it, 3)",
+        "it[:3]",
+        "itertools.slice(it, 3)",
+        "it.take(3)"
+      ],
+      "answer": 0,
+      "explain": "Iterators cannot be sliced with brackets; islice slices them lazily.",
+      "difficulty": "easy",
+      "kind": "syntax"
+    },
+    {
+      "id": "itertools-tools-q3",
+      "q": "True or false: groupby puts all items with the same key into one group, wherever they appear.",
+      "answer": false,
+      "explain": "groupby only groups consecutive items, so data must be sorted by the key first.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "itertools-tools-q4",
+      "q": "What does this print?<pre>from itertools import accumulate\nprint(list(accumulate([1, 2, 3, 4])))</pre>",
+      "options": [
         "[1, 2, 3, 4]",
-        "[4, 3, 2, 1]",
-        "10"
+        "[1, 3, 6, 10]",
+        "10",
+        "[1, 3, 5, 7]"
       ],
       "answer": 1,
-      "explain": "chain combines the two lists into [1, 2, 3, 4].",
+      "explain": "accumulate gives running totals: 1, 1+2, 1+2+3, 1+2+3+4.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "itertools-tools-q2"
+      "kind": "predict-output"
     },
     {
-      "q": "What does itertools.cycle(iterable) do?",
+      "id": "itertools-tools-q5",
+      "q": "What does this print?<pre>from itertools import chain\nprint(list(chain([1, 2], [3], [])))</pre>",
       "options": [
-        "Deletes the sequence",
-        "Reverses elements",
-        "Cycles through the elements of the iterable infinitely",
-        "Computes permutation cycles"
-      ],
-      "answer": 2,
-      "explain": "itertools.cycle saves elements and repeats them endlessly in order.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "itertools-tools-q3"
-    },
-    {
-      "q": "What does this print?<pre>import itertools\nres = list(itertools.islice(range(10), 3))\nprint(res)</pre>",
-      "options": [
-        "[3]",
+        "[1, 2, [3]]",
+        "[[1, 2], [3], []]",
         "[1, 2, 3]",
-        "[0, 1, 2, 3]",
-        "[0, 1, 2]"
-      ],
-      "answer": 3,
-      "explain": "itertools.islice(range(10), 3) slices the first 3 items: [0, 1, 2].",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "itertools-tools-q4"
-    },
-    {
-      "q": "What does itertools.permutations(p, r) produce?",
-      "options": [
-        "All possible r-length ordered arrangements of elements from p",
-        "Combinations where order does not matter",
-        "Random shuffles",
-        "Product of primes"
-      ],
-      "answer": 0,
-      "explain": "permutations generates all order-sensitive arrangements of length r.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "itertools-tools-q5"
-    },
-    {
-      "q": "What does this print?<pre>import itertools\nperms = list(itertools.permutations([1, 2]))\nprint(len(perms))</pre>",
-      "options": [
-        "1",
-        "2",
-        "4",
-        "0"
-      ],
-      "answer": 1,
-      "explain": "Permutations of 2 elements are (1, 2) and (2, 1), 2 total.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "itertools-tools-q6"
-    },
-    {
-      "q": "Which line has a bug when importing combinations from itertools?",
-      "options": [
-        "from itertools import combinations",
-        "import itertools; c = itertools.combinations",
-        "from itertools import combo",
-        "from itertools import combinations, permutations"
+        "[3, 1, 2]"
       ],
       "answer": 2,
-      "explain": "The tool name is combinations, not combo.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "itertools-tools-q7"
+      "explain": "chain reads each iterable in turn, so the result is one flat sequence.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>import itertools\ncombs = list(itertools.combinations([1, 2, 3], 2))\nprint(len(combs))</pre>",
+      "id": "itertools-tools-q6",
+      "q": "This should print {'a': ['a', 'a'], 'b': ['b']}, but every list is empty. Which line is the bug?<pre>from itertools import groupby\ngroups = dict(groupby('aab'))\nresult = {k: list(g) for k, g in groups.items()}\nprint(result)</pre>",
       "options": [
-        "2",
-        "9",
-        "6",
-        "3"
+        "from itertools import groupby",
+        "groups = dict(groupby('aab'))",
+        "result = {k: list(g) for k, g in groups.items()}",
+        "print(result)"
+      ],
+      "answer": 1,
+      "explain": "Storing the groups lets groupby move on and empty them; list() each group while iterating instead.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "itertools-tools-q7",
+      "q": "What does this print?<pre>from itertools import combinations\nprint(len(list(combinations('abcd', 2))))</pre>",
+      "options": [
+        "16",
+        "12",
+        "4",
+        "6"
       ],
       "answer": 3,
-      "explain": "Combinations of 3 items taken 2 at a time: (1, 2), (1, 3), (2, 3), 3 total.",
+      "explain": "Four items have 6 unordered pairs: ab, ac, ad, bc, bd, cd.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "itertools-tools-q8"
+      "kind": "predict-output"
     },
     {
-      "q": "Which itertools function computes Cartesian product of input iterables (like nested for loops)?",
+      "id": "itertools-tools-q8",
+      "q": "Which itertools functions are endless unless you limit them? Choose all that apply.",
+      "options": [
+        "count",
+        "cycle",
+        "chain",
+        "repeat with no count"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "chain stops when its last input is exhausted; the others go on for ever.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "itertools-tools-q9",
+      "q": "Fill the blank so the program prints [('a', 'b'), ('b', 'c')].",
+      "code": "from itertools import ____\nprint(list(pairwise('abc')))",
+      "answer": [
+        "pairwise"
+      ],
+      "output": "[('a', 'b'), ('b', 'c')]",
+      "explain": "pairwise gives each item together with the item after it.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "itertools-tools-q10",
+      "q": "Which tool replaces two nested for loops that pick one item from each of two lists?",
       "options": [
         "itertools.product",
-        "itertools.cartesian",
-        "itertools.cross",
-        "itertools.matrix"
+        "itertools.chain",
+        "itertools.combinations",
+        "itertools.groupby"
       ],
       "answer": 0,
-      "explain": "itertools.product(*iterables) computes the Cartesian product.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "itertools-tools-q9"
-    },
-    {
-      "q": "What does this print?<pre>import itertools\np = list(itertools.product([\"A\"], [1, 2]))\nprint(p[0])</pre>",
-      "options": [
-        "('A', 2)",
-        "('A', 1)",
-        "['A', 1]",
-        "A1"
-      ],
-      "answer": 1,
-      "explain": "The first Cartesian product pair is ('A', 1).",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "itertools-tools-q10"
+      "explain": "product(a, b) yields every (x, y) with x from a and y from b, in nested-loop order.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "itertools-tools-q11",
-      "q": "Why must input data be sorted by the key function before calling itertools.groupby()?",
-      "options": [
-        "groupby raises a ValueError if input is not sorted",
-        "groupby only groups consecutive elements that share the same key; if identical keys are separated by other keys, separate groups will be produced",
-        "Sorting optimizes CPU branch prediction",
-        "groupby requires random access indexing"
+      "q": "Put the lines in order so the program prints (0, 1) [(2, 3), (4,)].",
+      "lines": [
+        "from itertools import batched",
+        "chunks = batched(range(5), 2)",
+        "first = next(chunks)",
+        "print(first, list(chunks))"
       ],
-      "answer": 1,
-      "explain": "itertools.groupby() aggregates consecutive items sharing a key. It does not perform a global hash-based grouping like SQL GROUP BY; sorting is mandatory to group all matching keys together.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "(0, 1) [(2, 3), (4,)]",
+      "explain": "batched must be imported before it is used; next takes the first batch, so list() collects only the batches after it, the last holding what is left.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "itertools-tools-q12",
-      "q": "What is the memory advantage of itertools.islice(stream, start, stop) over standard list slicing stream[start:stop]?",
-      "options": [
-        "islice compiles the slice into GPU memory",
-        "islice streams elements lazily without allocating or copying an intermediate list in memory",
-        "islice mutates the original list in place",
-        "There is no difference in memory"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "from itertools import islice, cycle\nprint(''.join(islice(cycle('ab'), 5)))",
+          "output": "ababa"
+        },
+        {
+          "code": "from itertools import permutations\nprint(len(list(permutations('abc'))))",
+          "output": "6"
+        },
+        {
+          "code": "from itertools import takewhile\nprint(list(takewhile(lambda n: n < 3, [1, 2, 5, 1])))",
+          "output": "[1, 2]"
+        },
+        {
+          "code": "from itertools import zip_longest\nprint(list(zip_longest('ab', 'x', fillvalue='-')))",
+          "output": "[('a', 'x'), ('b', '-')]"
+        }
       ],
-      "answer": 1,
-      "explain": "Standard list slicing creates a full copy of the slice in memory. islice() returns an iterator that consumes elements on the fly with O(1) memory overhead.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "itertools-tools-q13",
-      "q": "What does itertools.chain.from_iterable(iterable_of_iterables) do?",
-      "options": [
-        "It merges lists in parallel like zip",
-        "It flattens a nested stream of iterables into a single continuous stream without requiring memory-heavy star-unpacking",
-        "It removes duplicate elements across lists",
-        "It reverses the outer iterable"
-      ],
-      "answer": 1,
-      "explain": "chain.from_iterable() lazily flattens an iterable of iterables (such as a generator of batches) without loading all batches into memory at once.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "itertools-tools-q14",
-      "q": "How does itertools.combinations('ABC', 2) differ from itertools.permutations('ABC', 2)?",
-      "options": [
-        "combinations considers element order, yielding 6 elements; permutations yields 3",
-        "permutations considers element ordering distinct ('AB' != 'BA'), yielding 6 pairs; combinations ignores ordering, yielding 3 pairs ('AB', 'AC', 'BC')",
-        "combinations allows replacement of elements",
-        "permutations works only on numerical lists"
-      ],
-      "answer": 1,
-      "explain": "Permutations treat different orderings as unique (n! / (n-r)!); combinations treat ordering as irrelevant (n! / (r!(n-r)!)).",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "itertools-tools-q15",
-      "q": "What does this code print?<pre>import itertools\nres = list(itertools.takewhile(lambda x: x < 5, [1, 3, 5, 2, 4]))\nprint(res)</pre>",
-      "options": [
-        "[1, 3, 2, 4]",
-        "[1, 3]",
-        "[5]",
-        "[1, 3, 5]"
-      ],
-      "answer": 1,
-      "explain": "takewhile yields elements as long as the predicate is True; as soon as it encounters 5 (which is not < 5), it terminates immediately, ignoring subsequent matching elements.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "cycle repeats ab and islice keeps five letters; three items have 6 orderings; takewhile stops at 5 even though 1 comes later; zip_longest fills the gap with -.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

@@ -12,13 +12,14 @@ export async function incrementUserTotals(userId: number): Promise<UserLearningT
   return await getUserLearningTotals(userId);
 }
 
-async function claimLease(name: string, holder: string, now: number): Promise<boolean> {
+/** Claims a named job lease for `LEASE_MS`; false while another holder's lease is live. Shared with the season close job. */
+export async function claimLease(name: string, holder: string, now: number): Promise<boolean> {
   return (await rawGet<{ holder: string }>(`INSERT INTO summary_job_leases(name,holder,expires_at)
     VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET holder=excluded.holder,expires_at=excluded.expires_at
     WHERE summary_job_leases.expires_at<=? RETURNING holder`, name, holder, now + LEASE_MS, now))?.holder === holder;
 }
 
-async function releaseLease(name: string, holder: string): Promise<void> {
+export async function releaseLease(name: string, holder: string): Promise<void> {
   await rawRun("UPDATE summary_job_leases SET expires_at=0 WHERE name=? AND holder=?", name, holder);
 }
 

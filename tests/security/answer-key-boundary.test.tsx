@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { answerText } from "@/lib/quiz-kinds";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/session", () => ({ currentUser: async () => null }));
@@ -25,6 +26,11 @@ function findLeaks(value: unknown, path: string, leaks: Leak[], seen: Set<unknow
     return;
   }
   if ("options" in record && ("answer" in record || "explain" in record)) leaks.push({ path, key: "answer" });
+  // Every quiz kind: a question object (q and kind) must not carry a key, an explanation, the
+  // match pairs, or order-lines lines as plain strings (the authored, correct order).
+  const question = typeof record.q === "string" && typeof record.kind === "string";
+  const authoredLines = Array.isArray(record.lines) && record.lines.some((line) => typeof line === "string");
+  if (question && ("answer" in record || "explain" in record || "pairs" in record || authoredLines)) leaks.push({ path, key: "quiz-key" });
   if ("solution" in record || ("starter" in record && "hints" in record)) leaks.push({ path, key: "solution" });
   for (const [key, child] of Object.entries(record)) {
     if (key.startsWith("_")) continue;
@@ -55,6 +61,12 @@ describe("answer-key boundary for guest pages", { timeout: 30_000 }, () => {
     },
   );
 
+  it("renders the for-loop quiz, which has every question kind, without keys or authored line order", async () => {
+    const { default: QuizPage } = await import("@/app/quiz/[lessonId]/page");
+    const page = (await QuizPage({ params: Promise.resolve({ lessonId: "for-loop" }) })) as ReactElement;
+    expect(leaksIn(page)).toEqual([]);
+  });
+
   it("reveals one flashcard answer on request and rejects unknown cards", async () => {
     const { FULL_LESSONS: LESSONS } = await import("../helpers/lessons");
     const question = LESSONS[0].quiz[0];
@@ -63,7 +75,7 @@ describe("answer-key boundary for guest pages", { timeout: 30_000 }, () => {
     const { revealFlashcardAnswer } = await import("@/app/actions/learn");
     expect(await revealFlashcardAnswer(question.id)).toEqual({
       ok: true,
-      data: { answer: question.options[question.answer], explain: question.explain },
+      data: { answer: answerText(question), explain: question.explain },
     });
     expect(await revealFlashcardAnswer("invented-question")).toEqual({ ok: false, message: "Unknown card." });
     expect(await revealFlashcardAnswer({ id: question.id })).toEqual({ ok: false, message: "Unknown card." });

@@ -2,214 +2,180 @@
   "lessonId": "project-expense-tracker",
   "questions": [
     {
-      "q": "In a personal expense tracker, what data structure is best for categorizing totals (e.g. food, rent)?",
+      "id": "project-expense-tracker-q1",
+      "q": "Why should new expenses only be added through the tracker's add method?",
       "options": [
-        "A dictionary mapping category name to total spent",
-        "A set",
-        "A boolean",
-        "A float"
-      ],
-      "answer": 0,
-      "explain": "A dictionary ({'food': 120, 'rent': 800}) provides direct category-to-amount lookups.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "project-expense-tracker-q1"
-    },
-    {
-      "q": "What does this print?<pre>expenses = [15.5, 20.0, 4.5]\nprint(sum(expenses))</pre>",
-      "options": [
-        "40.0",
-        "39.0",
-        "40",
-        "15.520.04.5"
-      ],
-      "answer": 0,
-      "explain": "15.5 + 20.0 + 4.5 = 40.0.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "project-expense-tracker-q2"
-    },
-    {
-      "q": "What does this print?<pre>totals = {\"food\": 50}\ntotals[\"food\"] += 25\nprint(totals[\"food\"])</pre>",
-      "options": [
-        "50",
-        "25",
-        "75",
-        "0"
-      ],
-      "answer": 2,
-      "explain": "50 + 25 = 75.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "project-expense-tracker-q3"
-    },
-    {
-      "q": "How can you find the category with the highest expenditure in dictionary totals?",
-      "options": [
-        "max(totals, key=totals.get)",
-        "totals.highest()",
-        "max(totals.values())",
-        "sorted(totals)[0]"
-      ],
-      "answer": 0,
-      "explain": "max(totals, key=totals.get) returns the key that maps to the largest value.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "project-expense-tracker-q4"
-    },
-    {
-      "q": "What does this print?<pre>data = [(\"food\", 10), (\"tech\", 50), (\"food\", 20)]\ncat = {}\nfor c, amt in data:\n    cat[c] = cat.get(c, 0) + amt\nprint(cat[\"food\"])</pre>",
-      "options": [
-        "10",
-        "20",
-        "30",
-        "50"
-      ],
-      "answer": 2,
-      "explain": "Category 'food' accumulates 10 + 20 = 30.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "project-expense-tracker-q5"
-    },
-    {
-      "q": "What does this print?<pre>totals = {\"rent\": 1000, \"food\": 300}\ntop = max(totals, key=totals.get)\nprint(top)</pre>",
-      "options": [
-        "1000",
-        "rent",
-        "300",
-        "food"
+        "It is faster than append",
+        "So the validation rules can never be skipped",
+        "Because lists cannot be changed from outside a class",
+        "To sort the expenses automatically"
       ],
       "answer": 1,
-      "explain": "key=totals.get selects 'rent' because 1000 is the highest amount.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "project-expense-tracker-q6"
+      "explain": "If code appends to the list directly, bad entries bypass the checks in add.",
+      "difficulty": "easy",
+      "kind": "concept"
     },
     {
-      "q": "Which line contains a bug when validating an expense amount entered as a string?",
+      "id": "project-expense-tracker-q2",
+      "q": "What does this print?<pre>totals = {}\nfor cat, amount in [(\"food\", 4), (\"fun\", 3), (\"food\", 6)]:\n    totals[cat] = totals.get(cat, 0) + amount\nprint(totals)</pre>",
       "options": [
-        "try: amt = float(s)\nexcept ValueError: amt = 0.0",
-        "amt = float(s) if s.replace('.', '', 1).isdigit() else 0.0",
-        "amt = int(s)",
-        "amt = float(s) if s else 0.0"
+        "{'food': 6, 'fun': 3}",
+        "{'food': 4, 'fun': 3}",
+        "{'food': 10, 'fun': 3}",
+        "13"
       ],
       "answer": 2,
-      "explain": "amt = int(s) crashes on decimal strings like '15.50' (ValueError).",
+      "explain": "get starts each category at 0 and the loop adds every amount to its own category.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-expense-tracker-q3",
+      "q": "True or false: amounts read back from a CSV file are floats.",
+      "answer": false,
+      "explain": "Every CSV value is a string; the loader must convert it with float().",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "project-expense-tracker-q4",
+      "q": "Which expression gives a month key such as 2024-03 from a date d?",
+      "options": [
+        "d.strftime(\"%m-%Y\")",
+        "d.month()",
+        "str(d)[5:7]",
+        "d.strftime(\"%Y-%m\")"
+      ],
+      "answer": 3,
+      "explain": "%Y-%m keeps the year and sorts in time order; slicing loses the year.",
+      "difficulty": "easy",
+      "kind": "syntax"
+    },
+    {
+      "id": "project-expense-tracker-q5",
+      "q": "What does this print?<pre>amounts = [12.5, 7.25, 0.25]\nprint(f\"{sum(amounts):.2f}\")</pre>",
+      "options": [
+        "20.00",
+        "20.0",
+        "20",
+        "20.000"
+      ],
+      "answer": 0,
+      "explain": "The :.2f format always shows two decimal places.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-expense-tracker-q6",
+      "q": "What does this print?<pre>class ExpenseError(Exception):\n    pass\n\ndef check(amount):\n    if amount <= 0:\n        raise ExpenseError(\"must be positive\")\n    return amount\n\nfor a in [5, 0]:\n    try:\n        print(check(a))\n    except ExpenseError as e:\n        print(\"rejected:\", e)</pre>",
+      "options": [
+        "5\n0",
+        "5\nrejected: must be positive",
+        "rejected: must be positive",
+        "5"
+      ],
+      "answer": 1,
+      "explain": "5 passes the check and is printed; 0 raises ExpenseError, which is caught and reported.",
       "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "project-expense-tracker-q7"
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>spent = 250\nbudget = 500\nrem = budget - spent\nprint(f\"Remaining: {rem}\")</pre>",
+      "id": "project-expense-tracker-q7",
+      "q": "This total comes out as text like 18.2512.50. Which line is the bug?<pre>total = ''\nfor row in rows:\n    total += row['amount']\nprint(total)</pre>",
       "options": [
-        "Remaining: 250",
-        "Remaining: 500",
-        "Remaining: 0",
-        "250"
+        "The total starts as text and the amounts are never converted",
+        "The loop should use range(len(rows))",
+        "The print belongs inside the loop",
+        "rows must be a dictionary"
       ],
       "answer": 0,
-      "explain": "500 - 250 = 250.",
+      "explain": "Starting from an empty string and adding CSV strings joins them; start at 0 and convert each amount with float().",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "project-expense-tracker-q8"
+      "kind": "spot-the-bug"
     },
     {
-      "q": "Which method formats currency values with 2 decimal places in an f-string?",
+      "id": "project-expense-tracker-q8",
+      "q": "Which are good reasons to keep dates as date objects rather than text? Choose all that apply.",
       "options": [
-        "f\"{amount:.2f}\"",
-        "f\"{amount:2d}\"",
-        "f\"{amount:.2c}\"",
-        "f\"{amount.format(2)}\""
+        "They sort in time order",
+        "Impossible dates such as 30 February are rejected",
+        "They can be grouped by month with strftime",
+        "They take less space in a CSV file"
       ],
-      "answer": 0,
-      "explain": ":.2f formats a float with exactly 2 decimal places.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "project-expense-tracker-q9"
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Date objects sort correctly, validate themselves and format easily; in a file they are written as text anyway.",
+      "difficulty": "medium",
+      "kind": "multi-select"
     },
     {
-      "q": "What does this print?<pre>costs = [12.0, 8.0, 30.0]\nprint(f\"Total: {sum(costs):.2f}\")</pre>",
-      "options": [
-        "Total: 50.00",
-        "Total: 50",
-        "Total: 50.0",
-        "50.00"
+      "id": "project-expense-tracker-q9",
+      "q": "Fill the blank so the program prints True.",
+      "code": "from datetime import date\nd = date.____(\"2024-07-09\")\nprint(d.month == 7)",
+      "answer": [
+        "fromisoformat"
       ],
-      "answer": 0,
-      "explain": "12 + 8 + 30 = 50.0, formatted with .2f gives 'Total: 50.00'.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "project-expense-tracker-q10"
+      "output": "True",
+      "explain": "fromisoformat turns ISO text into a date object.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "project-expense-tracker-q10",
+      "q": "Why does loading send every row through add?",
+      "options": [
+        "add is the only way to open a file",
+        "To make loading faster",
+        "So a hand-edited save file is checked by the same rules",
+        "Because DictReader needs it"
+      ],
+      "answer": 2,
+      "explain": "Reusing add means rows loaded from a file get exactly the same validation as typed entries.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "project-expense-tracker-q11",
-      "q": "Why is `collections.defaultdict(float)` or `dict.get(cat, 0.0)` advantageous when aggregating category expenditure?",
-      "options": [
-        "It eliminates explicit KeyError checks when a new, previously unseen spending category is logged for the first time",
-        "It saves memory by compressing floats into 16-bit integers",
-        "It automatically syncs category balances with Stripe",
-        "It forces category names to be sorted"
+      "q": "Put the lines in order so the program prints {'2024-05': 30}.",
+      "lines": [
+        "from datetime import date",
+        "day = date.fromisoformat(\"2024-05-17\")",
+        "totals = {day.strftime(\"%Y-%m\"): 0}",
+        "totals[day.strftime(\"%Y-%m\")] += 30",
+        "print(totals)"
       ],
-      "answer": 0,
-      "explain": "defaultdict and dict.get provide zero-initialized fallback values automatically, avoiding verbose 'if cat in totals' boilerplate.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "output": "{'2024-05': 30}",
+      "explain": "The import comes first, the date must exist before its month key is made, and the total can only be added to after the key exists.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "project-expense-tracker-q12",
-      "q": "What happens when serializing an ExpenseTracker's transaction records to JSON using `json.dump()` if records contain `datetime.date` objects?",
-      "options": [
-        "json.dump raises a TypeError: Object of type date is not JSON serializable, requiring a custom default serializer (e.g. str(d) or d.isoformat())",
-        "JSON automatically converts dates into UNIX timestamps",
-        "It silently skips the date field",
-        "It writes the date as binary bytes"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(round(0.1 + 0.2, 2))",
+          "output": "0.3"
+        },
+        {
+          "code": "print(f\"{3:.2f}\")",
+          "output": "3.00"
+        },
+        {
+          "code": "print(sorted([\"2024-10\", \"2024-09\", \"2023-12\"])[0])",
+          "output": "2023-12"
+        },
+        {
+          "code": "print({\"a\": 1}.get(\"b\", 0) + 5)",
+          "output": "5"
+        }
       ],
-      "answer": 0,
-      "explain": "Python's standard json serializer only supports basic primitives (dict, list, str, int, float, bool, None); custom types like date require default=str or isoformat conversion.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "project-expense-tracker-q13",
-      "q": "What does this print?<pre>spent = {'Food': 120.0, 'Rent': 900.0, 'Transport': 80.0}\nbudget = 1000.0\ntotal = sum(spent.values())\nprint(f'Remaining: ${budget - total:.2f}')</pre>",
-      "options": [
-        "Remaining: $-100.00",
-        "Remaining: $100.00",
-        "Remaining: $0.00",
-        "Error"
-      ],
-      "answer": 0,
-      "explain": "Total spent is 120 + 900 + 80 = 1100.0. Budget minus total is 1000 - 1100 = -100.00 (an over-budget deficit).",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-expense-tracker-q14",
-      "q": "How can you sort category totals in descending order of expenditure while formatting as a text report?",
-      "options": [
-        "sorted(totals.items(), key=lambda x: x[1], reverse=True)",
-        "totals.sort_by_value()",
-        "sorted(totals.values())",
-        "totals.items().reverse()"
-      ],
-      "answer": 0,
-      "explain": "Sorting items() with key=lambda x: x[1] and reverse=True orders (category, amount) tuples from highest spend to lowest.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "project-expense-tracker-q15",
-      "q": "What is the bug in this category aggregation function?<pre>def aggregate(expenses):\n    totals = {}\n    for item in expenses:\n        totals[item['category']] = item['amount'] # BUG!\n    return totals</pre>",
-      "options": [
-        "It overwrites the previous category total on each entry instead of accumulating (needs += item['amount'])",
-        "item['amount'] is not indexable",
-        "totals must be initialized with all possible categories",
-        "Dictionaries cannot use string keys"
-      ],
-      "answer": 0,
-      "explain": "Assigning totals[item['category']] = item['amount'] overwrites previous expenses in that category rather than adding to the running sum.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "explain": "Rounding hides the float error in 0.1 + 0.2, :.2f pads 3 to 3.00, ISO month keys sort in time order, and get returns the default 0 for a missing key.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

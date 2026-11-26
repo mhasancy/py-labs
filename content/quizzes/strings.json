@@ -16,20 +16,6 @@
       "kind": "concept"
     },
     {
-      "id": "strings-q2",
-      "q": "What does strip() remove by default?",
-      "options": [
-        "All letters",
-        "Surrounding whitespace",
-        "Every space",
-        "Punctuation"
-      ],
-      "answer": 1,
-      "explain": "strip() removes whitespace at the beginning and end.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
       "id": "strings-q3",
       "q": "What does 'go' * 2 produce?",
       "options": [
@@ -40,7 +26,7 @@
       ],
       "answer": 1,
       "explain": "Multiplying a string repeats it.",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "kind": "concept"
     },
     {
@@ -58,76 +44,6 @@
       "kind": "predict-output"
     },
     {
-      "id": "strings-q5",
-      "q": "What does this print?<pre>text = '  hi  '\nprint(text.strip())</pre>",
-      "options": [
-        "hi",
-        "  hi",
-        "hi  ",
-        "  hi  "
-      ],
-      "answer": 0,
-      "explain": "strip() removes whitespace only from the beginning and end.",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    },
-    {
-      "id": "strings-q6",
-      "q": "What does this print?<pre>words = 'red,blue'.split(',')\nprint(words)</pre>",
-      "options": [
-        "red,blue",
-        "['red blue']",
-        "['red', 'blue']",
-        "('red', 'blue')"
-      ],
-      "answer": 2,
-      "explain": "split(',') breaks the string at each comma and returns a list of pieces.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "strings-q7",
-      "q": "Strings are immutable. Which line computes the uppercase version of name without ever storing or displaying it?",
-      "options": [
-        "name = name.upper()",
-        "print(name.upper())",
-        "upper_name = name.upper()",
-        "name.upper()"
-      ],
-      "answer": 3,
-      "explain": "Strings are immutable, so upper() returns a new string and this line discards it entirely. Store it with name = name.upper() to keep it, or print(name.upper()) to display it, but storing is the only way to keep the uppercase version in name.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug"
-    },
-    {
-      "id": "strings-q8",
-      "q": "Which snippet joins the strings in colors with a slash between them?",
-      "options": [
-        "colors.join(' / ')",
-        "join(colors, ' / ')",
-        "colors.split(' / ')",
-        "' / '.join(colors)"
-      ],
-      "answer": 3,
-      "explain": "join() is called on the separator string and takes a sequence of strings.",
-      "difficulty": "medium",
-      "kind": "syntax"
-    },
-    {
-      "id": "strings-q9",
-      "q": "What does this print?<pre>print('banana'.find('na'))</pre>",
-      "options": [
-        "-1",
-        "1",
-        "2",
-        "4"
-      ],
-      "answer": 2,
-      "explain": "find() returns the first starting index of the text it finds, which is 2 here.",
-      "difficulty": "hard",
-      "kind": "predict-output"
-    },
-    {
       "id": "strings-q10",
       "q": "What does this print?<pre>name = 'Ada'\nfor letter in name:\n    print(letter)</pre>",
       "options": [
@@ -138,78 +54,130 @@
       ],
       "answer": 2,
       "explain": "A for loop visits each character in the string and print writes each one on a new line.",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "kind": "predict-output"
     },
     {
-      "id": "strings-q11",
-      "q": "Which statement best characterizes the core invariant of Working with Strings?",
+      "id": "strings-q16",
+      "q": "What does this print?<pre>word = \"Python\"\nprint(word[-2:])</pre>",
       "options": [
-        "Valid conceptual rule for strings (Option A)",
-        "Alternative rule for strings (Option B)",
-        "Secondary property of strings (Option C)",
-        "Standard behavior in strings (Option D)"
+        "on",
+        "ho",
+        "noh",
+        "tho"
       ],
       "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "explain": "-2 is the second character from the end, o, and the slice runs to the end, so it gives on.",
       "difficulty": "medium",
-      "kind": "concept"
+      "kind": "predict-output"
     },
     {
-      "id": "strings-q12",
-      "q": "Which statement best characterizes the core invariant of Working with Strings?",
+      "id": "strings-q17",
+      "q": "The goal is to print Bat from the word cat. Which line is the bug?",
       "options": [
-        "Valid conceptual rule for strings (Option A)",
-        "Alternative rule for strings (Option B)",
-        "Secondary property of strings (Option C)",
-        "Standard behavior in strings (Option D)"
+        "word = \"cat\"",
+        "word[0] = \"B\"",
+        "print(word)",
+        "There is no bug"
       ],
       "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "explain": "Strings are immutable, so assigning to word[0] raises TypeError. Build a new string instead: word = \"B\" + word[1:].",
       "difficulty": "medium",
-      "kind": "concept"
+      "kind": "spot-the-bug"
     },
     {
-      "id": "strings-q13",
-      "q": "Which statement best characterizes the core invariant of Working with Strings?",
+      "id": "strings-q18",
+      "q": "Which line makes a string that spans two lines?",
       "options": [
-        "Valid conceptual rule for strings (Option A)",
-        "Alternative rule for strings (Option B)",
-        "Secondary property of strings (Option C)",
-        "Standard behavior in strings (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "strings-q14",
-      "q": "Which statement best characterizes the core invariant of Working with Strings?",
-      "options": [
-        "Valid conceptual rule for strings (Option A)",
-        "Alternative rule for strings (Option B)",
-        "Secondary property of strings (Option C)",
-        "Standard behavior in strings (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "strings-q15",
-      "q": "Which statement best characterizes the core invariant of Working with Strings?",
-      "options": [
-        "Valid conceptual rule for strings (Option A)",
-        "Alternative rule for strings (Option B)",
-        "Secondary property of strings (Option C)",
-        "Standard behavior in strings (Option D)"
+        "text = \"one\\ntwo\"",
+        "text = \"one\" \"two\"",
+        "text = 'one' + 'two'",
+        "text = 'one', 'two'"
       ],
       "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "explain": "\\n inside a string is a new line character, so the text has two lines. Joining two literals or using + gives onetwo on one line, and a comma makes a tuple of two strings.",
+      "difficulty": "easy",
+      "kind": "syntax"
+    },
+    {
+      "id": "strings-q19",
+      "q": "True or false: word[0] on a string gives a string of length 1.",
+      "answer": true,
+      "explain": "Python has no separate character type; indexing a string returns a one-character string.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "strings-q20",
+      "q": "Given s = \"banana\", which expressions are True? Choose all that apply.",
+      "options": [
+        "\"nan\" in s",
+        "s[0] == \"B\"",
+        "len(s) == 6",
+        "s[-1] == \"a\"",
+        "s[1:3] == \"ana\""
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explain": "nan appears inside banana, it has six letters and ends in a. Comparisons are case sensitive, so b is not B, and s[1:3] stops before index 3, giving an.",
       "difficulty": "medium",
-      "kind": "concept"
+      "kind": "multi-select"
+    },
+    {
+      "id": "strings-q21",
+      "q": "Fill the blank with a slice so the program prints the last two letters, ry.",
+      "code": "word = \"story\"\nprint(word[____])",
+      "answer": [
+        "-2:",
+        "3:",
+        "3:5"
+      ],
+      "output": "ry",
+      "explain": "-2: starts two characters from the end and runs to the end. 3: and 3:5 pick the same two characters.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "strings-q22",
+      "q": "Put the lines in order so the program prints Hello, Sam!",
+      "lines": [
+        "name = \"sam\"",
+        "name = name[0].upper() + name[1:]",
+        "message = \"Hello, \" + name + \"!\"",
+        "print(message)"
+      ],
+      "output": "Hello, Sam!",
+      "explain": "The name must exist before it is capitalised, and the message can only be built once the capitalised name exists.",
+      "difficulty": "hard",
+      "kind": "order-lines"
+    },
+    {
+      "id": "strings-q23",
+      "q": "Match each line with what it prints.",
+      "pairs": [
+        {
+          "code": "print(\"ab\" * 3)",
+          "output": "ababab"
+        },
+        {
+          "code": "print(\"abc\"[::-1])",
+          "output": "cba"
+        },
+        {
+          "code": "print(len(\"a b\"))",
+          "output": "3"
+        },
+        {
+          "code": "print(\"Zoe\" < \"adam\")",
+          "output": "True"
+        }
+      ],
+      "explain": "* repeats, a -1 step reverses, the space counts as a character, and uppercase letters sort before lowercase ones.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

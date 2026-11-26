@@ -51,7 +51,10 @@ function fixture(overrides: Record<string, unknown> = {}) {
         ],
       },
     },
-    "quizzes/intro.json": { questions: [{ id: "intro-1", q: "Scored question?", options: ["a"], answer: 0, explain: "e" }] },
+    "quizzes/intro.json": {
+      lessonId: "intro",
+      questions: [{ id: "intro-1", q: "Scored question?", options: ["a", "b"], answer: 0, explain: "e", difficulty: "easy", kind: "concept" }],
+    },
     "related-references.json": { lessons: {}, modules: {} },
     "cheatsheets.json": [],
     ...Object.fromEntries(

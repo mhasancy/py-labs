@@ -216,7 +216,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       asGuest();
       const tree = await render();
       expect(tree.text).toContain("XP System & Tracker");
-      expect(tree.text).toContain("Sign in to track your personal XP");
+      expect(tree.text).toContain("Sign in to earn XP for verified results");
+      expect(tree.text).toContain("Course final pass (80% or more)");
       expect(tree.text).not.toContain("Your XP Summary");
     });
 
@@ -225,7 +226,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const tree = await render();
       expect(tree.text).toContain("Your XP Summary");
       expect(tree.text).toContain("Total Verified XP");
-      expect(tree.text).not.toContain("Sign in to track your personal XP");
+      expect(tree.text).toContain("Recent XP Awards");
+      expect(tree.text).not.toContain("Sign in to earn XP for verified results");
     });
   });
 
@@ -268,7 +270,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       asGuest();
       const tree = await render("trace");
       expect(tree.elements.some((props) => props.href === "/lab/for-loop")).toBe(true);
-      expect(tree.elements.some((props) => props.href === "/lab/lists")).toBe(false);
+      // introspection (a legacy lesson outside the three course plans) has no Lab, so it has no trace task.
+      expect(tree.elements.some((props) => props.href === "/lab/introspection")).toBe(false);
       expect(tree.elements.some((props) => props.href === "/lab?kind=trace" && props["aria-current"] === "page")).toBe(true);
     });
 
@@ -277,6 +280,34 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const tree = await render("<script>");
       expect(tree.elements.some((props) => props.href === "/lab" && props["aria-current"] === "page")).toBe(true);
       expect(tree.elements.some((props) => props.href === "/lab/lists")).toBe(true);
+    });
+  });
+
+  describe("/quizzes kind filter", () => {
+    const render = async (kind?: string) => {
+      const { default: QuizzesPage } = await import("@/app/quizzes/page");
+      return inspect(await QuizzesPage({ searchParams: Promise.resolve(kind === undefined ? {} : { kind }) }));
+    };
+    const signInFor = (lessonId: string) => `/signin?next=${encodeURIComponent(`/quiz/${lessonId}`)}`;
+
+    it("lists only lessons whose quiz has that kind and marks the active filter", async () => {
+      asGuest();
+      const tree = await render("order-lines");
+      expect(tree.elements.some((props) => props.href === signInFor("for-loop"))).toBe(true);
+      expect(tree.elements.some((props) => props.href === signInFor("lists"))).toBe(true);
+      // syntax-comments is a merged-away lesson that keeps its original four-kind bank.
+      expect(tree.elements.some((props) => props.href === signInFor("syntax-comments"))).toBe(false);
+      expect(tree.elements.some((props) => props.href === "/quizzes?kind=order-lines#lesson-quizzes" && props["aria-current"] === "page")).toBe(true);
+      expect(tree.text).toContain("Move the lines into the order that makes a working program.");
+    });
+
+    it("lists every lesson quiz without a filter and ignores an unknown kind", async () => {
+      asGuest();
+      for (const kind of [undefined, "<script>"]) {
+        const tree = await render(kind);
+        expect(tree.elements.some((props) => props.href === "/quizzes#lesson-quizzes" && props["aria-current"] === "page")).toBe(true);
+        expect(tree.elements.some((props) => props.href === signInFor("first-program"))).toBe(true);
+      }
     });
   });
 
@@ -292,7 +323,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).toContain("Sign in to use this Lab");
       const lab = find(tree, "tasks", "signedIn") as { tasks: Record<string, unknown>[]; signedIn: boolean };
       expect(lab.signedIn).toBe(false);
-      expect(lab.tasks.map((task) => task.kind)).toEqual(["predict", "fix"]);
+      expect(lab.tasks.map((task) => task.kind)).toEqual(["predict", "write", "complete", "fix", "trace", "refactor", "challenge"]);
       const predict = lab.tasks[0];
       expect(predict.progressId).toBe("lab:lists:append-vs-plus");
       expect(predict).not.toHaveProperty("expectedOutput");
@@ -313,7 +344,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
 
     it("is a 404 for a lesson without Lab tasks", async () => {
       asGuest();
-      await expect(render("first-program")).rejects.toThrow("NOT_FOUND");
+      await expect(render("syntax-comments")).rejects.toThrow("NOT_FOUND");
     });
   });
 
@@ -400,6 +431,19 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(page.dynamicParams).toBe(false);
       expect(page.generateStaticParams()).toEqual([{ courseId: "python-from-scratch-v1" }]);
     });
+  });
+
+  describe("/exam/placement/[courseId]", () => {
+    // No new course is released yet and the legacy course has no placement exam,
+    // so every id is a 404 today. tests/placement-page.test.tsx covers a released course.
+    it.each(["python-foundations-v1", "practical-python-v1", "python-in-depth-v1", "python-from-scratch-v1", "no-such-course"])(
+      "is a 404 for %s",
+      async (courseId) => {
+        const { default: PlacementExamPage } = await import("@/app/exam/placement/[courseId]/page");
+        await asUser(1);
+        await expect(PlacementExamPage({ params: Promise.resolve({ courseId }) })).rejects.toThrow("NOT_FOUND");
+      },
+    );
   });
 
   describe("/admin", () => {

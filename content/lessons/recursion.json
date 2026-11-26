@@ -1,8 +1,8 @@
 {
   "id": "recursion",
   "title": "Recursion & the Call Stack",
-  "summary": "Solve self-referential problems with termination base cases, stack frame tracing, and recursion limits.",
-  "minutes": 20,
+  "summary": "Understand where variables live, local or global, and solve problems with functions that call themselves: base cases, recursive cases, the call stack and RecursionError.",
+  "minutes": 9,
   "exercise": {
     "prompt": "<p>Implement a recursive function <code>sum_digits(n)</code> that computes the sum of the digits of a positive integer (e.g. <code>1234 -> 1 + 2 + 3 + 4 = 10</code>). Print <code>sum_digits(456)</code>.</p>",
     "starter": "# Write recursive sum_digits(n)\n# Print the result of sum_digits(456)\n",
@@ -15,538 +15,227 @@
     ],
     "tests": "assert sum_digits(456) == 15, 'sum_digits(456) should be 15.'\nassert sum_digits(9) == 9, 'sum_digits(9) should be 9.'\nassert OUTPUT.strip() == '15', 'Output must match exactly.'"
   },
-  "module": "functions",
-  "moduleId": "functions",
-  "estimatedMinutes": 25,
-  "difficulty": "intermediate",
-  "relatedReferences": [
-    "builtin-len"
-  ],
-  "mental_model": "Think of recursion as a stack of Russian nesting dolls (matryoshka) or a detective delegating a problem. A detective receives a large case (e.g. search a 10-story building). Instead of searching the whole building themselves, they inspect the 10th floor and hire a sub-detective to search the remaining 9 floors. That sub-detective inspects the 9th floor and hires another for the remaining 8. This process continues until a detective reaches the ground floor (the base case), where there is nothing left to delegate. The ground floor detective reports their finding back up to the 1st floor detective, who combines it and reports to the 2nd, and so on, until the final answer bubbles all the way back to the original caller. The call stack is the physical paper trail recording every pending sub-detective waiting for their report.",
-  "what_happens_under_the_hood": "Under the hood in CPython, recursion is executed via linked call frames on the interpreter stack:\n\n1. Frame Allocation and Winding Phase:\nWhenever a function calls itself, CPython's CALL opcode allocates a new execution frame (_PyInterpreterFrame). This frame contains its own private fastlocals array (storing local variables and parameter copies for this invocation), an evaluation stack, and a pointer linking back to the calling frame (frame->previous). During the winding phase, each recursive invocation pauses execution of the caller at the call site, keeping its frame alive in memory.\n\n2. The Unwinding Phase:\nWhen execution reaches the base case, it issues a RETURN_VALUE opcode. CPython evaluates the return expression, pops the active frame, frees its fastlocals references, restores the caller's frame as active, and resumes execution of the caller. The returned value is pushed onto the caller's evaluation stack to complete pending arithmetic or assignments.\n\n3. Stack Limits and sys.getrecursionlimit():\nBecause each frame consumes memory, uncontrolled recursion would exhaust operating system C stack memory and trigger a hard segmentation fault crash. CPython includes a built-in safety watchdog: if the number of nested frames exceeds sys.getrecursionlimit() (default is 1,000 frames), CPython raises RecursionError: maximum recursion depth exceeded. Python deliberately does NOT implement Tail Call Optimization (TCO), ensuring that every call site is accurately preserved in tracebacks for debugging.\n\n4. Tree Recursion vs. Memoization:\nIn algorithms with multiple recursive branches (such as naive fib(n) = fib(n-1) + fib(n-2)), the call graph branches exponentially into a binary tree of O(2^N) calls, repeatedly computing identical subproblems. Caching intermediate results via functools.lru_cache (memoization) collapses the recursion tree into a linear chain of O(N) calls.",
-  "code_examples": [
-    {
-      "title": "Anatomy of a Recursive Function: Step-by-Step Factorial",
-      "description": "Decomposing factorial into an explicit base case and recursive reduction step with winding and unwinding telemetry.",
-      "code": "def factorial_trace(n, depth=0):\n    indent = '  ' * depth\n    print(f'{indent}--> Entering factorial({n})')\n    \n    # 1. Base Case: 0! and 1! are 1\n    if n <= 1:\n        print(f'{indent}<-- Base case reached at n={n}: returning 1')\n        return 1\n    \n    # 2. Recursive Step: n * factorial(n - 1)\n    sub_result = factorial_trace(n - 1, depth + 1)\n    total = n * sub_result\n    print(f'{indent}<-- Unwinding: {n} * {sub_result} = {total}')\n    return total\n\nresult = factorial_trace(4)\nprint('Final Result:', result)\n",
-      "output": "--> Entering factorial(4)\n  --> Entering factorial(3)\n    --> Entering factorial(2)\n      --> Entering factorial(1)\n      <-- Base case reached at n=1: returning 1\n    <-- Unwinding: 2 * 1 = 2\n  <-- Unwinding: 3 * 2 = 6\n<-- Unwinding: 4 * 6 = 24\nFinal Result: 24\n"
-    },
-    {
-      "title": "Recursive Numeric Digit Summation",
-      "description": "Extracting and accumulating digits using integer arithmetic (modulo and integer division) without string conversion.",
-      "code": "def sum_digits(n):\n    \"\"\"Sum all digits of integer n recursively.\"\"\"\n    # Base case: single-digit number\n    if n < 10:\n        return n\n    # Recursive step: last digit + sum of remaining leading digits\n    return (n % 10) + sum_digits(n // 10)\n\nprint('sum_digits(456):', sum_digits(456))  # 6 + 5 + 4 = 15\nprint('sum_digits(9):', sum_digits(9))\nprint('sum_digits(1024):', sum_digits(1024))\n",
-      "output": "sum_digits(456): 15\nsum_digits(9): 9\nsum_digits(1024): 7\n"
-    },
-    {
-      "title": "Tree Recursion vs. Memoized Recursion (Fibonacci)",
-      "description": "Contrasting exponential O(2^N) naive recursion with O(N) memoization via functools.lru_cache.",
-      "code": "import functools, time\n\n# Memoized Fibonacci using Python standard library decorator\n@functools.lru_cache(maxsize=None)\ndef fib_memo(n):\n    if n <= 0:\n        return 0\n    if n == 1:\n        return 1\n    return fib_memo(n - 1) + fib_memo(n - 2)\n\nstart = time.perf_counter()\nval = fib_memo(35)\nelapsed = (time.perf_counter() - start) * 1000\n\nprint(f'fib(35) = {val} computed in {elapsed:.4f}ms')\nprint('Cache metrics:', fib_memo.cache_info())\n",
-      "output": "fib(35) = 9227465 computed in 0.0450ms\nCache metrics: CacheInfo(hits=33, misses=36, maxsize=None, currsize=36)\n"
-    },
-    {
-      "title": "Divide-and-Conquer: Recursive Binary Search",
-      "description": "Halving the search space on each step to locate targets in sorted arrays with O(log N) complexity.",
-      "code": "def binary_search(array, target, low=0, high=None):\n    if high is None:\n        high = len(array) - 1\n    \n    # Base case 1: search space exhausted\n    if low > high:\n        return -1\n    \n    mid = (low + high) // 2\n    # Base case 2: target located\n    if array[mid] == target:\n        return mid\n    elif array[mid] > target:\n        # Recurse on left half\n        return binary_search(array, target, low, mid - 1)\n    else:\n        # Recurse on right half\n        return binary_search(array, target, mid + 1, high)\n\ndataset = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]\nprint('Index of 23:', binary_search(dataset, 23))\nprint('Index of 99 (absent):', binary_search(dataset, 99))\n",
-      "output": "Index of 23: 5\nIndex of 99 (absent): -1\n"
-    },
-    {
-      "title": "Recursive Palindrome Verification",
-      "description": "Checking whether a word reads identically forwards and backwards using outer-character matching.",
-      "code": "def is_palindrome(text):\n    # Base cases: single character or empty string is always a palindrome\n    if len(text) <= 1:\n        return True\n    # If outer boundary characters don't match, abort\n    if text[0] != text[-1]:\n        return False\n    # Recurse on trimmed inner substring\n    return is_palindrome(text[1:-1])\n\nwords = ['radar', 'level', 'python', 'deified', 'a']\nfor w in words:\n    print(f'{w:8} -> {is_palindrome(w)}')\n",
-      "output": "radar    -> True\nlevel    -> True\npython   -> False\ndeified  -> True\na        -> True\n"
-    },
-    {
-      "title": "Deep Tree Flattening via Recursive Decomposition",
-      "description": "Unfolding arbitrarily nested lists into a linear sequence of elements.",
-      "code": "def flatten_nested(nested_list):\n    flat = []\n    for item in nested_list:\n        if isinstance(item, list):\n            # Recurse on nested sub-list\n            flat.extend(flatten_nested(item))\n        else:\n            flat.append(item)\n    return flat\n\nraw_tree = [1, [2, [3, 4], 5], [6, [7, [8, [9]]]]]\nprint('Flattened list:', flatten_nested(raw_tree))\n",
-      "output": "Flattened list: [1, 2, 3, 4, 5, 6, 7, 8, 9]\n"
-    },
-    {
-      "title": "Converting Recursion to Iteration Using an Explicit Heap Stack",
-      "description": "Avoiding stack overflow limits by replacing CPython function frames with a Python list stack on the heap.",
-      "code": "# Recursive approach: can crash if tree depth > 1000\n# Iterative approach: stack stored on heap, limited only by RAM!\ndef iterative_tree_sum(root):\n    total = 0\n    stack = [root]\n    while stack:\n        current = stack.pop()  # LIFO pop simulating call stack\n        if isinstance(current, list):\n            stack.extend(current)\n        else:\n            total += current\n    return total\n\ndeep_tree = [10, [20, [30, [40]]]]\nprint('Iterative stack sum:', iterative_tree_sum(deep_tree))\n",
-      "output": "Iterative stack sum: 100\n"
-    }
-  ],
-  "syntax_reference_table": [
-    {
-      "component": "Base Case Guard",
-      "syntax_structure": "if condition: return terminal_val",
-      "role": "Halts recursive expansion; prevents infinite loop.",
-      "consequence_of_omission": "RecursionError: maximum recursion depth exceeded.",
-      "example": "if n <= 1: return 1"
-    },
-    {
-      "component": "Recursive Call",
-      "syntax_structure": "return combiner(n, f(reduced_n))",
-      "role": "Reduces problem size toward the base case and combines sub-results.",
-      "consequence_of_omission": "Function produces incomplete calculations or halts prematurely.",
-      "example": "return n * fact(n - 1)"
-    },
-    {
-      "component": "Recursion Limit Check",
-      "syntax_structure": "sys.getrecursionlimit()",
-      "role": "Queries interpreter maximum stack depth safety threshold.",
-      "consequence_of_omission": "Default is 1000 frames in standard CPython.",
-      "example": "limit = sys.getrecursionlimit()"
-    },
-    {
-      "component": "Memoization Hook",
-      "syntax_structure": "@functools.lru_cache(maxsize=None)",
-      "role": "Caches returned results for repeated argument tuples in tree recursion.",
-      "consequence_of_omission": "Exponential runtime O(2^N) due to redundant recalculations.",
-      "example": "@lru_cache\ndef fib(n): ..."
-    }
-  ],
-  "edge_cases": [
-    {
-      "case": "Negative Numbers in Recursive Countdown/Factorial",
-      "behavior": "If a base case tests equality with zero (if n == 0:) and a caller passes a negative integer, the decrement n - 1 will make n increasingly negative, bypassing the base case entirely and triggering RecursionError. Always use inequalities (if n <= 0:) for numeric base cases.",
-      "example": "def fact_safe(n):\n    if n <= 1:  # Guards against negative inputs\n        return 1\n    return n * fact_safe(n - 1)\n\nprint('fact_safe(-5):', fact_safe(-5))\n",
-      "output": "fact_safe(-5): 1\n"
-    },
-    {
-      "case": "Mutually Recursive Functions",
-      "behavior": "Two functions can call each other in alternating recursion (f calls g, and g calls f). Both share the same total stack depth limit.",
-      "example": "def is_even(n):\n    if n == 0: return True\n    return is_odd(n - 1)\n\ndef is_odd(n):\n    if n == 0: return False\n    return is_even(n - 1)\n\nprint('is_even(10):', is_even(10))\nprint('is_odd(7):', is_odd(7))\n",
-      "output": "is_even(10): True\nis_odd(7): True\n"
-    },
-    {
-      "case": "Empty Containers as Base Cases",
-      "behavior": "When recursing over collections, empty collections ([] or '') serve as the canonical base case. Checking if not collection: cleanly halts recursion.",
-      "example": "def count_items(items):\n    if not items:\n        return 0\n    return 1 + count_items(items[1:])\n\nprint('Count:', count_items(['a', 'b', 'c']))\n",
-      "output": "Count: 3\n"
-    },
-    {
-      "case": "Stack Frame Allocation Memory Limit",
-      "behavior": "Reaching sys.getrecursionlimit() raises RecursionError, which is a standard catchable Python exception. Catching it allows graceful fallback to iterative processing.",
-      "example": "def deep_call(n):\n    return deep_call(n + 1)\n\ntry:\n    deep_call(1)\nexcept RecursionError:\n    print('Safely caught RecursionError!')\n",
-      "output": "Safely caught RecursionError!\n"
-    }
-  ],
-  "memory_performance_tradeoffs": {
-    "call_stack_vs_heap_memory": "Recursive stack frames are allocated on CPython's interpreter execution stack. Iterative loops with explicit Python lists allocate stack nodes on the heap, allowing traversal of trees with millions of nodes without hitting frame depth limits.",
-    "overhead_of_frame_allocation": "Even in Python 3.12, allocating and popping interpreter frames incurs CPU cycles. An iterative while-loop computing factorial is 3-5x faster than recursive factorial.",
-    "lru_cache_memory": "functools.lru_cache stores arguments and return values in a hash table. While it drops time complexity from O(2^N) to O(N), it consumes O(N) heap memory.",
-    "slicing_vs_index_pointers": "Recursion using slices (arr[1:]) allocates N new array objects of decreasing size (total O(N^2) memory copies). Passing index offsets (low, high) allocates zero additional array objects."
-  },
-  "practice_exercises": [
-    {
-      "id": "ex_recursive_power",
-      "title": "Recursive Integer Exponentiation",
-      "difficulty": "easy",
-      "problem": "Write a recursive function power(base, exp) that calculates base raised to exp (base^exp) for non-negative exp without using the ** operator or pow() function. If exp == 0, return 1.",
-      "starter_code": "def power(base, exp):\n    # Compute base^exp recursively\n    pass\n",
-      "solution_code": "def power(base, exp):\n    if exp == 0:\n        return 1\n    return base * power(base, exp - 1)\n",
-      "tests": "assert power(2, 3) == 8\nassert power(5, 0) == 1\nassert power(3, 4) == 81\n",
-      "hint": "Base case: if exp == 0, return 1. Recursive step: return base * power(base, exp - 1)."
-    },
-    {
-      "id": "ex_recursive_palindrome",
-      "title": "Recursive Palindrome Checker",
-      "difficulty": "medium",
-      "problem": "Write a recursive function is_palindrome(s) that returns True if string s is a palindrome and False otherwise. Do not use string slicing with step ([::-1]) or reversed().",
-      "starter_code": "def is_palindrome(s):\n    # Check palindrome recursively\n    pass\n",
-      "solution_code": "def is_palindrome(s):\n    if len(s) <= 1:\n        return True\n    if s[0] != s[-1]:\n        return False\n    return is_palindrome(s[1:-1])\n",
-      "tests": "assert is_palindrome('radar') is True\nassert is_palindrome('python') is False\nassert is_palindrome('a') is True\nassert is_palindrome('') is True\n",
-      "hint": "Base cases: len <= 1 returns True. If s[0] != s[-1] return False; otherwise recurse on s[1:-1]."
-    },
-    {
-      "id": "ex_flatten_any_depth",
-      "title": "Recursive List Flattening",
-      "difficulty": "hard",
-      "problem": "Write a recursive function flatten_list(nested) that takes a list containing numbers and arbitrarily nested lists, and returns a 1D flat list of numbers in original traversal order.",
-      "starter_code": "def flatten_list(nested):\n    # Return flattened 1D list\n    pass\n",
-      "solution_code": "def flatten_list(nested):\n    result = []\n    for item in nested:\n        if isinstance(item, list):\n            result.extend(flatten_list(item))\n        else:\n            result.append(item)\n    return result\n",
-      "tests": "assert flatten_list([1, [2, [3, 4]], 5]) == [1, 2, 3, 4, 5]\nassert flatten_list([]) == []\nassert flatten_list([[10]]) == [10]\n",
-      "hint": "Initialize result = []. Loop through elements: if isinstance(item, list), result.extend(flatten_list(item)); else result.append(item)."
-    }
-  ],
-  "interactive_quiz": [
-    {
-      "id": "recursion-q1",
-      "q": "What is the essential condition that stops a recursive function from calling itself infinitely?",
-      "options": [
-        "A loop guard",
-        "A base case",
-        "A return code 0",
-        "A stack overflow catcher"
-      ],
-      "answer": 1,
-      "explain": "A base case terminates recursion; without it, the function calls itself until the recursion limit is exceeded.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "recursion-q2",
-      "q": "What does this print?<pre>def countdown(n):\n    if n <= 0:\n        return \"Liftoff!\"\n    return countdown(n - 1)\nprint(countdown(3))</pre>",
-      "options": [
-        "3",
-        "1",
-        "Liftoff!",
-        "0"
-      ],
-      "answer": 2,
-      "explain": "countdown recurses from 3 to 2 to 1 to 0, where the base case returns 'Liftoff!'.",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    },
-    {
-      "id": "recursion-q3",
-      "q": "What structure in memory keeps track of active function calls during recursion?",
-      "options": [
-        "The call stack",
-        "The heap memory",
-        "The file system",
-        "The cache register"
-      ],
-      "answer": 0,
-      "explain": "Each recursive call pushes a new stack frame onto the call stack until a base case unwinds it.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "recursion-q4",
-      "q": "What does this print?<pre>def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\nprint(fact(4))</pre>",
-      "options": [
-        "24",
-        "10",
-        "12",
-        "4"
-      ],
-      "answer": 0,
-      "explain": "fact(4) is 4 * 3 * 2 * 1 = 24.",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    },
-    {
-      "id": "recursion-q5",
-      "q": "What does this print?<pre>def sum_to(n):\n    if n == 1:\n        return 1\n    return n + sum_to(n - 1)\nprint(sum_to(3))</pre>",
-      "options": [
-        "3",
-        "6",
-        "5",
-        "1"
-      ],
-      "answer": 1,
-      "explain": "sum_to(3) is 3 + 2 + 1 = 6.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "recursion-q6",
-      "q": "What exception does Python raise when a function recurses too deeply without hitting a base case?",
-      "options": [
-        "StackOverflowError",
-        "RecursionError",
-        "MemoryError",
-        "TimeoutError"
-      ],
-      "answer": 1,
-      "explain": "Python guards against stack overflow by raising RecursionError (default depth ~1000).",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "recursion-q7",
-      "q": "Which line in this recursive function is buggy because it causes infinite recursion for n > 0?",
-      "options": [
-        "def count(n): if n == 0: return",
-        "return count(n)",
-        "return count(n - 1)",
-        "if n < 0: return"
-      ],
-      "answer": 1,
-      "explain": "Calling count(n) without decrementing n passes the same value forever without approaching the base case.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug"
-    },
-    {
-      "id": "recursion-q8",
-      "q": "What does this print?<pre>def count_down(n):\n    if n == 0:\n        return 0\n    return 1 + count_down(n - 1)\nprint(count_down(5))</pre>",
-      "options": [
-        "5",
-        "0",
-        "1",
-        "15"
-      ],
-      "answer": 0,
-      "explain": "count_down(5) executes 5 additions of 1, yielding 5.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "recursion-q9",
-      "q": "Which module allows you to check or increase the recursion limit in Python?",
-      "options": [
-        "sys",
-        "os",
-        "limits",
-        "stack"
-      ],
-      "answer": 0,
-      "explain": "sys.getrecursionlimit() and sys.setrecursionlimit() manage Python's recursion limit.",
-      "difficulty": "hard",
-      "kind": "syntax"
-    },
-    {
-      "id": "recursion-q10",
-      "q": "What does this print?<pre>def fib(n):\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)\nprint(fib(4))</pre>",
-      "options": [
-        "3",
-        "2",
-        "5",
-        "4"
-      ],
-      "answer": 0,
-      "explain": "Fibonacci sequence: 0, 1, 1, 2, 3... fib(4) is 3.",
-      "difficulty": "hard",
-      "kind": "predict-output"
-    },
-    {
-      "id": "recursion-q11",
-      "q": "Why does Python NOT support Tail Call Optimization (TCO)?",
-      "options": [
-        "Guido van Rossum chose to preserve accurate, complete stack traces for debugging",
-        "Tail call optimization is only possible in statically compiled languages",
-        "TCO causes memory leaks in reference counting garbage collection",
-        "CPython bytecode cannot support jumping to function starts"
-      ],
-      "answer": 0,
-      "explain": "Python deliberately omits TCO so that every function call generates a stack frame, preserving complete error tracebacks for developers.",
-      "difficulty": "hard",
-      "kind": "under-the-hood"
-    },
-    {
-      "id": "recursion-q12",
-      "q": "What is the time complexity of the naive recursive Fibonacci implementation `fib(n) = fib(n-1) + fib(n-2)`?",
-      "options": [
-        "O(N)",
-        "O(N log N)",
-        "O(2^N)",
-        "O(N^2)"
-      ],
-      "answer": 2,
-      "explain": "Naive Fibonacci branches into two recursive calls at every step, creating a binary tree of calls with O(2^N) exponential complexity.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "recursion-q13",
-      "q": "Which decorator from the standard library can turn naive exponential tree recursion into linear O(N) time?",
-      "options": [
-        "@contextlib.contextmanager",
-        "@functools.lru_cache",
-        "@dataclasses.dataclass",
-        "@property"
-      ],
-      "answer": 1,
-      "explain": "functools.lru_cache memoizes function return values by argument, preventing redundant recalculations of identical subproblems.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "recursion-q14",
-      "q": "What happens during the 'unwinding phase' of a recursive function?",
-      "options": [
-        "New stack frames are created for each subproblem",
-        "Frames pop off the call stack in LIFO order, sending return values back to their callers",
-        "The Python garbage collector frees the global dictionary",
-        "The base case is evaluated repeatedly"
-      ],
-      "answer": 1,
-      "explain": "Once the base case is reached, active frames return their results and pop off the stack in Last-In First-Out order, unwinding back to the original caller.",
-      "difficulty": "medium",
-      "kind": "under-the-hood"
-    },
-    {
-      "id": "recursion-q15",
-      "q": "Why is slicing a list like `f(items[1:])` in each recursive step potentially inefficient?",
-      "options": [
-        "Slicing in Python allocates a new list copy on every recursive call, resulting in O(N^2) total memory copying",
-        "Slicing reverses the list",
-        "Lists cannot be sliced in recursive functions",
-        "It causes an automatic RecursionError"
-      ],
-      "answer": 0,
-      "explain": "Creating slices copies the remaining elements into a new list object on every call. Passing an index pointer instead requires O(1) memory per call.",
-      "difficulty": "hard",
-      "kind": "under-the-hood"
-    },
-    {
-      "id": "recursion-q16",
-      "q": "How can you traverse an arbitrarily deep tree structure without risking a `RecursionError`?",
-      "options": [
-        "Use a lambda function",
-        "Convert the recursion to an iterative loop using an explicit heap-allocated list as a stack",
-        "Call sys.setrecursionlimit(0)",
-        "Wrap the recursive function in a try/except block"
-      ],
-      "answer": 1,
-      "explain": "Maintaining an explicit stack list in an iterative while-loop stores frames on the heap, bypassing interpreter frame limits and allowing millions of elements to be traversed.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "recursion-q17",
-      "q": "What does this print?<pre>def mystery(n):\n    if n <= 0:\n        return 0\n    return (n % 10) + mystery(n // 10)\nprint(mystery(456))</pre>",
-      "options": [
-        "15",
-        "456",
-        "6",
-        "0"
-      ],
-      "answer": 0,
-      "explain": "mystery computes the sum of digits: 6 + 5 + 4 + 0 = 15.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    }
-  ],
-  "debugging_scenarios": [
-    {
-      "scenario": "RecursionError: maximum recursion depth exceeded with Negative Numbers",
-      "symptom": "A mathematical utility crashed with RecursionError when given negative user input.",
-      "cause": "The base case was defined strictly as if n == 0:. Passing -1 caused n - 1 to become -2, -3, ... never equaling 0.",
-      "resolution": "Change the base case to if n <= 0: or raise a ValueError for invalid negative arguments before recursing."
-    },
-    {
-      "scenario": "CPU Spiking to 100% on fib(45) in Production Service",
-      "symptom": "A microservice froze completely and stopped responding when computing a Fibonacci-based sequence index.",
-      "cause": "The developer wrote naive un-memoized tree recursion. Calculating fib(45) required 2^45 (~35 trillion) operations.",
-      "resolution": "Decorate the function with @functools.lru_cache(maxsize=None) or convert to an iterative loop with O(N) complexity."
-    }
-  ],
-  "real_world_applications": [
-    {
-      "title": "Abstract Syntax Tree (AST) Compilers & Linters",
-      "description": "Code formatters (Black, Ruff) and Python's ast module traverse hierarchical syntax trees recursively, evaluating child nodes, expressions, and statements layer by layer."
-    },
-    {
-      "title": "Hierarchical File System & Directory Crawlers",
-      "description": "File search tools (such as os.walk) navigate directory trees recursively, descending into nested folders and unwinding as subdirectories finish scanning."
-    },
-    {
-      "title": "Divide-and-Conquer Sorting (MergeSort / QuickSort)",
-      "description": "High-performance sorting algorithms divide unsorted arrays into halves, recursively sort the subarrays, and merge the sorted halves in O(N log N) time."
-    }
-  ],
-  "best_practices": [
-    "Always define at least one reachable base case before writing the recursive step.",
-    "Ensure the argument in the recursive step moves strictly closer to the base case.",
-    "Use inequalities (n <= 0) rather than equality (n == 0) for numeric base cases to guard against negative inputs.",
-    "Use @functools.lru_cache for tree-recursive algorithms with overlapping subproblems to prevent exponential explosion.",
-    "Avoid slice copying (s[1:]) in performance-critical code; pass integer start/end indices instead.",
-    "Convert to an iterative loop with an explicit stack list if recursion depth might exceed 1,000 calls."
-  ],
-  "related_resources": [
-    {
-      "id": "builtin-len",
-      "title": "Built-in len() Function Reference",
-      "type": "reference"
-    }
-  ],
   "lesson_id": "recursion",
   "module_id": "functions",
-  "readingTime": 20,
+  "module": "functions",
+  "readingTime": 9,
   "enriched_content": {
     "title": "Recursion & Call Stack: Base Cases, Recursive Cases, and Stack Frames",
     "prerequisites": [
       "scope-recursion"
     ],
-    "time_estimate_minutes": 20,
-    "concept_explanation": "> 💡 **Prerequisites**: `scope-recursion`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Recursion & The Call Stack?\nRecursion is like Russian nesting dolls (Matryoshka): you open each doll until you reach the tiny solid doll in the center (base case).\n\nThink of recursion as a stack of Russian nesting dolls (matryoshka) or a detective delegating a problem. A detective receives a large case (e.g. search a 10-story building). Instead of searching the whole building themselves, they inspect the 10th floor and hire a sub-detective to search the remaining 9 floors. That sub-detective inspects the 9th floor and hires another for the remaining 8. This process continues until a detective reaches the ground floor (the base case), where there is nothing left to delegate. The ground floor detective reports their finding back up to the 1st floor detective, who combines it and reports to the 2nd, and so on, until the final answer bubbles all the way back to the original caller. The call stack is the physical paper trail recording every pending sub-detective waiting for their report.\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ndef countdown(n):\n    if n <= 0:  # Base case\n        print(\"Lift off!\")\n        return\n    print(n)\n    countdown(n - 1)  # Recursive case\n\ncountdown(3)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\nMastering Recursion & The Call Stack requires understanding both standard syntax patterns and common operational workflows.\n\n#### Practical Best Practices\n- Always define at least one reachable base case before writing the recursive step.\n- Ensure the argument in the recursive step moves strictly closer to the base case.\n- Use inequalities (n <= 0) rather than equality (n == 0) for numeric base cases to guard against negative inputs.\n- Use @functools.lru_cache for tree-recursive algorithms with overlapping subproblems to prevent exponential explosion.\n- Avoid slice copying (s[1:]) in performance-critical code; pass integer start/end indices instead.\n- Convert to an iterative loop with an explicit stack list if recursion depth might exceed 1,000 calls.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### CPython Internals & Virtual Machine\nUnder the hood in CPython, recursion is executed via linked call frames on the interpreter stack:\n\n1. Frame Allocation and Winding Phase:\nWhenever a function calls itself, CPython's CALL opcode allocates a new execution frame (_PyInterpreterFrame). This frame contains its own private fastlocals array (storing local variables and parameter copies for this invocation), an evaluation stack, and a pointer linking back to the calling frame (frame->previous). During the winding phase, each recursive invocation pauses execution of the caller at the call site, keeping its frame alive in memory.\n\n2. The Unwinding Phase:\nWhen execution reaches the base case, it issues a RETURN_VALUE opcode. CPython evaluates the return expression, pops the active frame, frees its fastlocals references, restores the caller's frame as active, and resumes execution of the caller. The returned value is pushed onto the caller's evaluation stack to complete pending arithmetic or assignments.\n\n3. Stack Limits and sys.getrecursionlimit():\nBecause each frame consumes memory, uncontrolled recursion would exhaust operating system C stack memory and trigger a hard segmentation fault crash. CPython includes a built-in safety watchdog: if the number of nested frames exceeds sys.getrecursionlimit() (default is 1,000 frames), CPython raises RecursionError: maximum recursion depth exceeded. Python deliberately does NOT implement Tail Call Optimization (TCO), ensuring that every call site is accurately preserved in tracebacks for debugging.\n\n4. Tree Recursion vs. Memoization:\nIn algorithms with multiple recursive branches (such as naive fib(n) = fib(n-1) + fib(n-2)), the call graph branches exponentially into a binary tree of O(2^N) calls, repeatedly computing identical subproblems. Caching intermediate results via functools.lru_cache (memoization) collapses the recursion tree into a linear chain of O(N) calls.\n\n#### Enterprise Scale Context\nFile system traversal algorithms and JSON/XML parsers navigate deeply nested directory trees using clean recursive dispatch.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Explain local and global scope and predict which variable a name refers to.",
+      "Write a recursive function with a base case and a recursive case that moves towards it.",
+      "Trace recursive calls on the call stack and explain RecursionError.",
+      "Choose between recursion and a loop for a given problem."
+    ],
+    "why_this_matters": "Knowing where a variable lives explains many puzzling bugs, such as a function that cannot see a change you made, or one that changes something it should not. Recursion is a different way of thinking: solve a big problem by solving a slightly smaller version of the same problem. It is the natural fit for nested data such as folders inside folders, and it appears in many classic algorithms you will meet later.",
+    "time_estimate_minutes": 9,
+    "concept_explanation": "## Scope and functions that call themselves\n\n### Local and global scope\n\nThe **scope** of a variable is the part of the program where its name can be used. A variable created at the top level of a program, outside every function, is **global**: it can be read anywhere in the file. A variable created inside a function, including each parameter, is **local** to that call. It appears when the call starts and disappears when the call returns.\n\n```python\ngreeting = \"Hello\"          # global\n\ndef welcome(name):\n    message = f\"{greeting}, {name}\"   # message and name are local\n    return message\n\nprint(welcome(\"Ana\"))\nprint(greeting)             # fine\n# print(message)            # NameError: message only existed inside the call\n```\n\nWhen Python looks up a name inside a function, it checks the function's local names first, then the global names, then the built-in names such as `print` and `len`. The first match wins. This means a local variable with the same name as a global one **hides** the global inside that function, without changing it.\n\n```python\ncount = 10\n\ndef reset():\n    count = 0               # a new local count; the global is untouched\n    return count\n\nprint(reset(), count)       # 0 10\n```\n\n### The global keyword, and why to avoid it\n\nAssigning to a name inside a function always makes it local, unless you declare `global name` first. Reading a global and then assigning to the same name in one function raises `UnboundLocalError`, because Python decides the name is local for the whole function.\n\n```python\nscore = 0\n\ndef add_point():\n    global score\n    score += 1\n\nadd_point()\nprint(score)                # 1\n```\n\nThis works, but functions that change globals are hard to reason about: to understand any line, you need to know every function that might have changed the value. The better habit is to pass values in as arguments and return the new value: `score = add_point(score)`. Use globals for constants, such as `TAX_RATE`, and keep everything that changes inside function arguments and return values.\n\n### Recursion\n\nA **recursive** function is one that calls itself. That sounds circular, but it works as long as every call is a smaller version of the problem and some version is small enough to answer directly. Every recursive function has two parts:\n\n- a **base case**, a simple input answered without another call, which stops the recursion;\n- a **recursive case**, which calls the function on a smaller input and uses the result.\n\n```python\ndef countdown(n):\n    if n == 0:              # base case\n        print(\"Liftoff!\")\n        return\n    print(n)\n    countdown(n - 1)        # recursive case: smaller n\n\ncountdown(3)\n```\n\nThis prints 3, 2, 1 and `Liftoff!`. Each call handles one number and hands the rest of the job to a call with `n - 1`, until `n` reaches 0.\n\n### Recursion that returns a value\n\nFactorial is the classic example. The factorial of 4, written 4!, is 4 x 3 x 2 x 1 = 24. Notice that 4! is 4 x 3!, and 3! is 3 x 2!, and so on, down to 1! which is simply 1.\n\n```python\ndef factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(4))         # 24\n```\n\n### The call stack\n\nEach call gets its own set of local variables, kept in a **frame**. Python keeps the active frames on the **call stack**. When `factorial(4)` calls `factorial(3)`, the first call pauses, waiting for an answer, and a new frame with its own `n` goes on top of the stack. The stack grows until the base case is reached:\n\n`factorial(4)` waits for `factorial(3)`, which waits for `factorial(2)`, which waits for `factorial(1)`, which returns 1. Then the stack **unwinds**: `factorial(2)` returns 2 x 1 = 2, `factorial(3)` returns 3 x 2 = 6, and `factorial(4)` returns 4 x 6 = 24. Four separate variables called `n` existed at once, one in each frame, which is exactly why local scope matters for recursion.\n\n### When recursion goes wrong\n\nIf the base case is missing, or the recursive case does not move towards it, the function keeps calling itself and the stack keeps growing. Python stops it after about 1,000 levels with `RecursionError: maximum recursion depth exceeded`. When you see that error, check two things: is there a base case, and does every recursive call get closer to it? A call like `factorial(n)` instead of `factorial(n - 1)` never gets closer.\n\nThe limit also means recursion is not suitable for very deep problems, such as counting down from a million. A loop handles that easily.\n\n### Recursion on lists and strings\n\nRecursion fits any problem that can be split into a first piece and the rest. Slicing gives the rest.\n\n```python\ndef total(items):\n    if not items:           # empty list: base case\n        return 0\n    return items[0] + total(items[1:])\n\ndef reverse(text):\n    if len(text) <= 1:\n        return text\n    return reverse(text[1:]) + text[0]\n\nprint(total([4, 5, 6]), reverse(\"abc\"))   # 15 cba\n```\n\n### Recursion or a loop?\n\nAnything recursion can do, a loop can also do, and for simple counting or summing a loop is usually clearer and has no depth limit. Recursion shines when the data is itself nested: a folder holds files and other folders, a family tree holds people who have children, a menu holds items and sub-menus. For those, a function that handles one level and calls itself for the level below is often much shorter than the loop version. When you write one, always write the base case first.",
+    "syntax_reference": "x = 1                    # global\ndef f():\n    y = 2                # local to each call\n    global x             # only if you must assign to a global\ndef rec(n):\n    if n == 0:           # base case first\n        return 0\n    return n + rec(n - 1)  # smaller input each time\n# RecursionError: no base case, or no progress towards it\n",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Anatomy of a Recursive Function: Step-by-Step Factorial",
+        "title": "Sum of digits, recursively",
         "difficulty": "Beginner",
-        "problem": "Decomposing factorial into an explicit base case and recursive reduction step with winding and unwinding telemetry.",
-        "solution": "def factorial_trace(n, depth=0):\n    indent = '  ' * depth\n    print(f'{indent}--> Entering factorial({n})')\n    \n    # 1. Base Case: 0! and 1! are 1\n    if n <= 1:\n        print(f'{indent}<-- Base case reached at n={n}: returning 1')\n        return 1\n    \n    # 2. Recursive Step: n * factorial(n - 1)\n    sub_result = factorial_trace(n - 1, depth + 1)\n    total = n * sub_result\n    print(f'{indent}<-- Unwinding: {n} * {sub_result} = {total}')\n    return total\n\nresult = factorial_trace(4)\nprint('Final Result:', result)\n",
-        "output": "--> Entering factorial(4)\n  --> Entering factorial(3)\n    --> Entering factorial(2)\n      --> Entering factorial(1)\n      <-- Base case reached at n=1: returning 1\n    <-- Unwinding: 2 * 1 = 2\n  <-- Unwinding: 3 * 2 = 6\n<-- Unwinding: 4 * 6 = 24\nFinal Result: 24\n",
-        "explanation": "Decomposing factorial into an explicit base case and recursive reduction step with winding and unwinding telemetry."
+        "problem": "Write a recursive function that adds up the digits of a positive whole number, so 456 gives 4 + 5 + 6 = 15.",
+        "solution": "def sum_digits(n):\n    if n < 10:\n        return n\n    return n % 10 + sum_digits(n // 10)\n\nprint(sum_digits(456))\nprint(sum_digits(7))\n",
+        "output": "15\n7",
+        "explanation": "A single digit is the base case: it is its own sum. Otherwise `n % 10` is the last digit and `n // 10` is the number without it, which is a smaller problem of the same kind. For 456 the calls are 456, 45, 4; then the answers unwind as 4, 5 + 4 = 9, and 6 + 9 = 15."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Recursive Numeric Digit Summation",
-        "difficulty": "Intermediate",
-        "problem": "Extracting and accumulating digits using integer arithmetic (modulo and integer division) without string conversion.",
-        "solution": "def sum_digits(n):\n    \"\"\"Sum all digits of integer n recursively.\"\"\"\n    # Base case: single-digit number\n    if n < 10:\n        return n\n    # Recursive step: last digit + sum of remaining leading digits\n    return (n % 10) + sum_digits(n // 10)\n\nprint('sum_digits(456):', sum_digits(456))  # 6 + 5 + 4 = 15\nprint('sum_digits(9):', sum_digits(9))\nprint('sum_digits(1024):', sum_digits(1024))\n",
-        "output": "sum_digits(456): 15\nsum_digits(9): 9\nsum_digits(1024): 7\n",
-        "explanation": "Extracting and accumulating digits using integer arithmetic (modulo and integer division) without string conversion."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Converting Recursion to Iteration Using an Explicit Heap Stack",
-        "difficulty": "Advanced",
-        "problem": "Avoiding stack overflow limits by replacing CPython function frames with a Python list stack on the heap.",
-        "solution": "# Recursive approach: can crash if tree depth > 1000\n# Iterative approach: stack stored on heap, limited only by RAM!\ndef iterative_tree_sum(root):\n    total = 0\n    stack = [root]\n    while stack:\n        current = stack.pop()  # LIFO pop simulating call stack\n        if isinstance(current, list):\n            stack.extend(current)\n        else:\n            total += current\n    return total\n\ndeep_tree = [10, [20, [30, [40]]]]\nprint('Iterative stack sum:', iterative_tree_sum(deep_tree))\n",
-        "output": "Iterative stack sum: 100\n",
-        "explanation": "Avoiding stack overflow limits by replacing CPython function frames with a Python list stack on the heap."
+        "title": "Counting files in nested folders",
+        "difficulty": "Beginner",
+        "problem": "A folder is a dictionary whose values are either a file size (a number) or another folder (a dictionary). Count every file at every depth.",
+        "solution": "def count_files(folder):\n    count = 0\n    for name, item in folder.items():\n        if isinstance(item, dict):\n            count += count_files(item)\n        else:\n            count += 1\n    return count\n\ndrive = {\n    \"notes.txt\": 4,\n    \"photos\": {\"cat.jpg\": 120, \"2024\": {\"beach.jpg\": 300, \"park.jpg\": 250}},\n    \"music\": {},\n}\nprint(count_files(drive))\n",
+        "output": "4",
+        "explanation": "`isinstance(item, dict)` checks whether an item is a folder. The function counts the files at its own level and calls itself for each sub-folder, however deep they go. An empty folder is the natural base case: the loop does nothing and 0 is returned. A loop alone would need to know the depth in advance."
       }
     ],
     "common_pitfalls": [
       {
-        "title": "Missing or Unreachable Base Case",
-        "explanation": "If a recursive function lacks a base case, or if the recursive step fails to progress toward it (e.g. calling f(n) instead of f(n - 1)), Python will continue calling the function until call stack memory reaches sys.getrecursionlimit() and raises RecursionError.",
-        "bad_code": "# Flawed: recursive step does not decrease n\ndef countdown(n):\n    if n == 0:\n        return 'Done'\n    # Bug: calls countdown(n) without decrementing!\n    # return countdown(n)\n",
-        "good_code": "def countdown(n):\n    if n <= 0:\n        return 'Done'\n    return countdown(n - 1)  # Strictly approaches base case\n",
-        "name": "🟢 Beginner Pitfall: Missing or Unreachable Base Case"
+        "name": "No progress towards the base case",
+        "buggy_code": "def count_down(n):\n    if n == 0:\n        return\n    print(n)\n    count_down(n)",
+        "error_behavior": "Prints the same number until RecursionError: maximum recursion depth exceeded",
+        "why_it_happens": "The recursive call passes `n` unchanged, so it never reaches 0.",
+        "how_to_fix": "def count_down(n):\n    if n == 0:\n        return\n    print(n)\n    count_down(n - 1)"
       },
       {
-        "title": "Exponential Complexity Explosion in Tree Recursion",
-        "explanation": "Naive recursive functions that call themselves multiple times per invocation (like fib(n-1) + fib(n-2)) have O(2^N) exponential time complexity. Calculating fib(40) requires over 1 trillion operations and takes minutes. Always use memoization (@lru_cache) or iteration for overlapping subproblems.",
-        "bad_code": "# O(2^N) exponential time\ndef fib_slow(n):\n    if n <= 1: return n\n    return fib_slow(n - 1) + fib_slow(n - 2)\n",
-        "good_code": "import functools\n# O(N) linear time via memoization cache\n@functools.lru_cache(maxsize=None)\ndef fib_fast(n):\n    if n <= 1: return n\n    return fib_fast(n - 1) + fib_fast(n - 2)\n",
-        "name": "🟢 Beginner Pitfall: Exponential Complexity Explosion in Tree Recursion"
+        "name": "Assigning to a global without declaring it",
+        "buggy_code": "total = 0\n\ndef add(n):\n    total = total + n\n\nadd(5)",
+        "error_behavior": "UnboundLocalError: cannot access local variable 'total' where it is not associated with a value",
+        "why_it_happens": "Assigning makes `total` local to the whole function, so reading it on the right side happens before the local exists.",
+        "how_to_fix": "total = 0\n\ndef add(total, n):\n    return total + n\n\ntotal = add(total, 5)"
       },
       {
-        "title": "Memory Inefficiency Caused by Substring/Sublist Slicing",
-        "explanation": "Passing sliced sequences (like s[1:] or arr[:mid]) to recursive calls allocates a brand new list or string object in memory on every single call, turning an O(N) algorithm into an O(N^2) memory bottleneck. Pass integer index boundaries (low, high) instead.",
-        "bad_code": "# Copies remaining array on every recursive call: O(N^2) memory\ndef search_slow(arr, target):\n    if not arr: return False\n    mid = len(arr) // 2\n    if arr[mid] == target: return True\n    return search_slow(arr[:mid], target) or search_slow(arr[mid+1:], target)\n",
-        "good_code": "# Zero copying: passes integer indices\ndef search_fast(arr, target, low=0, high=None):\n    if high is None: high = len(arr) - 1\n    if low > high: return False\n    mid = (low + high) // 2\n    if arr[mid] == target: return True\n    return search_fast(arr, target, low, mid - 1) if arr[mid] > target else search_fast(arr, target, mid + 1, high)\n",
-        "name": "🟡 Intermediate Pitfall: Memory Inefficiency Caused by Substring/Sublist Slicing"
-      },
-      {
-        "title": "Increasing sys.setrecursionlimit() to Dangerous Levels",
-        "explanation": "Artificially increasing the recursion limit (e.g. sys.setrecursionlimit(1000000)) does NOT grant infinite stack space. It removes Python's protective guard, allowing the program to consume all C-level stack space and crash with an uncatchable segmentation fault. Refactor deep recursion into an iterative loop instead.",
-        "bad_code": "# Dangerous: risks hard segmentation fault\n# import sys\n# sys.setrecursionlimit(500000)\n",
-        "good_code": "# Safe: convert to iterative while loop using explicit list stack\ndef traverse_iterative(root):\n    stack = [root]\n    while stack:\n        node = stack.pop()\n        # process node\n",
-        "name": "🟡 Intermediate Pitfall: Increasing sys.setrecursionlimit() to Dangerous Levels"
+        "name": "Forgetting to return the recursive result",
+        "buggy_code": "def factorial(n):\n    if n <= 1:\n        return 1\n    n * factorial(n - 1)\n\nprint(factorial(3))",
+        "error_behavior": "Prints None",
+        "why_it_happens": "The recursive case works out the answer but never returns it, so the outer call returns None.",
+        "how_to_fix": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(3))"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "def countdown(n):\n    if n <= 0:  # Base case\n        print(\"Lift off!\")\n        return\n    print(n)\n    countdown(n - 1)  # Recursive case\n\ncountdown(3)",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "File system traversal algorithms and JSON/XML parsers navigate deeply nested directory trees using clean recursive dispatch.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "File system traversal algorithms and JSON/XML parsers navigate deeply nested directory trees using clean recursive dispatch."
+        "title": "Printing a nested menu",
+        "industry": "Restaurants",
+        "company_context": "A restaurant's online menu has sections inside sections. One recursive function prints it with indentation that matches the depth, however the menu is arranged.",
+        "code": "def show(menu, depth=0):\n    for name, item in menu.items():\n        if isinstance(item, dict):\n            print(\"  \" * depth + name + \":\")\n            show(item, depth + 1)\n        else:\n            print(\"  \" * depth + f\"{name} {item:.2f}\")\n\nmenu = {\"Drinks\": {\"Tea\": 2.0, \"Juice\": {\"Apple\": 2.5, \"Orange\": 2.8}}, \"Cake\": 3.5}\nshow(menu)\n",
+        "output": "Drinks:\n  Tea 2.00\n  Juice:\n    Apple 2.50\n    Orange 2.80\nCake 3.50",
+        "explanation": "Each call prints one level and passes `depth + 1` to the level below, so indentation follows the nesting automatically. Adding a deeper section needs no change to the code."
       }
     ],
     "key_takeaways": [
-      "Recursion solves problems by decomposing them into smaller instances of the same problem.",
-      "Every recursive algorithm requires a base case (stopping condition) and a recursive step (problem reduction).",
-      "CPython manages recursive calls on a LIFO call stack, raising RecursionError if depth exceeds sys.getrecursionlimit().",
-      "Tree recursion branches exponentially into O(2^N) calls unless optimized with memoization (@functools.lru_cache).",
-      "Any recursive algorithm can be converted to an iterative while-loop using an explicit list stack on the heap."
+      "Variables made inside a function are local to each call; top-level ones are global.",
+      "Python looks names up locally, then globally, then in the built-ins.",
+      "Prefer arguments and return values over `global`.",
+      "A recursive function needs a base case and a recursive case that moves towards it.",
+      "Each call has its own frame on the call stack; too deep gives RecursionError."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
-  }
+    "faq": [
+      {
+        "question": "Is recursion slower than a loop?",
+        "answer": "Usually a little, because each call has a cost, and it is limited to about 1,000 levels. For most problems in this course the difference does not matter."
+      },
+      {
+        "question": "Can I raise the recursion limit?",
+        "answer": "`sys.setrecursionlimit()` can, but it rarely fixes the real problem. Check the base case or switch to a loop first."
+      },
+      {
+        "question": "Do two recursive calls share their variables?",
+        "answer": "No. Every call has its own local variables, even though the names are the same."
+      }
+    ],
+    "summary_next_steps": "That completes the Foundations lessons. The projects that follow, a guessing game, a tip calculator and a to-do list, bring everything together into complete programs.",
+    "cheat_sheet_reference": [
+      "local inside def, global at top level",
+      "base case first",
+      "return n * f(n - 1)",
+      "RecursionError: check the base case"
+    ],
+    "related_reference_entries": []
+  },
+  "labTasks": [
+    {
+      "id": "predict-scope",
+      "kind": "predict",
+      "title": "Predict local and global",
+      "prompt": "<p>Type exactly what this program prints.</p>",
+      "starter": "level = 1\n\ndef play():\n    level = 5\n    return level * 2\n\nprint(play())\nprint(level)\n",
+      "expectedOutput": "10\n1",
+      "hints": [
+        "level = 5 inside play makes a new local variable.",
+        "The global level is never changed."
+      ]
+    },
+    {
+      "id": "recursive-power",
+      "kind": "write",
+      "title": "Power, recursively",
+      "prompt": "<p>Write a recursive function <code>power(base, exp)</code> for a whole number <code>exp</code> of 0 or more: <code>power(base, 0)</code> is <code>1</code>, and otherwise it is <code>base * power(base, exp - 1)</code>. Do not use <code>**</code>. Print <code>power(2, 5)</code> and <code>power(7, 0)</code>, giving <code>32</code> and <code>1</code>.</p>",
+      "starter": "# Define power with a base case and a recursive case\n",
+      "solution": "def power(base, exp):\n    if exp == 0:\n        return 1\n    return base * power(base, exp - 1)\n\nprint(power(2, 5))\nprint(power(7, 0))\n",
+      "expectedOutput": "32\n1",
+      "hints": [
+        "The base case is exp == 0.",
+        "Each call reduces exp by 1."
+      ],
+      "tests": "assert power(3, 3) == 27, \"power(3, 3) should be 27.\"\n"
+    },
+    {
+      "id": "complete-reverse",
+      "kind": "complete",
+      "title": "Complete the recursive reverse",
+      "prompt": "<p>Replace each <code>___</code> so <code>reverse</code> reverses a string recursively and the program prints <code>nohtyp</code>.</p>",
+      "starter": "def reverse(text):\n    if len(text) <= 1:\n        return ___\n    return reverse(text[1:]) + ___\n\nprint(reverse(\"python\"))\n",
+      "solution": "def reverse(text):\n    if len(text) <= 1:\n        return text\n    return reverse(text[1:]) + text[0]\n\nprint(reverse(\"python\"))\n",
+      "expectedOutput": "nohtyp",
+      "hints": [
+        "A string of one character reverses to itself.",
+        "Reverse the rest, then put the first character at the end."
+      ],
+      "tests": "assert reverse(\"ab\") == \"ba\" and reverse(\"\") == \"\", \"reverse should work for any length.\"\n"
+    },
+    {
+      "id": "fix-recursion",
+      "kind": "fix",
+      "title": "Fix the recursive sum",
+      "prompt": "<p><code>sum_to(n)</code> should return 1 + 2 + ... + n, so the program prints <code>15</code>. It has two bugs: the recursive call does not get smaller, and its result is not returned. Fix them.</p>",
+      "starter": "def sum_to(n):\n    if n == 1:\n        return 1\n    n + sum_to(n)\n\nprint(sum_to(5))\n",
+      "solution": "def sum_to(n):\n    if n == 1:\n        return 1\n    return n + sum_to(n - 1)\n\nprint(sum_to(5))\n",
+      "expectedOutput": "15",
+      "hints": [
+        "Each call should work on n - 1.",
+        "The recursive case needs return in front of it."
+      ],
+      "tests": "assert sum_to(3) == 6, \"sum_to(3) is 1 + 2 + 3.\"\n"
+    },
+    {
+      "id": "trace-unwinding",
+      "kind": "trace",
+      "title": "Trace the stack unwinding",
+      "prompt": "<p>Each call has its own <code>items</code> and <code>rest</code>. A row is recorded in whichever call is running, each time those two change, once both exist in that call. Fill in the rows as the calls return.</p>",
+      "starter": "def total(items):\n    if not items:\n        return 0\n    rest = total(items[1:])\n    return items[0] + rest\n\nanswer = total([4, 5, 6])\n",
+      "hints": [
+        "rest only exists once the deeper call has returned.",
+        "The deepest call with items is [6], and its rest is 0."
+      ],
+      "trace": {
+        "columns": [
+          "items",
+          "rest"
+        ],
+        "rows": [
+          [
+            "[6]",
+            "0"
+          ],
+          [
+            "[5, 6]",
+            "6"
+          ],
+          [
+            "[4, 5, 6]",
+            "11"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "no-global",
+      "kind": "refactor",
+      "title": "Remove the global",
+      "prompt": "<p>This program changes a global with the <code>global</code> keyword. Rewrite <code>add_points</code> to take the current score as a parameter and return the new score, with no <code>global</code>. The output must stay <code>Score: 15</code>.</p>",
+      "starter": "score = 0\n\ndef add_points(points):\n    global score\n    score += points\n\nadd_points(10)\nadd_points(5)\nprint(\"Score:\", score)\n",
+      "solution": "score = 0\n\ndef add_points(score, points):\n    return score + points\n\nscore = add_points(score, 10)\nscore = add_points(score, 5)\nprint(\"Score:\", score)\n",
+      "expectedOutput": "Score: 15",
+      "hints": [
+        "Give the function a score parameter.",
+        "Store what it returns: score = add_points(score, 10)."
+      ],
+      "rule": "Pass the score in and return the new score instead of using global.",
+      "requires": [
+        "\\breturn\\b",
+        "score\\s*=\\s*add_points\\("
+      ],
+      "forbids": [
+        "\\bglobal\\b"
+      ]
+    },
+    {
+      "id": "flatten-nested",
+      "kind": "challenge",
+      "title": "Flatten a nested list",
+      "prompt": "<p>Write a recursive function <code>flatten(items)</code> that returns a single list of all the numbers in a list that may contain other lists at any depth. Use <code>isinstance(item, list)</code> to spot an inner list. Print <code>flatten([1, [2, 3], [4, [5, [6]]]])</code> and the sum of the result:</p><pre>[1, 2, 3, 4, 5, 6]\n21</pre>",
+      "starter": "# Define flatten recursively\n",
+      "solution": "def flatten(items):\n    result = []\n    for item in items:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result\n\nflat = flatten([1, [2, 3], [4, [5, [6]]]])\nprint(flat)\nprint(sum(flat))\n",
+      "expectedOutput": "[1, 2, 3, 4, 5, 6]\n21",
+      "hints": [
+        "Start each call with an empty result list.",
+        "For an inner list, extend the result with flatten(item).",
+        "For a number, append it."
+      ],
+      "tests": "assert flatten([[[]], 1]) == [1], \"flatten should handle empty inner lists.\"\n"
+    }
+  ]
 }

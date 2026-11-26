@@ -46,8 +46,14 @@ export const refactorRuleMet = (source, { requires = [], forbids = [] }) => {
  * JSON object.
  */
 const HARNESS = String.raw`
-import io, json, sys, contextlib
-job = json.loads(sys.stdin.read())
+import io, json, os, shutil, sys, contextlib, tempfile
+# -I ignores PYTHONIOENCODING, so decode the job as UTF-8 explicitly (Windows
+# would otherwise use its ANSI code page and garble non-ASCII programs).
+job = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+# Each run gets an empty working directory, like the browser runner's fresh
+# interpreter, so file tasks never write into the repository.
+workdir = tempfile.mkdtemp(prefix="pylabs-lab-")
+os.chdir(workdir)
 columns = job.get("columns") or []
 rows = []
 def snapshot(frame):
@@ -82,6 +88,8 @@ try:
             exec(compile(job["tests"], "<tests>", "exec"), ns)
 except BaseException as caught:
     error = type(caught).__name__ + ": " + str(caught)
+os.chdir(tempfile.gettempdir())
+shutil.rmtree(workdir, ignore_errors=True)
 sys.__stdout__.write(json.dumps({"output": buffer.getvalue() if output is None else output, "error": error, "rows": rows}))
 `;
 

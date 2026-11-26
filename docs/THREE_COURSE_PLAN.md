@@ -50,7 +50,7 @@ Lesson ids never change; lessons move between courses, so progress rows stay val
 
 **Hidden (kept in `content/`):** introspection, math-statistics, project-credit-card, list-algorithms after its sort section moves. **Decision:** whether project-credit-card returns as an optional extra.
 
-**Lesson budget**, enforced by `content/validate_content.py`: 1,200 to 1,800 prose words in Foundations, up to 2,500 in In Depth; one concept section, 2 worked examples, 3 pitfalls, 1 relatable real-world example; no in-lesson Level 3 tier in Foundations; stated minutes within 25% of words / 150; no emoji, no em dash.
+**Lesson budget**, enforced by `script/validate-lessons.mjs` (`pnpm validate:lessons`, lessons listed in `content/course-plan.json`): 1,200 to 1,800 prose words in Foundations, 1,200 to 2,000 in Practical Python (owner 2026-11-26), up to 2,500 in In Depth; one concept section, 2 worked examples, 3 pitfalls, 1 relatable real-world example; no in-lesson Level 3 tier in Foundations; stated minutes within 25% of words / 150; no emoji, no em dash.
 
 ## 5. Certificates (one per course)
 
@@ -116,7 +116,7 @@ Target per lesson: 12 questions, at least one of each kind, 5 easy / 5 medium / 
 
 Trust rules stay: answer keys never reach the browser before finalization; grading is server-side on a server-issued, owned, unexpired attempt; finalization is atomic and one-time. New kinds need typed answer shapes in `src/lib/assessment-contract.ts`, server grading with exact normalization rules (fill-blank trims surrounding whitespace only; multi-select is exact-set; order-lines compares line ids), and accessible keyboard controls (order-lines must work without drag).
 
-**Decision:** keep 15 per lesson or move to 12.
+**Decision:** keep 15 per lesson or move to 12. (Owner 2026-11-25: 12 for Foundations. Owner 2026-11-26: 12 for Practical Python and for Python in Depth, so every course uses 12.)
 
 ### Menus
 
@@ -160,10 +160,10 @@ Companion plans: [REDESIGN_PLAN.md](REDESIGN_PLAN.md) owns sections 9 and the pa
 - [x] **P4 Navigation, Lab rename and redesign shell.** Done on branch 2.0 (2026-11-24, rebuilt together with R3; see BRANCH_2_0_TASKS.md). Nav, Home, `/courses`, `/course/[courseId]`, module page, redirects from `/practice` and `/course`.
 - [ ] **P5 Per-course leaderboards.** Replaced by XP_SEASONS_PLAN.md phases X1 to X3 (per course, per season).
 - [x] **P6 Lab engine.** Done on branch 2.0 (2026-11-25, rebuilt from scratch; see BRANCH_2_0_TASKS.md). Task types, `/lab` hub, `/lab/[lessonId]`, validator that runs every solution. Tests written, not run.
-- [ ] **P7 Quiz kinds.** Contract types, server grading, accessible UI, quiz hub filters.
-- [ ] **P8 Foundations content.** Lesson trims and merges, full Labs and quiz banks for about 24 lessons; validator gates the PR.
-- [ ] **P9 Practical Python content and release**, with its placement exam.
-- [ ] **P10 Python in Depth content and release.**
+- [x] **P7 Quiz kinds.** Contract types, server grading, accessible UI, quiz hub filters. (Rebuilt on 2.0, 2026-11-25; tests written, not run. Sample questions of each new kind on `for-loop` and `lists`; full banks are P8 to P10.)
+- [x] **P8 Foundations content.** Lesson trims and merges, full Labs and quiz banks for about 24 lessons; validator gates the PR. (Rebuilt on 2.0, 2026-11-25: 20 lessons and 3 projects rewritten to the budget, 7 Lab tasks and 12 questions each, `pnpm validate:lessons` gate. Owner decision: content only; modules stay legacy and Foundations stays unreleased until a restructure step. Tests written, not run.)
+- [x] **P9 Practical Python content and release**, with its placement exam. (Rebuilt on 2.0, 2026-11-26: 16 lessons and 3 projects rewritten to a 1,200 to 2,000 word budget, 7 Lab tasks and 12 questions each, `datetime-parsing` merged into `datetime-dates`; placement exam page `/exam/placement/[courseId]` and a locked-course card linking to it. Owner decision: no release yet; Practical Python, like Foundations, stays unreleased until the restructure step, so the placement page is a 404 until then. Tests written, not run.)
+- [x] **P10 Python in Depth content and release.** (Rebuilt on 2.0, 2026-11-26 to 27: 15 lessons and 3 projects rewritten to a 1,200 to 2,500 word budget, 7 Lab tasks and 12 questions each; the existing `exercise` is kept in all three projects and in `data-pipeline`. Owner decision: content only, no module move and no release; Python in Depth stays unreleased with the other two courses until the restructure step. Tests written, not run.)
 - [ ] Docs per phase: `docs/CONTENT_AND_LEARNING_ENGINE.md`, `docs/DATABASE_AND_MIGRATIONS.md` (P5), `openapi.yaml` only if a REST route changes, `docs/TESTING_EVIDENCE.md` for executed results.
 
 P2 and P3 come before the redesign so pages are rebuilt once on one renderer and one content source. Content authoring (P8 to P10) is the largest part: about 55 lessons with 6 to 8 Lab tasks and 12 questions each, roughly 400 Lab tasks and 660 questions, every runnable one verified.

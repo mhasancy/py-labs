@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 const jobs = vi.hoisted(() => ({
   leaderboard: vi.fn(async () => ({ status: "complete", rows: 0 })),
+  seasons: vi.fn(async () => ({ seasons: [] as unknown[], remaining: 0, attention: false })),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/api-context", () => ({ withApiContext: (_route: string, handler: unknown) => handler }));
@@ -11,12 +12,14 @@ vi.mock("@/jobs/privacy-retention", () => ({ purgeExpiredFeedback: vi.fn(async (
 vi.mock("@/lib/rate-limit", () => ({ pruneRateLimits: vi.fn(async () => 0) }));
 vi.mock("@/lib/operational-metrics", () => ({ pruneOperationalMetrics: vi.fn(async () => 0) }));
 vi.mock("@/db/client", () => ({ rawRun: vi.fn(async () => 0) }));
-vi.mock("@/lib/xp/service", () => ({ applyDailyNamePenalties: vi.fn(async () => 0) }));
 vi.mock("@/jobs/update-summaries", () => ({
   rebuildLeaderboardCache: jobs.leaderboard,
   computeDailyStats: vi.fn(async () => ({ status: "complete", rows: 0 })),
   catchUpDailyStats: vi.fn(async () => ({ days: [], remaining: 0, overLimit: false })),
   pruneSummaryJobLeases: vi.fn(async () => 0),
+}));
+vi.mock("@/jobs/season-close", () => ({
+  closeEndedSeasons: jobs.seasons,
 }));
 
 import { errorCode } from "@/lib/observability";
@@ -53,5 +56,19 @@ describe("maintenance failure", () => {
     const failure = logged.map((line) => JSON.parse(line)).find((entry) => entry.event === "maintenance.failed");
     expect(failure).toMatchObject({ component: "leaderboard_rebuild", code: "database" });
     expect(logged.join("\n")).not.toMatch(/maria|no such table/);
+  });
+
+  it("fails the run with a named step when a season close needs an operator", async () => {
+    vi.stubEnv("CRON_SECRET", SECRET);
+    jobs.seasons.mockResolvedValueOnce({ seasons: [{ seasonId: "2025-S1", status: "over-limit", rows: 0 }], remaining: 1, attention: true });
+    const logged: string[] = [];
+    vi.spyOn(console, "error").mockImplementation((line: string) => { logged.push(line); });
+    const { POST } = await import("@/app/api/internal/maintenance/route");
+    const response = await (POST as (request: Request) => Promise<Response>)(
+      new Request("http://localhost/api/internal/maintenance", { method: "POST", headers: { authorization: `Bearer ${SECRET}` } }),
+    );
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "Maintenance failed; retry is safe", step: "season_close_deferred" });
+    expect(logged.map((line) => JSON.parse(line)).find((entry) => entry.event === "maintenance.failed")).toMatchObject({ component: "season_close_deferred" });
   });
 });

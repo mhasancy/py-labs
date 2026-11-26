@@ -1,9 +1,6 @@
 import { describe, it, expect } from "vite-plus/test";
-import {
-  isMeaningfulName,
-  ONE_TIME_REWARDS,
-  XP_VALUES,
-} from "@/lib/xp/contracts";
+import { isMeaningfulName } from "@/lib/xp/contracts";
+import { XP_RULES, XP_TABLE, assessmentAwards, assessmentXpRule, passesAt80 } from "@/lib/xp/rules";
 
 describe("Round 3 XP Contracts and Rules", () => {
   describe("Meaningful Name Rules (Section A2 / Section 9)", () => {
@@ -29,32 +26,61 @@ describe("Round 3 XP Contracts and Rules", () => {
     });
   });
 
-  describe("One-Time Reward Contract Keys (Sections D, F)", () => {
-    it("defines bookmarks visit and xp tracker visit reward keys", () => {
-      expect(ONE_TIME_REWARDS.FIRST_BOOKMARKS_VISIT).toBe("first_bookmarks_visit");
-      expect(ONE_TIME_REWARDS.FIRST_XP_TRACKER).toBe("first_xp_tracker");
-      expect(ONE_TIME_REWARDS.FIRST_BOOKMARK).toBe("first_bookmark");
-      expect(ONE_TIME_REWARDS.FIRST_NOTE).toBe("first_note");
-      expect(ONE_TIME_REWARDS.FIRST_FILE_UPLOAD).toBe("first_file_upload");
-      expect(ONE_TIME_REWARDS.FIRST_GOAL).toBe("first_goal");
+  describe("X2 XP table (XP_SEASONS_PLAN.md section 3)", () => {
+    it("uses the approved numbers", () => {
+      expect(XP_RULES).toEqual({
+        lessonComplete: 5,
+        quizPerCorrect: 2,
+        quizPerfectBonus: 6,
+        moduleExamPass: 40,
+        moduleExamPerfectBonus: 20,
+        courseFinalPass: 150,
+      });
     });
-  });
 
+    it("passes at 80% in integer arithmetic", () => {
+      expect(passesAt80(24, 30)).toBe(true);
+      expect(passesAt80(23, 30)).toBe(false);
+      expect(passesAt80(12, 15)).toBe(true);
+      expect(passesAt80(11, 15)).toBe(false);
+      expect(passesAt80(0, 0)).toBe(false);
+    });
 
-  describe("Bookmark Visits Stacking (Section F)", () => {
-    it("allows first_bookmarks_visit and first_bookmark to stack independently", () => {
-      const rewards = new Set<string>();
-      
-      // User visits /bookmarks for the first time -> +5 XP
-      rewards.add(ONE_TIME_REWARDS.FIRST_BOOKMARKS_VISIT);
-      expect(rewards.has("first_bookmarks_visit")).toBe(true);
+    it("a lesson quiz asks for 2 per correct answer, capped at 2 per question, plus 6 once when perfect", () => {
+      expect(assessmentAwards("lesson", 9, 12)).toEqual([{ source: "quiz", earned: 18, cap: 24, bonus: false }]);
+      expect(assessmentAwards("lesson", 12, 12)).toEqual([
+        { source: "quiz", earned: 24, cap: 24, bonus: false },
+        { source: "quiz_perfect", earned: 6, cap: 6, bonus: true },
+      ]);
+      expect(assessmentAwards("lesson", 0, 12)).toEqual([]);
+    });
 
-      // User later saves their first bookmark -> +5 XP
-      rewards.add(ONE_TIME_REWARDS.FIRST_BOOKMARK);
-      expect(rewards.has("first_bookmark")).toBe(true);
+    it("a module exam pays 40 on a pass and 20 more when perfect, nothing below 80%", () => {
+      expect(assessmentAwards("module", 11, 15)).toEqual([]);
+      expect(assessmentAwards("module", 12, 15)).toEqual([{ source: "module_exam", earned: 40, cap: 40, bonus: false }]);
+      expect(assessmentAwards("module", 15, 15)).toEqual([
+        { source: "module_exam", earned: 40, cap: 40, bonus: false },
+        { source: "module_exam_perfect", earned: 20, cap: 20, bonus: true },
+      ]);
+    });
 
-      // Both are distinct reward keys in the set
-      expect(rewards.size).toBe(2);
+    it("a course final pays 150 on a pass; a placement exam pays nothing", () => {
+      expect(assessmentAwards("final", 24, 30)).toEqual([{ source: "course_final", earned: 150, cap: 150, bonus: false }]);
+      expect(assessmentAwards("final", 23, 30)).toEqual([]);
+      expect(assessmentAwards("final", 30, 30, true)).toEqual([]);
+    });
+
+    it("never asks for a negative or malformed award", () => {
+      expect(assessmentAwards("lesson", -1, 12)).toEqual([]);
+      expect(assessmentAwards("lesson", 13, 12)).toEqual([]);
+      expect(assessmentAwards("module", 1.5, 15)).toEqual([]);
+    });
+
+    it("explains the rules without penalties", () => {
+      expect(XP_TABLE.map((row) => row.action)).toContain("Complete a lesson");
+      for (const row of XP_TABLE) expect(row.xp).not.toMatch(/-\d/);
+      expect(assessmentXpRule("final", true)).toContain("no XP");
+      expect(assessmentXpRule("module")).toContain("40 XP");
     });
   });
 });

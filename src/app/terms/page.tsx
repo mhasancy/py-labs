@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { Card, PageHeader, Badge } from "@/components/ui";
 import { PrivacyContact } from "@/components/privacy-contact";
-import { PageVisitTracker } from "@/components/page-visit-tracker";
 
 export const metadata: Metadata = {
   title: "Terms and Conditions | PyLabs",
@@ -336,7 +335,6 @@ export default function TermsPage() {
         </section>
       </Card>
 
-      <PageVisitTracker rewardKey="first_terms" />
     </div>
   );
 }

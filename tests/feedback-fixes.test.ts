@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
-import { XP } from "../src/lib/scoring";
+import { XP_RULES, assessmentXpRule } from "../src/lib/xp/rules";
 import { renderQuizOptionText } from "../src/components/quiz";
+import { choice } from "./helpers/quiz";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -23,20 +24,16 @@ describe("feedback fixes regression test suite", () => {
     expect(file).not.toContain('<header className="sticky top-0');
   });
 
-  it("verifies quiz start card and finish show XP earned (#33, item 2)", () => {
-    expect(XP.quizCorrect).toBe(2);
-    expect(XP.quizIncorrect).toBe(2);
-    expect(XP.perfectQuizBonus).toBe(10);
-    const quizFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/quiz.tsx"),
-      "utf-8",
-    );
-    expect(quizFile).toContain("Your best so far:");
-    expect(quizFile).toContain("XP.quizCorrect");
-    expect(quizFile).toContain("XP.quizIncorrect");
-    expect(quizFile).toContain("XP.perfectQuizBonus");
-    expect(quizFile).toContain("<QuizXpAward earnedXp={0} guest />");
+  it("verifies quiz start card and finish show XP earned (#33, item 2; X2 rules)", () => {
+    expect(XP_RULES.quizPerCorrect).toBe(2);
+    expect(XP_RULES.quizPerfectBonus).toBe(6);
+    expect(assessmentXpRule("lesson")).toContain("improvement over your previous best");
+    const runner = fs.readFileSync(path.resolve(__dirname, "../src/components/quiz-runner.tsx"), "utf-8");
+    expect(runner).toContain("assessmentXpRule(scope");
+    expect(runner).not.toContain("-2 XP");
+    const quizFile = fs.readFileSync(path.resolve(__dirname, "../src/components/quiz.tsx"), "utf-8");
     expect(quizFile).toContain("Guest practice awards no XP.");
+    expect(quizFile).not.toContain("XP deducted");
   });
 
   it("verifies exam answer defense protects answers when not signed in (#27, #28, item 3)", () => {
@@ -76,8 +73,9 @@ describe("feedback fixes regression test suite", () => {
   it("verifies sets-dicts-q7 has valid Python options with colors |= {'green'} (#31, item 5)", () => {
     const lesson = LESSONS.find((l) => l.id === "sets-dicts");
     expect(lesson).toBeDefined();
-    const q7 = lesson?.quiz.find((q) => q.id === "sets-dicts-q7");
-    expect(q7).toBeDefined();
+    const found = lesson?.quiz.find((q) => q.id === "sets-dicts-q7");
+    expect(found).toBeDefined();
+    const q7 = found && choice(found);
     expect(q7?.options).toContain("colors |= {'green'}");
     expect(q7?.options).not.toContain("colors = {'green'}");
     expect(q7?.answer).toBe(0); // colors.append('green')

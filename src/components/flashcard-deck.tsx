@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, HelpCircle, Lightbulb, RotateCcw } from "lucide-react";
 import { Badge, Button, Card, Field, Select } from "@/components/ui";
 import { QuizPrompt, QuizText } from "@/components/python-code";
+import { QuestionExtras } from "@/components/quiz-answer";
 import { cn } from "@/lib/utils";
 import type { PublicQuestion } from "@/lib/assessment-contract";
 import { revealFlashcardAnswer } from "@/app/actions/learn";
@@ -291,6 +292,11 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                 <div className="mt-4 text-left text-xl font-semibold tracking-wide leading-relaxed text-foreground sm:text-2xl">
                   <QuizPrompt html={currentCard.q} />
                 </div>
+                {currentCard.kind === "fill-blank" ? (
+                  <div className="mt-4 space-y-3 text-left">
+                    <QuestionExtras question={currentCard} />
+                  </div>
+                ) : null}
                 <p className="mt-6 text-center text-xs text-muted-foreground">
                   Click the card or press Space to reveal the answer
                 </p>

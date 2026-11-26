@@ -23,7 +23,7 @@ import { touchLesson, submitExercise } from "@/app/actions/learn";
 import { emitXpToast } from "@/components/xp-toast";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import type { PublicQuestion } from "@/lib/assessment-contract";
-import { lessonCompletionXp } from "@/lib/xp/contracts";
+import { XP_RULES } from "@/lib/xp/rules";
 import { labModuleHref } from "@/lib/course-url";
 
 type Props = {
@@ -110,7 +110,7 @@ export function LessonClient({
     };
   }, [lessonId]);
 
-  const lessonXp = lessonCompletionXp(lessonId);
+  const lessonXp = XP_RULES.lessonComplete;
 
   // Prepare one unused isolated interpreter while reading; release it on navigation.
   useEffect(() => prewarmPython(), []);

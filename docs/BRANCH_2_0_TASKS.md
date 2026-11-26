@@ -61,6 +61,161 @@ Owner chose to keep the one-source data layout (`content/lessons/<id>.json`, m*.
 - [x] Docs: CONTENT docs if behavior wording changes, AGENT_LOG entry, TESTING_EVIDENCE results.
 - [ ] Found, not in scope: guided exercises still carry `xp_reward` in generated renderer data; no UI reads it, and practice earns no XP (D-19). Drop it from `lesson-body.mjs` and the type in a separate change (changes generated output).
 
+## P10 Python in Depth content, from scratch (owner request 2026-11-26)
+
+Built from scratch on 2.0 on top of P7, X1 to X4, P8 and P9 (uncommitted). Owner decisions 2026-11-26: 12 questions per lesson (settles the 12 vs 15 decision for In Depth, as for the other two courses); content only, no module move and no release (Python in Depth stays unreleased with the other two courses until the restructure step); prose budget 1,200 to 2,500 words; 7 Lab tasks per lesson as in P8 and P9. Owner rule: no local test runs, so tests are written and listed, not run.
+
+- [x] Survey: plan lesson list, P9 lesson shape and builder, validators, tests that pin In Depth content (`tests/page-smoke.test.tsx` uses `decorators` as the lesson with no Lab).
+- [x] `content/course-plan.json`: Python in Depth lessons, projects and the 1,200 to 2,500 word budget.
+- [x] Iteration: iterators-generators, generator-expressions, generators-yield, itertools-tools.
+- [x] Functions and resources: decorators, context-managers.
+- [x] Classes: dunder-methods, methods-class-static, encapsulation-property.
+- [x] Robust code: type-annotations, pattern-matching, assert-defensive.
+- [x] Text and data: regex-advanced, encodings-binary, data-pipeline.
+- [x] Projects: log-analyzer, caesar-cipher, password-generator (existing `exercise` kept in all three).
+- [x] Run `validate:lessons`, `validate:labs`, `validate:quiz` until clean; `pnpm content`.
+- [x] Found and fixed: the three validators run `python -I`, which ignores `PYTHONIOENCODING`, so on Windows the JSON job on stdin was decoded with the ANSI code page and every non-ASCII program (encodings-binary, the Caesar café) failed. The harnesses now decode stdin as UTF-8 explicitly.
+- [x] Tests: lesson-budget for Python in Depth; page-smoke picks a lesson that still has no Lab (`introspection`); lesson-reveal comment updated (assert-defensive no longer authors a root `quiz` bank).
+- [x] Docs: CONTENT_SPEC, CONTENT_AND_LEARNING_ENGINE, THREE_COURSE_PLAN tick and the 12 vs 15 decision, AGENT_LOG, TESTING_EVIDENCE.
+- [x] Cheap checks: typecheck, lint, docs:validate.
+- [ ] Owner or CI: `pnpm test`, test:security, test:integration, coverage, verify, build, a11y, e2e; read a sample of lessons in a browser.
+- [ ] Owner: the restructure step for all three courses (move lessons into course modules, hide merged lessons with completion aliasing, release).
+
+## P9 Practical Python content and placement exam, from scratch (owner request 2026-11-26)
+
+Built from scratch on 2.0 on top of P7, X1 to X4 and P8 (uncommitted); the earlier `feat/p9-practical-1` branch is not reused. Owner decisions 2026-11-26: content for every Practical Python lesson and project plus the placement exam page; no module move and no release (Practical Python and Foundations stay unreleased until the restructure step); prose budget 1,200 to 2,000 words; 12 questions and 7 Lab tasks per lesson as in P8. `datetime-parsing` merges into `datetime-dates` and stays in its legacy module meanwhile. Owner rule: no local test runs, so tests are written and listed, not run.
+
+- [x] Survey: plan lesson list, P8 lesson shape, validators, placement backend (P1), tests that pin Practical content.
+- [x] `script/validate-labs.mjs`: run every task in an empty temporary directory, so file Labs never write into the repository (same as the lesson and quiz validators).
+- [x] `content/course-plan.json`: Practical Python lessons, projects, the datetime merge and the 1,200 to 2,000 word budget.
+- [x] Functional tools: lambda-builtins, comprehensions, modules-packages.
+- [x] Files and data: file-handling, pathlib-files, json-handling, csv-processing.
+- [x] Errors: errors-exceptions, try-except-blocks, custom-exceptions.
+- [x] Classes: oop-classes, init-self-attributes, inheritance.
+- [x] Standard library: regex-basics, datetime-dates (+ datetime-parsing), random-module.
+- [x] Projects: word-stats, expense-tracker, bank-account (existing `exercise` kept in all three).
+- [x] Run `validate:lessons`, `validate:labs`, `validate:quiz` until clean; `pnpm content`.
+- [x] Placement exam page `/exam/placement/[courseId]` (the course tested out of), a link from the locked course page, `placementHref`.
+- [x] Tests: lesson-budget for Practical Python, page-smoke kind filter and placement 404s, new `tests/placement-page.test.tsx`.
+- [x] Docs: CONTENT_SPEC, CONTENT_AND_LEARNING_ENGINE, ARCHITECTURE route table, THREE_COURSE_PLAN tick, AGENT_LOG, TESTING_EVIDENCE.
+- [x] Cheap checks: typecheck, lint, docs:validate.
+- [ ] Owner or CI: `pnpm test`, test:security, test:integration, coverage, verify, build, a11y, e2e; read a sample of lessons in a browser.
+- [ ] Owner: the restructure step for both courses (move lessons into Foundations and Practical Python modules, hide `datetime-parsing` with completion aliasing, release), which also makes the placement page reachable.
+- [ ] Found, not in scope: `src/app/layout.tsx` metadata still hardcodes "1080 quizzes"; the bank now has 954 questions (stale since P8; 900 after P10). Interpolate `STATS` there in a separate change.
+- [ ] Found, not in scope: the placement exam samples the tested course's own modules, and Foundations has none until the restructure, so its pool is empty today; the page shows "no questions yet" if the course is released before its modules move.
+
+## P8 Foundations content, from scratch (owner request 2026-11-25)
+
+Built from scratch on 2.0 on top of P7 and X1 to X4 (uncommitted); the earlier `feat/p8-foundations-1`, `feat/p8-foundations-2` and `feat/p8-retire-legacy` branches are not reused. Owner decisions 2026-11-25: content only (every module stays in the legacy course and Foundations stays unreleased; moving lessons and releasing is a later step), 12 questions per lesson, all Foundations lessons in one pass, prose trimmed to the budget and gated. A merge folds the absorbed lesson's topic into the survivor; the absorbed lesson stays visible in its legacy module until the restructure. Owner rule: no local test runs, so tests are written and listed, not run.
+
+- [x] Survey: lesson shape and renderer fields, Lab and quiz shapes and validators, tests that pin sample content.
+- [x] `content/course-plan.json`: Foundations lessons, projects and merges, the list the gate and the later restructure read.
+- [x] Gate `script/validate-lessons.mjs` (`pnpm validate:lessons`, in `pnpm verify`): prose budget, section counts, no Level 3 tier, minutes, no emoji or em dash, 6 to 8 Lab tasks with every kind, 12 questions with every kind and 5/5/2 difficulty, worked and real-world examples run on CPython.
+- [x] Module 1 lessons: what-is-python, first-program (+ syntax-comments), variables-constants, data-types-conversion.
+- [x] Module 2 lessons: operators (+ operator-precedence), input-output, if-else, for-loop, while-break-continue.
+- [x] Module 3 lessons: lists (+ sort vs sorted), tuples, strings, string-methods.
+- [x] Module 4 lessons: dictionaries (+ dict-methods), sets (+ sets-dicts), nested-data-structures, specialized-collections.
+- [x] Module 5 lessons: functions, function-arguments (+ variable-arguments), recursion (+ scope-recursion).
+- [x] Projects: guessing-game, tip-calculator, todo-list.
+- [x] Run the gate, `validate:labs` and `validate:quiz` until clean; `pnpm content`.
+- [x] Tests that pin sample content (Lab kinds and counts, quiz answers, kind filters) updated; gate unit test.
+- [x] Docs: CONTENT_SPEC, CONTENT_AND_LEARNING_ENGINE, THREE_COURSE_PLAN tick, AGENT_LOG, TESTING_EVIDENCE.
+- [x] Cheap checks: typecheck, lint, docs:validate.
+- [ ] Owner: decide the restructure step (move Foundations lessons into Foundations modules, hide merged lessons with completion aliasing, release Foundations) and whether the merged-away lessons keep their old banks meanwhile.
+- [ ] Found, not in scope: the 5 placeholder questions ("Option A" to "Option D") remain in 10 legacy banks: the seven merged-away lessons (syntax-comments, operator-precedence, list-algorithms, dict-methods, sets-dicts, variable-arguments, scope-recursion) plus comprehensions, introspection and lambda-builtins. P9 and P10 cover the rest; merged-away banks go when those lessons are hidden. (P9 2026-11-26: comprehensions and lambda-builtins rewritten; 8 banks remain, the 7 merged-away ones and introspection.)
+- [ ] Owner or CI: `pnpm test`, test:security, test:integration, coverage, verify, build, a11y, e2e; read a sample of lessons in a browser.
+
+## X4 season close job, from scratch (owner request 2026-11-25)
+
+Built from scratch on 2.0 on top of X1 to X3 (uncommitted); no earlier X4 work is reused. Scope from XP_SEASONS_PLAN.md X4 and section 4: lease, archive, idempotency, `closed_at`, alerting on failure, catch-up for a missed close. The UI (season picker, badges) stays in X5. Owner rule: no local test runs, so tests are written and listed, not run.
+
+- [x] Survey: summary job leases, maintenance route steps, readiness probe, alert rules, season summaries and their guards, award timestamps.
+- [x] Migration `0033_season_close.sql`: `seasons` calendar rows (bounds checked against the id, `closed_at` set once), `season_archive` (overall) and `season_course_archive` (per course) holding ids, rank and XP only, guards (archive written only for an ended, unclosed season and equal to its summary; no change after close except the erasure cascade), late-award guard on the ledger for a closed season.
+- [x] Close job `src/jobs/season-close.ts`: leased, one atomic batch per season (every board archived and `closed_at` set together, or nothing), row-limit deferral, grace after the season end, catch-up of missed seasons (bounded per run), structured logs.
+- [x] Wire the job into the hourly maintenance run; a deferred or failed close fails the run with a named step.
+- [x] Archive reads in `src/db/queries/analytics.ts`: closed seasons list, archived board with live names and eligibility, archived rank for a learner.
+- [x] Readiness: probe the new tables; report degraded when an ended season with awards is still open a day after its end.
+- [x] Drizzle declarations.
+- [x] Tests (written, not run): calendar bounds, close and archive contents, tie order, idempotent rerun, partial-archive impossibility, guards, late award refusal, erasure cascade, catch-up, grace, lease busy, over-limit deferral, readiness overdue signal; add to `test:security`.
+- [x] Docs: XP_SEASONS_PLAN X4 tick and as-built notes, ARCHITECTURE, MIGRATION_RUNBOOK, ALERTING_RULES, AGENT_LOG, TESTING_EVIDENCE (not run).
+- [x] Cheap checks: ad-hoc in-memory apply of the migration chain, typecheck, lint.
+- [ ] Owner or CI: `pnpm test`, test:security, test:integration, coverage, verify, build:cf, test:worker.
+- [ ] Owner: deploy 0033 with or after 0032 (expand, before the Worker deploy); confirm the in-session choices (one-hour grace, archive of learners eligible at close, two seasons per run, 100,000-row bound) and wire the new alert row.
+
+## X3 seasons and per-course season leaderboards, from scratch (owner request 2026-11-25)
+
+Built from scratch on 2.0 on top of X1 and X2 (uncommitted); the earlier `feat/three-courses` work is not reused. Scope from XP_SEASONS_PLAN.md X3 and section 4: season calendar helper, per-course season summary, leaderboard query per course and season on primary, frozen top-20 window kept. Archive, `seasons` table and the close job stay in X4; the UI stays in X5. Owner rule: no local test runs, so tests are written and listed, not run. Decisions taken in-session: the overall per-season board (plan section 4 **Decision**) is built as a second derived summary, so X5 can show or hide it without a migration; the season that is open at launch is an ordinary calendar season (it acts as the plan's "Season 0" until the next boundary, and X5 may label it so); a season's "lessons completed" counts its lesson award rows, so a lesson counts once ever, in the season it first paid.
+
+- [x] Survey: ledger season column, award writers and their course ids, the all-time leaderboard, its frozen window and rank query, health probe, deploy planner.
+- [x] Season calendar helper `src/lib/xp/seasons.ts` (client-safe): id at a time, bounds, label, previous and next, matching the ledger's generated `season_id` exactly.
+- [x] Migration `0032_season_summaries.sql`: `user_season_course_xp` and `user_season_xp` derived from the ledger by an insert trigger, backfilled from existing ledger rows, guards (rows born empty, totals must equal the ledger, no direct delete), rank indexes, erasure cascade.
+- [x] Queries in `src/db/queries/analytics.ts` on primary: season leaderboard per course and overall, rank for a learner, frozen top-20 window per season and course with live names and eligibility.
+- [x] Drizzle declarations, readiness probe.
+- [x] Tests (written, not run): calendar against SQLite's generated season, backfill, trigger maintenance, guards, course-less awards, erasure, ordering and tie-breaks, exclusion, rank, frozen window, query plans.
+- [x] Docs: XP_SEASONS_PLAN X3 tick and as-built notes, ARCHITECTURE, MIGRATION_RUNBOOK, AGENT_LOG, TESTING_EVIDENCE (not run).
+- [x] Cheap checks: ad-hoc in-memory apply of the migration chain, typecheck, lint.
+- [ ] Owner or CI: `pnpm test`, test:security, test:integration (0032 in workerd), coverage, verify, build:cf, test:worker.
+- [ ] Owner: confirm the in-session decisions (overall per-season board kept; the season open at launch is an ordinary calendar season, the plan's "Season 0").
+- [ ] Owner: deploy 0032 with or after 0031 (expand, before the Worker deploy); check hosted D1 row metrics for the two extra summary writes per award.
+
+## X2 award paths through the ledger, from scratch (owner request 2026-11-25)
+
+Built from scratch on 2.0 on top of X1 (uncommitted); the earlier `feat/three-courses` work is not reused. Scope from XP_SEASONS_PLAN.md X2 and the XP table in its section 3. Owner rule: no local test runs, so tests are written and listed, not run. Decisions taken in-session: pre-switch history is credited as if the new rules had applied to it (retakes pay only the improvement over the pre-switch best, a pre-switch pass or perfect is never paid again, nothing is taken back); the quiz receipt moves to the ledger because 0017's `xp_earned` CHECK (at most 5 per correct + 15) cannot hold a 150 XP final pass; award results are read back through `RETURNING` and idempotency keys, never through D1 change counts (they include trigger writes).
+
+- [x] Map every remaining XP write, its UI copy and its tests.
+- [x] Migration `0031_xp_award_paths.sql`: drop the 0030 bridges and the 0027 `user_xp_events` mirrors, keep `lessons_completed` triggers, close the `event` source, add `quiz_attempts.xp_in_ledger`, freeze `xp_award_baseline` (pre-switch credit per learner, source and target) and close it.
+- [x] ~~Driver: `rawBatch` returns rows of `RETURNING` statements.~~ Dropped: not needed. Finalization receipts are exact through per-attempt keys, and single awards use `INSERT ... RETURNING` through `rawGet` (the pattern `markLessonViewed` already uses).
+- [x] Ledger writer: XP rules table (`src/lib/xp/rules.ts`), baseline-aware improvement award, attempt and bonus keys, guards, results by RETURNING or key.
+- [x] Quiz finalization: lesson quiz (2 per correct of best, cap 2 per question), perfect +6, module exam pass 40 and perfect 20, course final pass 150, placement 0; ledger rows and the attempt in one batch; replay reads the receipt from the ledger.
+- [x] Lesson completion: +5 once per lesson through the ledger, guarded by the completed flag, on every completion request (repairs a lost award).
+- [x] Remove XP from one-time rewards (and the page-visit tracker and `recordPageVisit` action), notification views, recovery setup, Google linking, name reward and penalties (and the daily penalty job); worked examples had no writer left; achievements stay badge-only.
+- [x] UI copy: quiz start and result, lesson completion, name change, account recovery cards, signup benefits, docs page, XP page reads the ledger and renders the shared table.
+- [x] Drizzle declarations, seed script, readiness probe (`quiz_attempts.xp_in_ledger`).
+- [x] Tests (written, not run): ledger switch and baseline, finalization rules, lesson award, name changes, rules table, copy checks, D1 integration.
+- [x] Docs: XP_SEASONS_PLAN X2 tick and retake decision, AGENTS.md quiz receipt invariant, ARCHITECTURE, MIGRATION_RUNBOOK row 31, API_REFERENCE + openapi, AGENT_LOG, TESTING_EVIDENCE (not run).
+- [x] Cheap checks: in-memory apply of the migration chain, typecheck, lint, docs:validate, em-dash scan.
+- [ ] Owner or CI: `pnpm test`, test:security, test:integration, coverage, verify, build:cf, test:worker, e2e `quiz-feedback.spec.ts`; look at `/xp`, a lesson quiz start and result card, `/account` and `/docs` in a browser.
+- [ ] Owner: deploy 0031 together with the X2 code (the old code relies on the bridges to pay XP); 0029 first, as for X1.
+- [ ] Found, not in scope: the docs page still shows the final exam as "30 Qs · 15 Min" although P0 removed every timer.
+- [ ] Found, not in scope: `xp-toast.tsx` still reads the `pylabs_xp_toast` cookie, which nothing sets any more.
+- [ ] Found, for a later migration: `user_xp_events`, `user_one_time_rewards`, `user_notification_xp`, `user_name_penalties` and `user_learning_stats.other_xp` now hold history only (plan section 5: drop after one full season).
+- [x] Found and fixed on the way: X1's `awardXp` read `rawRun` change counts, which on D1 include the ledger trigger's writes, so it would have reported 0 for a paid award.
+
+## X1 XP ledger and authority, from scratch (owner request 2026-11-25)
+
+Built from scratch on 2.0; the earlier `feat/three-courses` commit (`d5dc172`, P5 + X1 to X3) is not reused. Scope from XP_SEASONS_PLAN.md X1. Decisions taken in-session (the owner declined the scoping question and repeated the request): `0030_xp_ledger.sql` holds the ledger only (season summary, archive and calendar tables come with X3/X4 in later migrations); the ledger becomes the only path that moves `user_learning_stats.xp` now, and today's award paths (quiz receipts, lesson completion, positive `user_xp_events`) are bridged into it by trigger at today's amounts until X2 replaces them with the new rules.
+
+- [x] Map every trigger and code path that changes `user_learning_stats.xp` today.
+- [x] Migration `0030_xp_ledger.sql`: append-only `xp_ledger` (positive integer amounts, source list, idempotency key, UTC season generated from `created_at`, course id), legacy row per learner with XP, closed legacy source, authority trigger and guard (xp must equal the ledger sum), bridges replacing the old XP triggers, no deductions.
+- [x] Found and fixed on the way: a lesson completed before 0030 could be un-completed and re-completed for a second +10 (its XP sits in the legacy total, its bridge key was free). Zero-amount legacy markers now reserve those keys.
+- [x] Ledger writer `src/lib/xp/ledger.ts`: idempotency keys, once-only award and capped best-score improvement as batchable statements.
+- [x] Drizzle declaration, readiness probe, seed script through the ledger.
+- [x] Tests (written, not run): replay, double submit, retake delta cap, no negative amounts, append-only, legacy rows, single path for every bridged source, erasure cascade.
+- [x] Docs: XP_SEASONS_PLAN X1 tick, ARCHITECTURE, MIGRATION_RUNBOOK (the migration table lives there), AGENT_LOG, TESTING_EVIDENCE (not run).
+- [x] Cheap check: ad-hoc in-memory apply of the migration chain, typecheck, lint.
+- [ ] Owner or CI: `pnpm test`, test:security, test:integration, coverage, verify, build:cf, test:worker.
+- [ ] Owner: hosted deploy order. 0029 (contract) and 0030 (expand) cannot be pending together; deploy and apply 0029 first.
+- [x] Found, for X2: quiz XP already inside a legacy total has no per-target record, so X2's retake improvement needs a baseline (for example `learning_quiz_best`) or legacy learners can earn a quiz's XP again. Resolved in X2: `xp_award_baseline` (migration 0031).
+
+## P7 quiz kinds, from scratch (owner request 2026-11-25)
+
+Built from scratch on 2.0; the earlier `feat/p7-quiz-kinds` commit (`1a97a16`) is not reused. Scope from THREE_COURSE_PLAN.md: five new kinds (true-false, multi-select, fill-blank, order-lines, match-output) next to the four choice kinds; typed answer shapes in `src/lib/assessment-contract.ts`; server grading (fill-blank trims surrounding whitespace only, multi-select is exact-set, order-lines compares line ids); accessible keyboard controls (order-lines without drag); quiz hub filter by kind. Trust rules unchanged: keys stay server-side until finalization, one atomic finalization, same XP policy. Owner rule: no local test runs, so tests are written and listed, not run.
+
+- [x] Survey quiz contract, grading, snapshots, review queue, flashcards, runner UI, quiz pages, content build and tests.
+- [x] Pure kind rules in `src/lib/quiz-kinds.ts`: kinds and labels, public projection (opaque shuffled ids for lines and outputs), response grading, answer text.
+- [x] Contract: question union in `src/content/types.ts`, `PublicQuestion` per kind, submission union, stored answer `response`.
+- [x] Server: `scoreSelections` and `finalizeReview` grade every kind; flashcard reveal uses the answer text.
+- [x] Content: per-kind shape checks in `script/content/quiz-questions.mjs`, `quizKinds` counts in lesson meta, sample questions of every new kind on `for-loop` and `lists`.
+- [x] Validator `script/validate-quiz.mjs` (CPython): fill-blank, order-lines, match-output and predict-output answers from real runs; `pnpm validate:quiz`, also in `pnpm verify`.
+- [x] UI: per-kind answer controls shared by the quiz runner and spaced review, kind-aware result review, `/quizzes` kind filter; drop the unused local `Quiz` component.
+- [x] Found and fixed on the way: the quiz start card still promised "15 seconds per question" although P0 removed every timer.
+- [x] Tests (written, not run): rules, grading and schema, pipeline shape and secret split, components, page smoke.
+- [x] Docs: CONTENT_SPEC, CONTENT_AND_LEARNING_ENGINE, API_REFERENCE + openapi catalog, THREE_COURSE_PLAN tick, AGENT_LOG, TESTING_EVIDENCE.
+- [x] Cheap checks only: `pnpm content`, typecheck, lint, docs:validate, `validate:quiz` (see TESTING_EVIDENCE).
+- [ ] Owner or CI: `pnpm test`, test:security, test:integration, coverage, verify, build, verify:client-secrets, a11y, e2e; look at `/quiz/for-loop`, `/quizzes?kind=order-lines` and `/review` in a browser, and try order-lines and match-output with a keyboard and a screen reader.
+- [ ] Found, not in scope: only 10 sample questions use the new kinds; full banks (12 per lesson, every kind) are P8 to P10 content work.
+- [ ] Found, not in scope: `content/validate_content.py` is not wired into any script, and its three `file-handling` predict-output checks fail on Windows (`/tmp`); `validate-quiz.mjs` covers the same questions portably.
+
 ## P6 Lab engine, from scratch (owner request 2026-11-24)
 
 Built from scratch on 2.0; the earlier `feat/p6-lab-engine` commit (`e3468fb`) is not reused. Scope from THREE_COURSE_PLAN.md: seven task kinds, `/lab` hub (course, module, lesson; kind filter; done/total per lesson), `/lab/[lessonId]`, a validator that runs every solution. Lab stays practice: sign-in, zero XP, browser output proves nothing; module capstone gate and module/final exam gates unchanged (lesson Lab tasks gate nothing). Owner rule: no local test runs, so tests are written and listed, not run.
@@ -137,12 +292,12 @@ Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion R
 3. [x] P4 + R3 navigation, Lab rename and shell (redone from scratch 2026-11-24).
 4. [x] P6 Lab engine (rebuilt from scratch 2026-11-25; tests written, not run).
 5. [ ] P7 quiz kinds.
-6. [ ] X1 XP ledger and authority (the migration after 0029).
-7. [ ] X2 award paths through the ledger.
-8. [ ] X3 seasons and per-course leaderboard query (P5 is replaced by X1 to X3).
-9. [ ] X4 season close job.
-10. [ ] P8 Foundations content, then its release checks.
-11. [ ] P9 Practical Python content and release, with its placement exam.
+6. [x] X1 XP ledger and authority (`0030_xp_ledger.sql`, rebuilt from scratch 2026-11-25; tests written, not run).
+7. [x] X2 award paths through the ledger (`0031_xp_award_paths.sql`, built from scratch 2026-11-25; tests written, not run).
+8. [x] X3 seasons and per-course leaderboard query (P5 is replaced by X1 to X3; `0032_season_summaries.sql`, built from scratch 2026-11-25; tests written, not run).
+9. [x] X4 season close job (`0033_season_close.sql`, built from scratch 2026-11-25; tests written, not run).
+10. [x] P8 Foundations content (rebuilt from scratch 2026-11-25, content only; release is a later step; tests written, not run).
+11. [x] P9 Practical Python content and placement exam page (rebuilt from scratch 2026-11-26; release waits for the restructure step; tests written, not run).
 12. [ ] P10 Python in Depth content and release (settle 12 vs 15 questions per lesson first).
 13. [ ] R4 Tier 1 pages, one PR per page.
 14. [ ] X5 XP and leaderboard UI, with R4's leaderboard and dashboard pages.

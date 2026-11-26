@@ -8,7 +8,8 @@ import {
   SIGNUP_EASE,
 } from "../src/components/signup-benefits";
 import { ACHIEVEMENTS } from "../src/lib/achievements";
-import { XP, signupSchema } from "../src/lib/scoring";
+import { signupSchema } from "../src/lib/scoring";
+import { XP_RULES } from "../src/lib/xp/rules";
 import { INTERVALS, MASTERED_BOX } from "../src/lib/review";
 import { MAX_FILE_BYTES } from "../src/lib/storage";
 import { STATS } from "../src/content";
@@ -25,7 +26,8 @@ const PROSE = ALL.map((item) => `${item.title} ${item.body}`).join("\n");
 
 describe("signup benefits copy", () => {
   it("quotes the XP awards the scoring module actually gives", () => {
-    expect(PROSE).toContain(`${XP.lessonCompleted} XP`);
+    expect(PROSE).toContain(`${XP_RULES.lessonComplete} XP`);
+    expect(PROSE).toContain(`${XP_RULES.quizPerCorrect} XP per correct answer`);
     expect(PROSE).toContain("Browser coding practice earns no assessment XP");
     expect(PROSE).not.toContain("passing an exercise 25");
   });

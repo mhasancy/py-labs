@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { Quiz, QuizOptionButton, QuizReview, QuizXpAward } from "../src/components/quiz";
+import { QuizOptionButton, QuizReview, QuizXpAward } from "../src/components/quiz";
 import { QuizRunner } from "../src/components/quiz-runner";
 import { publicQuestion } from "../src/lib/assessment-contract";
 import type { QuizQuestion } from "../src/content";
@@ -67,10 +67,10 @@ describe("quiz answer and XP presentation", () => {
     expect(rows[1]).toContain("bg-danger-subtle");
     expect(rows[1]).toContain("Correct answer: ");
     expect(rows[1]).toContain(">42</span>");
-    expect(rows[1]).toContain("You chose: ");
+    expect(rows[1]).toContain("You answered: ");
     expect(rows[1]).toContain(">apple</span>");
     expect(rows[2]).toContain("Unanswered");
-    expect(rows[2]).toContain("No answer selected. This counts as incorrect.");
+    expect(rows[2]).toContain("No answer given. This counts as incorrect.");
   });
 
   it("renders the server award directly instead of deriving XP from the visible score", () => {
@@ -100,9 +100,17 @@ describe("quiz answer and XP presentation", () => {
     expect(html).not.toContain("Shows Hi");
   });
 
-  it("describes guest XP as requiring sign-in before a quiz starts", () => {
-    const html = renderToStaticMarkup(<Quiz questions={questions} title="Practice" signedIn={false} />);
-    expect(html).toContain("Sign in to earn up to");
+  it("asks a guest to sign in before a quiz starts and shows no questions or XP", () => {
+    const html = renderToStaticMarkup(<QuizRunner questions={questions.map(publicQuestion)} title="Practice" mode="practice" scope="lesson" targetId="first-program" signedIn={false} />);
+    expect(html).toContain('data-testid="quiz-locked"');
+    expect(html).toContain("Sign in to start quiz");
     expect(html).not.toContain("XP earned");
+    expect(html).not.toContain("Shows Hi");
+  });
+
+  it("promises no timer on the start screen", () => {
+    const html = renderToStaticMarkup(<QuizRunner questions={questions.map(publicQuestion)} title="Quiz" mode="practice" scope="lesson" targetId="first-program" signedIn />);
+    expect(html).toContain("there is no timer");
+    expect(html).not.toMatch(/seconds per question/);
   });
 });

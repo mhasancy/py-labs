@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { Card, PageHeader, Badge } from "@/components/ui";
 import { PrivacyContact } from "@/components/privacy-contact";
-import { PageVisitTracker } from "@/components/page-visit-tracker";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | PyLabs",
@@ -428,7 +427,6 @@ export default function PrivacyPolicyPage() {
         </section>
       </Card>
 
-      <PageVisitTracker rewardKey="first_privacy" />
     </div>
   );
 }

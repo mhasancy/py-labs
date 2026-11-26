@@ -1,0 +1,87 @@
+{
+  "note": "Lessons each new course will hold, read by script/validate-lessons.mjs. Modules still decide which course serves a lesson; moving lessons into these courses is a later step. In a merge the survivor teaches both topics and the absorbed lesson stays where it is until the restructure.",
+  "courses": {
+    "python-foundations-v1": {
+      "lessons": [
+        "what-is-python",
+        "first-program",
+        "variables-constants",
+        "data-types-conversion",
+        "operators",
+        "input-output",
+        "if-else",
+        "for-loop",
+        "while-break-continue",
+        "lists",
+        "tuples",
+        "strings",
+        "string-methods",
+        "dictionaries",
+        "sets",
+        "nested-data-structures",
+        "specialized-collections",
+        "functions",
+        "function-arguments",
+        "recursion"
+      ],
+      "projects": ["project-guessing-game", "project-tip-calculator", "project-todo-list"],
+      "merges": {
+        "first-program": ["syntax-comments"],
+        "operators": ["operator-precedence"],
+        "lists": ["list-algorithms"],
+        "dictionaries": ["dict-methods"],
+        "sets": ["sets-dicts"],
+        "function-arguments": ["variable-arguments"],
+        "recursion": ["scope-recursion"]
+      },
+      "budget": { "minWords": 1200, "maxWords": 1800 }
+    },
+    "practical-python-v1": {
+      "lessons": [
+        "lambda-builtins",
+        "comprehensions",
+        "modules-packages",
+        "file-handling",
+        "pathlib-files",
+        "json-handling",
+        "csv-processing",
+        "errors-exceptions",
+        "try-except-blocks",
+        "custom-exceptions",
+        "oop-classes",
+        "init-self-attributes",
+        "inheritance",
+        "regex-basics",
+        "datetime-dates",
+        "random-module"
+      ],
+      "projects": ["project-word-stats", "project-expense-tracker", "project-bank-account"],
+      "merges": {
+        "datetime-dates": ["datetime-parsing"]
+      },
+      "budget": { "minWords": 1200, "maxWords": 2000 }
+    },
+    "python-in-depth-v1": {
+      "lessons": [
+        "iterators-generators",
+        "generator-expressions",
+        "generators-yield",
+        "decorators",
+        "context-managers",
+        "itertools-tools",
+        "dunder-methods",
+        "methods-class-static",
+        "encapsulation-property",
+        "type-annotations",
+        "pattern-matching",
+        "assert-defensive",
+        "regex-advanced",
+        "encodings-binary",
+        "data-pipeline"
+      ],
+      "projects": ["project-log-analyzer", "project-caesar-cipher", "project-password-generator"],
+      "merges": {},
+      "budget": { "minWords": 1200, "maxWords": 2500 }
+    }
+  }
+}

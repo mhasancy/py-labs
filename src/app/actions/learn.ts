@@ -13,7 +13,8 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { recordLessonProgress } from "@/lib/lesson-completion";
 import { AssessmentError, recordPractice, finalizeReview } from "@/lib/assessment";
 import { submitQuiz as submitIssuedQuiz } from "@/actions/quiz-submit";
-import type { AssessmentResult } from "@/lib/assessment-contract";
+import type { AssessmentResult, ReviewResult } from "@/lib/assessment-contract";
+import { answerText } from "@/lib/quiz-kinds";
 import { getReferenceEntry, getCheatSheet } from "@/content";
 import {
   progressSchema,
@@ -30,7 +31,6 @@ import {
   moduleForLesson,
 } from "@/content";
 import {
-  awardOneTimeReward,
   recordExerciseAttempt,
   recordExerciseHintReveal,
   recordExerciseSolutionReveal,
@@ -40,10 +40,6 @@ import { parseLabTaskId, TRACE_LIMITS, traceMistakes } from "@/lib/lab-tasks";
 import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
 import { COURSE_LOCKED_MESSAGE } from "@/lib/courses";
 import { courseUnlocked } from "@/db/queries/certificates";
-import {
-  ONE_TIME_REWARDS,
-  type OneTimeRewardKey,
-} from "@/lib/xp/contracts";
 
 const GUEST = "Sign in to save this to your progress.";
 
@@ -228,36 +224,7 @@ export async function revealFlashcardAnswer(
   }
   const question = await findQuestion(parsed.data);
   if (!question) return { ok: false, message: "Unknown card." };
-  return { ok: true, data: { answer: question.options[question.answer], explain: question.explain } };
-}
-
-export async function recordPageVisit(
-  rewardKey:
-    | "first_playground"
-    | "first_reference"
-    | "first_privacy"
-    | "first_terms"
-    | "first_bookmarks_visit"
-    | "first_xp_tracker",
-): Promise<ActionResult<{ awarded: boolean; xpAwarded: number }>> {
-  const me = await currentUser();
-  if (!me) return { ok: false, message: GUEST };
-  const validKeys: Record<string, OneTimeRewardKey> = {
-    first_playground: ONE_TIME_REWARDS.FIRST_PLAYGROUND,
-    first_reference: ONE_TIME_REWARDS.FIRST_REFERENCE,
-    first_privacy: ONE_TIME_REWARDS.FIRST_PRIVACY,
-    first_terms: ONE_TIME_REWARDS.FIRST_TERMS,
-    first_bookmarks_visit: ONE_TIME_REWARDS.FIRST_BOOKMARKS_VISIT,
-    first_xp_tracker: ONE_TIME_REWARDS.FIRST_XP_TRACKER,
-  };
-  const key = validKeys[rewardKey];
-  if (!key) return { ok: false, message: "Invalid reward key" };
-  const res = await awardOneTimeReward(me.id, key, 5);
-  if (res.awarded) {
-    revalidatePath("/dashboard");
-    revalidatePath("/leaderboard");
-  }
-  return { ok: true, data: res };
+  return { ok: true, data: { answer: answerText(question), explain: question.explain } };
 }
 
 /** Compatibility action name; the old client-score payload is rejected. */
@@ -268,7 +235,7 @@ export async function submitQuiz(input: unknown): Promise<ActionResult<Assessmen
 /* ------------------------------------------------------ review, notes, saves */
 
 /** Grades one review card and reschedules it. */
-export async function submitReview(input: unknown): Promise<ActionResult<{ correct: boolean; answer: number; explain: string }>> {
+export async function submitReview(input: unknown): Promise<ActionResult<ReviewResult>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -287,7 +254,7 @@ export async function submitReview(input: unknown): Promise<ActionResult<{ corre
 export async function updateNote(
   lessonId: string,
   body: string,
-): Promise<ActionResult<{ xpAwarded?: number }>> {
+): Promise<ActionResult> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -295,20 +262,15 @@ export async function updateNote(
     return { ok: false, message: "Notes are capped at 8,000 characters." };
 
   await saveNote(me.id, lessonId, body);
-  let xpAwarded = 0;
-  if (body.trim().length >= 3) {
-    const res = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_NOTE, 5);
-    xpAwarded = res.xpAwarded;
-  }
   await syncAchievements(me.id);
   revalidatePath("/notes");
-  return { ok: true, data: { xpAwarded } };
+  return { ok: true };
 }
 
 export async function toggleSaved(
   kind: BookmarkKind,
   targetId: string,
-): Promise<ActionResult<{ saved: boolean; xpAwarded?: number }>> {
+): Promise<ActionResult<{ saved: boolean }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -316,28 +278,22 @@ export async function toggleSaved(
   const parsed = z.object({ kind: z.enum(["lesson", "reference", "cheatsheet"]), targetId: z.string().min(1).max(100) }).safeParse({kind, targetId});
   if (!parsed.success || !(kind === "lesson" ? getLesson(targetId) : kind === "reference" ? getReferenceEntry(targetId) : getCheatSheet(targetId))) return { ok: false, message: "Unknown saved item." };
   const saved = await toggleBookmark(me.id, kind, targetId);
-  let xpAwarded = 0;
-  if (saved) {
-    const reward = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_BOOKMARK, 5);
-    xpAwarded = reward.xpAwarded;
-  }
   revalidatePath("/bookmarks");
   revalidatePath("/saved");
   revalidatePath("/dashboard");
-  return { ok: true, data: { saved, xpAwarded } };
+  return { ok: true, data: { saved } };
 }
 
-export async function updateDailyGoal(goal: number): Promise<ActionResult<{ xpAwarded?: number }>> {
+export async function updateDailyGoal(goal: number): Promise<ActionResult> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
 
   if (!Number.isInteger(goal) || goal < 1 || goal > 10) return { ok: false, message: "Choose a daily goal from 1 to 10." };
   await setDailyGoal(me.id, goal);
-  const reward = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_GOAL, 5, "Daily goal set");
   revalidatePath("/dashboard");
   revalidatePath("/account");
-  return { ok: true, data: { xpAwarded: reward.xpAwarded } };
+  return { ok: true };
 }
 
 /**

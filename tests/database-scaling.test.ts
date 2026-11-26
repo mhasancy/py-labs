@@ -4,7 +4,6 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../script/migrations";
-import { XP } from "@/lib/scoring";
 
 vi.mock("server-only", () => ({}));
 const directory=mkdtempSync(join(tmpdir(),"pylabs-scaling-"));
@@ -20,18 +19,20 @@ beforeAll(async()=>{
 afterAll(()=>{client.closeLocalDb();sqlite.close();rmSync(directory,{recursive:true,force:true});});
 
 describe("database scaling and notification integrity",()=>{
- it("awards a lesson transition exactly once under concurrent views and completions",async()=>{
+ it("records a lesson transition exactly once under concurrent views and completions",async()=>{
   const completions=await Promise.all(Array.from({length:20},async()=>await queries.markLessonViewed(1,"what-is-python",true)));
   expect(completions.filter(Boolean)).toHaveLength(1);
   await Promise.all(Array.from({length:20},async()=>await queries.markLessonViewed(1,"what-is-python")));
-  expect(await queries.xpForUser(1)).toBe(XP.lessonCompleted);
+  // Since 0031 the completion flag pays nothing by itself: the +5 award is a
+  // ledger write in recordLessonProgress (tests/lesson-xp.test.ts).
+  expect(await queries.xpForUser(1)).toBe(0);
   expect((await queries.progressSnapshot(1)).lessons["what-is-python"].completed).toBe(true);
   await expect(queries.markLessonViewed(1,"invented-lesson",true)).rejects.toThrow("Unknown curriculum");
  });
  it("does not grant mastery XP for old forged quizzes or browser practice flags",async()=>{
   sqlite.prepare("INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at) VALUES(1,'final','invented',99999,1,0,'[]',?)").run(Date.now());
   sqlite.prepare("INSERT INTO exercise_attempts(user_id,lesson_id,passed,hints_used,code,created_at,practice_completed) VALUES(1,'what-is-python',1,0,'',?,1)").run(Date.now());
-  expect(await queries.xpForUser(1)).toBe(XP.lessonCompleted);
+  expect(await queries.xpForUser(1)).toBe(0);
   expect((await queries.progressSnapshot(1)).quizzes).toEqual({});
   expect((await queries.leaderboard())[0].exercisesPassed).toBe(0);
  });

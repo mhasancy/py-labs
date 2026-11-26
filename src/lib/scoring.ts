@@ -15,22 +15,6 @@ import type {
 } from "@/db/schema";
 
 /**
- * XP weights. Quiz XP is awarded once per scope/target, on the learner's
- * first completed attempt: +2 per correct answer, -2 per incorrect answer
- * (net floored at zero), plus a +10 perfect bonus. Later attempts earn
- * nothing. Totals are built from the immutable quiz_attempts.xp_earned
- * receipts applied by the migration 0024 trigger, so changing a number here
- * does NOT retroactively rescore history, it only affects new awards.
- */
-export const XP = {
-  lessonCompleted: 10,
-  exercisePassed: 25,
-  quizCorrect: 2,
-  quizIncorrect: 2,
-  perfectQuizBonus: 10,
-} as const;
-
-/**
  * Username rules.
  *
  * The username IS the login ID, so it stays conservative and typed easily:
@@ -296,4 +280,4 @@ export type AuthActionResult = ActionResult<{ redirectTo: string }>;
  * Looser envelope for actions that also carry a message on success (e.g.
  * "Saved. Codes will go to •••••10").
  */
-export type FormResult = { ok: boolean; message?: string; xpAwarded?: number };
+export type FormResult = { ok: boolean; message?: string };

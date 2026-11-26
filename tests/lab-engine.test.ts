@@ -102,11 +102,14 @@ describe("Lab task content checks", () => {
     expect(publicLesson).not.toHaveProperty("labTasks");
     expect(files.get("lesson-secrets.json")).not.toContain("labTasks");
     const body = JSON.parse(files.get("lessons/for-loop.json")!);
-    expect(body.labTasks.map((task: { kind: string }) => task.kind)).toEqual(["write", "trace"]);
+    // P8: every Foundations lesson has one task of each kind, ordered easy to hard with the challenge last.
+    expect(body.labTasks.map((task: { kind: string }) => task.kind)).toEqual(["predict", "write", "complete", "fix", "trace", "refactor", "challenge"]);
     const bundle = JSON.parse(files.get("bundle.json")!);
-    const meta = bundle.modules.flatMap((m: { lessons: { id: string }[] }) => m.lessons).find((l: { id: string }) => l.id === "for-loop");
-    expect(meta.labIndex).toEqual([{ id: "countdown", kind: "write" }, { id: "running-total", kind: "trace" }]);
-    expect(stats.labTasks).toBe(7);
+    const lessons = bundle.modules.flatMap((m: { lessons: { id: string; labIndex?: unknown[] }[] }) => m.lessons);
+    const meta = lessons.find((l: { id: string }) => l.id === "for-loop");
+    expect(meta.labIndex).toContainEqual({ id: "countdown", kind: "write" });
+    expect(meta.labIndex).toContainEqual({ id: "running-total", kind: "trace" });
+    expect(stats.labTasks).toBe(lessons.reduce((sum: number, l: { labIndex?: unknown[] }) => sum + (l.labIndex?.length ?? 0), 0));
     expect(stats.exercises).toBe(stats.lessonExercises + stats.practiceLabs);
 
     const { publicLesson: split, secrets } = splitLesson({ labTasks: [{ id: "r", solution: "s", hints: ["h"], requires: ["x"], forbids: ["y"], trace: { rows: [] }, expectedOutput: "o", prompt: "p" }] });
