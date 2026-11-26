@@ -234,6 +234,23 @@ Built from scratch on 2.0; the earlier `feat/p6-lab-engine` commit (`e3468fb`) i
 - [ ] Found, not in scope: only 7 sample tasks; full Labs (6 to 8 per lesson) are P8 to P10 content work.
 
 
+## R4 Tier 1 pages, from scratch (owner request 2026-11-27)
+
+Owner decisions 2026-11-27: commit the pending X1 to X4 and P8 to P10 work on 2.0 first (`bfdfdb2`, P10 stays open), then one stacked PR per page in this order, each branch on the one before (`feat/r4-NN-<page>`, the first on `2.0`). Checks per page: `pnpm content`, typecheck, lint, docs:validate and the page's own Vitest files only; e2e, visual, a11y and full suites are left to CI. The 2026-11-07 Direction A pages (`feat/r4-home`, PR #37) are not reused. Home uses no GSAP, Lenis or three.js (they would be new dependencies with supply-chain gates): scroll moments are CSS scroll-driven animation and small IntersectionObserver islands over the R2 primitives, all resting under reduced or paused motion.
+
+- [x] 1. Home `/` (`feat/r4-01-home`): Run it sections (hero with the self-solving Lab window, courses in numbers, course path, statement, Lab story, quiz kinds, seasons, ID pitch, close); shared `src/components/run-it/` blocks; visual spec adds signed-in Home.
+- [ ] 2. Course picker `/courses`.
+- [ ] 3. Course `/course/[courseId]`.
+- [ ] 4. Module `/module/[id]`.
+- [ ] 5. Lesson `/lesson/[id]`.
+- [ ] 6. Lab hub `/lab`, lesson Lab `/lab/[lessonId]`, module Lab `/lab/module/[moduleId]`.
+- [ ] 7. Quiz hub `/quizzes`, lesson quiz `/quiz/[lessonId]`.
+- [ ] 8. Exams `/exam/module/[id]`, `/exam/final`, `/exam/placement/[courseId]`.
+- [ ] 9. Leaderboard `/leaderboard`.
+- [ ] 10. Dashboard `/dashboard`.
+- [ ] Each PR: visual spec routes, page smoke/unit tests touched, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run.
+- [ ] Owner or CI: e2e, `pnpm test:visual:update` baselines, a11y, Lighthouse and a look in a browser for every page.
+
 ## Open items after the P4 + R3 redo (owner request 2026-11-24)
 
 - [x] Embedding e2e: the test page inherited the app's CSP (`frame-src` allows only the runner and Turnstile). The host page is now served by the test on the app origin; a real bug found on the way is fixed (`document.cookie` throws in a sandboxed frame and unmounted the app).

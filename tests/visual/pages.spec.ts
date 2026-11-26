@@ -24,8 +24,9 @@ const PUBLIC = [
   "/privacy", "/terms", "/certificate/verify", "/no-such-page",
 ];
 
+// "/" again: signed in, Home shows the today layer instead of the ID pitch (R4).
 const LEARNER = [
-  "/dashboard", "/account", "/achievements", "/xp", "/notes", "/files", "/bookmarks",
+  "/", "/dashboard", "/account", "/achievements", "/xp", "/notes", "/files", "/bookmarks",
   "/saved", "/review", "/flashcards", "/notifications",
 ];
 
@@ -43,8 +44,8 @@ async function firstLink(page: Page, index: string, pattern: RegExp): Promise<st
   return href;
 }
 
-function snapshotName(theme: string, path: string): string {
-  return `${theme}${path === "/" ? "-home" : path.replace(/[^a-z0-9]+/gi, "-").replace(/-$/, "")}.png`;
+function snapshotName(theme: string, path: string, kind = ""): string {
+  return `${theme}${kind}${path === "/" ? "-home" : path.replace(/[^a-z0-9]+/gi, "-").replace(/-$/, "")}.png`;
 }
 
 test.beforeEach(async ({ page }) => {
@@ -66,7 +67,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.pauseAt(now + 1_000);
 });
 
-async function capture(page: Page, baseURL: string, theme: string, path: string, cookies: Cookie[] = []) {
+async function capture(page: Page, baseURL: string, theme: string, path: string, cookies: Cookie[] = [], kind = "") {
   await page.context().addCookies([...cookies, { name: "MahadiLabs_theme", value: theme, url: baseURL }]);
   // Not "networkidle": some pages hold a request open and never reach it.
   // toHaveScreenshot already waits until two consecutive captures match.
@@ -76,7 +77,7 @@ async function capture(page: Page, baseURL: string, theme: string, path: string,
   // resolved every Suspense boundary (its "B:" placeholders are gone), or a
   // capture can match itself mid-stream.
   await page.waitForFunction(() => !document.querySelector('template[id^="B:"]'), undefined, { timeout: 30_000 });
-  await expect(page).toHaveScreenshot(snapshotName(theme, path), {
+  await expect(page).toHaveScreenshot(snapshotName(theme, path, kind), {
     fullPage: true,
     // The footer's "PyLabs" word rasterises differently on phone pages that
     // resize while loading (admin reports, dashboard).
@@ -135,7 +136,8 @@ test.describe("signed-in learner", () => {
 
   for (const theme of THEMES) {
     for (const path of LEARNER) {
-      test(`${theme} ${path}`, async ({ page, baseURL }) => capture(page, baseURL!, theme, path, cookies));
+      test(`${theme} ${path}`, async ({ page, baseURL }) =>
+        capture(page, baseURL!, theme, path, cookies, path === "/" ? "-learner" : ""));
     }
   }
 });

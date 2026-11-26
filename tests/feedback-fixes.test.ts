@@ -144,13 +144,14 @@ describe("feedback fixes regression test suite", () => {
     expect(css).toContain("color: var(--syn-line-number);");
     expect(css).toContain("--syn-comment: #7c7f93;");
 
-    const terminalFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/terminal-typing.tsx"),
+    const codeWindowFile = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/run-it/code-window.tsx"),
       "utf-8",
     );
-    // Terminal tokens use theme palette classes.
-    expect(terminalFile).toContain("text-syn-comment italic");
-    expect(terminalFile).toContain("text-syn-string");
+    // The Home code window colours code with the editor's token classes
+    // (the R4 replacement for the retired Home terminal).
+    expect(codeWindowFile).toContain("cm-s-PyLabs");
+    expect(codeWindowFile).toContain("text-syn-fg");
 
     const accountFile = fs.readFileSync(
       path.resolve(__dirname, "../src/app/account/page.tsx"),

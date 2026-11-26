@@ -1,0 +1,6 @@
+/**
+ * Run it page blocks shared by the R4 Tier 1 pages (docs/DESIGN_SYSTEM.md,
+ * R4 page blocks). Server components; client demos live beside their page.
+ */
+export { CodeWindow, type CodeLine } from "./code-window";
+export { Eyebrow, SectionHead } from "./section-head";

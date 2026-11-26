@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-27: R4 Tier 1 pages, rebuilt from scratch
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch 2.0, one stacked PR per page (`feat/r4-01-home` first). Before it, the pending X1 to X4 and P8 to P10 work was committed on 2.0 as `bfdfdb2` at the owner's request.
+- **Goal:** The owner asked to reimplement R4 (REDESIGN_PLAN section 7) from scratch in the Run it direction: Home, courses, course, module, lesson, Lab, quiz, exams, leaderboard, dashboard, one PR each. The 2026-11-07 Direction A Home (PR #37) is not reused.
+- **Files changed:** Home: `src/app/page.tsx` (rewritten), new `src/components/run-it/` (`CodeWindow`, `SectionHead`, `Eyebrow`) and `src/components/home/` (`HeroLab`, `LabStory`, `OrderLinesDemo`, `FixItDemo`); `src/app/globals.css` (code window, digit roll, five scroll-driven effects; the Home-only orbs, hero aura and terminal window styles removed); `src/components/glyph-field.tsx` (rests under "Pause motion" too); removed `terminal-typing.tsx` and `typewriter-heading.tsx`; `tests/home-page.test.tsx` (new), `tests/feedback-fixes.test.ts` (terminal check moved to the code window), `tests/visual/pages.spec.ts` (signed-in Home); DESIGN_SYSTEM (Effects catalog, R4 page blocks), BRANCH_2_0_TASKS.
+- **Rationale:** No GSAP, Lenis or three.js: each is a new dependency with supply-chain gates, and REDESIGN_PLAN recommends no smooth scroll. CSS scroll-driven animation gives the scroll moments with zero JavaScript and a free rest state; the two story demos are small IntersectionObserver islands reusing `CheckDraw` and `Counter`. Home shows the real XP table and no sample leaderboard rows, so nothing on the page is invented. Existing e2e contracts (Start module 1, Open playground, `#why-sign-up`, `button-up-next`, `button-create-id`) are kept.
+- **Risks:** Nothing was looked at in a browser; spacing, the sticky Lab story and scroll ranges need an eye check at phone and desktop widths. Firefox has no `animation-timeline` and shows the end state. `CheckDraw` pulls Motion's features chunk (about 29 KB gzip) onto Home; the Home island weight is unmeasured. Visual baselines need re-recording.
+- **Rollback:** Close the page's PR, or `git revert` its merge commit; each page is one PR and later pages stack on earlier ones, so revert from the newest page backwards.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-11-27 R4 addendum](TESTING_EVIDENCE.md#addendum-2026-11-27-r4-tier-1-pages-from-scratch-on-branch-20).
+
 ## 2026-11-27: P10 Python in Depth content, built from scratch
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch 2.0 (uncommitted, on top of the uncommitted P7, X1 to X4, P8 and P9 work). Two sessions: the first (2026-11-26) wrote the plan entry and 14 lessons; the second (2026-11-27) finished encodings-binary, data-pipeline and the three projects, the validators, tests and docs.

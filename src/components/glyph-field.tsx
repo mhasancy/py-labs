@@ -10,6 +10,7 @@
  */
 
 import { useEffect, useRef } from "react";
+import { motionPaused } from "@/components/motion/preferences";
 
 const GLYPHS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const CELL_W = 10;
@@ -171,7 +172,8 @@ export function GlyphField({ className = "" }: { className?: string }) {
     const parent = canvas?.parentElement;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !parent || !ctx) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Reduced or paused motion (the footer's "Pause motion") draws the field once.
+    const still = motionPaused();
 
     let cols = 0;
     let rows = 0;

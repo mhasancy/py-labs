@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-27 R4 Tier 1 pages from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26. The owner allowed only cheap checks per page (`pnpm content`, typecheck, lint, docs:validate and each page's own Vitest files); e2e, visual, a11y, full suites and builds are left to CI. One stacked PR per page; each row names the PR's branch.
+
+| Branch | Command | Result |
+|---|---|---|
+| `feat/r4-01-home` | `pnpm typecheck` | No errors. |
+| `feat/r4-01-home` | `pnpm lint --max-warnings=0` | Exit 0. |
+| `feat/r4-01-home` | `pnpm docs:validate` | Valid. |
+| `feat/r4-01-home` | `pnpm test tests/home-page.test.tsx tests/glyph-field.test.tsx tests/theme-tokens.test.ts tests/feedback-fixes.test.ts` | 32 passed, 1 failed: `feedback-fixes` "verifies exam answer defense protects answers when not signed in" fails the same way on the base commit `bfdfdb2` with this branch's changes stashed (it looks for `{mode === "exam" && !signedIn ?` in the quiz component, which the P7 work rewrote). Not caused by R4. |
+
+Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, `pnpm build`, `pnpm analyze:bundle` (Home island weight), `pnpm test:a11y`, e2e (`public.spec.ts`, `accounts.spec.ts`, `signup-benefits.spec.ts` cover Home), `pnpm test:visual:update` (signed-in Home added to the spec). No page was looked at in a browser.
+
 ## Addendum, 2026-11-27 P10 Python in Depth content from scratch on branch 2.0
 
 Scope: local only, Windows, Node 26, CPython 3.14.7 (not the 3.12 target; Pyodide 3.12 in the browser was not exercised). The owner does not want local test runs, so only the cheap checks below ran. Content was authored through a scratch builder that ran every example, Lab task and quiz program and filled their outputs; the repository validators below then re-checked the written files.
