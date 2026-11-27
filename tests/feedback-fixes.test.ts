@@ -37,13 +37,15 @@ describe("feedback fixes regression test suite", () => {
   });
 
   it("verifies exam answer defense protects answers when not signed in (#27, #28, item 3)", () => {
-    const quizFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/quiz.tsx"),
+    // Since R4 the assessment runner renders no question at all for a guest:
+    // the exam is replaced by a sign-in card, so no answer or explanation can leak.
+    const runner = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/quiz-runner.tsx"),
       "utf-8",
     );
-    expect(quizFile).toContain('{mode === "exam" && !signedIn ?');
-    expect(quizFile).toContain("Exam answers and explanations are protected");
-    expect(quizFile).toContain("Sign in to view answers");
+    expect(runner).toContain("if (!signedIn) {");
+    expect(runner).toContain('data-testid="quiz-locked"');
+    expect(runner).toContain('Sign in to start {mode === "exam" ? "exam" : "quiz"}');
   });
 
   it("verifies exercise solution defense prompts sign-in when not logged in (#item 3)", () => {

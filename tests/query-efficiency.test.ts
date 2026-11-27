@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, it, expect, beforeAll, vi } from "vite-plus/test";
 import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../script/migrations";
+import { completeLesson } from "./helpers/xp";
 
 process.env.PYLABS_DB = join(
   mkdtempSync(join(tmpdir(), "pylabs-efficiency-")),
@@ -33,20 +34,11 @@ beforeAll(async () => {
   insertUser.run(learnerC.id, learnerC.email, "charlie", learnerC.name, now);
 
   // Alice completes 2 lessons
-  sqlite
-    .prepare(
-      `INSERT INTO lesson_progress (user_id, lesson_id, module_id, completed, viewed_at, completed_at)
-       VALUES (?, ?, 'm1', 1, ?, ?), (?, ?, 'm1', 1, ?, ?)`,
-    )
-    .run(learnerA.id, "m1-l1", now, now, learnerA.id, "m1-l2", now, now);
+  completeLesson(sqlite, learnerA.id, "m1-l1", { moduleId: "m1", at: now });
+  completeLesson(sqlite, learnerA.id, "m1-l2", { moduleId: "m1", at: now });
 
   // Bob completes 1 lesson
-  sqlite
-    .prepare(
-      `INSERT INTO lesson_progress (user_id, lesson_id, module_id, completed, viewed_at, completed_at)
-       VALUES (?, ?, 'm1', 1, ?, ?)`,
-    )
-    .run(learnerB.id, "m1-l1", now, now);
+  completeLesson(sqlite, learnerB.id, "m1-l1", { moduleId: "m1", at: now });
 
   // Charlie has 0 progress
 
@@ -84,16 +76,12 @@ describe("Query Efficiency and Optimization", () => {
     const firstCall = await queries.leaderboard(10);
     expect(firstCall.length).toBe(2);
 
-    // Add another lesson for Bob directly in the database
+    // Add two more lessons for Bob directly in the database
     const now = Date.now();
-    sqlite
-      .prepare(
-        `INSERT INTO lesson_progress (user_id, lesson_id, module_id, completed, viewed_at, completed_at)
-         VALUES (?, 'm1-l2', 'm1', 1, ?, ?), (?, 'm1-l3', 'm1', 1, ?, ?)`,
-      )
-      .run(learnerB.id, now, now, learnerB.id, now, now);
+    completeLesson(sqlite, learnerB.id, "m1-l2", { moduleId: "m1", at: now });
+    completeLesson(sqlite, learnerB.id, "m1-l3", { moduleId: "m1", at: now });
 
-    // Database triggers maintain the shared summary across Worker isolates.
+    // The ledger trigger maintains the shared summary across Worker isolates.
     const secondCall = await queries.leaderboard(10);
     expect(secondCall[0].userId).toBe(learnerB.id);
     expect(secondCall).not.toEqual(firstCall);

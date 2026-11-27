@@ -69,7 +69,7 @@ describe("navigation-only learning refresh", () => {
     expect(refresh).toHaveBeenCalledOnce();
   });
 
-  it.each(["/files", "/playground", "/admin", "/lab-extra", "/practice", "/practice/basics", "/lab/basics", "/lesson/a/b", "/lesson/id?secret=value", "/lesson/" + "a".repeat(101)])(
+  it.each(["/files", "/playground", "/admin", "/lab-extra", "/practice", "/practice/basics", "/lab/basics/extra", "/lesson/a/b", "/lesson/id?secret=value", "/lesson/" + "a".repeat(101)])(
     "never refreshes unrelated or unbounded route %s", (path) => {
       const visit = learning.createLearningNavigationRefresh();
       const refresh = vi.fn();

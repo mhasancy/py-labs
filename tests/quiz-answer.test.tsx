@@ -39,7 +39,7 @@ describe("answer controls", () => {
     const html = input(ofKind("fill-blank"), { text: "4" });
     expect(html).toContain("Your answer for the blank");
     expect(html).toContain('data-testid="input-blank"');
-    expect(html).toContain('spellcheck="false"');
+    expect(html.toLowerCase()).toContain('spellcheck="false"');
     expect(html).toContain('value="4"');
   });
 

@@ -29,9 +29,14 @@ describe("lesson content sanitization", () => {
     expect(bundle).not.toContain("<embed");
   });
 
-  it("keeps the authored diagram styling the sanitizer must preserve", () => {
-    expect(bundle).toContain("stop-opacity");
-    expect(bundle).toContain("stroke-dasharray");
+  it("keeps the authored diagram styling the sanitizer must preserve", async () => {
+    // The 2.0 lessons author no gradient diagrams today, so check the allowlist
+    // itself instead of searching the bundle for a sample.
+    const { sanitize } = await import("../script/content/html.mjs");
+    const svg = sanitize('<svg viewBox="0 0 10 10"><defs><linearGradient id="g"><stop offset="0" stop-color="red" stop-opacity="0.5"/></linearGradient></defs>'
+      + '<line x1="0" y1="0" x2="10" y2="10" stroke="red" stroke-dasharray="2 2"/></svg>');
+    expect(svg).toContain('stop-opacity="0.5"');
+    expect(svg).toContain('stroke-dasharray="2 2"');
   });
 
   it("sanitizes at a single build-time choke point without import side effects", () => {
