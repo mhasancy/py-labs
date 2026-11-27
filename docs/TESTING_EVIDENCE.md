@@ -8,8 +8,10 @@ Scope: local only, Windows, Node 26. This session built the R7 browser passes; p
 |---|---|---|
 | `feat/r7-01-a11y` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r7-01-a11y` | Em dash and `Sparkles` scan of the touched files | None. |
+| `feat/r7-02-keyboard` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r7-02-keyboard` | `pnpm vitest run tests/shell.test.tsx` | 36 passed (after Sign out became a menu item and the drawer's Escape returns focus). |
 
-Not run (owner or CI), so R7 has no browser result yet: `pnpm test:a11y` (now with the axe scan of every inventory route, both themes, desktop and phone).
+Not run (owner or CI), so R7 has no browser result yet: `pnpm test:a11y` (now with the axe scan of every inventory route, both themes, desktop and phone), `pnpm test:keyboard`.
 
 ## Addendum, 2026-11-27 R6 Tier 3 pages from scratch on branch 2.0
 
