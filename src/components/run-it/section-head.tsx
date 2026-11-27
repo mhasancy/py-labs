@@ -22,6 +22,7 @@ export function SectionHead({
   lede,
   action,
   as: Heading = "h2",
+  size = "lg",
   className,
 }: {
   id: string;
@@ -30,13 +31,21 @@ export function SectionHead({
   lede?: ReactNode;
   action?: ReactNode;
   as?: "h1" | "h2" | "h3";
+  /** `md` for sections inside a reading column (reference entries, cheat sheets). */
+  size?: "md" | "lg";
   className?: string;
 }) {
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-4", className)}>
-      <div className="max-w-2xl space-y-3">
+      <div className={cn("max-w-2xl", size === "md" ? "space-y-2" : "space-y-3")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <Heading id={id} className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
+        <Heading
+          id={id}
+          className={cn(
+            "font-bold leading-snug tracking-tight",
+            size === "md" ? "text-2xl" : "text-3xl sm:text-4xl",
+          )}
+        >
           {title}
         </Heading>
         {lede ? <p className="text-base leading-relaxed text-muted-foreground">{lede}</p> : null}

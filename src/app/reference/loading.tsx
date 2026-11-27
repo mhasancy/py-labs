@@ -1,41 +1,31 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeroSkeleton } from "@/components/run-it";
 
 export default function ReferenceLoading() {
   return (
     <div
-      className="mx-auto max-w-5xl space-y-8"
+      className="mx-auto max-w-6xl space-y-12"
       role="status"
       aria-label="Loading reference library"
       aria-live="polite"
     >
-      {/* PageHeader Skeleton */}
-      <div className="space-y-2">
-        <Skeleton className="h-4 w-40 rounded-full" />
-        <Skeleton className="h-9 w-72" />
-        <Skeleton className="h-4 w-full max-w-xl" />
-      </div>
+      <PageHeroSkeleton panel />
 
-      {/* Search bar */}
-      <Skeleton className="h-12 w-full rounded-xl" />
-
-      {/* Letter groups */}
+      {/* Groups */}
       <div className="space-y-6">
-        {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="space-y-2">
-            <Skeleton className="h-6 w-10" />
-            <div className="grid gap-2 sm:grid-cols-2">
-              {Array.from({ length: 4 }, (_, j) => (
-                <div
-                  key={j}
-                  className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2.5"
-                >
-                  <Skeleton className="h-4 w-32" />
-                  <Skeleton className="h-4 w-4 rounded-full" />
-                </div>
-              ))}
+        <Skeleton className="h-9 w-64" />
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="space-y-3 rounded-xl border border-border bg-card p-5">
+              <div className="flex items-start justify-between gap-3">
+                <Skeleton className="h-5 w-32" />
+                <Skeleton className="h-5 w-8 rounded-full" />
+              </div>
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-4/5" />
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
       <span className="sr-only">Loading reference library…</span>
