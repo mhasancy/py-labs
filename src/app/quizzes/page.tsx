@@ -13,6 +13,8 @@ import { ButtonLink, Badge, EmptyState } from "@/components/ui";
 import { Eyebrow } from "@/components/run-it";
 import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS, exerciseIdsForModule, type LessonMeta } from "@/content";
 import { courseCatalog } from "@/lib/course-catalog";
+import { finalTargetId } from "@/lib/courses";
+import { certificateHref, finalExamHref } from "@/lib/course-url";
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
 import { isQuizKind, QUIZ_KIND_INFO, QUIZ_KINDS, type QuizKind } from "@/lib/quiz-kinds";
@@ -41,14 +43,19 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
   const lessonQuizzesTaken = Object.keys(progress.quizzes).filter((key) =>
     key.startsWith("lesson:"),
   ).length;
-  const finalBest = progress.quizzes["final:all"];
-  const isFinalExamLocked = Boolean(user) && MODULES.some((m) => {
-    const incLessons = m.lessons.some((l) => !progress.lessons[l.id]?.completed);
-    const incQuizzes = m.lessons.some((l) => !progress.quizzes["lesson:" + l.id]);
-    const incExercises = exerciseIdsForModule(m).some((id) => !progress.exercises[id]?.passed);
-    const incExam = !progress.quizzes["module:" + m.id];
-    return incLessons || incQuizzes || incExercises || incExam;
-  });
+  // One final per released course; its gates cover only that course's modules (display only, beginQuiz re-checks).
+  const finals = courseCatalog(progress)
+    .filter((summary) => summary.availability === "open")
+    .map(({ course, modules }) => ({
+      course,
+      best: progress.quizzes[`final:${finalTargetId(course)}`],
+      locked: Boolean(user) && modules.some((m) =>
+        m.lessons.some((l) => !progress.lessons[l.id]?.completed) ||
+        m.lessons.some((l) => !progress.quizzes["lesson:" + l.id]) ||
+        exerciseIdsForModule(m).some((id) => !progress.exercises[id]?.passed) ||
+        !progress.quizzes["module:" + m.id]),
+    }));
+  const finalBest = finals.map((final) => final.best).find(Boolean);
 
   const moduleExamLocked = (courseModule: (typeof MODULES)[number]) =>
     Boolean(user) &&
@@ -75,7 +82,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
             Quizzes &amp; Examinations
           </h1>
           <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
-            {`${STATS.questions} questions across ${STATS.lessons} lesson quizzes, ${STATS.modules} module exams, and one final exam. Lesson quizzes show explanations as you go; exams wait until you finish.`}
+            {`${STATS.questions} questions across ${STATS.lessons} lesson quizzes, ${STATS.modules} module exams, and one final exam per course. Lesson quizzes show explanations as you go; exams wait until you finish.`}
           </p>
           <ul className="flex flex-wrap gap-1.5" aria-label="Question kinds">
             {QUIZ_KINDS.map((value) => (
@@ -103,34 +110,36 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
         </dl>
       </section>
 
-      <section aria-labelledby="final-exam-title" className="flex flex-col gap-5 rounded-2xl bg-primary p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <div className="space-y-2">
-          <p className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-wider">
-            <GraduationCap size={16} aria-hidden="true" /> Whole course
-          </p>
-          <h2 id="final-exam-title" className="text-2xl font-bold tracking-tight">
-            Final exam
-          </h2>
-          <p className="max-w-2xl text-sm leading-relaxed">
-            {FINAL_EXAM_SIZE} questions drawn from the complete course. Answers stay hidden until the end.
-            {!user ? " Sign-in required." : isFinalExamLocked ? " Prerequisites remaining." : ""}
-            {finalBest ? ` Best ${finalBest.best}/${finalBest.total}.` : ""}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
-          <ButtonLink href="/certificate" variant="outline" className="press rounded-full border-primary-foreground bg-primary text-primary-foreground hover:bg-primary" data-testid="button-view-certificate">
-            <Award size={15} aria-hidden="true" /> Certificate
-          </ButtonLink>
-          <ButtonLink
-            href={!user ? "/signin?next=/exam/final" : "/exam/final"}
-            data-testid="button-final-exam"
-            className="press rounded-full bg-background text-foreground hover:bg-background"
-          >
-            {!user || isFinalExamLocked ? <Lock size={14} aria-hidden="true" /> : null}
-            {!user ? "Sign in to take exam" : isFinalExamLocked ? "View final exam status" : "Start final exam"}
-          </ButtonLink>
-        </div>
-      </section>
+      {finals.map(({ course, best, locked: finalLocked }) => (
+        <section key={course.id} aria-labelledby={`final-exam-title-${course.id}`} className="flex flex-col gap-5 rounded-2xl bg-primary p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8" data-testid={`final-exam-${course.id}`}>
+          <div className="space-y-2">
+            <p className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-wider">
+              <GraduationCap size={16} aria-hidden="true" /> {course.name}
+            </p>
+            <h2 id={`final-exam-title-${course.id}`} className="text-2xl font-bold tracking-tight">
+              Final exam
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed">
+              {FINAL_EXAM_SIZE} questions drawn from every module of {course.name}. Answers stay hidden until the end.
+              {!user ? " Sign-in required." : finalLocked ? " Prerequisites remaining." : ""}
+              {best ? ` Best ${best.best}/${best.total}.` : ""}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
+            <ButtonLink href={certificateHref(course.id)} variant="outline" className="press rounded-full border-primary-foreground bg-primary text-primary-foreground hover:bg-primary" data-testid="button-view-certificate">
+              <Award size={15} aria-hidden="true" /> Certificate
+            </ButtonLink>
+            <ButtonLink
+              href={!user ? `/signin?next=${encodeURIComponent(finalExamHref(course.id))}` : finalExamHref(course.id)}
+              data-testid="button-final-exam"
+              className="press rounded-full bg-background text-foreground hover:bg-background"
+            >
+              {!user || finalLocked ? <Lock size={14} aria-hidden="true" /> : null}
+              {!user ? "Sign in to take exam" : finalLocked ? "View final exam status" : "Start final exam"}
+            </ButtonLink>
+          </div>
+        </section>
+      ))}
 
       <section aria-labelledby="module-exams-title" className="space-y-5">
         <div className="space-y-1">

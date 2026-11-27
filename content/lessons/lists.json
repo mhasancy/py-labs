@@ -16,8 +16,8 @@
     "tests": "assert globals().get(\"numbers\") == [1, 2, 3, 4], \"Append 2 and sort numbers so it becomes [1, 2, 3, 4].\"\nassert OUTPUT.strip() == \"[1, 2, 3, 4]\", \"Print the sorted list after updating it.\"\n"
   },
   "lesson_id": "lists",
-  "module_id": "data-structures",
-  "module": "data-structures",
+  "module_id": "sequences",
+  "module": "sequences",
   "readingTime": 8,
   "enriched_content": {
     "title": "Python Lists: Creation, Indexing, Slicing, and Methods",

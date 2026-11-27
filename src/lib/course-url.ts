@@ -23,6 +23,16 @@ export function placementHref(courseId: string): string {
   return `/exam/placement/${courseId}`;
 }
 
+/** A course's final exam; 80% or more earns the course certificate. */
+export function finalExamHref(courseId: string): string {
+  return `/exam/final/${courseId}`;
+}
+
+/** A course's certificate page (the checks, or the certificate once issued). */
+export function certificateHref(courseId: string): string {
+  return `/certificate/${courseId}`;
+}
+
 /** A module's capstone Lab (formerly `/practice/<moduleId>`). */
 export function labModuleHref(moduleId: string): string {
   return `${LAB_PATH}/module/${moduleId}`;

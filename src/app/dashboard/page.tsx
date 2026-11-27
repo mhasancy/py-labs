@@ -19,7 +19,10 @@ import {
 import Link from "next/link";
 import { Badge, ButtonLink, Progress } from "@/components/ui";
 import { Eyebrow } from "@/components/run-it";
-import { LESSONS, MODULES, STATS, getLesson, getModule } from "@/content";
+import { MODULES, STATS, courseModules, getLesson, getModule } from "@/content";
+import { currentCourse, finalAttemptHref, finalAttemptLabel } from "@/lib/course-catalog";
+import { finalTargetId } from "@/lib/courses";
+import { certificateHref, finalExamHref } from "@/lib/course-url";
 import { DailyGoalForm } from "@/components/daily-goal-form";
 import {
   dailyGoalProgress,
@@ -42,7 +45,7 @@ export const metadata: Metadata = {
 const percent = (part: number, total: number) =>
   total ? Math.round((part / total) * 100) : 0;
 function targetLabel(scope: string, targetId: string) {
-  if (scope === "final") return "Final exam";
+  if (scope === "final") return finalAttemptLabel(targetId);
   return scope === "module"
     ? (getModule(targetId)?.title ?? targetId)
     : (getLesson(targetId)?.title ?? targetId);
@@ -75,7 +78,10 @@ export default async function DashboardPage() {
     { score: 0, total: 0 },
   );
   const quizAccuracy = percent(quizTotals.score, quizTotals.total);
-  const nextLesson = LESSONS.find(
+  // The course in progress: its next lesson, final exam and certificate.
+  const course = currentCourse(progress);
+  const courseLessons = courseModules(course.id).flatMap((courseModule) => courseModule.lessons);
+  const nextLesson = courseLessons.find(
     (lesson) => !progress.lessons[lesson.id]?.completed,
   );
   const weakAreas = Object.entries(progress.quizzes)
@@ -92,7 +98,7 @@ export default async function DashboardPage() {
     .sort((a, b) => a.accuracy - b.accuracy || a.best - b.best)
     .slice(0, 3);
 
-  const finalExam = progress.quizzes["final:all"];
+  const finalExam = progress.quizzes[`final:${finalTargetId(course)}`];
   const finalPassed = Boolean(finalExam && finalExam.best / finalExam.total >= FINAL_PASS_RATIO);
 
   const stats = [
@@ -107,7 +113,7 @@ export default async function DashboardPage() {
     { label: "Practice completed", value: `${passedExercises}/${STATS.exercises}` },
     { label: "Quiz accuracy", value: `${quizAccuracy}%`, hint: "Best score for each quiz" },
   ];
-  const certificateReady = finalPassed && completedLessons === STATS.lessons;
+  const certificateReady = finalPassed && !nextLesson;
 
   return (
     <div className="mx-auto max-w-6xl space-y-10">
@@ -153,9 +159,9 @@ export default async function DashboardPage() {
                 <Award size={28} className="text-highlight-text" aria-hidden="true" />
                 <h2 className="text-xl font-semibold">Course &amp; Exam Complete!</h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Congratulations! You completed all {STATS.lessons} lessons and passed the final exam. Your official certificate is ready.
+                  Congratulations! You completed all {courseLessons.length} lessons of {course.name} and passed its final exam. Your certificate is ready.
                 </p>
-                <ButtonLink href="/certificate" className="press rounded-full" data-testid="button-dashboard-certificate">
+                <ButtonLink href={certificateHref(course.id)} className="press rounded-full" data-testid="button-dashboard-certificate">
                   View Certificate <Award size={16} aria-hidden="true" />
                 </ButtonLink>
               </>
@@ -164,9 +170,9 @@ export default async function DashboardPage() {
                 <CheckCircle2 size={28} className="text-success-text" aria-hidden="true" />
                 <h2 className="text-xl font-semibold">Course complete</h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  You have completed every lesson. Take the final exam with 80%+ to unlock your official course completion certificate.
+                  You have completed every lesson of {course.name}. Take its final exam with 80%+ to earn the course certificate.
                 </p>
-                <ButtonLink href="/exam/final" className="press rounded-full">
+                <ButtonLink href={finalExamHref(course.id)} className="press rounded-full">
                   Take final exam <Trophy size={16} aria-hidden="true" />
                 </ButtonLink>
               </>
@@ -253,7 +259,7 @@ export default async function DashboardPage() {
                     ? `/quiz/${area.targetId}`
                     : area.scope === "module"
                       ? `/exam/module/${area.targetId}`
-                      : "/exam/final";
+                      : finalAttemptHref(area.targetId);
                 return (
                   <li key={area.key} className="flex items-center gap-3 py-3">
                     <div className="min-w-0 flex-1">

@@ -16,8 +16,8 @@
     "tests": "assert OUTPUT.strip() == 'my_report.pdf', 'Output must be my_report.pdf'"
   },
   "lesson_id": "string-methods",
-  "module_id": "data-structures",
-  "module": "data-structures",
+  "module_id": "sequences",
+  "module": "sequences",
   "readingTime": 8,
   "enriched_content": {
     "title": "String Methods & Text Processing: upper(), lower(), split(), join()",

@@ -1,0 +1,13 @@
+{
+  "module": {
+    "id": "robust-code",
+    "course": "python-in-depth-v1",
+    "title": "Robust Code",
+    "blurb": "Describe types, match the shape of data, and fail early and clearly."
+  },
+  "lessons": [
+    "type-annotations",
+    "pattern-matching",
+    "assert-defensive"
+  ]
+}

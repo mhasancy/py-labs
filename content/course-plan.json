@@ -1,5 +1,5 @@
 {
-  "note": "Lessons each new course will hold, read by script/validate-lessons.mjs. Modules still decide which course serves a lesson; moving lessons into these courses is a later step. In a merge the survivor teaches both topics and the absorbed lesson stays where it is until the restructure.",
+  "note": "Lessons each course holds, read by script/content/build.mjs (every module must match its course here) and script/validate-lessons.mjs. In a merge the survivor teaches both topics; the merged-away id is not a lesson any more, but a completion stored under it counts for the survivor (progress and unlocks only, no XP).",
   "courses": {
     "python-foundations-v1": {
       "lessons": [
@@ -24,17 +24,38 @@
         "function-arguments",
         "recursion"
       ],
-      "projects": ["project-guessing-game", "project-tip-calculator", "project-todo-list"],
+      "projects": [
+        "project-guessing-game",
+        "project-tip-calculator",
+        "project-todo-list"
+      ],
       "merges": {
-        "first-program": ["syntax-comments"],
-        "operators": ["operator-precedence"],
-        "lists": ["list-algorithms"],
-        "dictionaries": ["dict-methods"],
-        "sets": ["sets-dicts"],
-        "function-arguments": ["variable-arguments"],
-        "recursion": ["scope-recursion"]
+        "first-program": [
+          "syntax-comments"
+        ],
+        "operators": [
+          "operator-precedence"
+        ],
+        "lists": [
+          "list-algorithms"
+        ],
+        "dictionaries": [
+          "dict-methods"
+        ],
+        "sets": [
+          "sets-dicts"
+        ],
+        "function-arguments": [
+          "variable-arguments"
+        ],
+        "recursion": [
+          "scope-recursion"
+        ]
       },
-      "budget": { "minWords": 1200, "maxWords": 1800 }
+      "budget": {
+        "minWords": 1200,
+        "maxWords": 1800
+      }
     },
     "practical-python-v1": {
       "lessons": [
@@ -55,11 +76,20 @@
         "datetime-dates",
         "random-module"
       ],
-      "projects": ["project-word-stats", "project-expense-tracker", "project-bank-account"],
+      "projects": [
+        "project-word-stats",
+        "project-expense-tracker",
+        "project-bank-account"
+      ],
       "merges": {
-        "datetime-dates": ["datetime-parsing"]
+        "datetime-dates": [
+          "datetime-parsing"
+        ]
       },
-      "budget": { "minWords": 1200, "maxWords": 2000 }
+      "budget": {
+        "minWords": 1200,
+        "maxWords": 2000
+      }
     },
     "python-in-depth-v1": {
       "lessons": [
@@ -79,9 +109,16 @@
         "encodings-binary",
         "data-pipeline"
       ],
-      "projects": ["project-log-analyzer", "project-caesar-cipher", "project-password-generator"],
+      "projects": [
+        "project-log-analyzer",
+        "project-caesar-cipher",
+        "project-password-generator"
+      ],
       "merges": {},
-      "budget": { "minWords": 1200, "maxWords": 2500 }
+      "budget": {
+        "minWords": 1200,
+        "maxWords": 2500
+      }
     }
   }
 }

@@ -16,8 +16,8 @@
     "tests": "assert OUTPUT.strip() == \"[1, 4, 9, 16]\", \"Create and print the list of squares [1, 4, 9, 16].\"\nassert len(LINES) == 1, \"Print the list once on a single line.\"\n"
   },
   "lesson_id": "comprehensions",
-  "module_id": "data-structures",
-  "module": "data-structures",
+  "module_id": "functional-tools",
+  "module": "functional-tools",
   "readingTime": 8,
   "enriched_content": {
     "title": "Comprehensions: Building Lists, Dictionaries and Sets in One Line",

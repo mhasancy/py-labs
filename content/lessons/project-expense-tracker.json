@@ -16,8 +16,8 @@
     "tests": "assert t.total() == 100.0, 'Total should be 100.0.'\nassert OUTPUT.strip() == 'Total spent: $100.00', 'Output must match exactly.'"
   },
   "lesson_id": "project-expense-tracker",
-  "module_id": "projects",
-  "module": "projects",
+  "module_id": "practical-projects",
+  "module": "practical-projects",
   "readingTime": 8,
   "enriched_content": {
     "title": "Project: An Expense Tracker with Classes, Dates and CSV",

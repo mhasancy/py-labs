@@ -16,8 +16,8 @@
     "tests": "assert callable(globals().get('count_up')), \"Define a generator function named count_up.\"\nassert list(count_up()) == [1, 2, 3], \"Have count_up yield 1, then 2, then 3.\"\nassert [line.strip() for line in LINES] == ['1', '2', '3'], \"Loop over count_up() and print each yielded value on its own line.\""
   },
   "lesson_id": "iterators-generators",
-  "module_id": "protocols-advanced",
-  "module": "protocols-advanced",
+  "module_id": "iteration",
+  "module": "iteration",
   "readingTime": 9,
   "enriched_content": {
     "title": "Iterators: Iterables, iter(), next(), StopIteration and Iterator Classes",

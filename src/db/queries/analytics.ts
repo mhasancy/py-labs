@@ -5,7 +5,7 @@ import { getDb, rawAll, rawGet, rawReadAll, rawReadGet } from "@/db/client";
 import { getUserLearningTotals, getPracticeProgress, getCurrentStreak, getDailyGoalCount, getActivityDayCounts, getPlaygroundRunCount } from "@/db/summary-queries";
 import { lessonProgress } from "@/db/schema";
 import type { ProgressSnapshot, LeaderboardRow } from "@/lib/scoring";
-import { getCourse } from "@/content";
+import { LESSON_ALIASES, getCourse } from "@/content";
 import { parseSeasonId } from "@/lib/xp/seasons";
 import { seasonBadgeTier, type SeasonBadgeTier } from "@/lib/xp/badges";
 import { eq } from "drizzle-orm";
@@ -68,6 +68,12 @@ const progressSnapshotCached = cache(
         completed: row.completed === 1,
         viewedAt: row.viewedAt,
       };
+    }
+    // A completion stored under a merged-away lesson counts for the lesson that
+    // absorbed it, for progress and unlocks only (XP stays with the ledger).
+    for (const [merged, survivor] of Object.entries(LESSON_ALIASES)) {
+      const old = lessons[merged];
+      if (old?.completed && !lessons[survivor]?.completed) lessons[survivor] = { completed: true, viewedAt: lessons[survivor]?.viewedAt ?? old.viewedAt };
     }
 
     const exercises: ProgressSnapshot["exercises"] = {};

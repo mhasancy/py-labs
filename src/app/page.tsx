@@ -363,8 +363,8 @@ export default async function HomePage() {
           <ButtonLink href={lessonHref(nextUp.id)} size="lg" className="press rounded-full px-6" data-testid="button-close-start">
             {user && completed > 0 ? "Continue" : "Start lesson one"} <ArrowRight size={16} aria-hidden="true" />
           </ButtonLink>
-          <ButtonLink href="/exam/final" size="lg" variant="outline" className="press rounded-full">
-            Final exam
+          <ButtonLink href={COURSES_PATH} size="lg" variant="outline" className="press rounded-full">
+            All courses
           </ButtonLink>
         </div>
       </section>

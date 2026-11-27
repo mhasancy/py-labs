@@ -16,8 +16,8 @@
     "tests": "assert issubclass(AgeRestrictionError, Exception), 'Must inherit from Exception.'\nassert OUTPUT.strip() == 'Caught: Must be at least 18', 'Output must match exactly.'"
   },
   "lesson_id": "custom-exceptions",
-  "module_id": "next-steps",
-  "module": "next-steps",
+  "module_id": "errors",
+  "module": "errors",
   "readingTime": 8,
   "enriched_content": {
     "title": "Custom Exceptions: raise, Exception Subclasses, Families and raise from",

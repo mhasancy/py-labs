@@ -1,6 +1,6 @@
-import { COURSES, LEGACY_COURSE, courseModules, getCourse } from "@/content";
+import { COURSES, FIRST_COURSE, courseModules, getCourse } from "@/content";
 import type { Course, Module } from "@/content";
-import { courseHref } from "@/lib/course-url";
+import { courseHref, finalExamHref, placementHref } from "@/lib/course-url";
 import type { ProgressSnapshot } from "@/lib/scoring";
 
 /**
@@ -26,10 +26,10 @@ export type CourseSummary = {
 };
 
 /**
- * Where `/course` lands (owner decision 2026-11-07: the live legacy course).
+ * Where `/course` lands: the first course (Python Foundations).
  * `next.config.ts` holds the same path as a literal; a test keeps them equal.
  */
-export const DEFAULT_COURSE_PATH = courseHref(LEGACY_COURSE.id);
+export const DEFAULT_COURSE_PATH = courseHref(FIRST_COURSE.id);
 
 export function summarizeCourse(course: Course, progress: ProgressSnapshot): CourseSummary {
   const modules = courseModules(course.id);
@@ -47,7 +47,7 @@ export function summarizeCourse(course: Course, progress: ProgressSnapshot): Cou
   };
 }
 
-/** Every course in catalog order: the live course first, then the announced ones. */
+/** Every course in catalog order, Foundations first. */
 export function courseCatalog(progress: ProgressSnapshot): CourseSummary[] {
   return COURSES.map((course) => summarizeCourse(course, progress));
 }
@@ -58,9 +58,34 @@ export function releasedCourse(courseId: string): Course | undefined {
   return course?.released ? course : undefined;
 }
 
+/**
+ * The course a learner is working on: the first released course with a lesson
+ * still to do, else the last released course. Display only (dashboard, Home).
+ */
+export function currentCourse(progress: ProgressSnapshot): Course {
+  const released = COURSES.filter((course) => course.released);
+  return (
+    released.find((course) => courseModules(course.id).some((courseModule) => courseModule.lessons.some((lesson) => !progress.lessons[lesson.id]?.completed))) ??
+    released.at(-1) ??
+    FIRST_COURSE
+  );
+}
+
+/** Where a final-scope attempt is retaken: the course final, or the placement exam for a `<course>:placement` target. */
+export function finalAttemptHref(targetId: string): string {
+  return targetId.endsWith(":placement") ? placementHref(targetId.slice(0, -":placement".length)) : finalExamHref(targetId);
+}
+
+/** "Python Foundations final exam" style label for a final-scope target. */
+export function finalAttemptLabel(targetId: string): string {
+  const placement = targetId.endsWith(":placement");
+  const course = getCourse(placement ? targetId.slice(0, -":placement".length) : targetId);
+  return course ? `${course.name} ${placement ? "placement exam" : "final exam"}` : "Final exam";
+}
+
 /** The course that owns a module. Every module names one; the build validates it. */
 export function courseOfModule(courseModule: Module): Course {
-  return getCourse(courseModule.course) ?? LEGACY_COURSE;
+  return getCourse(courseModule.course) ?? FIRST_COURSE;
 }
 
 /** "3 h 20 min" style study time for a course card. */

@@ -1,16 +1,13 @@
 {
   "module": {
-    "id": "stdlib-tools",
-    "course": "python-from-scratch-v1",
-    "title": "Standard Library Power Tools",
-    "blurb": "Solve practical problems using regex patterns, dates and times, randomness, and statistics."
+    "id": "stdlib",
+    "course": "practical-python-v1",
+    "title": "Standard Library Tools",
+    "blurb": "Match text patterns, work with dates and times, and make random choices."
   },
   "lessons": [
     "regex-basics",
-    "regex-advanced",
     "datetime-dates",
-    "datetime-parsing",
-    "random-module",
-    "math-statistics"
+    "random-module"
   ]
 }

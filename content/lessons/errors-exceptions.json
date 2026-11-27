@@ -16,8 +16,8 @@
     "tests": "assert 'not a number' in OUTPUT.lower(), \"Catch the conversion error and print Not a number.\"\nassert OUTPUT.strip(), \"Your except block should print a helpful message.\""
   },
   "lesson_id": "errors-exceptions",
-  "module_id": "next-steps",
-  "module": "next-steps",
+  "module_id": "errors",
+  "module": "errors",
   "readingTime": 9,
   "enriched_content": {
     "title": "Errors and Exceptions: Syntax Errors, Tracebacks and Common Exception Types",

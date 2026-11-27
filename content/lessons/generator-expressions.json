@@ -16,8 +16,8 @@
     "tests": "assert OUTPUT.strip() == 'low disk, timeout', 'Output must match exactly.'"
   },
   "lesson_id": "generator-expressions",
-  "module_id": "functional-python",
-  "module": "functional-python",
+  "module_id": "iteration",
+  "module": "iteration",
   "readingTime": 9,
   "enriched_content": {
     "title": "Generator Expressions: Lazy One-Line Iterators, sum/any/all/next and Pipelines",

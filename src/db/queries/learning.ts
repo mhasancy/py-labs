@@ -5,9 +5,9 @@ import { notes, bookmarks, achievements } from "@/db/schema";
 import type { QuizAttempt } from "@/lib/scoring";
 import { and, eq, desc } from "drizzle-orm";
 import { assessmentReviewStats } from "@/lib/assessment";
-import { ACHIEVEMENTS } from "@/lib/achievements";
+import { ACHIEVEMENTS, bestFinalRatio } from "@/lib/achievements";
 import type { AchievementStats } from "@/lib/achievements";
-import { MODULES } from "@/content";
+import { MODULES, aliasesOf, survivorOf } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { now } from "./shared";
 import { progressSnapshot } from "./analytics";
@@ -87,10 +87,12 @@ export async function recordQuiz(_input: unknown): Promise<QuizAttempt> {
  * finalized a verified quiz for each? Gates module labs (see practice-lock).
  */
 /** Primary read: it gates a lesson quiz, so it never comes from a read replica. */
+/** Whether the lesson counts as completed, including a completion stored under a lesson merged into it. */
 export async function isLessonCompleted(userId: number, lessonId: string): Promise<boolean> {
+  const ids = [lessonId, ...aliasesOf(lessonId)];
   const row = await rawGet<{ completed: number }>(
-    "SELECT completed FROM lesson_progress WHERE user_id = ? AND lesson_id = ?",
-    userId, lessonId,
+    `SELECT 1 AS completed FROM lesson_progress WHERE user_id = ? AND completed = 1 AND lesson_id IN (${ids.map(() => "?").join(",")}) LIMIT 1`,
+    userId, ...ids,
   );
   return row?.completed === 1;
 }
@@ -99,13 +101,20 @@ export async function lessonsAndQuizzesComplete(userId: number, lessonIds: reado
   if (lessonIds.length === 0) return true;
   if (lessonIds.length > 40) throw new RangeError("Too many lessons for one check");
   const marks = lessonIds.map(() => "?").join(",");
-  const row = await rawGet<{ lessons: number; quizzes: number }>(
-    `SELECT
-       (SELECT COUNT(DISTINCT lesson_id) FROM lesson_progress WHERE user_id = ? AND completed = 1 AND lesson_id IN (${marks})) AS lessons,
-       (SELECT COUNT(*) FROM learning_quiz_best WHERE user_id = ? AND scope = 'lesson' AND target_id IN (${marks})) AS quizzes`,
-    userId, ...lessonIds, userId, ...lessonIds,
-  );
-  return row?.lessons === lessonIds.length && row?.quizzes === lessonIds.length;
+  // A completion stored under a merged-away id counts for its survivor.
+  const completionIds = lessonIds.flatMap((id) => [id, ...aliasesOf(id)]);
+  const [completed, quizzes] = await Promise.all([
+    rawAll<{ lesson_id: string }>(
+      `SELECT DISTINCT lesson_id FROM lesson_progress WHERE user_id = ? AND completed = 1 AND lesson_id IN (${completionIds.map(() => "?").join(",")})`,
+      userId, ...completionIds,
+    ),
+    rawGet<{ quizzes: number }>(
+      `SELECT COUNT(*) AS quizzes FROM learning_quiz_best WHERE user_id = ? AND scope = 'lesson' AND target_id IN (${marks})`,
+      userId, ...lessonIds,
+    ),
+  ]);
+  const done = new Set(completed.map((row) => survivorOf(row.lesson_id) ?? row.lesson_id));
+  return lessonIds.every((id) => done.has(id)) && quizzes?.quizzes === lessonIds.length;
 }
 
 export async function getNote(userId: number, lessonId: string): Promise<string> {
@@ -268,12 +277,7 @@ export async function syncAchievements(userId: number): Promise<string[]> {
     perfectQuizzes: quizzes.filter((q) => q.best > 0 && q.best === q.total)
       .length,
     modulesCompleted,
-    finalExamPassed: Boolean(
-      snapshot.quizzes["final:all"] &&
-      snapshot.quizzes["final:all"].best /
-        snapshot.quizzes["final:all"].total >=
-        FINAL_PASS_RATIO,
-    ),
+    finalExamPassed: bestFinalRatio(snapshot.quizzes) >= FINAL_PASS_RATIO,
     streak: snapshot.streak,
     xp: snapshot.xp,
     reviewsCleared: reviews.reviewsCleared,

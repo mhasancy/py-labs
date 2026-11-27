@@ -1,0 +1,13 @@
+{
+  "module": {
+    "id": "depth-projects",
+    "course": "python-in-depth-v1",
+    "title": "In Depth Projects",
+    "blurb": "Build three programs that analyse logs, encrypt text and generate secure passwords."
+  },
+  "lessons": [
+    "project-log-analyzer",
+    "project-caesar-cipher",
+    "project-password-generator"
+  ]
+}
