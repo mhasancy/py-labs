@@ -46,6 +46,14 @@
 
 ## Review tasks
 
+### Implementation on 2.0-review-gpt
+
+- [ ] Finish course finals, certificates, guest checks and protected assessment/Lab access.
+- [ ] Make lesson awards atomic and correct rank and badge semantics.
+- [ ] Wire the curriculum cutover and course-aware pages and progression.
+- [ ] Repair keyboard navigation, verification coverage and release evidence.
+- [ ] Resolve failing checks and verify the integrated candidate before promotion.
+
 - [x] Compare the 22 requested milestones with their approved requirements and branch history.
 - [x] Trace the normal application paths, course data, migrations and verification coverage.
 - [x] Record remaining work in dependency order with owners or roles and acceptance checks.
