@@ -10,6 +10,8 @@ Scope: local only, Windows, Node 26. Cheap checks per page group only (typecheck
 | `feat/r5-01-certificate` | `pnpm test tests/page-smoke.test.tsx -t "R5"`, `pnpm test tests/theme-tokens.test.ts` | 4 passed (four new `/certificate` and verify cases); 6 passed. |
 | `feat/r5-02-achievements` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r5-02-achievements` | `pnpm test tests/page-smoke.test.tsx tests/feedback-fixes.test.ts tests/theme-tokens.test.ts -t "R5\|achievements\|theme\|token\|colour\|color"`, then `tests/theme-tokens.test.ts` | 17 passed (two new `/achievements` cases and the achievements partition check); 6 passed. |
+| `feat/r5-03-account` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r5-03-account` | `pnpm test tests/page-smoke.test.tsx tests/theme-tokens.test.ts -t "account\|theme\|token\|colour\|color\|R5"` | 15 passed (the `/account` case now also checks the stat strip and the recovery card). |
 
 Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, builds, `pnpm test:a11y`, e2e, `pnpm test:visual:update`. No page was looked at in a browser, and the certificate was not printed.
 
