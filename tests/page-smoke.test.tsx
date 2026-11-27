@@ -280,6 +280,32 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/review and /flashcards (R5)", () => {
+    it("sends a guest to sign in and shows a learner the due panel and the box ladder", async () => {
+      const { default: ReviewPage } = await import("@/app/review/page");
+      asGuest();
+      await expect(ReviewPage()).rejects.toThrow("REDIRECT:/signin?next=%2Freview");
+      await asUser(1);
+      const tree = inspect(await ReviewPage());
+      expect(tree.text).toContain("Spaced Memory Review");
+      expect(tree.text).toContain("review-due-panel");
+      expect(tree.text).toContain("review-boxes");
+      expect(find(tree, "stats", "label")).toMatchObject({ label: "Review statistics" });
+    });
+
+    it("gives a guest every module deck without answer keys", async () => {
+      const { default: FlashcardsPage } = await import("@/app/flashcards/page");
+      const { MODULES } = await import("@/content");
+      asGuest();
+      const tree = inspect(await FlashcardsPage());
+      expect(tree.text).toContain("flashcards-keys");
+      const deck = find(tree, "decks", "signedIn") as { decks: { id: string; questions: Record<string, unknown>[] }[]; signedIn: boolean };
+      expect(deck.signedIn).toBe(false);
+      expect(deck.decks.map((item) => item.id)).toEqual(MODULES.map((item) => item.id));
+      for (const question of deck.decks.flatMap((item) => item.questions)) expect(question).not.toHaveProperty("answer");
+    });
+  });
+
   describe("/search (R5)", () => {
     const render = async (q?: string) => {
       const { default: SearchPage } = await import("@/app/search/page");
