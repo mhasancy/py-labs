@@ -203,6 +203,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).toContain("Account & Profile");
       expect(tree.text).toContain("text-account-name");
       expect(tree.text).toContain("button-account-signout");
+      expect(tree.text).toContain("account-stats");
+      expect(tree.text).toContain("Ways Back In");
     });
   });
 
