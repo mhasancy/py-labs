@@ -136,6 +136,7 @@ Then exercise browser and Worker boundaries. Build/test commands sharing `.next`
 ```bash
 pnpm exec playwright install chromium
 pnpm test:a11y
+pnpm test:verification
 pnpm test:runner
 pnpm build:cf
 pnpm verify:bundle
