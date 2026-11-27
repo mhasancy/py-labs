@@ -280,6 +280,34 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/signin, /signup and /forgot (R5)", () => {
+    it("give a guest the form first and its Run it side column", async () => {
+      const { default: SignInPage } = await import("@/app/signin/page");
+      const { default: SignUpPage } = await import("@/app/signup/page");
+      const { default: ForgotPage } = await import("@/app/forgot/page");
+      asGuest();
+      const signin = inspect(await SignInPage({ searchParams: Promise.resolve({ reset: "1" }) }));
+      expect(find(signin, "mode", "action")).toMatchObject({ mode: "signin" });
+      expect(signin.text).toContain("text-reset-done");
+      const signup = inspect(await SignUpPage({ searchParams: Promise.resolve({}) }));
+      expect(find(signup, "mode", "action")).toMatchObject({ mode: "signup" });
+      expect(find(signup, "variant")).toMatchObject({ variant: "aside" });
+      inspect(await ForgotPage());
+    });
+
+    it("send a signed-in learner on, except for a re-authentication", async () => {
+      const { default: SignInPage } = await import("@/app/signin/page");
+      const { default: SignUpPage } = await import("@/app/signup/page");
+      const { default: ForgotPage } = await import("@/app/forgot/page");
+      await asUser(1);
+      await expect(SignInPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/dashboard");
+      await expect(SignUpPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/account");
+      await expect(ForgotPage()).rejects.toThrow("REDIRECT:/account");
+      const again = inspect(await SignInPage({ searchParams: Promise.resolve({ reason: "reauthenticate" }) }));
+      expect(again.text).toContain("Confirm your sign-in again");
+    });
+  });
+
   describe("/bookmarks and /notes (R5)", () => {
     it("send a guest to sign in", async () => {
       const { default: BookmarksPage } = await import("@/app/bookmarks/page");

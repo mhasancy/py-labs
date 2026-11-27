@@ -67,9 +67,9 @@ export function ForgotForm() {
 
   if (!start) {
     return (
-      <Card className="mx-auto w-full max-w-md space-y-5 p-6 sm:p-8">
+      <Card className="mx-auto w-full max-w-md space-y-5 rounded-2xl border-border bg-card p-6 shadow-card sm:p-8">
         <header className="space-y-1.5">
-          <h1 className="text-2xl font-semibold">Recover your ID</h1>
+          <h1 className="text-3xl font-bold leading-snug tracking-tight">Recover your ID</h1>
           <p className="text-sm text-muted-foreground">
             Enter your username first. You will choose from the recovery methods
             that are ready on that ID.
@@ -275,7 +275,7 @@ export function ForgotForm() {
   return (
     <Shell>
       <header className="space-y-1.5">
-        <h1 className="text-2xl font-semibold">Choose how to recover</h1>
+        <h1 className="text-3xl font-bold leading-snug tracking-tight">Choose how to recover</h1>
         <p className="text-sm text-muted-foreground inline-flex items-center gap-1.5">
           <span>Recovery methods ready for</span>
           <UserHandle username={start.username} size="sm" />
@@ -616,7 +616,7 @@ function MethodCard({
 }) {
   return (
     <div
-      className="rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary-border hover:bg-accent"
+      className="rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary-border hover:bg-primary-subtle"
       role="listitem"
     >
       <h2 className="font-semibold">{title}</h2>
@@ -636,9 +636,9 @@ function ResetShell({
   children: React.ReactNode;
 }) {
   return (
-    <Card className="mx-auto w-full max-w-md space-y-5 p-6 sm:p-8">
+    <Card className="mx-auto w-full max-w-md space-y-5 rounded-2xl border-border bg-card p-6 shadow-card sm:p-8">
       <header className="space-y-1.5">
-        <h1 className="text-2xl font-semibold">{title}</h1>
+        <h1 className="text-3xl font-bold leading-snug tracking-tight">{title}</h1>
         <p className="text-sm text-muted-foreground">{lead}</p>
       </header>
       {children}
@@ -648,7 +648,7 @@ function ResetShell({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <Card className="mx-auto w-full max-w-lg space-y-5 p-6 sm:p-8">
+    <Card className="mx-auto w-full max-w-lg space-y-5 rounded-2xl border-border bg-card p-6 shadow-card sm:p-8">
       {children}
     </Card>
   );
