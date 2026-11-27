@@ -828,4 +828,29 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(find(shell, "feedbackCount", "version")).toMatchObject({ version: expect.stringMatching(/^v\d/) });
     });
   });
+
+  describe("R6 admin learner pages", () => {
+    it("opens learners, activity and a learner's detail with a compact Run it hero", async () => {
+      const { default: AdminLearnersPage } = await import("@/app/admin/learners/page");
+      const { default: AdminActivityPage } = await import("@/app/admin/activity/page");
+      const { default: AdminLearnerPage } = await import("@/app/admin/users/[id]/page");
+      await asUser(7);
+      const learners = inspect(await AdminLearnersPage({ searchParams: Promise.resolve({}) }));
+      expect(find(learners, "id", "size", "title")).toMatchObject({ id: "admin-learners-title", size: "compact" });
+      const activity = inspect(await AdminActivityPage());
+      expect(find(activity, "id", "size", "title")).toMatchObject({ id: "admin-activity-title", size: "compact" });
+      expect(activity.text).toContain("audit event feed");
+      const detail = inspect(await AdminLearnerPage({ params: Promise.resolve({ id: "1" }) }));
+      expect(find(detail, "id", "size", "title")).toMatchObject({ id: "admin-user-title", size: "compact" });
+      const strip = find(detail, "stats", "label") as { stats: { label: string }[]; label: string } | undefined;
+      expect(strip?.label).toBe("Learner statistics");
+      expect(strip?.stats).toHaveLength(6);
+    });
+
+    it("still refuses a non-admin learner on the activity page", async () => {
+      const { default: AdminActivityPage } = await import("@/app/admin/activity/page");
+      await asUser(1);
+      expect(inspect(await AdminActivityPage()).text).toContain("You need an admin account");
+    });
+  });
 });
