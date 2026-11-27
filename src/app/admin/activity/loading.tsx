@@ -1,9 +1,10 @@
+import { PageHeroSkeleton } from "@/components/run-it";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminActivityLoading() {
   return (
     <div
-      className="space-y-6"
+      className="space-y-8"
       role="status"
       aria-label="Loading recent activity"
       aria-live="polite"
@@ -15,15 +16,7 @@ export default function AdminActivityLoading() {
         <Skeleton className="h-4 w-28" />
       </div>
 
-      {/* PageHeader */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-2">
-          <Skeleton className="h-3.5 w-20" />
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-4 w-full max-w-lg" />
-        </div>
-        <Skeleton className="h-9 w-32 rounded-lg shrink-0" />
-      </div>
+      <PageHeroSkeleton size="compact" />
 
       {/* Activity Card */}
       <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4">

@@ -1,10 +1,11 @@
+import { PageHeroSkeleton } from "@/components/run-it";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Filter } from "lucide-react";
 
 export default function AdminLearnersLoading() {
   return (
     <div
-      className="space-y-6"
+      className="space-y-8"
       role="status"
       aria-label="Loading learners management"
       aria-live="polite"
@@ -16,15 +17,7 @@ export default function AdminLearnersLoading() {
         <Skeleton className="h-4 w-20" />
       </div>
 
-      {/* PageHeader */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-2">
-          <Skeleton className="h-3.5 w-28 rounded-full" />
-          <Skeleton className="h-9 w-44" />
-          <Skeleton className="h-4 w-full max-w-xl" />
-        </div>
-        <Skeleton className="h-9 w-36 rounded-lg shrink-0" />
-      </div>
+      <PageHeroSkeleton size="compact" />
 
       {/* Learner Directory Table Card */}
       <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4">
@@ -93,7 +86,7 @@ export default function AdminLearnersLoading() {
             </thead>
             <tbody className="divide-y divide-border-subtle">
               {Array.from({ length: 10 }, (_, i) => (
-                <tr key={i} className="hover:bg-accent">
+                <tr key={i} className="hover:bg-muted">
                   <td className="px-3 py-3 text-muted-foreground font-mono">
                     <Skeleton className="h-3.5 w-4" />
                   </td>

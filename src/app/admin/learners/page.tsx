@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
-import { ButtonLink, Card, PageHeader } from "@/components/ui";
+import { ButtonLink, Card } from "@/components/ui";
+import { PageHero } from "@/components/run-it";
 import { AdminLearnersTable } from "@/components/admin-learners-table";
 import { adminUsers } from "@/db/queries/admin";
 import type { AdminUserSortField, AdminUserSortOrder } from "@/db/queries/admin";
@@ -76,19 +77,21 @@ export default async function AdminLearnersPage({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Crumbs
         items={[
           { label: "Admin console", href: "/admin" },
           { label: "Learners" },
         ]}
       />
-      <PageHeader
+      <PageHero
+        id="admin-learners-title"
+        size="compact"
         eyebrow="User Management"
         title="Learners"
-        lead="Search learners, update account access, adjust administrator privileges, and review learner activity."
+        lede="Search learners, update account access, adjust administrator privileges, and review learner activity."
         actions={
-          <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
+          <ButtonLink href="/admin" variant="outline" className="press rounded-full" data-testid="link-admin">
             <ArrowLeft size={16} /> Admin console
           </ButtonLink>
         }

@@ -15,6 +15,10 @@ Scope: local only, Windows, Node 26. Cheap checks per page group only (typecheck
 | `feat/r6-03-admin` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r6-03-admin` | `pnpm vitest run tests/page-smoke.test.tsx -t "admin"`, then `pnpm vitest run tests/skeletons.test.ts tests/theme-tokens.test.ts` | 5 passed (new R6 console case: compact hero and the totals strip; the shell case now checks the sidebar gets the real release); 11 passed. |
 | `feat/r6-03-admin` | Em dash and `Sparkles` scan of the touched files | None. |
+| `feat/r6-04-admin-learners` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r6-04-admin-learners` | `pnpm vitest run tests/page-smoke.test.tsx -t "admin"` | 7 passed (two new R6 cases: learners, activity and learner detail heroes, the six-figure learner strip, the activity refusal kept). |
+| `feat/r6-04-admin-learners` | `pnpm vitest run tests/skeletons.test.ts tests/theme-tokens.test.ts tests/admin-username.test.ts tests/leaderboard-admin.test.ts` | 22 passed, 4 failed, all in `leaderboard-admin.test.ts` ("expected undefined to be defined" on board rows). The same file fails 4 of 5 with the R6-04 changes stashed (base `b8faed3`), so it predates R6; it tests queries, not pages. |
+| `feat/r6-04-admin-learners` | Em dash and `Sparkles` scan of `src/app/admin` and the smoke test | None. |
 
 Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, builds, `pnpm test:a11y`, e2e, `pnpm test:visual:update`. No page was looked at in a browser.
 

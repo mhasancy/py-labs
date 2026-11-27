@@ -23,10 +23,9 @@ import {
   Badge,
   ButtonLink,
   Card,
-  PageHeader,
   Progress,
-  Stat,
 } from "@/components/ui";
+import { PageHero, StatStrip } from "@/components/run-it";
 import { STATS, getLesson, getModule } from "@/content";
 import { ACHIEVEMENT_BY_CODE } from "@/lib/achievements";
 import { adminLearnerProfile } from "@/db/queries/admin";
@@ -123,7 +122,7 @@ export default async function AdminLearnerPage({
   const heatmapColumns = Math.ceil(heatmap.length / HEATMAP_ROWS);
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-8">
       <Crumbs
         items={[
           { label: "Admin console", href: "/admin" },
@@ -131,10 +130,12 @@ export default async function AdminLearnerPage({
           { label: user.name },
         ]}
       />
-      <PageHeader
+      <PageHero
+        id="admin-user-title"
+        size="compact"
         eyebrow="Learner detail"
         title={user.name}
-        lead={
+        lede={
           <div className="flex flex-wrap items-center gap-2">
             <UserHandle username={user.username} email={user.email} size="sm" />
             {user.username && user.email ? (
@@ -150,9 +151,9 @@ export default async function AdminLearnerPage({
         }
         actions={
           <>
-            <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
-            <ArrowLeft size={16} />
-            Admin console
+            <ButtonLink href="/admin" variant="outline" className="press rounded-full" data-testid="link-admin">
+              <ArrowLeft size={16} />
+              Admin console
             </ButtonLink>
           </>
         }
@@ -216,48 +217,49 @@ export default async function AdminLearnerPage({
         </div>
       </Card>
 
-      {/* Learning statistics: Match Dashboard Stat Cards */}
-      <section
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 stagger-grid"
-        aria-label="Learner statistics"
-      >
-        <Stat
-          label="Total XP"
-          value={snapshot.xp.toLocaleString()}
-          hint="Earned from lesson participation and quizzes"
-        />
-        <Stat
-          label="Current streak"
-          value={`${snapshot.streak} ${snapshot.streak === 1 ? "day" : "days"}`}
-          hint="Consecutive active learning days"
-        />
-        <Stat
-          label="Lessons complete"
-          value={`${lessonsCompleted}/${STATS.lessons}`}
-          hint={`${percent(lessonsCompleted, STATS.lessons)}% curriculum progress`}
-        />
-        <Stat
-          label="Exercises passed"
-          value={`${exercisesPassed}/${STATS.exercises}`}
-          hint={`${percent(exercisesPassed, STATS.exercises)}% practice completion`}
-        />
-        <Stat
-          label="Quizzes taken"
-          value={quizzes.length.toLocaleString()}
-          hint="Server-scored assessments"
-        />
-        <Stat
-          label="Average score"
-          value={`${averageScore}%`}
-          hint="Overall accuracy across all quizzes"
-        />
-      </section>
+      {/* Learning statistics, as on the dashboard */}
+      <StatStrip
+        label="Learner statistics"
+        className="sm:grid-cols-3 xl:grid-cols-6"
+        stats={[
+          {
+            label: "Total XP",
+            value: snapshot.xp.toLocaleString(),
+            hint: "Earned from lesson participation and quizzes",
+          },
+          {
+            label: "Current streak",
+            value: `${snapshot.streak} ${snapshot.streak === 1 ? "day" : "days"}`,
+            hint: "Consecutive active learning days",
+          },
+          {
+            label: "Lessons complete",
+            value: `${lessonsCompleted}/${STATS.lessons}`,
+            hint: `${percent(lessonsCompleted, STATS.lessons)}% curriculum progress`,
+          },
+          {
+            label: "Exercises passed",
+            value: `${exercisesPassed}/${STATS.exercises}`,
+            hint: `${percent(exercisesPassed, STATS.exercises)}% practice completion`,
+          },
+          {
+            label: "Quizzes taken",
+            value: quizzes.length.toLocaleString(),
+            hint: "Server-scored assessments",
+          },
+          {
+            label: "Average score",
+            value: `${averageScore}%`,
+            hint: "Overall accuracy across all quizzes",
+          },
+        ]}
+      />
 
       {/* 1. Learning activity Heatmap: Match Users Dashboard */}
       <Card className="min-w-0 p-5 sm:p-6" data-testid="admin-heatmap">
         <div className="flex items-center gap-2">
           <Activity size={18} className="text-primary-text" />
-          <h2 className="text-xl font-semibold">Learning activity</h2>
+          <h2 className="text-lg font-semibold tracking-tight">Learning activity</h2>
         </div>
         <p className="mt-1 text-sm text-muted-foreground">
           Completed lessons, saved coding practice, and finished quizzes over
@@ -318,7 +320,7 @@ export default async function AdminLearnerPage({
         <Card className="min-w-0 p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <Layers size={18} className="text-primary-text" />
-            <h2 className="text-xl font-semibold">Module progress</h2>
+            <h2 className="text-lg font-semibold tracking-tight">Module progress</h2>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             Completed lessons across all curriculum modules.
@@ -352,7 +354,7 @@ export default async function AdminLearnerPage({
           <Card className="min-w-0 p-5 sm:p-6" data-testid="card-daily-goal">
             <div className="flex items-center gap-2">
               <Target size={18} className="text-primary-text" />
-              <h2 className="text-xl font-semibold">Daily goal</h2>
+              <h2 className="text-lg font-semibold tracking-tight">Daily goal</h2>
             </div>
             <div className="mt-4 flex items-end justify-between gap-4">
               <div>
@@ -384,7 +386,7 @@ export default async function AdminLearnerPage({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <RotateCcw size={18} className="text-primary-text" />
-                <h2 className="text-xl font-semibold">Review queue</h2>
+                <h2 className="text-lg font-semibold tracking-tight">Review queue</h2>
               </div>
               <Badge tone={profile.review.due > 0 ? "warn" : "good"}>
                 {profile.review.due > 0 ? `${profile.review.due} due` : "Up to date"}
@@ -426,7 +428,7 @@ export default async function AdminLearnerPage({
           <div className="flex items-center gap-2">
             <Award size={18} className="text-primary-text" />
             <div>
-              <h2 className="text-xl font-semibold">Achievements</h2>
+              <h2 className="text-lg font-semibold tracking-tight">Achievements</h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
                 Milestones unlocked throughout the learning journey.
               </p>
@@ -466,7 +468,7 @@ export default async function AdminLearnerPage({
         <div className="flex items-center gap-2 border-b border-border pb-4">
           <History size={18} className="text-primary-text" />
           <div>
-            <h2 className="text-xl font-semibold">Recent quiz attempts</h2>
+            <h2 className="text-lg font-semibold tracking-tight">Recent quiz attempts</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
               The last 20 finished quizzes and exams.
             </p>
@@ -524,7 +526,7 @@ export default async function AdminLearnerPage({
         <div className="flex items-center gap-2 border-b border-border pb-4">
           <Code2 size={18} className="text-primary-text" />
           <div>
-            <h2 className="text-xl font-semibold">Recent exercise attempts</h2>
+            <h2 className="text-lg font-semibold tracking-tight">Recent exercise attempts</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
               The last 20 submitted code challenges.
             </p>
@@ -574,7 +576,7 @@ export default async function AdminLearnerPage({
         <div className="p-5 sm:p-6 pb-4">
           <div className="flex items-center gap-2">
             <HardDrive size={18} className="text-primary-text" />
-            <h2 className="text-xl font-semibold">Storage and shared files</h2>
+            <h2 className="text-lg font-semibold tracking-tight">Storage and shared files</h2>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {profile.fileCount} {profile.fileCount === 1 ? "file" : "files"} use{" "}
@@ -643,7 +645,7 @@ export default async function AdminLearnerPage({
         <div className="flex items-center gap-2 border-b border-border pb-4">
           <Activity size={18} className="text-primary-text" />
           <div>
-            <h2 className="text-xl font-semibold">Recent activity</h2>
+            <h2 className="text-lg font-semibold tracking-tight">Recent activity</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
               The last 30 recorded events for this account.
             </p>
@@ -684,7 +686,7 @@ export default async function AdminLearnerPage({
           <div className="flex items-center gap-2">
             <ShieldAlert size={20} className="text-warning-text" />
             <div>
-              <h2 className="text-xl font-semibold">Sessions and access</h2>
+              <h2 className="text-lg font-semibold tracking-tight">Sessions and access</h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 Manage active device authentications and administrative moderation controls.
               </p>
