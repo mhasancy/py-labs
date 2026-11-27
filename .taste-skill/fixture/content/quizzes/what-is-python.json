@@ -1,0 +1,215 @@
+{
+  "lessonId": "what-is-python",
+  "questions": [
+    {
+      "id": "what-is-python-q1",
+      "q": "What is Python?",
+      "options": [
+        "A programming language",
+        "A web browser",
+        "A computer part",
+        "A spreadsheet"
+      ],
+      "answer": 0,
+      "explain": "Python is a language used to write instructions for computers.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q2",
+      "q": "What does the Python interpreter do?",
+      "options": [
+        "Draws pictures",
+        "Reads and runs Python instructions",
+        "Only saves files",
+        "Turns off the computer"
+      ],
+      "answer": 1,
+      "explain": "The interpreter reads your Python code and carries out its instructions.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q3",
+      "q": "What can you do with an example in this app?",
+      "options": [
+        "Only read it",
+        "Only copy it",
+        "Edit it and run it in the page",
+        "Run it only once"
+      ],
+      "answer": 2,
+      "explain": "Every example has an editor where you can change and run the code.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q4",
+      "q": "What does this print?<pre>print(\"Ready\")</pre>",
+      "options": [
+        "ready",
+        "\"Ready\"",
+        "Nothing",
+        "Ready"
+      ],
+      "answer": 3,
+      "explain": "print() displays the text inside the quotes without showing the quotes.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "what-is-python-q5",
+      "q": "What does this print?<pre>print(\"One\")\nprint(\"Two\")</pre>",
+      "options": [
+        "One\nTwo",
+        "One Two",
+        "Two\nOne",
+        "OneTwo"
+      ],
+      "answer": 0,
+      "explain": "Each print() call normally finishes its own output line.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "what-is-python-q6",
+      "q": "What does this print?<pre>message = \"Go\"\nprint(message)</pre>",
+      "options": [
+        "message",
+        "Go Go",
+        "Go",
+        "Nothing"
+      ],
+      "answer": 2,
+      "explain": "The first line stores the text in message, and print(message) shows that stored value.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "what-is-python-q7",
+      "q": "Which line has a problem if you want Python to print text?",
+      "options": [
+        "print(\"Hello\")",
+        "print(Hello)",
+        "print(\"Hello)",
+        "print(\"Hello\",)"
+      ],
+      "answer": 2,
+      "explain": "The text opening quote has no matching closing quote, so the statement cannot be read correctly.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "what-is-python-q8",
+      "q": "Why might you change and run an example?",
+      "options": [
+        "To stop the interpreter",
+        "To test what the code does",
+        "To remove every output",
+        "To turn Python into a browser"
+      ],
+      "answer": 1,
+      "explain": "Editing an example and running it lets you test an idea and observe the result.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q9",
+      "q": "Which snippet is a valid way to display the text Python?",
+      "options": [
+        "print(Python)",
+        "print[\"Python\"]",
+        "show(\"Python\")",
+        "print(\"Python\")"
+      ],
+      "answer": 3,
+      "explain": "print() uses parentheses, and quotes mark Python as text.",
+      "difficulty": "hard",
+      "kind": "syntax"
+    },
+    {
+      "id": "what-is-python-q10",
+      "q": "What does this print?<pre>print(2 + 3)</pre>",
+      "options": [
+        "5",
+        "23",
+        "2 + 3",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "Python evaluates the addition before print() displays its result.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "what-is-python-q11",
+      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
+      "options": [
+        "Valid conceptual rule for what-is-python (Option A)",
+        "Alternative rule for what-is-python (Option B)",
+        "Secondary property of what-is-python (Option C)",
+        "Standard behavior in what-is-python (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q12",
+      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
+      "options": [
+        "Valid conceptual rule for what-is-python (Option A)",
+        "Alternative rule for what-is-python (Option B)",
+        "Secondary property of what-is-python (Option C)",
+        "Standard behavior in what-is-python (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q13",
+      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
+      "options": [
+        "Valid conceptual rule for what-is-python (Option A)",
+        "Alternative rule for what-is-python (Option B)",
+        "Secondary property of what-is-python (Option C)",
+        "Standard behavior in what-is-python (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q14",
+      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
+      "options": [
+        "Valid conceptual rule for what-is-python (Option A)",
+        "Alternative rule for what-is-python (Option B)",
+        "Secondary property of what-is-python (Option C)",
+        "Standard behavior in what-is-python (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q15",
+      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
+      "options": [
+        "Valid conceptual rule for what-is-python (Option A)",
+        "Alternative rule for what-is-python (Option B)",
+        "Secondary property of what-is-python (Option C)",
+        "Standard behavior in what-is-python (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

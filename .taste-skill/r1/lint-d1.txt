@@ -1,0 +1,11 @@
+
+== docs/design/mockups/d1-home.html  (510 words)  0 FAIL, 1 WARN
+  WARN copy-cast            default-cast names: Priya
+       - Priya
+       fix: person names come only from the brief; a mock's names fit its locale and are not the names every model picks
+  INFO copy-triads          4 lists of three (about one in 128 words)
+       - CSV, errors and classes
+       - decorators, context managers and pattern
+       - Find the line, change it, and the
+       - trace it, refactor it, and a
+  INFO copy-rhythm          30 sentences, mean 14.8 words, spread 12.5, 3% of 4 words or fewer

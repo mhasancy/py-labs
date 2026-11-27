@@ -1,0 +1,6 @@
+gate: build started for docs/design/mockups/d3-home.html (software), 3 rounds; finish with: node "C:\Users\Mahadi\.claude\plugins\cache\taste-skill\taste-skill\2.5.1\skills\taste-skill\scripts\gate.mjs"
+gate: checking docs/design/mockups/d3-home.html (software); this takes a few minutes on a CPU Chrome
+gate: no open FAIL
+  WAIVED one-section footer#contact > div.wrap > div.closing__cta.close--type > a.btn.btn--primary "S: the starter's own close--type markup (btn--xl btn--wide); with the dealt tonal button look the checker reads the full-width close button as a band of text
+  26 WARN (not blocking), first: flush section#seasons > div.mo-lc__stage > div; no-visual section#path "One path through three Pyt; cta section#lab "A Python Lab for every less; copy-headline h1#hero-h "A Python course path from fir; text-contrast div.ui.ui-notify > ul.ui-notify__list > 
+GATE: PASS

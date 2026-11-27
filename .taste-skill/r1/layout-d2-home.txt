@@ -1,0 +1,55 @@
+
+1440x900  lines x 80 and 1360, nav 72px, one screen 900px
+  hero 900 tall; h1 72px/1.02, 2 lines, 775x147 at 332,168; lead 20/30, 2 lines, 690 wide; buttons 2 x 44; visual 1280x341 at 80,495
+  stress: centred h1 at 34 of 36 characters takes 2 lines, hero 900 tall
+  section section.hero.hero--centred section.hero.hero--centred "Found y     0  h   900  content 710
+  section #courses section.section "Three Python courses in order. P"  y   900  h   900  content 708
+  section #numbers section.section "The Python courses in numbers 56"  y  1800  h   900  content 472
+  section #lesson section.section.is-live "How a Python lesson goes Re y  2700  h  1800  content 1800
+  section #lab section.section.g2 "A Python Lab for every lesson. S"   y  4500  h  1800  content 1608
+  section #quizzes section.section "Python quizzes marked on the ser"  y  6300  h   900  content 612
+  no findings
+
+1024x768  lines x 80 and 944, nav 72px, one screen 768px
+  hero 768 tall; h1 59.3215px/1.02, 2 lines, 639x121 at 193,168; lead 18.8186/28.228, 2 lines, 648 wide; buttons 2 x 44; visual 864x246 at 80,465
+  stress: centred h1 at 34 of 36 characters takes 2 lines, hero 768 tall
+  section section.hero.hero--centred section.hero.hero--centred "Found y     0  h   768  content 585
+  section #courses section.section "Three Python courses in order. P"  y   768  h   768  content 580
+  section #numbers section.section "The Python courses in numbers 56"  y  1536  h   768  content 418
+  section #lesson section.section.is-live "How a Python lesson goes Re y  2304  h  1536  content 1536
+  section #lab section.section.g2 "A Python Lab for every lesson. S"   y  3840  h  1536  content 1344
+  section #quizzes section.section "Python quizzes marked on the ser"  y  5376  h   768  content 544
+  no findings
+
+820x1180  lines x 48 and 772, nav 72px, one screen 1180px
+  hero 1180 tall; h1 53.1036px/1.02, 2 lines, 572x108 at 124,168; lead 18.2352/27.3528, 2 lines, 628 wide; buttons 2 x 44; visual 724x665 at 48,451
+  stress: centred h1 at 34 of 36 characters takes 2 lines, hero 1180 tall
+  section section.hero.hero--centred section.hero.hero--centred "Found y     0  h  1180  content 990
+  section #courses section.section "Three Python courses in order. P"  y  1180  h  1180  content 992
+  section #numbers section.section "The Python courses in numbers 56"  y  2360  h  1180  content 836
+  section #lesson section.section "How a Python lesson goes Read on"   y  3540  h  1180  content 675
+  section #lab section.section.g2 "A Python Lab for every lesson. S"   y  4720  h  2360  content 2006
+  section #quizzes section.section "Python quizzes marked on the ser"  y  7080  h  1180  content 676
+  no findings
+
+768x1024  lines x 48 and 720, nav 72px, one screen 1024px
+  hero 1024 tall; h1 51.5186px/1.02, 2 lines, 555x105 at 107,168; lead 18.0865/27.1297, 2 lines, 623 wide; buttons 2 x 44; visual 672x513 at 48,447
+  stress: centred h1 at 34 of 36 characters takes 2 lines, hero 1024 tall
+  section section.hero.hero--centred section.hero.hero--centred "Found y     0  h  1024  content 834
+  section #courses section.section "Three Python courses in order. P"  y  1024  h  1024  content 836
+  section #numbers section.section "The Python courses in numbers 56"  y  2048  h  1025  content 833
+  section #lesson section.section "How a Python lesson goes Read on"   y  3073  h  1024  content 698
+  section #lab section.section.g2 "A Python Lab for every lesson. S"   y  4097  h  2048  content 1690
+  section #quizzes section.section "Python quizzes marked on the ser"  y  6145  h  1024  content 698
+  no findings
+
+390x844  lines x 24 and 366, nav 56px, one screen 844px
+  hero 844 tall; h1 40px/1.02, 2 lines, 342x82 at 24,96; lead 17.0054/25.5081, 4 lines, 342 wide; buttons 2 x 44; visual 342x364 at 24,456
+  stress: centred h1 at 34 of 36 characters takes 2 lines, hero 844 tall
+  section section.hero.hero--centred section.hero.hero--centred "Found y     0  h   844  content 724
+  section #courses section.section "Three Python courses in order. P"  y   844  h   844  content 689
+  section #numbers section.section "The Python courses in numbers 55"  y  1688  h   847  content 703
+  section #lesson section.section "How a Python lesson goes Read on"   y  2535  h   844  content 619
+  section #lab section.section.g2 "A Python Lab for every lesson. S"   y  3379  h  1688  content 1442
+  section #quizzes section.section "Python quizzes marked on the ser"  y  5067  h   844  content 642
+  no findings

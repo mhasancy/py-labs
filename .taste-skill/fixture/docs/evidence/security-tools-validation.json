@@ -1,0 +1,73 @@
+{
+  "checkedAt": "2026-09-07T20:16:05.522854+00:00",
+  "sourceScan": {
+    "status": "pass",
+    "sourceFiles": 558,
+    "history": false,
+    "findings": 0,
+    "reviewedSyntheticFixtures": 3,
+    "credentialVerification": false,
+    "scanners": [
+      {
+        "name": "gitleaks",
+        "version": "8.30.1"
+      },
+      {
+        "name": "trufflehog",
+        "version": "3.97.4"
+      }
+    ]
+  },
+  "availableLocalHistoryScan": {
+    "status": "fail",
+    "sourceFiles": 558,
+    "history": true,
+    "findings": 3,
+    "reviewedSyntheticFixtures": 5,
+    "credentialVerification": false,
+    "scanners": [
+      {
+        "name": "gitleaks",
+        "version": "8.30.1"
+      },
+      {
+        "name": "trufflehog",
+        "version": "3.97.4"
+      }
+    ]
+  },
+  "historyFindingLocations": [
+    "script/seed-learners.ts",
+    "tests/e2e/helpers.ts"
+  ],
+  "syntheticCanaries": {
+    "gitleaksRejected": true,
+    "trufflehogRejected": true,
+    "remoteCredentialVerification": false
+  },
+  "sbom": {
+    "specification": "CycloneDX 1.7",
+    "realJsonSchemaValidation": "passed",
+    "invalidSchemaFixture": "rejected",
+    "productionComponents": 260,
+    "allComponents": 1033
+  },
+  "dependencyAdvisories": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "dependencies": 221,
+    "devDependencies": 773,
+    "optionalDependencies": 208,
+    "totalDependencies": 1033
+  },
+  "limits": [
+    "This source scan does not inspect uploaded original archives, local environment files or runtime data.",
+    "Available local Git history failed on three historic credential-fallback findings; no history was rewritten or findings suppressed.",
+    "No production credential was rotated and no candidate was verified with a remote provider."
+  ]
+}

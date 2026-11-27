@@ -1,0 +1,3 @@
+PASS: local admin creation with explicit strong password
+PASS: unconfirmed existing-admin refresh denied without mutation
+PASS: explicit synthetic refresh succeeds and no command output contains the supplied password

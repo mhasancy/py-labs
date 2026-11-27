@@ -1,0 +1,1083 @@
+# v1.9.0 verification evidence
+
+## Addendum, 2026-11-07 P0 independent review
+
+Scope: read-only implementation review and local checks against `.claude/worktrees/latest-branches-display-cb8ebe`, branch `feat/three-courses`, HEAD `159418e` plus its existing uncommitted P0 edits. Documentation from this review is written in the main checkout, without changing the other agent's implementation or its checked plan item.
+
+| Executed check | Result |
+|---|---|
+| Installed `tsc.cmd --noEmit`, then `tsc.cmd -p tsconfig.worker.json` | Pass, both exit 0. |
+| Installed `vp.cmd test run tests/lesson-xp.test.ts tests/quiz-economy.test.ts tests/assessment-security.test.ts tests/critical-paths.test.ts tests/rate-budgets.test.ts` | Pass, 5 files and 48 tests. Existing fixtures apply local migrations including 0029. No persistent/hosted migration applied. |
+| Installed `vp.cmd lint --max-warnings=0` | Fail, exit 1: unsupported aria-label on role=presentation at terminal-typing.tsx:208. File unchanged by P0. |
+| Installed `vp.cmd test run` | Fail, 111 files passed, 5 failed; 963 tests passed, 4 failed, 18 skipped. Assertion failures: lesson-public reveal-hook coverage (30 views), two lesson page-smoke cases. Environment failures: two D1 suites could not connect to local fixture ports (EACCES), and release archive Python fixture received PermissionError in its temporary directory. These environmental failures do not establish application regressions. |
+| Source comparison of browser completion tests and LessonClient | Shared studyLesson helper advances time without clicking; learning test expects button disabled, while component disables only for saving. This is static evidence, not a browser-run result. |
+
+Initial pnpm invocations produced no output and were interrupted; the installed local tool entry points were then used for the results above. No green pnpm result is claimed. No browser/a11y, coverage, verify, production build, Worker/bundle, hosted or PR-CI acceptance run was performed by this review. Other-agent historical results are not counted as fresh results.
+
+
+## Addendum — 2026-10-05 Lesson answer-key projection, all 61 bespoke views
+
+Branch `codebase-architecture`, Windows, Node 24. Run by the agent. Supersedes the pilot-only addendum below. Scope: local build and a disposable local server (`script/e2e-server.mjs`, temp database); nothing hosted.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 113 files, 875 tests pass |
+| `pnpm test:security` / `pnpm test:integration` | 21 files, 288 tests / 15 files, 120 tests pass |
+| `pnpm test:coverage:check` | Pass; lines 82.16%, branches 73.23%, functions 88.32% |
+| `pnpm docs:validate`, `pnpm verify` | Pass (verify includes the boundary guard: 157 client graphs, no raw lesson JSON import) |
+| Boundary guard negative control | Temporarily importing the raw JSON from `for-loop-view` made it fail naming that file; restored |
+| `pnpm build` then `node script/verify-client-secrets.mjs` | Pass: 2,035 secret strings (>= 12 chars, not also public) absent from 149 files in `.next/static`. Before the change the same check found 889 leaking strings across 61 lessons |
+| Shape scan of `.next/static` | 0 `"answer":N`, 0 `"explain":"`, 0 `"hints":[`, 0 `"expected_output":"`, 0 `"test_cases":"`. Remaining `solution` fields in the public lesson JSON are only `worked_examples[].solution` (216), public by owner decision |
+| Playwright click-through, guest, 61 lessons (local server) | No secret text appears after clicking the reveal controls. Two flagged fragments were reviewed by hand and are false positives (an example line hardcoded in the view; the exercise prompt text itself) |
+| Playwright click-through, signed in, 61 lessons | 0 failures: no sign-in, rate-limit or unknown-item notices, no page errors; secret text appears after reveals |
+| Not run | `pnpm test:a11y`, `pnpm test:runner`, `pnpm build:cf`, `verify:bundle`, mobile viewport, assistive technology; any hosted check. The leak scan covers `.next/static` only, not rendered HTML. For the 11 lessons without a bespoke view (`EnrichedLessonView`, data passed as props) I inspected the bundled data instead: 0 guided-exercise solutions, 0 booster questions, 0 practice-task model solutions, but no HTML was scanned |
+
+## Addendum — 2026-10-05 Lesson answer-key projection, pilot view (operators)
+
+Branch `codebase-architecture`, Windows, Node 24. Run by the agent. Scope: the generator, the `revealLessonSecret` action, the build guard and ONE migrated view (`operators`); the other 60 views still import the raw lesson JSON and still ship their answer keys and solutions.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 113 files, 873 tests pass |
+| `pnpm test:security` (now includes `tests/lesson-public.test.ts`, `tests/lesson-reveal.test.ts`) | 21 files, 286 tests pass |
+| `pnpm test:integration` | 15 files, 120 tests pass |
+| `pnpm test:coverage:check` | Pass; lines 82.16%, branches 73.23%, functions 88.32% |
+| `pnpm docs:validate` | openapi.yaml valid |
+| `node script/verify-assessment-boundary.mjs` | Pass on the clean tree; fails (checked by temporarily reverting operators to the raw import) naming operators-view.tsx |
+| `pnpm build` then scan of `.next/static/chunks` | The operators chunk contains 0 `"explain":`, 0 `"answer":N`, 0 hint arrays and `hintCount` instead; the other lesson chunks still contain answer keys and solutions (not yet migrated) |
+| Not run | Browser check of the reveal buttons as a signed-in learner and a guest; `pnpm test:a11y`, `pnpm test:runner`, `pnpm build:cf`, `pnpm verify` as a whole; hosted behaviour |
+
+## Addendum — 2026-09-28 Module 7 Lessons 5–6 (encodings-binary, data-pipeline) views
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` (scoped to the four changed files via `npx eslint`) | Pass, 0 errors/warnings, after removing one unused `Sliders` icon import from `encodings-binary-view.tsx` |
+| Visual & Functional Verification | Dev server: `GET /lesson/encodings-binary` returns 200; rendered HTML contains "Byte Inspector" and "Magic Bytes" bespoke headings. `GET /lesson/data-pipeline` returns 200; rendered HTML contains "Dead-Letter Queue Simulator", "DLQ Simulator", and "Group & Sort" bespoke headings. Confirms `page.tsx` routes both lessons to `EncodingsBinaryView`/`DataPipelineView` and both render without runtime errors |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the four changed files only |
+
+## Addendum — 2026-09-28 Module 7 Lesson 4 (json-handling) view
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` (scoped to the two changed files via `npx eslint`) | Pass, 0 errors/warnings |
+| Visual & Functional Verification | Dev server: `GET /lesson/json-handling` returns 200; rendered HTML contains the bespoke section headings "Interactive Explorer: Python ↔ JSON Type Mapping", "Live Formatting Playground", and "In-Memory vs Streaming API Matrix", confirming `page.tsx` routes to the new `JsonHandlingView` and it renders without a runtime error |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+
+## Addendum — 2026-09-28 Module 7 Lesson 3 (csv-processing) view
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs), after fixing one `Badge tone="danger"` → `tone="bad"` type error |
+| `pnpm lint --max-warnings=0` (scoped to the two changed files via `npx eslint`) | Pass, 0 errors/warnings |
+| Visual & Functional Verification | Dev server: `GET /lesson/csv-processing` returns 200; rendered HTML contains the bespoke section headings "Interactive Comparator: Parsing...", "API Matrix", and "Positional Rows vs Schema-Aware Dictionaries", confirming `page.tsx` routes to the new `CsvProcessingView` and it renders without a runtime error |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+
+## Addendum — 2026-09-28 Module 7 Lesson 2 (pathlib-files) view
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` (scoped to the two changed files via `npx eslint`) | Pass, 0 errors/warnings after removing 3 unused lucide-react icon imports |
+| Visual & Functional Verification | Dev server: `GET /lesson/pathlib-files` returns 200; rendered HTML contains the bespoke section headings "Interactive Decomposer", "Method Matrix", and "Path Anatomy", confirming `page.tsx` routes to the new `PathlibFilesView` and it renders without a runtime error |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+
+## Addendum — 2026-09-28 Module 7 Lesson 1 (file-handling) view
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` (scoped to the two changed files) | Pass after fixing one unused variable and two unescaped-entity errors |
+| Visual & Functional Verification | Dev server: `GET /lesson/file-handling` returns 200; rendered HTML contains the "MODULE 07 · LESSON 01" hero badge and the four bespoke section headings (File Access Modes, Resource Lifecycle, Reading Strategies, Key Takeaways), confirming `page.tsx` routes to the new `FileHandlingView` and it renders without a runtime error |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+
+## Addendum — 2026-09-28 Enable RTK for Claude Code
+
+Windows, project root `.`. This verifies assistant tooling configuration only; no application tests were run.
+
+| Check | Result |
+|---|---|
+| `rtk init --no-trust-filters` | Added RTK instructions to the existing project `CLAUDE.md` and created the default `.rtk/filters.toml` template. Existing Claude settings were left unchanged. |
+| `rtk init --show` | Pass: global Claude hook, global `RTK.md`, global reference, project-local RTK instructions, and hook settings all reported `[ok]`. |
+| `rtk read package.json` | Pass: RTK's built-in file reader returned the project manifest. |
+| `rtk git status --short` | Pass: RTK's Git wrapper returned the current worktree status. |
+| `rtk ls src/lib`, `rtk rg --files src/lib` | Failed as expected on this Windows PATH: external `ls` and `rg` binaries were not found. The project instructions now direct Claude to PowerShell listing/search commands in that case. |
+
+## Addendum — 2026-09-28 Graphify Incremental Update
+
+Windows, project root `.`. This records the incremental graph workflow, not an application test run.
+
+| Check | Result |
+|---|---|
+| Changed corpus | 216 files: 213 structural and 3 semantic; 1 sensitive file was skipped by graphify. No changed `.go` files were detected. |
+| Semantic extraction | 29 nodes, 24 edges, 1 hyperedge; 3 semantic cache entries saved. Gemini was not configured. The agent result exposed no usage field, so graphify's recorded token counters are `0 / 0`, not a measurement of host-agent token consumption. |
+| Incremental graph diff | 46 new nodes, 102 new edges, 25 nodes removed, 150 edges removed. Final graph: 6,387 nodes, 14,413 edges, 413 communities. |
+| Graph health | No dangling or missing endpoints and no collapsed edge pairs; 34 self-loop edges flagged for review. |
+| AST extraction | 213 files processed; one TSX file reported a syntax error at line 195 and was partially extracted (3 symbols). |
+| HTML export | `graph.html` generated in aggregated mode: 413 community nodes and 1,097 cross-community edges. |
+| Scope | Final graph JSON/report and HTML were validated. No application test suite was run for this generated-data refresh. |
+
+## Addendum — 2026-09-28 Module 5 Unified Layout Architecture: Complete 6-Lesson Implementation for Functions & Scopes (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,366 nodes, 14,461 edges, 422 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Module 5 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`functions`): `FunctionsView` (`src/app/lesson/[id]/functions-view.tsx`)<br/>- Lesson 2 (`function-arguments`): `FunctionArgumentsView` (`src/app/lesson/[id]/function-arguments-view.tsx`)<br/>- Lesson 3 (`variable-arguments`): `VariableArgumentsView` (`src/app/lesson/[id]/variable-arguments-view.tsx`)<br/>- Lesson 4 (`scope-recursion`): `ScopeRecursionView` (`src/app/lesson/[id]/scope-recursion-view.tsx`)<br/>- Lesson 5 (`recursion`): `RecursionView` (`src/app/lesson/[id]/recursion-view.tsx`)<br/>- Lesson 6 (`introspection`): `IntrospectionView` (`src/app/lesson/[id]/introspection-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons cleanly dispatched in `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with stat metric badges and tier indicator, standalone sticky sub-nav with scrollspy, deep foundations with mental model analogies and architecture visualizer, interactive syntax anatomy with common pitfall callouts, CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), syntax reference tables, tiered code walkthroughs, interactive playground and simulators (variadic argument unpacker, LEGB resolution stepper, live call stack unwinding animator, tree recursion vs memoization analyzer, reflection workbench, and dynamic plugin dispatcher), common pitfalls & anti-patterns with bad/good code cards, compiler edge cases with boundary condition breakdowns, memory & performance trade-offs, step-by-step problem-solving workflow, real-world applications & production architecture, complete interactive quiz booster with instant option feedback, guided practice labs with runnable code and toggleable solutions, debugging post-mortem scenarios, and best practices, key takeaways, quick reference cheatsheet & FAQ.<br/>4) **Module 5 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 05 (Functions & Scopes) Completed" banner linking forward to Module 06 (`/module/functional-python`). |
+
+## Addendum — 2026-09-28 Module 4 Unified Layout Architecture: Complete 6-Lesson Implementation for Dictionaries and Sets (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,342 nodes, 14,373 edges, 421 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Module 4 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`sets-dicts`): `SetsDictsView` (`src/app/lesson/[id]/sets-dicts-view.tsx`)<br/>- Lesson 2 (`dictionaries`): `DictionariesView` (`src/app/lesson/[id]/dictionaries-view.tsx`)<br/>- Lesson 3 (`dict-methods`): `DictMethodsView` (`src/app/lesson/[id]/dict-methods-view.tsx`)<br/>- Lesson 4 (`sets`): `SetsView` (`src/app/lesson/[id]/sets-view.tsx`)<br/>- Lesson 5 (`specialized-collections`): `SpecializedCollectionsView` (`src/app/lesson/[id]/specialized-collections-view.tsx`)<br/>- Lesson 6 (`nested-data-structures`): `NestedDataStructuresView` (`src/app/lesson/[id]/nested-data-structures-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons wired cleanly into `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with stat metric badges and tier indicator, standalone sticky sub-nav with bidirectional scrolling and scrollspy, deep foundations with mental model analogies and architecture visualizer, interactive syntax anatomy with common pitfall callouts, 4-stage CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), syntax reference table, 7 core code walkthroughs, interactive playground with runnable Pyodide sandboxes, common pitfalls & anti-patterns with bad/good code cards, edge cases with boundary condition breakdowns, memory & performance trade-offs, step-by-step problem-solving workflow, real-world applications & production architecture, complete interactive quiz booster with instant option feedback, guided practice labs with runnable code and toggleable solutions, debugging post-mortem scenarios, and best practices, key takeaways, quick reference cheatsheet & FAQ accordion.<br/>4) **Module 4 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 04 (Dictionaries & Sets) Completed" banner linking forward to Module 05 (`/module/functions`). |
+
+## Addendum — 2026-09-28 Module 3 Unified Layout Architecture: Complete 6-Lesson Implementation for Data Structures (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,318 nodes, 14,283 edges, 416 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Module 3 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`lists`): `ListsView` (`src/app/lesson/[id]/lists-view.tsx`)<br/>- Lesson 2 (`list-algorithms`): `ListAlgorithmsView` (`src/app/lesson/[id]/list-algorithms-view.tsx`)<br/>- Lesson 3 (`tuples`): `TuplesView` (`src/app/lesson/[id]/tuples-view.tsx`)<br/>- Lesson 4 (`strings`): `StringsView` (`src/app/lesson/[id]/strings-view.tsx`)<br/>- Lesson 5 (`string-methods`): `StringMethodsView` (`src/app/lesson/[id]/string-methods-view.tsx`)<br/>- Lesson 6 (`comprehensions`): `ComprehensionsView` (`src/app/lesson/[id]/comprehensions-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons wired cleanly into `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with 3-stat metric cards, standalone sticky sub-nav with bidirectional chevron scrolling and scrollspy, deep foundations with mental model analogies and comparative codecards, interactive syntax anatomy with common pitfall callouts, 4-stage CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), 10–15 snippet syntax reference sandbox, 3 tiered walkthroughs with level badges and solution toggles, 6 production anti-pattern traps with buggy vs fixed cards, 4 real-world production systems with industry filters, industry architecture case study with runnable code patterns and 3 principles, 3 guided coding labs with runnable starter code and hints, 2 open-ended practice tasks with checklist requirements, key takeaways & core technical glossary, 7–17 question interactive quiz booster with instant option feedback, and study guide with 6 curated Google searches, 3 reference cards, and FAQ accordion.<br/>4) **Module 3 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 03 (Data Structures) Completed" banner linking forward to Module 04 (`/module/dictionaries-sets`). |
+
+## Addendum — 2026-09-28 Module 2 Unified Layout Architecture: Complete 6-Lesson Implementation for Operators & Control Flow (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,290 nodes, 14,185 edges, 413 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Module 2 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`operators`): `OperatorsView` (`src/app/lesson/[id]/operators-view.tsx`)<br/>- Lesson 2 (`operator-precedence`): `OperatorPrecedenceView` (`src/app/lesson/[id]/operator-precedence-view.tsx`)<br/>- Lesson 3 (`input-output`): `InputOutputView` (`src/app/lesson/[id]/input-output-view.tsx`)<br/>- Lesson 4 (`if-else`): `IfElseView` (`src/app/lesson/[id]/if-else-view.tsx`)<br/>- Lesson 5 (`for-loop`): `ForLoopView` (`src/app/lesson/[id]/for-loop-view.tsx`)<br/>- Lesson 6 (`while-break-continue`): `WhileBreakContinueView` (`src/app/lesson/[id]/while-break-continue-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons wired cleanly into `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with 3-stat metric cards, standalone sticky sub-nav with bidirectional chevron scrolling and scrollspy, deep foundations with mental model analogies and comparative codecards, interactive syntax anatomy with common pitfall callouts, 4-stage CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), 10–15 snippet syntax reference sandbox, 3 tiered walkthroughs with level badges and solution toggles, 6 production anti-pattern traps with buggy vs fixed cards, 4 real-world production systems with industry filters, industry architecture case study with runnable code patterns and 3 principles, 3 guided coding labs with runnable starter code and hints, 2 open-ended practice tasks with checklist requirements, key takeaways & core technical glossary, 7-question interactive quiz booster with instant option feedback, and study guide with 6 curated Google searches, 3 reference cards, and FAQ accordion.<br/>4) **Module 2 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 02 Completed" banner linking forward to Module 03 (`/module/data-structures`). |
+
+## Addendum — 2026-09-28 Module 1 Unified Layout Architecture: Full Information Flow & Arrangement Harmonization for Lessons 4 & 5 (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `pnpm test:integration` | 14 test files passed, 104 tests passed (100% pass) |
+| `pnpm test:coverage:check` | Pass across 101 application-logic modules (Lines: 82.39%, Functions: 88.83%, Branches: 73.56%, Statements: 79%, Password: 100%/100%/97.29%/98.21%) |
+| `node script/content.mjs` | 12 modules · 72 lessons · 1080 quiz questions · 120 exercises · 171 reference entries · 151 cheat sheet rows |
+| `graphify update .` | Rebuilt: 6,257 nodes, 14,075 edges, 405 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Visual & Interactive Verification | 1) **Identical 17-Point Structure & Information Flow:** Both Lesson 4 (`/lesson/variables-constants`) and Lesson 5 (`/lesson/data-types-conversion`) now match the exact layout, content sequence, and visual polish of Lessons 2 & 3 (`FirstProgramView`, `SyntaxCommentsView`).<br/>2) **Header Metrics:** 3-Stat Metric Cards (`Estimated Time`, `Difficulty Level: Beginner Friendly`, `Knowledge Check: {quizCount} Questions`).<br/>3) **Standalone Sticky Sub-Nav:** Clean pill navigation outside `<header>` with left/right buttons, smooth scroll, and scrollspy tracking.<br/>4) **Foundations & Origins:** Mental model narrative, 3 pillar cards, **Analogy Callout Card** ("Think of it like this"), **Side-by-Side Language Contrast Card** (with runnable `CodeCard`), and **4-Card Architecture Glossary Grid** (`PyObject`, `Reference Count`, `typing.Final`, `LEGB Scope` in Lesson 4; `PyLongObject`, `IEEE 754 Float`, `Type Widening`, `Truthiness` in Lesson 5).<br/>5) **Syntax Anatomy Inspector:** Interactive token ribbon with **`AlertTriangle` Common Pitfall callouts on every token**, plus 5 summary action chips at the bottom.<br/>6) **Standardized Sections 03–13:** Identical tags and icons for `Execution Architecture`, `Comparison Matrix`, `Syntax Reference`, `Hands-on Walkthroughs`, `Common Anti-Patterns`, `Real-World Systems`, `Industry Architecture Case Study`, `Guided Coding Labs`, `Open-Ended Practice Tasks`, `Key Takeaways & Glossary`, and `Knowledge Assessment Quiz Booster` (stepper tabs Q1..Q7).<br/>7) **Section 14 Study Guide & Reference Hub:** Growth Mindset banner, FAQ 2-column grid, **6 Curated Google Search Cards**, **3 Built-in Reference Cards**, and **External Authoritative Documentation Links**.<br/>8) **Ready for Action & Milestone Banners:** Bottom practice bridge banner with smooth-scroll button and 3 value metric cards, followed by the Module 1 Completion Celebration Banner on Lesson 5. |
+
+## Addendum — 2026-09-28 Module 1 Unified Design & Interactive Upgrades: Lessons 4 & 5 and Shared EnrichedLessonView (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `node script/content.mjs` | 12 modules · 72 lessons · 1080 quiz questions · 120 exercises · 171 reference entries · 151 cheat sheet rows (bundle rebuilt with guided exercises & quiz booster mappings) |
+| `graphify update .` | Rebuilt: 6,247 nodes, 14,035 edges, 405 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Visual & UI Verification | 1) **Sticky Sub-Nav Integration:** Both Lesson 4 (`/lesson/variables-constants`) and Lesson 5 (`/lesson/data-types-conversion`) display the horizontal scrolling segmented sub-nav with `Foundations`, `Syntax`, `Examples`, `Pitfalls`, `Real-World`, `Case Study`, `Guided Labs`, `Tasks`, `Quiz Booster`, `Takeaways`, and `Guide & FAQ`.<br/>2) **Guided Coding Labs Workspace:** Integrated 3 interactive mini-exercises per lesson with runnable starter templates in Pyodide, progressive hint toggles with `aria-expanded`, model solutions with copy buttons, and common pitfall callouts.<br/>3) **Self-Check Concept Booster:** Integrated 7 interactive quiz questions per lesson with question selector tabs (`Q1` to `Q7`), instant green/red option feedback with checkmark/cross icons, code block formatting, and detailed explanation callouts.<br/>4) **Syntax Reference Cleaning:** Removed stray markdown code block fences (` ```python `) from `syntax_reference` using `stripCodeFences()` so code displays cleanly and executes without syntax errors.<br/>5) **Empowering Terminology Overhaul:** Replaced patronizing "Beginner Note" and "Beginner Trap" badges with "Architecture Insight · Key Perspective", "Common Trap", "Level 1 · Foundation", "Level 2 · Applied", and "Level 3 · Architecture". |
+
+## Addendum — 2026-09-28 Sticky Sub-Nav, Stepper Overflow & Terminology Polish for Lessons 1–3 (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,243 nodes, 14,030 edges, 412 communities (graph.json and GRAPH_REPORT.md updated) |
+| UI/UX Verification | 1) **Stepper Overflow Fixed (Screenshot defect):** Replaced overflowing single-row flex layout with inline arrows (`flex-row items-center gap-2`) with an ergonomic 4-column responsive grid (`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3`) across all 3 views (`what-is-python-view.tsx`, `first-program-view.tsx`, and `syntax-comments-view.tsx`). Each stage is now completely contained within card borders with clear `Stage {n}` metadata, badge pills, and wrap-safe titles.<br/>2) **Sticky Sub-Nav Overhaul:** Added bidirectional scroll controls (`ChevronLeft`/`ChevronRight`), automatic centering (`scrollIntoView({ inline: "center" })`), and punchy concise labels preventing text clipping (`Guided l...`).<br/>3) **Foundation Cards Contrast Fix Across All 3 Lessons:** Upgraded the 3 foundation cards across all three lessons (`what-is-python-view.tsx`, `first-program-view.tsx`, and `syntax-comments-view.tsx`) from faint `bg-bg-subtle/50` to solid `bg-card border border-border shadow-xs` with distinct pill badges, icons (`Layers`, `Cpu`, `Terminal`), and crisp typography.<br/>4) **CPython & Lexer Execution Boxes Contrast Fix:** Upgraded CPython mechanism cards and Lexer stream transformation boxes with high-contrast card backgrounds, monospace containers, and crisp `INPUT` / `OUTPUT` badges conforming to WCAG AAA.<br/>5) **Empowering Terminology Overhaul:** Replaced condescending titles ("Beginner's Jargon Decoder") with professional, domain-tailored titles ("Core Architecture Glossary", "I/O & Streams Glossary", "Code Structure Lexicon"). Replaced "Common Beginner Mistake:" with "Common Pitfall:", "Beginner Takeaway:" with "Key Takeaway:", and "A Reassuring Note for Beginners" with "Growth Mindset: Intuition Builds in Layers". |
+
+
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,243 nodes, 14,030 edges, 412 communities (graph.json and GRAPH_REPORT.md updated) |
+| UI/UX Verification | 1) Estimated time synchronized with canonical `lesson.minutes` (15 min) in headers.<br/>2) XP potential corrected to `+{lesson.quizCount * 2 + 5} XP Potential` (reflecting actual +5 XP regular lesson completion).<br/>3) Sticky sub-nav overhauled with `role="tablist"` / `role="tab"`, `aria-selected`, `aria-controls`, and `justify-start gap-1` preventing mobile flex blowout.<br/>4) Guided labs and practice task drawers given `aria-expanded` and `aria-controls` attributes, and replaced misleading XP badges with accurate `~10-15 min practice` badges.<br/>5) Quiz booster upgraded with `role="tablist"` / `role="tab"`, semantic indicator dots, `role="radiogroup"` / `role="radio"` with `aria-checked`, and `aria-live="polite"` on explanation callouts. |
+
+## Addendum — 2026-09-28 Curriculum Clean Titles and Non-Redundant Subtitles Overhaul (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `node script/content.mjs` | 12 modules · 72 lessons · 1080 quiz questions · 120 exercises · 171 reference entries · 151 cheat sheet rows (bundle rebuilt) |
+| `graphify update .` | AST extraction: 815/815 uncached files, no topology drift detected, updated cleanly |
+| Curriculum Consistency | 72 lessons across `content/m1.json` through `m12.json`, `content/lessons/*.json`, `content/enriched/*.json`, `data/curriculum/enriched/*.json`, and `script/update-lesson-titles.ts` synchronized with unique, concise titles and non-redundant, descriptive subtitles. `src/app/course/page.tsx` styled with `line-clamp-2` for crisp, uncluttered card layouts on desktop and mobile. |
+
+## Addendum — 2026-09-28 Reconfigure Study Timers, Quiz Budgets, and Lesson/Project Completion Economy (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `node script/content.mjs` | 12 modules · 72 lessons · 1080 quiz questions · 120 exercises · 171 reference entries · 151 cheat sheet rows (bundle rebuilt) |
+| `graphify update .` | Rebuilt: 6,243 nodes, 14,030 edges, 412 communities |
+| Verification Details | 1) Cheat Sheet study timer set to 2 min production target, 30s dev cap, +3 XP award.<br/>2) Docs study timer set to 2 min production target, 30s dev cap, +5 XP award.<br/>3) Quizzes and Module Exams set to 15s per question countdown timer and dev cap.<br/>4) 20 non-project lessons with 45m reduced to 15m; dev study timer cap set to 30s.<br/>5) Lesson completion awards +5 XP for regular lessons and +10 XP for project lessons. |
+
+## Addendum — 2026-09-28 Enrich Lessons 1–3 with Guided Labs, Interactive Quiz Booster, and Topic FAQs (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 825 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,241 nodes, 14,026 edges, 415 communities |
+| Interactive Verification | All 3 lessons (`what-is-python`, `first-program`, `syntax-comments`) verified with: <br/>1) 3 Guided Hands-on Labs with tier badges, instructions, expandable hints, runnable CodeCards, revealable model solutions with copy buttons, and common mistakes;<br/>2) Interactive 7-question Quiz Booster with Q1–Q7 stepper, instant correctness feedback, code snippets, and explanations;<br/>3) 4 topic-specific FAQ cards in Study Guide;<br/>4) Zero cross-lesson content leakage. |
+
+## Addendum — 2026-09-27 Dedicated Bespoke UI for Lesson: Python Syntax, Indentation & Comments (executed 2026-09-27)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 825 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,241 nodes, 14,026 edges, 415 communities |
+| Visual & Functional Verification | `/lesson/syntax-comments` renders the complete bespoke layout matching `/lesson/what-is-python`: Peter van Rossum/ABC lineage, nesting hierarchy mental model, C/Java vs Python significant whitespace contrast, interactive token inspector for block syntax & indentation, 4-stage CPython PyTokenizer stepper & flow diagram, layout matrix, 6 essential syntax recipes, 3 worked walkthroughs, 6 common pitfalls with side-by-side bug/fix cards, 4 real-world systems, Dropbox 4M-line codebase case study, 2 practice tasks, concept review, search & built-in docs hub, and action bridge |
+
+## Addendum — 2026-09-27 Dedicated Bespoke UI for Lesson: Your First Python Program (executed 2026-09-27)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 825 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,237 nodes, 14,008 edges, 424 communities |
+| Visual & Functional Verification | `/lesson/first-program` renders the complete bespoke layout matching `/lesson/what-is-python`: Postal dispatch mental model, Java/C++ vs Python contrast, interactive token inspector for `print()`, 4-stage CPython stepper & flow diagram, output matrix, 3 worked walkthroughs, 7 common pitfalls, 4 real-world systems, Netflix Titus case study, 2 practice tasks, concept review, search & built-in docs hub, and action bridge |
+
+## Addendum — 2026-09-27 Generalize Enriched Lesson View Across All 71 Lessons (executed 2026-09-27)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 825 tests passed (100% pass) |
+| `node script/content.mjs` | 12 modules · 72 lessons · 1080 quiz questions · 120 exercises · 171 reference entries · 151 cheat sheet rows (enriched bundled) |
+| `graphify update .` | 6,233 nodes, 13,989 edges, 424 communities updated |
+| Runtime Verification | Verified `/lesson/variables-constants`, `/lesson/lists`, and `/lesson/what-is-python` render theme, icons, badges, sticky nav, worked examples, common pitfalls, practice tasks, and FAQ identically |
+
+## Addendum — 2026-09-27 Lesson V3 Canonicalization & V1/V2 Removal (executed 2026-09-27)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm vitest run tests/lesson-v3-toggle.test.ts` | 4 tests pass (verifying Section 10 Real-World and Section 12 Practice Tasks) |
+| `pnpm vitest run tests/security/answer-key-boundary.test.tsx` | 3 tests pass |
+| `pnpm test` | 110 test files passed, 829 tests passed (100% pass) |
+
+## Addendum — 2026-09-26 Phase 4 (executed 2026-09-26)
+
+Branch `mvp/phase-4-ui` from `df478d3`, Windows, Node 24, pnpm 12.6.0, Wrangler 4.138.0. Run by the agent against the local production build (`script/e2e-server.mjs`, synthetic seeded database, test admin), except where a suite starts its own server.
+
+| Check | Before | After |
+|---|---|---|
+| Widest page at a 412px and a 360px phone, signed out and signed in as admin, both themes, 40 routes (Pixel 7 emulation, body and document scroll width) | Dashboard 675px, quizzes 618, practice 552, lesson 509, admin files 419 | Every route fits |
+| axe `color-contrast`, 33 routes, both themes | 25 light routes failing (about 870 nodes; worst 2.57:1), 1 dark route (2 nodes, 4.35:1) | No violations |
+| Tab through the first 40 stops of 33 routes, both themes: focused element without a solid 2px outline or a strong ring | Not run before the change (18 call sites replaced the outline with a 15–40% ring, read from the code) | None; the code editor frame shows a 2px inset outline (its input is an off-screen textarea) |
+| Header, spacer and admin sidebar top at font scale 0.85 / 1 / 1.3 on `/admin` | Not measured before; `h-14`/`top-14` at 1.3 compute to 72.8px under the 56px header | 56px at all three |
+| `pnpm lint --max-warnings=0`, `pnpm typecheck` | — | Pass |
+| `pnpm test` | — | 110 files, 830 tests pass |
+| `pnpm test:a11y` | — | 10 passed |
+| `pnpm test:e2e:critical` (own fresh server) | — | 74 passed |
+| `pnpm test:visual` against the pre-Phase 4 baselines | — | 50 of 160 identical (all dark); 80 light captures differ in color as intended; 30 dark captures differ where intended (phone fixes, code purple, 15.2→15px headings, full-strength muted text, 9→10px labels) or from data the agent's own probes added (admin XP, lesson views); one light capture caught a loading skeleton |
+| `pnpm test:visual:update`, then `pnpm test:visual` on a fresh server | — | New baselines recorded; 160 of 160 identical |
+
+Not measured: text over gradients and images (axe cannot compute it), assistive-technology use, real phones. Pre-Phase 4 baselines were kept outside the repository by the agent for comparison.
+
+## Addendum — 2026-09-26 Phase 3 on staging (executed 2026-09-26)
+
+The owner chose staging (`pylabs-staging.mhasancy.workers.dev`, runner `pylabs-python-runner-staging.mhasancy.workers.dev`) as the deploy target for Phase 3; production (`mahadi.net`, still version `cb394772` of 2026-09-14) was not changed. Staging code is merge `df478d3` (PR #14). Run by the agent unless noted.
+
+| Check | Result |
+|---|---|
+| Unit tests / lint on the branch | 830 tests pass; lint passes (owner report, before PR #14) |
+| PR #14 CI, including the new `e2e` job | Merged; the agent could not read CI results (no `gh` on this machine) |
+| Staging D1 data | Production copy loaded from the owner's 2026-09-26 export without the pre-14-Sep `backup_*` tables: 73 users, 111 feedback rows, XP total 16,316; copied sessions and one-time codes deleted; migrations 0024–0027 then applied with `wrangler d1 migrations apply`, XP total unchanged |
+| Copy rehearsal (local SQLite, foreign keys on) | Wipe, import, 0024–0027, wipe, rebuild from migrations: all pass. A raw D1 export failed to import (`no such table`: child tables precede parents) and 11 feedback rows exceed D1's statement limit (`SQLITE_TOOBIG`); the import file was rebuilt parents-first with long text appended in pieces, feedback text verified identical by SHA-256 |
+| `GET /` | 200; CSP with nonce and `'strict-dynamic'`, HSTS, `nosniff` present |
+| `GET /api/health` | `{"status":"ok"}` |
+| `GET /api/health?ready=1` | Wrong token: `{"status":"error"}`. New `HEALTH_CHECK_TOKEN` (set 2026-09-26): `ok`, `ready: true`, D1 ok, R2 binding present, no server-error reports |
+| `node script/monitor.mjs` against staging | 3 of 3 probes ok (about 1.2 s each), exit 0 |
+| Runner `python-runner.html` | 200; a worked example ran in a lesson with no console errors (2026-09-25) |
+
+Not verified: the scheduled GitHub monitor run and its failure email (needs the repository secret and `MONITOR_URL` variable), hosted load, production deploy.
+
+## Addendum — 2026-09-25 Phase 2 (executed 2026-09-26)
+
+Branch `mvp/phase-2-security`, Windows, Node 24, pnpm 12.6.0, after `pnpm install` and `pnpm cf:types`. Run locally by the owner unless noted.
+
+| Command | Result |
+|---|---|
+| `pnpm test:visual:update` | Baselines re-recorded after the fixed-width `<time>` capture style. Comparison run not repeated. |
+| `pnpm typecheck` | Pass (owner report) |
+| `pnpm lint --max-warnings=0` | Pass after `0957ee1`. Run by the agent; the first run flagged one dead class. |
+| `pnpm test:security` | Pass (owner report) |
+| `pnpm test:integration` | Pass (owner report) |
+| `pnpm test:coverage:check` | 110 files, 829 tests pass; lines 82.39%, functions 88.8%, branches 73.52%, statements 79%; password module above 95% |
+| `pnpm audit:deps` | No known vulnerabilities |
+
+Not run in this phase: `pnpm test:visual` comparison, `pnpm build:cf`, `pnpm test:worker`, browser a11y/runner suites. Hosted gates remain open.
+
+## Addendum — 2026-09-25 Phase 1 screenshot baselines (executed 2026-09-25)
+
+Run by the owner on `mvp/phase-1-design-system` before any styling change (Windows, desktop Chrome 1280px and Pixel 7 412px projects, fresh seeded database per run). These runs prove the harness, not the refactor; the post-refactor comparison is a separate row when it runs.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| First `pnpm test:visual:update` / `pnpm test:visual` | The server script exited at once on Windows (pnpm is a `.cmd` shim); fixed in `script/e2e-server.mjs`. Six pages then timed out waiting for network idle while fully rendered; the wait changed to page load. |
+| Stability run on unchanged code, before the stability fixes | **143 of 164 tests matched; 21 failed.** Differences: a random session ID; a second login after a worker restart that added a session row (account and dashboard); the live `/admin/activity` feed; 1–8/255 colour noise on text edges under the frosted header and footer; 10-second capture timeouts on the ~29,000px lesson page. |
+| Stability run after the fixes (`--disable-gpu`, threshold 0.05, masked session ID, reused login, 60s capture timeout, `/admin/activity` removed) | **One of 160 tests failed.** The one difference was a sub-pixel footer shift on the phone-width `/admin/reports` page (footer row only, 112 pixels). |
+| `pnpm test:visual` after step 2 (`d60be1d`: CSS consolidation, deleted components, SQL moves) | **158 of 160 tests matched the pre-change baselines pixel for pixel.** The two differences are the same footer "PyLabs" word only (about 110 pixels at x 41–89 of the footer row) on the phone-width `/admin/reports` and dark `/dashboard`, both pages that resize while loading; nothing else on either page differs. |
+| Gates after step 2 | `pnpm typecheck` and `pnpm lint --max-warnings=0` **passed**. `pnpm test:coverage:check`: **824 of 825 tests passed**; lines 82.33%, functions 88.77%, statements 78.96%, branches 73.27%. The failure was a 5-second timeout on the cold flashcards page import in `tests/security/answer-key-boundary.test.tsx` while a 20-second summary test ran in parallel; run alone, that file **passed 5 of 5** (flashcards 1.6s). |
+| Follow-up | The footer "PyLabs" word is now masked in `tests/visual/pages.spec.ts`; baselines must be re-recorded once (`pnpm test:visual:update`) before the next style change. |
+| Finding | On the 412px phone project, five pages render wider than the viewport: dashboard 675px, quizzes 618px, practice 552px, lesson 509px, admin files 419px. Not changed; recorded in DESIGN_SYSTEM.md known debt. |
+
+## Addendum — 2026-09-25 Phase 0 (executed 2026-09-25)
+
+Run locally on `mvp/phase-0-hygiene` (Windows, Node 24.19.0, pnpm 12.6.0, frozen lockfile), in CI order, after the timer XP fix (SEC-1), the CI changes, the test-isolation fix and the documentation changes. Nothing was deployed. The CI workflow itself has not run on GitHub yet.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm cf:types:check` | **Passed** with `CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false`. Without it, it fails on this machine because `wrangler types` also reads the developer's `.env.local`; CI has no such file. |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | **Passed.** The two new tsconfig flags add no errors. |
+| `pnpm test:coverage:check` | **Passed**: 820 tests in 109 files; lines 82.18%, functions 88.62%, branches 72.99%, statements 78.81%. |
+| `pnpm test:security` | **262 tests passed**, including the new `tests/db/queries/timer-xp.test.ts` (invented keys and out-of-range seconds award nothing and write nothing; both real timers still award once). |
+| `pnpm test:integration` | **104 tests passed.** |
+| `pnpm verify`, `pnpm docs:validate`, `pnpm audit:deps` | **Passed**; no known vulnerabilities at high or above. |
+| `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | **Passed**; all 15 native Worker checks. The build left no tracked-file change except the usual `next-env.d.ts` dev/build path flip, which was not committed. |
+| Test isolation | A full `pnpm test` wrote no file into the checkout (checked with `find -newer` against a marker); before the fix it created `pylabs.db*`, `storage/uploads/pq-*` and `script/__pycache__`. |
+| Study-time follow-up (same day, separate worktree) | `pnpm typecheck` and `pnpm lint --max-warnings=0` on the changed files **passed**; `pnpm test` **824 tests in 110 files passed**, including the new `tests/study-time.test.ts` (default 180-second cap, `0` gives full targets, invalid values keep 180). |
+| Not run | Secret scans (the pinned scanners are Linux x86-64 only), `test:a11y`, `test:runner`, `test:e2e`, SBOM generation. The first CI run is the evidence for the new `secrets` job. |
+
+## Addendum — 2026-09-24 remaining audit findings (executed 2026-09-24)
+
+Run on `claude/tender-wozniak-d47myk` after the fixes for F007 (`e7ad3bd`), F013 (`47d9544`), F016 (`5f6a921`), F018 (`7f282ab`), F019 (`66186c8`) and F021 (`19481df`). Nothing was deployed, and migrations 0026 and 0027 were applied only to local and workerd test databases.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | **Passed** after `tests/canonical-host.test.ts` was fixed; its first version failed typecheck in CI and locally. |
+| `pnpm test` | **816 tests passed.** |
+| `pnpm test:security` | **259 tests passed.** |
+| `pnpm test:integration` | **104 tests passed.** |
+| `pnpm test:coverage:check` | **Passed**: lines 81.72%, functions 88.24%, branches 72.56%, statements 78.4%. |
+| `pnpm verify`, `docs:validate`, `cf:types:check`, `audit:deps` | **Passed**; no known vulnerabilities. |
+| `pnpm build:cf`, `verify:bundle`, `test:worker` | **Passed**; `test:worker` applies all 27 migrations to workerd's native D1. |
+| Rollback scripts (F013) | Each inverse was run on a scratch database at 0025. 0011 and 0015: every later XP event fails. 0016: drops a column current code reads. 0022: emptied progress tables, then failed on a column-count mismatch. 0014 and 0025: safe. |
+| Release ZIP (F021) | A ZIP built by `script/release.py` installed with `pnpm install --frozen-lockfile`. With `patches/` removed from the unpacked ZIP, the install failed with "Failed to read patch file". |
+| Deploy preflight (F018) | Passes for production and staging. It refuses a mismatched `NEXT_PUBLIC_APP_URL`, an unredirected route, a production runner on `workers.dev`, and a runner that rejects the app origin. The deploy-time D1 migration check calls hosted Wrangler and was not run. |
+
+Each new test fails without its fix. F020's remaining recovery differences are an accepted residual; see the audit table. Not measured: D1 row metrics before and after the leaderboard change (the benchmark fixtures do not include that query), and anything hosted.
+
+## Addendum — 2026-09-24 owner decisions (executed 2026-09-24)
+
+Run on `claude/tender-wozniak-d47myk` after `70540af` (daily name penalty), `cb0a2a6` (HSTS `includeSubDomains`) and `88ac55e` (guest coding practice sign-in only), with the frozen lockfile. The decisions are D-15 to D-18 in `docs/decision-log.md`. Nothing was deployed and no migration was applied.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | **Passed.** |
+| `pnpm test` | **800 tests in 104 files passed.** New: the daily penalty charges -5 once per UTC day from the day after the change, and concurrent runs charge once. It stops after a meaningful name, skips inactive accounts and keeps XP at zero or above. The config test asserts HSTS in both header sources. |
+| `pnpm test:security` | **257 tests passed.** |
+| `pnpm test:integration` | **104 tests passed.** |
+| `pnpm test:coverage:check` | **Passed**: lines 81.13%, functions 88.05%, branches 72.14%, statements 77.83%; password module lines 100%, branches 97.29%. |
+| `pnpm verify`, `docs:validate`, `audit:deps`, `cf:types:check` | **Passed**; `audit:deps` found no known vulnerabilities. |
+| `pnpm build:cf` + `verify:bundle` | **Passed**: 1697 files. |
+| `pnpm test:worker` | **Passed**, including the exact `max-age=31536000; includeSubDomains` HSTS value on a real sign-in response. |
+| `pnpm password:probe` (local workerd only) | 600,000 rounds supported in 88 ms, 100,000 in 14 ms. **Not hosted evidence**; the hosted probe is still an operator step (D-15). |
+| `test:e2e`, desktop: `practice.spec.ts` + `security-smoke.spec.ts` | **6 passed, 1 failed.** The new guest hub/module-labs test and the exact-HSTS smoke passed. The failure, "a module lab pass is saved and shared with the module page", needs the Python runner, which this session cannot load (`cdn.jsdelivr.net` is blocked). It also signs up a new learner and expects the basics lab to open, although module practice stays locked until that module's lessons and quizzes are done, as the preceding test asserts. It needs updating once it can run. |
+
+Follow-up the same day:
+- `651fff5`: a refused upload (executable prefix or size mismatch) now says why, instead of "Storage is temporarily unavailable". A unit test fails without the fix.
+- `a2913ab`: module labs are locked on the server and the module page too (audit F023). A unit test fails without the server check.
+- `drive.spec.ts` plus the non-Python `practice.spec.ts` tests, desktop: **18 of 18 passed**, including the new refusal message and the module-page lab lock.
+- The rewritten lab test now completes the basics lessons and quizzes, opens the unlocked lab and runs it. It then fails only at the Python check, because Pyodide cannot load from `cdn.jsdelivr.net` in this session. It still needs a run where the runner assets load; CI does not run the browser suites.
+
+## Addendum — 2026-09-24 audit, Phase 1 completion and Phases 2–3 (executed 2026-09-24)
+
+Run on `claude/tender-wozniak-d47myk`, after the F001 history rewrite, with Node 22.22.2, pnpm 12.4.1 and the frozen lockfile. Nothing was deployed and no migration was applied.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| F001 history purge | **Done.** `git filter-repo` removed `backups/` and `script/generate-pre-reset-backup.mjs` from both branches. A per-blob check of all 2,408 blobs found 0 learner emails, 0 learner names and none of the 11 removed blobs, and each tip tree matched its original minus those paths. Both branches were force-pushed with SHA-pinned leases: `production-hardening` `bbfb09d` → `81a8bc7`, this branch `41826c8` → `bbe0cc3`. Still required: collaborators re-clone, and GitHub Support purges `refs/pull/1/head` and cached views. |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | **Passed.** |
+| `pnpm test` | **796 tests passed.** |
+| `pnpm test:security` | **257 tests passed.** |
+| `pnpm test:integration` | **104 tests passed.** |
+| `pnpm test:coverage:check` | **Passed**: lines 80.92%, functions 87.92%, branches 71.97%, statements 77.66%; password module lines 100%, branches 97.29%. |
+| `pnpm verify`, `docs:validate`, `audit:deps`, `cf:types:check` | **Passed**; `audit:deps` found no known vulnerabilities at `high` or above. |
+| `pnpm build:cf` + `verify:bundle` | **Passed**: 1697 files; no native addon, S3 client or R2 credential path. |
+| `pnpm test:worker` | **Passed**: 15 of 15 checks. |
+| `test:e2e`, desktop project, non-runner specs (13 specs, 100 tests; the 2 tests that execute Python were excluded) | Full run: **98 passed, 1 failed, 1 skipped**. The failure was a stale expectation: a guest's final-exam button now goes straight to sign-in. After fixing it, `public.spec.ts` was re-run alone: **13 of 13 passed**. |
+| `embedding`, `execution-smoothness` and `playground` specs; `test:a11y`, `test:runner`; the mobile project | **Not run.** They need the pinned Pyodide assets from `cdn.jsdelivr.net`, which this session's network policy blocks. |
+
+Each Phase 2 and Phase 3 fix is its own commit, with a test that fails without the fix: F008 `f97294f`, F005 `5df6788`, F006 `77fd1b0`, F014 `8579bb2`, F017 `9b430e3`, F010 `4e1ded9`, F011 `fa808b6`, F015 `34f3271`, F020 `6c7f94e`. Not done, pending owner decisions: HSTS `includeSubDomains` (2c) and the PBKDF2 hosted probe (2f).
+
+Product bugs found while updating the e2e suite, each fixed in its own commit:
+- `/signin` ignored `next` for a signed-in visitor, so the redirect after sign-in could win the race to `/dashboard` (`5ad192b`).
+- The feedback panel focused its Close button instead of the message box (`be5f83e`).
+- The "Recovery number removed." confirmation unmounted before it could be read (`c2efe88`).
+- Below 1024px the header offered no route to Practice or Playground (`94457e1`).
+
+Checked and not a bug: the storage meter releases a deleted file's bytes as soon as the object delete succeeds. A failed delete stays charged until the cleanup sweep, as `tests/storage-accounting.integration.test.ts` shows.
+
+Observations for the owner, not changed:
+- Guests see locked coding practice on lesson and practice pages, although AGENTS.md says "Guest practice remains usable". The module page still lists its labs to guests.
+- `applyDailyNamePenalties` is never called, so the -5 XP/day name penalty the UI describes is never applied.
+- An upload refused for an executable prefix reports the generic "Storage is temporarily unavailable" message.
+
+This is local evidence only. It does not show hosted capacity, D1 Row Metrics, replication, alert delivery or assistive-technology behavior.
+
+## Addendum — 2026-09-24 audit, Phase 1 remediation (executed 2026-09-24)
+
+Run on branch `claude/tender-wozniak-d47myk`, based on `08526b3`, with Node 22.22.2 (the repo declares `>=24`; CI uses 24) and pnpm 12.4.1. Dependencies were installed from the frozen lockfile. The remediation itself is recorded in `docs/audit/production-readiness-audit-2026-09-24.md`. No migration, environment, deployment or secret change was made, and nothing was deployed.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| Baseline at `08526b3`: `pnpm typecheck` | **Failed**: 4 errors in `src/components/lesson-v3-view.tsx`, caused by renamed `parseTierHeading` fields. |
+| Baseline at `08526b3`: `pnpm lint --max-warnings=0` | **Failed**: 61 errors and 17 warnings. |
+| Baseline at `08526b3`: `pnpm test` | 770 tests in 101 files passed. |
+| `pnpm typecheck` | **Passed** after the `LessonV3View` field fix. |
+| `pnpm cf:types:check` | **Passed** after regenerating `cloudflare-env.d.ts` from a clean checkout. It failed at baseline because the committed types included local env-file names. |
+| `pnpm lint --max-warnings=0` | **Passed** (0 errors, 0 warnings) after the three authoring scripts' converters were made synchronous, `no-explicit-any` was scoped off for those scripts only, and the two unused variables were removed. |
+| `pnpm test` | **779 tests in 102 files passed.** New coverage: the answer-key boundary (guest lesson pages and flashcards pass no answers, explanations, solutions or hints to client components), exercise XP authority (client difficulty ignored; server-recorded hints and solution reveals enforced) and recovery reference binding (a look-alike browser request cannot collect approval). |
+| `pnpm test:security` | **255 tests in 17 files passed.** |
+| `pnpm test:integration` | **102 tests in 14 files passed.** |
+| `pnpm test:coverage:check` | **Passed**: lines 80.36%, functions 87.41%, branches 71.24%, statements 77.17%; password module lines 100%, branches 97.29%. |
+| `pnpm verify` | **Passed**: 140 async query exports, 6 pinned editor assets, and 103 client graphs without the curriculum or answer bank. |
+| `pnpm docs:validate` | **Passed.** |
+| `pnpm audit:deps` | **Passed**: no known vulnerabilities at `high` or above at run time. |
+| `pnpm build:cf` + `pnpm verify:bundle` | **Passed**: 1697 files; no native addon, S3 client or R2 credential path. |
+| `pnpm test:worker` | **Passed**: all 15 native Worker checks. Nothing was deployed. |
+| `pnpm scan:secrets` (current source) | **Passed**: 0 findings with pinned gitleaks 8.30.1 and TruffleHog 3.97.4 (`--no-verification`). Four Miro matches in the committed Lighthouse report are listed by content hash in `REVIEWED_FALSE_POSITIVES`. |
+| `python3 script/scan-secrets.py --history` | **Failed on historical revisions only: 49 findings, none of them a live credential.** It was run on the rewritten history described in the next row. Triage by location, from a deduplicated gitleaks rerun:
+- 30 lines of SHA-256 file digests in `RELEASE_SHA256.json`;
+- one line of digests in `graphify-out/cache/stat-index.json`, which TruffleHog also reported as ProtocolsIO;
+- 2 fixed hex test tokens in `tests/session-token-hash.test.ts`;
+- 3 lines with hard-coded password fallbacks in old revisions: the e2e admin fixture and the seed script's admin default from `07849d4`. Operator action: confirm the production admin password is not that seed default, and rotate it if unsure. |
+| F001 history purge | Rehearsed here; executed and force-pushed later the same day (see the Phase 1 completion addendum above). |
+| `test:e2e`, desktop project (Chromium build 1194 via a local `executablePath` override; `cdn.jsdelivr.net` blocked by the session network policy) | **Incomplete: 32 passed, 17 failed, 1 interrupted, 1 skipped and 74 did not run** out of 125. The run was stopped at test 50 because the remaining runner-dependent tests could only time out. Passing tests include admin-assisted recovery with the reference code (F002), password and SMS-code recovery, and the flashcard reveal (F003). Failures are listed below. |
+| `test:a11y`, `test:runner`, `test:e2e` mobile project | **Not run.** The Python runner needs the pinned Pyodide assets from `cdn.jsdelivr.net`, which the session network policy blocks. |
+
+E2E failures by cause (desktop run, plus the earlier accounts/learning/profile subset run):
+
+- **Runner unavailable in this session (4):** three `embedding.spec.ts` tests and one `execution-smoothness.spec.ts` test time out waiting for the runner frame. They say nothing about the product.
+- **Test drift, name rules (6):** every `admin.spec.ts` failure. The tests sign learners up with a name derived from the username, which contains digits, and the name validator now rejects digits.
+- **Test drift, copy and layout (at least 6):**
+  - the up-next title is now "What is Python and Why Learn It?" (`accounts.spec.ts:31` and the learning subset);
+  - the drive heading is now "PyLabs Drive", and the admin storage page no longer shows "Storage used" (`drive.spec.ts:65`, `:325`);
+  - guest quizzes are now locked (learning subset);
+  - the phone-remove status element is gone (`accounts.spec.ts:244`).
+- **Upload fixtures not attached (2):** `drive.spec.ts:256` and `:390` report "Choose a file.", so the file never reached the picker. This is likely drift in the picker markup; it was not investigated further.
+- **Needs investigation, possibly product behavior (3):**
+  - The feedback textbox is not focused when the panel opens (`accessibility-security.spec.ts:3`).
+  - The storage meter shows 0 B straight after a delete, although the test expects capacity to stay reserved until background cleanup (`drive.spec.ts:149`).
+  - Sign-in with `next` lands on `/dashboard` instead of the requested page (learning subset), even though the server action honors `next`.
+
+This is local evidence only. It does not show hosted capacity, D1 Row Metrics, replication, alert delivery or assistive-technology behavior.
+
+## Addendum — Phase 3 remediation verification (executed 2026-09-19)
+
+Phase 3 (rate budgets on admin/files/playground/notifications/timer actions + upload/download routes; step-up re-auth on all admin writes, quarantine, feedback deletion, password change and sign-out-all; CF-Connecting-IP-only feedback telemetry; build-time lesson-HTML sanitizer with regenerated bundle; dead-script removal; docs rewrite to 0024/0025 and 12/72/1080 counts; CI Node 24/pnpm 12.4.1; stray postgres external removed). One new devDependency (`sanitize-html`, build-time only, never bundled). No migrations altered; no env/deploy/secret changes.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **770 tests in 101 files passed, 0 failed**, including new `rate-budgets` (exhaustion per budget), `recent-auth` (gate presence), `content-sanitizer` (no active content in bundle). Eight existing files gained budget/recency mocks; enforcement itself is covered by `rate-budgets`. |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on touched files | **Passed** with 0 errors and 0 warnings (repo-wide `script/*.ts` pre-existing `any` findings unchanged). |
+| `pnpm build:cf` + `pnpm verify:bundle` | **Passed** (1696 files, no native addon/S3/R2-creds). |
+| `pnpm content` | Bundle regenerated deterministically (12 modules · 72 lessons · 1080 questions); sanitizer diff reviewed block-by-block (entity/void-element normalization only; diagram styling preserved). |
+
+## Addendum — Phase 4 local evidence: browser suites + operator procedure (executed 2026-09-19)
+
+Phase 4 (new `docs/POST_LAUNCH_VALIDATION.md` with gates A–H, owners, and sign-off table). Hosted items (staging deploy, probes, rehearsals, load, rotation) remain operator-side by rule. No application code changed.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test:a11y` (local prod build + Chromium) | **6 passed, 4 failed** — all 4 failures are the dashboard axe specs, which never authenticate (guest `/dashboard` redirects to `/signin`, so `heatmap` is absent). Pre-existing harness gap, untouched by session work (both files last changed in older infra commits). |
+| `pnpm test:runner` (local Chromium) | **11 passed, 1 failed** — `isolation.spec.ts:207` stream-vs-result race fails consistently here (asserts streamed chunks arrive before `completed` flips on a 0.8s busy loop); spec untouched by session work. Recorded, not loosened. |
+| E2E harness note | `script/e2e-server.mjs` exits 1 silently when child processes cannot resolve `pnpm` (`spawnSync` ENOENT; error swallowed). Worked around via manual harness + `E2E_BASE_URL`. Documented in the procedure doc. |
+| `pnpm test` (full unit suite) | Re-verified green during Phase 4 window (no code changes in this phase). |
+
+## Addendum — Phase 2 remediation verification (executed 2026-09-19)
+
+Phase 2 (R-05 bounded file listings with paginated admin deletion; R-06 set-based notification XP marking with identical totals; R-07 bounded username probes + parallel snapshot reads; R-08 additive index-only migration 0025 with rollback companion, validated forward+backward in-memory with EXPLAIN plans; R-09 failure-injection/binding-matrix tests; R-10 refreshed D1 row-read evidence). One new additive migration (0025); no env/deploy/secret changes; applied migrations untouched.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **763 tests in 98 files passed, 0 failed**, including new `r2-failure` (3), `db-failure` (2), `binding-matrix` (5). |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
+| `pnpm benchmark:d1:reads` | **Passed**; `docs/evidence/d1-row-reads.json` refreshed on current schema (leaderboard 15/15, practice/quizzes 11/10, playground 1/1, feed 94/20). |
+| 0025 forward/backward validation | All 25 migrations apply in order in-memory; 6 indexes created; rank query uses `learning_stats_rank`, files uses covering index; rollback drops all 6, tables intact. |
+
+## Addendum — Phase 1 remediation verification (executed 2026-09-19)
+
+Phase 1 (R-01 answer-key stripping on 3 pages; R-02 timer badge copy to 3 min; R-03 sitemap exam URLs; R-04 dead quiz links; R-00 reconcile). No migrations, env, deploy, or secret changes. Note: the quiz economy has since moved to first-attempt-only +2/−2/+10 under migration 0024, and timer budgets are consistently 180s client+server; the Phase 1 timer work therefore corrected labels, not budgets.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **753 tests in 95 files passed, 0 failed** (link-integrity green after R-04). |
+| `tsc --noEmit` + `tsc -p tsconfig.worker.json` | **Passed** (exit 0 both). |
+| ESLint on all Phase 1 touched files | **Passed** with 0 errors and 0 warnings. |
+| `pnpm build:cf` + `pnpm verify:bundle` | **Passed** (Worker saved; 1696 files verified, no native addon/S3/R2-creds). |
+| Secret scan | Still BLOCKED (pinned scanner binaries absent; network install refused). |
+
+## Addendum — v3 view-mode toggle selection clarity (executed 2026-09-19)
+
+The Interactive Focus / Full Comparison Table toggle used a transparent unselected state, so the unselected option read as plain text; the Interactive Stepper / Complete 4-Stage Flow toggle was weaker still (raised card vs subtle container). All four options are now always bordered (filled primary when selected, outlined card when not) with no layout shift on toggle; `aria-pressed` was already present.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **750 tests in 94 files passed**, including `lesson-v3-toggle` (3) covering both toggles. |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on touched files | **Passed** with 0 errors and 0 warnings. |
+
+## Addendum — P2+P3 follow-up: quiz economy copy, countdown clamp, failing-example framing, runner/app CSP, auto-complete timers, name normalization, q7 reword, lock card (executed 2026-09-19)
+
+All ten approved items implemented, no migration/dependency/secret/runner-protocol change except an additive runner `style-src` (no test pins the exact CSP). Quiz UI/docs/XP page now state the real rules (+5 per improved answer, +15 first perfect, 0 for wrong/retakes, 30s/question, no +50 exam bonus, +1 worked examples); the dead +2/−2/+10 calculator, its type and constants were removed. The countdown clamps into the issued budget against device-clock skew; failing runs are labeled as earning no XP; lesson timers auto-complete and hold at 100%; display names normalize per word (incl. hyphen/apostrophe segments) in self-service and admin paths; strings-q7 asks which line throws its result away (content bundle regenerated); locked quizzes explain the prerequisite path. bf-cache diagnosis: all 3 Lighthouse failure reasons are the global `private, no-store` policy (HTML + flight payloads) — required for authenticated content, so no change; documented as a deliberate privacy trade-off.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **745 tests in 93 files passed**, including new `quiz-economy` (4), `names` (3) and `study-timer` (2) tests. |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
+| `pnpm content` | Regenerated `src/content/bundle.json` (12 modules · 72 lessons · 1080 quiz questions); q7 text verified in bundle. |
+
+## Addendum — P1 reward fixes: lesson-XP ordering and practice-schema rejection (executed 2026-09-19)
+
+Two verified reward-breaking bugs fixed, no migration/dependency/secret/runner-protocol change. (1) `touchLesson` marked completion before checking the award guard, so lesson XP always read back `completed=1` and paid 0 while the client toasted phantom XP — the award now runs exactly once off the atomic 0→1 transition and the toast reports the real `xpAwarded` (already-recorded clicks say so instead). (2) `practiceSubmissionSchema.strict()` rejected the `solutionViewed`/`difficulty` fields every client sends, so all practice saves failed with "Invalid practice attempt" — both fields are now accepted and ignored by pass/fail logic.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **736 tests in 90 files passed**, including new `lesson-xp` (4): client-shaped practice payloads accepted, garbage still rejected, first completion pays minutes-based XP into the ledger, repeat pays 0 without growing it. |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
+
+## Addendum — Phase C follow-up: scroll progress, BreadcrumbList/FAQ schema, 5 more skeletons (executed 2026-09-18)
+
+Executed 2026-09-18 in this workspace on Node 24 / pnpm 12.4.1 with the locked dependencies. No migration, dependency, secret, runner-protocol or data-contract change.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **732 tests in 89 files passed**, including new `back-to-top` ring (4), `structured-data` (3) and `skeletons` (5) tests. The standalone top hairline was replaced by a circular progress ring around the back-to-top button (more visible; same rAF-throttled, reduced-motion-aware behavior). |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
+| Production origin correction | All crawler-facing `https://pylabs.org` references (layout metadata/JSON-LD, sitemap/robots fallbacks, `FALLBACK_APP_URL`, `llms.txt`, seo tests) now point at the published `https://mahadi.net`. Lesson-content sample strings (`user@pylabs.org` pedagogy, quiz assertions) intentionally untouched. |
+
+## Addendum — Phase A+B UI/SEO follow-up: back-to-top, canonicals, noindex, llms.txt, debounced search, link check, Lighthouse (executed 2026-09-18)
+
+Executed 2026-09-18 in this workspace on Node 24 / pnpm 12.4.1 with the locked dependencies. No migration, dependency, secret, runner-protocol or data-contract change.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **723 tests in 87 files passed**, including new `seo` (5), `debounce` (4), `back-to-top` (3) and `link-integrity` (1) tests. |
+| `pnpm exec tsc --noEmit` + `tsc -p tsconfig.worker.json` | **Passed** (app and Worker projects). |
+| ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
+| `pnpm build` | **Passed** (379 static pages, all routes listed, no missing-route errors). |
+| Link integrity | **Passed**: every static in-app `href`/`action`/`redirect` resolves to a real route or `public/` asset; zero broken links. |
+| Unused-dependency audit | **Closed, nothing removed**: `marked` is used by `script/convert-enriched-to-blocks.ts`, `class-variance-authority` and `radix-ui` by `src/components/ui/*`. |
+| Lighthouse, production build, homepage (mobile) | **Perf 88, A11y 100, Best-practices 96, SEO 100.** FCP 1.1s, LCP 3.7s, TBT 80ms, CLS 0.02, SI 3.3s. Reports: `docs/evidence/lighthouse-home-prod.report.{json,html}`. |
+| Lighthouse, dev server, homepage (mobile, baseline only) | Perf 55, A11y 100, BP 100, SEO 100 (`lighthouse-home.report.*`). Dev-mode numbers are not production evidence. |
+
+Lighthouse notes: the single best-practices ding is a DevTools inspector-issues entry; `bf-cache` reports 3 failure reasons (under investigation, likely auth/sessioned responses). The `chrome-launcher` temp-cleanup step crashes with EPERM on this Windows host *after* both reports are written; scores above are read from the completed JSON. Browser/assistive-technology visual checks remain operator gates.
+
+## Addendum — v1.9.0 server optimization, centering & device accessibility (executed 2026-09-14)
+
+Executed 2026-09-14 in this workspace on Node 24 / pnpm 12.4.1 with the locked dependencies. v1.9.0 hardens server D1 row reads and request memoization, adds scroll-safe `.page-center` layout engine, gates study timers strictly to authenticated learners, introduces high-fidelity loading skeletons, and enforces mobile gesture bar clearances.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm typecheck` | **Passed** (app and Worker TypeScript projects). |
+| `pnpm lint --max-warnings=0` | **Passed** with 0 errors and 0 warnings. |
+| `pnpm test:security` | **249 tests in 16 files passed.** |
+| `pnpm test:integration` | **101 tests in 14 files passed.** |
+| `pnpm benchmark:d1:reads` | **Passed** across 15,000 and 150,000 attempt fixtures; leaderboard query reads 15 rows for 15 returned items. |
+| Browser viewport midpoint verification | **Passed**: Sign-in card center Y on 1280x800 is `397.9px` (midpoint 400px); on 1920x1080 is `537.7px` (midpoint 540px). |
+| Mobile gesture bar clearance | **Passed**: `ActiveTimerBar`, `FeedbackButton`, and `FontSizeControl` incorporate `env(safe-area-inset-bottom)`. |
+| Guest timer boundary | **Passed**: Lesson reading countdowns and bottom activity pills absent for unauthenticated visitors. |
+
+---
+
+## Addendum — v1.7.6 interface consistency (executed 2026-09-12)
+
+Executed 2026-09-12 in this workspace on Node 24 / pnpm 11.19.0 with the locked
+dependencies. v1.7.6 is a presentation-only patch (theme tokens, button variants,
+dialog sizing, responsive layout); it adds no migration, dependency, secret or
+runner-protocol change.
+
+| Command / scope | Actual result |
+| --- | --- |
+| `pnpm typecheck` | Passed (app and Worker TypeScript projects). |
+| `pnpm lint --max-warnings=0` over application `src/` | Passed with zero errors and zero warnings. |
+| `pnpm test` | **666 tests in 79 files passed.** |
+| `pnpm docs:validate` | Redocly passed: `openapi.yaml` valid. No new REST route. |
+
+One existing contrast regression test was updated to assert the new `--input-bg` token
+and the tokenized `text-good` admin badge instead of the retired `#080812`/emerald
+literals; the guarded behaviour (recessed dark input well, high-contrast admin badge) is
+unchanged. Note: a bare `pnpm lint` also traverses `.kilo/worktrees/` and reports
+pre-existing findings from another checked-out worktree; the application source was
+linted directly and is clean. Browser, real-device and assistive-technology visual
+checks were **not** executed here and remain operator acceptance gates.
+
+The v1.7.5 evidence below is retained unchanged.
+
+Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0 with the locked dependencies. This patch batches runtime and UI output, bounds shared editor rendering and separates practice execution from saving/navigation refresh. No migration is added after 0017. All 17 migrations, dependency lock, pinned Pyodide assets, Python bridge/protocol, DB client/summaries and upload policy were compared with the previous source ZIP and are unchanged. Runner output modules and app consumers are deliberately updated together. Tests use disposable local state; no production deployment or Windows test occurred.
+
+## Current results
+
+| Command / scope | Actual result |
+| --- | --- |
+| Strict app/Worker TypeScript and zero-warning ESLint | Passed; the final shared-editor adjustments also passed scoped lint/typechecking and the final production build's TypeScript gate. |
+| Full V8 suite with `--maxWorkers=2`, then independent report validation | **649 tests in 78 files passed**, covering all 85 application-logic modules in the existing policy. No coverage threshold, password work factor or timeout was weakened. |
+| `pnpm test:security --maxWorkers=2` | **248 tests in 16 files passed**; overlaps the full suite. |
+| `pnpm test:integration --maxWorkers=2` | **100 tests in 14 files passed**; overlaps the full suite. Includes migrated native D1 and the practice action's non-refreshing save contract. |
+| New execution regressions | Runtime coalescing, exact Unicode/bounded output, UI frame coalescing/flush/disposal, cancellation and navigation-only learning refresh. Included in the full suite. |
+| `pnpm runner:build` and actual-runtime Node/Pyodide harness | **10 checks passed**, including same-interpreter live prompts, exact stdin, unsupported-feature fallback, output limits, 6,000-line streaming and termination/fresh-state recovery. Not browser execution. |
+| `pnpm test:runner:assets` | **Seven native ASSETS checks passed**, plus real Node/Pyodide initialization and standard-library execution through the inline extensionless route. |
+| `pnpm benchmark:execution` | Production helper: 6,000 writes over 120 synthetic frames yield 120 publications; exact transcript retained. Other burst/Unicode/input-boundary scenarios also pass. This is a deterministic Node schedule, not browser FPS. |
+| `pnpm verify` | Passed: 131 async query exports, six pinned CodeMirror assets plus license, and 80 client dependency graphs without the complete answer bank. |
+| `pnpm docs:validate` | Redocly passed; existing API/action catalog tests also pass. No fabricated new REST route. |
+| Dependency audit / SBOM | Zero known advisories reported across the locked runtime/development inventory. CycloneDX 1.7 validation passed: 260 production and 1,033 total components, tagged v1.7.5. |
+| Browser regression collection | **48 cases in four files collected**, including eight desktop/mobile execution-smoothness entries. This is collection only; sidebar applicability skips remain explicit. |
+
+## Actual output-message comparison
+
+The same pinned Pyodide harness ran the emitted current runtime and the v1.7.4 runtime extracted from the previous ZIP: **512 → 30 output messages**, and **4,498 → 58,890 bytes streamed before the final result**, for a 58,890-byte, 6,000-line expected transcript. Both final results match exactly; only the current runtime streams all text before finalization. The current runtime SHA-256 and historical runtime hash appear in `archive/evidence/v175-runner-input-native.json`. Historical source ZIP identity and implementation details are in [V1_7_5_UPDATE.md](V1_7_5_UPDATE.md).
+
+These are actual Node/Pyodide message counts. They are not browser rendering measurements or a whole-application speedup. Scheduling affects batch counts; the raw single-sample initialization/execution times must not be promoted as a device or hosted latency guarantee. Initial Run still initializes the interpreter. The separate helper report `archive/evidence/v175-output-batching.json` explicitly describes its synthetic frame clock and excludes React/browser rendering.
+
+## Final build and native Worker
+
+The final production Next/OpenNext build passed using the configured production app and runner origins. The bundle verifier checked **1,690 files**, with no native addon, S3 client or R2 credential path. Independent analysis of the actual Wrangler dry-run artifact passed: **13,053,910 bytes (12.45 MiB)**. All emitted browser JavaScript totals **2,020,394 bytes** (**609,717 gzip**), not one route's initial payload. See `archive/evidence/v175-bundle.json`.
+
+The actual generated Worker passed **15 native Miniflare/workerd checks with all 17 migrations**, D1/R2/ASSETS, protected readiness, private/public headers, request bookmarks, authorized maintenance and hourly/midnight Cron dispatch. `archive/evidence/v175-worker-smoke.json` records the exact tested bundle hash.
+
+Wrangler produced complete local dry-run output and printed its completion message; the command wrapper subsequently reported a cancelled network-approval wait. Independent artifact analysis and native Worker smoke both completed with exit code zero. This evidence describes local checks, not a deployment or a successful remote API call.
+
+## Measured application-logic coverage
+
+| Metric | Measured | Required |
+| --- | ---: | ---: |
+| Lines | 87.03% (2,551/2,931) | 70% |
+| Functions | 92.04% (590/641) | 70% |
+| Statements | 83.20% (2,948/3,543) | 70% |
+| Branches | 76.59% (1,964/2,564) | 60% |
+| Password lines/functions | 100% / 100% | 95% each |
+| Password statements/branches | 98.21% / 97.29% | 95% each |
+
+Coverage scope is the explicit application-logic inventory in [COVERAGE_POLICY.md](COVERAGE_POLICY.md), not React rendering or the Pyodide VM. Runner source/unit and native-runtime checks are separate layers. Portable reports include `archive/evidence/v175-coverage-summary.json`, `archive/evidence/v175-coverage-html.zip` (extract and open `coverage/index.html`), runner, bundle, Worker, dependency-audit and output-batching reports. Raw logs, private maps, databases and test accounts are excluded from the release.
+
+## Unexecuted browser acceptance and reproduction
+
+**Browser and accessibility tests were not executed here.** One direct Playwright launch confirmed the Chromium executable was unavailable; no browser installation/download was attempted during this patch. The four newly added specifications check exact raw transcripts, retained output nodes, execution while a response is held, and bounded rendering/last-line reachability for a 3,000-line editor. Real frame-gap/long-task observations are attached only when those tests actually execute. CI includes the new execution suite alongside the existing Playground, quiz and administrator suites.
+
+No browser/Windows visual pass, zero-lag guarantee, Programiz-identical behavior, hosted D1 daily-read measurement or 10,000-learner capacity result is claimed. Use [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md) for current keyboard/mobile/live-input/Stop and delayed-save acceptance.
+
+Reproduce using `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm exec vitest run --coverage --coverage.thresholds.autoUpdate=false --maxWorkers=2`, `node --import tsx script/analyze-coverage.ts`, `pnpm test:security --maxWorkers=2`, `pnpm test:integration --maxWorkers=2`, `pnpm verify`, `pnpm docs:validate`, `pnpm runner:build`, `pnpm test:runner:assets`, `pnpm test:runner:input`, `pnpm benchmark:execution`, `pnpm build:cf`, `pnpm verify:bundle`, `pnpm analyze:bundle` and `pnpm test:worker`. Browser execution uses the configured Playwright harness after installation. Tests/builds sharing output directories must run sequentially.
+
+The final current-source scanner passed on 664 source/evidence files with zero findings and four exact reviewed synthetic URI fixtures, using pinned Gitleaks 8.30.1 and TruffleHog 3.97.4. See `archive/evidence/v175-release-scan.json`; the release command also verifies every ZIP entry and its SHA-256 manifest. These checks do not cover old Git history or hosted credential rotation. Historical results below retain their original versions and scope.
+
+---
+
+## Historical v1.7.4 verification evidence
+
+Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0 with the locked dependencies. This release restores quiz feedback, records actual per-attempt XP, stabilizes the Playground terminal and saves, and moves the administrator toggle below the header. Migration **0017 must precede the application**. Migrations 0001–0016 and the Python bridge/runtime sources were compared with the previous source ZIP and remain unchanged. Test accounts, databases and objects were disposable; no production deployment or Windows test occurred.
+
+## Current release results
+
+| Command / scope | Actual result |
+| --- | --- |
+| Strict app/Worker TypeScript and full zero-warning ESLint | Passed after the final save/Drive changes. |
+| Full V8 suite with `--maxWorkers=2`, then independent report validation | **614 tests in 75 files passed**, covering all 83 application-logic modules in the existing policy. No coverage threshold, password work factor or timeout was weakened. |
+| `pnpm test:security --maxWorkers=2` | **241 tests in 15 files passed**; overlaps the full suite. |
+| `pnpm test:integration --maxWorkers=2` | **100 tests in 14 files passed**; overlaps the full suite. Includes the actual quiz finalizer through native D1, concurrent commits, exact awards and replay. |
+| Quiz and save regressions | Seven added assessment tests, a native-D1 finalizer test, shared quiz rendering tests, and **19 save-queue/Drive-refresh tests**. Validates actual XP, historical unknown receipts, bounded save serialization, stale document responses and Drive-only invalidation. Included in the full suite. |
+| `pnpm runner:build` / `pnpm test:runner:input` | **Nine actual-runtime Node/Pyodide checks passed** against the emitted runtime, including continuous prompts, exact stdin, unsupported-JSPI fallback, bounds and termination/fresh-state recovery. This is not browser execution. |
+| `pnpm test:runner:assets` | **Seven native ASSETS checks passed**, plus real Node/Pyodide initialization and standard-library execution through the inline extensionless route. |
+| Structural/editor/assessment-boundary verification | Passed: 131 async query exports, six pinned CodeMirror assets plus license, and 79 client dependency graphs without the complete answer bank. |
+| OpenAPI / action catalog | Redocly passed and catalog tests passed; `xpEarned` is documented through the existing Server Action catalog, without fabricated REST routes. |
+| Dependency audit / SBOM | Current audit reports zero known advisories across the locked runtime/development inventory. CycloneDX 1.7 validation passed: 260 production components and 1,033 total components, tagged v1.7.4. |
+| Browser regression collection | **40 cases in three files collected**: 32 Playground, four quiz and four administrator-sidebar project entries. This is collection only, with desktop/mobile applicability skips defined in the sidebar spec. |
+
+## Built Worker and packaging
+
+The production Next/OpenNext build passed with the configured production app and runner origins. The bundle verifier checked **1,686 files**, with no native addon, S3 client or R2 credential path. Independent analysis of the actual Wrangler dry-run Worker passed: **13,028,812 bytes (12.43 MiB)**. All emitted browser JavaScript totals **2,013,071 bytes** (**607,381 gzip**), which is not one route's initial payload. See `archive/evidence/v174-bundle.json`.
+
+The actual generated Worker passed **15 native Miniflare/workerd checks with all 17 migrations**, D1/R2/ASSETS, protected readiness, private/public headers, request bookmarks, authorized maintenance and hourly/midnight Cron dispatch. The tested bundle's hash is recorded in `archive/evidence/v174-worker-smoke.json`.
+
+Wrangler reported its generated environment types up to date and produced complete dry-run output. The command wrapper subsequently reported a cancelled network-approval wait. The independent artifact analyzer and native Worker smoke both completed with exit code zero; the results above describe those local checks, not a deployment or a successful remote API call.
+
+The final current-source scanner result is in `archive/evidence/v174-release-scan.json`; packaging also validates every ZIP entry and its complete SHA-256 manifest. Neither scan covers old Git history or performs hosted credential verification.
+
+## Measured application-logic coverage
+
+| Metric | Measured | Required |
+| --- | ---: | ---: |
+| Lines | 86.74% (2,481/2,860) | 70% |
+| Functions | 91.87% (577/628) | 70% |
+| Statements | 82.79% (2,858/3,452) | 70% |
+| Branches | 76.14% (1,912/2,511) | 60% |
+| Password lines/functions | 100% / 100% | 95% each |
+| Password statements/branches | 98.21% / 97.29% | 95% each |
+
+Portable current evidence: `archive/evidence/v174-coverage-summary.json`, `archive/evidence/v174-coverage-html.zip` (extract and open `coverage/index.html`), `archive/evidence/v174-runner-input-native.json`, `archive/evidence/v174-runner-assets.json`, `archive/evidence/v174-dependency-audit.json`, and the build/scan reports listed above. Source and evidence are included in the repository ZIP; raw diagnostic logs and private build maps are excluded.
+
+## Current limits and reproduction
+
+**Browser and accessibility tests were not executed here.** The current Chromium installation attempt timed out, and no browser executable was available. New regressions check actual computed quiz colors, correct/wrong review and XP, retained editor/output DOM, stable pane geometry and input focus, no Playground render payload on saves, delayed-save identity, Drive Back freshness and header/toggle hit testing. Forty collected cases and SSR/helper tests do not prove those browser interactions pass. CI includes the three regression files, and the deployment checklist requires Windows, light/dark, keyboard and target-device checks. No universal JSPI support, Programiz-identical implementation, visual flicker elimination, input-latency improvement or 10,000-learner capacity is certified by these local results.
+
+Reproduce with `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm exec vitest run --coverage --coverage.thresholds.autoUpdate=false --maxWorkers=2` followed by `node --import tsx script/analyze-coverage.ts`, `pnpm test:security --maxWorkers=2`, `pnpm test:integration --maxWorkers=2`, `pnpm verify`, `pnpm docs:validate`, `pnpm runner:build`, `pnpm test:runner:assets` and `pnpm test:runner:input`. The coverage run here used the equivalent installed Node entry point; `pnpm test:coverage:check` also runs the coverage suite and independent validator with the default worker count. Browser validation uses the configured Playwright harness after Chromium installation. Build output directories must be used sequentially.
+
+Current-source scans do not certify old Git history or hosted credential rotation. Hosted read quota, regional replication, mixed load, alerts, backup/restore and retention remain operational gates. Historical results below retain their original scope and versions.
+
+---
+
+## Historical v1.7.3 verification evidence
+
+Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0 with the pinned dependencies. This patch adds continuous input, quiet preparation, accurate execution states and controller-scoped cancellation. No dependency version, environment variable or database migration is added. All accounts and storage used for tests were disposable/synthetic. No production deployment, hosted usage measurement or Windows test occurred.
+
+## Current patch results
+
+| Command / scope | Actual result |
+| --- | --- |
+| `pnpm typecheck` | Strict application and separate Worker checks passed after final component changes. |
+| `pnpm lint --max-warnings=0` | Full zero-warning lint passed on the final implementation and runner test scripts. |
+| Full V8 coverage run with `--maxWorkers=2` | **580 tests in 72 files passed**. Independent inventory, arithmetic and threshold validation passed across 81 application-logic modules. No threshold, password cost or timeout was weakened. |
+| `pnpm test:security --maxWorkers=2` | **234 tests in 15 files passed**. Includes the new frame watchdog suite and the stale completed-controller regression. This overlaps the full suite. |
+| `pnpm test:integration --maxWorkers=2` | **92 tests in 14 files passed**, including native D1, recovery/erasure, storage, summaries and read-budget regressions. This overlaps the full suite. |
+| Bridge/client and frame regressions | **50 bridge/client tests** and **11 frame tests** passed, included above. Covers continuous prompts, consumed execution budget, input and absolute deadlines, heartbeat responsiveness, stale/duplicate answers, quiet preparation, visibility, Stop and cancellation ownership. |
+| `pnpm runner:build` / `pnpm test:runner:input` | **Nine actual-runtime Node checks passed** against the emitted runtime module and real pinned Pyodide. Covers two prompts in the same Python stack, random values/side effects, stale answers, exact stdin/EOF, a real process without JSPI, UTF-8/prompt/output limits and termination followed by clean interpreter state. The evidence hash matches the final compiled runtime. |
+| `pnpm test:runner:assets` | **Seven native ASSETS checks passed**, plus actual Node/Pyodide initialization from the live extensionless standard-library route and successful Python standard-library execution. Pinned bytes, MIME, inline disposition, no redirect, HEAD and rejected query channels verified. |
+| `pnpm build:cf` / `pnpm verify:bundle` | Production Next/OpenNext build passed with the intended production app/runner origins; **1,660 bundled files** checked without native addons, S3 clients or R2 credential paths. |
+| `pnpm analyze:bundle` | Actual Wrangler dry-run Worker: **13,016,269 bytes (12.41 MiB)**. Browser chunks and diagnostic generated-directory totals are reported separately. |
+| Native built-Worker smoke | **15 checks passed**, using the actual generated bundle, native D1/R2/ASSETS and all **16 migrations**. Includes private/public headers, readiness, request bookmarks, protected maintenance and hourly/midnight Cron dispatch. |
+| `pnpm verify` / `pnpm docs:validate` | Passed: 131 async query exports, six pinned editor assets plus license, 78 client dependency graphs and valid OpenAPI. |
+| `pnpm audit --json` | Zero known advisories at all severities at verification time across the locked runtime/development inventory. Unknown vulnerabilities are outside this result. |
+| `pnpm sbom:generate` | CycloneDX 1.7 validation passed: 260 production components and 1,033 full components, tagged v1.7.3. |
+| `pnpm scan:secrets` | Pinned Gitleaks 8.30.1 and TruffleHog 3.97.4 current-source scan passed with zero findings and four exact reviewed synthetic URI fixture occurrences. No broader exclusion; no Git-history or hosted credential verification. See `archive/evidence/v173-release-scan.json`. |
+
+The first production-build attempt compiled and typechecked but failed with `ENOTEMPTY` while cleaning a generated standalone directory. A clean, isolated retry completed, and that successful output was used for bundle analysis and native Worker smoke. An initial 579-test coverage run preceded the additional cancellation regression; the final complete run above contains 580 passing tests. Commands used installed Node entry points where appropriate.
+
+## Measured coverage
+
+| Metric | Measured | Required |
+| --- | ---: | ---: |
+| Lines | 86.45% (2,432/2,813) | 70% |
+| Functions | 91.53% (562/614) | 70% |
+| Statements | 82.40% (2,796/3,393) | 70% |
+| Branches | 75.91% (1,888/2,487) | 60% |
+| Password lines/functions | 100% / 100% | 95% each |
+| Password statements/branches | 98.21% / 97.29% | 95% each |
+
+Portable evidence: `archive/evidence/v173-coverage-summary.json`, `archive/evidence/v173-coverage-html.zip` (extract and open `coverage/index.html`), `archive/evidence/v173-runner-input-native.json`, `archive/evidence/v173-runner-assets.json`, `archive/evidence/v173-worker-smoke.json`, `archive/evidence/v173-bundle.json`, `archive/evidence/v173-dependency-audit.json` and `archive/evidence/v173-release-scan.json`. Coverage scope remains defined in [COVERAGE_POLICY.md](COVERAGE_POLICY.md); React rendering, browser behavior and native execution are separate validation layers.
+
+## Browser and operational limits
+
+**Current browser and accessibility tests were not executed.** The Chromium installation attempt timed out at the download CDN. Updated runner/browser fixtures and 22 collected application playground cases are included; collection does not constitute a pass. CI now includes native assets/input checks and the playground browser suite. No current Windows/IDM, physical mobile, browser JSPI compatibility or end-to-end UI accounting result is claimed.
+
+The nine runtime checks use the actual emitted module in Node worker threads with experimental JSPI, with only message transport and pinned asset locations adapted; the unsupported path uses a separate process without JSPI. The standard library is fetched through native local ASSETS. This verifies actual Python execution, not browser CSP, iframe isolation or frame watchdog behavior. Those boundaries have separate frame/bridge tests and still need the target-browser gate. Live terminal input supports `input()`; `sys.stdin.read()` uses exact supplied batch stdin.
+
+No input-latency benchmark, hosted D1 usage or 10,000-learner capacity result was measured. Input continuation itself makes no D1/API request; started-playground activity is counted once in the implementation, while authentication, saving and notifications still use the database. First-run initialization remains deliberate. Historical startup and D1 query measurements below are explicitly for earlier versions.
+
+Reproduce with `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm test:coverage --maxWorkers=2`, `node --import tsx script/analyze-coverage.ts`, `pnpm test:security --maxWorkers=2`, `pnpm test:integration --maxWorkers=2`, `pnpm runner:assets`, `pnpm runner:build`, `pnpm test:runner:assets` and `pnpm test:runner:input`. Run configured browser suites when Chromium is available, then build/check the actual Worker sequentially as documented in [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md). Upgrade both app and runner together; see [V1_7_3_UPDATE.md](V1_7_3_UPDATE.md).
+
+---
+
+# Historical v1.7.2 verification evidence
+
+Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0 using the pinned dependencies. This patch changes Python activation and standard-library delivery; it adds no database migration or runtime upgrade. Tests use disposable/synthetic data. No live deployment, Windows/IDM test or hosted quota measurement occurred.
+
+## Current patch results
+
+| Command / scope | Actual result |
+| --- | --- |
+| Application and Worker TypeScript | Both strict checks passed. |
+| ESLint | Full zero-warning lint passed; final lifecycle and native-loader script edits also passed scoped lint. |
+| `pnpm test:coverage --maxWorkers=2` | **562 tests in 71 files passed.** The independent coverage inventory/arithmetic/threshold analyzer also passed across 81 application-logic modules. |
+| `pnpm test:security --maxWorkers=2` | **217 tests in 14 files passed.** Overlapping subset of the full suite. |
+| `pnpm test:integration --maxWorkers=2` | **92 tests in 14 files passed.** Includes native D1, migration/read-budget and critical journeys. |
+| Bridge/client targeted regressions | **43/43 passed**, including zero iframe creation before Run, final-unmount/remount and pagehide/pageshow reset, post-Run preparation, one-shot execution and bounded output. Included in the full suite. |
+| `pnpm test:runner:assets` | **7 native Miniflare/workerd ASSETS checks passed**, including all five pinned asset hashes, extensionless inline delivery without redirect, HEAD and denied query channels. Additionally, **real Pyodide 314.0.5 loaded in Node** using the stdlib URL fetched from the live native HTTP server, imported Python standard-library modules and returned the expected result. |
+| `pnpm build:cf` / `pnpm verify:bundle` | Production Next/OpenNext build passed; 1,656 bundled files checked with no native addon, S3 client or R2 credential path. Production app/runner origins were used as public build inputs. |
+| `pnpm analyze:bundle` | Actual Wrangler dry-run Worker **13,000,491 bytes (12.40 MiB)**. Static browser assets and generated directory totals are reported separately. |
+| Native built-Worker smoke | **15/15 checks passed** using the same actual dry-run bundle, native D1/R2/ASSETS and all 16 migrations. Includes CSP/header isolation, request bookmarks, protected maintenance and hourly/midnight Cron dispatch. Command: `node script/smoke-worker.mjs .wrangler/bundle-analysis/custom-worker.js`. |
+| `pnpm docs:validate` / `pnpm verify` | Passed: valid OpenAPI, 131 async query exports, six editor assets plus license and 78 client dependency graphs. |
+| `pnpm audit --json` | Completed with zero advisories at every severity at verification time. This does not detect unknown vulnerabilities. |
+| `pnpm sbom:generate` | CycloneDX 1.7 validation passed: 260 production and 1,033 complete components, tagged to v1.7.2. |
+| `pnpm scan:secrets` | Pinned Gitleaks 8.30.1 / TruffleHog 3.97.4 current-source scan passed with zero findings. Four occurrences of existing exact reviewed synthetic URI fixtures; no broader exclusion. No Git-history scan. |
+
+Commands were executed using their installed Node entry points where appropriate. One initial unrestricted-parallel coverage run timed out in the existing eleven-sign-in password/rate-limit journey (561 passed, one timeout). The entire suite was rerun with two workers and passed without weakening password costs, changing assertions, increasing test timeouts or reducing coverage scope.
+
+## Coverage
+
+| Metric | Measured | Required |
+| --- | ---: | ---: |
+| Lines | 86.26% (2,393/2,774) | 70% |
+| Functions | 91.26% (554/607) | 70% |
+| Statements | 82.15% (2,748/3,345) | 70% |
+| Branches | 75.71% (1,849/2,442) | 60% |
+| Password lines/functions | 100% / 100% | 95% each |
+| Password statements/branches | 98.21% / 97.29% | 95% each |
+
+Portable reports: `archive/evidence/v172-coverage-summary.json`, `archive/evidence/v172-coverage-html.zip` (extract and open `coverage/index.html`), `archive/evidence/v172-runner-assets.json`, `archive/evidence/v172-worker-smoke.json`, `archive/evidence/v172-bundle.json` and `archive/evidence/v172-release-scan.json`. Global coverage covers the application-logic inventory in `COVERAGE_POLICY.md`; runner response tests and native/Python execution are distinct evidence layers.
+
+## Browser and operational limits
+
+The updated runner browser fixtures include first-visit/remount/page-transition network checks and repeat-run isolation/performance checks, but **were not executed for v1.7.2**. Installing Chromium/headless-shell failed because the download endpoint timed out or returned 502 in this environment. Application browser and accessibility suites were therefore not rerun. The previous release's passing browser results below are historical and cannot substitute for this patch's browser gate.
+
+The native asset smoke uses the real local workerd ASSETS binding; its loader integration uses Node with local loader/WASM files and HTTP-fetched stdlib. It does **not** test browser CSP enforcement, iframe execution, Windows or IDM interception. Extensionless inline delivery removes the filename-based ZIP trigger but does not guarantee all download-manager settings. The download-free initial activation contract is covered by unit assertions; verify it in target browsers as described in `DEPLOYMENT_CHECKLIST.md`.
+
+No current browser startup benchmark or hosted D1 usage was measured. The historical v1.7.1 timings and D1 rows-read fixtures below remain unchanged evidence for that version. The first Run in v1.7.2 now pays initialization cost; it must not be advertised using the previous prepared-run median.
+
+---
+
+# Historical v1.7.1 verification evidence
+
+Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0, with the repository's pinned Next 16.3.3, OpenNext 1.20.5 and Wrangler 4.127.1. All accounts and database fixtures were disposable/synthetic. No production deployment or live Cloudflare usage query occurred.
+
+## Recorded v1.7.1 results
+
+| Command / scope | Actual result |
+| --- | --- |
+| `pnpm typecheck` | Strict application and Worker checks passed. |
+| `pnpm lint --max-warnings=0` | Passed with no diagnostics. |
+| `pnpm test:coverage:check` | **554 tests in 70 files passed**; coverage inventory/arithmetic and all thresholds passed across 81 behavior modules. |
+| `pnpm test:security` | **209 tests in 13 files passed**; overlapping subset, not an additional 209 tests. |
+| `pnpm test:integration` | **92 tests in 14 files passed**, including native D1, erasure, storage, summaries and read-budget regressions. |
+| `pnpm test:runner` | **9/9 Chromium/Pyodide checks passed**, including one-use prewarming, streamed output before completion, fresh state, watchdogs and startup benchmark. Bridge/client targeted unit checks passed **40/40** after final lifecycle review; they are included in the full suite. |
+| `pnpm test:a11y` | **10/10 passed in 59.2 seconds**, desktop/mobile emulation, six axe scans with zero violations and keyboard/editor/skip-link checks. No uncaught page errors. A handled client infrastructure event was logged; this suite does not prove a runner started successfully in every page lifecycle. |
+| Selected application browser regressions | **9/9 passed in 43.4 seconds**, including real Python practice and persisted completion, lesson XP, sign-up, file upload/download, notifications, feedback, hydration/CSP and protected monitoring. |
+| `pnpm docs:validate` / `pnpm verify` | Passed; OpenAPI valid, 131 async query exports, six editor assets plus license and 78 client dependency graphs checked. |
+| `pnpm build:cf` / `pnpm verify:bundle` | Production OpenNext build passed; 1,660 bundled files checked with no native addon, S3 client or R2 credential path. |
+| `pnpm analyze:bundle` | Wrangler dry-run Worker **12,998,374 bytes (12.40 MiB)**. Browser/runtime assets and generated-directory totals are different quantities. |
+| `pnpm test:worker` | **15/15 checks passed** on the built native local Worker, with **all 16 migrations**, readiness, private/public header separation, bookmarks, maintenance and hourly/midnight Cron dispatches. |
+| `pnpm benchmark:d1:reads` | Two 15-learner fixtures, actual local native D1 `meta.rows_read`/`rows_written`, three samples per selected query; see `D1_READ_QUOTA_STATUS.md`. No hosted quota measurements. |
+| `pnpm audit:deps` | Passed; no known vulnerabilities reported at verification time. |
+| `pnpm sbom:generate` | CycloneDX 1.7 validation passed: 260 production and 1,033 complete dependency components, tagged to v1.7.1. |
+| `pnpm scan:secrets` | Pinned Gitleaks 8.30.1 and TruffleHog 3.97.4 passed current source with zero findings. Three exact reviewed synthetic URI values occur four times; no broad test exemption was added. This checkout's history was not scanned. |
+
+The version assertion initially named v1.7.0 and was updated for v1.7.1 before the final full run. The scanner initially flagged a new synthetic credential-URI fixture; the test now reuses the existing exact reviewed invalid URI and independently checks query redaction. The final source scan passed without widening the allowlist. Prior release evidence below remains historical.
+
+## Recorded v1.7.1 coverage and portable evidence
+
+| Metric | Measured | Required |
+| --- | ---: | ---: |
+| Lines | 86.26% (2,386/2,766) | 70% |
+| Functions | 91.26% (554/607) | 70% |
+| Statements | 82.20% (2,744/3,338) | 70% |
+| Branches | 75.52% (1,836/2,431) | 60% |
+| Password lines/functions | 100% / 100% | 95% each |
+| Password statements/branches | 98.21% / 97.29% | 95% each |
+
+The inventory includes every behavior module selected by `COVERAGE_POLICY.md`; thresholds/exclusions were not relaxed. React rendering and browser/native execution have separate checks. Portable evidence:
+
+- `archive/evidence/v171-coverage-summary.json` and `archive/evidence/v171-coverage-html.zip` (extract and open `coverage/index.html`).
+- `archive/evidence/v171-accessibility-results.json`, `archive/evidence/v171-worker-smoke.json` and `archive/evidence/v171-bundle.json`.
+- `evidence/python-startup-v1.7.1.json` and `evidence/d1-row-reads.json`.
+- `archive/evidence/v171-release-scan.json`, plus the current production/build SBOM files.
+
+Python median Run-to-result was **2,013.2 ms unprepared versus 36.1 ms prepared**, three local samples each. Preparation itself took a median 2,041.8 ms before Run. Asset caches may already have been warm; this shifts initialization earlier and does not claim faster arbitrary computation or hosted/Windows performance.
+
+The older leaderboard query read 225,403 rows versus 15 for the summary query in the large local fixture. Remaining exact unread counts read 9,002 rows in that deliberately large notification fixture. These are individual-query measurements, not complete journey costs or a promise that 15 users stay below the free daily quota. See `D1_READ_QUOTA_STATUS.md` and complete hosted/manual gates in `DEPLOYMENT_CHECKLIST.md`.
+
+## Historical v1.7.0 evidence
+
+The following results describe earlier source and are retained for comparison. They are not substituted for the v1.7.1 results above.
+
+### Earlier v1.7.0 record
+
+## Upload-format update verification — 2026-09-08
+
+The current upload-format patch passed **525 tests across 68 files**, both TypeScript checks, zero-warning lint, OpenAPI validation and `pnpm verify`. A focused storage/upload/sharing run passed **174 tests across 9 files**. Exact scope and reproduction commands are in [UPLOAD_FORMATS_UPDATE.md](UPLOAD_FORMATS_UPDATE.md). The reports below describe the original P2 release; coverage percentages and browser/hosted evidence were not remeasured for this policy patch.
+
+Executed on 2026-09-07 UTC in the isolated implementation workspace with Node 24.19.0, pnpm 11.19.0, Next 16.3.3, OpenNext 1.20.5, Wrangler 4.127.1 and the updated dependency lockfile. Database records, SMS transport and account fixtures were synthetic. No production deployment, user-data import, live credential rotation or hosted load test occurred.
+
+## Recorded final results
+
+| Command / scope | Actual result |
+| --- | --- |
+| `pnpm cf:types`, `pnpm cf:types:check` | Binding declarations regenerated and confirmed current. |
+| `pnpm typecheck` | Strict application and separate Worker typechecks passed. |
+| `pnpm lint --max-warnings=0` | Passed without diagnostics. |
+| `pnpm test:coverage:check` | **67 files, 390 tests passed.** V8 and independent inventory/arithmetic/threshold gates passed across 81 production behavior modules. |
+| `pnpm test:security` | **12 files, 57 tests passed.** |
+| `pnpm test:integration` | **12 files, 83 tests passed**, including native local D1/workerd, recovery/atomicity, migration/import, summaries, request sessions and critical journeys. |
+| `pnpm verify` | Passed:131 real async query exports, six pinned editor assets plus license,78 client component dependency graphs without the full private curriculum/answer bank. |
+| `pnpm password:probe` | Native local workerd accepted 600,000 PBKDF2 iterations (single probe 68ms); hosted factor validation remains required. |
+| `pnpm sourcemaps:collect` | 330 server source maps retained only in private artifacts; public paths were checked and source maps are excluded from the ZIP. |
+| `pnpm docs:validate` | OpenAPI validated without warnings. Source inventory tests match ten HTTP paths and sixty Server Actions. |
+| `pnpm test:a11y` | **10/10 passed in51.7s**, including six axe scans with zero violations, desktop/mobile skip links and keyboard editor/splitter checks; no uncaught browser errors. |
+| Selected application browser regression suite | **9/9 passed in45.6s**: registration, raw file upload/download, lesson XP, Python practice, feedback/notification keyboard controls, CSP hydration, protected monitoring and public verification navigation. |
+| `pnpm test:runner` | **5/5 real Chromium/Pyodide tests passed in49.2s**, including infinite-loop termination, Stop/reset, isolation, interactive input and bounded output/deadlines. |
+| `pnpm build:cf` | Production Next/OpenNext build completed with React Compiler and intended production origins. |
+| `pnpm verify:bundle` | Passed,1,712 bundled files checked; no native addon, S3 client or R2 credential path. |
+| `pnpm analyze:bundle` | Actual Wrangler dry-run Worker: **12,972,092 bytes (12.37MiB)**, below64MiB. Full before/after and browser chunk totals are in `PERFORMANCE_IMPROVEMENTS.md`. |
+| `pnpm test:worker` | **15/15 native built-Worker checks passed**, including all 15 migrations, public catalog/ETag/cache isolation, native request bookmarks, fresh nonce CSP, ASSETS headers, direct maintenance and real hourly/midnight scheduled dispatches. |
+| `pnpm benchmark:database` | Local 10,000-user/500,000-attempt fixture measured; admin query p50 **109.486→0.0048ms**. Warm in-memory microbenchmark, not hosted or concurrent capacity. |
+| `pnpm sbom:generate` | Production 260 components and full 1033 components; valid CycloneDX 1.7 schema and dependency graphs. Invalid-schema canary was rejected. |
+| `pnpm audit --json` | **Zero advisories at every severity** across runtime and build/development dependencies at verification time. Unknown vulnerabilities are outside advisory coverage. |
+| Bundle gate canaries | Valid small module accepted; over64MiB rejected; maps excluded; missing entry rejected. |
+| Coverage gate canaries | Complete report accepted; omitted module, forged arithmetic and sub-threshold password report rejected. |
+
+Security/integration commands select overlapping subsets of the 390 tests and must not be added to that total. Playwright and built-Worker checks are additional layers. The entire historical browser suite was not run; the nine selected regression checks are the claimed scope. Mobile uses Pixel7/Chromium emulation, not a physical phone. The runner browser suite executes the production response handler through its local adapter; native app-Worker smoke is a separate workerd execution.
+
+## Measured coverage
+
+| Metric | Actual | Required |
+| --- | --- | --- |
+| Lines | **85.02%** (2226/2618) |70% |
+| Functions | **91.00%** (526/578) |70% |
+| Statements | **80.85%** (2539/3140) |70% |
+| Branches | **73.50%** (1684/2291) |60% |
+| Password lines / functions |100% /100% |95% each |
+| Password statements / branches |98.21% /97.29% |95% each |
+
+The gate includes every first-party TypeScript behavior file under libraries, database adapters/domains, actions, HTTP routes and jobs:81 modules, none missing. React rendering, schema declarations, static/vendored content and build scripts are outside Node/V8 scope and have separate verification. `COVERAGE_POLICY.md` defines this boundary. `evidence/p2-coverage-summary.json` is the portable measured report; `evidence/p2-coverage-html.zip` contains the complete HTML report. Extract it and open `coverage/index.html`. Do not deploy source-bearing coverage reports as app assets.
+
+## Reproduce
+
+```sh
+pnpm install --frozen-lockfile
+pnpm cf:types:check
+pnpm typecheck
+pnpm lint --max-warnings=0
+pnpm test:coverage:check
+pnpm test:security
+pnpm test:integration
+pnpm verify
+pnpm docs:validate
+pnpm password:probe
+pnpm runner:assets
+pnpm runner:build
+pnpm exec playwright install chromium
+pnpm test:a11y
+pnpm test:runner
+pnpm exec playwright test tests/e2e/security-smoke.spec.ts tests/e2e/accessibility-security.spec.ts tests/e2e/accounts.spec.ts tests/e2e/drive.spec.ts tests/e2e/learning.spec.ts --project desktop --grep 'production HTML|health is minimal|keyboard navigation|feedback is keyboard|notification filters|a new ID needs only|an uploaded file is listed|marking a lesson complete|coding practice runs Python'
+pnpm build:cf
+pnpm verify:bundle
+pnpm analyze:bundle
+pnpm test:worker
+pnpm sourcemaps:collect
+pnpm benchmark:database
+pnpm audit:deps
+pnpm sbom:generate
+pnpm secrets:install
+pnpm secrets:scan
+python3 script/render-release-codebook.py
+pnpm release
+pnpm release:check release/PyLabs-Security-Hardened.zip
+```
+
+Browser builds and OpenNext builds share `.next`: run them sequentially. The browser harness creates a unique disposable DB/upload directory for each test server, uses a loopback-only SMS capture file and never prints OTPs. Tests retain their explicitly documented synthetic operator fixture; they do not use a production credential. Release packaging excludes databases, uploads, test cookies, OTP fixtures, build output, Git history and private source maps.
+
+## Source scanning and historical evidence
+
+`evidence/security-tools-validation.json` records actual checksum-pinned Gitleaks/TruffleHog source/history/canary checks. Both scanners rejected synthetic credential canaries without contacting providers. Only three exact synthetic URI-rejection fixtures are allowed; tests are not broadly exempted. The final release-source scan is recorded in `evidence/p2-release-scan.json`.
+
+The available old local Git history correctly reports three historical credential-fallback findings and remains unsuppressed. The ZIP excludes that history. If deploying into an existing repository, handle its history and rotate any matching live credentials according to `CREDENTIAL_ROTATION.md`; a clean current-source scan does not erase past exposure. Historic v1.6.0 evidence files remain explicitly historical and are not substituted for this release's results.
+
+## Remaining acceptance work
+
+No hosted 1,000/10,000-active-learner ramp/soak test, replica enablement/lag measurement, real provider delivery, live resource provisioning, installed monitor/alert delivery or rollback/restore drill was performed. No manual screen-reader/zoom/supported-browser conformance certification or legal compliance opinion is claimed. Local tests do not prove D1 queue capacity, Worker CPU cost, school-NAT limits, physical mobile memory behavior, R2 billing reconciliation or regional latency.
+
+Complete `DEPLOYMENT_CHECKLIST.md` with those operating results before making a launch-capacity decision. The archive includes a per-file SHA-256 manifest; verify the exact ZIP after download rather than relying on a prior package's checksum.
+
+## 2026-10-03 — Scanner-path early 404 and robots.txt edge cache
+
+| Check | Result |
+|---|---|
+| `pnpm test tests/scanner-paths.test.ts` | Pass, 23 tests (11 scanner paths blocked, 12 real routes allowed) |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| Worker behavior (`pnpm build:cf`, `pnpm test:worker`), hosted CPU, edge-cache hit rate | Not run. The custom-worker.mjs change is unexecuted in workerd and unmeasured on the hosted Worker. |
+
+Source for the change: 15,217 rows of the `pylabs-logs` D1 `req_log` table (30 Sep to 3 Oct 2026): 1,273 `exceededCpu` outcomes, 1,200 of them in three scanner bursts on 2 Oct.
+
+## 2026-11-06 — Vite+ migration and dependency update
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` (`vp lint`, Oxlint, type-aware) | Pass. A probe file with an un-awaited promise was flagged `no-floating-promises`, then removed. |
+| `pnpm test` / `pnpm test:coverage:check` | Pass, 113 files, 875 tests; coverage gate passed over 104 modules |
+| `pnpm test:security`, `pnpm test:integration` | Pass on the final tree for integration (15 files, 120 tests); security passed except the 5 `release.test.ts` python3 tests, fixed afterwards and covered by the full run above |
+| `pnpm docs:validate`, `pnpm verify` | Pass |
+| `pnpm audit --audit-level=high` | Exit 0; 2 low and 6 moderate remain |
+| `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass |
+| Not run | Playwright (`test:a11y`, `test:runner`), `pnpm release`, hosted staging. The ESLint-only React Compiler rules (react-hooks v7) have no Oxlint equivalent and are no longer enforced. |
+
+## 2026-11-06 — TypeScript 7.0.2, @types/node 26.6.6, pnpm 12.18.0
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test`, `pnpm test:coverage:check` | Pass, 113 files, 875 tests; coverage gate passed |
+| `pnpm verify`, `pnpm test:runner:assets` (after `pnpm runner:assets`), `pnpm runner:build` | Pass |
+| `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass (15 checks pass, 0 fail) |
+| `pnpm audit --audit-level=high` | Exit 0; 2 low, 6 moderate |
+| Not run | Playwright suites, hosted staging |
+

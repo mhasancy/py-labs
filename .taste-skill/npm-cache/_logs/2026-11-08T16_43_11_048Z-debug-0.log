@@ -1,0 +1,133 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.20.0
+2 info using node@v26.13.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:V:\projects\py-labs\.npmrc
+5 silly config load:file:C:\Users\Mahadi\.npmrc
+6 silly config load:file:C:\Users\Mahadi\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm exec pnpm --version
+8 verbose argv "--cache" ".taste-skill/npm-cache" "exec" "--yes" "--package" "pnpm@12.18.0" "--" "pnpm" "--version"
+9 verbose logfile logs-max:10 dir:V:\projects\py-labs\.taste-skill\npm-cache\_logs\2026-11-08T16_43_11_048Z-
+10 verbose logfile V:\projects\py-labs\.taste-skill\npm-cache\_logs\2026-11-08T16_43_11_048Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4395630592 maxSize:1098907648 maxEntrySize:549453824
+13 http fetch GET 200 https://registry.npmjs.org/npm 114ms
+14 http fetch GET 200 https://registry.npmjs.org/pnpm 74ms (cache miss)
+15 silly packumentCache heap:4395630592 maxSize:1098907648 maxEntrySize:549453824
+16 silly idealTree buildDeps
+17 silly fetch manifest pnpm@12.18.0
+18 silly packumentCache full:https://registry.npmjs.org/pnpm cache-miss
+19 http fetch GET 200 https://registry.npmjs.org/pnpm 390ms (cache miss)
+20 silly packumentCache full:https://registry.npmjs.org/pnpm set size:undefined disposed:false
+21 silly placeDep ROOT pnpm@12.18.0 OK for:  want: 12.18.0
+22 silly fetch manifest @pnpm/exe.linux-x64@12.18.0
+23 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-x64 cache-miss
+24 silly fetch manifest @pnpm/exe.win32-x64@12.18.0
+25 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.win32-x64 cache-miss
+26 silly fetch manifest @pnpm/exe.darwin-x64@12.18.0
+27 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.darwin-x64 cache-miss
+28 silly fetch manifest @pnpm/exe.android-x64@12.18.0
+29 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.android-x64 cache-miss
+30 silly fetch manifest @pnpm/exe.freebsd-x64@12.18.0
+31 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.freebsd-x64 cache-miss
+32 silly fetch manifest @pnpm/exe.linux-arm64@12.18.0
+33 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-arm64 cache-miss
+34 silly fetch manifest @pnpm/exe.linux-ppc64@12.18.0
+35 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-ppc64 cache-miss
+36 silly fetch manifest @pnpm/exe.linux-s390x@12.18.0
+37 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-s390x cache-miss
+38 silly fetch manifest @pnpm/exe.win32-arm64@12.18.0
+39 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.win32-arm64 cache-miss
+40 silly fetch manifest @pnpm/exe.darwin-arm64@12.18.0
+41 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.darwin-arm64 cache-miss
+42 silly fetch manifest @pnpm/exe.android-arm64@12.18.0
+43 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.android-arm64 cache-miss
+44 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.linux-x64 719ms (cache miss)
+45 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-x64 set size:undefined disposed:false
+46 silly fetch manifest @pnpm/exe.linux-riscv64@12.18.0
+47 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-riscv64 cache-miss
+48 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.win32-arm64 749ms (cache miss)
+49 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.win32-arm64 set size:undefined disposed:false
+50 silly fetch manifest @pnpm/exe.linux-x64-musl@12.18.0
+51 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-x64-musl cache-miss
+52 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.darwin-x64 765ms (cache miss)
+53 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.darwin-x64 set size:undefined disposed:false
+54 silly fetch manifest @pnpm/exe.linux-arm64-musl@12.18.0
+55 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-arm64-musl cache-miss
+56 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.darwin-arm64 766ms (cache miss)
+57 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.darwin-arm64 set size:undefined disposed:false
+58 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.freebsd-x64 782ms (cache miss)
+59 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.freebsd-x64 set size:undefined disposed:false
+60 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.linux-arm64 862ms (cache miss)
+61 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-arm64 set size:undefined disposed:false
+62 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.android-x64 883ms (cache miss)
+63 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.android-x64 set size:undefined disposed:false
+64 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.android-arm64 893ms (cache miss)
+65 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.android-arm64 set size:undefined disposed:false
+66 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.linux-s390x 1111ms (cache miss)
+67 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-s390x set size:undefined disposed:false
+68 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.linux-ppc64 1140ms (cache miss)
+69 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-ppc64 set size:undefined disposed:false
+70 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.win32-x64 1222ms (cache miss)
+71 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.win32-x64 set size:undefined disposed:false
+72 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.linux-riscv64 739ms (cache miss)
+73 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-riscv64 set size:undefined disposed:false
+74 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.linux-x64-musl 730ms (cache miss)
+75 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-x64-musl set size:undefined disposed:false
+76 http fetch GET 200 https://registry.npmjs.org/@pnpm%2fexe.linux-arm64-musl 741ms (cache miss)
+77 silly packumentCache full:https://registry.npmjs.org/@pnpm%2fexe.linux-arm64-musl set size:undefined disposed:false
+78 silly placeDep ROOT @pnpm/exe.android-arm64@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+79 silly placeDep ROOT @pnpm/exe.android-x64@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+80 silly placeDep ROOT @pnpm/exe.darwin-arm64@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+81 silly placeDep ROOT @pnpm/exe.darwin-x64@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+82 silly placeDep ROOT @pnpm/exe.freebsd-x64@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+83 silly placeDep ROOT @pnpm/exe.linux-arm64@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+84 silly placeDep ROOT @pnpm/exe.linux-arm64-musl@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+85 silly placeDep ROOT @pnpm/exe.linux-ppc64@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+86 silly placeDep ROOT @pnpm/exe.linux-riscv64@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+87 silly placeDep ROOT @pnpm/exe.linux-s390x@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+88 silly placeDep ROOT @pnpm/exe.linux-x64@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+89 silly placeDep ROOT @pnpm/exe.linux-x64-musl@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+90 silly placeDep ROOT @pnpm/exe.win32-arm64@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+91 silly placeDep ROOT @pnpm/exe.win32-x64@12.18.0 OK for: pnpm@12.18.0 want: 12.18.0
+92 silly reify moves {}
+93 silly audit bulk request {
+93 silly audit   pnpm: [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.android-arm64': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.android-x64': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.darwin-arm64': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.darwin-x64': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.freebsd-x64': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.linux-arm64': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.linux-arm64-musl': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.linux-ppc64': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.linux-riscv64': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.linux-s390x': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.linux-x64': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.linux-x64-musl': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.win32-arm64': [ '12.18.0' ],
+93 silly audit   '@pnpm/exe.win32-x64': [ '12.18.0' ]
+93 silly audit }
+94 http cache @pnpm/exe.win32-x64@https://registry.npmjs.org/@pnpm/exe.win32-x64/-/exe.win32-x64-12.18.0.tgz 1ms (cache hit)
+95 http cache pnpm@https://registry.npmjs.org/pnpm/-/pnpm-12.18.0.tgz 0ms (cache hit)
+96 silly tarball no local data for @pnpm/exe.win32-x64@https://registry.npmjs.org/@pnpm/exe.win32-x64/-/exe.win32-x64-12.18.0.tgz. Extracting by manifest.
+97 silly tarball no local data for pnpm@https://registry.npmjs.org/pnpm/-/pnpm-12.18.0.tgz. Extracting by manifest.
+98 http fetch POST 200 https://registry.npmjs.org/-/npm/v1/security/advisories/bulk 461ms
+99 silly audit report {}
+100 http fetch GET 200 https://registry.npmjs.org/pnpm/-/pnpm-12.18.0.tgz 884ms (cache miss)
+101 http fetch GET 200 https://registry.npmjs.org/@pnpm/exe.win32-x64/-/exe.win32-x64-12.18.0.tgz 7090ms (cache miss)
+102 info run pnpm@12.18.0 preinstall node_modules/pnpm node install.js
+103 info run pnpm@12.18.0 preinstall { code: 0, signal: null }
+104 info run pnpm@12.18.0 postinstall node_modules/pnpm node install.js
+105 info run pnpm@12.18.0 postinstall { code: 0, signal: null }
+106 verbose cwd V:\projects\py-labs
+107 verbose os Windows_NT 10.0.26300
+108 verbose node v26.13.0
+109 verbose npm  v11.20.0
+110 notice
+110 notice New major version of npm available! 11.20.0 -> 12.2.2
+110 notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+110 notice To update run: npm install -g npm@12.2.2
+110 notice  { force: true, Symbol(proc-log.meta): true }
+111 verbose exit 0
+112 info ok

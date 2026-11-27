@@ -1,0 +1,215 @@
+{
+  "lessonId": "pathlib-files",
+  "questions": [
+    {
+      "q": "Which module provides the modern object-oriented filesystem path interface in Python?",
+      "options": [
+        "pathlib",
+        "os.path",
+        "sys.path",
+        "filepath"
+      ],
+      "answer": 0,
+      "explain": "The pathlib module (introduced in Python 3.4) offers the modern, object-oriented Path class.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "pathlib-files-q1"
+    },
+    {
+      "q": "What does this print?<pre>from pathlib import Path\np = Path(\"folder\") / \"data.txt\"\nprint(p.name)</pre>",
+      "options": [
+        "folder",
+        "data.txt",
+        "txt",
+        "folder/data.txt"
+      ],
+      "answer": 1,
+      "explain": "p.name returns the final path component with suffix: 'data.txt'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "pathlib-files-q2"
+    },
+    {
+      "q": "Which method checks if a Path object points to an existing file or directory?",
+      "options": [
+        "p.is_here()",
+        "p.check()",
+        "p.exists()",
+        "p.is_valid()"
+      ],
+      "answer": 2,
+      "explain": "p.exists() returns True if the path points to an existing file or directory.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "pathlib-files-q3"
+    },
+    {
+      "q": "What does this print?<pre>from pathlib import Path\np = Path(\"script.py\")\nprint(p.suffix)</pre>",
+      "options": [
+        "script",
+        "script.py",
+        "py",
+        ".py"
+      ],
+      "answer": 3,
+      "explain": "p.suffix returns the file extension including the leading dot: '.py'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "pathlib-files-q4"
+    },
+    {
+      "q": "What does the division operator / do when used with a Path object?",
+      "options": [
+        "Joins path components into a new Path object",
+        "Divides file size",
+        "Splits the file in half",
+        "Calculates file ratio"
+      ],
+      "answer": 0,
+      "explain": "Overloaded / operator cleanly concatenates path components (e.g. Path('dir') / 'file.txt').",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "pathlib-files-q5"
+    },
+    {
+      "q": "What does this print?<pre>from pathlib import Path\np = Path(\"docs/report.pdf\")\nprint(p.parent.name)</pre>",
+      "options": [
+        "report.pdf",
+        "docs",
+        "pdf",
+        "root"
+      ],
+      "answer": 1,
+      "explain": "p.parent is Path('docs'), and its .name is 'docs'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "pathlib-files-q6"
+    },
+    {
+      "q": "Which line has a bug when reading text directly using a Path object p?",
+      "options": [
+        "text = p.read_text()",
+        "text = p.read_text(encoding='utf-8')",
+        "text = p.read_all_text()",
+        "with p.open() as f: text = f.read()"
+      ],
+      "answer": 2,
+      "explain": "The method is .read_text(), not .read_all_text().",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "pathlib-files-q7"
+    },
+    {
+      "q": "What does this print?<pre>from pathlib import Path\np = Path(\"archive.tar.gz\")\nprint(p.stem)</pre>",
+      "options": [
+        "archive",
+        "tar.gz",
+        "gz",
+        "archive.tar"
+      ],
+      "answer": 3,
+      "explain": "p.stem returns the final path component minus its last suffix: 'archive.tar'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "pathlib-files-q8"
+    },
+    {
+      "q": "Which method on a Path object matches all files with a given wildcard pattern?",
+      "options": [
+        "p.glob()",
+        "p.find()",
+        "p.search()",
+        "p.filter()"
+      ],
+      "answer": 0,
+      "explain": "p.glob(pattern) yields all matching files (e.g. p.glob('*.py')).",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "pathlib-files-q9"
+    },
+    {
+      "q": "What does this print?<pre>from pathlib import Path\np = Path(\"src/lib/main.py\")\nprint(len(p.parts))</pre>",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "15"
+      ],
+      "answer": 1,
+      "explain": "p.parts is ('src', 'lib', 'main.py'), with length 3.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "pathlib-files-q10"
+    },
+    {
+      "id": "pathlib-files-q11",
+      "q": "Which attribute on a Path object returns all extensions for a file with compound suffixes like 'backup.tar.gz'?",
+      "options": [
+        "p.exts",
+        "p.all_suffixes",
+        "p.suffixes",
+        "p.extensions"
+      ],
+      "answer": 2,
+      "explain": "p.suffixes returns a list of all file extensions with leading periods, such as ['.tar', '.gz'].",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "pathlib-files-q12",
+      "q": "How can you create a nested directory tree with Path without raising an error if it already exists?",
+      "options": [
+        "p.mkdir(recursive=True)",
+        "p.mkdir(parents=True, exist_ok=True)",
+        "p.create_all()",
+        "p.ensure_dir()"
+      ],
+      "answer": 1,
+      "explain": "parents=True creates all missing parent directories, and exist_ok=True prevents FileExistsError if the directory already exists.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "pathlib-files-q13",
+      "q": "What is the function of Path.rglob('*.json')?",
+      "options": [
+        "It renames all JSON files in the directory",
+        "It searches the directory and all nested subdirectories recursively for files matching '*.json'",
+        "It reads all JSON files into memory",
+        "It validates the JSON syntax of files"
+      ],
+      "answer": 1,
+      "explain": "rglob() performs a recursive glob search across all descendants matching the pattern, equivalent to p.glob('**/*.json').",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "pathlib-files-q14",
+      "q": "Which method deletes a file and avoids raising FileNotFoundError if the file does not exist?",
+      "options": [
+        "p.remove(silent=True)",
+        "p.unlink(missing_ok=True)",
+        "p.delete(force=True)",
+        "p.erase()"
+      ],
+      "answer": 1,
+      "explain": "p.unlink(missing_ok=True) removes the target file without raising FileNotFoundError if it is absent.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "pathlib-files-q15",
+      "q": "What does Path.resolve() perform on a relative path?",
+      "options": [
+        "Converts all slashes to backslashes",
+        "Resolves symlinks, eliminates relative '..' segments, and returns an absolute canonical Path",
+        "Creates the file on disk if missing",
+        "Returns a boolean indicating if the path is valid"
+      ],
+      "answer": 1,
+      "explain": "resolve() resolves any symlinks and relative traversal segments (like '..'), returning the canonical absolute Path.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

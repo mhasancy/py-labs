@@ -1,0 +1,54 @@
+
+perf design/mockups/run-it.html @ 1440px
+  PASS  host CPU load (before/after)               14/6 %         
+  PASS  total transfer                             334.2 KiB      html 5.8K  css 10.3K  js 251.1K  font 60.7K  other 6.2K
+  PASS  requests                                   18             17 by load
+  PASS  images bytes                               0 KiB          0 files
+  WARN  JS parsed                                  895.2 KiB      9 files, 251.1K gz
+  PASS  CSS                                        10.3 KiB       3 files
+  PASS  font families                              2              DM Mono, Outfit
+  PASS  font files                                 3              60.7K
+  PASS  font bytes                                 60.7 KiB       
+  PASS  images without width+height                0              
+  PASS  below-fold images not lazy                 0              
+  PASS  oversized images (natural > 2.2x shown)    0              
+  PASS  WebGL live at load                         1              
+  PASS  WebGL live at bottom                       1              
+  PASS  WebGL peak live                            1              1 contexts made in all
+  PASS  long tasks (WebGL off)                     2              runs 3, 1..2, max 94ms
+  PASS  blocking time (WebGL off)                  40 ms          runs 3, 18..55 ms; at load 40ms
+  PASS  FCP (CPU, relative)                        288 ms         runs 3, 260..308
+  PASS  LCP (CPU, relative)                        288 ms         runs 3, 260..308, h1.hero__h1
+  PASS  layout shift                               0.008          runs 3, 0.008..0.008; at load 0.006
+  INFO    info: one load with WebGL on the CPU     65 ms          3 long tasks; SwiftShader runs shaders on the CPU, not a verdict, and shader compile on a real GPU is not measured
+  PASS  modules loaded, never mounted              0              
+  PASS  broken requests                            0              
+  PASS  page height                                12 screens     DOM 648 nodes
+
+perf design/mockups/run-it.html @ 390px
+  PASS  host CPU load (before/after)               14/6 %         
+  PASS  total transfer                             333.4 KiB      html 5.8K  css 9.9K  js 251.1K  font 60.7K  other 5.8K
+  PASS  requests                                   17             16 by load
+  PASS  images bytes                               0 KiB          0 files
+  WARN  JS parsed                                  895.2 KiB      9 files, 251.1K gz
+  PASS  CSS                                        9.9 KiB        3 files
+  PASS  font families                              2              DM Mono, Outfit
+  PASS  font files                                 3              60.7K
+  PASS  font bytes                                 60.7 KiB       
+  PASS  images without width+height                0              
+  PASS  below-fold images not lazy                 0              
+  PASS  oversized images (natural > 2.2x shown)    0              
+  PASS  WebGL live at load                         1              
+  PASS  WebGL live at bottom                       1              
+  PASS  WebGL peak live                            1              1 contexts made in all
+  PASS  long tasks (WebGL off)                     1              runs 3, 1..1, max 96ms
+  PASS  blocking time (WebGL off)                  43 ms          runs 3, 35..46 ms; at load 43ms
+  PASS  FCP (CPU, relative)                        256 ms         runs 3, 248..264
+  PASS  LCP (CPU, relative)                        256 ms         runs 3, 248..264, h1.hero__h1
+  PASS  layout shift                               0.002          runs 3, 0.002..0.002; at load 0.000
+  INFO    info: one load with WebGL on the CPU     0 ms           0 long tasks; SwiftShader runs shaders on the CPU, not a verdict, and shader compile on a real GPU is not measured
+  PASS  modules loaded, never mounted              0              
+  PASS  broken requests                            0              
+  PASS  page height                                14.1 screens   DOM 647 nodes
+
+SUMMARY design/mockups/run-it.html: 0 FAIL, 2 WARN  -> WARN

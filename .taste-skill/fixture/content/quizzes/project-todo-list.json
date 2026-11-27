@@ -1,0 +1,215 @@
+{
+  "lessonId": "project-todo-list",
+  "questions": [
+    {
+      "id": "project-todo-list-q1",
+      "q": "What does __str__ help a Task object do?",
+      "options": [
+        "Choose its printed text",
+        "Delete itself",
+        "Import a module",
+        "Start a loop"
+      ],
+      "answer": 0,
+      "explain": "__str__ returns the text Python uses when the object is converted to a string or printed.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-todo-list-q2",
+      "q": "Where does TodoList store its Task objects?",
+      "options": [
+        "In self.tasks",
+        "In random.seed",
+        "In a string only",
+        "In print()"
+      ],
+      "answer": 0,
+      "explain": "self.tasks is the list that holds the Task objects.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-todo-list-q3",
+      "q": "Which value marks a completed task in this project?",
+      "options": [
+        "task.done = True",
+        "task.title = True",
+        "task = None",
+        "print(True)"
+      ],
+      "answer": 0,
+      "explain": "The done attribute records whether a task has been completed.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-todo-list-q4",
+      "q": "What does this print?<pre>class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\ntask = Task('Read')\nprint(task.done)</pre>",
+      "options": [
+        "True",
+        "False",
+        "Read",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "A new Task starts with done set to False in its constructor.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-todo-list-q5",
+      "q": "What does this print?<pre>class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def __str__(self):\n        mark = 'x' if self.done else ' '\n        return f'[{mark}] {self.title}'\n\ntask = Task('Call Sam')\ntask.done = True\nprint(task)</pre>",
+      "options": [
+        "[ ] Call Sam",
+        "[x] Call Sam",
+        "Call Sam",
+        "True"
+      ],
+      "answer": 1,
+      "explain": "The conditional expression chooses x when done is True, and print uses the returned __str__ text.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-todo-list-q6",
+      "q": "What does this print?<pre>class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\ntasks = [Task('A'), Task('B')]\ntasks[1].done = True\nprint(sum(task.done for task in tasks))</pre>",
+      "options": [
+        "0",
+        "2",
+        "1",
+        "True"
+      ],
+      "answer": 2,
+      "explain": "False counts as 0 and True counts as 1, so sum finds one completed task.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-todo-list-q7",
+      "q": "Which line is the bug if complete should mark the matching task as finished?",
+      "options": [
+        "for task in self.tasks:",
+        "if task.title == title:",
+        "task.done == True",
+        "return"
+      ],
+      "answer": 2,
+      "explain": "== compares values but does not change anything. Assignment with = is needed to set task.done to True.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "project-todo-list-q8",
+      "q": "Which list comprehension removes tasks with a matching title?",
+      "options": [
+        "[task for task in self.tasks if task.title != title]",
+        "[task.title for task in self.tasks]",
+        "[title for task in self.tasks]",
+        "[task for task in title]"
+      ],
+      "answer": 3,
+      "explain": "The comprehension keeps each task only when its title does not match the title being removed.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "project-todo-list-q9",
+      "q": "Why does list_tasks use enumerate(self.tasks, start=1)?",
+      "options": [
+        "To remove completed tasks",
+        "To make all tasks done",
+        "To number the displayed tasks from 1",
+        "To sort titles alphabetically"
+      ],
+      "answer": 3,
+      "explain": "enumerate supplies a number with each task, and start=1 makes the first displayed number 1 instead of 0.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "project-todo-list-q10",
+      "q": "What does sum(task.done for task in self.tasks) count?",
+      "options": [
+        "All task titles",
+        "The number of remaining tasks",
+        "The number of task classes",
+        "The tasks whose done value is True"
+      ],
+      "answer": 3,
+      "explain": "In a sum, True contributes 1 and False contributes 0, so this counts completed tasks.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "project-todo-list-q11",
+      "q": "What is the time complexity of deleting a task by title using list comprehension `self.tasks = [t for t in self.tasks if t.title != title]` when the list has N tasks?",
+      "options": [
+        "O(1)",
+        "O(log N)",
+        "O(N)",
+        "O(N^2)"
+      ],
+      "answer": 2,
+      "explain": "Rebuilding the list requires scanning all N elements, performing an O(N) allocation and copy.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-todo-list-q12",
+      "q": "What happens when using `__repr__` versus `__str__` in a collection of Task objects?",
+      "options": [
+        "print([task1, task2]) invokes Task.__repr__ on each element, not __str__",
+        "print([task1, task2]) invokes Task.__str__ on each element automatically",
+        "__repr__ cannot be defined if __str__ is present",
+        "Containers always ignore both and print hex memory addresses only"
+      ],
+      "answer": 0,
+      "explain": "When a container like a list is printed, it formats its contents using their __repr__ representations.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-todo-list-q13",
+      "q": "What does this print?<pre>class Task:\n    def __init__(self, title, priority=1):\n        self.title = title\n        self.priority = priority\n\ntasks = [Task('A', 3), Task('B', 1), Task('C', 2)]\ntasks.sort(key=lambda t: t.priority)\nprint([t.title for t in tasks])</pre>",
+      "options": [
+        "['A', 'B', 'C']",
+        "['B', 'C', 'A']",
+        "['C', 'B', 'A']",
+        "['A', 'C', 'B']"
+      ],
+      "answer": 1,
+      "explain": "Sorting by priority ascending orders them by 1 ('B'), 2 ('C'), and 3 ('A').",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-todo-list-q14",
+      "q": "Why is storing tasks in a list of objects better than parallel lists (e.g. `titles = []` and `completed = []`)?",
+      "options": [
+        "Parallel lists execute faster in CPython bytecode",
+        "Objects encapsulate state and behavior, preventing desynchronization when inserting or deleting elements",
+        "Parallel lists cannot store strings and booleans together",
+        "CPython limits scripts to a single list per scope"
+      ],
+      "answer": 1,
+      "explain": "Encapsulation binds a task's state together. In parallel lists, an index mismatch or partial delete causes silent data corruption.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-todo-list-q15",
+      "q": "What is the bug in this method intended to toggle task status?<pre>def toggle_task(self, title):\n    for task in self.tasks:\n        if task.title == title:\n            task.done = not task.done\n        return True\n    return False</pre>",
+      "options": [
+        "not task.done raises a TypeError on boolean values",
+        "The return True is indented inside the loop, exiting after checking only the first task",
+        "self.tasks cannot be iterated with a for loop",
+        "task.title == title produces an infinite loop"
+      ],
+      "answer": 1,
+      "explain": "The return True is placed inside the loop outside the if statement, returning immediately after checking only the very first task.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

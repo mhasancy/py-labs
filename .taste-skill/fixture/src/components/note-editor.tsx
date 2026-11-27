@@ -1,0 +1,113 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { ButtonLink, Card } from "@/components/ui";
+import { updateNote } from "@/app/actions/learn";
+import { emitXpToast } from "@/components/xp-toast";
+
+type NoteEditorProps = {
+  lessonId: string;
+  initialNote: string;
+  signedIn: boolean;
+};
+
+export function NoteEditor({
+  lessonId,
+  initialNote,
+  signedIn,
+}: NoteEditorProps) {
+  const [body, setBody] = useState(initialNote);
+  const [status, setStatus] = useState<"saved" | "saving" | "error">("saved");
+  const savedBody = useRef(initialNote);
+  const latestBody = useRef(initialNote);
+  const [isPending, startTransition] = useTransition();
+
+  const save = useCallback(
+    (nextBody: string) => {
+      if (nextBody === savedBody.current) return;
+
+      setStatus("saving");
+      startTransition(async () => {
+        const result = await updateNote(lessonId, nextBody);
+        if (!result.ok) {
+          setStatus("error");
+          return;
+        }
+
+        if (result.data?.xpAwarded && result.data.xpAwarded > 0) {
+          emitXpToast(result.data.xpAwarded, "First note created");
+        }
+
+        savedBody.current = nextBody;
+        // A response for an older draft must not mark a newer draft as saved.
+        if (latestBody.current === nextBody) setStatus("saved");
+      });
+    },
+    [lessonId, startTransition],
+  );
+
+  useEffect(() => {
+    latestBody.current = body;
+    if (body === savedBody.current) {
+      setStatus("saved");
+      return;
+    }
+
+    // Debouncing preserves the familiar editor feel without writing every key.
+    const timer = window.setTimeout(() => save(body), 1500);
+    return () => window.clearTimeout(timer);
+  }, [body, save]);
+
+  if (!signedIn) {
+    return (
+      <Card className="my-8 border-primary/30 bg-primary/5">
+        <h2 className="text-lg font-semibold">Your notes</h2>
+        <p className="mt-2 text-sm text-muted-fg">
+          Sign in to keep private notes alongside this lesson.
+        </p>
+        <ButtonLink href="/signin" size="sm" className="mt-4">
+          Sign in to take notes
+        </ButtonLink>
+      </Card>
+    );
+  }
+
+  const statusText = isPending || status === "saving" ? "Saving" : "Saved";
+
+  return (
+    <section className="my-8 rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-card)] sm:p-5">
+      <div className="flex items-baseline justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold">Your notes</h2>
+          <p className="mt-1 text-sm text-muted-fg">
+            Keep the details you want to revisit in one place.
+          </p>
+        </div>
+        <p
+          className={
+            status === "error"
+              ? "shrink-0 text-xs font-medium text-bad"
+              : "shrink-0 text-xs font-medium text-muted-fg"
+          }
+          data-testid="text-note-status"
+          role="status"
+        >
+          {status === "error" ? "Could not save" : statusText}
+        </p>
+      </div>
+      <textarea
+        value={body}
+        onChange={(event) => {
+          setBody(event.target.value);
+          setStatus("saving");
+        }}
+        onBlur={() => save(body)}
+        rows={7}
+        maxLength={8000}
+        placeholder="Write a note about this lesson…"
+        className="mt-4 min-h-36 w-full resize-y rounded-lg border border-border bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none placeholder:text-muted-fg/70 focus:border-primary focus:ring-2 focus:ring-primary/25"
+        data-testid="input-note"
+      />
+    </section>
+  );
+}

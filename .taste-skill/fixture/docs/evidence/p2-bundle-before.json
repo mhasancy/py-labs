@@ -1,0 +1,70 @@
+{
+  "release": "1.6.0",
+  "label": "p0-p1-baseline",
+  "measuredAt": "2026-09-07T19:57:28.636Z",
+  "source": "local generated artifacts; not a hosted latency benchmark",
+  "worker": {
+    "bytes": 12922702,
+    "limitBytes": 67108864,
+    "remainingBytes": 54186162,
+    "files": 1,
+    "largest": [
+      {
+        "path": "custom-worker.js",
+        "bytes": 12922702
+      }
+    ]
+  },
+  "openNext": {
+    "totalBytes": 36885503,
+    "files": 1643,
+    "largest": [
+      {
+        "path": "server-functions/default/handler.mjs",
+        "bytes": 9127076
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.3_@babel+core@7.29.7_supports-color@10.2.2__@playwright+test@1.62.1_@types+no_649195857c5980421aab8a0abeff28fa/node_modules/next/dist/server/capsize-font-metrics.json",
+        "bytes": 4301622
+      },
+      {
+        "path": "server-functions/default/handler.mjs.meta.json",
+        "bytes": 842567
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.3_@babel+core@7.29.7_supports-color@10.2.2__@playwright+test@1.62.1_@types+no_649195857c5980421aab8a0abeff28fa/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
+        "bytes": 800754
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.3_@babel+core@7.29.7_supports-color@10.2.2__@playwright+test@1.62.1_@types+no_649195857c5980421aab8a0abeff28fa/node_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js",
+        "bytes": 704675
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.3_@babel+core@7.29.7_supports-color@10.2.2__@playwright+test@1.62.1_@types+no_649195857c5980421aab8a0abeff28fa/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",
+        "bytes": 695655
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.3_@babel+core@7.29.7_supports-color@10.2.2__@playwright+test@1.62.1_@types+no_649195857c5980421aab8a0abeff28fa/node_modules/next/dist/compiled/edge-runtime/index.js",
+        "bytes": 525791
+      },
+      {
+        "path": "server-functions/default/.next/server/chunks/ssr/src_content_20kbil2._.js",
+        "bytes": 415667
+      },
+      {
+        "path": "server-functions/default/.next/server/chunks/src_content_0wqrn5-._.js",
+        "bytes": 414358
+      },
+      {
+        "path": "middleware/handler.mjs",
+        "bytes": 402236
+      }
+    ]
+  },
+  "browser": {
+    "allEmittedJavaScriptBytes": 1960856,
+    "allEmittedJavaScriptGzipBytes": 576276,
+    "note": "Sum of all emitted chunks, not the initial payload of one route."
+  },
+  "limitSource": "https://developers.cloudflare.com/workers/platform/limits/#worker-size"
+}

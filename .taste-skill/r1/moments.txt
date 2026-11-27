@@ -1,0 +1,5 @@
+seed 53e4fa57 · page software · live WebGL contexts 0 of 4
+1. marquee-row          scroll · section · loop
+   One row of client words, trades, cities or formats moves slowly sideways in a loop, fading at both edges; it pauses under the pointer and has a pause button.
+2. liquid-type          liquid · hero/statement · pointer
+   A very large headline ripples and stretches like type seen through water wherever the pointer crosses it, and settles back to crisp type within about a second; one SVG filter, only while it moves.

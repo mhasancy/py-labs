@@ -1,0 +1,11 @@
+{
+ "page": "docs/design/mockups/d2-home.html",
+ "url": null,
+ "root": null,
+ "kind": "software",
+ "category": "Python courses",
+ "primary": "Start lesson one",
+ "rounds": 3,
+ "start": "2026-11-13T13:50:23.894Z",
+ "by": "gate.mjs --start"
+}

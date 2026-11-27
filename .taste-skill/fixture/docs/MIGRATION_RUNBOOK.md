@@ -1,0 +1,79 @@
+# Database migration and recovery runbook
+
+Audit §2/§9. Canonical application schema is `migrations/*.sql`; no runtime DDL. Users and legacy quiz-attempt IDs are integers. New assessment/certificate identifiers are random strings with integer foreign keys where appropriate.
+
+For an existing v1.7.3 installation, **apply 0017 before starting v1.7.4**. Keep the configured database, uploaded objects, administrator and learning history. No reseeding is required. Migration 0017 adds an immutable receipt for the XP actually earned by a new verified quiz result; historical receipts remain `NULL`. See [V1_7_4_UPDATE.md](V1_7_4_UPDATE.md). The current app requires every migration through **0027**.
+
+## Ordered application
+
+1. Isolate/drain old writers and enable storage pause. Take a SQLite backup using its backup API or a D1 native export and separate R2 inventory. Copying only a live SQLite `.db` file loses committed WAL pages.
+2. Apply existing `0001`–`0007` first. If migrating an old database before `0007`, resolve duplicate notification versions with the documented preparation script from `IMPLEMENTATION_DATABASE.md`. Never change the already-applied `0007` file or discard read/dismiss edges.
+3. Apply new migrations in lexical order:
+
+| Order | Migration | Effect and compatibility |
+|---|---|---|
+| 8 | `0008_assessment_integrity.sql` | Server-owned issued attempts/question snapshots, verified result flag, practice-only progress and random certificate issuance. Historical grades are unverified; qualifying exam retake required. |
+| 9 | `0009_auth_security.sql` | Atomic rate buckets/recovery guards, session inactivity/revocation, safe synthetic addresses. Existing sessions and one-time proofs are revoked. |
+| 10 | `0010_storage_accounting.sql` | Durable inventory/reservations/ledger, version CAS, cleanup outbox, quarantine, legacy baseline gate. Pause until the real R2 inventory and billing baseline are reconciled. |
+| 11 | `0011_database_scaling.sql` | Incremental learning/quiz summaries, rank/read indexes and monotonic transition support. Backfill may take time; rehearse against production-sized synthetic data. |
+| 12 | `0012_privacy_retention.sql` | Feedback minimization, budgets, retention indexes and account-erasure behavior. Removed diagnostics cannot be recovered from application tables. |
+| 13 | `0013_observability.sql` | Fixed-cardinality operational counters and retention indexes. Metrics contain event counts, not request bodies or identities. |
+| 14 | `0014_performance_indexes.sql` | Add only missing measured read indexes; preserve prior schema/index identities and avoid duplicate write amplification. |
+| 15 | `0015_summary_tables.sql` | Expand-only practice/daily summaries, totals view, leaderboard cache and job leases. Historical daily XP is not invented. Per-account summary/cache rows cascade on erasure. |
+| 16 | `0016_read_budget.sql` | Atomic per-user playground counter and two partial history indexes. One-time counter backfill; apply before code that reads `playground_runs`. |
+| 17 | `0017_quiz_xp_awards.sql` | Nullable `quiz_attempts.xp_earned` records each newly finalized result's actual best-score improvement/first-perfect award. New app reads and inserts it; old hardened writers may omit it. Existing receipts stay `NULL`; no historical award reconstruction or change to authoritative total XP. |
+| 18 | `0018_xp_and_timers.sql` | One-time rewards, exercise/worked-example/timer/notification XP records, name-penalty tracking and the `user_xp_events` ledger. Rebuilds `user_learning_stats` with a stored `xp` column and recreates its triggers. |
+| 19 | `0019_quiz_indexes_and_rewards.sql` | Unique issued-attempt index and verified-quiz lookup indexes. |
+| 20 | `0020_user_font_preferences.sql` | Per-learner global and per-page text scale. |
+| 21 | `0021_clear_previous_notifications.sql` | **Destructive:** deletes all notifications with their read and dismissal records. |
+| 22 | `0022_backup_and_reset_progress.sql` | **Destructive:** copies learning state into `backup_*` tables, then deletes progress, attempts, rewards, XP events, achievements, review items and certificates and zeroes learning statistics. |
+| 23 | `0023_force_name_change.sql` | Adds the `users.force_name_change` flag. |
+| 24 | `0024_first_attempt_quiz_xp.sql` | Quiz XP comes from the first verified attempt's receipt (+2 correct / −2 incorrect floored at zero, +10 perfect); best-score rows stop rescoring XP. No backfill. |
+| 25 | `0025_performance_indexes_2.sql` | Index-only: admin directory, leaderboard rank and owned-file listings. |
+| 26 | `0026_drop_progress_backups.sql` | **Irreversible:** drops the 16 `backup_*` tables from 0022, which account erasure never reached (audit F007). Export them to access-controlled storage first only if an archive is wanted. |
+| 27 | `0027_xp_ledger_completeness.sql` | Adds `user_learning_stats.other_xp` (backfilled once from events) for the leaderboard, and records ledger events for quiz receipts and lesson completion from then on without applying them twice (audit F016). Earlier awards are not backfilled. |
+
+```bash
+pnpm db:migrate:local
+pnpm db:migrate:d1:staging
+# Only after staging rehearsals and production containment:
+pnpm db:migrate:d1
+```
+
+Wrangler owns remote migration tracking; `_pylabs_migrations` tracks standalone SQLite. Do not copy one migration ledger into the other. Each migration runs atomically in the tool's supported transaction mechanism; application D1 code uses conditional statements/batches, never an async interactive transaction across R2.
+
+4. Verify `PRAGMA foreign_key_check`, expected migration records, retained counters, verified quiz summaries and the authenticated readiness endpoint. Use `pnpm test:integration` for synthetic SQLite and native local D1 behavior. Local workerd is not hosted D1 load evidence.
+5. Complete storage baseline reconciliation, migrate secrets, validate the independent runner and only then reopen writes. Existing unsupported files are quarantined; do not bypass that state to preserve downloads without a scanning decision.
+
+## Rollback per migration
+
+These migrations contain security state changes. An automatic destructive down migration would re-enable the vulnerabilities or erase billing/issuance evidence. Every rollback starts by closing traffic, disabling Cron where appropriate, pausing storage, draining requests and taking a new restricted export/inventory.
+
+| Migration | Supported recovery procedure |
+|---|---|
+| 0008 | Preserve issuance and finalized-attempt records. Correct invalid issuance by revocation, not deletion/reissuing an old ID. If a schema restore is necessary, restore the pre-migration snapshot into a new database, reapply corrected 0008 and invalidate historical grades again. Reconcile certificates issued since the snapshot before serving verification. |
+| 0009 | Never restore revoked sessions, OTPs or old exposed secrets. Keep revocation triggers and use a forward repair. A restored pre-migration database must have proofs revoked and the corrected migration reapplied before traffic. Reauthentication is expected. |
+| 0010 | Keep immutable usage evidence and the cleanup queue. Restore D1 and a matching R2 object set into separate resources, carry forward consumed monthly operations and reconcile all post-snapshot keys. Keep writes paused until a corrected metered Worker and verified baseline are ready. |
+| 0011 | Source attempts/progress remain authoritative. Rebuild corrected summary tables/triggers from verified canonical records during maintenance; do not restore forged legacy quiz XP. Use a compatible hardened Worker until rebuilt. |
+| 0012 | Privacy deletion/minimization is intentionally irreversible. Restore only into restricted recovery resources, immediately reapply erasure/retention requirements and replay the deletion journal before any service access. Do not re-expose erased feedback from backups. |
+| 0013 | Event counters can be rebuilt empty during maintenance if corrupt, accepting a documented monitoring gap. Keep raw application data untouched, apply corrected metric schema, and verify alerts before traffic. |
+| 0014 | Prefer leaving additive indexes during Worker rollback. If measured regression requires removal, the optional [0014 inverse](../migrations/rollback/0014_performance_indexes.sql) removes only its five new indexes. Follow the prerequisites and migration-ledger procedure in [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md). |
+| 0015 | Prefer leaving additive summaries or repairing forward. Past 0018 the inverse is **unsafe: do not run it** (every XP event then fails; audit F013). The optional [0015 inverse](../migrations/rollback/0015_summary_tables.sql) removes only P2 summary objects after a compatible hardened P1 code rollback and verified backup. Preserve P0/P1 security/privacy triggers and actual award-time semantics; follow [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md) before running it. |
+| 0016 | Keep the additive counter/triggers/indexes during code rollback. Past 0018 the inverse is **unsafe: do not run it** (it drops the `playground_runs` column current code reads; audit F013). The optional [0016 inverse](../migrations/rollback/0016_read_budget.sql) requires a compatible hardened app that no longer reads the counter, drained writes and a verified backup. Follow the existing migration-ledger procedure; do not remove learning history. |
+| 0017 | Keep the nullable receipt column and return to compatible hardened app/runner code. Older writers omit the receipt while unchanged summary triggers continue awarding XP. Preserve recorded receipts; do not estimate historical awards or rewrite verified attempts. Prefer forward repair; a full restore requires a separate restricted resource and replay of subsequent revocation/erasure obligations. See the 0017 section in [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md). |
+| 0018–0027 | Leave installed during a code rollback and repair forward. Only 0025 has a safe inverse ([index-only](../migrations/rollback/0025_performance_indexes_2.sql)). 0021, 0022 and 0026 deleted data that no script restores; never restore pre-0022 snapshots over live data. See the 0018–0025 section and rollback-script status in [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md). |
+
+For these migrations, the disaster-recovery alternative is a matched D1/R2 snapshot restored into **new resources**, followed by all corrected security migrations and revocation replay. Do not point the audited old uploader/auth/quiz Worker at this schema. Worker rollback alone does not roll back D1 or R2.
+
+## Recovery targets and drill
+
+- Worker rollback target: ≤5 minutes after the incident commander declares rollback; measure it in staging.
+- Proposed data RPO: ≤15 minutes; achievable only with an operational backup/change-recovery process and the account's confirmed Time Travel retention. R2 object recoverability must be separately established.
+- Proposed data-restore RTO: ≤60 minutes for the rehearsed production-sized dataset; record the measured restore/inventory duration and adjust the commitment before launch.
+- Record previous Worker version, D1 bookmark/export, exact R2 inventory, credentials, migration state, post-snapshot changes and who verified the drill. Keep credentials outside the record.
+
+Native commands are available as `pnpm exec wrangler rollback VERSION_ID`, `wrangler d1 time-travel info DB`, `wrangler d1 time-travel restore DB --bookmark BOOKMARK`, and `wrangler d1 export DB --remote --output PATH`. Review `--help` and select `--env staging` for drills; never restore production simply to test this runbook. Confirm Time Travel retention and backup permissions in your account.
+
+`pnpm import:sqlite` is a **legacy data migration tool**, not a full current-site backup. It creates a consistent source snapshot and D1-compatible SQL without `BEGIN`/`COMMIT`, excludes sessions/recovery grants, and preserves supported later notification/override tables. Use native D1 export/Time Travel plus R2 backup for full security-ledger recovery.
+
+The P2 migration sequence and expand/contract compatibility are detailed in [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md). Existing0010/0011 filenames are immutable; P2 additions use0014/0015.

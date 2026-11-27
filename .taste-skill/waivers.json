@@ -1,0 +1,1 @@
+[{ "check": "one-section", "target": "div.closing__cta.close--type > a.btn.btn--primary", "reason": "the starter's own close--type markup (btn--xl btn--wide); with the dealt tonal button look the checker reads the full-width close button as a band of text" }]

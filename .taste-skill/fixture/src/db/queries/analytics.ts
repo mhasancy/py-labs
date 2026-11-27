@@ -1,0 +1,236 @@
+/** Server-only analytics data access. See docs/ARCHITECTURE.md for consistency boundaries. */
+import "server-only";
+import { cache } from "react";
+import { getDb, rawAll, rawGet, rawReadAll, rawReadGet } from "@/db/client";
+import { getUserLearningTotals, getPracticeProgress, getCurrentStreak, getDailyGoalCount, getActivityDayCounts, getPlaygroundRunCount } from "@/db/summary-queries";
+import { lessonProgress } from "@/db/schema";
+import type { ProgressSnapshot, LeaderboardRow } from "@/lib/scoring";
+import { eq } from "drizzle-orm";
+import { DAY } from "./shared";
+import { getUserById } from "./users";
+
+const xpForUserCached = cache(async (userId: number): Promise<number> => {
+  return (await getUserLearningTotals(userId)).totalXp;
+});
+
+/** Canonical server-awarded XP from the transactional summary (cached per request). */
+export async function xpForUser(userId: number): Promise<number> {
+  return xpForUserCached(userId);
+}
+
+const progressSnapshotCached = cache(
+  async (userId: number): Promise<ProgressSnapshot> => {
+    // Independent per-user reads issued together; merging below is
+    // synchronous and order-preserving, so the snapshot is identical.
+    const [lessonRows, practiceRows, exerciseRecords, quizBestRows, xp, streak] =
+      await Promise.all([
+        (await getDb())
+          .select()
+          .from(lessonProgress)
+          .where(eq(lessonProgress.userId, userId))
+          .all(),
+        getPracticeProgress(userId),
+        rawAll<{
+          exercise_id: string;
+          status: string;
+          xp_awarded: number;
+        }>(
+          `SELECT exercise_id, status, xp_awarded FROM user_exercise_records WHERE user_id = ?`,
+          userId,
+        ).catch((): {
+          exercise_id: string;
+          status: string;
+          xp_awarded: number;
+        }[] => []),
+        rawAll(
+          `SELECT scope,target_id AS targetId,best_score AS best,total,attempts
+           FROM learning_quiz_best WHERE user_id=?`,
+          userId,
+        ) as Promise<
+          {
+            scope: string;
+            targetId: string;
+            best: number;
+            total: number;
+            attempts: number;
+          }[]
+        >,
+        xpForUser(userId),
+        streakForUser(userId),
+      ]);
+
+    const lessons: ProgressSnapshot["lessons"] = {};
+    for (const row of lessonRows) {
+      lessons[row.lessonId] = {
+        completed: row.completed === 1,
+        viewedAt: row.viewedAt,
+      };
+    }
+
+    const exercises: ProgressSnapshot["exercises"] = {};
+    for (const row of practiceRows) {
+      exercises[row.lessonId] = {
+        passed: row.passed === 1,
+        attempts: row.attempts,
+      };
+    }
+
+    for (const rec of exerciseRecords) {
+      // A hint reveal alone is not an attempt.
+      if (rec.status === "hinted") continue;
+      if (exercises[rec.exercise_id]) {
+        exercises[rec.exercise_id].passed = rec.status === "solved" || exercises[rec.exercise_id].passed;
+        exercises[rec.exercise_id].xpEarned = rec.xp_awarded;
+        exercises[rec.exercise_id].status = rec.status;
+      } else {
+        exercises[rec.exercise_id] = {
+          passed: rec.status === "solved",
+          attempts: 1,
+          xpEarned: rec.xp_awarded,
+          status: rec.status,
+        };
+      }
+    }
+
+    const quizzes: ProgressSnapshot["quizzes"] = {};
+    for (const row of quizBestRows) {
+      quizzes[`${row.scope}:${row.targetId}`] = {
+        best: row.best,
+        total: row.total,
+        attempts: row.attempts,
+      };
+    }
+
+    return {
+      lessons,
+      exercises,
+      quizzes,
+      xp,
+      rank: null,
+      streak,
+    };
+  },
+);
+
+export async function progressSnapshot(userId: number): Promise<ProgressSnapshot> {
+  return progressSnapshotCached(userId);
+}
+
+export type RecentQuizAttempt = {
+  id: number;
+  scope: "lesson" | "module" | "final";
+  targetId: string;
+  score: number;
+  total: number;
+  createdAt: number;
+};
+
+export async function recentQuizAttempts(
+  userId: number,
+  limit = 10,
+): Promise<RecentQuizAttempt[]> {
+  return rawReadAll<RecentQuizAttempt>(
+    `SELECT id, scope, target_id AS targetId, score, total,
+            created_at AS createdAt
+     FROM quiz_attempts WHERE user_id = ? AND verified=1
+     ORDER BY created_at DESC LIMIT ?`,
+    userId,
+    Math.min(100, Math.max(1, Math.trunc(limit))),
+  );
+}
+
+export async function latestLessonCompletionAt(
+  userId: number,
+): Promise<number | null> {
+  const row = await rawReadGet<{ completedAt: number | null }>(
+    `SELECT MAX(completed_at) AS completedAt
+     FROM lesson_progress WHERE user_id = ? AND completed = 1`,
+    userId,
+  );
+  return row?.completedAt ?? null;
+}
+
+export async function playgroundRunsCount(userId: number): Promise<number> {
+  return await getPlaygroundRunCount(userId);
+}
+
+const streakForUserCached = cache(async (userId: number): Promise<number> => getCurrentStreak(userId));
+
+/** Consecutive days (ending today or yesterday) with any recorded activity (cached per request). */
+export async function streakForUser(userId: number): Promise<number> {
+  return streakForUserCached(userId);
+}
+
+/** Transactionally maintained summaries remove request-time history scans. */
+const LEADERBOARD_SQL = `SELECT s.user_id AS userId, s.name, s.lessons_completed AS lessonsCompleted,
+ s.exercises_passed AS exercisesPassed, s.quiz_points AS quizPoints, s.quizzes_taken AS quizzesTaken,
+ CASE WHEN s.answered>0 THEN CAST(ROUND(100.0*s.quiz_points/s.answered) AS INTEGER) ELSE 0 END AS accuracy, s.xp,
+ s.other_xp AS otherXp
+ FROM user_learning_stats s WHERE s.eligible=1 AND s.xp>0
+ ORDER BY s.xp DESC, s.lessons_completed DESC, s.name COLLATE NOCASE, s.user_id LIMIT ?`;
+
+/** Retained for callers; database triggers now make cross-isolate cache invalidation unnecessary. */
+export function invalidateLeaderboardCache(): void {}
+
+export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
+  // Current names and eligibility are a privacy boundary: never use a replica.
+  const rows = await rawAll<Omit<LeaderboardRow, "position">>(
+    LEADERBOARD_SQL, Math.min(1000, Math.max(1, Math.trunc(limit))),
+  );
+  return rows.map((row, index) => ({
+    ...row,
+    otherXp: row.otherXp ?? 0,
+    position: index + 1,
+  }));
+}
+
+/** Indexed rank over summaries includes learners beyond the first 1,000 rows. */
+export async function rankForUser(userId: number): Promise<number | null> {
+  // Match the primary leaderboard, including immediate exclusion and erasure.
+  const row = await rawGet<{ position: number }>(
+    `SELECT 1+(SELECT COUNT(*) FROM user_learning_stats s WHERE s.eligible=1 AND s.xp>0 AND
+      (s.xp>t.xp OR (s.xp=t.xp AND s.lessons_completed>t.lessons_completed) OR
+       (s.xp=t.xp AND s.lessons_completed=t.lessons_completed AND s.name COLLATE NOCASE<t.name COLLATE NOCASE) OR
+       (s.xp=t.xp AND s.lessons_completed=t.lessons_completed AND s.name COLLATE NOCASE=t.name COLLATE NOCASE AND s.user_id<t.user_id))) AS position
+     FROM user_learning_stats t WHERE t.user_id=? AND t.eligible=1 AND t.xp>0`, userId,
+  );
+  return row?.position ?? null;
+}
+
+/**
+ * Today's completed lessons, self-reported practice and verified quiz attempts.
+ * Practice advances a personal habit goal and never grants mastery XP.
+ */
+export async function dailyGoalProgress(userId: number) {
+  const user = await getUserById(userId);
+  const goal = user?.dailyGoal ?? 2;
+  const done = await getDailyGoalCount(userId);
+  return { goal, done, met: done >= goal, pct: Math.min(100, (done / goal) * 100) };
+}
+
+/**
+ * Day-by-day activity counts for the heatmap. By default the window ends today
+ * and reaches back `days`; pass `startMs` (a UTC day start) to anchor the window
+ * at the learner's account-creation day instead.
+ */
+export async function activityHeatmap(userId: number, days = 119, startMs?: number) {
+  const boundedDays = Math.min(366, Math.max(1, Math.trunc(Number.isFinite(days) ? days : 119)));
+  const anchoredStart =
+    startMs !== undefined && Number.isFinite(startMs) ? Math.trunc(startMs) : null;
+  const stamp =
+    anchoredStart === null ? Date.now() : anchoredStart + (boundedDays - 1) * DAY;
+  const rows = await getActivityDayCounts(userId, boundedDays, stamp);
+  const counts = new Map(rows.map((row) => [row.day, row.n] as const));
+  const out: Array<{ day: string; count: number }> = [];
+  for (let offset = boundedDays - 1; offset >= 0; offset -= 1) {
+    const day = new Date(stamp - offset * DAY).toISOString().slice(0, 10);
+    out.push({ day, count: counts.get(day) ?? 0 });
+  }
+  return out;
+}
+
+/** Explicit summary-query names for integrations; old xpForUser remains compatible. */
+export async function getUserTotalXP(userId: number): Promise<number> { return xpForUser(userId); }
+export async function getUserCompletedLessons(userId: number): Promise<number> {
+  return (await getUserLearningTotals(userId)).completedLessons;
+}

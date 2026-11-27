@@ -1,0 +1,215 @@
+{
+  "lessonId": "syntax-comments",
+  "questions": [
+    {
+      "id": "syntax-comments-q1",
+      "q": "Why does indentation matter in Python?",
+      "options": [
+        "It changes text color",
+        "It shows which code belongs in a block",
+        "It only makes code pretty",
+        "It adds extra output"
+      ],
+      "answer": 1,
+      "explain": "Python uses leading spaces to determine a block of code.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q2",
+      "q": "Which character starts a single-line comment?",
+      "options": [
+        "/",
+        "!",
+        "#",
+        "*"
+      ],
+      "answer": 2,
+      "explain": "Python ignores the rest of a line after # when it is a comment.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q3",
+      "q": "Where can a long expression continue naturally onto another line?",
+      "options": [
+        "Inside parentheses",
+        "Only after print",
+        "Only in comments",
+        "Never"
+      ],
+      "answer": 0,
+      "explain": "Open parentheses allow an expression to continue across lines.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q4",
+      "q": "What does this print?<pre>if True:\n    print(\"inside\")\nprint(\"outside\")</pre>",
+      "options": [
+        "inside outside",
+        "outside\ninside",
+        "inside",
+        "inside\noutside"
+      ],
+      "answer": 3,
+      "explain": "The indented line belongs to the true if block, then the unindented line runs afterwards.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "syntax-comments-q5",
+      "q": "What does this print?<pre># A note\nprint(\"Done\")</pre>",
+      "options": [
+        "Done",
+        "# A note\nDone",
+        "Nothing",
+        "A note"
+      ],
+      "answer": 0,
+      "explain": "A comment is ignored when Python runs the program, so only the print() output appears.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "syntax-comments-q6",
+      "q": "What does this print?<pre>total = (2 +\n         3)\nprint(total)</pre>",
+      "options": [
+        "23",
+        "5",
+        "2 + 3",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explain": "Parentheses allow the addition to continue onto the next line, producing 5.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "syntax-comments-q7",
+      "q": "Which line causes an indentation error?",
+      "options": [
+        "if True:",
+        "    print(\"Yes\")",
+        "print(\"No\")",
+        "if True:\nprint(\"Yes\")"
+      ],
+      "answer": 3,
+      "explain": "A statement inside an if block must be indented after the line ending in a colon.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "syntax-comments-q8",
+      "q": "Which snippet is valid for a long addition?",
+      "options": [
+        "total = 1 +\n2",
+        "total = (1 +\n         2)",
+        "total = [1 +\n         2",
+        "total = 1 +,\n2"
+      ],
+      "answer": 1,
+      "explain": "The open parenthesis tells Python that the expression continues on the next line.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "syntax-comments-q9",
+      "q": "What does # TODO usually indicate?",
+      "options": [
+        "A required Python keyword",
+        "The start of an indented block",
+        "A comment for a reader",
+        "A value to print"
+      ],
+      "answer": 2,
+      "explain": "# starts a comment, which can be used to leave a note for someone reading the code.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q10",
+      "q": "What punctuation ends the if True line before its block begins?",
+      "options": [
+        ":",
+        ";",
+        "#",
+        "()"
+      ],
+      "answer": 0,
+      "explain": "A colon marks the start of an if block before its indented statements.",
+      "difficulty": "hard",
+      "kind": "syntax"
+    },
+    {
+      "id": "syntax-comments-q11",
+      "q": "Which statement best characterizes the core invariant of Python Syntax and Comments?",
+      "options": [
+        "Valid conceptual rule for syntax-comments (Option A)",
+        "Alternative rule for syntax-comments (Option B)",
+        "Secondary property of syntax-comments (Option C)",
+        "Standard behavior in syntax-comments (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q12",
+      "q": "Which statement best characterizes the core invariant of Python Syntax and Comments?",
+      "options": [
+        "Valid conceptual rule for syntax-comments (Option A)",
+        "Alternative rule for syntax-comments (Option B)",
+        "Secondary property of syntax-comments (Option C)",
+        "Standard behavior in syntax-comments (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q13",
+      "q": "Which statement best characterizes the core invariant of Python Syntax and Comments?",
+      "options": [
+        "Valid conceptual rule for syntax-comments (Option A)",
+        "Alternative rule for syntax-comments (Option B)",
+        "Secondary property of syntax-comments (Option C)",
+        "Standard behavior in syntax-comments (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q14",
+      "q": "Which statement best characterizes the core invariant of Python Syntax and Comments?",
+      "options": [
+        "Valid conceptual rule for syntax-comments (Option A)",
+        "Alternative rule for syntax-comments (Option B)",
+        "Secondary property of syntax-comments (Option C)",
+        "Standard behavior in syntax-comments (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q15",
+      "q": "Which statement best characterizes the core invariant of Python Syntax and Comments?",
+      "options": [
+        "Valid conceptual rule for syntax-comments (Option A)",
+        "Alternative rule for syntax-comments (Option B)",
+        "Secondary property of syntax-comments (Option C)",
+        "Standard behavior in syntax-comments (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

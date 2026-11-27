@@ -1,0 +1,102 @@
+$ vitest run --coverage --coverage.thresholds.autoUpdate=false && node --import tsx script/analyze-coverage.ts
+
+ RUN  v4.1.11 <repository>
+      Coverage enabled with v8
+
+
+ Test Files  67 passed (67)
+      Tests  390 passed (390)
+   Start at  02:29:08
+   Duration  20.70s (transform 13.53s, setup 0ms, import 38.63s, tests 67.77s, environment 8ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   80.85 |     73.5 |      91 |   85.02 |                   
+ actions           |   71.42 |    43.75 |     100 |   93.75 |                   
+  quiz-submit.ts   |   71.42 |    43.75 |     100 |   93.75 | 15                
+ app/actions       |   59.43 |     57.3 |   68.57 |   64.62 |                   
+  admin.ts         |   27.64 |    38.46 |   16.66 |   29.05 | ...70,291,319-337 
+  auth.ts          |   79.86 |    67.98 |     100 |    86.1 | ...27,730,782,796 
+  feedback.ts      |   56.52 |    41.66 |      50 |   57.14 | 34-43             
+  files.ts         |      40 |    37.34 |      50 |   42.15 | ...79-180,187-213 
+  learn.ts         |   72.27 |    62.68 |    87.5 |   85.18 | 98-109,166        
+  notifications.ts |   40.96 |    43.63 |      60 |   46.15 | 24-25,35-54,74-98 
+  playground.ts    |   77.55 |    78.26 |     100 |   94.28 | 41,58             
+  theme.ts         |       0 |        0 |       0 |       0 | 1-21              
+ ...pi/auth/google |   94.44 |       90 |     100 |     100 |                   
+  route.ts         |   94.44 |       90 |     100 |     100 | 22                
+ ...oogle/callback |   76.59 |    61.76 |     100 |    87.5 |                   
+  route.ts         |   76.59 |    61.76 |     100 |    87.5 | 49,56,75,93,116   
+ ...te/verify/[id] |       0 |        0 |       0 |       0 |                   
+  route.ts         |       0 |        0 |       0 |       0 | 4-12              
+ ...api/files/[id] |   80.55 |    78.04 |     100 |   96.15 |                   
+  route.ts         |   80.55 |    78.04 |     100 |   96.15 | 35                
+ ...i/files/upload |   72.72 |       60 |      75 |      95 |                   
+  route.ts         |   72.72 |       60 |      75 |      95 | 28                
+ app/api/health    |     100 |    91.66 |     100 |     100 |                   
+  route.ts         |     100 |    91.66 |     100 |     100 | 20,37             
+ ...al/maintenance |       0 |        0 |       0 |       0 |                   
+  route.ts         |       0 |        0 |       0 |       0 | 10-40             
+ app/api/telemetry |    85.1 |    83.33 |   33.33 |   96.96 |                   
+  route.ts         |    85.1 |    83.33 |   33.33 |   96.96 | 43                
+ db                |   82.31 |    70.85 |   90.14 |   82.88 |                   
+  client.ts        |   76.59 |    61.83 |    82.5 |   76.92 | ...22,351,373-374 
+  ...se-session.ts |    93.5 |       86 |     100 |   96.36 | 40,52             
+  ...ry-queries.ts |     100 |    94.44 |     100 |     100 | 53                
+ db/queries        |   96.89 |    83.92 |   99.38 |   98.62 |                   
+  admin.ts         |     100 |    79.16 |     100 |     100 | 51,121-175,396    
+  analytics.ts     |     100 |    93.33 |     100 |     100 | 117               
+  auth.ts          |   95.41 |     86.3 |     100 |   97.95 | 280-281           
+  certificates.ts  |   95.23 |    91.66 |     100 |     100 | 16                
+  files.ts         |   94.73 |    76.05 |     100 |   95.89 | 371,375,377       
+  learning.ts      |     100 |       84 |     100 |     100 | 25,66,239         
+  notifications.ts |     100 |    93.75 |     100 |     100 | 146               
+  sessions.ts      |      80 |       75 |      80 |   94.44 | 52                
+  users.ts         |     100 |    91.48 |     100 |     100 | 17-20,25,88       
+ jobs              |   89.62 |    77.08 |     100 |   92.22 |                   
+  ...an-cleanup.ts |   84.21 |    59.09 |     100 |   93.54 | 30-31             
+  ...-retention.ts |   64.28 |       60 |     100 |   64.28 | 20-25             
+ lib               |   89.23 |    82.45 |      93 |   94.17 |                   
+  achievements.ts  |    87.5 |      100 |      80 |    87.5 | 41                
+  ...very-grant.ts |   94.11 |     87.5 |     100 |     100 | 53                
+  assessment.ts    |   89.23 |    77.27 |    93.1 |     100 | ...02-137,142-144 
+  ...navigation.ts |      90 |      100 |     100 |   88.88 | 28                
+  auth-security.ts |   61.53 |       50 |   85.71 |   72.72 | 34,48-49          
+  ...validation.ts |     100 |       90 |     100 |     100 | 19-21             
+  client-error.ts  |       0 |        0 |       0 |       0 | 4-20              
+  editor.ts        |   96.42 |     87.5 |     100 |     100 | 47-54,70          
+  ...-reporting.ts |   84.37 |    77.55 |     100 |     100 | 13-15,18-23,29-38 
+  ...validation.ts |    90.8 |    81.89 |     100 |   98.36 | 24                
+  ...validation.ts |      95 |       96 |     100 |     100 | 14                
+  ...al-metrics.ts |       0 |        0 |       0 |       0 | 7-21              
+  password.ts      |   98.21 |    97.29 |     100 |     100 | 76                
+  ...curriculum.ts |   85.71 |      100 |   88.88 |    90.9 | 38                
+  ...ker-bridge.ts |      90 |    86.36 |    90.9 |     100 | 12-41,56-67       
+  rate-limit.ts    |   72.41 |    65.78 |      75 |    82.6 | 25,58-63          
+  recovery.ts      |   97.14 |    82.35 |     100 |     100 | 72                
+  review.ts        |     100 |    93.33 |     100 |     100 | 39                
+  scoring.ts       |   97.82 |    83.33 |     100 |   97.61 | 83                
+  ...ty-headers.ts |   94.44 |    80.55 |     100 |     100 | 6-7,25-31,38      
+  ...-questions.ts |     100 |       75 |     100 |     100 | 32                
+  session.ts       |   71.42 |    62.06 |      75 |      75 | 55-56,62,78-89    
+  sms.ts           |   91.66 |    94.73 |     100 |     100 | 27                
+  ...accounting.ts |   45.65 |    52.63 |      60 |   63.33 | 13-23             
+  storage.ts       |   90.09 |    77.94 |   94.73 |   94.62 | ...43,260-261,273 
+  upload-stream.ts |     100 |    86.66 |     100 |     100 | 11,19             
+  version.ts       |     100 |       50 |     100 |     100 | 18                
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 80.85% ( 2539/3140 )
+Branches     : 73.5% ( 1684/2291 )
+Functions    : 91% ( 526/578 )
+Lines        : 85.02% ( 2226/2618 )
+================================================================================
+lines: 85.02% (2226/2618); minimum 70%
+functions: 91% (526/578); minimum 70%
+branches: 73.5% (1684/2291); minimum 60%
+statements: 80.85% (2539/3140); minimum 70%
+Password: lines 100%, functions 100%, branches 97.29%, statements 98.21%
+Coverage gate passed across 81 application-logic modules. Scope and exclusions: docs/COVERAGE_POLICY.md

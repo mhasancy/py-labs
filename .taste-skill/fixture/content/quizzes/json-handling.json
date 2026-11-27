@@ -1,0 +1,215 @@
+{
+  "lessonId": "json-handling",
+  "questions": [
+    {
+      "q": "What does json.loads() do in Python?",
+      "options": [
+        "Loads JSON directly from a file on disk",
+        "Parses a JSON-formatted string into Python dictionaries/lists",
+        "Converts a Python dict into a JSON string",
+        "Compresses a JSON file"
+      ],
+      "answer": 1,
+      "explain": "json.loads() (load string) deserializes a JSON string into Python objects.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "json-handling-q1"
+    },
+    {
+      "q": "What does this print?<pre>import json\nraw = '{\"score\": 99}'\ndata = json.loads(raw)\nprint(data[\"score\"])</pre>",
+      "options": [
+        "99",
+        "\"score\"",
+        "score",
+        "raw"
+      ],
+      "answer": 0,
+      "explain": "json.loads parses the JSON string into {'score': 99}, where ['score'] is 99.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "json-handling-q2"
+    },
+    {
+      "q": "What does json.dumps() do in Python?",
+      "options": [
+        "Serializes a Python object into a JSON-formatted string",
+        "Writes JSON to a file on disk",
+        "Deletes JSON data",
+        "Validates JSON schema"
+      ],
+      "answer": 0,
+      "explain": "json.dumps() (dump string) serializes a Python object into a JSON string.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "json-handling-q3"
+    },
+    {
+      "q": "What does this print?<pre>import json\nd = {\"ok\": True}\nprint(json.dumps(d))</pre>",
+      "options": [
+        "{\"ok\": True}",
+        "{\"ok\": true}",
+        "{'ok': true}",
+        "{'ok': True}"
+      ],
+      "answer": 1,
+      "explain": "In standard JSON format, booleans are lowercase (true, false).",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "json-handling-q4"
+    },
+    {
+      "q": "How is Python's None represented in standard JSON?",
+      "options": [
+        "undefined",
+        "None",
+        "null",
+        "nil"
+      ],
+      "answer": 2,
+      "explain": "Python None translates to JSON null during serialization.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "json-handling-q5"
+    },
+    {
+      "q": "What does this print?<pre>import json\ns = '[\"a\", \"b\"]'\nitems = json.loads(s)\nprint(len(items))</pre>",
+      "options": [
+        "1",
+        "2",
+        "10",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "json.loads parses JSON array '[\"a\", \"b\"]' into a 2-element Python list.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "json-handling-q6"
+    },
+    {
+      "q": "Which line has a bug when trying to read JSON directly from an open file handle f?",
+      "options": [
+        "data = json.load(f)",
+        "data = json.loads(f)",
+        "data = json.loads(f.read())",
+        "with open('file.json') as f: data = json.load(f)"
+      ],
+      "answer": 1,
+      "explain": "json.load(f) reads from a file object. json.loads(s) requires a string, not a file handle.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "json-handling-q7"
+    },
+    {
+      "q": "What does this print?<pre>import json\nd = {\"b\": 2, \"a\": 1}\ns = json.dumps(d, sort_keys=True)\nprint(s.startswith('{\"a\":'))</pre>",
+      "options": [
+        "False",
+        "True",
+        "None",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "sort_keys=True ensures keys are output alphabetically ('a' before 'b').",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "json-handling-q8"
+    },
+    {
+      "q": "Which parameter in json.dumps() pretty-prints the output with indentation spaces?",
+      "options": [
+        "pretty=True",
+        "indent=2",
+        "spacing=4",
+        "tab=True"
+      ],
+      "answer": 1,
+      "explain": "indent=N formats the output with N indentation spaces per level.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "json-handling-q9"
+    },
+    {
+      "q": "What does this print?<pre>import json\nd = {\"items\": [1, 2]}\nprint(json.loads(json.dumps(d))[\"items\"][1])</pre>",
+      "options": [
+        "1",
+        "2",
+        "[1, 2]",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "Round-tripping serializes and parses back to the original list, where index 1 is 2.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "json-handling-q10"
+    },
+    {
+      "id": "json-handling-q11",
+      "q": "What exception is raised when passing a Python set or custom object directly to json.dumps() without a default encoder?",
+      "options": [
+        "ValueError",
+        "TypeError: Object of type set is not JSON serializable",
+        "KeyError",
+        "AttributeError"
+      ],
+      "answer": 1,
+      "explain": "Standard JSON does not support sets or custom classes, raising a TypeError unless a custom default serializer is provided.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q12",
+      "q": "How can you serialize a set or datetime object using json.dumps() without modifying the original data structure?",
+      "options": [
+        "Set allow_custom=True",
+        "Pass a conversion function to the default parameter: json.dumps(data, default=my_encoder)",
+        "JSON handles datetimes automatically",
+        "Cast the object to a tuple"
+      ],
+      "answer": 1,
+      "explain": "The default parameter accepts a callable that converts unrecognized objects into JSON-serializable primitives.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q13",
+      "q": "What exception is raised by json.loads() when given invalid JSON syntax, such as trailing commas or unquoted keys?",
+      "options": [
+        "SyntaxError",
+        "json.JSONDecodeError",
+        "ValueError",
+        "KeyError"
+      ],
+      "answer": 1,
+      "explain": "json.JSONDecodeError is raised when parsing invalid JSON syntax.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q14",
+      "q": "What is the purpose of passing ensure_ascii=False to json.dumps()?",
+      "options": [
+        "It converts all strings to ASCII bytes",
+        "It outputs raw non-ASCII characters like emojis and foreign scripts instead of escaping them as \\uXXXX",
+        "It ignores non-ASCII characters",
+        "It speeds up serialization by disabling UTF-8"
+      ],
+      "answer": 1,
+      "explain": "ensure_ascii=False leaves non-ASCII characters intact in the output string rather than converting them into unicode escape sequences.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q15",
+      "q": "How can you parse JSON floating-point numbers directly into Decimal instances to avoid floating-point rounding errors?",
+      "options": [
+        "Pass parse_float=Decimal to json.loads()",
+        "Call Decimal.from_json()",
+        "JSON numbers are always exact Decimals by default",
+        "Use math.decimal_mode(True)"
+      ],
+      "answer": 0,
+      "explain": "json.loads(s, parse_float=Decimal) instructs the parser to instantiate Decimal objects for floating-point numbers.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

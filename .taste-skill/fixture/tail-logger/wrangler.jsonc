@@ -1,0 +1,10 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "pylabs-tail-logger",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-02",
+  "d1_databases": [
+    { "binding": "LOGDB", "database_name": "pylabs-logs", "database_id": "a897245d-59c1-4e15-8f7e-f84d0b8bc7d7" }
+  ],
+  "triggers": { "crons": ["15 * * * *"] }
+}

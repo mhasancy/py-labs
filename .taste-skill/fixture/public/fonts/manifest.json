@@ -1,0 +1,20 @@
+[
+  {
+    "file": "figtree-400.ttf",
+    "source": "https://fonts.gstatic.com/s/figtree/v9/_Xmz-HUzqDCFdgfMsYiV_F7wfS-Bs_d_QF5e.ttf",
+    "license": "SIL Open Font License 1.1",
+    "sha256": "81f3fc9d8d4e307e5ae0dd43a03d22eb90d50b6cc72241552c460a59b6731b31"
+  },
+  {
+    "file": "figtree-500.ttf",
+    "source": "https://fonts.gstatic.com/s/figtree/v9/_Xmz-HUzqDCFdgfMsYiV_F7wfS-Bs_dNQF5e.ttf",
+    "license": "SIL Open Font License 1.1",
+    "sha256": "f8a90c01bc4c31aa84be5cbff3e80784bfc0da37e5aaa23eb9e05108b9ba0ece"
+  },
+  {
+    "file": "gabarito-500.ttf",
+    "source": "https://fonts.gstatic.com/s/gabarito/v9/QGYwz_0dZAGKJJ4t3FFkc3Q8AkNP9Pj20cK0Fg.ttf",
+    "license": "SIL Open Font License 1.1",
+    "sha256": "df4d738c79a22bfad47aca7cc8a3843f50350bc4ca39b9d2d5a4098a6dcc9ced"
+  }
+]

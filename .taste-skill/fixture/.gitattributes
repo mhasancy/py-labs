@@ -1,0 +1,5 @@
+# Keep line endings stable across Windows and Linux checkouts.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+graphify-out/graph.json merge=graphify

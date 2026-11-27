@@ -1,0 +1,46 @@
+# Privacy, feedback and notification hardening
+
+Audit references: `PyLabs-Production-Readiness-Audit.md` §4 (mutation validation), §8 (diagnostic logging), and §10, “Leitner review and notifications”, “Student privacy, deletion, and sharing”, and accessibility. The supplied audit is Markdown and does not have stable page numbers.
+
+## Implemented changes
+
+| Finding | Complete files | Behavior |
+| --- | --- | --- |
+| P0 authentication/anonymous feedback abuse; P1 feedback metadata/body bounds | `[UPDATED] src/app/actions/feedback.ts`, `[NEW FILE] src/lib/feedback-validation.ts` | Auth limiter runs before feedback validation/storage and fails closed. Messages are 1–2,000 characters. Screenshots are independently bounded to 384 KiB decoded, JPEG only, at most 1,600 × 1,600 pixels. APP/COM metadata including EXIF/GPS and trailing data are removed on the server. Malformed/truncated marker streams and injected metadata delimiters are rejected. Logs contain event names only. |
+| P1 diagnostic data minimization | `[UPDATED] src/components/feedback-button.tsx`, `[UPDATED] src/app/admin/feedback/page.tsx`, `[UPDATED] src/components/admin-feedback-image.tsx` | The browser sends a route rather than a full URL. The server retains only allow-listed route names (other segments become `:item`), browser/OS family, device class, viewport and language. IP, country/city, timezone, raw user agent, account/user route identifiers, query strings and URL fragments are absent. The optional screenshot is previewed and the user is told to remove sensitive content. Admin image rendering only accepts JPEG data URLs. |
+| P1 deletion/retention defect | `[NEW FILE] migrations/0012_privacy_retention.sql`, `[NEW FILE] src/db/privacy-schema.ts`, `[NEW FILE] src/jobs/privacy-retention.ts` | A BEFORE DELETE user trigger deletes associated feedback text and embedded screenshots before the older FK can anonymize them with SET NULL. Migration strips all historical diagnostic/screenshot suffixes. Hourly cleanup deletes at most 500 feedback rows older than 30 days and cleans old anonymous daily budget rows. The job accepts a direct D1 binding or the normal request database adapter. |
+| P0 feedback write/storage budget | Same migration and action | A transactional insert trigger enforces 500 submissions and 32 MiB of stored message bytes per UTC day. Counters survive deletion; failed or concurrent inserts cannot refund or overrun the counter. Per-IP/account HMAC keyed rate limits are enforced separately by `src/lib/rate-limit.ts`. Anonymous and signed-in feedback share the global daily budget. |
+| P1 false unread zero and optimistic UI errors | `[UPDATED] src/components/notification-bell.tsx`, `[UPDATED] src/components/notifications-page-client.tsx`, `[NEW FILE] src/lib/notification-validation.ts` | The badge starts from the server's total unread count and subtracts each acknowledged visible item once. It does not cap the count to the returned page. Local read/dismiss state changes only after an action confirms success; action/network failure keeps the previous display and announces an actionable error. Refresh failures no longer replace the feed with an empty success result. |
+| P1 missing mutation validation | `[UPDATED] src/app/actions/notifications.ts`, `[NEW FILE] src/lib/notification-validation.ts` | Positive safe integer IDs; bounded title, message, target, reply and URL; notification types and target modes validated. Links permit safe internal paths or HTTPS without embedded credentials. Executable URLs, protocol-relative redirects, backslashes and control characters are rejected. Database errors are not returned to clients. Admin creation remains admin-only and per-notice membership checks live in the database layer. |
+| P1 accessibility | Feedback and notification components above; `[NEW FILE] tests/e2e/accessibility-security.spec.ts` | Feedback does not auto-open and disappear while a learner reads it. Its textbox has a real associated label and privacy description; opening focuses the textbox; Escape closes it and returns focus to the trigger. Image processing, submission, mutation success and errors have status/alert announcements. Notification filters expose pressed state and the popover has an accessible name and Escape path. Controls use the existing Button component. |
+| P1 misleading privacy claims | `[UPDATED] src/app/privacy/page.tsx` | Describes local isolated execution versus transmitted practice submissions and saved files; self-reported coding practice versus unproctored server-scored exams; current-browser signout versus all-session revocation; public certificate fields; feedback, erasure retries, retention and separately managed recovery copies. |
+
+## API changes
+
+`submitFeedback(message, screenshot?, clientMeta?)` returns `{ ok: true }` or `{ ok: false, error: string }`. Previously it returned no acknowledgement and invalid input silently looked successful. The shipped widget preserves a failed draft and only displays “Thanks” after success. Existing clients must inspect `ok`.
+
+Screenshots should be canvas-exported JPEGs; the shipped client accepts JPEG/PNG/WebP input under 8 MiB, caps pixel dimensions, resizes to 1,200 pixels and exports JPEG before submission. Clients passing raw PNG, SVG or WebP data URLs directly to the action must adopt the JPEG export flow. Server-side validation remains authoritative.
+
+`getLatestNotificationsAction()` now throws a generic refresh error for database failures. Clients must retain their previous feed on failure. Notification action result shape remains `{ ok, error? }`; callers must check `ok`.
+
+The feedback global budget is intentionally fixed in a schema trigger so it cannot depend on an isolate-local counter or an optional environment variable. Adjust limits through a reviewed migration after measuring D1 size and operational demand. This is a feedback budget, not a claim that the entire application fits a free D1 plan.
+
+## Migration and rollback
+
+Apply migrations in lexical order; `0012_privacy_retention.sql` follows `0011_*`. No application startup DDL is added. Existing written feedback remains readable, but old screenshots and telemetry are irreversibly removed by this migration. Export a restricted recovery copy before rollout under the documented retention policy; never put it in a release archive.
+
+A Worker/application rollback does **not** require reversing this migration: the table and triggers are backward compatible with the older feedback table shape. Keep the erasure and quota triggers active while rolling back the application. Old clients can receive a submission error when they exceed the new budget, which is intentional containment. Roll forward to fix defects. Do not restore erased diagnostics or drop erasure enforcement on a live database to complete a code rollback.
+
+For an isolated, disposable migration rehearsal only, the added schema can be removed by dropping `feedback_budget_charge`, `feedback_budget_guard`, `feedback_erase_before_user_delete`, `feedback_daily_budget`, `feedback_created_at_idx`, and `feedback_user_id_idx`. That does not reverse historical data redaction. Production data recovery must reapply deletion requests recorded after the selected recovery point before serving traffic.
+
+## Verification evidence
+
+- `tests/security/feedback-action.test.ts`: limiter denial and malformed runtime payloads cannot insert; stored diagnostics omit raw identifiers; durable quota/SQL failures return a generic error rather than success.
+- `tests/security/privacy.test.ts`: forged diagnostic data loses IDs, locations and URL secrets; reserved metadata injection rejected; image metadata stripping and malformed/oversized image rejection; unsafe notification links rejected; unread totals remain accurate beyond feed pagination.
+- `tests/integration/privacy-retention.test.ts`: applies real SQLite migrations, proves account feedback is deleted before SET NULL, executes the actual bounded retention job through a D1-shaped adapter, and proves daily count/byte charges survive deletion and denied writes do not insert records.
+- `tests/notifications.test.ts`: existing notification creation/read/reply/dismiss flows remain covered by database/action integration tests.
+- `tests/e2e/accessibility-security.spec.ts`: browser keyboard tests for feedback focus/label/Escape/draft preservation and notification filter pressed state. These require the configured E2E server/browser; they are not a substitute for a screen-reader check.
+
+Run `pnpm test:security`, `pnpm test:integration`, and `pnpm exec playwright test tests/e2e/accessibility-security.spec.ts` with the deployment checklist's environment. Test execution results are recorded in the final repository validation report, not inferred from test definitions.
+
+Before launch, verify the hourly maintenance job runs and alerts on failures. Run NVDA or VoiceOver through sign-in, lesson editor, execution completion/error, feedback and notifications, plus 200%/400% zoom and keyboard-only navigation. Server tests do not establish WCAG conformance. Configure and document Cloudflare log/backup retention, access restrictions and deletion replay during restores; no regulatory compliance certification is implied.

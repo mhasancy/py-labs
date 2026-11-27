@@ -1,0 +1,55 @@
+
+1440x900  lines x 80 and 1360, nav 72px, one screen 900px
+  hero 900 tall; h1 69.84px/1.02, 3 lines, 519x202 at 80,120; lead 20/30, 3 lines, 512 wide; buttons 2 x 44; visual 628x716 at 732,120
+  stress: split h1 at 50 of 45 characters takes 3 lines, hero 900 tall
+  section section.hero.hero--split section.hero.hero--split "A Python  y     0  h   900  content 716
+  section #path section.section "One path through three Python co"     y   900  h   900  content 708
+  section #statement section.section.mo-la "Learn Python by doing it E y  1800  h   900  content 673
+  section #lab section.section.g2 "A Python Lab for every lesson. S"   y  2700  h  1800  content 1608
+  section #seasons section.section.ground-inverse "Python seasons of f y  4500  h   900  content 900
+  section #quizzes section.section "Python quizzes marked on the ser"  y  5400  h   900  content 612
+  no findings
+
+1024x768  lines x 80 and 944, nav 72px, one screen 768px
+  hero 768 tall; h1 57.5419px/1.02, 4 lines, 346x225 at 80,120; lead 18.8186/28.228, 4 lines, 346 wide; buttons 2 x 44; visual 420x584 at 524,120
+  stress: split h1 at 50 of 45 characters takes 4 lines, hero 768 tall
+  section section.hero.hero--split section.hero.hero--split "A Python  y     0  h   768  content 584
+  section #path section.section "One path through three Python co"     y   768  h   768  content 603
+  section #statement section.section.mo-la "Learn Python by doing it E y  1536  h   768  content 595
+  section #lab section.section.g2 "A Python Lab for every lesson. S"   y  2304  h  1536  content 1344
+  section #seasons section.section.ground-inverse "Python seasons of f y  3840  h   768  content 768
+  section #quizzes section.section "Python quizzes marked on the ser"  y  4608  h   768  content 544
+  no findings
+
+820x1180  lines x 48 and 772, nav 72px, one screen 1180px
+  hero 1180 tall; h1 51.5105px/1.02, 2 lines, 724x96 at 48,120; lead 18.2352/27.3528, 3 lines, 467 wide; buttons 2 x 44; visual 724x670 at 48,446
+  stress: split h1 at 50 of 45 characters takes 2 lines, hero 1180 tall
+  section section.hero.hero--split section.hero.hero--split "A Python  y     0  h  1180  content 996
+  section #path section.section "One path through three Python co"     y  1180  h  1180  content 988
+  section #statement section.section.mo-la "Learn Python by doing it E y  2360  h  1180  content 742
+  section #lab section.section.g2 "A Python Lab for every lesson. S"   y  3540  h  2360  content 1886
+  section #seasons section.section.ground-inverse "Python seasons of f y  5900  h  1180  content 1180
+  section #quizzes section.section "Python quizzes marked on the ser"  y  7080  h  1180  content 756
+  no findings
+
+768x1024  lines x 48 and 720, nav 72px, one screen 1024px
+  hero 1024 tall; h1 49.9731px/1.02, 2 lines, 672x94 at 48,120; lead 18.0865/27.1297, 3 lines, 463 wide; buttons 2 x 44; visual 672x517 at 48,443
+  stress: split h1 at 50 of 45 characters takes 2 lines, hero 1024 tall
+  section section.hero.hero--split section.hero.hero--split "A Python  y     0  h  1024  content 840
+  section #path section.section "One path through three Python co"     y  1024  h  1024  content 832
+  section #statement section.section.mo-la "Learn Python by doing it E y  2048  h  1024  content 729
+  section #lab section.section.g2 "A Python Lab for every lesson. S"   y  3072  h  2048  content 1690
+  section #seasons section.section.ground-inverse "Python seasons of f y  5120  h  1024  content 1024
+  section #quizzes section.section "Python quizzes marked on the ser"  y  6144  h  1024  content 754
+  no findings
+
+390x844  lines x 24 and 366, nav 56px, one screen 844px
+  hero 844 tall; h1 38.8px/1.02, 3 lines, 342x113 at 24,96; lead 17.0054/25.5081, 4 lines, 342 wide; buttons 2 x 44; visual 342x309 at 24,511
+  stress: split h1 at 50 of 45 characters takes 3 lines, hero 844 tall
+  section section.hero.hero--split section.hero.hero--split "A Python  y     0  h   844  content 724
+  section #path section.section "One path through three Python co"     y   844  h   844  content 735
+  section #statement section.section.mo-la "Learn Python by doing it E y  1688  h   844  content 649
+  section #lab section.section.g2 "A Python Lab for every lesson. S"   y  2532  h  1688  content 1442
+  section #seasons section.section.ground-inverse "Python seasons of f y  4220  h   844  content 700
+  section #quizzes section.section "Python quizzes marked on the ser"  y  5064  h   844  content 536
+  no findings

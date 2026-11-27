@@ -1,0 +1,54 @@
+
+perf design/mockups/d3-home.html @ 1440px
+  PASS  host CPU load (before/after)               6/4 %          
+  PASS  total transfer                             234.9 KiB      html 7.2K  css 84.1K  js 81.2K  font 54.7K  other 7.6K
+  PASS  requests                                   38             38 by load
+  PASS  images bytes                               0 KiB          0 files
+  PASS  JS parsed                                  213.4 KiB      17 files, 81.2K gz
+  PASS  CSS                                        84.1 KiB       16 files
+  PASS  font families                              2              JetBrains Mono, Manrope
+  PASS  font files                                 2              54.7K
+  PASS  font bytes                                 54.7 KiB       
+  PASS  images without width+height                0              
+  PASS  below-fold images not lazy                 0              
+  PASS  oversized images (natural > 2.2x shown)    0              
+  PASS  WebGL live at load                         1              
+  PASS  WebGL live at bottom                       1              
+  PASS  WebGL peak live                            1              2 contexts made in all
+  PASS  long tasks (WebGL off)                     0              runs 3, 0..0, max 0ms
+  PASS  blocking time (WebGL off)                  0 ms           runs 3, 0..0 ms; at load 0ms
+  PASS  FCP (CPU, relative)                        316 ms         runs 3, 260..512
+  PASS  LCP (CPU, relative)                        332 ms         runs 3, 280..528, h1
+  PASS  layout shift                               0.001          runs 3, 0.001..0.001; at load 0.001
+  INFO    info: one load with WebGL on the CPU     33 ms          1 long tasks; SwiftShader runs shaders on the CPU, not a verdict, and shader compile on a real GPU is not measured
+  PASS  modules loaded, never mounted              0              
+  PASS  broken requests                            0              
+  PASS  page height                                8 screens      DOM 536 nodes
+
+perf design/mockups/d3-home.html @ 390px
+  PASS  host CPU load (before/after)               6/4 %          
+  PASS  total transfer                             234.1 KiB      html 7.2K  css 83.7K  js 81.2K  font 54.7K  other 7.2K
+  PASS  requests                                   37             37 by load
+  PASS  images bytes                               0 KiB          0 files
+  PASS  JS parsed                                  213.4 KiB      17 files, 81.2K gz
+  PASS  CSS                                        83.7 KiB       16 files
+  PASS  font families                              2              JetBrains Mono, Manrope
+  PASS  font files                                 2              54.7K
+  PASS  font bytes                                 54.7 KiB       
+  PASS  images without width+height                0              
+  PASS  below-fold images not lazy                 0              
+  PASS  oversized images (natural > 2.2x shown)    0              
+  PASS  WebGL live at load                         0              
+  PASS  WebGL live at bottom                       0              
+  PASS  WebGL peak live                            1              2 contexts made in all
+  PASS  long tasks (WebGL off)                     0              runs 3, 0..0, max 0ms
+  PASS  blocking time (WebGL off)                  0 ms           runs 3, 0..0 ms; at load 0ms
+  PASS  FCP (CPU, relative)                        240 ms         runs 3, 232..248
+  PASS  LCP (CPU, relative)                        256 ms         runs 3, 248..264, h1
+  PASS  layout shift                               0.000          runs 3, 0.000..0.000; at load 0.000
+  INFO    info: one load with WebGL on the CPU     13 ms          1 long tasks; SwiftShader runs shaders on the CPU, not a verdict, and shader compile on a real GPU is not measured
+  PASS  modules loaded, never mounted              0              
+  PASS  broken requests                            0              
+  PASS  page height                                9 screens      DOM 484 nodes
+
+SUMMARY design/mockups/d3-home.html: 0 FAIL, 0 WARN  -> PASS

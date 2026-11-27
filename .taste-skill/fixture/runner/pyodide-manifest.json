@@ -1,0 +1,26 @@
+{
+  "version": "314.0.5",
+  "baseUrl": "https://cdn.jsdelivr.net/pyodide/v314.0.5/full/",
+  "files": {
+    "pyodide.mjs": {
+      "sha256": "1fec5d63238eff5d099c209c659b88f480c1d854856301596d64e8e6839a3f50",
+      "bytes": 17931
+    },
+    "pyodide.asm.mjs": {
+      "sha256": "f86edbb66b925ae933ff32ecdcb738ebde2ba926b6be3e485401587de7be89ea",
+      "bytes": 1249757
+    },
+    "pyodide.asm.wasm": {
+      "sha256": "85f66436c802db3dd0caf437134f98af5c69d199c6ffba116ee2bac8be8acf09",
+      "bytes": 9597831
+    },
+    "python_stdlib.zip": {
+      "sha256": "3e7b7affd80aaf35fcff786613eebd0ce885a964dbda56714ccecb7573f57a70",
+      "bytes": 2545564
+    },
+    "pyodide-lock.json": {
+      "sha256": "3fdaef09e9e365c85e002737720f8d0ab8f278c1c244a2dde6a37663cf488ad4",
+      "bytes": 114440
+    }
+  }
+}

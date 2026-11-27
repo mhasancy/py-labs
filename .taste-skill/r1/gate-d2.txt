@@ -1,0 +1,6 @@
+gate: build started for docs/design/mockups/d2-home.html (software), 3 rounds; finish with: node "C:\Users\Mahadi\.claude\plugins\cache\taste-skill\taste-skill\2.5.1\skills\taste-skill\scripts\gate.mjs"
+gate: checking docs/design/mockups/d2-home.html (software); this takes a few minutes on a CPU Chrome
+gate: no open FAIL
+  WAIVED one-section footer#contact > div.wrap > div.closing__cta.close--type > a.btn.btn--primary "S: the starter's own close--type markup (btn--xl btn--wide); with the dealt tonal button look the checker reads the full-width close button as a band of text
+  31 WARN (not blocking), first: cut-text p.t-stat.mo-cr > span.mo-cr__col:nth-of-; cut-text p.t-stat.mo-cr > span.mo-cr__col > span.; scroll-reveal section#numbers > div.wrap > div.grid.mo; scroll-reveal section#lesson "How a Python lesson goes; pinned section#lesson > div.wrap.mo-pc__grid "H
+GATE: PASS

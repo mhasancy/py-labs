@@ -1,0 +1,6 @@
+$ bash script/generate-sbom.sh
+artifacts/sbom.LvqI75/production.cdx.json
+artifacts/sbom.LvqI75/all.cdx.json
+PASS CycloneDX 1.7: 260 components, 261 graph entries (<repository>/artifacts/sbom.LvqI75/production.cdx.json)
+PASS CycloneDX 1.7: 1033 components, 1034 graph entries (<repository>/artifacts/sbom.LvqI75/all.cdx.json)
+Validated production and build/development inventories saved.

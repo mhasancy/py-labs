@@ -1,0 +1,215 @@
+{
+  "lessonId": "file-handling",
+  "questions": [
+    {
+      "id": "file-handling-q1",
+      "q": "Which mode adds text to the end of a file?",
+      "options": [
+        "'r'",
+        "'w'",
+        "'a'",
+        "'x'"
+      ],
+      "answer": 2,
+      "explain": "The a mode appends new text without replacing existing content.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q2",
+      "q": "What does file.read() return?",
+      "options": [
+        "One character",
+        "The whole file as a string",
+        "A dictionary",
+        "Only the first line"
+      ],
+      "answer": 1,
+      "explain": "read() returns all remaining file contents as one string.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q3",
+      "q": "Why use with open(...) as file?",
+      "options": [
+        "It makes files faster",
+        "It closes the file automatically",
+        "It prevents all errors",
+        "It only reads files"
+      ],
+      "answer": 1,
+      "explain": "The with block closes the file when its block finishes.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q4",
+      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q4.txt', 'w', encoding='utf-8') as file:\n    file.write('sun\\nmoon')\n\nwith open('/tmp/pylabs_file_q4.txt', 'r', encoding='utf-8') as file:\n    print(file.read())</pre>",
+      "options": [
+        "sun\nmoon",
+        "sun moon",
+        "moon",
+        "sun\\nmoon"
+      ],
+      "answer": 0,
+      "explain": "write stores the newline in the file, and read returns both lines as one string. print displays that stored newline.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "file-handling-q5",
+      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q5.txt', 'w', encoding='utf-8') as file:\n    file.write('A')\nwith open('/tmp/pylabs_file_q5.txt', 'a', encoding='utf-8') as file:\n    file.write('B')\nwith open('/tmp/pylabs_file_q5.txt', 'r', encoding='utf-8') as file:\n    print(file.read())</pre>",
+      "options": [
+        "A",
+        "B",
+        "A\nB",
+        "AB"
+      ],
+      "answer": 3,
+      "explain": "Append mode keeps the existing A and adds B at the end, so reading the file returns AB.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "file-handling-q6",
+      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q6.txt', 'w', encoding='utf-8') as file:\n    file.write('one\\ntwo\\nthree\\n')\nwith open('/tmp/pylabs_file_q6.txt', 'r', encoding='utf-8') as file:\n    first = file.readline().strip()\n    rest = file.readlines()\nprint(first)\nprint(len(rest))</pre>",
+      "options": [
+        "one\n2",
+        "one\n3",
+        "two\n2",
+        "one"
+      ],
+      "answer": 0,
+      "explain": "readline gets the first line. readlines then gets the two lines that remain, so its list has length 2.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "file-handling-q7",
+      "q": "Which line is the bug if this code should add 'New task' without replacing the old text?\nwith open('tasks.txt', 'w', encoding='utf-8') as file:\n    file.write('New task\\n')",
+      "options": [
+        "file.write('New task\\n')",
+        "encoding='utf-8'",
+        "with open('tasks.txt', 'w', encoding='utf-8') as file:",
+        "No line is a bug"
+      ],
+      "answer": 2,
+      "explain": "Write mode replaces existing content. The mode should be 'a' when the program needs to keep old text and add new text.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "file-handling-q8",
+      "q": "Which line correctly reads an existing UTF-8 text file with a with block?",
+      "options": [
+        "with open('notes.txt', 'r', encoding='utf-8') as file:",
+        "open with 'notes.txt' as file:",
+        "with file.open('notes.txt'):",
+        "with read('notes.txt') as file:"
+      ],
+      "answer": 3,
+      "explain": "A with statement uses open(), the filename, a mode, and as to name the file object.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "file-handling-q9",
+      "q": "After calling readline() once, what does readlines() return?",
+      "options": [
+        "The first line again",
+        "Every line as one string",
+        "The remaining lines as a list",
+        "Only the final character"
+      ],
+      "answer": 2,
+      "explain": "The file position has moved past the first line, so readlines returns the lines that remain in a list.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q10",
+      "q": "Which mode creates a new file only and avoids overwriting an existing one?",
+      "options": [
+        "'r'",
+        "'w'",
+        "'a'",
+        "'x'"
+      ],
+      "answer": 3,
+      "explain": "The x mode is for creating a new file only. It avoids silently replacing a file that already exists.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q11",
+      "q": "What exception is raised when trying to open a non-existent file in 'r' mode?",
+      "options": [
+        "FileExistsError",
+        "FileNotFoundError",
+        "PermissionError",
+        "EOFError"
+      ],
+      "answer": 1,
+      "explain": "Attempting to open a missing file in read mode ('r') raises a FileNotFoundError.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q12",
+      "q": "Why is 'for line in file:' preferred over 'file.readlines()' when processing large files?",
+      "options": [
+        "file.readlines() is deprecated in Python 3",
+        "Iterating directly over file streams lines lazily in O(1) memory without buffering the entire file into a list",
+        "file.readlines() does not preserve newlines",
+        "'for line in file:' automatically parses CSV headers"
+      ],
+      "answer": 1,
+      "explain": "Iterating over the file object directly streams one line at a time into memory, preventing Out-Of-Memory errors on massive files.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q13",
+      "q": "What does file.tell() return?",
+      "options": [
+        "The total number of lines in the file",
+        "The current byte position cursor in the file stream",
+        "The file size in megabytes",
+        "The file encoding format"
+      ],
+      "answer": 1,
+      "explain": "file.tell() returns an integer representing the current byte position offset within the open file stream.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q14",
+      "q": "What does file.seek(0) accomplish?",
+      "options": [
+        "Deletes the first line of the file",
+        "Resets the read/write stream cursor back to the beginning (byte 0) of the file",
+        "Closes the file handle",
+        "Flushes buffers to the physical disk"
+      ],
+      "answer": 1,
+      "explain": "file.seek(0) repositions the file pointer back to the start of the file, allowing contents to be read or overwritten from byte 0.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q15",
+      "q": "Why should encoding='utf-8' always be explicitly passed to open() for text files?",
+      "options": [
+        "Python refuses to compile open() without an encoding argument",
+        "It ensures cross-platform consistency and prevents platform-dependent default encodings (e.g. cp1252) from causing decode errors",
+        "It speeds up file writes by 50%",
+        "It enables binary byte reading"
+      ],
+      "answer": 1,
+      "explain": "Without an explicit encoding, Python defaults to the OS-dependent system locale (which varies between Windows, Linux, and macOS), leading to decoding errors.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

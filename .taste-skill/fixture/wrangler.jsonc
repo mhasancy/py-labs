@@ -1,0 +1,106 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": "custom-worker.mjs",
+  "name": "pylabs",
+  "compatibility_date": "2026-09-02",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "routes": [
+    {
+      "pattern": "mahadi.net",
+      "custom_domain": true
+    },
+    {
+      "pattern": "pylabs.mahadi.net/*",
+      "zone_name": "mahadi.net"
+    }
+  ],
+  "vars": {
+    "NEXT_PUBLIC_APP_URL": "https://pylabs.mahadi.net",
+    "NEXT_PUBLIC_PYTHON_RUNNER_URL": "https://runner.mahadi.net/python-runner.html",
+    "PBKDF2_ITERATIONS": "100000",
+    "PBKDF2_VALIDATED_ITERATIONS": "100000",
+    "STORAGE_PAUSED": "false",
+    "PUBLIC_EMBED_ORIGINS": "",
+    "PRIVACY_CONTACT_EMAIL": "",
+    "ALIAS_HOSTS": "mahadi.net",
+    "CF_WEB_ANALYTICS_TOKEN": ""
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mahadi-labs",
+      "database_id": "89c6fa92-74bb-4e36-97c9-0250ce24f84f",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "mahadi-labs"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 0.1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.05
+    }
+  },
+  "tail_consumers": [{ "service": "pylabs-tail-logger" }],
+  "triggers": {
+    "crons": [
+      "0 * * * *",
+      "0 0 * * *"
+    ]
+  },
+  "env": {
+    "staging": {
+      "name": "pylabs-staging",
+      "workers_dev": true,
+      "routes": [],
+      "vars": {
+        "NEXT_PUBLIC_APP_URL": "https://pylabs-staging.mhasancy.workers.dev",
+        "NEXT_PUBLIC_PYTHON_RUNNER_URL": "https://pylabs-python-runner-staging.mhasancy.workers.dev/python-runner.html",
+        "PBKDF2_ITERATIONS": "100000",
+        "PBKDF2_VALIDATED_ITERATIONS": "100000",
+        "STORAGE_PAUSED": "false",
+        "PUBLIC_EMBED_ORIGINS": "",
+        "PRIVACY_CONTACT_EMAIL": "",
+        "ALIAS_HOSTS": "",
+        "CF_WEB_ANALYTICS_TOKEN": ""
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "mahadi-labs-staging",
+          "database_id": "c8e9e2a0-1bce-4537-a76e-84bdb8b89d69",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "BUCKET",
+          "bucket_name": "mahadi-labs-staging"
+        }
+      ],
+      "triggers": {
+        "crons": [
+          "0 * * * *",
+          "0 0 * * *"
+        ]
+      }
+    }
+  }
+}

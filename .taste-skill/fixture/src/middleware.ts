@@ -1,0 +1,40 @@
+// OpenNext currently treats Node Proxy as experimental. This Web-API-only middleware
+// uses the supported Edge middleware adapter; application routes remain Node runtime.
+import { NextRequest, NextResponse } from "next/server";
+import { contentSecurityPolicy, webAnalyticsToken } from "@/lib/security-headers";
+import { isNoIndexPath } from "@/lib/seo";
+import { aliasRedirect } from "@/lib/canonical-host";
+
+export function middleware(request: NextRequest) {
+  const canonical = aliasRedirect(request.nextUrl, process.env.NEXT_PUBLIC_APP_URL, process.env.ALIAS_HOSTS);
+  if (canonical) return NextResponse.redirect(canonical, 308);
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
+  const policy = contentSecurityPolicy(nonce, {
+    development: process.env.NODE_ENV !== "production",
+    localRunnerAllowed: process.env.ALLOW_LOCAL_DATABASE === "true" && !("WebSocketPair" in globalThis),
+    runnerUrl: process.env.NEXT_PUBLIC_PYTHON_RUNNER_URL,
+    appOrigin: request.nextUrl.origin,
+    embedOrigins: ["/playground", "/reference", "/cheatsheets"].some(path => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))
+      ? process.env.PUBLIC_EMBED_ORIGINS : undefined,
+    webAnalytics: Boolean(webAnalyticsToken(process.env.CF_WEB_ANALYTICS_TOKEN)),
+  });
+  const headers = new Headers(request.headers);
+  // Ignore user-supplied trace IDs/nonces; establish a fresh request boundary.
+  headers.set("x-nonce", nonce);
+  headers.set("x-request-id", crypto.randomUUID());
+  headers.set("Content-Security-Policy", policy);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", policy);
+  response.headers.set("x-request-id", headers.get("x-request-id")!);
+  response.headers.set("Cache-Control", "private, no-store");
+  // robots.txt disallows these paths from crawling, but a disallow alone does
+  // not remove URLs from the index; an explicit noindex does.
+  if (isNoIndexPath(request.nextUrl.pathname)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|api/curriculum/|favicon.ico|favicon.svg|icon.svg|apple-icon.svg).*)"],
+};

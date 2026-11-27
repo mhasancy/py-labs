@@ -1,0 +1,322 @@
+"use client";
+
+/**
+ * Sign in / sign up form.
+ *
+ * Accounts are created with a unique username and a password; sign-in accepts
+ * that username or a linked email. `useActionState` owns the pending flag and
+ * returned result. Once the server has written the httpOnly session cookie,
+ * the form performs a full navigation to the returned internal destination.
+ * A fresh document request guarantees the signed-in server layout is rendered
+ * instead of leaving a stale anonymous shell after a hydrated action response.
+ */
+import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
+import { Loader2, LogIn } from "lucide-react";
+import { Button, buttonClass, Card, Field, Input } from "@/components/ui";
+import { PasswordInput } from "@/components/password-input";
+import { GoogleMark } from "@/components/google-mark";
+import {
+  PasswordChecklist,
+} from "@/components/password-rules";
+import type { AuthActionResult } from "@/lib/scoring";
+
+type Action = (prev: unknown, formData: FormData) => Promise<AuthActionResult>;
+
+const ERRORS: Record<string, string> = {
+  "google-unconfigured":
+    "Google sign-in is not configured on this server. Use your username and password.",
+  "google-expired": "That Google sign-in took too long. Try again.",
+  "google-cancelled": "Google sign-in was cancelled.",
+  "google-state":
+    "That sign-in link did not match this browser session. Try again.",
+  "google-invalid": "Google sent an incomplete response. Try again.",
+  "google-unverified":
+    "That Google account has an unverified email address, so it cannot be used here.",
+  "google-failed":
+    "Google sign-in failed. Try again, or use your username and password.",
+  "account-disabled": "That account has been banned. Contact an administrator.",
+};
+
+export function AuthForm({
+  mode,
+  action,
+  next,
+  googleEnabled = false,
+  error,
+}: {
+  mode: "signin" | "signup";
+  action: Action;
+  next?: string;
+  googleEnabled?: boolean;
+  error?: string;
+}) {
+  const [state, submit, pending] = useActionState<
+    AuthActionResult | null,
+    FormData
+  >(action, null);
+  const isSignup = mode === "signup";
+  const navigating = state?.ok === true;
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  // React resets the form after a server action returns, which empties any
+  // uncontrolled input. That is the wrong behaviour for a refusal: being told
+  // "that username is taken" and finding the box blank looks like a crash, and
+  // because the input is `required` the next click is then swallowed by HTML
+  // validation with nothing shown. Holding the identity fields in state keeps
+  // what was typed so it can be edited rather than retyped.
+  const [username, setUsername] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [identity, setIdentity] = useState("");
+  // The schema stores one display name, so the two visible inputs feed a single
+  // hidden field rather than changing the signup contract.
+  const fullName = `${firstName} ${lastName}`.trim();
+  // The checklist only shows once typing starts, so the empty form stays calm.
+  const showRules = isSignup && (password.length > 0 || confirm.length > 0);
+  const confirmState =
+    confirm.length === 0
+      ? "idle"
+      : confirm === password
+        ? "match"
+        : "mismatch";
+
+  useEffect(() => {
+    if (!state?.ok) return;
+
+    // Do not use a soft router transition here. Authentication changes the
+    // server-rendered header, account controls and protected-page access; a
+    // document navigation makes the just-set httpOnly cookie authoritative
+    // for all of them in one request.
+    window.location.replace(state.data.redirectTo);
+  }, [state]);
+
+  return (
+    <Card className="mx-auto w-full max-w-md space-y-3 px-6 py-3 sm:px-8 sm:py-4 glass-card border border-primary/20">
+      <div className="space-y-1.5">
+        <h1 className="text-2xl font-semibold">
+          {isSignup ? "Create your ID" : "Welcome back"}
+        </h1>
+        {isSignup ? null : (
+          <p className="text-sm text-muted-fg">
+            Sign in with your username or linked email to pick up where you left
+            off.
+          </p>
+        )}
+      </div>
+
+      {error && ERRORS[error] ? (
+        <p
+          role="alert"
+          className="rounded-lg border border-bad/35 bg-bad/10 px-3 py-2 text-sm text-bad"
+          data-testid="text-oauth-error"
+        >
+          {ERRORS[error]}
+        </p>
+      ) : null}
+
+      <form action={submit} className="space-y-3">
+        {next ? <input type="hidden" name="next" value={next} /> : null}
+
+        {isSignup ? (
+          <>
+            <Field label="Username">
+              <Input
+                name="username"
+                autoComplete="username"
+                pattern={"[A-Za-z][A-Za-z0-9._\\-]{3,14}"}
+                minLength={4}
+                maxLength={15}
+                required
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                data-testid="input-username"
+              />
+              <p className="text-xs text-muted-fg">
+                Starts with a letter; 4–15 characters: a–z, 0–9, dot, hyphen,
+                underscore.
+              </p>
+              <p className="flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                <LogIn size={12} className="shrink-0" aria-hidden="true" />
+                This is your login name, used every time you sign in.
+              </p>
+            </Field>
+            <Field
+              label="Full name"
+              hint="2–30 characters. Shown on certificates and the leaderboard."
+            >
+              <input type="hidden" name="name" value={fullName} readOnly />
+              <div className="grid grid-cols-2 gap-3">
+                <Input
+                  autoComplete="given-name"
+                  aria-label="First name"
+                  required
+                  maxLength={30}
+                  placeholder="First name"
+                  value={firstName}
+                  onChange={(event) => setFirstName(event.target.value)}
+                  data-testid="input-name"
+                />
+                <Input
+                  autoComplete="family-name"
+                  aria-label="Last name"
+                  required
+                  minLength={2}
+                  maxLength={29}
+                  placeholder="Last name"
+                  value={lastName}
+                  onChange={(event) => setLastName(event.target.value)}
+                  data-testid="input-name-last"
+                />
+              </div>
+            </Field>
+          </>
+        ) : (
+          <Field label="Username or email">
+            <Input
+              name="identity"
+              autoComplete="username"
+              required
+              value={identity}
+              onChange={(event) => setIdentity(event.target.value)}
+              data-testid="input-identity"
+            />
+          </Field>
+        )}
+
+        <div className={isSignup ? "grid gap-4 sm:grid-cols-2" : ""}>
+          <Field label="Password">
+            <PasswordInput
+              name="password"
+              autoComplete={isSignup ? "new-password" : "current-password"}
+              required
+              minLength={isSignup ? 8 : 1}
+              maxLength={isSignup ? 64 : 1024}
+              value={isSignup ? password : undefined}
+              onChange={
+                isSignup
+                  ? (event) => setPassword(event.target.value)
+                  : undefined
+              }
+              data-testid="input-password"
+            />
+          </Field>
+
+          {isSignup ? (
+            <Field label="Confirm password">
+              <PasswordInput
+                name="confirm"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                maxLength={64}
+                value={confirm}
+                onChange={(event) => setConfirm(event.target.value)}
+                data-testid="input-confirm"
+              />
+            </Field>
+          ) : null}
+        </div>
+
+        {showRules ? (
+          <PasswordChecklist
+            password={password}
+            matchState={confirmState === "idle" ? undefined : confirmState}
+          />
+        ) : null}
+
+        {state && !state.ok ? (
+          <p
+            role="alert"
+            className="rounded-lg border border-bad/35 bg-bad/10 px-3 py-2 text-sm text-bad"
+            data-testid="text-auth-error"
+          >
+            {state.message}
+          </p>
+        ) : null}
+
+        {navigating ? (
+          <p
+            role="status"
+            aria-live="polite"
+            className="rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm text-good"
+            data-testid="text-auth-success"
+          >
+            {isSignup
+              ? "Your ID was created. Opening your account…"
+              : "Signed in. Opening your dashboard…"}
+          </p>
+        ) : null}
+
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={pending || navigating}
+          data-testid="button-submit-auth"
+        >
+          {pending || navigating ? (
+            <Loader2 size={16} className="animate-spin" />
+          ) : null}
+          {navigating
+            ? isSignup
+              ? "ID created! Signing you in…"
+              : "Signed in! Opening dashboard…"
+            : isSignup
+              ? "Create my ID"
+              : "Sign in"}
+        </Button>
+      </form>
+
+      {googleEnabled ? (
+        <>
+          <div className="flex items-center gap-3 text-xs text-muted-fg">
+            <span className="h-px flex-1 bg-border" />
+            or continue with
+            <span className="h-px flex-1 bg-border" />
+          </div>
+
+          <a
+            href={`/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`}
+            className={
+              buttonClass({ variant: "outline", size: "lg" }) + " w-full"
+            }
+            data-testid="button-google"
+          >
+            <GoogleMark />
+            Continue with Google
+          </a>
+        </>
+      ) : null}
+
+      {!isSignup ? (
+        <p className="text-center text-sm text-muted-fg">
+          Forgot your password?{" "}
+          <Link
+            href="/forgot"
+            className="font-medium text-primary hover:underline"
+            data-testid="link-forgot"
+          >
+            Recover your ID
+          </Link>
+        </p>
+      ) : null}
+
+      <p className="text-center text-sm text-muted-fg">
+        {isSignup ? "Already have an ID? " : "New here? "}
+        <Link
+          href={isSignup ? "/signin" : "/signup"}
+          className="font-medium text-primary hover:underline"
+        >
+          {isSignup ? "Sign in" : "Create one free"}
+        </Link>
+      </p>
+    </Card>
+  );
+}
+
+/**
+ * The password policy checklist lives in `password-rules.tsx` so the change
+ * password and reset forms can show the identical list.
+ */
+

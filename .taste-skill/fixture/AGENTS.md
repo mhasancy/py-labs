@@ -1,0 +1,121 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+# PyLabs — v1.9 security and operations invariants
+
+This is the operating manual for the hardened source release. The implementation record is docs/SECURITY_AUDIT_SUMMARY.md; deployment acceptance is docs/DEPLOYMENT_CHECKLIST.md. The original 42/100 audit remains a historical baseline, not a passing launch certificate.
+
+## Runtime and deployment
+
+- Production is OpenNext on Cloudflare Workers with native DB (D1), BUCKET (R2), and ASSETS bindings. Keep the application on the Next Node runtime. The small Web-API-only src/middleware.ts deliberately retains Edge middleware while this pinned OpenNext adapter treats Node Proxy as experimental; do not add a competing src/proxy.ts.
+- Read the installed Next documentation before framework changes. Pin dependencies, use the lockfile, and validate the actual generated Worker.
+- Never statically import better-sqlite3 in app code or add it to serverExternalPackages. The local native driver must remain opaque/lazy. Never add an S3 SDK or R2 access-key path.
+- Missing production bindings fail closed. ALLOW_LOCAL_DATABASE/ALLOW_LOCAL_STORAGE permit explicitly selected standalone Node tests only and must never be deployed to Workers.
+- Generated native environment types are in cloudflare-env.d.ts and checked through tsconfig.worker.json. Keep them isolated from browser DOM globals. Regenerate with pnpm cf:types and check CI drift.
+- Production and staging have separate Workers, D1, R2, OAuth callbacks and secrets. NEXT_PUBLIC_* variables are build inputs and must match the selected environment.
+- D1 cost means native rows scanned/written, not queries, returned rows or active users. Use `pnpm benchmark:d1:reads` for local native evidence and hosted Row Metrics for actual usage. Migration 0016 owns playground counters and partial history indexes; exact unread/rank/history-dependent costs remain documented.
+- No code-only change proves 10,000-learner capacity. Record hosted runtime, load, backup/rollback, monitoring, mobile and accessibility gates separately.
+
+## Database consistency
+
+- No runtime DDL. migrations/*.sql own schema; existing applied migrations are immutable. New migrations use unique numeric sequence names.
+- All exported query functions remain async and callers await them. One driver boundary, src/db/client.ts, normalizes affected rows and inserted IDs.
+- D1 has no interactive transaction callback. Use conditional SQL/UPSERT, affected-row checks, or bounded rawBatch/runAtomic builders. Never hold a database transaction across R2/network work.
+- The local SQLite multi-statement transaction executes synchronously, with no await allowing unrelated work to enter it. Do not reintroduce manual BEGIN/await sequences on a shared connection.
+- Respect D1's 100-bound-parameter statement budget. Review row-read/write cost and query plans, not only output size.
+- Ordinary lesson views cannot undo completion. Activity timestamps are milliseconds; touchUser conditionally throttles at 300,000ms.
+- Ranking/admin pages use indexed incremental summaries, not global attempt-history scans. Rank lookup covers all eligible learners. Native primary consistency takes precedence over stale authorization caches.
+- Version notifications use conflict-safe insertion and bounded process memoization. Unread counts are independent of feed pagination; receipt mutations require current visibility.
+- Do not restore archived sessions, OTPs or forged quiz authority during import/recovery. Current full backups use D1-native tools and matching R2 recovery, not the legacy import script.
+
+## P2 database, caching and module ownership
+
+- Preserve applied migrations 0001–0013. P2 additions are 0014_performance_indexes.sql and 0015_summary_tables.sql; never recycle existing 0010/0011 numbers. No startup DDL or competing writable XP total.
+- Canonical user_learning_stats remains the verified XP authority. user_learning_totals is a derived view, and coding completion remains practice. Daily XP begins at the migration; historical award dates must not be invented. Per-user summary/cache rows cascade on erasure.
+- Summary jobs claim bounded database leases. Hourly work aggregates today and catches up at most two missing/stale closed UTC days from the preceding 31 days. Inspect catchUp.remaining, busy leases and over-limit errors. Never publish a truncated aggregate as complete.
+- Native read replication uses the existing logical DB binding and D1 Sessions. Never create an unrelated DB_READ database or claim a timer proves replica freshness. Request-scoped sessions/bookmarks are isolated with AsyncLocalStorage; no session object or bookmark is global across learners.
+- Authentication, revocation, file grants, quotas, certificate validity and mutation decisions stay on primary. Display-only read helpers may use the request-owned session; a completed primary write invalidates the read cursor and forces the next display read through first-primary. A retained prepared builder must not bypass that barrier.
+- Domain implementations live in src/db/queries/users, auth, sessions, learning, files, notifications, certificates, analytics, admin and feedback. Import the owning module for new callers. Compatibility re-exports preserve old consumers; avoid a new central implementation file or circular domain dependencies.
+- Public caching is restricted to fingerprinted static assets and explicitly projected curriculum metadata. The content-addressed curriculum contains no questions, keys, exercises, solutions or learner data. Public responses carry no cookies, request IDs or D1 bookmarks. Errors and all personalized HTML/files/mutations remain private/no-store.
+- Cache purge is an operator action with an optional narrowly scoped credential. Versioned URLs prevent mixing payload revisions; purging edge caches does not delete copies already held by browsers. Do not apply stale-while-revalidate to authenticated dashboard HTML containing CSP nonces.
+- Read installed framework docs when tuning React Compiler or Tailwind. Keep actual server dashboard sections streamed with Suspense instead of inventing heavy client charts. Measure emitted browser chunks and the actual deployable Worker separately; a compiler flag is not a latency result.
+
+## Authentication and assessment trust
+
+- Only the exact ADMIN_EMAIL identity is an administrator. Stale admin roles are demoted. Destructive/admin and recovery-enrollment operations require recent authentication.
+- Sessions use host-only Secure/HttpOnly/SameSite=Lax cookies in production; the database stores only token digests. Password/channel changes and reset proof consumption revoke competing bearers atomically.
+- New PBKDF2 hashes are versioned. Target 600,000 rounds, prove the actual selected cost with workerd and hosted CPU tests, and require production attestation. Legacy hashes verify and upgrade with credential CAS. Never silently weaken a work factor on failure.
+- Authentication, SMS, feedback, telemetry and learning writes enforce distributed budgets before expensive work. Do not trust client-forwarded IP headers; production CF-Connecting-IP is edge-supplied. Edge bot/WAF protection is additionally required for high-cardinality abuse.
+- SMS is HTTPS, bounded and fail-closed. Never log OTPs, phone numbers or SMS bodies. The explicit loopback test gateway cannot operate in workerd.
+- Absent learner emails use reserved .invalid addresses. Google does not silently link to a password account by matching email; explicit logged-in account linking is required.
+- Only choices belonging to a server-issued, unexpired, owned assessment can be finalized. Score, correctness, target, question revision and awards are server-owned. Atomic one-time finalization and bounded XP are mandatory.
+- Migration 0017 snapshots the actual incremental quiz XP inside atomic finalization before summary triggers run. Return that immutable xp_earned on replay; historical NULL means unknown, never reconstruct an award from final score. Selected answers need visible and semantic state; signed-in answer keys stay hidden until finalization.
+- Browser code/output never proves mastery. Exercise completion is self-reported practice, with no verified exercise XP. Coding practice (lesson exercises, module labs and the practice hub) requires sign-in: guests see prompts behind a sign-in lock, while lessons, worked examples, the playground and guest lesson-quiz checks stay open and earn nothing. A module's labs also stay locked until every lesson in it is complete and every lesson quiz has a verified attempt; submitExercise enforces that on primary, not only the pages. Certificates use the shared80% verified final policy and immutable random issuance/name/date/hash records; public lookup returns minimal fields.
+- Review choices require stable question identities, revision, due time and a conditional schedule update. Replays cannot advance a card.
+
+## Python and browser boundaries
+
+- Mounting an editor starts warming the runner iframe and Python assets immediately, so the interpreter is ready by the time a learner clicks Run. Replenishment is allowed while visible editor leases exist; final unmount and pagehide reset activation, including BFCache returns. The standard library uses the pinned extensionless stdlib resource with inline disposition; never redirect it to a ZIP download URL.
+- Learner Python executes only in a disposable module Worker hosted by an independent runner origin inside a sandboxed iframe. It must never run in the authenticated application origin, its DOM, or its Worker context.
+- Validate exact parent/runner origins, message source, runID and random capability token; allow no arbitrary URL/query. Send only bounded code, stdin and execution results, never app cookies/tokens/user records.
+- Parent and runner-frame watchdogs terminate runaway execution. Each complete program run consumes an unused interpreter and retains it through all input prompts; one clean interpreter may be prewarmed behind a persistent trusted iframe coordinator. Never reuse an interpreter for a separate program after it has executed learner code. Input responses resume the same execution and must never replay source. Stop disposes execution resources. Python tracing is not a security timeout. Stream only bounded, rate-bounded text with current source/origin/session/run/capability checks.
+- Live input uses feature-tested JSPI with a real suspension probe; unsupported browsers use explicit batch stdin, with no automatic rerun. User-visible Starting/Running/Waiting/Finished state is separate from background preparation. One bounded prompt at a time is matched by origin/source/session/capability/run/prompt identifiers; answers and source must never enter logs. Accounting fires once per started logical Run, never per answer.
+- The normal active elapsed budget is five seconds, an input wait is bounded to 120 seconds, and an independent absolute program lifetime is bounded to 300 seconds. Input transitions never extend that absolute deadline. Both parent and runner frame enforce timeouts; the frame checks suspended-worker responsiveness. These are elapsed/response watchdogs, not a rigorous CPU quota. Stop and pagehide/final editor unmount terminate running or waiting programs. A brief hidden-tab interval retains existing resources under their timers; focus alone must not revive an expired coordinator.
+- Playground Run/input/Stop must keep the editor and terminal mounted. Retain prior output until current output/input/result arrives, label it clearly, and keep control dimensions stable. Focus and scroll input within the terminal without moving the page. Autosave returns updated file metadata directly; do not revalidate paths from it and refresh the active program. Serialize/coalesce saves, read draft and committed version at dispatch, and reject stale UI responses after document switches or unmount. Do not pretend this cancels a committed PUT. A same-tab dirty revision may refresh only an active Drive page, including cached Back/Forward returns; never refresh the running Playground. Drive reads current authorized data when opened.
+- Runner has no app bindings, auth routes or credentials. Self-hosted pinned Pyodide assets have verified hashes and licenses. Do not broaden egress to allow user-selected package URLs.
+- All code surfaces share bounded output publication at animation-frame cadence, with a timer fallback when frames are unavailable. Flush before input and Stop; flush or replace with the complete returned transcript at finalization. Dispose pending publications on cancellation/unmount, and never use UI scheduling to change runner watchdogs. Prepared Runs may show Running directly; background preparation must not flash Starting or create additional activity records.
+- Exercise grading and progress persistence have separate lifetimes. Release Run/Stop ownership once local grading finishes; a slow save must not hold execution busy or erase its verdict. Cancelled grading is not a failed practice attempt and must not invoke persistence. Successful practice saves return their snapshot/zero XP without path revalidation. Mark same-tab learning views dirty, then refresh only upon actual navigation or BFCache restoration, never when a delayed save settles in a current editor. Bound route metadata; do not add polling, cross-tab claims or automatic save retries. Reject stale parent save-status responses and apply refreshed progress without discarding drafts. Explicit lesson-completion controls still update their server-rendered badges.
+- Keep the shared CodeMirror loader deduplicated, timeout-bounded and retryable after failed assets. Long snippets use a finite viewport; clear an error by its retained line handle rather than scanning every line on each Run. Preserve native editor labels, Escape navigation, shortcuts and the named textarea fallback.
+- Interpreter memory limits cannot be guaranteed per process by browserJavaScript. Test memory-pressure behavior on target browsers; do not advertise a hard memory quota that does not exist.
+- CSP nonces are unique per response, with server-rendered nonce propagation. Do not allow production unsafe-eval/unsafe-inline scripts. Keep styles needed by bounded React style attributes and verify editor/hydration.
+- Static Next chunks retain Access-Control-Allow-Origin:*; user data/files never inherit public CORS. Explicit external embedding is restricted to public tool routes.
+- Vendored CodeMirror/Pyodide code is integrity-checked and excluded from applicationlint; changing a manifest requires reviewing the pinned upstream release.
+
+## Storage, privacy and accessibility
+
+- Reserve capacity atomically before consuming an upload stream/performing a PUT. Per-file 10 MiB, per-user 100 MiB and global 9,800,000,000-byte retained caps include reservations, old overwrite versions and objects awaiting deletion.
+- Never erase historical PUT consumption on file/account deletion. MonthlyClassA900,000 and ClassB9,000,000 budgets and30PUTs/user/hour cover overwrite/retry paths. DELETE is free; retained storage is not monthly upload turnover.
+- Every object has an immutable key, inventory record and durable cleanup path. Overwrites require expectedVersion at admission and finalization. Failed deletes remain unreconciled/dead-lettered; no catch that reports success.
+- Existing databases require verified real R2 inventory/billing baseline before storage access is unlocked. The sweeper only owns this application's dedicatedbucket. STORAGE_PAUSED is a rolled-out flag, not cancellation of in-flight work.
+- Downloads authenticate/authorize before R2, range or 304. Always attachment, nosniff and private,no-store. Shared Python opens read-only with Save a copy; never auto-execute a shared file.
+- The operator-approved upload allowlist contains all 56 extensions in src/lib/storage.ts, including documents, macros, images, web files and archives. The picker and both upload paths must use this single policy. Stream binary bytes without text/NUL rejection, preserve exact length checks and recognizable executable-prefix rejection, and never render or extract uploads in the app origin. This policy does not provide malware scanning. Existing quarantine flags remain authoritative; do not bulk-release flags without reliable provenance. Reporting does not grant administrators blanket private-file access.
+- Account erasure queues objects before deleting metadata and erases identifying feedback. Retention jobs are bounded/idempotent; backup retention and deletion replay are operational obligations.
+- Self-service erasure requires a recent authenticated learner, exact typed intent, rate limiting and a same-statement current-bearer check. Clear the cookie only after commit. Sole operator deletion needs a controlled transfer. Never replace linked feedback erasure with NULL-only pseudonymization of identifying free text.
+- Logs/telemetry must use field allowlists. Never record tokens, OTPs, request bodies, learner code, arbitrary error stacks or full URLs/querystrings. Provider log redaction/access must be verified separately.
+- API request IDs are generated by the server. Treat input D1 bookmarks as bounded opaque consistency hints, never identity. Public liveness performs no dependency I/O; protected readiness reports ok/degraded/error and checks R2 binding presence, not a live provider write.
+- Use semantic controls, associated labels, bounded aria-live status, focus-visible styles and keyboard exit. Preserve drafts on Escape. Test browser and assistive-technology behavior without claiming unmeasured compliance.
+- Privacy/terms must match implemented retention and supported learner ages. Do not invent a verified guardian-consent flow, an institutional agreement, a mailbox or regulatory compliance. Preserve a published support channel that remains usable after account deletion.
+
+## Branches
+
+- Never commit to main. Work on a branch and merge through a PR with green CI; the e2e job runs only on PRs. script/git-hooks/pre-commit enforces this locally (install once per clone: `cp script/git-hooks/pre-commit .git/hooks/pre-commit`). Do not bypass it with --no-verify.
+
+## Agent task list
+
+- Before starting any work, an agent or AI first writes the list of tasks it will do, in a relevant .md (for example the MVP checklist, the session handoff or docs/AGENT_LOG.md), and updates that list after each task it finishes. Add newly found tasks as they appear.
+- Include this rule in every subagent prompt.
+
+## Agent change log
+
+- Every agent session that changes files appends one entry to docs/AGENT_LOG.md in the same change, newest first, using its template.
+- Executed results go to docs/TESTING_EVIDENCE.md only. The log entry links them and never restates them.
+- Do not edit the auto-generated Next.js block at the top of this file; `next dev` rewrites it.
+
+## Release and verification
+
+Run pnpm typecheck, pnpm lint --max-warnings=0, pnpm test, pnpm test:security, pnpm test:integration, pnpm test:coverage:check, pnpm docs:validate and pnpm verify. Run pnpm test:runner:assets for native ASSETS/Node-loader verification and pnpm test:runner:input for the actual emitted runtime in Node worker threads with JSPI. Node execution is not a browser integration result. Run pnpm test:a11y and pnpm test:runner against their configured browser fixtures, then pnpm build:cf, pnpm verify:bundle, pnpm analyze:bundle and pnpm test:worker. Use pnpm benchmark:database for reproducible local SQL measurements. Inspect actual headers and keep tests/builds that share outputs sequential.
+
+V8 coverage covers production behavior in lib, db, actions, API handlers and jobs, with schema declarations excluded. Minimums are 70% lines/functions/statements, 60% branches and 95% for all password-module metrics. Do not exclude uncovered behavior or auto-update thresholds to pass. UI/a11y/browser, hosted replication/load and native Worker execution are separate evidence; see docs/COVERAGE_POLICY.md.
+
+Run pnpm audit:deps, pnpm sbom:generate and pnpm scan:secrets with the pinned tools. CI also scans full available Git history. Preserve production/build dependency inventories and vendored asset license/hash manifests. Missing registries, validators or scanners fail closed; do not claim a clean current scan from an old report. OpenAPI paths must match real handlers; Next Server Actions belong in the vendor-extension catalog, not fabricated REST URLs.
+
+Record only executed results in docs/TESTING_EVIDENCE.md and docs/PERFORMANCE_IMPROVEMENTS.md. Hosted mixed-load acceptance, alert delivery, regional read routing, backup/rollback rehearsal, provider rotation, mobile memory and assistive-technology checks remain operator gates until measured. Never claim 10,000-learner readiness from unit coverage or a local benchmark.
+
+Create source packages only with pnpm release, then inspect the actual ZIP. Never package databases/WALs, localenv, uploads, logs, node_modules, private source maps or build state. Keep complete changed files and migration/API documentation in the source release. Record the ZIP SHA-256, dependency inventory, exact test evidence and complete-file manifest. Use Wrangler secret storage; no production secrets in examples/config.

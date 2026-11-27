@@ -1,0 +1,59 @@
+
+1440x900  lines x 80 and 1360, nav 72px, one screen 900px
+  hero 900 tall; h1 64px/1.02, 2 lines, 519x119 at 80,120; lead 20/30, 3 lines, 519 wide; buttons 2 x 44; visual 628x716 at 732,120
+  stress: collage h1 at 48 of 48 characters takes 3 lines, hero 900 tall
+  section section.hero.hero--collage section.hero.hero--collage "Pytho y     0  h   900  content 716
+  section #courses section.section "Three courses, taken in order. E"  y   900  h   900  content 708
+  section #statement section.section.mo-lt "Read it, run it, change it y  1800  h   900  content 502
+  section #lab section.section.g2 "Lab tasks for every lesson. Six "   y  2700  h  1800  content 1608
+  section #quizzes section.section "Quizzes marked on the server. Ni"  y  4500  h   900  content 696
+  section #progress section.section "XP that counts, in seasons. Quiz" y  5400  h   900  content 612
+  bleed-one-side   #quizzes ul.mo-mq__track "f-stringslistsdictionariessetsfu": runs from x 80 out to the right viewport edge; the left side stays at 80
+  bleed-one-side   #quizzes ul.mo-mq__track.mo-mq__clone "f-stringslistsdictionariessetsf: runs from x 2017.6 out to the right viewport edge; the left side stays at 80
+
+1024x768  lines x 80 and 944, nav 72px, one screen 768px
+  hero 768 tall; h1 54.4986px/1.02, 3 lines, 346x158 at 80,120; lead 18.8186/28.228, 4 lines, 346 wide; buttons 2 x 44; visual 420x584 at 524,120
+  stress: collage h1 at 48 of 48 characters takes 4 lines, hero 768 tall
+  section section.hero.hero--collage section.hero.hero--collage "Pytho y     0  h   768  content 584
+  section #courses section.section "Three courses, taken in order. E"  y   768  h   768  content 576
+  section #statement section.section.mo-lt "Read it, run it, change it y  1536  h   768  content 433
+  section #lab section.section.g2 "Lab tasks for every lesson. Six "   y  2304  h  1536  content 1348
+  section #quizzes section.section "Quizzes marked on the server. Ni"  y  3840  h   773  content 565
+  section #progress section.section "XP that counts, in seasons. Quiz" y  4613  h   768  content 457
+  bleed-one-side   #quizzes ul.mo-mq__track "f-stringslistsdictionariessetsfu": runs from x 80 out to the right viewport edge; the left side stays at 80
+  bleed-one-side   #quizzes ul.mo-mq__track.mo-mq__clone "f-stringslistsdictionariessetsf: runs from x 2017.6 out to the right viewport edge; the left side stays at 80
+
+820x1180  lines x 48 and 772, nav 72px, one screen 1180px
+  hero 1180 tall; h1 49.8352px/1.02, 2 lines, 724x93 at 48,120; lead 18.2352/27.3528, 3 lines, 502 wide; buttons 2 x 44; visual 724x624 at 48,492
+  stress: collage h1 at 48 of 48 characters takes 2 lines, hero 1180 tall
+  section section.hero.hero--collage section.hero.hero--collage "Pytho y     0  h  1180  content 996
+  section #courses section.section "Three courses, taken in order. E"  y  1180  h  1180  content 988
+  section #statement section.section.mo-lt "Read it, run it, change it y  2360  h  1180  content 629
+  section #lab section.section.g2 "Lab tasks for every lesson. Six "   y  3540  h  2360  content 1613
+  section #quizzes section.section "Quizzes marked on the server. Ni"  y  5900  h  1180  content 763
+  section #progress section.section "XP that counts, in seasons. Quiz" y  7080  h  1180  content 619
+  bleed-one-side   #quizzes ul.mo-mq__track "f-stringslistsdictionariessetsfu": runs from x 48 out to the right viewport edge; the left side stays at 48
+  bleed-one-side   #quizzes ul.mo-mq__track.mo-mq__clone "f-stringslistsdictionariessetsf: runs from x 1881.5 out to the right viewport edge; the left side stays at 48
+
+768x1024  lines x 48 and 720, nav 72px, one screen 1024px
+  hero 1024 tall; h1 48.6465px/1.02, 2 lines, 672x91 at 48,120; lead 18.0865/27.1297, 3 lines, 498 wide; buttons 2 x 44; visual 672x471 at 48,489
+  stress: collage h1 at 48 of 48 characters takes 2 lines, hero 1024 tall
+  section section.hero.hero--collage section.hero.hero--collage "Pytho y     0  h  1024  content 840
+  section #courses section.section "Three courses, taken in order. E"  y  1024  h  1024  content 832
+  section #statement section.section.mo-lt "Read it, run it, change it y  2048  h  1024  content 620
+  section #lab section.section.g2 "Lab tasks for every lesson. Six "   y  3072  h  2048  content 1457
+  section #quizzes section.section "Quizzes marked on the server. Ni"  y  5120  h  1024  content 760
+  section #progress section.section "XP that counts, in seasons. Quiz" y  6144  h  1024  content 678
+  bleed-one-side   #quizzes ul.mo-mq__track "f-stringslistsdictionariessetsfu": runs from x 48 out to the right viewport edge; the left side stays at 48
+  bleed-one-side   #quizzes ul.mo-mq__track.mo-mq__clone "f-stringslistsdictionariessetsf: runs from x 1881.5 out to the right viewport edge; the left side stays at 48
+
+390x844  lines x 24 and 366, nav 56px, one screen 844px
+  hero 844 tall; h1 40.0054px/1.02, 2 lines, 342x74 at 24,96; lead 17.0054/25.5081, 4 lines, 342 wide; buttons 2 x 44; visual 342x274 at 24,546
+  stress: collage h1 at 48 of 48 characters takes 3 lines, hero 844 tall
+  section section.hero.hero--collage section.hero.hero--collage "Pytho y     0  h   844  content 724
+  section #courses section.section "Three courses, taken in order. E"  y   844  h   844  content 789
+  section #statement section.section.mo-lt "Read it, run it, change it y  1688  h   844  content 614
+  section #lab section.section.g2 "Lab tasks for every lesson. Six "   y  2532  h  1688  content 1534
+  section #quizzes section.section "Quizzes marked on the server. Ni"  y  4220  h  1688  content 1188
+  section #progress section.section "XP that counts, in seasons. Quiz" y  5908  h   844  content 648
+  no findings

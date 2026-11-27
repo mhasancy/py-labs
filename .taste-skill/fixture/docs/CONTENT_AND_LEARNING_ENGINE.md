@@ -1,0 +1,49 @@
+# Content and learning engine
+
+The source of curriculum truth is `content/`; `pnpm content` compiles it to `src/content/bundle.json` and typed accessors. Current inventory is 12 modules, 72 lessons, 1080 questions and 120 exercises. Treat `STATS` in the compiled bundle as authoritative when content changes.
+
+## Assessments
+
+`src/actions/quiz-submit.ts` exposes authenticated `beginQuiz(scope, targetId)` and `submitQuiz({attemptId,selections})`. Each selection contains only `questionId` and `chosenOptionId`. Client scores, total counts, elapsed times and correctness flags are rejected.
+
+The server validates a canonical lesson/module/final target, chooses questions, and issues an unpredictable UUID owned by the session user. The attempt expires after 60 minutes. Lesson questions preserve curriculum order; module and final exams sample 15 and 30 questions respectively. Issuance is limited to 30 attempts per user per hour, including abandoned attempts.
+
+`assessment_question_snapshots` stores immutable revisioned course questions once per curriculum pool. The issued row stores only ordered question IDs. This avoids copying full question text into every learner attempt. Scoring reads the stored revision, so deploying edited content cannot silently change the answer key for an active attempt.
+
+Authenticated client props contain public prompts/options only. The server returns answer keys and explanations after finalization. The curriculum and guest lesson-quiz checks are public (coding practice requires sign-in): this is an unproctored learning assessment, not a secret question bank or identity verification system.
+
+Finalization uses one conditional SQL insert, a unique issued-attempt key and database triggers. The result, finalized timestamp and missed-question review cards commit together. A repeated submission returns the existing committed result. Missing selections count wrong; unknown/duplicate question IDs and nonexistent options reject the submission. Failed network responses can safely be retried.
+
+Historical client-supplied quiz results remain available to administrators as unverified history. They do not contribute to verified progress, quiz XP or certificate eligibility. Learners must retake their final exam after this security migration.
+
+## Python and coding practice
+
+Python runs only in the learner's browser, using disposable workers on the separately deployed runner origin. See `IMPLEMENTATION_RUNNER.md` and the runner deployment documentation. Neither the application Worker nor D1 executes learner Python. Stop and timeout terminate the worker; the next execution starts with clean state.
+
+Coding submissions contain bounded source, hint count and reported stdout. The server compares reported stdout with the canonical expected output for practice feedback. Because browsers can fabricate stdout, matching output is stored as **self-reported practice completion**, with `practice_only=1`, `passed=0` and **zero assessment XP**. Practice completion badges describe practice participation. Viewing a solution no longer pretends to be a server-enforceable mastery rule.
+
+## Review schedule
+
+A missed lesson quiz answer is immediately due. Review submissions contain the stable question ID, selected option ID, curriculum hash and row revision. The server computes correctness and conditionally changes a due row once. Replays, stale revisions, other users' rows, future cards and changed curricula cannot advance the schedule.
+
+| Box | Wait after a review |
+|---|---|
+| 0 | 10 minutes |
+| 1 | 4 hours |
+| 2 | 1 day |
+| 3 | 3 days |
+| 4 | 7 days |
+| 5 | 16 days |
+| 6 | 35 days |
+
+Correct answers advance one box; a miss returns to box 0. The scheduling source is `src/lib/review.ts`. Legacy positional cards and cards whose curriculum revision changed are excluded from active statistics and due sessions; retaking a lesson quiz refreshes that lesson's queue from stable current IDs.
+
+## XP and certificates
+
+Lesson participation earns 10 XP per completed lesson. Verified quizzes award XP once, on the learner's first completed attempt for each target: +2 XP per correct answer and -2 XP per incorrect answer (net floored at zero), plus a one-time +10 XP bonus when that first attempt is a perfect score. Later attempts, including improved or perfect retakes, and request replays earn nothing. Browser practice, notes, reviews and playground runs earn no assessment XP. The committed attempt's `xp_earned` receipt is the authoritative quiz XP contribution; indexed database summaries maintain authoritative quiz/lesson totals.
+
+A course certificate requires every canonical lesson completed and at least **80%** on a verified final exam. The shared constant is `FINAL_PASS_RATIO` in `assessment-contract.ts`. Issuance atomically rechecks account status, lesson coverage and qualifying result, captures the recipient name, and stores a random UUID and SHA-256 of canonical fields. This hash detects inconsistent stored fields; it is not a digital signature or a substitute for database access control.
+
+`/certificate/verify` is the public lookup page. `/api/certificate/verify/[id]` returns only validity, course name, recipient name, issue timestamp and revocation state. It returns no user IDs, grades, email addresses or source code. Revoked certificates cannot verify as valid. Account erasure cascades to issuance records; their previous public URLs then stop verifying.
+
+Run `pnpm test:security` and `pnpm test:integration`. Assessment tests cover ownership, expiry, canonical answer validation, concurrent finalization, bounded issuance, practice classification, review replay protection and certificate eligibility/revocation.

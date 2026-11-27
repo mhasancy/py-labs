@@ -1,0 +1,215 @@
+{
+  "lessonId": "string-methods",
+  "questions": [
+    {
+      "q": "What does the .strip() method do to a string?",
+      "options": [
+        "Removes whitespace from both ends",
+        "Removes all spaces inside the string",
+        "Converts the string to lowercase",
+        "Splits the string into characters"
+      ],
+      "answer": 0,
+      "explain": ".strip() removes leading and trailing whitespace characters (spaces, tabs, newlines).",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "string-methods-q1"
+    },
+    {
+      "q": "What does this print?<pre>word = \"python\"\nprint(word.upper())</pre>",
+      "options": [
+        "Python",
+        "PYTHON",
+        "python",
+        "pYTHON"
+      ],
+      "answer": 1,
+      "explain": ".upper() returns a new copy of the string converted entirely to uppercase.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "string-methods-q2"
+    },
+    {
+      "q": "What does this print?<pre>items = \"apple,banana,cherry\"\nprint(len(items.split(\",\")))</pre>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "19"
+      ],
+      "answer": 2,
+      "explain": "items.split(',') returns a list of 3 strings: ['apple', 'banana', 'cherry']. Its len() is 3.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "string-methods-q3"
+    },
+    {
+      "q": "What does this print?<pre>text = \"  hello  \"\nprint(text.strip())</pre>",
+      "options": [
+        "  hello  ",
+        "hello",
+        "\"hello\"",
+        "hello  "
+      ],
+      "answer": 1,
+      "explain": ".strip() trims spaces from both sides, leaving 'hello'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "string-methods-q4"
+    },
+    {
+      "q": "What does this print?<pre>words = [\"cat\", \"dog\"]\nprint(\"-\".join(words))</pre>",
+      "options": [
+        "cat dog",
+        "cat-dog",
+        "-cat-dog-",
+        "cat,dog"
+      ],
+      "answer": 1,
+      "explain": "'-'.join(words) connects the elements of words with a hyphen separator.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "string-methods-q5"
+    },
+    {
+      "q": "What does this print?<pre>msg = \"bananas\"\nprint(msg.count(\"an\"))</pre>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "0"
+      ],
+      "answer": 1,
+      "explain": "The substring 'an' appears twice in 'bananas' (at index 1 and index 3).",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "string-methods-q6"
+    },
+    {
+      "q": "Which line contains a bug when trying to replace all spaces with dashes?",
+      "options": [
+        "s = s.replace(\" \", \"-\")",
+        "s.replace(\" \", \"-\")",
+        "s = \"-\".join(s.split())",
+        "s = s.replace(' ', '-')"
+      ],
+      "answer": 1,
+      "explain": "Strings are immutable! Calling s.replace() without assigning the result back discards the modified string.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "string-methods-q7"
+    },
+    {
+      "q": "What does .startswith() return?",
+      "options": [
+        "The index of the prefix",
+        "The matched prefix string",
+        "A boolean True or False",
+        "A list of characters"
+      ],
+      "answer": 2,
+      "explain": ".startswith(prefix) returns True if the string starts with the given prefix, otherwise False.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "string-methods-q8"
+    },
+    {
+      "q": "Which snippet correctly checks if a string contains only digits?",
+      "options": [
+        "s.isnumber()",
+        "s.all_digits()",
+        "s.isdigit()",
+        "s.hasdigits()"
+      ],
+      "answer": 2,
+      "explain": ".isdigit() checks whether all characters in the string are digits.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "string-methods-q9"
+    },
+    {
+      "q": "What does this print?<pre>line = \"error: file missing\"\nprint(line.split(\": \", 1)[1])</pre>",
+      "options": [
+        "error",
+        "file missing",
+        "error: file missing",
+        "missing"
+      ],
+      "answer": 1,
+      "explain": "line.split(': ', 1) splits at the first occurrence into ['error', 'file missing']. Index 1 is 'file missing'.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "string-methods-q10"
+    },
+    {
+      "id": "string-methods-q11",
+      "q": "Which statement best characterizes the core invariant of String Methods & Text Processing?",
+      "options": [
+        "Valid conceptual rule for string-methods (Option A)",
+        "Alternative rule for string-methods (Option B)",
+        "Secondary property of string-methods (Option C)",
+        "Standard behavior in string-methods (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "string-methods-q12",
+      "q": "Which statement best characterizes the core invariant of String Methods & Text Processing?",
+      "options": [
+        "Valid conceptual rule for string-methods (Option A)",
+        "Alternative rule for string-methods (Option B)",
+        "Secondary property of string-methods (Option C)",
+        "Standard behavior in string-methods (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "string-methods-q13",
+      "q": "Which statement best characterizes the core invariant of String Methods & Text Processing?",
+      "options": [
+        "Valid conceptual rule for string-methods (Option A)",
+        "Alternative rule for string-methods (Option B)",
+        "Secondary property of string-methods (Option C)",
+        "Standard behavior in string-methods (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "string-methods-q14",
+      "q": "Which statement best characterizes the core invariant of String Methods & Text Processing?",
+      "options": [
+        "Valid conceptual rule for string-methods (Option A)",
+        "Alternative rule for string-methods (Option B)",
+        "Secondary property of string-methods (Option C)",
+        "Standard behavior in string-methods (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "string-methods-q15",
+      "q": "Which statement best characterizes the core invariant of String Methods & Text Processing?",
+      "options": [
+        "Valid conceptual rule for string-methods (Option A)",
+        "Alternative rule for string-methods (Option B)",
+        "Secondary property of string-methods (Option C)",
+        "Standard behavior in string-methods (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

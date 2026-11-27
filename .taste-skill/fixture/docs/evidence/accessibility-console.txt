@@ -1,0 +1,13 @@
+Source: final coordinated production app accessibility run, 2026-09-07 UTC.
+
+✓   1 [desktop] › tests/accessibility.test.ts:32:7 › dashboard has no automated WCAG2.1AA violations in light theme (5.6s)
+✓   2 [desktop] › tests/accessibility.test.ts:32:7 › dashboard has no automated WCAG2.1AA violations in dark theme (4.0s)
+✓   3 [desktop] › tests/accessibility.test.ts:42:5 › playground is labelled, announces state and exposes all image alternatives (1.5s)
+✓   4 [desktop] › tests/accessibility.test.ts:51:5 › keyboard skip links move focus to content and responsive navigation (687ms)
+✓   5 [desktop] › tests/accessibility.test.ts:63:5 › splitter keyboard bounds and editor escape preserve focus access (826ms)
+✓   6 [mobile] › tests/accessibility.test.ts:32:7 › dashboard has no automated WCAG2.1AA violations in light theme (3.3s)
+✓   7 [mobile] › tests/accessibility.test.ts:32:7 › dashboard has no automated WCAG2.1AA violations in dark theme (3.7s)
+✓   8 [mobile] › tests/accessibility.test.ts:42:5 › playground is labelled, announces state and exposes all image alternatives (1.7s)
+✓   9 [mobile] › tests/accessibility.test.ts:51:5 › keyboard skip links move focus to content and responsive navigation (852ms)
+✓  10 [mobile] › tests/accessibility.test.ts:63:5 › splitter keyboard bounds and editor escape preserve focus access (905ms)
+10 passed (51.7s)

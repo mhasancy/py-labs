@@ -1,0 +1,68 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  // Match the loopback hosts used by the documented local app/runner setup.
+  // This permits development assets only; production CSP and origin checks remain separate.
+  allowedDevOrigins: ["localhost", "127.0.0.1"],
+  // Stable Next 16 option. Compiler diagnostics are enforced by React Hooks ESLint.
+  reactCompiler: { compilationMode: "infer" },
+  // No postgres dependency exists, and better-sqlite3 must stay out of the
+  // Worker bundle (opaque runtime import). The key stays explicit so the
+  // next-config guard test pins the approved list instead of undefined.
+  serverExternalPackages: [],
+  images: {
+    unoptimized: true,
+  },
+  experimental: {
+    // Release/browser harnesses deliberately use cold builds; do not persist a
+    // Turbopack cache that is never reused across those isolated runs.
+    turbopackFileSystemCacheForBuild: false,
+    // Large files use the authenticated raw streaming route. Keep the shared
+    // Server Action parser bounded; stale clients must reload for large uploads.
+    serverActions: { bodySizeLimit: "1mb" },
+  },
+
+  headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+      {
+        // Versioned public curriculum owns its cache contract. Authenticated
+        // HTML has per-response nonces and must never enter a shared cache.
+        source: "/:path((?!api/curriculum/|_next/static/).*)",
+        headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
+      },
+      {
+        // Next tags its React and app-router chunks with crossorigin="", and
+        // web fonts are always fetched in CORS mode. Normally that costs
+        // nothing, because the request is same-origin. But when the app is
+        // embedded in a sandboxed iframe the document origin becomes "null",
+        // those requests stop counting as same-origin, and the browser refuses
+        // them with "blocked by CORS policy: No 'Access-Control-Allow-Origin'
+        // header is present". The client bundle then never boots, so nothing
+        // on the page reacts to a click, including the playground's Run and
+        // Fullscreen buttons. Everything under /_next/static is public,
+        // immutable and fetched without credentials, so "*" is the right scope.
+        source: "/_next/static/:path*",
+        headers: [
+          ...(process.env.NODE_ENV === "production" ? [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] : []),
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Timing-Allow-Origin", value: "*" },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;

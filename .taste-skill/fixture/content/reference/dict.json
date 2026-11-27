@@ -1,0 +1,263 @@
+{
+  "category": "dict",
+  "label": "Dictionary Methods",
+  "blurb": "Useful ways to look up, add, remove, and inspect dictionary data.",
+  "entries": [
+    {
+      "id": "dict-clear",
+      "name": "clear()",
+      "signature": "dict.clear()",
+      "summary": "Remove all items from the dictionary.",
+      "description": "<p><code>dict.clear()</code> removes every key-value pair from the dictionary, leaving it completely empty.</p><p>This mutation happens in place, affecting all variables that reference the same dictionary object.</p>",
+      "params": [],
+      "returns": "<code>None</code> — the dictionary is emptied in place.",
+      "example": "user = {\"id\": 101, \"name\": \"Sarah\", \"role\": \"admin\"}\nuser.clear()\nprint(\"Dictionary contents:\", user)\nprint(\"Length:\", len(user))",
+      "output": "Dictionary contents: {}\nLength: 0",
+      "notes": [
+        "<strong>In-place clearing vs reassigning:</strong> Reassigning <code>user = {}</code> creates a new empty dict, but other references to the original dictionary remain unchanged. Calling <code>user.clear()</code> clears the dictionary for all references."
+      ],
+      "related": [
+        "dict-pop",
+        "dict-popitem",
+        "list-clear"
+      ]
+    },
+    {
+      "id": "dict-copy",
+      "name": "copy()",
+      "signature": "dict.copy()",
+      "summary": "Return a shallow copy of the dictionary.",
+      "description": "<p><code>dict.copy()</code> creates a new dictionary containing the same top-level keys and values as the original.</p><p>Because it is a shallow copy, modifying top-level keys on the copy does not affect the original, but nested mutable objects (like lists or sub-dicts) remain shared.</p>",
+      "params": [],
+      "returns": "A new shallow copy of the dictionary.",
+      "example": "original = {\"theme\": \"dark\", \"notifications\": True}\nclone = original.copy()\nclone[\"theme\"] = \"light\"\nprint(\"Original:\", original[\"theme\"])\nprint(\"Clone:\", clone[\"theme\"])",
+      "output": "Original: dark\nClone: light",
+      "notes": [
+        "<strong>Deep copying:</strong> For nested dictionaries containing lists or other dicts, use Python's <code>copy.deepcopy()</code> to ensure nested structures are also duplicated."
+      ],
+      "related": [
+        "dict-update",
+        "dict-clear",
+        "list-copy"
+      ]
+    },
+    {
+      "id": "dict-fromkeys",
+      "name": "fromkeys()",
+      "signature": "dict.fromkeys(iterable, value=None)",
+      "summary": "Create a new dictionary with keys from an iterable and a shared default value.",
+      "description": "<p><code>dict.fromkeys()</code> is a class method that returns a new dictionary whose keys are taken from <code>iterable</code> and each mapped to <code>value</code>.</p><p>If <code>value</code> is omitted, all keys default to <code>None</code>.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "An iterable of keys (such as a list, tuple, or set)."
+        },
+        {
+          "name": "value",
+          "desc": "Optional value assigned to each key. Defaults to <code>None</code>."
+        }
+      ],
+      "returns": "A new dictionary initialized with the specified keys.",
+      "example": "keys = [\"cpu\", \"memory\", \"storage\"]\nstatus = dict.fromkeys(keys, \"online\")\nprint(status)",
+      "output": "{'cpu': 'online', 'memory': 'online', 'storage': 'online'}",
+      "notes": [
+        "<strong>Mutable value pitfall:</strong> If you provide a mutable object (like <code>dict.fromkeys(keys, [])</code>), all keys will reference the exact same list instance in memory. Use a dict comprehension <code>{k: [] for k in keys}</code> instead for mutable values."
+      ],
+      "related": [
+        "dict-setdefault",
+        "dict-get",
+        "dict-keys"
+      ]
+    },
+    {
+      "id": "dict-get",
+      "name": "get()",
+      "signature": "dict.get(key, default=None)",
+      "summary": "Look up a value safely without raising a KeyError if missing.",
+      "description": "<p><code>dict.get()</code> returns the value for <code>key</code> if it exists in the dictionary; otherwise, it returns the specified <code>default</code> value.</p><p>This is the safest and cleanest way to query optional configuration or dictionary data.</p>",
+      "params": [
+        {
+          "name": "key",
+          "desc": "The key to look up."
+        },
+        {
+          "name": "default",
+          "desc": "Value returned if the key is not found. Defaults to <code>None</code>."
+        }
+      ],
+      "returns": "The value associated with the key, or <code>default</code> (or <code>None</code>) if absent.",
+      "example": "settings = {\"fontSize\": 14, \"darkMode\": True}\nfont = settings.get(\"fontSize\", 12)\nline_height = settings.get(\"lineHeight\", 1.5)\nprint(f\"Font: {font}, Line Height: {line_height}\")",
+      "output": "Font: 14, Line Height: 1.5",
+      "notes": [
+        "<strong>Direct indexing vs get():</strong> <code>settings[\"lineHeight\"]</code> raises <code>KeyError</code>, whereas <code>settings.get(\"lineHeight\", 1.5)</code> falls back safely to <code>1.5</code>.",
+        "<strong>Keys with None values:</strong> If a key exists with the value <code>None</code>, <code>dict.get(key, default)</code> returns <code>None</code>, not the default."
+      ],
+      "related": [
+        "dict-setdefault",
+        "dict-pop",
+        "dict-items"
+      ]
+    },
+    {
+      "id": "dict-items",
+      "name": "items()",
+      "signature": "dict.items()",
+      "summary": "Return a dynamic view of all (key, value) pairs in the dictionary.",
+      "description": "<p><code>dict.items()</code> returns a dictionary view object displaying a list of <code>(key, value)</code> tuple pairs.</p><p>The view object reflects any subsequent changes made to the dictionary dynamically.</p>",
+      "params": [],
+      "returns": "A <code>dict_items</code> view of key-value pairs.",
+      "example": "inventory = {\"apple\": 10, \"orange\": 5, \"banana\": 12}\nfor item, count in inventory.items():\n    print(f\"{item}: {count}\")",
+      "output": "apple: 10\norange: 5\nbanana: 12",
+      "notes": [
+        "<strong>Dynamic updates:</strong> When keys/values are added or removed from the dictionary, the <code>items()</code> view reflects those changes immediately.",
+        "<strong>Unpacking in loops:</strong> Perfect for iterating with tuple unpacking: <code>for k, v in data.items():</code>."
+      ],
+      "related": [
+        "dict-keys",
+        "dict-values",
+        "builtin-enumerate"
+      ]
+    },
+    {
+      "id": "dict-keys",
+      "name": "keys()",
+      "signature": "dict.keys()",
+      "summary": "Return a dynamic view of all keys in the dictionary.",
+      "description": "<p><code>dict.keys()</code> returns a view object that displays all the keys stored in the dictionary.</p><p>It preserves insertion order and updates dynamically whenever the dictionary changes.</p>",
+      "params": [],
+      "returns": "A <code>dict_keys</code> view of all dictionary keys.",
+      "example": "user = {\"username\": \"py_master\", \"level\": 42, \"xp\": 9850}\nprint(list(user.keys()))",
+      "output": "['username', 'level', 'xp']",
+      "notes": [
+        "<strong>Set operations:</strong> Key views behave like sets; you can perform union (<code>|</code>), intersection (<code>&</code>), and difference (<code>-</code>) between two key views."
+      ],
+      "related": [
+        "dict-values",
+        "dict-items",
+        "builtin-set"
+      ]
+    },
+    {
+      "id": "dict-pop",
+      "name": "pop()",
+      "signature": "dict.pop(key, default=None)",
+      "summary": "Remove and return the value for a specified key.",
+      "description": "<p><code>dict.pop()</code> removes the specified <code>key</code> from the dictionary and returns its corresponding value.</p><p>If the key is missing and a <code>default</code> is given, that default is returned. If no default is provided, a <code>KeyError</code> is raised.</p>",
+      "params": [
+        {
+          "name": "key",
+          "desc": "The key to remove."
+        },
+        {
+          "name": "default",
+          "desc": "Optional fallback value returned if the key is not in the dictionary."
+        }
+      ],
+      "returns": "The removed value, or the default value if the key was missing.",
+      "example": "config = {\"port\": 8080, \"debug\": True, \"temp_key\": \"abc\"}\nremoved = config.pop(\"temp_key\")\nmissing = config.pop(\"timeout\", 30)\nprint(\"Removed:\", removed)\nprint(\"Missing fallback:\", missing)\nprint(\"Remaining:\", list(config.keys()))",
+      "output": "Removed: abc\nMissing fallback: 30\nRemaining: ['port', 'debug']",
+      "notes": [
+        "<strong>Safe deletion:</strong> Using <code>dict.pop(key, None)</code> is a common idiom to delete a key without having to check with <code>if key in dict:</code> first."
+      ],
+      "related": [
+        "dict-popitem",
+        "dict-get",
+        "list-pop"
+      ]
+    },
+    {
+      "id": "dict-popitem",
+      "name": "popitem()",
+      "signature": "dict.popitem()",
+      "summary": "Remove and return the last inserted (key, value) pair.",
+      "description": "<p><code>dict.popitem()</code> removes and returns the last key-value pair added to the dictionary as a <code>(key, value)</code> tuple (LIFO - Last In, First Out order).</p><p>If the dictionary is empty, calling <code>popitem()</code> raises a <code>KeyError</code>.</p>",
+      "params": [],
+      "returns": "A <code>(key, value)</code> tuple of the last inserted item.",
+      "example": "stack = {\"a\": 1, \"b\": 2, \"c\": 3}\nlast_key, last_val = stack.popitem()\nprint(f\"Popped: {last_key}={last_val}\")\nprint(\"Remaining:\", stack)",
+      "output": "Popped: c=3\nRemaining: {'a': 1, 'b': 2}",
+      "notes": [
+        "<strong>LIFO ordering:</strong> Since Python 3.7, dictionaries maintain insertion order, so <code>popitem()</code> reliably removes the most recently added item."
+      ],
+      "related": [
+        "dict-pop",
+        "list-pop",
+        "dict-clear"
+      ]
+    },
+    {
+      "id": "dict-setdefault",
+      "name": "setdefault()",
+      "signature": "dict.setdefault(key, default=None)",
+      "summary": "Return the value of a key; if absent, insert the key with the default value.",
+      "description": "<p><code>dict.setdefault()</code> checks if <code>key</code> is in the dictionary. If present, it returns its existing value.</p><p>If the key is not present, it inserts <code>key</code> with the value <code>default</code> and returns <code>default</code>.</p>",
+      "params": [
+        {
+          "name": "key",
+          "desc": "The key to look up or insert."
+        },
+        {
+          "name": "default",
+          "desc": "The value to insert and return if the key is missing. Defaults to <code>None</code>."
+        }
+      ],
+      "returns": "The existing value for the key, or the newly inserted default value.",
+      "example": "groups = {}\ngroups.setdefault(\"admin\", []).append(\"Alice\")\ngroups.setdefault(\"admin\", []).append(\"Bob\")\ngroups.setdefault(\"guest\", []).append(\"Charlie\")\nprint(groups)",
+      "output": "{'admin': ['Alice', 'Bob'], 'guest': ['Charlie']}",
+      "notes": [
+        "<strong>Grouping and accumulation:</strong> <code>setdefault()</code> is commonly used to build lists or sets inside dictionaries without having to initialize empty collections manually."
+      ],
+      "related": [
+        "dict-get",
+        "dict-fromkeys",
+        "dict-update"
+      ]
+    },
+    {
+      "id": "dict-update",
+      "name": "update()",
+      "signature": "dict.update([other], **kwargs)",
+      "summary": "Update the dictionary with key-value pairs from another dict or iterable.",
+      "description": "<p><code>dict.update()</code> merges keys and values from <code>other</code> (or keyword arguments) into the dictionary, overwriting existing keys.</p><p>It accepts another dictionary, an iterable of <code>(key, value)</code> pairs, or keyword arguments.</p>",
+      "params": [
+        {
+          "name": "other",
+          "desc": "Optional dictionary or iterable of key-value pairs to merge."
+        },
+        {
+          "name": "**kwargs",
+          "desc": "Optional keyword arguments where parameter names become keys."
+        }
+      ],
+      "returns": "<code>None</code> — the dictionary is updated in place.",
+      "example": "defaults = {\"theme\": \"light\", \"fontSize\": 12, \"zoom\": 100}\nuser_prefs = {\"theme\": \"dark\", \"zoom\": 120}\ndefaults.update(user_prefs)\ndefaults.update(language=\"en_US\")\nprint(defaults)",
+      "output": "{'theme': 'dark', 'fontSize': 12, 'zoom': 120, 'language': 'en_US'}",
+      "notes": [
+        "<strong>Dictionary unpacking alternative:</strong> In Python 3.9+, you can also merge dictionaries using the union operator: <code>merged = dict1 | dict2</code> without modifying either in place."
+      ],
+      "related": [
+        "dict-setdefault",
+        "dict-copy",
+        "dict-items"
+      ]
+    },
+    {
+      "id": "dict-values",
+      "name": "values()",
+      "signature": "dict.values()",
+      "summary": "Return a dynamic view of all values in the dictionary.",
+      "description": "<p><code>dict.values()</code> returns a dictionary view containing all the values present in the dictionary.</p><p>Values can be duplicates and follow the insertion order of their respective keys.</p>",
+      "params": [],
+      "returns": "A <code>dict_values</code> view of all values.",
+      "example": "sales = {\"Q1\": 15000, \"Q2\": 22000, \"Q3\": 18500, \"Q4\": 24000}\ntotal_sales = sum(sales.values())\nprint(\"Total Sales:\", total_sales)",
+      "output": "Total Sales: 79500",
+      "notes": [
+        "<strong>Aggregation functions:</strong> You can pass <code>dict.values()</code> directly to built-in functions like <code>sum()</code>, <code>min()</code>, <code>max()</code>, or <code>all()</code>."
+      ],
+      "related": [
+        "dict-keys",
+        "dict-items",
+        "builtin-sum"
+      ]
+    }
+  ]
+}

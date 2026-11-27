@@ -1,0 +1,7 @@
+{
+  "name": "pylabs-pbkdf2-capability-probe",
+  "main": "worker.ts",
+  "compatibility_date": "2026-09-02",
+  "workers_dev": true,
+  "limits": { "cpu_ms": 30000 }
+}

@@ -1,0 +1,43 @@
+  <section class="section" id="courses" aria-labelledby="courses-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="courses-h">Three courses, taken in order. <span class="muted">Each opens when you pass the one before it or its placement exam.</span></h2>
+      </div>
+      <div class="grid grid--top fill" data-peek>
+        <ul class="rows span-6">
+          <li data-peek-to="found" tabindex="0"><span class="rows__name">Python Foundations</span><p>From print() to recursion, then a guessing game, a tip calculator and a to-do list.</p><span class="rows__value">24 lessons</span></li>
+          <li data-peek-to="prac" tabindex="0"><span class="rows__name">Practical Python</span><p>Files, JSON, CSV, errors and classes, then an expense tracker and a bank account.</p><span class="rows__value">16 lessons</span></li>
+          <li data-peek-to="depth" tabindex="0"><span class="rows__name">Python in Depth</span><p>Generators, decorators, context managers and pattern matching, then a log analyser.</p><span class="rows__value">15 lessons</span></li>
+        </ul>
+        <div class="frame frame--fill span-6 start-7 mock-peek" data-ground="sand">
+          <div class="mock-peek__pane" data-peek-for="found"><div class="ui ui-panel ui-code" data-ui="code"><div class="ui-code__tabs"><span class="ui-code__tab is-on"><i class="ui-code__lang">PY</i>hello.py</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--plain">Beginner</span></div><pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1">name = <span class="f">input</span>(<span class="n">"Your name? "</span>)</span>
+<span class="ui-code__ln is-mark" data-n="2"><span class="f">print</span>(<span class="n">f"Hi, {name}"</span>)</span>
+<span class="ui-code__ln" data-n="3"><span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">3</span>):</span>
+<span class="ui-code__ln" data-n="4">    <span class="f">print</span>(i * <span class="n">2</span>)</span></code></pre></div></div>
+          <div class="mock-peek__pane" data-peek-for="prac" hidden><div class="ui ui-panel ui-code" data-ui="code"><div class="ui-code__tabs"><span class="ui-code__tab is-on"><i class="ui-code__lang">PY</i>cart.py</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--plain">Intermediate</span></div><pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="k">from</span> pathlib <span class="k">import</span> Path</span>
+<span class="ui-code__ln" data-n="2"><span class="k">import</span> json</span>
+<span class="ui-code__ln is-mark" data-n="3">cart = json.<span class="f">loads</span>(Path(<span class="n">"cart.json"</span>).<span class="f">read_text</span>())</span>
+<span class="ui-code__ln" data-n="4"><span class="f">print</span>(<span class="f">sum</span>(i[<span class="n">"price"</span>] <span class="k">for</span> i <span class="k">in</span> cart))</span></code></pre></div></div>
+          <div class="mock-peek__pane" data-peek-for="depth" hidden><div class="ui ui-panel ui-code" data-ui="code"><div class="ui-code__tabs"><span class="ui-code__tab is-on"><i class="ui-code__lang">PY</i>logs.py</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--plain">Advanced</span></div><pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="k">def</span> <span class="f">errors</span>(lines):</span>
+<span class="ui-code__ln" data-n="2">    <span class="k">for</span> line <span class="k">in</span> lines:</span>
+<span class="ui-code__ln" data-n="3">        <span class="k">if</span> <span class="n">"ERROR"</span> <span class="k">in</span> line:</span>
+<span class="ui-code__ln is-mark" data-n="4">            <span class="k">yield</span> line.<span class="f">strip</span>()</span></code></pre></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="statement" data-moment="liquid-type" aria-labelledby="statement-h">
+    <div class="wrap">
+      <div class="section-head mock-statement">
+        <h2 id="statement-h" class="mo-lt__type">Read it, run it, change it</h2>
+        <p>Every lesson is built the same way, so you always know what comes next.</p>
+      </div>
+      <dl class="mock-facts">
+        <div><dt>1 idea</dt><dd>One concept a lesson, explained in plain words before any code.</dd></div>
+        <div><dt>2 examples</dt><dd>Two worked examples you can run and change in the page.</dd></div>
+        <div><dt>3 mistakes</dt><dd>The three errors people make most, and how to read the message.</dd></div>
+      </dl>
+    </div>
+  </section>
+

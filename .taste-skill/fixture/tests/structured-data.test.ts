@@ -1,0 +1,45 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vite-plus/test";
+import { FAQ_ITEMS } from "../src/lib/faq";
+
+const crumbs = readFileSync(
+  new URL("../src/components/crumbs.tsx", import.meta.url),
+  "utf8",
+);
+const docsPage = readFileSync(
+  new URL("../src/app/docs/page.tsx", import.meta.url),
+  "utf8",
+);
+const docsClient = readFileSync(
+  new URL("../src/components/docs-client.tsx", import.meta.url),
+  "utf8",
+);
+
+describe("breadcrumb structured data", () => {
+  it("mirrors the visible trail as BreadcrumbList JSON-LD", () => {
+    expect(crumbs).toContain("BreadcrumbList");
+    expect(crumbs).toContain("ListItem");
+    expect(crumbs).toContain("canonicalUrl");
+    expect(crumbs).toContain('type="application/ld+json"');
+    // The current page crumb carries no href and stays name-only.
+    expect(crumbs).toContain("item.href ? { item: canonicalUrl(item.href) } : {}");
+  });
+});
+
+describe("FAQ structured data", () => {
+  it("single-sources questions and answers", () => {
+    expect(FAQ_ITEMS.length).toBeGreaterThanOrEqual(7);
+    for (const faq of FAQ_ITEMS) {
+      expect(faq.q.length).toBeGreaterThan(10);
+      expect(faq.a.length).toBeGreaterThan(20);
+    }
+  });
+  it("renders the same entries visibly and for crawlers without drift", () => {
+    expect(docsClient).toContain("FAQ_ITEMS");
+    // No forked inline copy may survive beside the shared module.
+    expect(docsClient).not.toContain("Is PyLabs completely free?");
+    expect(docsPage).toContain("FAQPage");
+    expect(docsPage).toContain("FAQ_ITEMS");
+    expect(docsPage).toContain('type="application/ld+json"');
+  });
+});

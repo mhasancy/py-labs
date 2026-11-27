@@ -1,0 +1,314 @@
+consistency  V:\projects\py-labs\docs\design\mockups\d3-home.html
+
+1440x900  10 screens  1 FAIL  22 WARN
+  WARN flush           section#seasons > div.mo-lc__stage > div.mo-lc__cover
+       its first line sits 17px under the top edge of section#seasons, where the ground changes  [1440-08-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  WARN scroll-linked   h2#statement-h > span.mo-w:nth-of-type(1) > span.mo-c:nth-of-type(1) > span.mo-i  "L"
+       moves with the scroll and changes back when the scroll goes back (moves, opacity); 19 more parts of this section change with the scroll too (span.mo-i, span.mo-i, span.mo-i, span.mo-i, ...) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [1440-06-scroll-linked.jpg]
+       fix: remove the scroll-driven motion; motion lives inside a visual as a small loop
+  WARN scroll-reveal   section#seasons  "Python seasons of four months. Each cour"
+       animates in when scrolled into view (fades in from 0.0) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [1440-11-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN no-visual       section#path  "One path through three Python courses. P"
+       pictures, effects and mocks cover 17% of this section; a feature section needs a visual (about 25% or more)  [1440-04-no-visual.jpg]
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  WARN cta             section#lab  "A Python Lab for every lesson. Six to ei"
+       a section over 1.5 screens long with no link or button in it  [1440-07-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN copy-headline   h1#hero-h  "A Python course path from first line to "
+       the h1 has 9 words (2 to 8 read at a glance)  [1440-01-copy-headline.jpg]
+       fix: put the category noun in the h1 (and who it is for, or where), in 2 to 8 words
+  WARN text-contrast   div.ui.ui-notify > ul.ui-notify__list > li.ui-note:nth-of-type(2) > span.ui-avatar.ui-note__av  "7"
+       4 lines of text in drawn mocks read under 4.5:1 (3 colour pairs), the worst "7" in #5c94a6 on #3b525d at 2.45:1  [1440-14-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN section-gaps    section#lab / section#seasons
+       89px between these sections, -51% against the median 181px of gaps at a change of ground  [1440-09-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#quizzes / footer#contact
+       281px between these sections, +55% against the median 181px  [1440-15-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#lab / section#seasons
+       uneven space at the edge of a band: 72px outside its edge, 17px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [1440-10-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN links           div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(2) > a  "Contact"
+       "Contact" goes to #contact, the block it already sits in  [1440-16-links.jpg]
+       fix: point every link at a real section, page or file
+  WARN nav-labels      header.nav > div.wrap.nav__bar > a.nav__logo  "PyLabs"
+       "PyLabs" opens a section headed "A Python course path from first line to decorators"  [1440-02-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__item:nth-of-type(1) > div.nav__menu > div.wrap.grid > a.menu-card.span-4:nth-of-type(1)  "print()fordefPython FoundationsBeginner,"
+       "print()fordefPython FoundationsBeginner," opens a section headed "One path through three Python courses. Pass one, o"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__item:nth-of-type(1) > div.nav__menu > div.wrap.grid > a.menu-card.span-4:nth-of-type(2)  "jsonclasstryPractical PythonIntermediate"
+       "jsonclasstryPractical PythonIntermediate" opens a section headed "One path through three Python courses. Pass one, o"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__item:nth-of-type(1) > div.nav__menu > div.wrap.grid > a.menu-card.span-4:nth-of-type(3)  "yieldwithmatchPython in DepthAdvanced, 1"
+       "yieldwithmatchPython in DepthAdvanced, 1" opens a section headed "One path through three Python courses. Pass one, o"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__item:nth-of-type(1) > div.nav__menu > div.wrap.grid > a.menu-card.span-4:nth-of-type(1)  "print()fordefPython Foundation"
+       3 entries of one menu go to the same place (#path): "print()fordefPython Foundation", "jsonclasstryPractical PythonIn", "yieldwithmatchPython in DepthA"
+       fix: give each menu entry its own target (its section, its tab, its page), or show fewer entries
+  WARN copy-length     h2#seasons-h  "Python seasons of four months. Each cour"
+       a section heading of 11 words on 4 lines at 48px: a paragraph set in display type  [1440-12-copy-length.jpg]
+       fix: cut the heading to one short line (2 to 12 words) and move the rest into the text under it
+  WARN nav-current     header.nav
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1440-05-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See the path"
+       the button "See the path" (#181b22) stands only 1.13:1 off the ground around it: it reads as part of the ground, or as switched off  [1440-03-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN visual-caption  div.ui.ui-panel > div.ui-stat__chart > div.ui-stat__axis > span:nth-of-type(1)  "Sep 1"
+       a muted 13px line of 1 row sits 8px under the drawing (svg): it reads as a caption: "Sep 1"; no caption or description under any image, render or visual (house rule)  [1440-13-visual-caption.jpg]
+       fix: take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line
+  WARN share-meta      head
+       the head lacks og:image: a shared link shows no picture or title of its own
+       fix: copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)
+  WARN action-repeat   header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2)  "start lesson one"
+       "start lesson one" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1440-17-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+  FAIL one-section     footer#contact > div.wrap > div.closing__cta.close--type > a.btn.btn--primary  "Start lesson one"
+       a band: a box 89% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)  [1440-rhythm-01-one-section.jpg]
+       fix: put every block of <main> in a <section>, and give a band its own section instead of a ground inside one
+
+1024x768  10 screens  1 FAIL  14 WARN
+  FAIL scroll-reveal   h2#statement-h > span.mo-w:nth-of-type(1) > span.mo-c:nth-of-type(1) > span.mo-i  "L"
+       18 parts of this section animate in when scrolled into view (fades in from 0.1, rises 84px, slides 112px sideways, turns 44.4°): span.mo-i, span.mo-i, span.mo-i, span.mo-i, span.mo-i, ...  [1024-06-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN flush           section#seasons > div.mo-lc__stage > div.mo-lc__cover
+       its first line sits 12px under the top edge of section#seasons, where the ground changes  [1024-08-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  WARN cut-text        li.ui-note:nth-of-type(1) > span.ui-note__text > span.ui-note__title > time  "now"
+       cut 8px at the right by the overflow of section.hero.hero--split > div.wrap > div.hero-text.grid > div.hero__media.frame: a fragment run out through its panel's edge (and 2 more like it: "1h", "prints 15")  [1024-01-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN scroll-reveal   section#seasons  "Python seasons of four months. Each cour"
+       animates in when scrolled into view (fades in from 0.0) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [1024-11-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN no-visual       section#path  "One path through three Python courses. P"
+       pictures, effects and mocks cover 21% of this section; a feature section needs a visual (about 25% or more)  [1024-04-no-visual.jpg]
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  WARN cta             section#lab  "A Python Lab for every lesson. Six to ei"
+       a section over 1.5 screens long with no link or button in it  [1024-07-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN text-contrast   div.ui.ui-notify > ul.ui-notify__list > li.ui-note:nth-of-type(2) > span.ui-avatar.ui-note__av  "7"
+       4 lines of text in drawn mocks read under 4.5:1 (3 colour pairs), the worst "7" in #5c94a6 on #3b525d at 2.45:1  [1024-14-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN section-gaps    section#lab / section#seasons
+       84px between these sections, -54% against the median 183px of gaps at a change of ground  [1024-09-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#lab / section#seasons
+       uneven space at the edge of a band: 72px outside its edge, 12px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [1024-10-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN copy-length     h1#hero-h  "A Python course path from first line to "
+       a headline of 9 words on 4 lines at 57.5px: a paragraph set in display type  [1024-02-copy-length.jpg]
+       fix: cut the heading to one short line (2 to 12 words) and move the rest into the text under it
+  WARN copy-length     h2#seasons-h  "Python seasons of four months. Each cour"
+       a section heading of 11 words on 4 lines at 40.9px: a paragraph set in display type  [1024-12-copy-length.jpg]
+       fix: cut the heading to one short line (2 to 12 words) and move the rest into the text under it
+  WARN nav-current     header.nav
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1024-05-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See the path"
+       the button "See the path" (#181b22) stands only 1.13:1 off the ground around it: it reads as part of the ground, or as switched off  [1024-03-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN visual-caption  div.ui.ui-panel > div.ui-stat__chart > div.ui-stat__axis > span:nth-of-type(1)  "Sep 1"
+       a muted 13px line of 1 row sits 8px under the drawing (svg): it reads as a caption: "Sep 1"; no caption or description under any image, render or visual (house rule)  [1024-13-visual-caption.jpg]
+       fix: take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line
+  WARN action-repeat   header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2)  "start lesson one"
+       "start lesson one" shows 2 times on the first screen at 1024px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1024-15-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+
+820x1180  10 screens  2 FAIL  17 WARN
+  FAIL flush           section#seasons > div.mo-lc__stage > div.mo-lc__cover
+       its first line sits 10px under the top edge of section#seasons, where the ground changes  [820-07-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  WARN cut-text        ul.ui-notify__list > li.ui-note:nth-of-type(1) > span.ui-note__text > span.ui-note__body  "Python Foundations, final exam 86%"
+       shortened with an ellipsis  [820-14-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN scroll-linked   h2#statement-h > span.mo-w:nth-of-type(1) > span.mo-c:nth-of-type(1) > span.mo-i  "L"
+       moves with the scroll and changes back when the scroll goes back (moves, opacity); 16 more parts of this section change with the scroll too (span.mo-i, span.mo-i, span.mo-i, span.mo-i, ...) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [820-04-scroll-linked.jpg]
+       fix: remove the scroll-driven motion; motion lives inside a visual as a small loop
+  WARN scroll-reveal   h2#statement-h > span.mo-w:nth-of-type(1) > span.mo-c:nth-of-type(4) > span.mo-i  "r"
+       animates in when scrolled into view (fades in from 0.1, drops 71px, slides 4px sideways, turns 31.6°) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [820-05-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN scroll-reveal   section#seasons  "Python seasons of four months. Each cour"
+       animates in when scrolled into view (fades in from 0.0) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [820-10-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN no-visual       section#path  "One path through three Python courses. P"
+       pictures, effects and mocks cover 22% of this section; a feature section needs a visual (about 25% or more)  [820-02-no-visual.jpg]
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  WARN cta             section#lab  "A Python Lab for every lesson. Six to ei"
+       a section over 1.5 screens long with no link or button in it  [820-06-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN text-contrast   div.ui.ui-notify > ul.ui-notify__list > li.ui-note:nth-of-type(2) > span.ui-avatar.ui-note__av  "7"
+       4 lines of text in drawn mocks read under 4.5:1 (3 colour pairs), the worst "7" in #5c94a6 on #3b525d at 2.45:1  [820-15-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN section-gaps    main#top > section.hero.hero--split / section#path
+       179px between these sections, -35% against the median 276px  [820-03-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#lab / section#seasons
+       364px between these sections, +32% against the median 276px of gaps at a change of ground  [820-08-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#seasons / section#quizzes
+       187px between these sections, -32% against the median 276px of gaps at a change of ground  [820-11-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#quizzes / footer#contact
+       419px between these sections, +52% against the median 276px  [820-17-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#lab / section#seasons
+       uneven space at the edge of a band: 354px outside its edge, 10px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [820-09-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#seasons / section#quizzes
+       uneven space at the edge of a band: 115px outside its edge, 72px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [820-12-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See the path"
+       the button "See the path" (#181b22) stands only 1.13:1 off the ground around it: it reads as part of the ground, or as switched off  [820-01-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN visual-caption  div.ui.ui-panel > div.ui-stat__chart > div.ui-stat__axis > span:nth-of-type(1)  "Sep 1"
+       a muted 13px line of 1 row sits 8px under the drawing (svg): it reads as a caption: "Sep 1"; no caption or description under any image, render or visual (house rule)  [820-13-visual-caption.jpg]
+       fix: take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line
+  WARN empty-area      footer#contact  "Start lesson one"
+       46% of the section is empty: 368px of empty rows between its content, 9% beside content that covers under half the container, in its 988px of rows (WARN over 35%, FAIL over 50%)  [820-16-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN section-air     section#lab  "A Python Lab for every lesson. Six to ei"
+       screen group 1 of this two-screen section fills 39.3% of a screen: 40% or more (25% WARN) (SR-3)  [820-rhythm-02-section-air.jpg]
+       fix: fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block
+  FAIL one-section     footer#contact > div.wrap > div.closing__cta.close--type > a.btn.btn--primary  "Start lesson one"
+       a band: a box 88% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)  [820-rhythm-01-one-section.jpg]
+       fix: put every block of <main> in a <section>, and give a band its own section instead of a ground inside one
+
+768x1024  10 screens  2 FAIL  9 WARN
+  FAIL flush           section#seasons > div.mo-lc__stage > div.mo-lc__cover
+       its first line sits 9px under the top edge of section#seasons, where the ground changes  [768-05-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  WARN cut-text        ul.ui-notify__list > li.ui-note:nth-of-type(1) > span.ui-note__text > span.ui-note__body  "Python Foundations, final exam 86%"
+       shortened with an ellipsis  [768-09-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN scroll-linked   h2#statement-h > span.mo-w:nth-of-type(1) > span.mo-c:nth-of-type(1) > span.mo-i  "L"
+       moves with the scroll and changes back when the scroll goes back (moves, opacity); 14 more parts of this section change with the scroll too (span.mo-i, span.mo-i, span.mo-i, span.mo-i, ...) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [768-02-scroll-linked.jpg]
+       fix: remove the scroll-driven motion; motion lives inside a visual as a small loop
+  WARN scroll-reveal   h2#statement-h > span.mo-w:nth-of-type(1) > span.mo-c:nth-of-type(4) > span.mo-i  "r"
+       2 parts of this section animate in when scrolled into view (fades in from 0.1, drops 61px, slides 4px sideways, turns 28.9°): span.mo-i, span.mo-i (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [768-03-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN scroll-reveal   section#seasons  "Python seasons of four months. Each cour"
+       animates in when scrolled into view (fades in from 0.0) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [768-07-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN cta             section#lab  "A Python Lab for every lesson. Six to ei"
+       a section over 1.5 screens long with no link or button in it  [768-04-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN text-contrast   div.ui.ui-notify > ul.ui-notify__list > li.ui-note:nth-of-type(2) > span.ui-avatar.ui-note__av  "7"
+       4 lines of text in drawn mocks read under 4.5:1 (3 colour pairs), the worst "7" in #5c94a6 on #3b525d at 2.45:1  [768-10-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN section-gaps    section#lab / section#seasons
+       uneven space at the edge of a band: 238px outside its edge, 9px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [768-06-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See the path"
+       the button "See the path" (#181b22) stands only 1.13:1 off the ground around it: it reads as part of the ground, or as switched off  [768-01-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN visual-caption  div.ui.ui-panel > div.ui-stat__chart > div.ui-stat__axis > span:nth-of-type(1)  "Sep 1"
+       a muted 13px line of 1 row sits 8px under the drawing (svg): it reads as a caption: "Sep 1"; no caption or description under any image, render or visual (house rule)  [768-08-visual-caption.jpg]
+       fix: take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line
+  FAIL one-section     footer#contact > div.wrap > div.closing__cta.close--type > a.btn.btn--primary  "Start lesson one"
+       a band: a box 88% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)  [768-rhythm-01-one-section.jpg]
+       fix: put every block of <main> in a <section>, and give a band its own section instead of a ground inside one
+
+390x844  11 screens  0 FAIL  13 WARN
+  WARN cut-text        div.at-rise.fit > div.ui.ui-panel > div.ui-code__hint > span:nth-of-type(2)  "Odd numbers pass this test, so the total"
+       cut 11px at the bottom by the overflow of div.group > div.grid > article.card.card--row:nth-of-type(1) > div.panel: a fragment run out through its panel's edge  [390-04-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN cut-text        div.ui.ui-panel > ul.ui-checks__list > li.ui-check:nth-of-type(3) > span.ui-check__label  "Fix it: the even total"
+       cut 14px at the bottom by the overflow of div.wrap > div.grid > article.card.card--row:nth-of-type(2) > div.panel: a fragment run out through its panel's edge (and 2 more like it: "Level 7 2d", "2d")  [390-06-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN no-visual       section#path  "One path through three Python courses. P"
+       pictures, effects and mocks cover 16% of this section; a feature section needs a visual (about 25% or more)  [390-02-no-visual.jpg]
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  WARN cta             section#lab  "A Python Lab for every lesson. Six to ei"
+       a section over 1.5 screens long with no link or button in it  [390-05-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN text-contrast   div.ui.ui-notify > ul.ui-notify__list > li.ui-note:nth-of-type(2) > span.ui-avatar.ui-note__av  "7"
+       4 lines of text in drawn mocks read under 4.5:1 (3 colour pairs), the worst "7" in #5c94a6 on #3b525d at 2.45:1  [390-10-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN section-gaps    main#top > section.hero.hero--split / section#path
+       117px between these sections, -39% against the median 191px  [390-03-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#lab / section#seasons
+       242px between these sections, +27% against the median 191px of gaps at a change of ground  [390-07-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#seasons / section#quizzes
+       140px between these sections, -27% against the median 191px of gaps at a change of ground  [390-12-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#quizzes / footer#contact
+       304px between these sections, +59% against the median 191px  [390-13-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#lab / section#seasons
+       uneven space at the edge of a band: 150px outside its edge, 92px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [390-08-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See the path"
+       the button "See the path" (#181b22) stands only 1.13:1 off the ground around it: it reads as part of the ground, or as switched off  [390-01-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN visual-caption  div.ui.ui-panel > div.ui-stat__chart > div.ui-stat__axis > span:nth-of-type(1)  "Sep 1"
+       a muted 13px line of 1 row sits 8px under the drawing (svg): it reads as a caption: "Sep 1"; no caption or description under any image, render or visual (house rule)  [390-09-visual-caption.jpg]
+       fix: take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line
+  WARN empty-area      footer#contact  "Start lesson one"
+       42% of the section is empty: 608px of empty rows between its content, 3% beside content that covers under half the container, in its 1544px of rows (WARN over 35%, FAIL over 50%)  [390-11-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+
+first screen at 1280, 1152, 896  0 FAIL  0 WARN
+
+the page at 320x640, walked for what runs past the screen's edge  0 FAIL
+  WARN collide         [320] div.grid.grid--top > ul.rows.span-6 > li:nth-of-type(3) > p  "Generators, decorators and pattern match"
+       the words "Generators, decorators and patte" run out of their section into the next one (section#statement): the section is shorter than what it holds  [narrow-320-01-collide.jpg]
+       fix: on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)
+
+checks
+  PASS assets                 PASS shader-lint            PASS gl-fallback            
+  PASS empty-visual           PASS hero-fill              FAIL flush                  
+  PASS placeholder            PASS sample-label           PASS caption                
+  PASS credit-wall            PASS nav                    PASS nav-covers             
+  PASS spill                  PASS off-viewport           PASS fold-card              
+  PASS hover-spill            PASS overlap-text           WARN collide                
+  PASS tap-size               PASS row-gap                WARN cut-text               
+  PASS fold-cut               PASS marquee                WARN scroll-linked          
+  FAIL scroll-reveal          PASS pinned                 PASS loop-pause             
+  PASS reduced-motion         PASS hidden-content         PASS webgl                  
+  WARN no-visual              PASS text-only              PASS card-visual            
+  PASS hidden-visual          PASS card-family            PASS card-layout            
+  PASS nesting                PASS effect-repeat          PASS ui-fit                 
+  PASS ui-centre              PASS dark-ground            PASS button-styles          
+  PASS button-shape           PASS same-action            PASS button-picture         
+  WARN cta                    PASS pricing-tiers          WARN copy-headline          
+  PASS copy-fact              PASS copy-headings          PASS copy-buttons           
+  PASS copy-actions           PASS heading-scale          PASS stagger                
+  PASS top-stagger            PASS off-grid               PASS col-edge               
+  PASS right-edge             PASS centre-axis            PASS tilt                   
+  PASS contrast               WARN text-contrast          PASS body-size              
+  PASS busy-ground            WARN section-gaps           PASS proximity              
+  PASS hole                   WARN links                  PASS forms                  
+  PASS photo-upscale          PASS photo-set              PASS photo-credit           
+  PASS nav-family             WARN nav-labels             PASS link-styles            
+  PASS heading-align          PASS label-centre           PASS fake-button            
+  PASS stranded-action        PASS orphan                 PASS unit-break             
+  PASS tab-wrap               PASS effects-fit            PASS fade-cut               
+  PASS photo-weight           WARN copy-length            WARN nav-current            
+  PASS progress-bar           PASS photo-repeat           WARN button-contrast        
+  PASS photo-print            PASS grounds                PASS split-align            
+  PASS fact-agree             PASS fold-action            PASS action-count           
+  PASS one-screen             PASS hover                  PASS hover-move             
+  PASS product-shown          PASS same-object            PASS font-load              
+  WARN visual-caption         PASS visual-empty           PASS effect-kind            
+  PASS hero-enter             PASS moment-none            PASS street-number          
+  PASS postcode               PASS coordinates            PASS company-number         
+  PASS phone-number           PASS hero-screen            PASS section-height         
+  WARN section-air            FAIL one-section            PASS one-heading            
+  PASS container-edges        PASS row-lines              PASS split-pair             
+  PASS motion-layer           PASS count-text             PASS loop-cycle             
+  PASS section-tile           WARN empty-area             PASS a11y-name              
+  PASS img-alt                PASS field-label            PASS heading-order          
+  PASS tabindex               PASS focus-ring             PASS focus-visible          
+  PASS focus-hidden           PASS skip-link              PASS menu-toggle            
+  PASS lang                   PASS page-meta              WARN share-meta             
+  WARN action-repeat          PASS map-link               PASS open-now               
+  PASS assumed                PASS run-on                 PASS form-fields            
+  PASS form-send              
+
+total  6 FAIL  76 WARN  (crops and report.json in V:\projects\py-labs\docs\design\mockups\.taste-skill\consistency-d3-home)

@@ -1,0 +1,77 @@
+import "server-only";
+import { rawBatch, rawGet, rawRun } from "@/db/client";
+import { deleteObject, isEmergencyStoragePaused, MAX_FILE_BYTES, putObjectAtKey } from "@/lib/storage";
+
+export type StorageWrite = {
+  userId: number; name: string; mimeType: string; kind: string; size: number;
+  body: Uint8Array | ReadableStream<Uint8Array> | (() => ReadableStream<Uint8Array>);
+  fileId?: number; expectedVersion?: number;
+};
+export class StorageError extends Error {}
+
+export function storageErrorMessage(error: unknown): string {
+  let message = "";
+  let current: unknown = error;
+  for (let depth = 0; depth < 8 && current instanceof Error; depth++) { message += ` ${current.message}`; current = current.cause; }
+  if (/storage_reconciliation_required/.test(message)) return "Storage awaits administrator verification of its existing inventory and billing usage.";
+  if (/storage_version_conflict/.test(message)) return "This file changed in another tab. Reload it before saving, or save a copy.";
+  if (/storage_hourly_operations/.test(message)) return "The 30 saves/uploads per hour limit has been reached. Try again later.";
+  if (/storage_(user|global)_quota/.test(message)) return "Storage capacity is full, including uploads or deletions still being processed.";
+  if (/storage_monthly_operations/.test(message)) return "Monthly storage operation capacity is full. Try again next month.";
+  if (error instanceof StorageError) return error.message;
+  console.error(JSON.stringify({ event: "storage_write_failed" }));
+  return "Storage is temporarily unavailable. Your existing file is unchanged; retry later.";
+}
+
+/** Reservation and completion are each one atomic SQL statement. No transaction spans R2. */
+export async function writeFileWithReservation(input: StorageWrite): Promise<{ id: number; version: number }> {
+  if (isEmergencyStoragePaused()) throw new StorageError("Storage has been paused by an administrator.");
+  if (!Number.isSafeInteger(input.size) || input.size < 0 || input.size > MAX_FILE_BYTES) throw new StorageError("File exceeds 10MB limit.");
+  if (input.fileId != null && (!Number.isSafeInteger(input.expectedVersion) || input.expectedVersion! < 1)) throw new StorageError("Reload this file before saving to obtain its current version.");
+  const reservationId = crypto.randomUUID();
+  const key = `pq-${crypto.randomUUID()}`;
+  const now = Date.now();
+  await rawRun(`INSERT INTO storage_reservations(reservation_id,user_id,object_key,size_bytes,file_id,expected_version,name,mime_type,kind,created_at,expires_at)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?)`, reservationId,input.userId,key,input.size,input.fileId ?? null,input.expectedVersion ?? null,input.name,input.mimeType,input.kind,now,now+300_000);
+  try {
+    // Native R2 accepts a File stream with its known length. No whole-file Buffer allocation.
+    await putObjectAtKey(key, typeof input.body === "function" ? input.body() : input.body, input.mimeType);
+    const changed = await rawGet<{ reservation_id: string }>("UPDATE storage_reservations SET status='complete' WHERE reservation_id=? AND status='reserved' RETURNING reservation_id", reservationId);
+    if (!changed) throw new StorageError("Upload reservation expired. Retry saving.");
+    const file = await rawGet<{ id: number; version: number }>("SELECT id,version FROM files WHERE storage_key=? AND user_id=?",key,input.userId);
+    if (!file) throw new Error("Storage completion missing metadata");
+    return file;
+  } catch (error) {
+    // Admission pre-created the deletion outbox. Even if this update fails, cron can recover.
+    await rawRun("UPDATE storage_reservations SET status='cleanup' WHERE reservation_id=? AND status='reserved'",reservationId).catch(() => undefined);
+    throw error;
+  }
+}
+
+/** Durable trigger queues the key before the row or a parent account disappears. */
+export async function deleteFileWithReconciliation(userId: number, fileId: number): Promise<boolean> {
+  const deleted = await rawGet<{ id: number; storage_key: string }>("DELETE FROM files WHERE id=? AND user_id=? RETURNING id,storage_key",fileId,userId);
+  if (!deleted) return false;
+  // The BEFORE DELETE trigger already queued durable hourly cleanup. Release
+  // the storage and the quota immediately when the bucket cooperates, so a
+  // user-visible delete is not held hostage to the next sweep. Any failure
+  // leaves the queued row unreconciled for the cron path — never a false
+  // success, and no database work is held across the object deletion.
+  try {
+    await deleteObject(deleted.storage_key);
+    await rawBatch([
+      {sql:"DELETE FROM storage_objects WHERE object_key=? AND NOT EXISTS(SELECT 1 FROM files WHERE storage_key=?)",params:[deleted.storage_key,deleted.storage_key]},
+      {sql:"UPDATE orphan_cleanup_queue SET reconciled=1,failed=0,cleaned_at=?,lease_until=0,lease_token=NULL WHERE object_key=?",params:[Date.now(),deleted.storage_key]},
+    ]);
+  } catch {
+    console.error(JSON.stringify({ event: "storage_inline_cleanup_deferred" }));
+  }
+  return true;
+}
+
+export async function recordStorageRead(): Promise<void> {
+  // Atomic durable counter rather than one D1 row per download at 10k-user scale.
+  const admitted = await rawGet<{class_b_ops:number}>(`INSERT INTO storage_months(month,class_b_ops) SELECT ?,1 WHERE EXISTS(SELECT 1 FROM storage_policy_state WHERE id=1 AND baseline_verified=1)
+    ON CONFLICT(month) DO UPDATE SET class_b_ops=class_b_ops+1 WHERE class_b_ops<9000000 RETURNING class_b_ops`,new Date().toISOString().slice(0,7));
+  if (!admitted) throw new StorageError("Downloads are paused pending storage verification or monthly operation capacity.");
+}

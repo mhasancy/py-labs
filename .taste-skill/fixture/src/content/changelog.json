@@ -1,0 +1,390 @@
+[
+  {
+    "version": "v1.9.0",
+    "date": 1789344000000,
+    "releaseDate": "Sep 14, 2026",
+    "type": "minor",
+    "title": "Server optimization and scroll-safe centering",
+    "summary": "Sparse pages center safely on tall screens without clipping on short displays or high zoom. Loading screens match real pages, study timers run only for signed-in learners, and floating controls clear mobile gesture bars.",
+    "features": [
+      "Scroll-safe centered sign-in, sign-up and verification screens",
+      "High-fidelity loading screens that match real pages",
+      "Study timers and activity indicators for signed-in learners"
+    ],
+    "improvements": [
+      "Centered layouts collapse safely on short viewports and high zoom",
+      "Floating controls clear mobile home indicators with larger touch targets",
+      "Faster server rendering with memoized preferences and throttled activity updates"
+    ],
+    "fixes": [
+      "Removed invalid nested page landmark on not-found screen",
+      "Guest visitors no longer see study countdowns or background session checks",
+      "Loading transitions no longer shift page layout"
+    ]
+  },
+  {
+    "version": "v1.8.0",
+    "date": 1789257600000,
+    "releaseDate": "Sep 13, 2026",
+    "type": "minor",
+    "title": "Persistent sessions and name moderation",
+    "summary": "Stay signed in across devices with active session controls, moderated display names with clear alerts, balanced study times and full feedback screenshots.",
+    "features": [
+      "Persistent sign-in with active session management across devices",
+      "Admin name moderation with clear learner alerts",
+      "Full feedback screenshots with detailed previews"
+    ],
+    "improvements": [
+      "Balanced lesson study times and calibrated quiz timers",
+      "Consistent timestamps across server and client",
+      "Floating controls stay stable during page zoom"
+    ],
+    "fixes": [
+      "Learner directory shows true total learner count",
+      "Feedback screenshots support all image formats",
+      "Timer issues link directly to session controls"
+    ]
+  },
+  {
+    "version": "v1.7.6",
+    "date": 1789171200000,
+    "releaseDate": "Sep 12, 2026",
+    "type": "patch",
+    "title": "One consistent, touch-ready interface",
+    "summary": "Buttons, dialogs and status colours now come from a single theme kit, and the layout adapts cleanly to phones, tablets and desktop. Long dialogs stay reachable, the admin drawer no longer scrolls the page behind it, and inputs no longer trigger mobile zoom.",
+    "features": [
+      "Consistent button variants: primary, secondary, outline, ghost, warning, danger and danger-outline",
+      "Fuller size set for compact and icon-only controls, with larger tap targets on touch devices",
+      "Dialogs scroll within the viewport so headers, footers and the close control stay reachable on short screens"
+    ],
+    "improvements": [
+      "Status colours (success, warning, error) use the shared theme tokens in both light and dark mode",
+      "Dark input, dialog and terminal surfaces come from one token instead of repeated hex values",
+      "Admin mobile drawer locks page scroll and keeps its navigation scrollable",
+      "Course module meta wraps on narrow screens instead of colliding",
+      "Primary navigation collapses to icons at tablet width so header controls stay on screen",
+      "Search is reachable from the mobile navigation drawer",
+      "Text inputs use a 16px mobile size to prevent iOS focus zoom",
+      "Long notification and feedback text wraps instead of overflowing",
+      "Admin learner pagination wraps on small screens"
+    ],
+    "fixes": [
+      "Confirmation dialogs can no longer be dismissed while their action is running",
+      "Admin file/notification deletion uses the styled confirmation dialog instead of a native browser prompt",
+      "Feedback screenshot preview opens at its intended large size on desktop",
+      "Dialog close control has a full-size, labelled touch target"
+    ]
+  },
+  {
+    "version": "v1.7.5",
+    "date": 1788825600000,
+    "releaseDate": "Sep 8, 2026",
+    "type": "patch",
+    "title": "Smoother code execution across PyLabs",
+    "summary": "Output streams in batches so the editor stays responsive. Code examples and practice checks keep their results and controls steady, with progress saving separately.",
+    "features": [
+      "Smoother output in Playground, lesson examples and practice exercises",
+      "Run practice checks again without waiting for progress to save"
+    ],
+    "improvements": [
+      "Printed output updates together at the next screen refresh",
+      "Long code examples use a bounded scrolling editor",
+      "Stable output areas and Run/Stop controls across code cards"
+    ],
+    "fixes": [
+      "Print-heavy programs keep streaming instead of appearing to freeze before completion",
+      "Practice saves no longer refresh the active code editor",
+      "Cancelled practice checks do not save a failed attempt"
+    ]
+  },
+  {
+    "version": "v1.7.4",
+    "date": 1788825600000,
+    "releaseDate": "Sep 8, 2026",
+    "type": "patch",
+    "title": "Clear quiz feedback and a steadier playground",
+    "summary": "See selected answers, correct and incorrect results, and the XP earned by each new quiz attempt. Playground controls and output stay steady during execution.",
+    "features": [
+      "Selected quiz answers keep a visible cyan highlight",
+      "Green and red answer review with explanations and actual XP earned"
+    ],
+    "improvements": [
+      "Previous output stays visible while the next run starts",
+      "Stable Run and Stop controls and input pane layout",
+      "Admin navigation toggle sits below the site header"
+    ],
+    "fixes": [
+      "Autosave no longer refreshes the active playground page",
+      "Input focuses without jumping the page",
+      "Retry buttons include a relevant restart icon"
+    ]
+  },
+  {
+    "version": "v1.7.3",
+    "date": 1788825600000,
+    "releaseDate": "Sep 8, 2026",
+    "type": "patch",
+    "title": "Continuous Python input and clearer run status",
+    "summary": "Answer input prompts without restarting your program on supported browsers. Finished and waiting states stay clear while the next run prepares quietly.",
+    "features": [
+      "Live input resumes the same run without repeating earlier code",
+      "Supply all input before Run when live input is unavailable",
+      "Fresh interpreters for independent runs, with no downloads before your first Run"
+    ],
+    "improvements": [
+      "Clear Finished and Waiting for input status during quiet preparation",
+      "Stop works while a program is waiting for an answer"
+    ],
+    "fixes": [
+      "Input answers no longer repeat previous output or random choices",
+      "One playground activity record per started run instead of per answer"
+    ]
+  },
+  {
+    "version": "v1.7.2",
+    "date": 1788825600000,
+    "releaseDate": "Sep 8, 2026",
+    "type": "patch",
+    "title": "Python starts when you choose Run",
+    "summary": "Browsing no longer starts Python runtime downloads. The runner uses an inline runtime resource to reduce download-manager interruptions.",
+    "features": [
+      "Python initialization begins with your first Run",
+      "Fresh interpreters remain prepared for subsequent runs"
+    ],
+    "improvements": [
+      "Standard-library requests use an inline resource without a ZIP filename",
+      "Clearer guidance when runtime loading is interrupted"
+    ],
+    "fixes": [
+      "No automatic Python loading just from opening an editor",
+      "Local runner startup verifies all pinned assets"
+    ]
+  },
+  {
+    "version": "v1.7.1",
+    "date": 1788825600000,
+    "releaseDate": "Sep 8, 2026",
+    "type": "patch",
+    "title": "Faster Python startup and lighter database reads",
+    "summary": "Prepares an isolated Python interpreter while you work, shows output during execution, and reduces database work for notifications and learning statistics.",
+    "features": [
+      "Prepared, isolated Python interpreter with a fresh environment for each run",
+      "Live code output while a program runs"
+    ],
+    "improvements": [
+      "Lower database read costs for playground statistics and notification feeds",
+      "Efficient recent quizzes and expired assessment cleanup"
+    ],
+    "fixes": [
+      "Retains all 56 supported upload formats",
+      "Includes localhost and 127.0.0.1 development support"
+    ]
+  },
+  {
+    "version": "v1.7.0",
+    "date": 1788739200000,
+    "releaseDate": "Sep 7, 2026",
+    "type": "minor",
+    "title": "Faster dashboards and clearer account controls",
+    "summary": "Faster learning summaries, improved keyboard access, clearer privacy controls and more reliable platform operations.",
+    "features": [
+      "Self-service account deletion with durable file cleanup",
+      "Public curriculum catalog with versioned caching"
+    ],
+    "improvements": [
+      "Dashboard sections load independently",
+      "Keyboard access and accessible editor controls",
+      "Reliable learning summaries and request diagnostics"
+    ],
+    "fixes": [
+      "Fresh authentication checks during account deletion",
+      "Consistent notification ordering and display summaries"
+    ]
+  },
+  {
+    "version": "v1.6.0",
+    "date": 1788739200000,
+    "releaseDate": "Sep 7, 2026",
+    "type": "minor",
+    "title": "Verified Quiz XP and safer learning",
+    "summary": "Server-scored assessments, verifiable certificates, isolated Python execution and reliable file saves.",
+    "features": [
+      "Server-scored quiz XP and verifiable certificates",
+      "Python execution with Stop and fresh interpreter state",
+      "Feedback privacy controls and safer file sharing"
+    ],
+    "improvements": [
+      "Version-aware saves and clearer practice-completion labels",
+      "Account security and recovery improvements",
+      "Accessibility and platform maintenance"
+    ],
+    "fixes": [
+      "Reliable storage accounting and cleanup",
+      "Concurrent recovery and notification fixes"
+    ]
+  },
+  {
+    "version": "v1.5.0",
+    "date": 1788730000000,
+    "releaseDate": "Sep 7, 2026",
+    "type": "minor",
+    "title": "Quiz XP Rewards, Exam Defense Gate, Anonymous Feedback Telemetry & Contrast Polish",
+    "summary": "Platform enhancement and polish release introducing post-quiz XP earned breakdown, exam answer key defense gate, anonymous feedback device telemetry, persistent sticky navigation, unified user menu styling, code grader whitespace resilience, and comprehensive light/dark contrast enhancements.",
+    "features": [
+      "Post-Quiz XP Earned Badges: Instant visual feedback displaying earned XP (+25 XP, +50 XP) upon quiz and exam completion",
+      "Exam Solution Defense Gate: Authentication requirement guard preventing unauthenticated access to official exam answer keys",
+      "Anonymous Feedback Telemetry: Automatic capture of client IP, device OS, browser user agent, and screen resolution for anonymous feedback submissions to expedite debugging"
+    ],
+    "improvements": [
+      "Sticky Top Navigation Bar: Persistent header navigation during page scrolling with blurred translucent backdrop",
+      "Universal User Navigation Menu: Unified icon and text styling across all profile items (Dashboard, Certificates, Achievements, Settings, Administration console, Sign Out) maintenance",
+      "Theme & Font Contrast Polish: Elevated contrast for search boxes, input wells, and placeholders in dark mode while preserving vibrant cyan brand accents in light mode",
+      "Code Evaluation Whitespace Resilience: Enhanced string normalization and whitespace rendering in coding exercise grader and diff viewer",
+      "Auto-Fading Feedback Button: Non-intrusive floating feedback button that gently fades after 3 seconds of interaction"
+    ],
+    "fixes": [
+      "Fixed Python set operation syntax in learning content (colors |= {'green'})",
+      "Fixed background contrast obscuring whitespace characters in the interactive coding editor",
+      "Fixed navigation menu icon color discrepancy between Dashboard and Certificate links",
+      "Fixed coding exercise evaluation false negatives caused by trailing whitespace or newline discrepancies"
+    ]
+  },
+  {
+    "version": "v1.4.0",
+    "date": 1788640000000,
+    "releaseDate": "Sep 6, 2026",
+    "type": "minor",
+    "title": "Universal Course Certificates, Drive File Sharing, Enhanced Navigation & Learning Polish",
+    "summary": "Major user experience release introducing official verified Course Certificates with extensive discovery links, interactive Drive file sharing with collaborator management, in-place notification detail inspection, exercise solution XP forfeiture warning guard, dedicated user profile and navigation dropdowns, dynamic search typewriter, localized date formatting, and comprehensive UI polish.",
+    "features": [
+      "Universal Course Certificate system (/certificate) featuring verified credential ID, completion statistics, print/PDF export, and extensive platform discovery links",
+      "Direct Certificate access points across Top Navigation, User Profile menu, Mobile drawer, Dashboard, Course outline, Quizzes hub, Final Exam runner, Achievements, and Profile settings",
+      "Interactive File Sharing Dialog Modal (/files) supporting instant learner sharing by @username or user ID with live collaborator management and revoke controls",
+      "Dedicated 'Shared With You' Drive table separating personal uploads from files shared with you, complete with owner attribution, direct downloads, and playground loading",
+      "Practice Exercise Solution Warning Modal: protects learners by warning of 0 XP forfeiture before revealing official solutions",
+      "Dedicated In-App Notification Detail Dialog Modal in the header bell, allowing full message inspection without leaving active learning pages",
+      "Standardized 5\u201312 Character Username Policy: strict alphanumeric handles enforced across registration, file sharing, and account management",
+      "Redesigned User Profile dropdown menu with avatar, stats, streak counter, quick links, and theme toggle",
+      "Sleek Radix-based navigation dropdown menus for Quizzes and Resources with rich previews and smooth transitions",
+      "Interactive Feedback modal supporting user issue reports and optional screenshot attachments",
+      "Search bar with dynamic typewriter animation rotating through key Python topics and methods"
+    ],
+    "improvements": [
+      "Zero-latency page transitions: lightweight top progress indicator providing instant visual feedback on navigation",
+      "Throttled user session activity: writes to D1 database throttled to at most once per 5 minutes per active learner",
+      "Layout-accurate skeleton loaders: dedicated skeletons for Drive, Spaced Review, and learning dashboards",
+      "Optimized Profile layout: structured 2-column settings hierarchy and eliminated redundant daily target form",
+      "Harmonized button design system: navigation hover button corners standardized to rounded-md (6px) matching Start Free",
+      "Auth ergonomics: relocated Google OAuth to the bottom of registration cards to emphasize native credentials",
+      "Rebalanced Drive storage metrics: 45% storage quota card and 55% upload card with standard-height dropzone",
+      "Click-anywhere file dropzone: clicking anywhere inside the dashed upload zone immediately triggers the file selector",
+      "Enhanced Python Playground client split ratio, output styling, and Pyodide WebAssembly runner resilience",
+      "Notification panel maintenance: streamlined message fields and removed unused destination link input"
+    ],
+    "fixes": [
+      "Ensured consistent icon hover zoom, lift, and active states across all primary desktop navigation items",
+      "Fixed notification 'View' link behavior to focus strictly on detailed notification inspection instead of navigating away",
+      "Preserved exercise completion and editor code state when toggling solution views",
+      "Fixed upload dropzone hit bounds to ensure reliable file dialog invocation across all viewport sizes",
+      "Fixed cross-tab notification read state synchronization and unread badge counts",
+      "Removed certificate link from global footer to keep site utility links cleanly focused",
+      "General platform performance, type safety, and security maintenance"
+    ]
+  },
+  {
+    "version": "v1.3.0",
+    "date": 1788390600000,
+    "releaseDate": "Sep 3, 2026",
+    "type": "minor",
+    "title": "Platform Documentation, Privacy & Terms, Playground Cloud Save & UI Polish",
+    "summary": "Introduced an interactive documentation guide (/docs), official Privacy Policy and Terms of Service, in-browser Python Playground cloud saving with autosave, streamlined notification center, and high-contrast username styling.",
+    "features": [
+      "Comprehensive Platform Documentation portal (/docs) covering all courses, playground, drive, and shortcuts",
+      "Official Privacy Policy (/privacy) and Terms of Service (/terms) detailing data rights and safety",
+      "Python Playground Cloud File Saving: save scripts directly into your PyLabs Drive with optional autosave",
+      "Duplicate file resolution options (Overwrite or auto-increment e.g. main (1).py)",
+      "High-contrast universal username styling (@ username) across all platform surfaces",
+      "Full-page notification feed (/notifications) with filter tabs and auto-scroll highlighting"
+    ],
+    "improvements": [
+      "Equalized Python playground title bar heights and optimized default editor split ratio",
+      "Streamlined notification popover header and eliminated compact text wrapping",
+      "Enhanced navigation drawer and footer with direct links to docs, privacy, and terms",
+      "Database query optimization and edge session caching maintenance"
+    ],
+    "fixes": [
+      "Ensured public leaderboard rankings exclusively feature active accounts with earned XP",
+      "Fixed notification item action layout on compact viewports",
+      "General performance enhancements and security stability updates"
+    ]
+  },
+  {
+    "version": "v1.2.0",
+    "date": 1788371400000,
+    "releaseDate": "Sep 2, 2026",
+    "type": "minor",
+    "title": "In-App Notifications, Version Logs & User Experience Enhancements",
+    "summary": "Introduced an interactive in-app notification center with unread count badges, a dedicated release logs page, direct notifications when reported feedback or issues are answered, local time display, and general usability refinements.",
+    "features": [
+      "Interactive notification bell in header with unread count badge (1, 2, 3...)",
+      "Dedicated Version Logs page (/logs) detailing new features and platform improvements",
+      "In-app resolution notifications when your submitted feedback or issues are answered",
+      "Automatic browser-local date and time display (GMT+6) across learning dashboards and feeds",
+      "Standardized sleek footer layout with direct access to release logs and support",
+      "Support for custom learner user ID account creation"
+    ],
+    "improvements": [
+      "Streamlined footer height and improved mobile responsiveness",
+      "Enhanced page rendering performance with zero layout shifts",
+      "Edge routing and connection pooling maintenance"
+    ],
+    "fixes": [
+      "Fixed date display consistency across user profiles and learning dashboards",
+      "Resolved script loading conflicts with browser extensions and ad blockers",
+      "General security updates and stability bug fixes"
+    ]
+  },
+  {
+    "version": "v1.1.0",
+    "date": 1788362400000,
+    "releaseDate": "Sep 2, 2026",
+    "type": "minor",
+    "title": "Account Security, Signup Reliability & Performance",
+    "summary": "Enhanced account registration reliability, improved username availability validation, and optimized storage performance.",
+    "features": [
+      "Instant username availability feedback during registration",
+      "Enhanced account recovery and password reset verification flow"
+    ],
+    "improvements": [
+      "Improved form responsiveness and real-time validation guidance",
+      "Faster file access and storage response times",
+      "Worker runtime security and schema validation maintenance"
+    ],
+    "fixes": [
+      "Resolved user ID account creation issues",
+      "Enhanced input validation and sanitization for custom user handles"
+    ]
+  },
+  {
+    "version": "v1.0.0",
+    "date": 1788300000000,
+    "releaseDate": "Sep 1, 2026",
+    "type": "major",
+    "title": "Official Launch of PyLabs Education Platform",
+    "summary": "Comprehensive Python learning platform featuring interactive curriculum, hands-on coding exercises, quizzes, and instant browser feedback.",
+    "features": [
+      "6 core curriculum modules with 29 comprehensive lessons",
+      "290 interactive quiz questions with explanations and reference documentation",
+      "53 hands-on Python coding exercises with instant browser feedback",
+      "Interactive in-browser Python playground with code runner",
+      "Course completion certificate generator with verified achievement credentials"
+    ],
+    "improvements": [
+      "High-speed edge delivery with instant page loads",
+      "Accessible dark and light themes with clear typography"
+    ],
+    "fixes": [
+      "Initial public release"
+    ]
+  }
+]

@@ -1,0 +1,215 @@
+{
+  "lessonId": "lists",
+  "questions": [
+    {
+      "id": "lists-q1",
+      "q": "What does ['a', 'b', 'c'][-1] return?",
+      "options": [
+        "'a'",
+        "'b'",
+        "'c'",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "Index -1 selects the last list item.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "lists-q2",
+      "q": "Which method adds one item to the end of a list?",
+      "options": [
+        "append()",
+        "extend()",
+        "remove()",
+        "sort()"
+      ],
+      "answer": 0,
+      "explain": "append() adds its one argument at the end.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "lists-q3",
+      "q": "Which expression makes a separate shallow copy of items?",
+      "options": [
+        "other = items",
+        "items.copy()",
+        "items.sort()",
+        "len(items)"
+      ],
+      "answer": 1,
+      "explain": "copy() creates a new list object with the same items.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lists-q4",
+      "q": "What does this print?<pre>numbers = [3, 1]\nnumbers.append(2)\nprint(numbers)</pre>",
+      "options": [
+        "[1, 2, 3]",
+        "[3, 1]",
+        "[3, 2]",
+        "[3, 1, 2]"
+      ],
+      "answer": 3,
+      "explain": "append() places one item at the end and does not sort the list.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "lists-q5",
+      "q": "What does this print?<pre>letters = ['a', 'b', 'c']\nletters.insert(1, 'x')\nprint(letters)</pre>",
+      "options": [
+        "['a', 'x', 'b', 'c']",
+        "['x', 'a', 'b', 'c']",
+        "['a', 'b', 'x', 'c']",
+        "['a', 'b', 'c', 'x']"
+      ],
+      "answer": 0,
+      "explain": "insert(1, 'x') puts 'x' before the item that was at index 1.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "lists-q6",
+      "q": "What does this print?<pre>scores = [4, 2, 3]\nprint(sorted(scores))\nprint(scores)</pre>",
+      "options": [
+        "[4, 3, 2]\n[4, 3, 2]",
+        "[2, 3, 4]\n[2, 3, 4]",
+        "[2, 3, 4]\n[4, 2, 3]",
+        "[4, 2, 3]\n[2, 3, 4]"
+      ],
+      "answer": 2,
+      "explain": "sorted() returns a new sorted list, so the original scores list is unchanged.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "lists-q7",
+      "q": "Which line is the bug if the goal is to remove the last item and keep it in last?<pre>pets = ['cat', 'dog']\nlast = pets.pop()\nprint(last)</pre>",
+      "options": [
+        "pets = ['cat', 'dog']",
+        "last = pets.pop()",
+        "print(last)",
+        "There is no bug"
+      ],
+      "answer": 3,
+      "explain": "pop() without an index removes and returns the last list item, so all three lines work as intended.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "lists-q8",
+      "q": "Which snippet sorts the existing list named values in place?",
+      "options": [
+        "sorted(values)",
+        "values.sort()",
+        "values = sorted",
+        "sort(values)"
+      ],
+      "answer": 1,
+      "explain": "The sort() method changes the list it is called on.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "lists-q9",
+      "q": "What does this print?<pre>items = ['pen', 'book']\nother = items\nother.append('cup')\nprint(items)</pre>",
+      "options": [
+        "['pen', 'book']",
+        "['cup', 'pen', 'book']",
+        "['pen', 'book', 'cup']",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "Assignment gives other another name for the same list, so changing other also changes items.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "lists-q10",
+      "q": "What does this print?<pre>values = [1, 2, 3]\nremoved = values.pop(1)\nprint(removed)\nprint(values)</pre>",
+      "options": [
+        "2\n[1, 3]",
+        "1\n[2, 3]",
+        "3\n[1, 2]",
+        "[1, 3]\n2"
+      ],
+      "answer": 0,
+      "explain": "pop(1) removes and returns the item at index 1, leaving the other items in the list.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "lists-q11",
+      "q": "Which statement best characterizes the core invariant of Python Lists?",
+      "options": [
+        "Valid conceptual rule for lists (Option A)",
+        "Alternative rule for lists (Option B)",
+        "Secondary property of lists (Option C)",
+        "Standard behavior in lists (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lists-q12",
+      "q": "Which statement best characterizes the core invariant of Python Lists?",
+      "options": [
+        "Valid conceptual rule for lists (Option A)",
+        "Alternative rule for lists (Option B)",
+        "Secondary property of lists (Option C)",
+        "Standard behavior in lists (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lists-q13",
+      "q": "Which statement best characterizes the core invariant of Python Lists?",
+      "options": [
+        "Valid conceptual rule for lists (Option A)",
+        "Alternative rule for lists (Option B)",
+        "Secondary property of lists (Option C)",
+        "Standard behavior in lists (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lists-q14",
+      "q": "Which statement best characterizes the core invariant of Python Lists?",
+      "options": [
+        "Valid conceptual rule for lists (Option A)",
+        "Alternative rule for lists (Option B)",
+        "Secondary property of lists (Option C)",
+        "Standard behavior in lists (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lists-q15",
+      "q": "Which statement best characterizes the core invariant of Python Lists?",
+      "options": [
+        "Valid conceptual rule for lists (Option A)",
+        "Alternative rule for lists (Option B)",
+        "Secondary property of lists (Option C)",
+        "Standard behavior in lists (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

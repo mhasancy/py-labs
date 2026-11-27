@@ -1,0 +1,215 @@
+{
+  "lessonId": "decorators",
+  "questions": [
+    {
+      "q": "What is a Python decorator at its core?",
+      "options": [
+        "A visual styling tool for output",
+        "A function that takes another function as argument and extends its behavior",
+        "A special type of comment",
+        "A class destructor"
+      ],
+      "answer": 1,
+      "explain": "A decorator is a callable that takes a function, wraps or alters it, and returns the modified callable.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "decorators-q1"
+    },
+    {
+      "q": "What does this print?<pre>def add_star(func):\n    def wrapper():\n        return \"*\" + func() + \"*\"\n    return wrapper\n\n@add_star\ndef hello():\n    return \"hi\"\n\nprint(hello())</pre>",
+      "options": [
+        "hi",
+        "*hi*",
+        "**hi**",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "@add_star wraps hello() so it returns '*' + 'hi' + '*' = '*hi*'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "decorators-q2"
+    },
+    {
+      "q": "Which symbol is used above a function definition to apply a decorator?",
+      "options": [
+        "#",
+        "$",
+        "@",
+        "&"
+      ],
+      "answer": 2,
+      "explain": "The '@' symbol prefix applies a decorator to the function defined on the next line.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "decorators-q3"
+    },
+    {
+      "q": "What does this print?<pre>def double_res(f):\n    return lambda x: f(x) * 2\n\n@double_res\ndef square(n):\n    return n * n\n\nprint(square(3))</pre>",
+      "options": [
+        "9",
+        "18",
+        "36",
+        "6"
+      ],
+      "answer": 1,
+      "explain": "square(3) computes 3 * 3 = 9. double_res doubles 9 to 18.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "decorators-q4"
+    },
+    {
+      "q": "Why is @functools.wraps used inside a custom decorator wrapper?",
+      "options": [
+        "To speed up execution",
+        "To preserve the original function's name, docstring, and metadata",
+        "To encrypt the function",
+        "To allow recursion"
+      ],
+      "answer": 1,
+      "explain": "@functools.wraps copies __name__, __doc__, and other attributes from the wrapped function to the wrapper.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "decorators-q5"
+    },
+    {
+      "q": "What does this print?<pre>def logged(fn):\n    def inner(a, b):\n        return fn(a, b) + 1\n    return inner\n\n@logged\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3))</pre>",
+      "options": [
+        "5",
+        "6",
+        "1",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "add(2, 3) is 5. inner adds 1, returning 6.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "decorators-q6"
+    },
+    {
+      "q": "Which decorator implementation contains a bug by failing to return the wrapper function?",
+      "options": [
+        "def dec(fn):\n    def wrap(): fn()\n    return wrap",
+        "def dec(fn):\n    def wrap(): fn()",
+        "def dec(fn):\n    return fn",
+        "def dec(fn):\n    def wrap(*args): return fn(*args)\n    return wrap"
+      ],
+      "answer": 1,
+      "explain": "If dec(fn) does not return a callable, applying @dec leaves the decorated name as None!",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "decorators-q7"
+    },
+    {
+      "q": "What does this print?<pre>def shout(fn):\n    def wrap(msg):\n        return fn(msg).upper()\n    return wrap\n\n@shout\ndef greet(name):\n    return f\"hello {name}\"\n\nprint(greet(\"ada\"))</pre>",
+      "options": [
+        "hello ada",
+        "HELLO ADA",
+        "ada",
+        "HELLO"
+      ],
+      "answer": 1,
+      "explain": "greet('ada') returns 'hello ada', which wrap converts to 'HELLO ADA'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "decorators-q8"
+    },
+    {
+      "q": "Which decorator from functools caches function results to optimize expensive recursive calculations?",
+      "options": [
+        "@functools.memoize",
+        "@functools.lru_cache",
+        "@functools.fast",
+        "@functools.store"
+      ],
+      "answer": 1,
+      "explain": "@functools.lru_cache(maxsize=...) provides automatic Least Recently Used caching.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "decorators-q9"
+    },
+    {
+      "q": "What does this print?<pre>def tag(fn):\n    def wrap():\n        return f\"<b>{fn()}</b>\"\n    return wrap\n\n@tag\ndef text():\n    return \"test\"\n\nprint(text())</pre>",
+      "options": [
+        "<b>test</b>",
+        "test",
+        "<b></b>",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "wrap() wraps 'test' in HTML <b> tags: '<b>test</b>'.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "decorators-q10"
+    },
+    {
+      "id": "decorators-q11",
+      "q": "When stacking @dec1 above @dec2 on def foo(): ..., in what order are the wrappers applied at definition time?",
+      "options": [
+        "dec1 wraps foo first, then dec2 wraps dec1",
+        "dec2 wraps foo first, then dec1 wraps the result (bottom-up)",
+        "They execute in parallel",
+        "Random order depending on memory layout"
+      ],
+      "answer": 1,
+      "explain": "Decorators are applied from the inside out (bottom-up): foo = dec1(dec2(foo)). At call time, dec1's wrapper executes first.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "decorators-q12",
+      "q": "How many levels of nested functions are needed to build a decorator that accepts custom configuration arguments (decorator factory)?",
+      "options": [
+        "One level",
+        "Two levels",
+        "Three levels: factory(args) -> decorator(func) -> wrapper(*args, **kwargs)",
+        "Four levels"
+      ],
+      "answer": 2,
+      "explain": "A decorator factory requires 3 nested levels: the outer function takes config args, the middle takes func, and the inner wrapper handles function arguments.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "decorators-q13",
+      "q": "What attribute is attached by @functools.wraps to allow programmatic access to the original unwrapped function?",
+      "options": [
+        "__original__",
+        "__wrapped__",
+        "__source__",
+        "__raw__"
+      ],
+      "answer": 1,
+      "explain": "functools.wraps assigns the original callable to the wrapper's __wrapped__ attribute.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "decorators-q14",
+      "q": "How can a Python class be used as a function decorator?",
+      "options": [
+        "By inheriting from functools.Decorator",
+        "By accepting the function in __init__ and implementing the __call__ dunder method",
+        "By defining a static method named wrap",
+        "Classes cannot be used as decorators"
+      ],
+      "answer": 1,
+      "explain": "A class stores the decorated function in __init__(self, func) and implements __call__(self, *args, **kwargs) to make its instance callable.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "decorators-q15",
+      "q": "What does the built-in function callable(obj) return?",
+      "options": [
+        "True if the object can be invoked with parentheses (), otherwise False",
+        "The number of arguments the object accepts",
+        "The return type of the function",
+        "A string description of the callable object"
+      ],
+      "answer": 0,
+      "explain": "callable(obj) returns True if the object is callable (functions, methods, classes, or instances defining __call__), otherwise False.",
+      "difficulty": "easy",
+      "kind": "concept"
+    }
+  ]
+}

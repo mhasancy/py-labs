@@ -1,0 +1,215 @@
+{
+  "lessonId": "project-guessing-game",
+  "questions": [
+    {
+      "id": "project-guessing-game-q1",
+      "q": "Why does this project use a list of guesses?",
+      "options": [
+        "To sort numbers",
+        "To avoid interactive input()",
+        "To make numbers strings",
+        "To import random"
+      ],
+      "answer": 1,
+      "explain": "The code runner cannot wait for a person to type, so the guesses are prepared in a list.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-guessing-game-q2",
+      "q": "What does break do inside the guessing loop?",
+      "options": [
+        "Restarts the loop",
+        "Stops the loop immediately",
+        "Adds a guess",
+        "Prints the secret"
+      ],
+      "answer": 1,
+      "explain": "break exits the current loop as soon as the correct guess is found.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-guessing-game-q3",
+      "q": "Which condition means the player should go higher?",
+      "options": [
+        "guess < secret",
+        "guess > secret",
+        "guess == secret",
+        "attempts == 0"
+      ],
+      "answer": 0,
+      "explain": "When the guess is less than the secret, the secret number is higher.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-guessing-game-q4",
+      "q": "What does this print?<pre>secret = 5\nguess = 7\nif guess < secret:\n    print('Go higher')\nelif guess > secret:\n    print('Go lower')\nelse:\n    print('Correct!')</pre>",
+      "options": [
+        "Go higher",
+        "Correct!",
+        "Go lower",
+        "Nothing"
+      ],
+      "answer": 2,
+      "explain": "7 is greater than 5, so the elif condition is true and the program tells the player to go lower.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-guessing-game-q5",
+      "q": "What does this print?<pre>secret = 4\nguesses = [1, 4, 6]\nattempts = 0\nfor guess in guesses:\n    attempts += 1\n    if guess == secret:\n        break\nprint(attempts)</pre>",
+      "options": [
+        "1",
+        "3",
+        "0",
+        "2"
+      ],
+      "answer": 3,
+      "explain": "The first guess is not correct and the second guess is 4, so the loop stops after two attempts.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-guessing-game-q6",
+      "q": "What does this print?<pre>secret = 3\nguesses = [1, 2]\nindex = 0\nwhile index < len(guesses):\n    print(guesses[index])\n    index += 1\nelse:\n    print('Done')</pre>",
+      "options": [
+        "1\n2\nDone",
+        "1\n2",
+        "Done",
+        "1"
+      ],
+      "answer": 0,
+      "explain": "The while loop finishes normally when index reaches the list length, so its else block runs.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-guessing-game-q7",
+      "q": "What is the bug in this loop that should visit every guess?\nwhile index < len(guesses):\n    guess = guesses[index]\n    print(guess)",
+      "options": [
+        "while index < len(guesses):",
+        "guess = guesses[index]",
+        "The loop needs index += 1",
+        "print(guess)"
+      ],
+      "answer": 2,
+      "explain": "Without increasing index, the condition may stay true forever and the loop keeps using the same guess.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "project-guessing-game-q8",
+      "q": "Why does the lesson call random.seed(7) before choosing a secret?",
+      "options": [
+        "It makes every secret 7",
+        "It prevents loops",
+        "It turns guesses into text",
+        "It makes the example repeatable"
+      ],
+      "answer": 3,
+      "explain": "A seed makes the sequence of random choices predictable for the same example.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-guessing-game-q9",
+      "q": "What is the correct condition for the message 'No more guesses.' after all guesses have been checked?",
+      "options": [
+        "attempts == 0",
+        "secret == 0",
+        "index == len(guesses)",
+        "guess > secret"
+      ],
+      "answer": 2,
+      "explain": "When index equals the list length, there is no next list item to check. A break on a correct guess leaves index below that value in this project.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "project-guessing-game-q10",
+      "q": "Why should attempts increase before checking whether a guess is correct?",
+      "options": [
+        "To count the correct guess too",
+        "To make random faster",
+        "To skip the first guess",
+        "To change the secret"
+      ],
+      "answer": 3,
+      "explain": "The correct guess is still an attempt, so increasing the counter first includes it in the final total.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "project-guessing-game-q11",
+      "q": "What is the maximum number of guesses required to locate a secret integer between 1 and 100 using an optimal binary search strategy?",
+      "options": [
+        "100 guesses",
+        "50 guesses",
+        "7 guesses (ceil(log2(100)))",
+        "10 guesses"
+      ],
+      "answer": 2,
+      "explain": "Binary search halves the remaining search space with each guess. Since 2^7 = 128 >= 100, at most 7 comparisons are required in the worst case.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-guessing-game-q12",
+      "q": "Why is it essential to wrap int(input()) inside a try/except ValueError block in an interactive CLI game?",
+      "options": [
+        "int() requires a GPU",
+        "If the user inputs non-numeric characters (e.g. 'five' or empty string), int() raises a ValueError that would otherwise crash the application",
+        "To speed up execution",
+        "Because input() always returns an integer"
+      ],
+      "answer": 1,
+      "explain": "input() returns raw string data; converting non-digit characters to int triggers ValueError, which must be handled gracefully.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-guessing-game-q13",
+      "q": "Why should the attempt counter increment before checking whether the guess matches the secret?",
+      "options": [
+        "Because attempts cannot be incremented inside an if block",
+        "Every guess submitted by the player counts as an attempt, including the winning guess",
+        "To prevent integer overflow",
+        "It avoids off-by-one errors in random.seed"
+      ],
+      "answer": 1,
+      "explain": "The successful guess is still an attempt; incrementing upon input guarantees an accurate total count.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-guessing-game-q14",
+      "q": "How can an automated test suite verify random guessing game logic deterministically?",
+      "options": [
+        "By disabling the CPU clock",
+        "By fixing the PRNG seed with random.seed(N) so the secret number is identical on every run",
+        "By hardcoding the user's name",
+        "Automated testing cannot test random code"
+      ],
+      "answer": 1,
+      "explain": "Calling random.seed(N) produces deterministic pseudo-random sequences, allowing reproducible assertions.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-guessing-game-q15",
+      "q": "What does this code print?<pre>secret = 5\nguess = 5\nattempts = 0\nattempts += 1\nif guess == secret:\n    print(f'Win in {attempts}')</pre>",
+      "options": [
+        "Win in 0",
+        "Win in 1",
+        "Win in 5",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "attempts is incremented from 0 to 1, and the condition evaluates to True, printing 'Win in 1'.",
+      "difficulty": "easy",
+      "kind": "concept"
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "lessonId": "inheritance",
+  "questions": [
+    {
+      "id": "inheritance-q1",
+      "q": "What does method overriding do?",
+      "options": [
+        "Deletes a class",
+        "Replaces an inherited method in a child",
+        "Creates a file",
+        "Stops a loop"
+      ],
+      "answer": 1,
+      "explain": "A child can define a method with the same name to replace the inherited version.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "inheritance-q2",
+      "q": "What does super() usually help you do?",
+      "options": [
+        "Call a parent class method",
+        "Create a syntax error",
+        "Read a file",
+        "Convert a string"
+      ],
+      "answer": 0,
+      "explain": "super() gives access to behavior from the parent class.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "inheritance-q3",
+      "q": "What is polymorphism in the animal loop?",
+      "options": [
+        "Every object returns the same sound",
+        "One method call works with different object behaviors",
+        "A class has no methods",
+        "An object has no type"
+      ],
+      "answer": 1,
+      "explain": "Each object responds to speak() in its own way.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "inheritance-q4",
+      "q": "What does this print?<pre>class Animal:\n    def move(self):\n        print('Moving')\n\nclass Fish(Animal):\n    pass\n\nFish().move()</pre>",
+      "options": [
+        "Fish",
+        "Nothing",
+        "Moving",
+        "Error"
+      ],
+      "answer": 2,
+      "explain": "Fish inherits move from Animal because it does not define a replacement method.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "inheritance-q5",
+      "q": "What does this print?<pre>class Animal:\n    def speak(self):\n        return 'sound'\n\nclass Cat(Animal):\n    def speak(self):\n        return 'meow'\n\nprint(Cat().speak())</pre>",
+      "options": [
+        "sound",
+        "Cat",
+        "None",
+        "meow"
+      ],
+      "answer": 3,
+      "explain": "Cat overrides the inherited speak method, so calling it uses Cat's 'meow' result.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "inheritance-q6",
+      "q": "What does this print?<pre>class Parent:\n    def label(self):\n        return 'parent'\n\nclass Child(Parent):\n    def label(self):\n        return super().label() + ' child'\n\nprint(Child().label())</pre>",
+      "options": [
+        "parent child",
+        "child",
+        "parent",
+        "Error"
+      ],
+      "answer": 0,
+      "explain": "super().label() calls the parent implementation, then the child method adds ' child'.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "inheritance-q7",
+      "q": "Which class line is the bug if Bike should inherit from Vehicle?",
+      "options": [
+        "class Vehicle:",
+        "class Bike(Vehicle):",
+        "class Bike:",
+        "bike = Bike()"
+      ],
+      "answer": 2,
+      "explain": "class Bike: creates an unrelated class. Parentheses with Vehicle are needed to make Bike a child class.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "inheritance-q8",
+      "q": "Which expression checks whether pet is a Dog or one of Dog's child classes?",
+      "options": [
+        "type(Dog, pet)",
+        "Dog(pet)",
+        "pet instanceof Dog",
+        "isinstance(pet, Dog)"
+      ],
+      "answer": 3,
+      "explain": "isinstance takes an object first and a class second, and it recognises relevant child classes too.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "inheritance-q9",
+      "q": "A Cat object is made from Cat(Animal). Why can isinstance(cat, Animal) be True?",
+      "options": [
+        "Cat has no methods",
+        "isinstance changes the object",
+        "A child object is also an instance of its parent class",
+        "Animal overrides Cat"
+      ],
+      "answer": 2,
+      "explain": "Inheritance means a Cat keeps the relationship to its Animal parent, so the object matches both classes.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "inheritance-q10",
+      "q": "What makes the loop over Dog, Cat, and Duck objects polymorphic?",
+      "options": [
+        "The classes have the same parent",
+        "They use the same internal code",
+        "They have no attributes",
+        "Each object can respond to the same method call"
+      ],
+      "answer": 3,
+      "explain": "The loop can call speak() on each object even though each object's method has different behaviour.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "inheritance-q11",
+      "q": "How does super() determine which method to call in Python?",
+      "options": [
+        "It strictly calls the parent class listed first in the class definition",
+        "It traverses the Method Resolution Order (MRO) of the runtime instance's class, resolving the next class in sequence",
+        "It searches the global namespace for functions with the same name",
+        "It calls all base classes concurrently"
+      ],
+      "answer": 1,
+      "explain": "super() is a dynamic proxy that delegates method calls to the next class in the runtime instance's MRO (Method Resolution Order).",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "inheritance-q12",
+      "q": "Which algorithm does CPython employ to calculate the Method Resolution Order (MRO) for classes?",
+      "options": [
+        "Depth-First Search (DFS)",
+        "Breadth-First Search (BFS)",
+        "C3 Linearization algorithm",
+        "Dijkstra's shortest path"
+      ],
+      "answer": 2,
+      "explain": "Python uses the C3 Linearization algorithm to guarantee monotonicity and preserve local precedence order across complex multiple inheritance hierarchies.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "inheritance-q13",
+      "q": "What is the return value of issubclass(MyClass, MyClass)?",
+      "options": [
+        "False",
+        "True",
+        "TypeError",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "In Python, every class is formally considered a subclass of itself, so issubclass(A, A) evaluates to True.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "inheritance-q14",
+      "q": "How does duck typing differ from formal subtype polymorphism in Python?",
+      "options": [
+        "Duck typing requires inheriting from collections.abc",
+        "Duck typing relies on whether an object implements the required methods or protocols rather than requiring an explicit inheritance hierarchy",
+        "Duck typing is only allowed in untyped functions",
+        "Subtype polymorphism does not allow method overriding"
+      ],
+      "answer": 1,
+      "explain": "Duck typing ('if it walks like a duck and quacks like a duck...') evaluates suitability based on runtime methods and behavior rather than explicit class lineage.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "inheritance-q15",
+      "q": "What does this code print?<pre>class X:\n    val = 1\nclass Y(X):\n    val = 2\nclass Z(Y):\n    pass\nz = Z()\nprint(z.val, issubclass(Z, X))</pre>",
+      "options": [
+        "1 True",
+        "2 True",
+        "2 False",
+        "1 False"
+      ],
+      "answer": 1,
+      "explain": "Z inherits val from Y (which overrides X's val=1 with val=2). Because Z inherits from Y which inherits from X, issubclass(Z, X) is True.",
+      "difficulty": "easy",
+      "kind": "concept"
+    }
+  ]
+}

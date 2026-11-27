@@ -1,0 +1,14 @@
+{
+  "functions": {
+    "example": {
+      "scenario": "A grocery app converts taka to dollars in many places — write the conversion ONCE as a function and reuse it.",
+      "code": "def tk_to_usd(taka, rate=110):\n    return round(taka / rate, 2)\n\nprint(tk_to_usd(550))\nprint(tk_to_usd(550, 100))\n",
+      "output": "5.0\n5.5",
+      "steps": [
+        "def names the function and lists its parameters.",
+        "return hands the result back to whoever called it.",
+        "rate=110 is a default: callers may omit it (first call) or override it (second call)."
+      ]
+    }
+  }
+}

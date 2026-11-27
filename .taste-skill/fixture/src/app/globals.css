@@ -1,0 +1,1648 @@
+@import "tailwindcss" source("../");
+/* Enter/exit utilities (animate-in, fade-in-0, zoom-in-95, slide-in-from-*) used by the shadcn primitives. */
+@import "tw-animate-css";
+
+/* Tailwind v4 scans application sources only; tests and vendored runtimes do not
+ * add accidental utility candidates to the production CSS. Paths are relative
+ * to this stylesheet, not to a Tailwind v3 config file. */
+@source not "../**/*.test.{ts,tsx}";
+@source not "../**/*.spec.{ts,tsx}";
+
+/*
+ * Tailwind v4 theme. Colours are declared once as CSS custom properties and
+ * exposed to Tailwind through `@theme inline`, so `bg-card` / `text-muted-fg`
+ * resolve to the same variables that dark mode overrides. Switching themes
+ * therefore repaints without re-running Tailwind or duplicating a single class.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /*
+   * Light Theme: Crisp, high-contrast Slate + Ocean Cyan modern aesthetic.
+   * Text colours clear WCAG AA 4.5:1 on white, --bg-subtle and their own
+   * 10-15% tints (bg-primary/10 badges); check a new shade the same way.
+   */
+  --bg: #f8fafc;
+  --bg-subtle: #f1f5f9;
+  --fg: #0f172a;
+  --muted-fg: #526174;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --primary: #0b6a83;
+  --primary-hover: #155e75;
+  --primary-fg: #ffffff;
+  --accent: #ecfeff;
+  --accent-violet: #7c3aed;
+  --ring: rgba(8, 145, 178, 0.3);
+  --good: #05664a;
+  --warn: #964307;
+  --bad: #b3123a;
+  --code-bg: #f1f5f9;
+  /* Opaque chrome surfaces. Declared once so inputs, dialogs and the terminal
+     stop duplicating dark hex literals at every call site. */
+  --input-bg: #ffffff;
+  --panel-bg: #ffffff;
+  --terminal-bg: #ffffff;
+  --shadow-card:
+    0 1px 3px rgba(15, 23, 42, 0.06), 0 10px 25px -8px rgba(15, 23, 42, 0.08);
+
+  /* ---------------------------------------------------------------------
+   * shadcn/ui token contract.
+   * ------------------------------------------------------------------- */
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card-foreground: var(--fg);
+  --popover: var(--card);
+  --popover-foreground: var(--fg);
+  --primary-foreground: var(--primary-fg);
+  --secondary: var(--bg-subtle);
+  --secondary-foreground: var(--fg);
+  --muted: var(--bg-subtle);
+  --muted-foreground: var(--muted-fg);
+  --accent-foreground: var(--primary);
+  --destructive: var(--bad);
+  --destructive-foreground: var(--primary-fg);
+  --input: var(--border);
+  --radius: 0.75rem;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--fg);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-fg);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --chart-1: var(--primary);
+  --chart-2: var(--good);
+  --chart-3: var(--warn);
+  --chart-4: var(--bad);
+  --chart-5: var(--muted-fg);
+}
+
+.dark {
+  /*
+   * Dark Theme: Cyber-Dark + Electric Cyan & Lavender atmospheric theme (mahadi.net)
+   */
+  --bg: #05050a;
+  --bg-subtle: #0c0c16;
+  --fg: #f4f4f5;
+  --muted-fg: #a1a1aa;
+  --card: rgba(18, 18, 28, 0.78);
+  --border: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.20);
+  --primary: #22d3ee;
+  --primary-hover: #38bdf8;
+  --primary-fg: #05050a;
+  --accent: rgba(34, 211, 238, 0.1);
+  --accent-violet: #a78bfa;
+  --ring: rgba(34, 211, 238, 0.35);
+  --good: #34d399;
+  --warn: #facc15;
+  --bad: #f87171;
+  --code-bg: #090912;
+  --input-bg: #080812;
+  --panel-bg: #0d0d18;
+  --terminal-bg: #07070f;
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+}
+
+/*
+ * Type scale below Tailwind's text-xs, plus the two in-between sizes the app
+ * uses. rem-based so every size follows the reader's A-/A+ setting; 10px is
+ * the smallest text allowed. Not `inline`: the navigation lock redefines them.
+ */
+@theme {
+  --text-3xs: 0.625rem;
+  --text-2xs: 0.6875rem;
+  --text-code: 0.8125rem;
+  --text-md: 0.9375rem;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-fg: var(--fg);
+  --color-muted-fg: var(--muted-fg);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-code-bg: var(--code-bg);
+  --color-input-bg: var(--input-bg);
+  --color-panel-bg: var(--panel-bg);
+  --color-terminal-bg: var(--terminal-bg);
+
+  /* shadcn colour names, so its utility classes resolve. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Python's official documentation font stack for code (pydoctheme.css). */
+  --font-mono: Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
+
+  --radius-card: 0.75rem;
+  --shadow-card: var(--shadow-card);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+    scrollbar-gutter: stable;
+    font-size: calc(100% * var(--font-scale, 1));
+  }
+  :root {
+    /* The fixed header's height. It stays 56px at every font size (see the
+       lock below), so offsets under it use this, not top-14. */
+    --nav-h: calc(3.5rem / var(--font-scale, 1));
+  }
+  /*
+   * Navigation Lock: Keeps the navigation bar, navigation buttons, logo,
+   * search input, mobile drawer, and all navigation dropdown menus at the exact
+   * default size (100% / 1rem = 16px) no matter what font size the user sets.
+   */
+  #navigation,
+  .nav-spacer,
+  [data-slot="dropdown-menu-content"] {
+    --spacing: calc(0.25rem / var(--font-scale, 1));
+    --text-3xs: calc(0.625rem / var(--font-scale, 1));
+    --text-2xs: calc(0.6875rem / var(--font-scale, 1));
+    --text-xs: calc(0.75rem / var(--font-scale, 1));
+    --text-code: calc(0.8125rem / var(--font-scale, 1));
+    --text-sm: calc(0.875rem / var(--font-scale, 1));
+    --text-md: calc(0.9375rem / var(--font-scale, 1));
+    --text-base: calc(1rem / var(--font-scale, 1));
+    --text-lg: calc(1.125rem / var(--font-scale, 1));
+    --text-xl: calc(1.25rem / var(--font-scale, 1));
+    --text-2xl: calc(1.5rem / var(--font-scale, 1));
+    --container-7xl: calc(80rem / var(--font-scale, 1));
+    font-size: calc(1rem / var(--font-scale, 1));
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  /* Modal scroll locks "compensate" for a page scrollbar they remove by
+     adding margin-right to the body. This app permanently reserves that
+     gutter (scrollbar-gutter: stable on html above), so the compensation is
+     doubly applied: every centered layout shifts left while a modal is open
+     and snaps back when it closes. Out-of-layer with higher specificity so
+     the lock's injected !important rule never wins. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled),
+  [type="reset"]:not(:disabled),
+  a[href],
+  summary {
+    cursor: pointer;
+  }
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+  }
+  pre {
+    overflow-x: auto;
+  }
+  /* A grid with no grid-cols-* sizes its single column to the widest line
+     inside (a truncated title, a long badge row) and pushes the page wider
+     than a phone. One shrinkable column instead; grid-cols-* still wins. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-fg);
+    -webkit-text-fill-color: var(--primary-fg);
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+  .prose-lesson {
+    max-width: 100%;
+    width: 100%;
+    /* A long token (a row of "=" in a sample output, a URL) breaks instead
+       of running past a phone screen; ordinary words wrap as before. */
+    overflow-wrap: break-word;
+  }
+  .prose-lesson p {
+    margin-block: 0.85rem;
+    line-height: 1.75;
+    max-width: 100%;
+    width: 100%;
+  }
+  .prose-lesson code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.3rem;
+    padding: 0.1rem 0.32rem;
+    font-size: 0.875em;
+  }
+  .prose-lesson ul {
+    margin-block: 0.75rem;
+    padding-inline-start: 1.15rem;
+    list-style: disc;
+  }
+  .prose-lesson li {
+    margin-block: 0.35rem;
+    line-height: 1.7;
+  }
+  .prose-lesson a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .prose-lesson table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 1.5rem;
+    font-size: 0.925rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+  .prose-lesson thead {
+    background: var(--bg-subtle);
+  }
+  .prose-lesson th {
+    border-bottom: 1px solid var(--border);
+    padding: 0.65rem 0.85rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .prose-lesson td {
+    border-bottom: 1px solid var(--border);
+    padding: 0.65rem 0.85rem;
+    vertical-align: top;
+    color: var(--fg);
+  }
+  .prose-lesson tr:last-child td {
+    border-bottom: none;
+  }
+  .prose-lesson tr:nth-child(even) td {
+    background: rgba(125, 125, 125, 0.03);
+  }
+  .prose-lesson blockquote {
+    border-left: 3px solid var(--primary);
+    background: var(--accent);
+    padding: 0.75rem 1rem;
+    margin-block: 1rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+  .prose-lesson hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin-block: 2rem;
+  }
+}
+
+/* =========================================================================
+   Tech-Savvy Visual Effects System
+   ========================================================================= */
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes float-up {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes dropdown-item-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-dropdown-item {
+  animation: dropdown-item-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes spin-slow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ---- Smooth Radix Dialog & Modal Animations (Slow Open & Reverse Close) -- */
+
+@keyframes dialog-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialog-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes dialog-content-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes dialog-content-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+[data-slot="dialog-overlay"][data-state="open"] {
+  animation: dialog-overlay-in 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+[data-slot="dialog-overlay"][data-state="closed"] {
+  animation: dialog-overlay-out 250ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+[data-slot="dialog-content"][data-state="open"] {
+  animation: dialog-content-in 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+[data-slot="dialog-content"][data-state="closed"] {
+  animation: dialog-content-out 250ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* ---- Dropdown Menu Animations (Smooth Open & Reverse Close) ------------ */
+
+@keyframes dropdown-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dropdown-menu-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+[data-slot="dropdown-menu-content"][data-state="open"],
+[data-slot="dropdown-menu-sub-content"][data-state="open"],
+[data-slot="popover-content"][data-state="open"] {
+  animation: dropdown-menu-in 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+[data-slot="dropdown-menu-content"][data-state="closed"],
+[data-slot="dropdown-menu-sub-content"][data-state="closed"],
+[data-slot="popover-content"][data-state="closed"] {
+  animation: dropdown-menu-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* ---- Background atmospheric mesh (Light & Dark specific) ------------------ */
+
+.dot-grid-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(8, 145, 178, 0.07), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(124, 58, 237, 0.05), transparent 65%),
+    radial-gradient(circle, rgba(15, 23, 42, 0.06) 1px, transparent 1px),
+    var(--bg);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
+  background-position: center top, center top, center center, center center;
+}
+
+.dark .dot-grid-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(34, 211, 238, 0.12), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(167, 139, 250, 0.10), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 50% 100%, rgba(34, 211, 238, 0.07), transparent 60%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    var(--bg);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 100% 100%;
+  background-position: center top, center top, center bottom, center center, center center;
+}
+
+/* ---- Gradient text (Light vs Dark) ------------------------------------- */
+
+.gradient-heading {
+  background: linear-gradient(135deg, #0f172a 0%, #334155 45%, #0891b2 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .gradient-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #e4e4e7 40%, #22d3ee 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---- Card Top Glow Line ------------------------------------------------ */
+
+.card-glow-top {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-glow-top::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dark .card-glow-top::before {
+  opacity: 0.75;
+}
+
+/* ---- Glow card --------------------------------------------------------- */
+
+.glow-card {
+  position: relative;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.glow-card:hover {
+  box-shadow: 0 0 16px rgba(8, 145, 178, 0.15);
+  border-color: rgba(8, 145, 178, 0.3);
+}
+
+.dark .glow-card:hover {
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.25);
+  border-color: rgba(34, 211, 238, 0.4);
+}
+
+/* ---- Glass card (glassmorphism) ---------------------------------------- */
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
+}
+
+.dark .glass-card {
+  background: rgba(18, 18, 28, 0.78);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- Hero aura ---------------------------------------------------------- */
+
+.hero-aura {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  opacity: 0.25;
+}
+
+.dark .hero-aura {
+  opacity: 0.35;
+}
+
+/* ---- Floating atmospheric orbs (mahadi.net) ---------------------------- */
+
+@keyframes orb-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -40px) scale(1.05); }
+  66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.12;
+  z-index: 0;
+  pointer-events: none;
+  animation: orb-float 20s ease-in-out infinite;
+}
+
+.dark .orb {
+  opacity: 0.32;
+}
+
+.orb-1 {
+  width: 420px;
+  height: 420px;
+  background: var(--primary);
+  top: -100px;
+  left: -100px;
+  animation-delay: 0s;
+}
+
+.orb-2 {
+  width: 380px;
+  height: 380px;
+  background: #a78bfa;
+  bottom: -80px;
+  right: -80px;
+  animation-delay: -7s;
+}
+
+.orb-3 {
+  width: 260px;
+  height: 260px;
+  background: #f472b6;
+  top: 40%;
+  left: 60%;
+  opacity: 0.08;
+  animation-delay: -14s;
+}
+
+.dark .orb-3 {
+  opacity: 0.14;
+}
+
+/* ---- Flashcard surface & face transition ------------------------------- */
+
+/* Dotted "index card" paper texture behind the flashcard face. */
+.flashcard-surface {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--muted-fg) 16%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+}
+
+.dark .flashcard-surface {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--muted-fg) 22%, transparent) 1px,
+    transparent 1px
+  );
+}
+
+.flashcard-perspective {
+  perspective: 1200px;
+}
+
+@keyframes flashcard-face-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotateY(-12deg) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateY(0) scale(1);
+  }
+}
+
+/* Re-mounting on flip replays this, so the face arrives like a card turning. */
+.flashcard-face-in {
+  animation: flashcard-face-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: 50% 50%;
+}
+
+/* ---- Float-up entrance (staggered) ------------------------------------- */
+
+.float-up {
+  animation: float-up 0.6s ease-out both;
+}
+
+.float-up-1 { animation-delay: 0.05s; }
+.float-up-2 { animation-delay: 0.1s; }
+.float-up-3 { animation-delay: 0.15s; }
+.float-up-4 { animation-delay: 0.2s; }
+.float-up-5 { animation-delay: 0.25s; }
+.float-up-6 { animation-delay: 0.3s; }
+.float-up-7 { animation-delay: 0.35s; }
+.float-up-8 { animation-delay: 0.4s; }
+.float-up-9 { animation-delay: 0.45s; }
+
+/* ---- Progress bar shimmer ---------------------------------------------- */
+
+.progress-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-shimmer > div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(100% 0 0 / 25%) 50%,
+    transparent 100%
+  );
+  animation: shimmer 2.5s ease-in-out infinite;
+}
+
+/* ---- Terminal component styling ---------------------------------------- */
+
+/* Surfaces (backgrounds/borders) are owned by the --terminal-bg token and
+   --bg-subtle at the component, so no unlayered `background`/`border` lives
+   here: unlayered CSS would otherwise beat the Tailwind utilities. */
+.terminal-window {
+  border-radius: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  overflow: hidden;
+}
+
+.terminal-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  color: var(--muted-fg);
+}
+
+/* ---- Nav enhancements -------------------------------------------------- */
+
+.nav-glass {
+  /* Frosted glass: a moderately translucent base lets the blurred backdrop
+     show through, so the blur (not opacity) creates the effect. The blur value
+     lives in a custom property so both prefixed and standard properties emit. */
+  --nav-frost: blur(30px) saturate(1.8);
+  background: rgba(248, 250, 252, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: var(--nav-frost);
+  backdrop-filter: var(--nav-frost);
+}
+
+.dark .nav-glass {
+  background: rgba(5, 5, 10, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Without blur support a translucent bar shows content through sharply, so
+   fall back to an opaque panel instead of a see-through navbar. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-glass {
+    background: rgba(248, 250, 252, 0.96);
+  }
+
+  .dark .nav-glass {
+    background: rgba(5, 5, 10, 0.96);
+  }
+}
+
+.nav-gradient-line::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(from var(--primary) l c h / 50%) 50%,
+    transparent 100%
+  );
+}
+
+/* ---- Nav hide on scroll -------------------------------------------------
+   The header is fixed, so it can slide out of the reading path while a learner
+   scrolls down and come back on the first upward scroll. The client island
+   (src/components/nav-scroll-hide.tsx) only flips `data-nav-hidden`; the motion
+   stays here as a single compositor transform. Hiding is the slower, calmer
+   slide, revealing is quicker because the learner is asking for it. The extra
+   2px clears the bottom border and the ::after gradient hairline. */
+.nav-scroll-hide {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-scroll-hide[data-nav-hidden="true"] {
+  transition: transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(calc(-100% - 2px));
+}
+
+/* Reduced motion keeps a static bar: no slide, no animation. */
+@media (prefers-reduced-motion: reduce) {
+  .nav-scroll-hide,
+  .nav-scroll-hide[data-nav-hidden="true"] {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---- Logo hover glow --------------------------------------------------- */
+
+.logo-glow {
+  transition: filter 0.3s ease;
+}
+
+.logo-glow:hover {
+  filter: drop-shadow(0 0 8px oklch(from var(--primary) l c h / 50%));
+}
+
+/* ---- Footer enhancements ----------------------------------------------- */
+
+.footer-gradient-top {
+  position: relative;
+}
+
+.footer-gradient-top::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(from var(--primary) l c h / 40%) 50%,
+    transparent 100%
+  );
+}
+
+/* ---- Earned badge glow ------------------------------------------------- */
+
+.earned-badge-glow {
+  box-shadow: 0 0 10px oklch(from var(--good) l c h / 20%);
+  border-color: oklch(from var(--good) l c h / 30%);
+}
+
+/* ---- Slow spin (404 compass) ------------------------------------------- */
+
+.spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+/* =========================================================================
+   Tech-Savvy Animations v2 — premium, cohesive, site-wide
+   ========================================================================= */
+
+/* ---- Keyframes --------------------------------------------------------- */
+
+@keyframes slide-up {
+  0% {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse-ring-kf {
+  0% {
+    box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 40%);
+  }
+  70% {
+    box-shadow: 0 0 0 8px oklch(from var(--primary) l c h / 0%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 0%);
+  }
+}
+
+@keyframes border-rotate {
+  0% {
+    --border-angle: 0deg;
+  }
+  100% {
+    --border-angle: 360deg;
+  }
+}
+
+@keyframes heatmap-cell-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cursor-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes row-sweep-kf {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* ---- Slide-up entrance ------------------------------------------------- */
+
+.slide-up {
+  animation: slide-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slide-up-1 { animation-delay: 0.04s; }
+.slide-up-2 { animation-delay: 0.08s; }
+.slide-up-3 { animation-delay: 0.12s; }
+.slide-up-4 { animation-delay: 0.16s; }
+.slide-up-5 { animation-delay: 0.2s; }
+
+/* ---- Pop-in entrance (stats, badges, podium) --------------------------- */
+
+.pop-in {
+  animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ---- Pulse ring (CTA buttons) ------------------------------------------ */
+
+.pulse-ring {
+  animation: pulse-ring-kf 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ---- Hover lift (interactive cards) ------------------------------------ */
+
+.hover-lift {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 8px 25px -5px oklch(from var(--primary) l c h / 10%),
+    0 4px 10px -3px oklch(0% 0 0 / 8%);
+  border-color: oklch(from var(--primary) l c h / 35%);
+}
+
+/* ---- Row sweep highlight (table rows on hover) ------------------------- */
+
+.row-sweep {
+  background-size: 200% 100%;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(from var(--primary) l c h / 5%) 50%,
+    transparent 100%
+  );
+  background-position: -200% 0;
+  transition: background-color 0.2s ease;
+}
+
+.row-sweep:hover {
+  animation: row-sweep-kf 0.8s ease forwards;
+  background-color: oklch(from var(--primary) l c h / 3%);
+}
+
+/* ---- Stagger grid (auto nth-child delays) ------------------------------ */
+
+.stagger-grid > * {
+  animation: slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stagger-grid > *:nth-child(1)  { animation-delay: 0.03s; }
+.stagger-grid > *:nth-child(2)  { animation-delay: 0.06s; }
+.stagger-grid > *:nth-child(3)  { animation-delay: 0.09s; }
+.stagger-grid > *:nth-child(4)  { animation-delay: 0.12s; }
+.stagger-grid > *:nth-child(5)  { animation-delay: 0.15s; }
+.stagger-grid > *:nth-child(6)  { animation-delay: 0.18s; }
+.stagger-grid > *:nth-child(7)  { animation-delay: 0.21s; }
+.stagger-grid > *:nth-child(8)  { animation-delay: 0.24s; }
+.stagger-grid > *:nth-child(9)  { animation-delay: 0.27s; }
+.stagger-grid > *:nth-child(10) { animation-delay: 0.30s; }
+.stagger-grid > *:nth-child(11) { animation-delay: 0.33s; }
+.stagger-grid > *:nth-child(12) { animation-delay: 0.36s; }
+
+/* ---- Terminal typing cursor -------------------------------------------- */
+
+.terminal-cursor {
+  display: inline-block;
+  width: 0.45em;
+  height: 1.15em;
+  background: var(--primary);
+  vertical-align: middle;
+  animation: cursor-blink 0.9s step-end infinite;
+  border-radius: 1px;
+}
+
+/* ---- Heatmap cell pop -------------------------------------------------- */
+
+.heatmap-pop {
+  animation: heatmap-cell-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ---- Gradient border spin (hero, CTA) ---------------------------------- */
+
+@property --border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.gradient-border-spin {
+  position: relative;
+  border-color: transparent;
+}
+
+.gradient-border-spin::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--border-angle, 0deg),
+    oklch(from var(--primary) l c h / 15%),
+    oklch(from var(--primary) l c h / 50%),
+    oklch(from var(--primary) l c calc(h + 40) / 40%),
+    oklch(from var(--primary) l c h / 15%)
+  );
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  pointer-events: none;
+  z-index: 1;
+  animation: border-rotate 4s linear infinite;
+}
+
+/* ---- Dark-mode noise texture (lightweight rasterized pattern) ---------- */
+
+.dark .dot-grid-bg::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.02;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---- Quiz prompt code & whitespace visibility -------------------------- */
+
+.quiz-prompt pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  tab-size: 4;
+}
+
+.quiz-prompt code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  border-radius: 0.25rem;
+  padding: 0.15rem 0.35rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.quiz-prompt pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* ---- Smooth theme toggle transition ------------------------------------ */
+
+body {
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* ---- Badge micro-scale on hover ---------------------------------------- */
+
+[data-slot="badge"] {
+  transition: transform 0.2s ease;
+}
+
+[data-slot="badge"]:hover {
+  transform: scale(1.06);
+}
+
+/* -------------------------------------------------------------------------
+   CodeMirror theme ("PyLabs") -- OUTSIDE any @layer on purpose.
+
+   CodeMirror's own stylesheet is injected from a CDN at runtime, after this
+   file, and is unlayered. Unlayered CSS always beats layered CSS regardless
+   of specificity, so any editor styling placed inside @layer (as it once was)
+   silently loses: the editor stayed light in dark mode. Living unlayered and
+   scoped under .cm-s-PyLabs (the `theme` passed to CodeMirror in code.tsx and
+   playground-client.tsx) wins.
+
+   Token colours are copied verbatim from Python's official documentation:
+     light  https://docs.python.org/3/_static/pygments.css
+     dark   https://docs.python.org/3/_static/pygments_dark.css
+   The font stack is the docs' own from pydoctheme.css: Menlo, Consolas,
+   Monaco, Liberation Mono, Lucida Console, monospace.
+   ------------------------------------------------------------------------- */
+.cm-s-PyLabs.CodeMirror {
+  height: auto !important;
+  min-height: 3.5rem;
+  color: #1a1a1a;
+  background-color: #f8f8f8;
+  font-family: Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0;
+}
+/* In the playground the editor is a full pane rather than a snippet, so it
+   fills the available height: clicking anywhere below the last line still
+   lands in the editor, the way a desktop compiler behaves, and the editor
+   owns its own scrollbar instead of the wrapper owning one. Lesson snippets
+   grow with their content up to a bounded, virtualized editing viewport. */
+.cm-bounded > .cm-s-PyLabs.CodeMirror {
+  height: clamp(3.5rem, var(--snippet-editor-height, 3.5rem), 28rem) !important;
+}
+.cm-fill > .cm-s-PyLabs.CodeMirror {
+  height: 100% !important;
+  min-height: 100%;
+  font-size: var(--editor-font-size, 0.875rem);
+  line-height: 1.6;
+  border-radius: 0;
+}
+.cm-s-PyLabs .CodeMirror-gutters {
+  background-color: #f0f0f0;
+  border-right: 1px solid var(--border);
+}
+.cm-s-PyLabs .CodeMirror-linenumber {
+  color: #475569;
+}
+.cm-s-PyLabs .CodeMirror-cursor {
+  border-left-color: #1a1a1a;
+}
+.cm-s-PyLabs .CodeMirror-selected,
+.cm-s-PyLabs .CodeMirror-focused .CodeMirror-selected {
+  background: #fdfdc0 !important;
+}
+.cm-s-PyLabs .CodeMirror-activeline-background {
+  background: rgb(0 0 0 / 4%);
+}
+.cm-s-PyLabs .CodeMirror-matchingbracket {
+  color: #007800 !important;
+  outline: 1px solid #666666;
+}
+
+/* Light token palette — pygments.css on docs.python.org */
+.cm-s-PyLabs .cm-comment {
+  color: #2e6161;
+  font-style: italic;
+}
+.cm-s-PyLabs .cm-keyword {
+  color: #007800;
+  font-weight: bold;
+}
+/* True/False/None are keyword constants (.kc) — cm-atom in CodeMirror 5 */
+.cm-s-PyLabs .cm-atom {
+  color: #007800;
+  font-weight: bold;
+}
+.cm-s-PyLabs .cm-number {
+  color: #666666;
+}
+.cm-s-PyLabs .cm-string,
+.cm-s-PyLabs .cm-string-2 {
+  color: #ba2121;
+}
+.cm-s-PyLabs .cm-operator {
+  color: #666666;
+}
+/* Function definition names — pygments .nf */
+.cm-s-PyLabs .cm-def {
+  color: #0000ff;
+}
+/* Stored variables — pygments .nv */
+.cm-s-PyLabs .cm-variable-2 {
+  color: #19177c;
+}
+/* Built-in names like print and len — pygments .nb */
+.cm-s-PyLabs .cm-builtin {
+  color: #007800;
+}
+/* Decorators — pygments .nd */
+.cm-s-PyLabs .cm-meta {
+  color: #aa22ff;
+}
+.cm-s-PyLabs .cm-qualifier {
+  color: #555555;
+}
+.cm-s-PyLabs .cm-tag {
+  color: #007800;
+  font-weight: bold;
+}
+.cm-s-PyLabs .cm-error-line {
+  background: color-mix(in oklab, var(--bad) 16%, transparent);
+}
+
+/* Dark mode: the official dark Pygments palette (Monokai-based), same hooks. */
+.dark .cm-s-PyLabs.CodeMirror {
+  color: #f8f8f2;
+  background-color: #272822;
+}
+.dark .cm-s-PyLabs .CodeMirror-gutters {
+  background-color: #1f1e1b;
+  border-right: 1px solid #3b3a33;
+}
+.dark .cm-s-PyLabs .CodeMirror-linenumber {
+  color: #a8a28e;
+}
+.dark .cm-s-PyLabs .CodeMirror-cursor {
+  border-left-color: #f8f8f2;
+}
+.dark .cm-s-PyLabs .CodeMirror-selected,
+.dark .cm-s-PyLabs .CodeMirror-focused .CodeMirror-selected {
+  background: #49483e !important;
+}
+.dark .cm-s-PyLabs .CodeMirror-activeline-background {
+  background: rgb(255 255 255 / 6%);
+}
+.dark .cm-s-PyLabs .CodeMirror-matchingbracket {
+  color: #66d9ef !important;
+  outline: 1px solid #959077;
+}
+.dark .cm-s-PyLabs .cm-comment {
+  color: #c0bda8;
+  font-style: italic;
+}
+.dark .cm-s-PyLabs .cm-keyword {
+  color: #66d9ef;
+  font-weight: normal;
+}
+.dark .cm-s-PyLabs .cm-atom {
+  color: #66d9ef;
+  font-weight: normal;
+}
+.dark .cm-s-PyLabs .cm-number {
+  color: #b794ff;
+}
+.dark .cm-s-PyLabs .cm-string,
+.dark .cm-s-PyLabs .cm-string-2 {
+  color: #e6db74;
+}
+.dark .cm-s-PyLabs .cm-operator {
+  color: #ff4689;
+}
+.dark .cm-s-PyLabs .cm-def {
+  color: #a6e22e;
+}
+.dark .cm-s-PyLabs .cm-variable-2 {
+  color: #f8f8f2;
+}
+.dark .cm-s-PyLabs .cm-builtin {
+  color: #a6e22e;
+}
+.dark .cm-s-PyLabs .cm-meta {
+  color: #a6e22e;
+}
+.dark .cm-s-PyLabs .cm-qualifier {
+  color: #959077;
+}
+.dark .cm-s-PyLabs .cm-tag {
+  color: #ff4689;
+}
+.dark .cm-s-PyLabs .cm-error-line {
+  background: color-mix(in oklab, var(--bad) 24%, transparent);
+}
+
+/* Playground split: the editor pane's width is a draggable percentage,
+   passed down as --pane from the client component. lg+ is side-by-side. */
+@media (min-width: 64rem) {
+  .playground-editor-pane {
+    flex-basis: var(--pane, 63%);
+    flex-grow: 0;
+    flex-shrink: 0;
+  }
+}
+
+/* Below lg the panes stack, so the editor takes a share of the column's
+   height rather than of its width. It needs an explicit share: CodeMirror is
+   absolutely positioned inside the pane, so the pane has no intrinsic height
+   of its own and would otherwise collapse to just its main.py header. */
+@media (max-width: 63.999rem) {
+  .playground-editor-pane {
+    flex: 1 1 0;
+    min-height: 11rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .terminal-cursor {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* The certificate is designed as a single document, not as an app screen. */
+@media print {
+  body > a,
+  body > header,
+  body > footer,
+  .certificate-page > :not(.certificate) {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: var(--card) !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .certificate {
+    min-height: 100vh;
+    border-color: var(--primary) !important;
+    box-shadow: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* ---- Centered layout for sparse/focused pages (sign-in, sign-up, forgot, errors, not-found, verify) ---- */
+main:has(.page-center) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-top: 1rem;
+  padding-bottom: 1.5rem;
+}
+
+.page-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  min-height: 100%;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.page-center > * {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+/* ---- Admin Dashboard Layout Expansion ----------------------------------- */
+main:has(.admin-dashboard-shell) {
+  max-width: 100%;
+  width: 100%;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  main:has(.admin-dashboard-shell) {
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 1rem;
+    padding-right: 2rem;
+    padding-top: 1.25rem;
+    padding-bottom: 3rem;
+  }
+
+  /* Real CMS Dashboard: public consumer footer is hidden on admin */
+  body:has(.admin-dashboard-shell) > footer {
+    display: none;
+  }
+
+  /* The site navbar stays pinned full-width so collapsing or expanding the
+     admin sidebar never moves it. The sidebar sits below it instead. */
+  body:has(.admin-dashboard-shell) > header {
+    padding-left: 0;
+  }
+}
+
+/* Ensure admin sidebar never renders horizontal scrollbar in any browser/zoom */
+.admin-dashboard-sidebar,
+.admin-dashboard-sidebar nav {
+  overflow-x: hidden !important;
+  scrollbar-width: thin;
+}
+
+/* ---- Touch targets -------------------------------------------------------
+   Coarse pointers (phones/tablets) need roughly 44px hit areas. Icon-only
+   controls built on the shared kit expand to that minimum without enlarging
+   the visible glyph, so header and table rows keep their density. */
+@media (pointer: coarse) {
+  [data-slot="button"][data-size^="icon"] {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+/*
+ * Focus is always visible. Unlayered, so it outranks utilities such as
+ * outline-none/outline-hidden that components use to swap the outline for a
+ * faint 15-40% ring. Menu items and the code editor draw it inside, so a
+ * rounded, clipped parent cannot hide it (the editor's real input is an
+ * off-screen textarea, so its outline goes on the editor frame).
+ */
+:where(a[href], button, summary, select, textarea, input:not([type="hidden"]), [role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+:where([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):focus-visible,
+.CodeMirror.CodeMirror-focused {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* PyLabs restyle: one reading system, existing cyan identity. */
+@font-face {
+  font-family: Figtree;
+  src: url('/fonts/figtree-400.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Figtree;
+  src: url('/fonts/figtree-500.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gabarito;
+  src: url('/fonts/gabarito-500.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+:root {
+  --shadow-card: 0 1px 0 rgb(15 23 42 / 3%);
+  --border: #d5dfe4;
+  --muted-fg: #485c69;
+  --font-display: Gabarito, sans-serif;
+  --font-text: Figtree, sans-serif;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.98;
+}
+.dark {
+  --bg: #0a1014;
+  --bg-subtle: #182229;
+  --card: #111b21;
+  --border: #2c3b44;
+  --fg: #f1f5f7;
+  --muted-fg: #b2c0c8;
+  --input-bg: #10191f;
+  --panel-bg: #111b21;
+  --terminal-bg: #0d151a;
+  --code-bg: #152127;
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 15%);
+}
+@theme inline {
+  --font-sans: Figtree, ui-sans-serif, sans-serif;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; }
+.gradient-heading, .dark .gradient-heading {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--fg);
+}
+[data-slot='button'] { font-weight: 500; box-shadow: none; }
+[data-slot='button'][data-variant='outline'] {
+  background: var(--card);
+  color: var(--fg);
+  border-color: var(--border);
+}
+[data-slot='button'][data-variant='outline']:hover { border-color: var(--primary); background: var(--accent); }
+.pulse-ring { animation: none; }
+.home-page { --home-gap: 72px; }
+.home-page > :not(:last-child) { margin-bottom: var(--home-gap); }
+.home-hero { background: var(--card); border: 1px solid var(--border); }
+.home-hero-inner { border: 0; padding: clamp(24px, 4.5vw, 64px); }
+.home-hero-inner > .grid { min-height: 470px; gap: 48px; align-items: center; }
+.home-heading {
+  margin-block: 24px;
+  font-size: clamp(40px, 4.8vw, 68px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+.home-hero p { max-width: 44ch; line-height: 1.65; font-size: 18px; color: var(--fg); }
+.home-course-facts {
+  display: flex;
+  gap: 40px;
+  padding: 24px clamp(24px, 4.5vw, 64px);
+  border-top: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--muted-fg);
+  font-size: 15px;
+}
+.home-course-facts strong { color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.home-page h2 { font-size: clamp(26px, 2.8vw, 38px); line-height: 1.15; letter-spacing: -0.025em; }
+.home-page h3 { font-size: 21px; line-height: 1.25; }
+.home-page p { font-size: 16px; line-height: 1.65; }
+.home-page section.grid h2 { font-size: 21px; line-height: 1.3; }
+.home-page section.grid { gap: 24px; }
+.home-page [data-slot='card'] { border-radius: 12px; padding: 28px; box-shadow: none; }
+.home-page .card-glow-top::before,
+.home-page .gradient-border-spin::before { content: none; }
+.home-page .glow-card:hover { box-shadow: none; }
+.home-page .hover-lift:not(a *):hover { transform: none; }
+.home-page a:hover [data-slot='card'] { transform: translateY(-2px); border-color: var(--primary); }
+.home-page .stagger-grid > * { animation: none; }
+.home-page .slide-up { animation: none; }
+.home-page .hero .slide-up { animation: slide-up 550ms cubic-bezier(.2,.8,.2,1) both; }
+.home-page .hero .slide-up-2 { animation-delay: 60ms; }
+.home-page .hero .slide-up-3 { animation-delay: 120ms; }
+.home-page .hero .slide-up-4 { animation-delay: 180ms; }
+.home-page #why-sign-up {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px;
+}
+.home-page > section:last-child { background: var(--card); border: 1px solid var(--border); padding: 32px; }
+.home-page ol { gap: 24px; margin-top: 32px; }
+.home-page ol [role='progressbar'] { height: 4px; }
+.home-page ol [data-slot='badge'] { background: none; border: 0; padding-left: 0; box-shadow: none; font-size: 13px; }
+.home-page ol p { margin-top: 12px; }
+.app-frame { isolation: isolate; }
+.terminal-window { border: 1px solid var(--border); background: var(--terminal-bg); border-radius: 12px; overflow: hidden; min-width: 0; width: 100%; }
+.terminal-titlebar { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 20px; border-bottom: 1px solid var(--border); background: var(--bg-subtle); font-size: 13px; }
+.terminal-file { color: var(--fg); font-weight: 500; }
+.terminal-runtime { color: var(--muted-fg); }
+.terminal-editor { display: flex; gap: 16px; padding: 28px 20px; min-height: 230px; font-size: 13px; line-height: 1.9; }
+.terminal-editor pre { margin: 0; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal-line-numbers { color: var(--muted-fg); text-align: right; font-family: var(--font-mono); user-select: none; }
+.terminal-comment { color: var(--muted-fg); }
+.terminal-keyword { color: var(--primary); }
+.terminal-string { color: var(--good); }
+.terminal-output { border-top: 1px solid var(--border); padding: 20px; }
+.terminal-output-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted-fg); margin-bottom: 12px; }
+.terminal-output pre { font-size: 15px; color: var(--fg); margin: 0; }
+/* Menu semantics and closing behavior remain owned by MobileMenu. */
+[data-testid='button-menu'] { width: 44px; height: 44px; }
+[data-testid='menu-panel'] { background: var(--card); }
+[data-testid='menu-panel'] a { min-height: 44px; font-size: 16px; }
+[data-testid='menu-panel'] input { min-height: 48px; font-size: 16px; }
+@media (max-width: 1023px) {
+  .home-hero-inner > .grid { gap: 32px; min-height: auto; }
+  .home-terminal { max-width: 100%; }
+  .home-page section.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .home-page { --home-gap: 48px; }
+  .home-heading { font-size: 42px; margin-block: 20px; }
+  .home-hero-inner { padding: 24px; }
+  .home-hero p { font-size: 16px; }
+  .home-hero [data-slot='button'] { width: 100%; min-height: 48px; }
+  .home-course-facts { padding: 20px 24px; gap: 16px; justify-content: space-between; font-size: 13px; }
+  .home-course-facts span { display: flex; flex-direction: column; }
+  .home-course-facts strong { font-size: 21px; }
+  .home-page section.grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .home-page [data-slot='card'] { padding: 24px; }
+  .home-page #why-sign-up { padding: 24px; }
+  .home-page ol { gap: 16px; }
+  .home-page > section:last-child { padding: 24px; }
+  .home-page > section:last-child > div:last-child { width: 100%; }
+  .home-page > section:last-child [data-slot='button'] { width: 100%; }
+  .terminal-editor { font-size: 13px; gap: 10px; padding: 24px 14px; min-height: 200px; }
+  [data-testid='menu-panel'] { position: fixed; inset: 64px 0 0; width: 100%; max-height: none; margin: 0; border-radius: 0; padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-page .hero .slide-up { animation: none; }
+  .home-page a:hover [data-slot='card'] { transform: none; }
+}

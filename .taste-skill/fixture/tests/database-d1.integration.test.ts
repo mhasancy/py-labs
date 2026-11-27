@@ -1,0 +1,164 @@
+/** Executes real SQL through a Worker and native D1 in Wrangler's locked workerd. */
+import { createRequire } from "node:module";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+
+vi.mock("server-only", () => ({}));
+
+type SqlStatement = { sql: string; params?: (string|number|null)[] };
+type D1Result<T=Record<string,unknown>> = { success:boolean;results:T[];meta:{changes:number;rows_read:number;rows_written:number} };
+type Runtime = { dispatchFetch(url:string,init?:RequestInit):Promise<Response>;dispose():Promise<void> };
+const require=createRequire(import.meta.url);
+const fromWrangler=createRequire(require.resolve("wrangler/package.json"));
+const { Miniflare,convertV4MiniflareOptions }=fromWrangler("miniflare") as {
+ Miniflare:new(options:unknown)=>Runtime;convertV4MiniflareOptions:(options:Record<string,unknown>)=>unknown;
+};
+const { unstable_splitSqlQuery:splitSql }=fromWrangler("wrangler") as {unstable_splitSqlQuery:(sql:string)=>string[]};
+let runtime:Runtime;
+
+async function batch(statements:SqlStatement[]):Promise<D1Result[]> {
+ const response=await runtime.dispatchFetch("http://localhost/test",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(statements)});
+ if(!response.ok) throw new Error(await response.text());
+ return await response.json() as D1Result[];
+}
+async function query<T=Record<string,unknown>>(sql:string,...params:(string|number|null)[]):Promise<T[]> {
+ return (await batch([{sql,params}]))[0].results as T[];
+}
+function applicationBinding(observe?: (sql:string,result:D1Result)=>void):import("@/db/client").D1Binding {
+ type NativeStatement={sql:string;params:(string|number|null)[];bind:(...params:(string|number|null)[])=>NativeStatement;all:()=>Promise<D1Result>;run:()=>Promise<D1Result>};
+ const binding={
+  prepare(sql:string):NativeStatement {
+   return {sql,params:[],bind(...params){this.params=params;return this;},
+    async all(){const result=(await batch([{sql:this.sql,params:this.params}]))[0];observe?.(this.sql,result);return result;},
+    async run(){return await this.all();}};
+  },
+  async batch(statements:NativeStatement[]){return await batch(statements.map(({sql,params})=>({sql,params})));},
+ };
+ // Only transport is bridged; every application SQL statement executes in workerd D1.
+ return binding as unknown as import("@/db/client").D1Binding;
+}
+
+beforeAll(async()=>{
+ runtime=new Miniflare(convertV4MiniflareOptions({
+  modules:true,compatibilityDate:"2026-09-02",d1Databases:["DB"],cf:false,unsafeRegisterWorker:false,
+  script:`export default {async fetch(request,env){try {const statements=await request.json();return Response.json(await env.DB.batch(statements.map(({sql,params=[]})=>env.DB.prepare(sql).bind(...params))));}catch(error){return new Response(String(error),{status:500});}}}`,
+ }));
+ for(const name of readdirSync("migrations").filter(name=>/^\d+_.+\.sql$/.test(name)).sort()) {
+  const statements=splitSql(readFileSync(join("migrations",name),"utf8"));
+  await batch(statements.map(sql=>({sql})));
+ }
+ await query("INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(1,'d1@example.invalid','d1user','D1 Learner','',0)");
+},90000);
+afterAll(async()=>{await runtime?.dispose();},30000);
+
+describe("native D1 integration",()=>{
+ it("applies every migration including SQL triggers and generated XP columns",async()=>{
+  expect(await query("SELECT xp,eligible FROM user_learning_stats WHERE user_id=1")).toEqual([{xp:0,eligible:1}]);
+  expect((await query<{name:string}>("SELECT name FROM sqlite_master WHERE type='table'")).map(row=>row.name)).toContain("storage_reservations");
+ });
+ it("rolls back native D1 batches and aggregate side effects on an FK failure",async()=>{
+  await expect(batch([{sql:"UPDATE users SET name='wrong' WHERE id=1"},{sql:"INSERT INTO notes(user_id,lesson_id,body,updated_at) VALUES(999,'missing','',0)"}])).rejects.toThrow();
+  expect(await query("SELECT name FROM users WHERE id=1")).toEqual([{name:"D1 Learner"}]);
+  expect(await query("SELECT name FROM user_learning_stats WHERE user_id=1")).toEqual([{name:"D1 Learner"}]);
+ });
+ it("has one winner for simultaneous lesson-completion CAS requests",async()=>{
+  const results=await Promise.all(Array.from({length:16},async()=>await query("INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at) VALUES(1,'what-is-python','basics',1,0,0) ON CONFLICT(user_id,lesson_id) DO UPDATE SET completed=1 WHERE lesson_progress.completed=0 RETURNING id")));
+  expect(results.filter(rows=>rows.length===1)).toHaveLength(1);
+  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=1")).toEqual([{xp:10}]);
+ });
+ it("counts only immutable verified assessments and rejects issuance replay",async()=>{
+  await query("INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at) VALUES(1,'final','forged',9999,1,0,'[]',0)");
+  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=1")).toEqual([{xp:10}]);
+  await query("INSERT INTO issued_assessment_attempts(id,user_id,scope,target_id,curriculum_revision,questions_json,created_at,expires_at) VALUES('issued-d1',1,'final','all','test-revision','[\"question-one\"]',0,9999999999999)");
+  const result=await query("INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at,verified,issued_attempt_id) VALUES(1,'final','all',1,1,1,'[]',1000,1,'issued-d1') RETURNING id");
+  expect(result).toHaveLength(1);
+  expect(await query("SELECT xp,quiz_points,perfect_quizzes FROM user_learning_stats WHERE user_id=1")).toEqual([{xp:10,quiz_points:1,perfect_quizzes:1}]);
+  await expect(query("INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at,verified,issued_attempt_id) VALUES(1,'final','all',1,1,1,'[]',1000,1,'issued-d1')")).rejects.toThrow();
+  await expect(query("UPDATE quiz_attempts SET score=0 WHERE issued_attempt_id='issued-d1'")).rejects.toThrow();
+ });
+ it("uses the indexed summary for a bounded leaderboard read",async()=>{
+  const plan=await query<{detail:string}>("EXPLAIN QUERY PLAN SELECT user_id FROM user_learning_stats WHERE eligible=1 AND xp>0 ORDER BY xp DESC,lessons_completed DESC,name COLLATE NOCASE,user_id LIMIT 50");
+  expect(plan.some(row=>row.detail.includes("learning_rank"))).toBe(true);
+  expect(plan.some(row=>row.detail.includes("TEMP B-TREE"))).toBe(false);
+ });
+ it("reserves, completes and erases storage with durable cleanup and retained-byte accounting",async()=>{
+  const stamp=Date.now();
+  await query("INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(2,'storage@example.invalid','storeuser','Storage','',?)",stamp);
+  await query("INSERT INTO storage_reservations(reservation_id,user_id,object_key,size_bytes,name,mime_type,kind,created_at,expires_at) VALUES('reservation-d1',2,'d1-object',32,'test.py','text/x-python','code',?,?)",stamp,stamp+300000);
+  expect(await query("SELECT retained_bytes FROM storage_accounts WHERE scope='global'")).toEqual([{retained_bytes:32}]);
+  expect(await query("UPDATE storage_reservations SET status='complete' WHERE reservation_id='reservation-d1' AND status='reserved' RETURNING reservation_id")).toEqual([{reservation_id:"reservation-d1"}]);
+  expect(await query("SELECT storage_key FROM files WHERE user_id=2")).toEqual([{storage_key:"d1-object"}]);
+  await query("DELETE FROM users WHERE id=2");
+  expect(await query("SELECT COUNT(*) count FROM files WHERE user_id=2")).toEqual([{count:0}]);
+  expect(await query("SELECT retained_bytes FROM storage_accounts WHERE scope='global'")).toEqual([{retained_bytes:32}]);
+  expect(await query("SELECT reconciled FROM orphan_cleanup_queue WHERE object_key='d1-object'")).toEqual([{reconciled:0}]);
+  expect(await query("SELECT user_id,operation_class FROM storage_usage_ledger WHERE object_key='d1-object' ORDER BY id")).toEqual([{user_id:null,operation_class:"A"},{user_id:null,operation_class:"FREE"}]);
+ });
+ it("maintains new practice/day summaries without trusting legacy scores", async()=>{
+  await query("INSERT INTO exercise_attempts(user_id,lesson_id,passed,practice_completed,created_at) VALUES(1,'what-is-python',0,1,1788782400000)");
+  await query("INSERT INTO exercise_attempts(user_id,lesson_id,passed,practice_completed,created_at) VALUES(1,'what-is-python',0,1,1788782400000)");
+  expect(await query("SELECT completed_exercises,total_xp FROM user_learning_totals WHERE user_id=1")).toEqual([{completed_exercises:1,total_xp:10}]);
+  expect(await query("SELECT attempts,completions FROM learning_exercise_summary WHERE user_id=1")).toEqual([{attempts:2,completions:2}]);
+  expect(await query("SELECT attempts FROM learning_target_analytics WHERE kind='quiz'")).toEqual([{attempts:1}]);
+  const plan=await query<{detail:string}>("EXPLAIN QUERY PLAN SELECT * FROM user_daily_activity WHERE user_id=1 AND day>='2026-08-01' ORDER BY day");
+  expect(plan.some(row=>row.detail.includes("INDEX"))).toBe(true);
+  expect(plan.some(row=>row.detail.includes("TEMP B-TREE"))).toBe(false);
+ });
+ it("grants a single native D1 summary lease under concurrent scheduler calls", async()=>{
+  const results=await Promise.all(Array.from({length:16},(_,index)=>query("INSERT INTO summary_job_leases(name,holder,expires_at) VALUES('concurrent',?,2000) ON CONFLICT(name) DO UPDATE SET holder=excluded.holder,expires_at=excluded.expires_at WHERE summary_job_leases.expires_at<=1000 RETURNING holder",String(index))));
+  expect(results.filter(rows=>rows.length===1)).toHaveLength(1);
+ });
+
+ it("runs the actual summary jobs over native D1 batches", async()=>{
+  const {runWithDatabaseBinding}=await import("@/db/client");
+  const jobs=await import("@/jobs/update-summaries");
+  await runWithDatabaseBinding(applicationBinding(),async()=>{
+   expect(await jobs.computeDailyStats("2026-09-07")).toEqual({status:"complete",rows:1});
+   expect(await jobs.rebuildLeaderboardCache()).toEqual({status:"complete",rows:1});
+  });
+  expect(await query("SELECT active_users,exercises FROM daily_activity_stats WHERE date='2026-09-07'")).toEqual([{active_users:1,exercises:2}]);
+  expect(await query("SELECT rank,user_id,total_xp FROM leaderboard_cache")).toEqual([{rank:1,user_id:1,total_xp:10}]);
+ });
+
+ it("records the actual application's per-attempt awards atomically on native D1",async()=>{
+  const {runWithDatabaseBinding}=await import("@/db/client");
+  const {createQuizAttempt,finalizeQuizAttempt}=await import("@/lib/assessment");
+  const {LESSONS}=await import("@/content");
+  const {optionId}=await import("@/lib/assessment-contract");
+  await query("INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(201,'awards@example.invalid','awards','Award Learner','',0)");
+  const inserts:{rowsRead:number;changes:number}[]=[];
+  const binding=applicationBinding((sql,result)=>{
+   if(sql.startsWith("INSERT INTO quiz_attempts"))inserts.push({rowsRead:result.meta.rows_read,changes:result.meta.changes});
+  });
+  const lesson=LESSONS[0];
+  const answers=(count:number)=>lesson.quiz.map((q,i)=>({questionId:q.id,chosenOptionId:optionId(q.id,i<count?q.answer:(q.answer+1)%q.options.length)}));
+  await runWithDatabaseBinding(binding,async()=>{
+   const initial=await createQuizAttempt(201,"lesson",lesson.id);
+   const first=await finalizeQuizAttempt(201,{attemptId:initial.attemptId,selections:answers(lesson.quiz.length)});
+   // First completed attempt: perfect score → 2 per correct + 10 perfect bonus.
+   expect(first.xpEarned).toBe(lesson.quiz.length*2+10);
+   const issued=await Promise.all(Array.from({length:6},()=>createQuizAttempt(201,"lesson",lesson.id)));
+   const results=await Promise.all(issued.map(a=>finalizeQuizAttempt(201,{attemptId:a.attemptId,selections:answers(2)})));
+   // Later attempts earn nothing, even when they would improve the score.
+   expect(results.every(r=>r.xpEarned===0)).toBe(true);
+   expect(await finalizeQuizAttempt(201,{attemptId:initial.attemptId,selections:[]})).toEqual(first);
+   const replayed=await Promise.all(Array.from({length:6},()=>finalizeQuizAttempt(201,{attemptId:issued[0].attemptId,selections:[]})));
+   expect(replayed.every(r=>r.xpEarned===results[0].xpEarned)).toBe(true);
+  });
+  expect(inserts).toHaveLength(7); // Replays never write or grant again.
+  // Native D1 includes trigger mutations in meta.changes; count committed
+  // attempt rows separately instead of mistaking that metadata for insert count.
+  expect(inserts.every(r=>r.changes>0&&r.rowsRead>0),JSON.stringify(inserts)).toBe(true);
+  expect(await query("SELECT COUNT(*) AS attempts FROM quiz_attempts WHERE user_id=201")).toEqual([{attempts:7}]);
+  expect(await query("SELECT SUM(xp_earned) AS awarded FROM quiz_attempts WHERE user_id=201")).toEqual([{awarded:lesson.quiz.length*2+10}]);
+  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=201")).toEqual([{xp:lesson.quiz.length*2+10}]);
+  await expect(query("UPDATE quiz_attempts SET xp_earned=999 WHERE user_id=201")).rejects.toThrow("immutable");
+  const plan=await query<{detail:string}>(`EXPLAIN QUERY PLAN SELECT a.id,b.best_score,b.perfect FROM issued_assessment_attempts a
+   LEFT JOIN learning_quiz_best b ON b.user_id=a.user_id AND b.scope=a.scope AND b.target_id=a.target_id
+   WHERE a.id=? AND a.user_id=? AND a.finalized_at IS NULL AND a.expires_at>?`,"bounded-award",201,Date.now());
+  expect(plan.some(row=>row.detail.includes("sqlite_autoindex_learning_quiz_best_1"))).toBe(true);
+  expect(plan.some(row=>row.detail.includes("SCAN"))).toBe(false);
+ },30000);
+
+});

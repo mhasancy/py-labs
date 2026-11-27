@@ -1,0 +1,158 @@
+{
+  "source": "Playwright final console report; top-level start/duration/counts verified from the raw JSON before the next Playwright suite reset test-results.",
+  "runStartedAt": "2026-09-07T20:25:44.450Z",
+  "durationMs": 51742,
+  "status": "passed",
+  "counts": {
+    "passed": 10,
+    "skipped": 0,
+    "failed": 0,
+    "flaky": 0
+  },
+  "environment": "Isolated synthetic production Next.js server; Chromium151 desktop and Pixel7 mobile viewport emulation. No physical mobile device or assistive technology was used.",
+  "runtimeErrorGate": true,
+  "axeRuleExclusions": [],
+  "tests": [
+    {
+      "title": "dashboard has no automated WCAG2.1AA violations in light theme",
+      "project": "desktop",
+      "status": "passed",
+      "durationDisplay": "5.6s",
+      "uncaughtBrowserErrors": 0,
+      "axe": {
+        "version": "4.13.0",
+        "tags": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa"
+        ],
+        "violations": 0,
+        "nodeCounts": "Not retained in this concise console-derived record; do not infer complete manual compliance."
+      }
+    },
+    {
+      "title": "dashboard has no automated WCAG2.1AA violations in dark theme",
+      "project": "desktop",
+      "status": "passed",
+      "durationDisplay": "4.0s",
+      "uncaughtBrowserErrors": 0,
+      "axe": {
+        "version": "4.13.0",
+        "tags": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa"
+        ],
+        "violations": 0,
+        "nodeCounts": "Not retained in this concise console-derived record; do not infer complete manual compliance."
+      }
+    },
+    {
+      "title": "playground is labelled, announces state and exposes all image alternatives",
+      "project": "desktop",
+      "status": "passed",
+      "durationDisplay": "1.5s",
+      "uncaughtBrowserErrors": 0,
+      "axe": {
+        "version": "4.13.0",
+        "tags": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa"
+        ],
+        "violations": 0,
+        "nodeCounts": "Not retained in this concise console-derived record; do not infer complete manual compliance."
+      }
+    },
+    {
+      "title": "keyboard skip links move focus to content and responsive navigation",
+      "project": "desktop",
+      "status": "passed",
+      "durationDisplay": "687ms",
+      "uncaughtBrowserErrors": 0
+    },
+    {
+      "title": "splitter keyboard bounds and editor escape preserve focus access",
+      "project": "desktop",
+      "status": "passed",
+      "durationDisplay": "826ms",
+      "uncaughtBrowserErrors": 0
+    },
+    {
+      "title": "dashboard has no automated WCAG2.1AA violations in light theme",
+      "project": "mobile",
+      "status": "passed",
+      "durationDisplay": "3.3s",
+      "uncaughtBrowserErrors": 0,
+      "axe": {
+        "version": "4.13.0",
+        "tags": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa"
+        ],
+        "violations": 0,
+        "nodeCounts": "Not retained in this concise console-derived record; do not infer complete manual compliance."
+      }
+    },
+    {
+      "title": "dashboard has no automated WCAG2.1AA violations in dark theme",
+      "project": "mobile",
+      "status": "passed",
+      "durationDisplay": "3.7s",
+      "uncaughtBrowserErrors": 0,
+      "axe": {
+        "version": "4.13.0",
+        "tags": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa"
+        ],
+        "violations": 0,
+        "nodeCounts": "Not retained in this concise console-derived record; do not infer complete manual compliance."
+      }
+    },
+    {
+      "title": "playground is labelled, announces state and exposes all image alternatives",
+      "project": "mobile",
+      "status": "passed",
+      "durationDisplay": "1.7s",
+      "uncaughtBrowserErrors": 0,
+      "axe": {
+        "version": "4.13.0",
+        "tags": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa"
+        ],
+        "violations": 0,
+        "nodeCounts": "Not retained in this concise console-derived record; do not infer complete manual compliance."
+      }
+    },
+    {
+      "title": "keyboard skip links move focus to content and responsive navigation",
+      "project": "mobile",
+      "status": "passed",
+      "durationDisplay": "852ms",
+      "uncaughtBrowserErrors": 0
+    },
+    {
+      "title": "splitter keyboard bounds and editor escape preserve focus access",
+      "project": "mobile",
+      "status": "passed",
+      "durationDisplay": "905ms",
+      "uncaughtBrowserErrors": 0
+    }
+  ],
+  "limits": [
+    "Six automated WCAG2.1A/AA scans plus four keyboard journeys; each axe scan asserts zero violations.",
+    "Axe incomplete/manual-review items were not retained in the console report. Zero automated violations is not a WCAG conformance certificate.",
+    "NVDA/VoiceOver, physical mobile, forced colors, zoom/reflow and certificate PDF checks remain operational acceptance work."
+  ]
+}

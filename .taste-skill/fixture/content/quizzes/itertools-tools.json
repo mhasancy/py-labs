@@ -1,0 +1,215 @@
+{
+  "lessonId": "itertools-tools",
+  "questions": [
+    {
+      "q": "What does itertools.chain(*iterables) do?",
+      "options": [
+        "Treats multiple iterables as a single continuous sequence",
+        "Encrypts strings together",
+        "Sorts sequences",
+        "Calculates hashes"
+      ],
+      "answer": 0,
+      "explain": "itertools.chain('ABC', 'DEF') iterates over A, B, C, D, E, F sequentially.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "itertools-tools-q1"
+    },
+    {
+      "q": "What does this print?<pre>import itertools\nres = list(itertools.chain([1, 2], [3, 4]))\nprint(res)</pre>",
+      "options": [
+        "[[1, 2], [3, 4]]",
+        "[1, 2, 3, 4]",
+        "[4, 3, 2, 1]",
+        "10"
+      ],
+      "answer": 1,
+      "explain": "chain combines the two lists into [1, 2, 3, 4].",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "itertools-tools-q2"
+    },
+    {
+      "q": "What does itertools.cycle(iterable) do?",
+      "options": [
+        "Deletes the sequence",
+        "Reverses elements",
+        "Cycles through the elements of the iterable infinitely",
+        "Computes permutation cycles"
+      ],
+      "answer": 2,
+      "explain": "itertools.cycle saves elements and repeats them endlessly in order.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "itertools-tools-q3"
+    },
+    {
+      "q": "What does this print?<pre>import itertools\nres = list(itertools.islice(range(10), 3))\nprint(res)</pre>",
+      "options": [
+        "[3]",
+        "[1, 2, 3]",
+        "[0, 1, 2, 3]",
+        "[0, 1, 2]"
+      ],
+      "answer": 3,
+      "explain": "itertools.islice(range(10), 3) slices the first 3 items: [0, 1, 2].",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "itertools-tools-q4"
+    },
+    {
+      "q": "What does itertools.permutations(p, r) produce?",
+      "options": [
+        "All possible r-length ordered arrangements of elements from p",
+        "Combinations where order does not matter",
+        "Random shuffles",
+        "Product of primes"
+      ],
+      "answer": 0,
+      "explain": "permutations generates all order-sensitive arrangements of length r.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "itertools-tools-q5"
+    },
+    {
+      "q": "What does this print?<pre>import itertools\nperms = list(itertools.permutations([1, 2]))\nprint(len(perms))</pre>",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "0"
+      ],
+      "answer": 1,
+      "explain": "Permutations of 2 elements are (1, 2) and (2, 1) — 2 total.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "itertools-tools-q6"
+    },
+    {
+      "q": "Which line has a bug when importing combinations from itertools?",
+      "options": [
+        "from itertools import combinations",
+        "import itertools; c = itertools.combinations",
+        "from itertools import combo",
+        "from itertools import combinations, permutations"
+      ],
+      "answer": 2,
+      "explain": "The tool name is combinations, not combo.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "itertools-tools-q7"
+    },
+    {
+      "q": "What does this print?<pre>import itertools\ncombs = list(itertools.combinations([1, 2, 3], 2))\nprint(len(combs))</pre>",
+      "options": [
+        "2",
+        "9",
+        "6",
+        "3"
+      ],
+      "answer": 3,
+      "explain": "Combinations of 3 items taken 2 at a time: (1, 2), (1, 3), (2, 3) — 3 total.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "itertools-tools-q8"
+    },
+    {
+      "q": "Which itertools function computes Cartesian product of input iterables (like nested for loops)?",
+      "options": [
+        "itertools.product",
+        "itertools.cartesian",
+        "itertools.cross",
+        "itertools.matrix"
+      ],
+      "answer": 0,
+      "explain": "itertools.product(*iterables) computes the Cartesian product.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "itertools-tools-q9"
+    },
+    {
+      "q": "What does this print?<pre>import itertools\np = list(itertools.product([\"A\"], [1, 2]))\nprint(p[0])</pre>",
+      "options": [
+        "('A', 2)",
+        "('A', 1)",
+        "['A', 1]",
+        "A1"
+      ],
+      "answer": 1,
+      "explain": "The first Cartesian product pair is ('A', 1).",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "itertools-tools-q10"
+    },
+    {
+      "id": "itertools-tools-q11",
+      "q": "Why must input data be sorted by the key function before calling itertools.groupby()?",
+      "options": [
+        "groupby raises a ValueError if input is not sorted",
+        "groupby only groups consecutive elements that share the same key; if identical keys are separated by other keys, separate groups will be produced",
+        "Sorting optimizes CPU branch prediction",
+        "groupby requires random access indexing"
+      ],
+      "answer": 1,
+      "explain": "itertools.groupby() aggregates consecutive items sharing a key. It does not perform a global hash-based grouping like SQL GROUP BY; sorting is mandatory to group all matching keys together.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "itertools-tools-q12",
+      "q": "What is the memory advantage of itertools.islice(stream, start, stop) over standard list slicing stream[start:stop]?",
+      "options": [
+        "islice compiles the slice into GPU memory",
+        "islice streams elements lazily without allocating or copying an intermediate list in memory",
+        "islice mutates the original list in place",
+        "There is no difference in memory"
+      ],
+      "answer": 1,
+      "explain": "Standard list slicing creates a full copy of the slice in memory. islice() returns an iterator that consumes elements on the fly with O(1) memory overhead.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "itertools-tools-q13",
+      "q": "What does itertools.chain.from_iterable(iterable_of_iterables) do?",
+      "options": [
+        "It merges lists in parallel like zip",
+        "It flattens a nested stream of iterables into a single continuous stream without requiring memory-heavy star-unpacking",
+        "It removes duplicate elements across lists",
+        "It reverses the outer iterable"
+      ],
+      "answer": 1,
+      "explain": "chain.from_iterable() lazily flattens an iterable of iterables (such as a generator of batches) without loading all batches into memory at once.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "itertools-tools-q14",
+      "q": "How does itertools.combinations('ABC', 2) differ from itertools.permutations('ABC', 2)?",
+      "options": [
+        "combinations considers element order, yielding 6 elements; permutations yields 3",
+        "permutations considers element ordering distinct ('AB' != 'BA'), yielding 6 pairs; combinations ignores ordering, yielding 3 pairs ('AB', 'AC', 'BC')",
+        "combinations allows replacement of elements",
+        "permutations works only on numerical lists"
+      ],
+      "answer": 1,
+      "explain": "Permutations treat different orderings as unique (n! / (n-r)!); combinations treat ordering as irrelevant (n! / (r!(n-r)!)).",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "itertools-tools-q15",
+      "q": "What does this code print?<pre>import itertools\nres = list(itertools.takewhile(lambda x: x < 5, [1, 3, 5, 2, 4]))\nprint(res)</pre>",
+      "options": [
+        "[1, 3, 2, 4]",
+        "[1, 3]",
+        "[5]",
+        "[1, 3, 5]"
+      ],
+      "answer": 1,
+      "explain": "takewhile yields elements as long as the predicate is True; as soon as it encounters 5 (which is not < 5), it terminates immediately, ignoring subsequent matching elements.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

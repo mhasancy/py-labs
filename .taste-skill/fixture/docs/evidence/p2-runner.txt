@@ -1,0 +1,7 @@
+Running 5 tests using 1 worker
+  ✓  1 tests/runner/isolation.spec.ts:22:5 › ordinary code and interactive input work in disposable interpreters (16.0s)
+  ✓  2 tests/runner/isolation.spec.ts:32:5 › learner code has no DOM or app credentialed network access (5.0s)
+  ✓  3 tests/runner/isolation.spec.ts:41:5 › nonterminating Python with disabled tracing is killed while the app responds (9.6s)
+  ✓  4 tests/runner/isolation.spec.ts:51:5 › Stop terminates execution and no filesystem or builtins persist (7.4s)
+  ✓  5 tests/runner/isolation.spec.ts:67:5 › follow-up grading shares the external deadline and output is bounded (9.1s)
+  5 passed (49.2s)
