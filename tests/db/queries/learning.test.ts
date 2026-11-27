@@ -32,6 +32,8 @@ describe("learning domain authority and learner-owned state", () => {
     await learning.syncAchievements(1);
     expect(await learning.syncAchievements(1)).toEqual([]);
     expect((await learning.achievementStatsFor(1)).earned.length).toBeGreaterThan(0);
-    expect(await analytics.getUserTotalXP(1)).toBe(10);
+    // The completion flag pays nothing by itself since 0031; the +5 award is a
+    // ledger write in recordLessonProgress (tests/lesson-xp.test.ts).
+    expect(await analytics.getUserTotalXP(1)).toBe(0);
   });
 });

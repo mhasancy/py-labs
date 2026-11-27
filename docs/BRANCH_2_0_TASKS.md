@@ -2,6 +2,52 @@
 
 Goal: build PyLabs 2.0 on branch `2.0`. The Catppuccin theme and P0 to P3 were merged from their reviewed branches after a completeness check. From R1 on, the owner chose to reimplement each phase from the ground up (2026-11-13) instead of merging the earlier branches, in the dependency order below. Results go to `docs/TESTING_EVIDENCE.md`; session notes to `docs/AGENT_LOG.md`.
 
+## Completion audit of the 22-step order (owner request 2026-11-27)
+
+Read-only audit of branch 2.0 at `d122f99` against the owner's 22-step order. No code changed; this section is the plan for what is left.
+
+- [x] Read this file, THREE_COURSE_PLAN, XP_SEASONS_PLAN, REDESIGN_PLAN and directions.md ticks; list branches not merged into 2.0.
+- [x] Check the code: course registry and module assignment, lesson question and Lab counts against `content/course-plan.json`, leftovers named in "Found, not in scope" items.
+- [x] Write the gap list and plan below.
+
+Built and merged on 2.0 (code present, tests written; the browser and full suites not run): R1 (pick is Run it, Direction 1, 2026-11-13; the earlier Direction A, Terminal Native, pick of 2026-11-07 was replaced), P0 and 0029, P1, P2, P3, R2, P4 + R3, P6, P7, X1 to X4 (0030 to 0033), R4, X5 (0034), X6, R5, R6, R7 harness. Every one of the 60 lessons and projects in `content/course-plan.json` has 12 questions and 6 to 8 Lab tasks.
+
+Not complete:
+
+1. **P8, P9, P10 release.** Content is written, but every one of the 12 modules (`content/m1.json` to `m12.json`) still has `course: "python-from-scratch-v1"`; Foundations, Practical Python and Python in Depth have zero modules and `released: false`. The plan lists their lessons flat, with no module grouping. No completion aliasing code exists for the 8 merged-away lessons. So the course pages, per-course finals and certificates and the placement exam pool are empty for the new courses.
+2. **Content outside the plan.** `introspection`, `map-filter-reduce`, `math-statistics` and `project-credit-card` are in no course and no merge; `introspection` and the 7 merged-away lessons still carry the 5 "Option A" placeholder questions.
+3. **Known red tests.** `tests/leaderboard-admin.test.ts` (4 of 5, likely stale after X3), `tests/lesson-body.test.tsx`, `tests/quiz-answer.test.tsx`, `tests/feedback-fixes.test.ts`, and e2e `execution-smoothness.spec.ts` (4). CI will fail until these are fixed.
+4. **Verification never executed.** Every phase since R1 ran cheap checks only. CI runs `test:e2e:critical` only, not `test:a11y`, the R7 passes or visual baselines, so "Owner or CI" items have no CI path.
+5. **Hosted rollout.** 0029 not applied on hosted D1 (P0 code not deployed); 0030 to 0034 wait behind it. `backups/` still local. 0034 rollback not rehearsed. X4 alert row not wired. In-session decisions from X3, X4 and X5 not confirmed.
+6. **Small leftovers.** `xp_reward` in `script/content/lesson-body.mjs:50` and `src/content/types.ts:225`; `src/app/layout.tsx` hardcodes "1080 quizzes" and "120 graded coding exercises"; `pylabs_xp_toast` sample name in `tests/browser-cookie.test.ts`; unrouted `src/app/_logs/page.tsx`; lesson editor Escape focus (`src/components/code.tsx`, owner decision); `content/validate_content.py` unwired; stale ticks (Reimplemented items 5 and 12 here, THREE_COURSE_PLAN "Docs per phase").
+7. **2.0 to main.** No PR from 2.0 to main yet; stale unmerged branches (`feat/p*`, `feat/r2-foundations`, `feat/r4-home`, `2.0-review-gpt`) are superseded.
+
+Plan, in order:
+
+- [x] A. Owner decisions for the restructure: module grouping for each new course; whether `python-from-scratch-v1` stays live, becomes legacy-only or is retired; whether a learner who completed a merged-away lesson counts as having completed the survivor (and whether the survivor's +5 XP is then paid); fate of the 4 lessons outside the plan.
+- [x] B. Fix the red tests (item 3) on one branch, so CI can be the gate for everything after.
+- [ ] C. Restructure, one PR: new module files per course with `course` set, completion aliasing at read time (merged id to survivor) with permanent redirects for hidden lesson URLs, hidden lessons out of lists, sitemap and quiz hub, placeholder banks removed with them; tests on migrated SQLite for aliasing and the course lock.
+- [ ] D. Release Foundations, then Practical Python, then Python in Depth, one PR each: flip `released`, check course page, final, certificate, placement pool, Lab and quiz hubs, leaderboard course tab; `validate:lessons`, `validate:labs`, `validate:quiz`, `pnpm content`.
+- [ ] E. Leftovers (item 6), one small PR; `xp_reward` removal changes generated output, so update the pipeline snapshot test with it.
+- [ ] F. Add a CI job for `test:a11y` and `test:verification` (or the owner runs them), record baselines with `pnpm test:visual:update`, record results in TESTING_EVIDENCE.
+- [ ] G. Hosted rollout: move `backups/`, deploy P0 code and 0029 to staging then production, then 0030 to 0034 with the X1 to X5 code; rehearse the 0034 rollback; wire the season close alert.
+- [ ] H. PR 2.0 to main with green CI; delete superseded branches after the owner confirms.
+- [ ] I. After one full season on the ledger: owner-confirmed migration dropping the pre-ledger XP tables.
+
+### Owner decisions and order of work (2026-11-27)
+
+Decisions: hosted learner data will be reset, so nothing is kept for the old course (no legacy course, no legacy certificates, no compatibility paths). Delete `python-from-scratch-v1`, the 8 merged-away lessons and the 4 lessons outside the plan (`introspection`, `map-filter-reduce`, `math-statistics`, `project-credit-card`). Module grouping follows the P8, P9 and P10 task notes. A merged-away lesson id counts as its survivor for progress and unlocks only, no extra XP. Design stays Run it. Browser verification runs in CI, not locally. Deploy to staging only, never production, then merge 2.0 into main.
+
+- [x] 1. Fix the failing tests: CI showed 24 Vitest failures in 15 files (most seeded XP without the ledger) and 1 e2e; all 24 pass locally (`fix/red-tests`). The e2e one targets `syntax-comments` and is fixed in step 2.
+- [ ] 2. Restructure: course modules for the three courses, delete the legacy course and the 12 lessons, merged-id aliasing, redirects, tests.
+- [ ] 3. Release Foundations.
+- [ ] 4. Release Practical Python.
+- [ ] 5. Release Python in Depth.
+- [ ] 6. Clean up the leftovers (item 6 above).
+- [ ] 7. Browser checks (a11y, R7 verification) as a CI job; fix what they find.
+- [ ] 8. Deploy to staging (not production).
+- [ ] 9. Merge 2.0 into main through a PR with green CI.
+
 ## Merged after a completeness check
 
 - [x] Create `2.0` from the Catppuccin + P0 tip.

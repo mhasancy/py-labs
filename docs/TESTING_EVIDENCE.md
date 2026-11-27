@@ -1,6 +1,23 @@
 # v1.9.0 verification evidence
 
-## Addendum, 2026-11-27 R7 verification harness from scratch on branch 2.0
+## Addendum, 2026-11-27 red tests fixed on branch fix/red-tests
+
+Scope: local only, Windows, Node 26. The failing list comes from CI run 45934922078 (`feat/r7-06-docs`): 24 Vitest failures in 15 files and 1 e2e failure. The owner allowed targeted Vitest files only (2026-11-27); the full suite, coverage and browser suites run in CI.
+
+| Command | Result |
+|---|---|
+| `pnpm test tests/leaderboard-admin.test.ts tests/query-efficiency.test.ts tests/quiz-answer.test.tsx` | Before: 8 failed. After: 3 files, 17 passed. |
+| `pnpm test tests/p2-database-summaries.test.ts tests/db/queries/analytics.test.ts tests/db/queries/learning.test.ts tests/database-scaling.test.ts` | 4 files passed (22 tests in the first three, 6 in database-scaling after its fixture fix). |
+| `pnpm test tests/database-d1.integration.test.ts tests/database-import.integration.test.ts` | 2 files, 12 passed. |
+| `pnpm test tests/assessment-security.test.ts tests/xp-ledger.test.ts` | 2 files, 53 passed. |
+| `pnpm test tests/content-sanitizer.test.ts` | 6 passed. |
+| `pnpm test tests/feedback-fixes.test.ts tests/learning-refresh.test.ts tests/lesson-body.test.tsx` | 3 files, 36 passed (lesson-body after the `sets` hint rewording and `pnpm content`). |
+| `pnpm content` | 12 modules, 72 lessons, 900 quiz questions, 120 exercises, 420 Lab tasks. |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+
+Not run here (CI): the full `pnpm test`, `test:coverage:check`, `test:security`, `test:integration`, `verify`, build and e2e. The e2e failure (`learning.spec.ts` "More coding practice" link on `syntax-comments`) is fixed with the restructure, which deletes that lesson.
+
+1 from scratch on branch 2.0
 
 Scope: local only, Windows, Node 26. This session built the R7 browser passes; per the owner's rule it ran no browser suite, so none of them has a result yet. Checks per branch are typecheck, lint and docs:validate only. One stacked branch per pass, the first on `2.0` at `c975777`; each row names its branch.
 
