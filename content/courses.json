@@ -19,7 +19,7 @@
       "name": "Python in Depth",
       "badge": "Advanced",
       "prerequisite": "practical-python-v1",
-      "released": false
+      "released": true
     }
   ]
 }
