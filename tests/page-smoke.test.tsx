@@ -238,6 +238,43 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/certificate (R5)", () => {
+    it("sends a guest to sign in", async () => {
+      const { default: CertificatePage } = await import("@/app/certificate/page");
+      asGuest();
+      await expect(CertificatePage()).rejects.toThrow("REDIRECT:/signin?next=%2Fcertificate");
+    });
+
+    it("shows a learner without a certificate the checks still to pass", async () => {
+      const { default: CertificatePage } = await import("@/app/certificate/page");
+      await asUser(2);
+      const tree = inspect(await CertificatePage());
+      expect(tree.text).toContain("Keep going");
+      expect(tree.text).toContain("certificate-checks");
+      expect(tree.text).toContain("button-take-final-exam");
+      expect(tree.text).not.toContain("button-print-certificate");
+    });
+
+    it("sends a well-formed lookup to its record and flags a malformed one", async () => {
+      const { default: VerifyLookup } = await import("@/app/certificate/verify/page");
+      asGuest();
+      const id = "12345678-1234-4234-8234-123456789abc";
+      await expect(VerifyLookup({ searchParams: Promise.resolve({ id }) })).rejects.toThrow(`REDIRECT:/certificate/verify/${id}`);
+      const tree = inspect(await VerifyLookup({ searchParams: Promise.resolve({ id: "nope" }) }));
+      expect(tree.text).toContain("Verify a certificate");
+      expect(tree.text).toContain("Enter a valid verification ID.");
+    });
+
+    it("answers an unknown verification id as not valid, with no record fields", async () => {
+      const { default: VerifyPage } = await import("@/app/certificate/verify/[id]/page");
+      asGuest();
+      const tree = inspect(await VerifyPage({ params: Promise.resolve({ id: "00000000-0000-4000-8000-000000000000" }) }));
+      expect(tree.text).toContain("Certificate is not valid");
+      expect(tree.text).toContain("No matching valid issuance record was found.");
+      expect(tree.text).not.toContain("Recipient");
+    });
+  });
+
   describe("/lab", () => {
     const render = async (kind?: string) => {
       const { default: LabPage } = await import("@/app/lab/page");

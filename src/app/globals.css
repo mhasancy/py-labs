@@ -1625,7 +1625,7 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
 
   .certificate {
     min-height: 100vh;
-    border-color: var(--primary) !important;
+    border-color: var(--highlight) !important;
     box-shadow: none !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
