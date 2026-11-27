@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-27: X6 XP docs, written from scratch
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/x6-xp-docs`, stacked on `feat/x5-xp-ui`.
+- **Goal:** The owner asked to reimplement X6 (XP_SEASONS_PLAN.md): AGENTS.md XP invariants, the migrations doc, the privacy page (archive retention) and executed results in TESTING_EVIDENCE.
+- **Files changed:** `AGENTS.md` (new section "XP ledger, seasons and leaderboards"); `docs/DATABASE_AND_MIGRATIONS.md` (XP ledger and seasons section: tables, award flow, reads, season close, privacy, deploy and rollback); `docs/MIGRATION_RUNBOOK.md` (rollback rows for 0031 and 0034); `docs/MIGRATION_ROLLBACK.md` (0034 in the script status table as not rehearsed, new 0030 to 0034 section); `docs/DATA_RETENTION.md` (ledger, baseline, summaries and archive rows); `src/app/privacy/page.tsx` (XP history and season standings in the data inventory, deletion wording, "Season Final Standings" and "Leaderboard Visibility" retention cards, updated date); `docs/XP_SEASONS_PLAN.md`, `docs/BRANCH_2_0_TASKS.md` ticks.
+- **Rationale:** Every statement was checked against migrations 0030 to 0034, `src/lib/xp/*`, `src/jobs/season-close.ts` and the season queries, not copied from the plan. The privacy page states what the code does: boards are public to guests and show the display name, archives hold ids only, and exclusion is an operator action (there is no learner opt-out to promise). The 0034 inverse is labelled not rehearsed instead of safe, because it was never run on a scratch database.
+- **Risks:** The privacy copy changes a learner-facing policy page; the owner has not approved the wording. The page was not looked at in a browser. Docs can drift from code if a later migration changes the XP tables without updating the AGENTS.md section.
+- **Rollback:** `git revert` the X6 commit; no schema, data or behavior changed.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-11-27 X6 addendum](TESTING_EVIDENCE.md#addendum-2026-11-27-x6-xp-docs-from-scratch-on-branch-20).
+
 ## 2026-11-27: X5 XP and leaderboard UI, built from scratch
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `feat/x5-xp-ui`, stacked on `feat/r4-10-dashboard`.

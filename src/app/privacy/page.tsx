@@ -7,12 +7,14 @@ import {
   Cookie,
   Cpu,
   Database,
+  Eye,
   FileCode,
   HardDrive,
   KeyRound,
   Lock,
   Server,
   Shield,
+  Trophy,
   UserCheck,
   UserX,
 } from "lucide-react";
@@ -31,7 +33,7 @@ export default function PrivacyPolicyPage() {
       <PageHeader
         eyebrow="Legal & Privacy"
         title="Privacy Policy"
-        lead="Last updated: September 14, 2026. A clear, transparent breakdown of how your learning data is handled, protected, and removed."
+        lead="Last updated: November 27, 2026. A clear, transparent breakdown of how your learning data is handled, protected, and removed."
       />
 
       {/* Core Principles */}
@@ -111,7 +113,9 @@ export default function PrivacyPolicyPage() {
               </div>
               <ul className="space-y-1.5 text-muted-foreground leading-relaxed">
                 <li>• Completed lessons and streak counters.</li>
-                <li>• Quiz answers, server-scored final exam submissions, and earned XP.</li>
+                <li>• Quiz answers and server-scored exam submissions.</li>
+                <li>• An XP history: one record per award (lesson, quiz or exam), with the season and course it counted toward.</li>
+                <li>• Season leaderboard standings: your season XP and, once a season closes, your final rank on each board.</li>
                 <li>• Cryptographically verified graduation certificates issued to your name.</li>
               </ul>
             </div>
@@ -305,7 +309,7 @@ export default function PrivacyPolicyPage() {
                 <span>Self-Service Deletion</span>
               </div>
               <p className="text-muted-foreground leading-relaxed">
-                Delete your account in Account Settings with recent authentication. Permanently erases your profile, progress, certs, and queues files for R2 purge.
+                Delete your account in Account Settings with recent authentication. Permanently erases your profile, progress, XP history, season standings, certs, and queues files for R2 purge.
               </p>
             </div>
           </div>
@@ -356,7 +360,31 @@ export default function PrivacyPolicyPage() {
                 <Badge tone="neutral" className="text-3xs">Duration of Account</Badge>
               </div>
               <p className="text-muted-foreground leading-relaxed">
-                Progress records, earned XP, and certificates remain intact while your account is active. Public verification records show only recipient name, course, issue date, and hash.
+                Progress records, your XP history, and certificates remain intact while your account is active. Public verification records show only recipient name, course, issue date, and hash.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-border bg-muted p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-foreground flex items-center gap-1.5">
+                  <Trophy size={15} className="text-primary-text" /> Season Final Standings
+                </span>
+                <Badge tone="neutral" className="text-3xs">Duration of Account</Badge>
+              </div>
+              <p className="text-muted-foreground leading-relaxed">
+                When a season ends, its final standings are archived with your account ID, rank, and season XP only, never your name. Names come from your current profile, so a rename, an exclusion, or account deletion also applies to past seasons. Deleting your account removes your archived rows; other learners keep their original ranks.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-border bg-muted p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-foreground flex items-center gap-1.5">
+                  <Eye size={15} className="text-primary-text" /> Leaderboard Visibility
+                </span>
+                <Badge tone="neutral" className="text-3xs">Public Boards</Badge>
+              </div>
+              <p className="text-muted-foreground leading-relaxed">
+                Season and all-time leaderboards are public, including to visitors who are not signed in, and show your display name, XP, and rank. Season badges are shown from the archived standings. You can ask the operator (section 8) to exclude your account from every board, current and past.
               </p>
             </div>
 

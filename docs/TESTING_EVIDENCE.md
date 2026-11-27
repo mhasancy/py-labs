@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-27 X6 XP docs from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26, branch `feat/x6-xp-docs` (stacked on `feat/x5-xp-ui`). Docs and privacy page copy only; cheap checks only, per the owner's rule.
+
+| Command | Result |
+|---|---|
+| `pnpm docs:validate` | Valid. |
+| `pnpm typecheck` | Exit 0. |
+| `pnpm lint --max-warnings=0` | Exit 0. |
+| `pnpm test tests/theme-tokens.test.ts tests/site-pages.test.ts tests/seo.test.ts` | 3 files, 16 passed. |
+| Em dash and `Sparkles` scan of every changed file | None added (only the existing AGENTS.md rule and the task list name `Sparkles`). |
+
+Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, builds, `pnpm test:a11y`, e2e, visual. `/privacy` was not looked at in a browser. `migrations/rollback/0034_season_badge_indexes.sql` was not rehearsed.
+
 ## Addendum, 2026-11-27 X5 XP and leaderboard UI from scratch on branch 2.0
 
 Scope: local only, Windows, Node 26, branch `feat/x5-xp-ui` (stacked on `feat/r4-10-dashboard`). Checks as for R4: typecheck, lint, docs:validate and the touched Vitest files only.

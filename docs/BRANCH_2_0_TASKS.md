@@ -234,6 +234,21 @@ Built from scratch on 2.0; the earlier `feat/p6-lab-engine` commit (`e3468fb`) i
 - [ ] Found, not in scope: only 7 sample tasks; full Labs (6 to 8 per lesson) are P8 to P10 content work.
 
 
+## X6 XP docs, from scratch (owner request 2026-11-27)
+
+Written from scratch on `feat/x6-xp-docs`, stacked on `feat/x5-xp-ui`. Scope from XP_SEASONS_PLAN.md X6: AGENTS.md XP invariants, `docs/DATABASE_AND_MIGRATIONS.md`, the privacy page (archive retention) and `docs/TESTING_EVIDENCE.md` for executed results. Docs and page copy only; no schema or behavior change.
+
+- [x] Survey: XP plan sections 2 to 5, migrations 0030 to 0034, `src/lib/xp/*`, the season close job, the existing AGENTS.md XP bullet, the privacy page, DATA_RETENTION, MIGRATION_RUNBOOK and MIGRATION_ROLLBACK rows.
+- [x] AGENTS.md: an "XP ledger, seasons and leaderboards" section with the invariants from X1 to X5.
+- [x] `docs/DATABASE_AND_MIGRATIONS.md`: XP ledger and seasons section (tables, the one writer, derived summaries, close job, archives, erasure, deploy and rollback stance for 0030 to 0034).
+- [x] Migration docs gaps: MIGRATION_RUNBOOK rollback rows for 0031 and 0034; MIGRATION_ROLLBACK script status and a 0030 to 0034 section.
+- [x] Privacy page: XP ledger and season standings in the data inventory, a season archive retention card, the leaderboard visibility rule, updated date.
+- [x] DATA_RETENTION: rows for the XP ledger and the season archives.
+- [x] XP_SEASONS_PLAN X6 tick, BRANCH_2_0_TASKS item 15, AGENT_LOG, TESTING_EVIDENCE.
+- [x] Cheap checks (docs:validate, typecheck, lint, the privacy and theme token Vitest files, em dash and Sparkles scan); commit.
+- [ ] Owner or CI: `pnpm test`, coverage, verify and the browser gates; look at `/privacy` in a browser (two new retention cards in section 6). Confirm the privacy copy: leaderboards are public to guests, and exclusion is an operator action on request (there is no self-service opt-out).
+- [ ] Found, not in scope: `migrations/rollback/0034_season_badge_indexes.sql` has never been rehearsed on a scratch database (MIGRATION_ROLLBACK status table says so); the pre-ledger XP tables still need their owner-confirmed drop after one full season.
+
 ## X5 XP and leaderboard UI, from scratch (owner request 2026-11-27)
 
 Built from scratch on `feat/x5-xp-ui`, stacked on `feat/r4-10-dashboard`, together with R4's leaderboard and dashboard pages. Scope from XP_SEASONS_PLAN.md X5 and REDESIGN_PLAN's XP row: XP page (lifetime, level, ledger history), leaderboard course tabs and season picker, season badges, XP gain and level-up moments. No earlier X5 or P5 UI is reused. Checks as for R4: typecheck, lint, docs:validate and the touched Vitest files only; e2e, visual, a11y and full suites go to CI. Decisions taken in-session: the leaderboard opens on the current season across all courses (all time stays one pick away); badges are read from the X4 archives at display time (no badge table), per course board, top 3, top 10 and top 10% (of the board's final entrant count, its highest rank), only for learners still eligible; the level-up moment is detected in the browser from the nav's server XP plus same-tab awards (display only, the ledger stays the authority); the season rank change toast is left out (it would need polling).
@@ -339,7 +354,7 @@ Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion R
 12. [ ] P10 Python in Depth content and release (settle 12 vs 15 questions per lesson first).
 13. [x] R4 Tier 1 pages, one PR per page (rebuilt from scratch 2026-11-27, PRs #40 to #49 stacked on 2.0; cheap checks only, CI and the owner's look still to come).
 14. [x] X5 XP and leaderboard UI, with R4's leaderboard and dashboard pages (built from scratch 2026-11-27 on `feat/x5-xp-ui`, stacked on the R4 chain; `0034_season_badge_indexes.sql`; cheap checks only).
-15. [ ] X6 XP docs.
+15. [x] X6 XP docs (written from scratch 2026-11-27 on `feat/x6-xp-docs`, stacked on X5; cheap checks only).
 16. [ ] R5 Tier 2 pages.
 17. [ ] R6 Tier 3 pages.
 18. [ ] R7 verification.
