@@ -1,10 +1,8 @@
 "use client";
 
 import { useState, useTransition, useEffect, useRef } from "react";
-import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowLeft,
   Bell,
   Check,
   CheckCheck,
@@ -18,6 +16,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui";
+import { PageHero, Window } from "@/components/run-it/page-hero";
+import { cn } from "@/lib/utils";
 import { ClientDate } from "@/components/client-date";
 import {
   markNotificationReadAction,
@@ -131,127 +131,113 @@ export function NotificationsPageClient({
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl space-y-8">
       <p role="status" aria-live="polite" className="sr-only">{status}</p>
-      <p role="alert" className="mb-3 text-sm text-danger-text">{mutationError}</p>
-      {/* Back Link & Header */}
-      <div className="mb-6">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors mb-3"
-        >
-          <ArrowLeft size={14} />
-          <span>Back to Home</span>
-        </Link>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3 py-1 text-xs font-bold text-primary-text mb-2">
-              <Bell size={13} />
-              <span>Notification Center</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              All Notifications
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Full log of updates, new features, system notices, and feedback solutions.
-            </p>
-          </div>
+      <p role="alert" className={cn("text-sm text-danger-text", mutationError ? null : "sr-only")}>{mutationError}</p>
 
-          {/* Quick Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2">
-            {unreadCount > 0 && isSignedIn ? (
-              <Button
-                variant="outline"
-                type="button"
-                onClick={handleMarkAllRead}
-                disabled={isPending}
-                data-testid="button-mark-all-read-page"
-              >
-                <CheckCheck size={14} className="text-primary-text" />
-                <span>Mark all as read</span>
-              </Button>
-            ) : null}
-
-            {notifications.length > 0 && isSignedIn ? (
-              <Button
-                variant="danger-outline"
-                type="button"
-                onClick={handleClearAll}
-                disabled={isPending}
-                data-testid="button-clear-all-page"
-              >
-                <Trash2 size={13} />
-                <span>Clear all</span>
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      </div>
-
-      {/* Guest Banner */}
-      {!isSignedIn ? (
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-primary-border bg-primary-subtle p-4 text-xs text-muted-foreground">
-          <div>
-            <span className="font-semibold text-foreground">Browsing public announcements.</span>{" "}
-            Sign in to receive personalized alerts and notifications about your feedback solutions.
-          </div>
-          <ButtonLink
-            href="/signin?next=/notifications"
-            size="sm"
-            className="shrink-0"
+      <PageHero
+        id="notifications-title"
+        eyebrow={
+          <span className="inline-flex items-center gap-1.5">
+            <Bell size={13} aria-hidden="true" /> Notification Center
+          </span>
+        }
+        title="All Notifications"
+        lede="Full log of updates, new features, system notices, and feedback solutions."
+        actions={
+          isSignedIn && (unreadCount > 0 || notifications.length > 0) ? (
+            <>
+              {unreadCount > 0 ? (
+                <Button
+                  variant="outline"
+                  type="button"
+                  onClick={handleMarkAllRead}
+                  disabled={isPending}
+                  className="press rounded-full"
+                  data-testid="button-mark-all-read-page"
+                >
+                  <CheckCheck size={14} className="text-primary-text" aria-hidden="true" />
+                  <span>Mark all as read</span>
+                </Button>
+              ) : null}
+              {notifications.length > 0 ? (
+                <Button
+                  variant="danger-outline"
+                  type="button"
+                  onClick={handleClearAll}
+                  disabled={isPending}
+                  className="press rounded-full"
+                  data-testid="button-clear-all-page"
+                >
+                  <Trash2 size={13} aria-hidden="true" />
+                  <span>Clear all</span>
+                </Button>
+              ) : null}
+            </>
+          ) : !isSignedIn ? (
+            <ButtonLink href="/signin?next=/notifications" className="press rounded-full">
+              <LogIn size={14} aria-hidden="true" />
+              <span>Sign in</span>
+            </ButtonLink>
+          ) : null
+        }
+        panel={
+          <Window
+            label={isSignedIn ? "inbox" : "public announcements"}
+            tone={isSignedIn && unreadCount > 0 ? "primary" : "neutral"}
+            status={<Bell size={14} className="text-primary-text" aria-hidden="true" />}
           >
-            <LogIn size={13} />
-            <span>Sign in</span>
-          </ButtonLink>
-        </div>
-      ) : null}
-
-      {/* Filter Tabs */}
-      <div className="mb-6 flex items-center justify-between border-b border-border pb-3">
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            aria-pressed={filter === "all"}
-            onClick={() => setFilter("all")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-              filter === "all"
-                ? "border border-primary bg-primary text-primary-foreground shadow-xs"
-                : "border border-border bg-card text-muted-foreground hover:border-primary-border hover:bg-accent hover:text-foreground shadow-2xs"
-            }`}
-            data-testid="tab-filter-all"
-          >
-            <span>All</span>
-            <span
-              className={`rounded-full px-1.5 text-3xs ${
-                filter === "all" ? "bg-primary-foreground text-primary-foreground font-bold" : "bg-muted text-muted-foreground"
-              }`}
-            >
-              {notifications.length}
-            </span>
-          </Button>
-
-          <Button
-            type="button"
-            aria-pressed={filter === "unread"}
-            onClick={() => setFilter("unread")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-              filter === "unread"
-                ? "border border-primary bg-primary text-primary-foreground shadow-xs"
-                : "border border-border bg-card text-muted-foreground hover:border-primary-border hover:bg-accent hover:text-foreground shadow-2xs"
-            }`}
-            data-testid="tab-filter-unread"
-          >
-            <span>Unread</span>
-            {unreadCount > 0 ? (
-              <span
-                className={`rounded-full px-1.5 text-3xs ${
-                  filter === "unread" ? "bg-primary-foreground text-primary-foreground font-bold" : "bg-primary-subtle text-primary-text"
-                }`}
-              >
+            {isSignedIn ? (
+              <p className="flex items-baseline gap-2 font-mono text-4xl font-medium tabular-nums text-foreground">
                 {unreadCount}
-              </span>
-            ) : null}
-          </Button>
+                <span className="text-base text-primary-text">unread</span>
+                <span className="text-base text-muted-foreground">of {notifications.length}</span>
+              </p>
+            ) : (
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                <span className="font-semibold text-foreground">Browsing public announcements.</span>{" "}
+                Sign in to receive personalized alerts and notifications about your feedback solutions.
+              </p>
+            )}
+          </Window>
+        }
+      />
+
+      {/* Filter pills */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+        <div className="flex items-center gap-2" role="group" aria-label="Filter notifications">
+          {(
+            [
+              { key: "all", label: "All", count: notifications.length, showCount: true },
+              { key: "unread", label: "Unread", count: unreadCount, showCount: unreadCount > 0 },
+            ] as const
+          ).map((tab) => {
+            const active = filter === tab.key;
+            return (
+              <Button
+                key={tab.key}
+                type="button"
+                variant={active ? "primary" : "outline"}
+                size="sm"
+                aria-pressed={active}
+                onClick={() => setFilter(tab.key)}
+                className="press rounded-full"
+                data-testid={`tab-filter-${tab.key}`}
+              >
+                <span>{tab.label}</span>
+                {tab.showCount ? (
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 font-mono text-3xs font-bold tabular-nums",
+                      active ? "bg-primary-foreground text-primary-text" : "bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {tab.count}
+                  </span>
+                ) : null}
+              </Button>
+            );
+          })}
         </div>
 
         <div className="text-xs text-muted-foreground">
@@ -273,13 +259,14 @@ export function NotificationsPageClient({
                 ref={isHighlighted ? highlightedRef : null}
                 id={`notification-${item.id}`}
                 data-testid={`notification-card-${item.id}`}
-                className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 transition-all duration-200 ${
+                className={cn(
+                  "group relative scroll-mt-24 overflow-hidden rounded-xl border p-5 transition-colors duration-(--motion-quick) ease-crisp sm:p-6",
                   isHighlighted
-                    ? "border-primary bg-primary-subtle ring-2 ring-primary-border shadow-lg"
+                    ? "border-primary-border bg-primary-subtle shadow-card ring-2 ring-primary-border"
                     : !item.isRead
-                    ? "border-border bg-card shadow-sm hover:border-border"
-                    : "border-border-subtle bg-card opacity-90 hover:opacity-100 hover:border-border"
-                }`}
+                      ? "border-l-4 border-border border-l-primary bg-card shadow-card"
+                      : "border-border-subtle bg-card hover:border-border",
+                )}
               >
                 {/* Highlight banner if opened via link */}
                 {isHighlighted ? (
@@ -336,6 +323,7 @@ export function NotificationsPageClient({
                       <ButtonLink
                         href={item.link}
                         size="sm"
+                        className="press rounded-full"
                         onClick={() => {
                           if (!item.isRead && isSignedIn) handleMarkRead(item.id);
                         }}
@@ -383,8 +371,8 @@ export function NotificationsPageClient({
             );
           })
         ) : (
-          <div className="rounded-2xl border border-dashed border-border p-12 text-center">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+          <div className="rounded-xl border border-dashed border-border p-12 text-center">
+            <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
               <Bell size={24} />
             </div>
             <h3 className="mt-4 text-base font-semibold text-foreground">
