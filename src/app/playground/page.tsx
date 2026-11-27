@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/ui";
+import { PageHero } from "@/components/run-it";
 import { PlaygroundClient } from "@/components/playground-client";
 import { currentUser } from "@/lib/session";
 import { loadPlaygroundFile } from "@/app/actions/playground";
@@ -9,6 +9,14 @@ export const metadata: Metadata = {
   description:
     "Write and run Python in your browser: code on the left, output on the right, resizable panes, and fullscreen.",
 };
+
+/** The keys the playground answers to (`playground-client.tsx`); shown, never bound here. */
+const KEYS: { keys: string[]; does: string }[] = [
+  { keys: ["Ctrl", "Enter"], does: "Run" },
+  { keys: ["Ctrl", "S"], does: "Save to Drive" },
+  { keys: ["F"], does: "Fullscreen" },
+  { keys: ["Esc"], does: "Leave fullscreen" },
+];
 
 export default async function PlaygroundPage({
   searchParams,
@@ -27,11 +35,28 @@ export default async function PlaygroundPage({
 
   return (
     <div className="mx-auto max-w-7xl space-y-4">
-      <PageHeader
+      <PageHero
+        id="playground-title"
+        size="compact"
         eyebrow="Playground"
         title="A blank file and a Run button"
-        lead="Code on the left, output on the right. If your program calls input(), it asks you for the value in the output pane. Drag the divider to resize, or press F for fullscreen."
-      />
+        lede="Code on the left, output on the right. If your program calls input(), it asks you for the value in the output pane. Drag the divider to resize, or press F for fullscreen."
+      >
+        <ul className="flex flex-wrap gap-2 pt-1" aria-label="Keyboard shortcuts" data-testid="playground-keys">
+          {KEYS.map((item) => (
+            <li key={item.does} className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs">
+              <span className="flex items-center gap-1">
+                {item.keys.map((key) => (
+                  <kbd key={key} className="rounded-md border border-border-subtle bg-muted px-1.5 py-0.5 font-mono text-2xs text-foreground">
+                    {key}
+                  </kbd>
+                ))}
+              </span>
+              <span className="text-muted-foreground">{item.does}</span>
+            </li>
+          ))}
+        </ul>
+      </PageHero>
       <PlaygroundClient
         user={user ? { id: user.id, name: user.name, email: user.email } : null}
         initialFile={initialFile}
