@@ -280,6 +280,31 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/search (R5)", () => {
+    const render = async (q?: string) => {
+      const { default: SearchPage } = await import("@/app/search/page");
+      return inspect(await SearchPage({ searchParams: Promise.resolve(q === undefined ? {} : { q }) }));
+    };
+
+    it("starts empty, then groups matches into result windows", async () => {
+      asGuest();
+      const empty = await render();
+      expect(empty.text).toContain("Start with a topic");
+      expect(empty.text).not.toContain("search-results");
+
+      const found = await render("append");
+      expect(found.text).toContain("search-results");
+      expect(found.text).toMatch(/\d+\s+result/);
+      expect(found.text).not.toContain("search-feature-bookmarks");
+    });
+
+    it("answers a query with no match and offers bookmarks for a bookmark query", async () => {
+      asGuest();
+      expect((await render("zzzqqqxxnothing")).text).toContain("No matches found");
+      expect((await render("my bookmarks")).text).toContain("search-feature-bookmarks");
+    });
+  });
+
   describe("/playground (R5)", () => {
     it("gives a guest the editor with no user and the shortcut pills, and ignores a file id", async () => {
       const { default: PlaygroundPage } = await import("@/app/playground/page");
