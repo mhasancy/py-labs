@@ -13,8 +13,11 @@ Scope: local only, Windows, Node 26. This session built the R7 browser passes; p
 | `feat/r7-03-reduced-motion` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r7-03-reduced-motion` | `pnpm vitest run tests/theme-tokens.test.ts tests/motion-primitives.test.tsx tests/accessibility-tokens.test.ts` | 3 files, 24 passed (after the reduced-motion block gained `animation-iteration-count: 1`). |
 | `feat/r7-04-mobile` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r7-05-lighthouse` | `pnpm add -D --save-exact lighthouse@13.6.0` (released 2026-10-27) | Installed; +70 and -8 packages in `pnpm-lock.yaml`. |
+| `feat/r7-05-lighthouse` | `pnpm audit:deps` (`--audit-level=high`) | Exit 0: 8 advisories, 2 low and 6 moderate, none high. 5 are `fast-uri` 3.1.7, which the lockfile already held before this change; the other 3 (`qs`, `glob`, `minimatch`) come through `@opennextjs/cloudflare`. |
+| `feat/r7-05-lighthouse` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 
-Not run (owner or CI), so R7 has no browser result yet: `pnpm test:a11y` (now with the axe scan of every inventory route, both themes, desktop and phone), `pnpm test:keyboard`, `pnpm test:motion`, `pnpm test:mobile`.
+Not run (owner or CI), so R7 has no browser result yet: `pnpm test:a11y` (now with the axe scan of every inventory route, both themes, desktop and phone), `pnpm test:keyboard`, `pnpm test:motion`, `pnpm test:mobile`, `pnpm test:lighthouse` (budget: the 2026-09-18 Home baseline, Performance 88, Accessibility 100, Best practices 96, SEO 100, for Home and `/lesson/first-program`), `pnpm sbom:generate` (the SBOM in `docs/evidence/` predates the `lighthouse` devDependency).
 
 ## Addendum, 2026-11-27 R6 Tier 3 pages from scratch on branch 2.0
 
