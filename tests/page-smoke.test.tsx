@@ -240,6 +240,46 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/reference and /cheatsheets (R5)", () => {
+    it("renders the library, a group and an entry with its signature window", async () => {
+      const { REFERENCE } = await import("@/content");
+      const group = REFERENCE[0]!;
+      const entry = group.entries[0]!;
+      asGuest();
+      const { default: ReferencePage } = await import("@/app/reference/page");
+      const library = inspect(ReferencePage());
+      expect(library.text).toContain("Browse by group");
+      expect(library.text).toContain("input-search");
+
+      const { default: GroupPage } = await import("@/app/reference/[category]/page");
+      const groupTree = inspect(await GroupPage({ params: Promise.resolve({ category: group.category }) }));
+      expect(groupTree.text).toContain(`link-reference-${entry.id}`);
+      await expect(GroupPage({ params: Promise.resolve({ category: "no-such-group" }) })).rejects.toThrow("NOT_FOUND");
+
+      const { default: EntryPage } = await import("@/app/reference/[category]/[id]/page");
+      const entryTree = inspect(await EntryPage({ params: Promise.resolve({ category: group.category, id: entry.id }) }));
+      expect(find(entryTree, "file", "lines")).toMatchObject({ file: "signature", lines: [entry.signature] });
+      expect(find(entryTree, "kind", "initialSaved")).toBeUndefined();
+      await expect(EntryPage({ params: Promise.resolve({ category: "no-such-group", id: entry.id }) })).rejects.toThrow("NOT_FOUND");
+    });
+
+    it("lists every cheat sheet and links each sheet section from its hero", async () => {
+      const { CHEATSHEETS } = await import("@/content");
+      const sheet = CHEATSHEETS[0]!;
+      asGuest();
+      const { default: CheatSheetsPage } = await import("@/app/cheatsheets/page");
+      const list = inspect(CheatSheetsPage());
+      for (const item of CHEATSHEETS) expect(list.elements.some((props) => props.href === `/cheatsheet/${item.moduleId}`), item.moduleId).toBe(true);
+
+      const { default: CheatSheetPage } = await import("@/app/cheatsheet/[id]/page");
+      const tree = inspect(await CheatSheetPage({ params: Promise.resolve({ id: sheet.moduleId }) }));
+      expect(tree.text).toContain(sheet.title);
+      const anchors = tree.elements.filter((props) => typeof props.href === "string" && (props.href as string).startsWith("#sheet-"));
+      expect(anchors).toHaveLength(sheet.sections.length);
+      await expect(CheatSheetPage({ params: Promise.resolve({ id: "no-such-sheet" }) })).rejects.toThrow("NOT_FOUND");
+    });
+  });
+
   describe("/playground (R5)", () => {
     it("gives a guest the editor with no user and the shortcut pills, and ignores a file id", async () => {
       const { default: PlaygroundPage } = await import("@/app/playground/page");

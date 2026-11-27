@@ -14,6 +14,8 @@ Scope: local only, Windows, Node 26. Cheap checks per page group only (typecheck
 | `feat/r5-03-account` | `pnpm test tests/page-smoke.test.tsx tests/theme-tokens.test.ts -t "account\|theme\|token\|colour\|color\|R5"` | 15 passed (the `/account` case now also checks the stat strip and the recovery card). |
 | `feat/r5-04-playground` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r5-04-playground` | `pnpm test tests/page-smoke.test.tsx tests/skeletons.test.ts tests/theme-tokens.test.ts tests/playground-save.test.ts -t "R5\|skeleton\|theme\|token\|colour\|color\|playground"` | 18 passed, 1 failed: `playground-save` "lists all user code files" depends on files saved by earlier cases that the `-t` filter skipped. Rerun unfiltered, `pnpm test tests/playground-save.test.ts tests/skeletons.test.ts tests/theme-tokens.test.ts`: 18 passed; the new `/playground` smoke case passes on its own. |
+| `feat/r5-05-reference` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r5-05-reference` | `pnpm test tests/page-smoke.test.tsx -t "R5"`, then `pnpm test tests/skeletons.test.ts tests/theme-tokens.test.ts tests/link-integrity.test.ts` | 9 passed (two new reference and cheat sheet cases); 12 passed. |
 
 Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, builds, `pnpm test:a11y`, e2e, `pnpm test:visual:update`. No page was looked at in a browser, and the certificate was not printed.
 
