@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-27 R6 Tier 3 pages from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26. Cheap checks per page group only (typecheck, lint, docs:validate and the group's own Vitest files), per the owner's rule; e2e, visual, a11y, full suites and builds are left to CI. One stacked branch per page group, the first on `2.0` at `f0eaa07`; each row names its branch.
+
+| Branch | Command | Result |
+|---|---|---|
+| `feat/r6-01-legal` | `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm docs:validate` | No errors; exit 0; valid. |
+| `feat/r6-01-legal` | `pnpm vitest run tests/legal-pages.test.tsx tests/theme-tokens.test.ts tests/site-pages.test.ts` | 3 files, 17 passed (new `tests/legal-pages.test.tsx`: hero, contents links resolve to section headings, kit header gone, X6 retention cards kept). |
+| `feat/r6-01-legal` | Em dash and `Sparkles` scan of the touched files | None. |
+
+Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, builds, `pnpm test:a11y`, e2e, `pnpm test:visual:update`. No page was looked at in a browser.
+
 ## Addendum, 2026-11-27 R5 Tier 2 pages from scratch on branch 2.0
 
 Scope: local only, Windows, Node 26. Cheap checks per page group only (typecheck, lint, docs:validate and the group's own Vitest files), per the owner's rule; e2e, visual, a11y, full suites and builds are left to CI. One stacked branch per page group, the first on `feat/x6-xp-docs`; each row names its branch.

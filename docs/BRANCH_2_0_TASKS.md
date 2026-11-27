@@ -234,6 +234,20 @@ Built from scratch on 2.0; the earlier `feat/p6-lab-engine` commit (`e3468fb`) i
 - [ ] Found, not in scope: only 7 sample tasks; full Labs (6 to 8 per lesson) are P8 to P10 content work.
 
 
+## R6 Tier 3 pages, from scratch (owner request 2026-11-27)
+
+Restyled from scratch in Run it, one stacked branch per page group (`feat/r6-NN-<group>`, the first on `2.0` at the R5 tip `f0eaa07`). Scope is REDESIGN_PLAN section 6 Tier 3, "tokens and layout only" (directions.md): `/privacy`, `/terms`, `/docs` and `/admin/*`. The kit `PageHeader` (`>` prompt, gradient title, blinking cursor) gives way to the R5 `PageHero` and `SectionHead`; values outside the DESIGN_SYSTEM scales, shadcn aliases and opacity tricks are replaced by tokens. Behaviour, data reads, server actions, admin guards, test ids and accessible names stay as they are. Checks per branch: typecheck, lint, docs:validate and the touched Vitest files only; e2e, visual, a11y and full suites are left to CI (owner rule).
+
+- [x] Survey the Tier 3 pages, their components, loading skeletons and the tests that pin them.
+- [x] 1. Privacy `/privacy` and terms `/terms` (`feat/r6-01-legal`): shared `src/components/legal.tsx`; a hero with an "on this page" window of section links, the three commitments as cards on the card ground (gradients gone), each policy section as a `SectionHead size="md"` with a "Section 01" eyebrow and its badge, boxes in `text-sm` with real list markers; copy unchanged; new `tests/legal-pages.test.tsx`.
+- [ ] 2. Docs `/docs` (`feat/r6-02-docs`).
+- [ ] 3. Admin shell and overview `/admin` (`feat/r6-03-admin`): layout, sidebar, overview, loading.
+- [ ] 4. Admin learners `/admin/learners`, `/admin/users/[id]`, `/admin/activity` (`feat/r6-04-admin-learners`).
+- [ ] 5. Admin operations `/admin/feedback`, `/admin/files`, `/admin/notifications`, `/admin/recovery`, `/admin/reports` (`feat/r6-05-admin-ops`).
+- [ ] Retire the kit `PageHeader` once no page uses it (`_logs` included), with DESIGN_SYSTEM notes.
+- [ ] Each branch: touched tests, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run, REDESIGN_PLAN R6 note at the end.
+- [ ] Owner or CI: e2e (admin, admin-sidebar, public), `pnpm test:visual:update` baselines, a11y and a look in a browser for every page.
+
 ## R5 Tier 2 pages, from scratch (owner request 2026-11-27)
 
 Restyled from scratch in Run it, one stacked branch per page group (`feat/r5-NN-<page>`, the first on `feat/x6-xp-docs`), in REDESIGN_PLAN section 6 order. Scope is "restyle to the new system" (directions.md: tokens and type only, no page-specific direction styles): the Run it hero, section heads, windows and stat strips from `src/components/run-it/`, pills with `press`, values inside the DESIGN_SYSTEM scales, and loading skeletons that mirror the new layout. Behaviour, data reads, server actions, test ids and accessible names stay as they are. `/xp` is already Run it from X5 and is not redone. Checks per page: typecheck, lint, docs:validate and the page's own Vitest files only; e2e, visual, a11y and full suites are left to CI (owner rule).
