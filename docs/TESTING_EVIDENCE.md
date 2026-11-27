@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## Addendum 2026-11-27 2.0 completion audit
+
+Scope was a read-only review of application source, content, Git history and existing CI for local `2.0` at `d122f99`. The only workspace edits were audit documentation. No application test suite, browser session, migration, deployment or hosted database probe ran locally for this review.
+
+| Check | Observed result |
+|---|---|
+| Local Git history and GitHub branch/PR reads | Published `2.0` pointed to `bfdfdb2`. Local `2.0` was 34 commits ahead and matched the head of [PR 68](https://github.com/mhasancy/py-labs/pull/68). The ten rebuilt R4 page PRs 40 to 49 were open, in the requested dependency order, each with a failed check. |
+| [Existing CI for the audited commit](https://github.com/mhasancy/py-labs/actions/runs/45934922078) | `secrets` succeeded. `verify` stopped at `pnpm test:coverage:check` with 24 failed tests in 15 files. This is a test failure before release acceptance. It does not establish a numerical coverage shortfall. The critical desktop e2e job failed the lesson practice coding workflow at `tests/e2e/learning.spec.ts:63`. The workflow does not run the R7 passes. |
+| Failed Vitest file counts from that verification job | `leaderboard-admin` 4, `p2-database-summaries` 3, `query-efficiency` 3, `database-scaling` 2, `db/queries/analytics` 2. One each in `assessment-security`, `content-sanitizer`, `database-d1.integration`, `database-import.integration`, `db/queries/learning`, `feedback-fixes`, `learning-refresh`, `lesson-body`, `quiz-answer` and `xp-ledger`. |
+| In-memory `buildContent('content')` versus files in `src/content` | All 149 generated file texts matched after line-ending normalization. Builder totals were 12 modules, 72 lessons, 900 quiz questions, 120 exercises and 420 lesson Lab tasks. No generated files were written. |
+| Authored course map joined to actual module membership, question banks, Lab tasks and prerequisites | All 12 runtime modules belonged to the released legacy course. The three proposed courses were unreleased. Planned lessons/projects, Lab tasks and questions respectively were Foundations 23/161/276, Practical 19/133/228 and In Depth 18/126/216. Twelve currently listed lessons fell outside the 60 planned IDs. Eight visible banks contained “Option A”. Five planned lessons named an absorbed prerequisite. |
+
+The dated harness and validator runs below retain their original scopes. The [completion plan](2_0_GAP_PLAN.md) identifies current implementation gaps and future acceptance checks.
+
 ## Addendum, 2026-11-27 R7 verification harness from scratch on branch 2.0
 
 Scope: local only, Windows, Node 26. This session built the R7 browser passes; per the owner's rule it ran no browser suite, so none of them has a result yet. Checks per branch are typecheck, lint and docs:validate only. One stacked branch per pass, the first on `2.0` at `c975777`; each row names its branch.

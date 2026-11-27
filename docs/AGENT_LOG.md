@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-27: Review the 22 milestones on branch 2.0
+
+- **Agent:** Codex, review branch `2.0-review-gpt`, based on local `2.0` at `d122f99`.
+- **Goal:** Identify incomplete 2.0 work and give the owner an ordered completion plan.
+- **Files changed:** [2_0_GAP_PLAN.md](2_0_GAP_PLAN.md), the review evidence addendum and this entry.
+- **Rationale:** Trace the published and local branch tips, normal learner journeys, content ownership, migration dependencies and required acceptance checks before assigning follow-up work.
+- **Risks:** A later merge, deployment or accepted visual baseline can change the status after this review.
+- **Rollback:** Remove the plan file and the corresponding review entries from this log and the evidence file.
+- **Evidence:** [Testing evidence for the 2.0 completion audit](TESTING_EVIDENCE.md#addendum-2026-11-27-20-completion-audit).
+
 ## 2026-11-27: R7 verification harness, built from scratch
 
 - **Agent:** Claude Code (Claude Opus 5.5), stacked branches `feat/r7-01-a11y` onward, the first on `2.0` at `c975777`.
