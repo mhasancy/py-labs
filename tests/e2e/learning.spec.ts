@@ -274,7 +274,8 @@ test("marking a lesson complete saves immediately and earns XP once", async ({ p
   // Reading time is not a prerequisite; the first click saves completion.
   await expect(page.getByTestId("button-complete")).toBeEnabled();
   await studyLesson(page);
-  await expect(completion).toContainText("1/5 complete");
+  // variables-constants is in basics, which has four lessons.
+  await expect(completion).toContainText("1/4 complete");
   await expect(page.getByTestId("button-complete")).toHaveCount(0);
 
   // The state is persisted, not merely painted in local component state.
@@ -472,7 +473,7 @@ test("a module cheat sheet lists its sections", async ({ page }) => {
 
   await page.goto("/cheatsheet/basics");
   await expect(
-    page.getByRole("heading", { name: /Python Basics/i }),
+    page.getByRole("heading", { name: /Getting Started/i }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Printing" })).toBeVisible();
   await expect(page.getByText('print("Hello, World!")')).toBeVisible();
