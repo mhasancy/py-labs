@@ -2,8 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { getModule } from "../../src/content";
 import { QUIZ_COMPLETED_LESSONS } from "../../src/lib/lesson-completion-rules";
 import { FULL_LESSONS } from "../helpers/lessons";
-import { choice } from "../helpers/quiz";
-import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
+import { GOOD_PASSWORD, answerQuestion, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 const PYTHON_TIMEOUT = 180_000;
 
@@ -23,7 +22,7 @@ async function completeModule(page: Page, moduleId: string): Promise<void> {
     await page.goto(`/quiz/${lesson.id}`);
     await page.getByTestId("button-start-quiz").click();
     for (let index = 0; index < lesson.quiz.length; index++) {
-      await page.getByTestId(`option-${choice(lesson.quiz[index]).answer}`).click();
+      await answerQuestion(page, lesson.quiz[index], true);
       if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();
       else await page.getByTestId("button-finish-quiz").click();
     }
@@ -50,10 +49,10 @@ test("the Lab is discoverable and grouped by every curriculum module", async ({
   for (const id of [
     "basics",
     "flow",
-    "data-structures",
+    "sequences",
     "functions",
-    "next-steps",
-    "projects",
+    "errors",
+    "iteration",
   ]) {
     await expect(page.getByTestId(`button-lab-${id}`)).toBeVisible();
   }

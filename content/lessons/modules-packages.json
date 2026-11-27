@@ -16,8 +16,8 @@
     "tests": "assert 'math' in globals(), \"Import the math module so it is available by name.\"\nassert math.floor(6.9) == 6, \"Use math.floor to round 6.9 down to 6.\"\nassert '6' in OUTPUT.strip(), \"Print the result of rounding 6.9 down.\""
   },
   "lesson_id": "modules-packages",
-  "module_id": "functional-python",
-  "module": "functional-python",
+  "module_id": "functional-tools",
+  "module": "functional-tools",
   "readingTime": 8,
   "enriched_content": {
     "title": "Modules and Packages: import, from, as and the __main__ Guard",

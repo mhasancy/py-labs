@@ -170,6 +170,10 @@ describe("Lab task actions", () => {
     sqlite
       .prepare(`INSERT INTO users (id, email, username, name, password_hash, role, active, created_at) VALUES (?, ?, 'lablearner', ?, 'hash', 'learner', 1, ?)`)
       .run(testUser.id, testUser.email, testUser.name, Date.now());
+    // The comprehensions Lab is in Practical Python, which opens with the Foundations certificate.
+    sqlite.prepare("INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,created_at) VALUES(?,'final','python-foundations-v1',30,30,0,?)").run(testUser.id, Date.now());
+    sqlite.prepare("INSERT INTO certificate_issuance(id,user_id,course_id,qualifying_attempt_id,issued_at,recipient_name,verification_hash) VALUES(?,?,'python-foundations-v1',last_insert_rowid(),?,?,?)")
+      .run(crypto.randomUUID(), testUser.id, Date.now(), testUser.name, "0".repeat(64));
     learn = await import("@/app/actions/learn");
   });
 

@@ -16,8 +16,8 @@
     "tests": "assert counts == {'cat': 2, 'dog': 1, 'bird': 1}, \"Count each word in the text.\"\nassert top_words == [('cat', 2), ('bird', 1), ('dog', 1)], \"Sort by count descending, then word ascending.\"\nassert LINES[0] == 'Top words:', \"Print the table heading first.\"\nassert 'cat: 2' in OUTPUT and 'bird: 1' in OUTPUT and 'dog: 1' in OUTPUT, \"Print every word and its count.\"\n"
   },
   "lesson_id": "project-word-stats",
-  "module_id": "projects",
-  "module": "projects",
+  "module_id": "practical-projects",
+  "module": "practical-projects",
   "readingTime": 8,
   "enriched_content": {
     "title": "Project: A Word Statistics Report",

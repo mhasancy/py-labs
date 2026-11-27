@@ -16,8 +16,8 @@
     "tests": "assert parse_action({'action': 'ping'}) == 'pong', 'ping should return pong.'\nassert parse_action({'action': 'greet', 'name': 'Sam'}) == 'Hello, Sam', 'Should greet Sam.'\nassert OUTPUT.strip() == 'Hello, Sam', 'Output must match exactly.'"
   },
   "lesson_id": "pattern-matching",
-  "module_id": "next-steps",
-  "module": "next-steps",
+  "module_id": "robust-code",
+  "module": "robust-code",
   "readingTime": 9,
   "enriched_content": {
     "title": "Pattern Matching: match, case, Sequence, Mapping and Class Patterns, Guards and as",

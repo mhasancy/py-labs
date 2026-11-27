@@ -79,7 +79,7 @@ describe("navigation items", () => {
 
   it.each([
     ["/courses", "Courses"],
-    ["/course/python-from-scratch-v1", "Courses"],
+    ["/course/python-foundations-v1", "Courses"],
     ["/module/basics", "Courses"],
     ["/lesson/first-program", "Courses"],
     ["/lab", "Lab"],
@@ -193,19 +193,18 @@ describe("page transition", () => {
 });
 
 describe("course catalog", () => {
-  it("lists the live legacy course first, then the announced courses as coming soon", () => {
+  it("lists the three released courses in order, Foundations first", () => {
     const catalog = courseCatalog(EMPTY_PROGRESS);
     expect(catalog.map((summary) => [summary.course.id, summary.availability])).toEqual([
-      ["python-from-scratch-v1", "open"],
-      ["python-foundations-v1", "coming-soon"],
-      ["practical-python-v1", "coming-soon"],
-      ["python-in-depth-v1", "coming-soon"],
+      ["python-foundations-v1", "open"],
+      ["practical-python-v1", "open"],
+      ["python-in-depth-v1", "open"],
     ]);
-    const [legacy, foundations, practical, depth] = catalog;
-    expect(legacy.href).toBe(courseHref("python-from-scratch-v1"));
-    expect(legacy.modules).toHaveLength(MODULES.length);
-    expect(legacy.completed).toBe(0);
-    expect(foundations.href).toBeUndefined();
+    const [foundations, practical, depth] = catalog;
+    expect(foundations.href).toBe(courseHref("python-foundations-v1"));
+    expect(catalog.map((summary) => summary.modules.length)).toEqual([6, 6, 6]);
+    expect(catalog.reduce((total, summary) => total + summary.modules.length, 0)).toBe(MODULES.length);
+    expect(foundations.completed).toBe(0);
     expect(foundations.prerequisite).toBeUndefined();
     expect(practical.prerequisite?.id).toBe("python-foundations-v1");
     expect(depth.prerequisite?.id).toBe("practical-python-v1");
@@ -218,11 +217,12 @@ describe("course catalog", () => {
   });
 
   it("resolves only released course ids and finds a module's course", () => {
-    expect(releasedCourse("python-from-scratch-v1")?.id).toBe("python-from-scratch-v1");
-    expect(releasedCourse("python-foundations-v1")).toBeUndefined();
+    expect(releasedCourse("python-foundations-v1")?.id).toBe("python-foundations-v1");
+    expect(releasedCourse("python-from-scratch-v1")).toBeUndefined();
     expect(releasedCourse("nope")).toBeUndefined();
-    expect(courseOfModule(MODULES[0]).id).toBe("python-from-scratch-v1");
-    expect(DEFAULT_COURSE_PATH).toBe("/course/python-from-scratch-v1");
+    expect(courseOfModule(MODULES[0]).id).toBe("python-foundations-v1");
+    expect(courseOfModule(MODULES.at(-1)!).id).toBe("python-in-depth-v1");
+    expect(DEFAULT_COURSE_PATH).toBe("/course/python-foundations-v1");
   });
 
   it("formats study time in hours and minutes", () => {
@@ -236,7 +236,8 @@ describe("course catalog", () => {
   });
 
   it("renders a coming-soon card with its prerequisite and no link", () => {
-    const practical = courseCatalog(EMPTY_PROGRESS)[2];
+    // Every course is released, so the coming-soon state is checked on a copy.
+    const practical = { ...courseCatalog(EMPTY_PROGRESS)[1], availability: "coming-soon" as const, href: undefined };
     const html = renderToStaticMarkup(<CourseCard summary={practical} signedIn={false} />);
     expect(html).toContain("Coming soon");
     expect(html).toContain("Needs Python Foundations first.");
@@ -245,9 +246,9 @@ describe("course catalog", () => {
   });
 
   it("renders the open course with its link and, when signed in, progress", () => {
-    const legacy = courseCatalog(EMPTY_PROGRESS)[0];
-    const html = renderToStaticMarkup(<CourseCard summary={legacy} signedIn />);
-    expect(html).toContain('href="/course/python-from-scratch-v1"');
+    const foundations = courseCatalog(EMPTY_PROGRESS)[0];
+    const html = renderToStaticMarkup(<CourseCard summary={foundations} signedIn />);
+    expect(html).toContain('href="/course/python-foundations-v1"');
     expect(html).toContain("Your progress");
     expect(html).not.toContain("Coming soon");
   });

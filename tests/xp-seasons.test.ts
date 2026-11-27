@@ -22,7 +22,7 @@ const writer = await import("@/lib/xp/ledger");
 const users = await import("@/db/queries/users");
 afterAll(() => fixture.close());
 
-const LEGACY = "python-from-scratch-v1";
+const IN_DEPTH = "python-in-depth-v1";
 const FOUNDATIONS = "python-foundations-v1";
 let nextUser = 100;
 let nextKey = 0;
@@ -33,7 +33,7 @@ function addUser(name = "Learner", target: Database.Database = db): number {
     .run(id, `s${id}@example.invalid`, `s${id}`, name, Date.UTC(2027, 0, 1));
   return id;
 }
-async function award(userId: number, amount: number, at: number, courseId: string | null = LEGACY, source: "quiz" | "lesson" = "quiz") {
+async function award(userId: number, amount: number, at: number, courseId: string | null = IN_DEPTH, source: "quiz" | "lesson" = "quiz") {
   const targetId = `t${nextKey++}`;
   return writer.awardXp({ userId, amount, at, courseId, source, targetId, key: `test:${userId}:${targetId}` });
 }
@@ -93,7 +93,7 @@ describe("season calendar", () => {
     }
     for (const at of stamps) {
       const key = `cal:${id}:${at}`;
-      await writer.awardXp({ userId: id, amount: 1, at, courseId: LEGACY, source: "quiz", targetId: String(at), key });
+      await writer.awardXp({ userId: id, amount: 1, at, courseId: IN_DEPTH, source: "quiz", targetId: String(at), key });
       const row = db.prepare("SELECT season_id FROM xp_ledger WHERE idempotency_key = ?").get(key) as { season_id: string };
       expect(row.season_id, new Date(at).toISOString()).toBe(seasonIdAt(at));
     }
@@ -104,15 +104,15 @@ describe("migration 0032 season summaries", () => {
   it("adds each award to its season, per course and overall", async () => {
     const id = addUser();
     const at = Date.UTC(2027, 4, 10, 12);
-    await writer.awardXp({ userId: id, amount: 5, at, courseId: LEGACY, source: "lesson", targetId: "for-loop", key: writer.xpKeys.once("lesson", id, "for-loop") });
+    await writer.awardXp({ userId: id, amount: 5, at, courseId: IN_DEPTH, source: "lesson", targetId: "for-loop", key: writer.xpKeys.once("lesson", id, "for-loop") });
     await award(id, 8, at + 1000);
     await award(id, 40, at + 2000, FOUNDATIONS);
     await award(id, 6, Date.UTC(2027, 8, 2));
 
     expect(courseRows(id)).toEqual([
       { season_id: "2027-S2", course_id: FOUNDATIONS, xp: 40, lessons_completed: 0, reached_at: at + 2000 },
-      { season_id: "2027-S2", course_id: LEGACY, xp: 13, lessons_completed: 1, reached_at: at + 1000 },
-      { season_id: "2027-S3", course_id: LEGACY, xp: 6, lessons_completed: 0, reached_at: Date.UTC(2027, 8, 2) },
+      { season_id: "2027-S2", course_id: IN_DEPTH, xp: 13, lessons_completed: 1, reached_at: at + 1000 },
+      { season_id: "2027-S3", course_id: IN_DEPTH, xp: 6, lessons_completed: 0, reached_at: Date.UTC(2027, 8, 2) },
     ]);
     expect(overallRows(id)).toEqual([
       { season_id: "2027-S2", xp: 53, lessons_completed: 1, reached_at: at + 2000 },
@@ -129,7 +129,7 @@ describe("migration 0032 season summaries", () => {
 
   it("adds nothing on a replayed award", async () => {
     const id = addUser();
-    const once = { userId: id, amount: 40, at: Date.UTC(2027, 4, 12), courseId: LEGACY, source: "module_exam" as const, targetId: "basics", key: writer.xpKeys.once("module_exam", id, "basics") };
+    const once = { userId: id, amount: 40, at: Date.UTC(2027, 4, 12), courseId: IN_DEPTH, source: "module_exam" as const, targetId: "basics", key: writer.xpKeys.once("module_exam", id, "basics") };
     expect(await writer.awardXp(once)).toBe(40);
     expect(await writer.awardXp(once)).toBe(0);
     expect(overallRows(id)).toEqual([{ season_id: "2027-S2", xp: 40, lessons_completed: 0, reached_at: Date.UTC(2027, 4, 12) }]);
@@ -163,7 +163,7 @@ describe("migration 0032 season summaries", () => {
     expect(() => db.prepare("UPDATE user_season_xp SET season_id = '2027-S1' WHERE user_id = ?").run(id)).toThrow(refused);
     expect(() => db.prepare("UPDATE user_season_course_xp SET course_id = ? WHERE user_id = ?").run(FOUNDATIONS, id)).toThrow(refused);
     expect(() => db.prepare("INSERT INTO user_season_xp VALUES (?, '2027-S1', 50, 0, 1)").run(id)).toThrow(refused);
-    expect(() => db.prepare("INSERT INTO user_season_course_xp VALUES (?, '2027-S1', ?, 0, 2, 1)").run(id, LEGACY)).toThrow(refused);
+    expect(() => db.prepare("INSERT INTO user_season_course_xp VALUES (?, '2027-S1', ?, 0, 2, 1)").run(id, IN_DEPTH)).toThrow(refused);
     expect(() => db.prepare("DELETE FROM user_season_xp WHERE user_id = ?").run(id)).toThrow(refused);
     expect(() => db.prepare("DELETE FROM user_season_course_xp WHERE user_id = ?").run(id)).toThrow(refused);
     expect(() => db.prepare("INSERT INTO user_season_xp VALUES (?, '2027-S4', 0, 0, 1)").run(id)).toThrow(/CHECK/);
@@ -187,15 +187,15 @@ describe("migration 0032 season summaries", () => {
       }
       const learner = addUser("Older", older);
       const insert = older.prepare("INSERT INTO xp_ledger(user_id, amount, source, target_id, course_id, idempotency_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)");
-      insert.run(learner, 5, "lesson", "a", LEGACY, "lesson:a", Date.UTC(2026, 10, 1));
-      insert.run(learner, 8, "quiz", "a", LEGACY, "attempt:a", Date.UTC(2026, 10, 2));
+      insert.run(learner, 5, "lesson", "a", IN_DEPTH, "lesson:a", Date.UTC(2026, 10, 1));
+      insert.run(learner, 8, "quiz", "a", IN_DEPTH, "attempt:a", Date.UTC(2026, 10, 2));
       insert.run(learner, 3, "quiz", "b", null, "attempt:b", Date.UTC(2026, 10, 3));
       insert.run(learner, 40, "module_exam", "m", FOUNDATIONS, "module_exam:m", Date.UTC(2027, 0, 5));
 
       older.exec(readFileSync("migrations/0032_season_summaries.sql", "utf8"));
 
       expect(older.prepare("SELECT season_id, course_id, xp, lessons_completed, reached_at FROM user_season_course_xp WHERE user_id = ? ORDER BY season_id").all(learner)).toEqual([
-        { season_id: "2026-S3", course_id: LEGACY, xp: 13, lessons_completed: 1, reached_at: Date.UTC(2026, 10, 2) },
+        { season_id: "2026-S3", course_id: IN_DEPTH, xp: 13, lessons_completed: 1, reached_at: Date.UTC(2026, 10, 2) },
         { season_id: "2027-S1", course_id: FOUNDATIONS, xp: 40, lessons_completed: 0, reached_at: Date.UTC(2027, 0, 5) },
       ]);
       expect(older.prepare("SELECT season_id, xp, lessons_completed, reached_at FROM user_season_xp WHERE user_id = ? ORDER BY season_id").all(learner)).toEqual([
@@ -205,7 +205,7 @@ describe("migration 0032 season summaries", () => {
       // Legacy totals belong to no season.
       expect(older.prepare("SELECT COUNT(*) AS n FROM user_season_xp WHERE season_id IS NULL").get()).toEqual({ n: 0 });
       // The next award after the migration lands on top of the backfill.
-      insert.run(learner, 2, "quiz", "c", LEGACY, "attempt:c", Date.UTC(2026, 11, 1));
+      insert.run(learner, 2, "quiz", "c", IN_DEPTH, "attempt:c", Date.UTC(2026, 11, 1));
       expect(older.prepare("SELECT xp FROM user_season_course_xp WHERE user_id = ? AND season_id = '2026-S3'").get(learner)).toEqual({ xp: 15 });
     } finally {
       older.close();
@@ -230,31 +230,31 @@ describe("season leaderboards", () => {
     const season = S(2030, 1);
     const [top, moreLessons, early, late, tieA, tieB] = Array.from({ length: 6 }, () => addUser());
     await award(top, 50, season.at);
-    await award(moreLessons, 10, season.at, LEGACY, "lesson");
+    await award(moreLessons, 10, season.at, IN_DEPTH, "lesson");
     await award(moreLessons, 20, season.at + 10);
     await award(early, 30, season.at + 20);
     await award(late, 30, season.at + 30);
     await award(tieA, 30, season.at + 40);
     await award(tieB, 30, season.at + 40);
 
-    const rows = await analytics.seasonLeaderboard({ seasonId: season.id, courseId: LEGACY });
+    const rows = await analytics.seasonLeaderboard({ seasonId: season.id, courseId: IN_DEPTH });
     expect(rows.map((row) => row.userId)).toEqual([top, moreLessons, early, late, tieA, tieB]);
     expect(rows.map((row) => row.position)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(rows[1]).toMatchObject({ xp: 30, lessonsCompleted: 1, reachedAt: season.at + 10, name: "Learner" });
-    for (const row of rows) expect(await analytics.seasonRankForUser(row.userId, { seasonId: season.id, courseId: LEGACY })).toBe(row.position);
-    expect(await analytics.seasonLeaderboard({ seasonId: season.id, courseId: LEGACY }, 2)).toHaveLength(2);
+    for (const row of rows) expect(await analytics.seasonRankForUser(row.userId, { seasonId: season.id, courseId: IN_DEPTH })).toBe(row.position);
+    expect(await analytics.seasonLeaderboard({ seasonId: season.id, courseId: IN_DEPTH }, 2)).toHaveLength(2);
   });
 
   it("keeps courses and seasons apart, with an overall board across courses", async () => {
     const season = S(2030, 2);
     const a = addUser();
     const b = addUser();
-    await award(a, 40, season.at, LEGACY);
+    await award(a, 40, season.at, IN_DEPTH);
     await award(b, 25, season.at, FOUNDATIONS);
-    await award(b, 25, season.at + 1, LEGACY);
-    await award(a, 500, Date.UTC(2030, 8, 2), LEGACY);
+    await award(b, 25, season.at + 1, IN_DEPTH);
+    await award(a, 500, Date.UTC(2030, 8, 2), IN_DEPTH);
 
-    expect((await analytics.seasonLeaderboard({ seasonId: season.id, courseId: LEGACY })).map((row) => [row.userId, row.xp])).toEqual([[a, 40], [b, 25]]);
+    expect((await analytics.seasonLeaderboard({ seasonId: season.id, courseId: IN_DEPTH })).map((row) => [row.userId, row.xp])).toEqual([[a, 40], [b, 25]]);
     expect((await analytics.seasonLeaderboard({ seasonId: season.id, courseId: FOUNDATIONS })).map((row) => [row.userId, row.xp])).toEqual([[b, 25]]);
     expect((await analytics.seasonLeaderboard({ seasonId: season.id, courseId: null })).map((row) => [row.userId, row.xp])).toEqual([[b, 50], [a, 40]]);
     expect(await analytics.seasonRankForUser(a, { seasonId: season.id, courseId: null })).toBe(2);
@@ -265,7 +265,7 @@ describe("season leaderboards", () => {
     const id = addUser();
     await award(id, 5, S(2030, 3).at);
     for (const board of [
-      { seasonId: "2030-S4", courseId: LEGACY },
+      { seasonId: "2030-S4", courseId: IN_DEPTH },
       { seasonId: "2030-S3; DROP TABLE users", courseId: null },
       { seasonId: "2030-S3", courseId: "no-such-course" },
     ]) {
@@ -280,7 +280,7 @@ describe("season leaderboards", () => {
     const season = S(2031, 1);
     const ids = Array.from({ length: 25 }, () => addUser());
     for (const [index, id] of ids.entries()) await award(id, 100 - index, season.at);
-    const board = { seasonId: season.id, courseId: LEGACY };
+    const board = { seasonId: season.id, courseId: IN_DEPTH };
     expect(await analytics.seasonRankForUser(ids[24], board)).toBe(25);
 
     db.prepare("UPDATE user_learning_stats SET included = 0 WHERE user_id = ?").run(ids[0]);
@@ -291,7 +291,7 @@ describe("season leaderboards", () => {
 
   it("freezes the top 20 per 2-hour window, with live names, exclusion and erasure", async () => {
     const season = S(2031, 2);
-    const board = { seasonId: season.id, courseId: LEGACY };
+    const board = { seasonId: season.id, courseId: IN_DEPTH };
     const ids = Array.from({ length: 22 }, () => addUser());
     for (const [index, id] of ids.entries()) await award(id, 200 - index, season.at);
     const now = Date.UTC(2031, 5, 1, 9, 30);
@@ -348,7 +348,7 @@ describe("season leaderboards", () => {
       (db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...params) as { detail: string }[]).map((row) => row.detail).join(" | ");
     const course = plan(`SELECT s.user_id FROM user_season_course_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
       WHERE s.season_id = ? AND s.course_id = ? AND s.xp > 0 AND u.eligible = 1
-      ORDER BY s.xp DESC, s.lessons_completed DESC, s.reached_at, s.user_id LIMIT ?`, "2031-S1", LEGACY, 20);
+      ORDER BY s.xp DESC, s.lessons_completed DESC, s.reached_at, s.user_id LIMIT ?`, "2031-S1", IN_DEPTH, 20);
     expect(course).toContain("season_course_rank");
     expect(course).not.toContain("TEMP B-TREE");
     const overall = plan(`SELECT s.user_id FROM user_season_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
@@ -356,7 +356,7 @@ describe("season leaderboards", () => {
       ORDER BY s.xp DESC, s.lessons_completed DESC, s.reached_at, s.user_id LIMIT ?`, "2031-S1", 20);
     expect(overall).toContain("season_rank");
     expect(overall).not.toContain("TEMP B-TREE");
-    expect(plan("SELECT SUM(amount), SUM(source = 'lesson'), MAX(created_at) FROM xp_ledger WHERE user_id = ? AND season_id = ? AND course_id = ?", 1, "2031-S1", LEGACY))
+    expect(plan("SELECT SUM(amount), SUM(source = 'lesson'), MAX(created_at) FROM xp_ledger WHERE user_id = ? AND season_id = ? AND course_id = ?", 1, "2031-S1", IN_DEPTH))
       .toContain("xp_ledger_user_season");
   });
 });

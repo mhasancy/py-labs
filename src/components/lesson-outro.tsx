@@ -9,7 +9,7 @@ import { ArrowRight, Code2, ExternalLink, ListChecks, Rocket, Search } from "luc
 import type { LessonExtras, LessonReference } from "@/content";
 import { ButtonLink } from "@/components/ui";
 import { lessonHref } from "@/lib/lesson-url";
-import { labModuleHref } from "@/lib/course-url";
+import { finalExamHref, labModuleHref } from "@/lib/course-url";
 
 const card =
   "rounded-xl border border-border bg-card p-5 transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border";
@@ -23,6 +23,7 @@ export function LessonOutro({
   extras,
   references,
   next,
+  courseId,
 }: {
   lessonId: string;
   moduleId: string;
@@ -30,6 +31,8 @@ export function LessonOutro({
   extras?: LessonExtras;
   references: LessonReference[];
   next?: { id: string; title: string; number: number };
+  /** The lesson's course, whose final exam follows its last lesson. */
+  courseId: string;
 }) {
   const explore = extras?.explore ?? [];
   const docs = extras?.docs ?? [];
@@ -132,7 +135,7 @@ export function LessonOutro({
               kicker="Finish"
               title="Take the final exam"
               text="This is the last lesson. Show what you have learned across the whole course."
-              href="/exam/final"
+              href={finalExamHref(courseId)}
               cta="Final exam"
             />
           )}

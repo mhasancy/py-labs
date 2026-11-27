@@ -16,8 +16,8 @@
     "tests": "assert match.group(0) == '555-0199', 'Phone number must be 555-0199.'\nassert OUTPUT.strip() == 'Phone: 555-0199', 'Output must match exactly.'"
   },
   "lesson_id": "regex-basics",
-  "module_id": "stdlib-tools",
-  "module": "stdlib-tools",
+  "module_id": "stdlib",
+  "module": "stdlib",
   "readingTime": 8,
   "enriched_content": {
     "title": "Regular Expressions: Patterns, search, fullmatch, findall, Groups and sub",

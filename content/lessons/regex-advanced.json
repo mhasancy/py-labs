@@ -15,8 +15,8 @@
     "tests": "assert cleaned == 'Sensitive key: [REDACTED] in session [REDACTED]', 'Secrets must be redacted.'\nassert OUTPUT.strip() == 'Sensitive key: [REDACTED] in session [REDACTED]', 'Output must match exactly.'"
   },
   "lesson_id": "regex-advanced",
-  "module_id": "stdlib-tools",
-  "module": "stdlib-tools",
+  "module_id": "text-data",
+  "module": "text-data",
   "readingTime": 9,
   "enriched_content": {
     "title": "Advanced Regex: Named Groups, Lazy Repetition, finditer, VERBOSE, Lookarounds and sub Functions",

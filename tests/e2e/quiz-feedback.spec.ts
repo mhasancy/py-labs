@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FULL_LESSONS as LESSONS } from "../helpers/lessons";
-import { choice } from "../helpers/quiz";
-import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
+import { GOOD_PASSWORD, answerQuestion, signUp, studyLesson, uniqueUsername } from "./helpers";
 
-const lesson = LESSONS.find(item => item.id === "syntax-comments")!;
+// Its bank ends with an order-lines and a match-output question, which a wrong answer leaves unanswered.
+const lesson = LESSONS.find(item => item.id === "variables-constants")!;
 const quizPath = `/quiz/${lesson.id}`;
 
 /**
@@ -15,9 +15,7 @@ const bestScoreXp = (correct: number) => 2 * correct;
 
 async function finishWithCorrectCount(page: Page, correctCount: number) {
   for (const [index, item] of lesson.quiz.entries()) {
-    const question = choice(item);
-    const chosen = index < correctCount ? question.answer : (question.answer + 1) % question.options.length;
-    await page.getByTestId(`option-${chosen}`).click();
+    await answerQuestion(page, item, index < correctCount);
     if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();
     else await page.getByTestId("button-finish-quiz").click();
   }
@@ -52,7 +50,8 @@ test("selected quiz colors persist through navigation and review shows authorita
   await expect(result.getByTestId("quiz-xp")).toContainText(`+${bestScoreXp(firstCorrect)} XP earned`);
   await expect(result.locator('li[data-answer-state="correct"]')).toHaveCount(firstCorrect);
   await expect(result.locator('li[data-answer-state="incorrect"]')).toHaveCount(total - firstCorrect);
-  await expect(result.getByText("You answered:", { exact: true })).toHaveCount(lesson.quiz.length);
+  // The two wrong ones are the last two (order-lines, match-output), left unanswered.
+  await expect(result.getByText("You answered:", { exact: true })).toHaveCount(firstCorrect);
   const greenBackground = await result.locator('li[data-answer-state="correct"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
   const redBackground = await result.locator('li[data-answer-state="incorrect"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
   expect(greenBackground).not.toBe(redBackground);

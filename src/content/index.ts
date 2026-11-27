@@ -24,6 +24,8 @@ export type * from "./types";
 type Bundle = {
   courses: Course[];
   modules: Module[];
+  /** Merged-away lesson id to the lesson that absorbed it (content/course-plan.json merges). */
+  aliases: Record<string, string>;
   cheatsheets: CheatSheet[];
   reference: ReferenceGroup[];
   stats: CourseStats;
@@ -62,11 +64,29 @@ const referenceGroupByCategory = lazy(() => new Map(REFERENCE.map((group) => [gr
 const cheatSheetByModule = lazy(() => new Map(CHEATSHEETS.map((sheet) => [sheet.moduleId, sheet])));
 
 export const getCourse = (id: string): Course | undefined => courseById.get(id);
-/** The build validates exactly one legacy course. */
-export const LEGACY_COURSE: Course = COURSES.find((course) => course.legacy)!;
+/** The first course in catalog order, the one with no prerequisite; `/course` lands here. */
+export const FIRST_COURSE: Course = COURSES.find((course) => course.prerequisite === null) ?? COURSES[0];
 export const courseModules = (courseId: string): Module[] => MODULES.filter((courseModule) => courseModule.course === courseId);
 
 export const getModule = (id: string) => moduleById.get(id);
+
+/* --------------------------------------------------------- merged lessons */
+
+/**
+ * A lesson merged into another is no longer served, but a completion stored
+ * under its id counts for the survivor: for progress and unlocks only, never
+ * for XP (owner decision 2026-11-27). Quiz attempts are not aliased.
+ */
+export const LESSON_ALIASES: Readonly<Record<string, string>> = data.aliases ?? {};
+const aliasesBySurvivor = lazy(() => {
+  const map = new Map<string, string[]>();
+  for (const [merged, survivor] of Object.entries(LESSON_ALIASES)) map.set(survivor, [...(map.get(survivor) ?? []), merged]);
+  return map;
+});
+/** The lesson that absorbed `id`, or undefined when `id` was never merged. */
+export const survivorOf = (id: string): string | undefined => LESSON_ALIASES[id];
+/** The merged-away ids whose completion counts for `id`. */
+export const aliasesOf = (id: string): readonly string[] => aliasesBySurvivor().get(id) ?? [];
 /** Light lesson record (no body). Use loadLesson() when the quiz, exercise or content is needed. */
 export const getLesson = (id: string) => lessonById.get(id);
 export const moduleForLesson = (id: string) => moduleOfLesson.get(id);
@@ -75,13 +95,17 @@ export const getReferenceEntry = (id: string) => referenceById().get(id);
 export const getReferenceGroup = (category: string) => referenceGroupByCategory().get(category);
 
 export const lessonPosition = (id: string) => lessonIndex.get(id) ?? -1;
+const sameCourse = (a: string, b: LessonMeta | undefined) =>
+  b !== undefined && moduleOfLesson.get(a)?.course === moduleOfLesson.get(b.id)?.course ? b : undefined;
+/** The next lesson in the same course; undefined after a course's last lesson. */
 export const nextLesson = (id: string) => {
   const position = lessonPosition(id);
-  return position >= 0 ? LESSONS[position + 1] : undefined;
+  return position >= 0 ? sameCourse(id, LESSONS[position + 1]) : undefined;
 };
+/** The previous lesson in the same course; undefined before a course's first lesson. */
 export const previousLesson = (id: string) => {
   const position = lessonPosition(id);
-  return position > 0 ? LESSONS[position - 1] : undefined;
+  return position > 0 ? sameCourse(id, LESSONS[position - 1]) : undefined;
 };
 
 /* -------------------------------------------------------- exercise ids */

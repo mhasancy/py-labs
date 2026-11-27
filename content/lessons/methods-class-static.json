@@ -15,8 +15,8 @@
     "tests": "assert t.celsius == 100.0, '212F should be 100C.'\nassert OUTPUT.strip() == 'Celsius: 100.0', 'Output must match exactly.'"
   },
   "lesson_id": "methods-class-static",
-  "module_id": "oop",
-  "module": "oop",
+  "module_id": "classes-in-depth",
+  "module": "classes-in-depth",
   "readingTime": 9,
   "enriched_content": {
     "title": "Class Methods and Static Methods: self, cls, Alternative Constructors and Class Attributes",

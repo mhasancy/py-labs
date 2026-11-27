@@ -18,7 +18,7 @@ const writer = await import("@/lib/xp/ledger");
 const users = await import("@/db/queries/users");
 afterAll(() => fixture.close());
 
-const LEGACY = "python-from-scratch-v1";
+const IN_DEPTH = "python-in-depth-v1";
 const FOUNDATIONS = "python-foundations-v1";
 const HOUR = 3_600_000;
 const BIG = "2025-S1";
@@ -32,7 +32,7 @@ function addUser(): number {
     .run(id, `b${id}@example.invalid`, `b${id}`, `Learner ${id}`, Date.UTC(2024, 0, 1));
   return id;
 }
-async function award(userId: number, amount: number, seasonId: string, courseId: string = LEGACY) {
+async function award(userId: number, amount: number, seasonId: string, courseId: string = IN_DEPTH) {
   const targetId = `t${nextKey++}`;
   const at = parseSeasonId(seasonId)!.startsAt + HOUR + nextKey;
   return writer.awardXp({ userId, amount, at, courseId, source: "quiz", targetId, key: `badge:${userId}:${targetId}` });
@@ -41,7 +41,7 @@ const close = (seasonId: string) => job.closeSeason(seasonId, parseSeasonId(seas
 const plan = (sql: string, ...args: unknown[]) =>
   (db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...args) as Array<{ detail: string }>).map((row) => row.detail).join("\n");
 
-// 120 learners on the legacy board of BIG: ranks 1..120 by XP, so the top 10%
+// 120 learners on the In Depth board of BIG: ranks 1..120 by XP, so the top 10%
 // line is rank 12. Learner `ranked[i]` finishes at rank i + 1.
 const ranked: number[] = [];
 let small: { first: number; fourth: number; sixth: number };
@@ -69,12 +69,12 @@ describe("season badges", () => {
     // Same season and rank: ordered by course id.
     expect(await tiers(ranked[0])).toEqual([
       [BIG, FOUNDATIONS, "top3", 1],
-      [BIG, LEGACY, "top3", 1],
+      [BIG, IN_DEPTH, "top3", 1],
     ]);
-    expect(await tiers(ranked[2])).toEqual([[BIG, LEGACY, "top3", 3]]);
-    expect(await tiers(ranked[3])).toEqual([[BIG, LEGACY, "top10", 4]]);
-    expect(await tiers(ranked[9])).toEqual([[BIG, LEGACY, "top10", 10]]);
-    expect(await tiers(ranked[11])).toEqual([[BIG, LEGACY, "top10pct", 12]]);
+    expect(await tiers(ranked[2])).toEqual([[BIG, IN_DEPTH, "top3", 3]]);
+    expect(await tiers(ranked[3])).toEqual([[BIG, IN_DEPTH, "top10", 4]]);
+    expect(await tiers(ranked[9])).toEqual([[BIG, IN_DEPTH, "top10", 10]]);
+    expect(await tiers(ranked[11])).toEqual([[BIG, IN_DEPTH, "top10pct", 12]]);
     expect(await tiers(ranked[12])).toEqual([]);
     expect(await tiers(ranked[119])).toEqual([]);
   });
@@ -112,7 +112,7 @@ describe("season badges", () => {
   it("reads a learner's archive rows through 0034's index and the board size through the rank index", () => {
     const learner = plan("SELECT season_id, course_id, rank FROM season_course_archive WHERE user_id = ?", ranked[0]);
     expect(learner).toMatch(/season_course_archive_user/);
-    expect(plan("SELECT MAX(rank) FROM season_course_archive WHERE season_id = ? AND course_id = ?", BIG, LEGACY)).toMatch(/season_course_archive_rank/);
+    expect(plan("SELECT MAX(rank) FROM season_course_archive WHERE season_id = ? AND course_id = ?", BIG, IN_DEPTH)).toMatch(/season_course_archive_rank/);
     expect(plan("SELECT season_id, rank FROM season_archive WHERE user_id = ?", ranked[0])).toMatch(/season_archive_user/);
   });
 });
@@ -120,7 +120,7 @@ describe("season badges", () => {
 describe("season XP for a learner", () => {
   it("reads the overall and per-course season XP, open or closed", async () => {
     expect(await analytics.seasonXpForUser(ranked[0], { seasonId: BIG, courseId: null })).toBe(1005);
-    expect(await analytics.seasonXpForUser(ranked[0], { seasonId: BIG, courseId: LEGACY })).toBe(1000);
+    expect(await analytics.seasonXpForUser(ranked[0], { seasonId: BIG, courseId: IN_DEPTH })).toBe(1000);
     expect(await analytics.seasonXpForUser(ranked[0], { seasonId: BIG, courseId: FOUNDATIONS })).toBe(5);
     expect(await analytics.seasonXpForUser(ranked[0], { seasonId: SMALL, courseId: null })).toBe(0);
   });

@@ -16,8 +16,8 @@
     "tests": "assert u.age == 26, 'Age should be 26.'\nassert OUTPUT.strip() == 'User Sam is 26 years old', 'Output must match exactly.'"
   },
   "lesson_id": "encapsulation-property",
-  "module_id": "oop",
-  "module": "oop",
+  "module_id": "classes-in-depth",
+  "module": "classes-in-depth",
   "readingTime": 9,
   "enriched_content": {
     "title": "Encapsulation: _private Names, Name Mangling, @property, Setters and Read-only Attributes",

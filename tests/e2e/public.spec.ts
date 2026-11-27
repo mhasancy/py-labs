@@ -40,28 +40,31 @@ test("the course picker shows the live course and the locked new courses", async
   await page.goto("/courses");
   await expect(page.getByRole("heading", { name: "Choose a course", level: 1 })).toBeVisible();
   for (const id of ["python-foundations-v1", "practical-python-v1", "python-in-depth-v1"]) {
-    const card = page.getByTestId(`course-card-${id}`);
-    await expect(card).toContainText("Coming soon");
-    await expect(card.getByRole("link")).toHaveCount(0);
+    await expect(page.getByTestId(`course-card-${id}`)).not.toContainText("Coming soon");
   }
   await expect(page.getByTestId("course-card-practical-python-v1")).toContainText("Needs Python Foundations first.");
-  await page.getByTestId("button-open-course-python-from-scratch-v1").click();
-  await expect(page).toHaveURL(/\/course\/python-from-scratch-v1$/);
+  await page.getByTestId("button-open-course-python-foundations-v1").click();
+  await expect(page).toHaveURL(/\/course\/python-foundations-v1$/);
 });
 
-test("old Course address lands on the live course, and unreleased courses are 404", async ({ page }) => {
+test("old Course address lands on Foundations, and the removed course is 404", async ({ page }) => {
   await page.goto("/course");
-  await expect(page).toHaveURL(/\/course\/python-from-scratch-v1$/);
-  const response = await page.goto("/course/python-foundations-v1");
+  await expect(page).toHaveURL(/\/course\/python-foundations-v1$/);
+  const response = await page.goto("/course/python-from-scratch-v1");
   expect(response?.status()).toBe(404);
+});
+
+test("a merged lesson's old address lands on the lesson that absorbed it", async ({ page }) => {
+  await page.goto("/lesson/syntax-comments");
+  await expect(page).toHaveURL(/\/lesson\/first-program$/);
 });
 
 test("the course page reaches a lesson through its module", async ({
   page,
 }) => {
-  await page.goto("/course/python-from-scratch-v1");
+  await page.goto("/course/python-foundations-v1");
   await expect(
-    page.getByRole("heading", { name: "PyLabs | Python from scratch", level: 1 }),
+    page.getByRole("heading", { name: "Python Foundations", level: 1 }),
   ).toBeVisible();
 
   // Every module has its own exam, and every lesson is linked by id.
@@ -77,7 +80,7 @@ test("the course page reaches a lesson through its module", async ({
 
 test("a module page collects its lessons and its exam", async ({ page }) => {
   await page.goto("/module/basics");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/basics/i);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Getting Started");
   await expect(page.getByTestId("button-module-exam")).toBeVisible();
   await page.getByTestId("button-module-exam").click();
   await expect(page).toHaveURL(/\/exam\/module\/basics$/);
@@ -98,17 +101,17 @@ test("the quiz hub leads to a lesson quiz and to the final exam", async ({
   await page.locator(`a[href="${quizSignIn}"]`).first().click();
   await expect(page).toHaveURL(quizSignIn);
 
-  // The final exam button does the same for a visitor.
+  // Each course has its own final; its button does the same for a visitor.
   await page.goto("/quizzes");
-  await page.getByTestId("button-final-exam").click();
-  await expect(page).toHaveURL(/\/signin\?next=(\/|%2F)exam(\/|%2F)final$/);
+  await page.getByTestId("final-exam-python-foundations-v1").getByTestId("button-final-exam").click();
+  await expect(page).toHaveURL(/\/signin\?next=(\/|%2F)exam(\/|%2F)final(\/|%2F)python-foundations-v1$/);
   await expect(page.getByRole("heading", { name: "Welcome back", level: 1 })).toBeVisible();
 });
 
 test("an exam is locked to visitors and issues no questions", async ({
   page,
 }) => {
-  await page.goto("/exam/final");
+  await page.goto("/exam/final/python-foundations-v1");
   const locked = page.getByTestId("quiz-locked");
   await expect(locked).toBeVisible();
   await expect(locked.getByRole("link", { name: /^Sign in to start exam$/ })).toHaveAttribute(

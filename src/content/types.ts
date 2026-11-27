@@ -17,8 +17,6 @@ export type Course = {
   prerequisite: string | null;
   /** Unreleased courses serve no assessments and issue no certificates. */
   released: boolean;
-  /** The original single course; its final keeps the historical target id "all". */
-  legacy: boolean;
 };
 
 export type Module = {

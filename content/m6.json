@@ -1,15 +1,13 @@
 {
   "module": {
-    "id": "functional-python",
-    "course": "python-from-scratch-v1",
-    "title": "Functional Python and Modules",
-    "blurb": "Harness lambdas, higher-order functions, modular architecture, decorators, and generator expressions."
+    "id": "foundations-projects",
+    "course": "python-foundations-v1",
+    "title": "Foundations Projects",
+    "blurb": "Build three small programs end to end with everything from this course."
   },
   "lessons": [
-    "lambda-builtins",
-    "map-filter-reduce",
-    "modules-packages",
-    "decorators",
-    "generator-expressions"
+    "project-guessing-game",
+    "project-tip-calculator",
+    "project-todo-list"
   ]
 }

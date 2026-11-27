@@ -16,8 +16,8 @@
     "tests": "assert isinstance(b_msg, bytes), \"b_msg must be bytes from encode().\"\nassert decoded == msg, \"decoded must equal the original text.\"\n"
   },
   "lesson_id": "encodings-binary",
-  "module_id": "files-data",
-  "module": "files-data",
+  "module_id": "text-data",
+  "module": "text-data",
   "readingTime": 10,
   "enriched_content": {
     "title": "Encodings and Bytes: Unicode, UTF-8, encode/decode, Errors, Binary Files and struct",

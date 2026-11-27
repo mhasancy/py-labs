@@ -39,10 +39,13 @@ Plan, in order:
 Decisions: hosted learner data will be reset, so nothing is kept for the old course (no legacy course, no legacy certificates, no compatibility paths). Delete `python-from-scratch-v1`, the 8 merged-away lessons and the 4 lessons outside the plan (`introspection`, `map-filter-reduce`, `math-statistics`, `project-credit-card`). Module grouping follows the P8, P9 and P10 task notes. A merged-away lesson id counts as its survivor for progress and unlocks only, no extra XP. Design stays Run it. Browser verification runs in CI, not locally. Deploy to staging only, never production, then merge 2.0 into main.
 
 - [x] 1. Fix the failing tests: CI showed 24 Vitest failures in 15 files (most seeded XP without the ledger) and 1 e2e; all 24 pass locally (`fix/red-tests`). The e2e one targets `syntax-comments` and is fixed in step 2.
-- [ ] 2. Restructure: course modules for the three courses, delete the legacy course and the 12 lessons, merged-id aliasing, redirects, tests.
-- [ ] 3. Release Foundations.
-- [ ] 4. Release Practical Python.
-- [ ] 5. Release Python in Depth.
+- [x] 2. Restructure (`feat/restructure-courses`): 18 modules (6 per course) from the P8 to P10 notes; old course, 8 merged-away and 4 outside-plan lessons deleted with their banks; 47 of 48 module capstone Labs and the 12 cheat sheets re-homed by topic (`fp-lab-reduce-product` dropped: `functools.reduce` is no longer taught); the build checks modules against the plan and emits the merge map; merged ids count for the survivor in progress, gates and certificates (no XP); old lesson and quiz URLs redirect; per-course `/exam/final/[courseId]`, `/certificate/[courseId]` and a `/certificate` list; lesson and module navigation stay inside a course; dashboard, quiz hub, Home, sitemap and achievements read the course finals.
+- [x] 3. Release Foundations (commit of its own).
+- [x] 4. Release Practical Python (commit of its own).
+- [x] 5. Release Python in Depth (commit of its own).
+- [x] Tests for the 2.0 structure: unit files touched pass locally; e2e quiz flows answer every kind through `answerQuestion` in `tests/e2e/helpers.ts`; e2e and browser suites run in CI.
+- [ ] Found: `src/content/lesson-secrets.json` is now empty (only removed lessons authored in-page reveals); `revealLessonSecret`, the renderer's reveal paths and `script/lesson-public.mjs` secrets are dead code. Step 6.
+- [ ] Found: `depth-projects` has no module capstone Lab and `practical-projects` has one; projects modules are capstones themselves. Owner may want more.
 - [ ] 6. Clean up the leftovers (item 6 above).
 - [ ] 7. Browser checks (a11y, R7 verification) as a CI job; fix what they find.
 - [ ] 8. Deploy to staging (not production).

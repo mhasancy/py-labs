@@ -16,8 +16,8 @@
     "tests": "assert active == ['JOHN', 'SARAH'], 'Active list should be [JOHN, SARAH].'\nassert OUTPUT.strip() == \"Active users: ['JOHN', 'SARAH']\", 'Output must match exactly.'"
   },
   "lesson_id": "data-pipeline",
-  "module_id": "files-data",
-  "module": "files-data",
+  "module_id": "text-data",
+  "module": "text-data",
   "readingTime": 11,
   "enriched_content": {
     "title": "Building a Data Pipeline: Extract, Validate, Transform, Load",

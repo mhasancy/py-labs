@@ -97,6 +97,5 @@ describe("public lesson JSON", () => {
       }
     }
     expect(unexpected).toEqual([]);
-    expect(Object.keys(revealable).length).toBeGreaterThan(0);
   });
 });

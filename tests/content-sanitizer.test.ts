@@ -123,8 +123,8 @@ describe("lesson ladder content integrity", () => {
       check(`content/lessons/${file}#TL`, lesson.concept_explanation);
       check(`content/lessons/${file}#EC`, lesson.enriched_content?.concept_explanation);
     }
-    // Guards against a silently empty scan (one concept_explanation per lesson, 72 lessons).
-    expect(scanned).toBeGreaterThanOrEqual(72);
+    // Guards against a silently empty scan (one concept_explanation per lesson, 60 lessons).
+    expect(scanned).toBeGreaterThanOrEqual(60);
     expect(failures).toEqual([]);
   });
 

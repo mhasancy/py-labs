@@ -6,11 +6,10 @@ import { Crumbs } from "@/components/crumbs";
 import { Eyebrow } from "@/components/run-it";
 import { Badge, ButtonLink, Progress } from "@/components/ui";
 import { COURSES, getCheatSheet } from "@/content";
-import type { Course } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { formatStudyTime, releasedCourse, summarizeCourse } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
-import { COURSES_PATH, courseHref, labModuleHref, placementHref } from "@/lib/course-url";
+import { COURSES_PATH, certificateHref, courseHref, finalExamHref, labModuleHref, placementHref } from "@/lib/course-url";
 import { lessonHref } from "@/lib/lesson-url";
 import { currentUser } from "@/lib/session";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
@@ -30,11 +29,6 @@ export async function generateMetadata({ params }: { params: Promise<{ courseId:
   const course = releasedCourse(courseId);
   if (!course) return { title: "Course not found" };
   return { title: course.name, description: `Modules, lessons, Labs, exams and the certificate of ${course.name}.` };
-}
-
-/** The final exam route. Only the legacy course's final exists until the per-course finals ship (P7). */
-function finalExamHref(course: Course): string | undefined {
-  return course.legacy ? "/exam/final" : undefined;
 }
 
 /**
@@ -57,7 +51,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
   const locked = prerequisite !== undefined && !(user && (await courseUnlocked(user.id, course.id)));
   const finalBest = progress.quizzes[`final:${finalTargetId(course)}`];
   const finalScore = finalBest && finalBest.total > 0 ? Math.round((finalBest.best / finalBest.total) * 100) : undefined;
-  const finalHref = finalExamHref(course);
+  const finalHref = finalExamHref(course.id);
   const allLessonsDone = summary.lessons > 0 && summary.completed === summary.lessons;
   const passPercent = Math.round(FINAL_PASS_RATIO * 100);
   const lessons = summary.modules.flatMap((courseModule) => courseModule.lessons);
@@ -318,7 +312,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
               <GraduationCap size={15} aria-hidden="true" /> Final exam
             </ButtonLink>
           ) : null}
-          <ButtonLink href="/certificate" className="press rounded-full">
+          <ButtonLink href={certificateHref(course.id)} className="press rounded-full">
             <Award size={15} aria-hidden="true" /> {certificate && certificate.revoked === 0 ? "View certificate" : "Certificate"}
           </ButtonLink>
         </div>

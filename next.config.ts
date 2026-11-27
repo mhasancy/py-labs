@@ -1,4 +1,15 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
+
+/** Merged-away lesson id to the lesson that absorbed it, from content/course-plan.json. */
+const MERGED_LESSONS: Record<string, string> = Object.fromEntries(
+  Object.values(
+    (JSON.parse(readFileSync(join(process.cwd(), "content", "course-plan.json"), "utf8")) as {
+      courses: Record<string, { merges?: Record<string, string[]> }>;
+    }).courses,
+  ).flatMap((course) => Object.entries(course.merges ?? {}).flatMap(([survivor, merged]) => merged.map((id) => [id, survivor]))),
+);
 
 const nextConfig: NextConfig = {
   // Match the loopback hosts used by the documented local app/runner setup.
@@ -88,12 +99,23 @@ const nextConfig: NextConfig = {
       },
       {
         // The one-course outline became a course page. Temporary on purpose:
-        // it lands on the live legacy course now (DEFAULT_COURSE_PATH in
+        // it lands on the first course (DEFAULT_COURSE_PATH in
         // src/lib/course-catalog.ts) and may follow the learner's course later.
         source: "/course",
-        destination: "/course/python-from-scratch-v1",
+        destination: "/course/python-foundations-v1",
         permanent: false,
       },
+      {
+        // One final exam per course since 2.0; the hub lists them.
+        source: "/exam/final",
+        destination: "/quizzes",
+        permanent: false,
+      },
+      // Lessons merged into another in 2.0 (content/course-plan.json merges).
+      ...Object.entries(MERGED_LESSONS).flatMap(([merged, survivor]) => [
+        { source: `/lesson/${merged}`, destination: `/lesson/${survivor}`, permanent: true },
+        { source: `/quiz/${merged}`, destination: `/quiz/${survivor}`, permanent: true },
+      ]),
     ];
   },
 };

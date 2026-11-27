@@ -23,18 +23,6 @@
       ]
     }
   },
-  "syntax-comments": {
-    "example": {
-      "scenario": "You leave a note for the shopkeeper inside the code itself, comments explain, Python ignores them.",
-      "code": "# Fare from home to coaching\nfare = 40   # one-way in taka\nprint(fare * 2)  # return trip\n",
-      "output": "80",
-      "steps": [
-        "Lines starting with # are comments; Python skips them completely.",
-        "Comments after code (same line) are ignored too.",
-        "Only the real code runs, so the output is just 80."
-      ]
-    }
-  },
   "variables-constants": {
     "example": {
       "scenario": "Track a mobile wallet balance: start with 1000 taka, pay 250 for a train ticket, and see what remains.",
@@ -152,18 +140,6 @@
         ".strip() removes surrounding spaces.",
         ".title() capitalises each word.",
         "Chaining methods applies them left to right in one expression."
-      ]
-    }
-  },
-  "sets-dicts": {
-    "example": {
-      "scenario": "A libary app records who entered today; duplicates collapse in a set. Marks live in a dictionary keyed by student.",
-      "code": "visitors = [\"Mim\", \"Rafi\", \"Mim\"]\nunique = set(visitors)\nmarks = {\"Mim\": 78, \"Rafi\": 64}\nprint(len(unique), marks[\"Mim\"])\n",
-      "output": "2 78",
-      "steps": [
-        "set() keeps one copy of each value.",
-        "Dictionary lookup uses the KEY in square brackets.",
-        "len(set) counts distinct visitors: 2."
       ]
     }
   },

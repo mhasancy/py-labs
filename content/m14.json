@@ -1,0 +1,12 @@
+{
+  "module": {
+    "id": "functions-resources",
+    "course": "python-in-depth-v1",
+    "title": "Decorators and Context Managers",
+    "blurb": "Wrap functions with decorators and guarantee clean-up with context managers."
+  },
+  "lessons": [
+    "decorators",
+    "context-managers"
+  ]
+}

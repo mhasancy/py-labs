@@ -47,54 +47,6 @@
       }
     ]
   },
-  "syntax-comments": {
-    "learn": [
-      "4-Space Indentation",
-      "INDENT / DEDENT",
-      "Comments (#)",
-      "Docstrings & __doc__"
-    ],
-    "explore": [
-      {
-        "query": "PEP 8 Style Guide for Python Code official summary",
-        "desc": "Explore the founding style document written by Guido van Rossum on indentation, whitespace, and variable naming."
-      },
-      {
-        "query": "PEP 257 Docstring Conventions tutorial",
-        "desc": "Learn how professional software teams write structured multi-line docstrings for classes, modules, and functions."
-      },
-      {
-        "query": "Python indentation stack PyTokenizer explained",
-        "desc": "An accessible deep dive into how CPython calculates column offsets and emits INDENT/DEDENT tokens."
-      },
-      {
-        "query": "Python implicit line continuation inside parentheses",
-        "desc": "Why parentheses are safer and more maintainable than backslashes for multi-line expressions."
-      },
-      {
-        "query": "Flake8 and Black Python automated formatters guide",
-        "desc": "Discover how continuous integration pipelines automate PEP 8 compliance across large engineering teams."
-      },
-      {
-        "query": "Why Python uses indentation instead of curly braces",
-        "desc": "The history of the 'dangling else' problem and why significant whitespace eliminates entire categories of syntax bugs."
-      }
-    ],
-    "docs": [
-      {
-        "label": "PEP 8, Style Guide for Python Code",
-        "url": "https://peps.python.org/pep-0008/"
-      },
-      {
-        "label": "PEP 257, Docstring Conventions",
-        "url": "https://peps.python.org/pep-0257/"
-      },
-      {
-        "label": "Python Lexical Analysis, Indentation Reference",
-        "url": "https://docs.python.org/3/reference/lexical_analysis.html#indentation"
-      }
-    ]
-  },
   "variables-constants": {
     "learn": [
       "Names point to objects",
@@ -236,50 +188,6 @@
       {
         "label": "Python Data Model, Special Method Names (Dunders)",
         "url": "https://docs.python.org/3/reference/datamodel.html#special-method-names"
-      }
-    ]
-  },
-  "operator-precedence": {
-    "learn": [
-      "Order of operations",
-      "When to add brackets",
-      "Short-circuit logic",
-      "Truthy and falsy values"
-    ],
-    "explore": [
-      {
-        "query": "Python operator precedence table official documentation",
-        "desc": "See the full table of which operator runs first."
-      },
-      {
-        "query": "PEP 572 assignment expressions walrus operator precedence",
-        "desc": "Learn where the walrus operator sits in that order."
-      },
-      {
-        "query": "CPython PyObject_IsTrue nb_bool sq_length protocol",
-        "desc": "A look inside at how Python decides a value is true."
-      },
-      {
-        "query": "Python right to left associativity exponentiation grammar",
-        "desc": "Understand why ** groups from right to left."
-      },
-      {
-        "query": "Short circuit evaluation security privilege escalation",
-        "desc": "See how a skipped check can become a security bug."
-      },
-      {
-        "query": "Python PEG parser Abstract Syntax Tree expression depth",
-        "desc": "Find out how Python turns an expression into a tree."
-      }
-    ],
-    "docs": [
-      {
-        "label": "Python 3.12 Expressions & Operator Precedence Spec",
-        "url": "https://docs.python.org/3/reference/expressions.html#operator-precedence"
-      },
-      {
-        "label": "PEP 617: New PEG Parser for CPython",
-        "url": "https://peps.python.org/pep-0617/"
       }
     ]
   },
@@ -503,50 +411,6 @@
       }
     ]
   },
-  "list-algorithms": {
-    "learn": [
-      "sort() versus sorted()",
-      "Sorting with a key",
-      "Searching a list",
-      "Copying safely"
-    ],
-    "explore": [
-      {
-        "query": "CPython Timsort implementation galloping mode minrun",
-        "desc": "Study Tim Peters' original C implementation comments in objects/listobject.c."
-      },
-      {
-        "query": "Python Schwartzian transform key function caching",
-        "desc": "Understand how Python 3 decorates and sorts items with O(1) key evaluation."
-      },
-      {
-        "query": "bisect bisect_left vs bisect_right binary search Python",
-        "desc": "Visual diagrams of lower vs upper bound insertion positions in sorted sequences."
-      },
-      {
-        "query": "Python sorting stability why stable sorting matters in databases",
-        "desc": "Analyze why preserving secondary ordering is crucial in multi-pass report tables."
-      },
-      {
-        "query": "copy.deepcopy memo table cycle detection Python",
-        "desc": "Learn how deepcopy handles self-referential graph cycles without stack overflows."
-      },
-      {
-        "query": "Python tuple comparison lexicographical order tie breaking",
-        "desc": "Explore how composite tuples simplify multi-criterion ordering logic in Python."
-      }
-    ],
-    "docs": [
-      {
-        "label": "Python how-to: Sorting",
-        "url": "https://docs.python.org/3/howto/sorting.html"
-      },
-      {
-        "label": "Python library: copy",
-        "url": "https://docs.python.org/3/library/copy.html"
-      }
-    ]
-  },
   "tuples": {
     "learn": [
       "Creating tuples",
@@ -695,42 +559,6 @@
       }
     ]
   },
-  "sets-dicts": {
-    "learn": [
-      "Union and intersection",
-      "Difference",
-      "Symmetric difference",
-      "Subset checks"
-    ],
-    "explore": [
-      {
-        "query": "python set operations venn diagram",
-        "desc": "Pictures that show what each set operation keeps."
-      },
-      {
-        "query": "python set union intersection difference examples",
-        "desc": "Short examples for every operator."
-      },
-      {
-        "query": "python issubset issuperset explained",
-        "desc": "Learn how to test whether one set sits inside another."
-      },
-      {
-        "query": "python frozenset use cases",
-        "desc": "See when you need a set that cannot change."
-      }
-    ],
-    "docs": [
-      {
-        "label": "Python tutorial: Sets",
-        "url": "https://docs.python.org/3/tutorial/datastructures.html#sets"
-      },
-      {
-        "label": "Python library: Set types",
-        "url": "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset"
-      }
-    ]
-  },
   "dictionaries": {
     "learn": [
       "Keys and values",
@@ -761,38 +589,6 @@
         "label": "Python tutorial: Dictionaries",
         "url": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries"
       },
-      {
-        "label": "Python library: Mapping type dict",
-        "url": "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict"
-      }
-    ]
-  },
-  "dict-methods": {
-    "learn": [
-      "Safe lookups with get()",
-      "setdefault()",
-      "Merging dictionaries",
-      "keys, values and items"
-    ],
-    "explore": [
-      {
-        "query": "python dict get vs square brackets",
-        "desc": "Learn when each kind of lookup is the right one."
-      },
-      {
-        "query": "python dict setdefault example",
-        "desc": "See how to group items without an if."
-      },
-      {
-        "query": "python merge two dictionaries",
-        "desc": "Compare update() with the | operator."
-      },
-      {
-        "query": "python dict items keys values views",
-        "desc": "Find out why these update when the dictionary changes."
-      }
-    ],
-    "docs": [
       {
         "label": "Python library: Mapping type dict",
         "url": "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict"
@@ -967,74 +763,6 @@
       }
     ]
   },
-  "variable-arguments": {
-    "learn": [
-      "*args",
-      "**kwargs",
-      "Unpacking with * and **",
-      "Keyword-only parameters"
-    ],
-    "explore": [
-      {
-        "query": "python args and kwargs explained",
-        "desc": "Plain examples of what the stars mean."
-      },
-      {
-        "query": "python unpacking operator star",
-        "desc": "Learn to spread a list or dict into a call."
-      },
-      {
-        "query": "python function parameter order",
-        "desc": "See the order Python expects for each kind of parameter."
-      },
-      {
-        "query": "python keyword only arguments star",
-        "desc": "Find out what a lone * in a signature does."
-      }
-    ],
-    "docs": [
-      {
-        "label": "Python tutorial: Arbitrary argument lists",
-        "url": "https://docs.python.org/3/tutorial/controlflow.html#arbitrary-argument-lists"
-      },
-      {
-        "label": "Python tutorial: Unpacking argument lists",
-        "url": "https://docs.python.org/3/tutorial/controlflow.html#unpacking-argument-lists"
-      }
-    ]
-  },
-  "scope-recursion": {
-    "learn": [
-      "Local and global names",
-      "The LEGB rule",
-      "Closures",
-      "global and nonlocal"
-    ],
-    "explore": [
-      {
-        "query": "python LEGB rule explained",
-        "desc": "See the order Python searches for a name."
-      },
-      {
-        "query": "python UnboundLocalError why",
-        "desc": "Understand the error you get when a name is local by accident."
-      },
-      {
-        "query": "python closures explained simply",
-        "desc": "Learn how an inner function remembers values."
-      },
-      {
-        "query": "python global vs nonlocal",
-        "desc": "Find out which keyword changes which variable."
-      }
-    ],
-    "docs": [
-      {
-        "label": "Python tutorial: Scopes and namespaces",
-        "url": "https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces"
-      }
-    ]
-  },
   "recursion": {
     "learn": [
       "A function that calls itself",
@@ -1071,42 +799,6 @@
       }
     ]
   },
-  "introspection": {
-    "learn": [
-      "type() and isinstance()",
-      "dir() and help()",
-      "Reading docstrings",
-      "Looking inside objects"
-    ],
-    "explore": [
-      {
-        "query": "python dir and help functions",
-        "desc": "Learn to explore any object from the prompt."
-      },
-      {
-        "query": "python isinstance vs type",
-        "desc": "See which check to use and why."
-      },
-      {
-        "query": "python getattr hasattr examples",
-        "desc": "Read an attribute when you only know its name."
-      },
-      {
-        "query": "python inspect module tutorial",
-        "desc": "Look at a function's parameters and source."
-      }
-    ],
-    "docs": [
-      {
-        "label": "Python library: Built-in functions",
-        "url": "https://docs.python.org/3/library/functions.html"
-      },
-      {
-        "label": "Python library: inspect",
-        "url": "https://docs.python.org/3/library/inspect.html"
-      }
-    ]
-  },
   "lambda-builtins": {
     "learn": [
       "Writing a lambda",
@@ -1140,42 +832,6 @@
       {
         "label": "Python library: Built-in functions",
         "url": "https://docs.python.org/3/library/functions.html"
-      }
-    ]
-  },
-  "map-filter-reduce": {
-    "learn": [
-      "Pure functions",
-      "map()",
-      "filter()",
-      "reduce()"
-    ],
-    "explore": [
-      {
-        "query": "python map filter reduce explained",
-        "desc": "See each one next to the loop it replaces."
-      },
-      {
-        "query": "python map vs list comprehension",
-        "desc": "Compare the two styles on the same task."
-      },
-      {
-        "query": "python functools reduce examples",
-        "desc": "Fold a list down to one value."
-      },
-      {
-        "query": "python pure function meaning",
-        "desc": "Learn why functions without side effects are easier to test."
-      }
-    ],
-    "docs": [
-      {
-        "label": "Python how-to: Functional programming",
-        "url": "https://docs.python.org/3/howto/functional.html"
-      },
-      {
-        "label": "Python library: functools",
-        "url": "https://docs.python.org/3/library/functools.html"
       }
     ]
   },
@@ -2375,46 +2031,6 @@
       }
     ]
   },
-  "datetime-parsing": {
-    "learn": [
-      "strftime()",
-      "strptime()",
-      "Format Directives",
-      "fromisoformat()"
-    ],
-    "explore": [
-      {
-        "query": "Python strftime strptime cheat sheet",
-        "desc": "Reference all format directive codes in one place."
-      },
-      {
-        "query": "Python datetime.fromisoformat vs strptime",
-        "desc": "Understand when to prefer the faster ISO 8601 parser."
-      },
-      {
-        "query": "Python strptime ValueError handling",
-        "desc": "Learn defensive patterns for parsing untrusted date strings."
-      },
-      {
-        "query": "Python parse Apache Nginx log timestamp",
-        "desc": "See real-world %z and %b directive usage on log formats."
-      },
-      {
-        "query": "Python datetime %z timezone offset parsing",
-        "desc": "Learn how %z produces timezone-aware datetime objects."
-      },
-      {
-        "query": "Python multi-format date parser fallback pattern",
-        "desc": "See how production pipelines try multiple candidate formats."
-      }
-    ],
-    "docs": [
-      {
-        "label": "Python Docs, strftime/strptime Behavior",
-        "url": "https://docs.python.org/3/library/datetime.html#strftime-and-strptime-behavior"
-      }
-    ]
-  },
   "random-module": {
     "learn": [
       "random.seed()",
@@ -2452,46 +2068,6 @@
       {
         "label": "Python Docs, secrets Module (PEP 506)",
         "url": "https://docs.python.org/3/library/secrets.html"
-      }
-    ]
-  },
-  "math-statistics": {
-    "learn": [
-      "math.isclose()",
-      "decimal.Decimal",
-      "floor / ceil / trunc",
-      "mean / median / stdev"
-    ],
-    "explore": [
-      {
-        "query": "Python math.isclose vs == float comparison",
-        "desc": "Understand why direct float equality checks are unreliable."
-      },
-      {
-        "query": "Python decimal.Decimal financial rounding modes",
-        "desc": "Reference ROUND_HALF_UP and other rounding strategies."
-      },
-      {
-        "query": "Python math.floor ceil trunc negative numbers",
-        "desc": "See how the three rounding directions diverge on negatives."
-      },
-      {
-        "query": "Python statistics mean vs median outliers",
-        "desc": "Learn why the median resists skew from anomalous data points."
-      },
-      {
-        "query": "Python statistics.quantiles percentile calculation",
-        "desc": "Understand how quantiles() splits a dataset into percentiles."
-      },
-      {
-        "query": "IEEE 754 floating point binary representation explained",
-        "desc": "Deep dive into why 0.1 + 0.2 != 0.3 at the hardware level."
-      }
-    ],
-    "docs": [
-      {
-        "label": "Python Docs, statistics Module",
-        "url": "https://docs.python.org/3/library/statistics.html"
       }
     ]
   },
@@ -2664,38 +2240,6 @@
       {
         "label": "Python library: str.translate",
         "url": "https://docs.python.org/3/library/stdtypes.html#str.translate"
-      }
-    ]
-  },
-  "project-credit-card": {
-    "learn": [
-      "The Luhn check",
-      "Working with digits",
-      "Cleaning the input",
-      "Spotting the card network"
-    ],
-    "explore": [
-      {
-        "query": "luhn algorithm explained",
-        "desc": "Walk through the checksum by hand."
-      },
-      {
-        "query": "python luhn algorithm implementation",
-        "desc": "Compare your code with other versions."
-      },
-      {
-        "query": "python string to list of digits",
-        "desc": "Split a number into its digits."
-      },
-      {
-        "query": "credit card number prefixes issuer",
-        "desc": "Learn which starting digits belong to which network."
-      }
-    ],
-    "docs": [
-      {
-        "label": "Python library: str.isdigit",
-        "url": "https://docs.python.org/3/library/stdtypes.html#str.isdigit"
       }
     ]
   },

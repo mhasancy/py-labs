@@ -16,8 +16,8 @@
     "tests": "assert globals().get(\"city\") == (\"Paris\", \"France\"), \"Create city as the tuple (Paris, France).\"\nassert globals().get(\"name\") == \"Paris\", \"Unpack the first tuple value into name.\"\nassert globals().get(\"country\") == \"France\", \"Unpack the second tuple value into country.\"\nassert OUTPUT.strip() == \"Paris\", \"Print name so the output is Paris.\"\n"
   },
   "lesson_id": "tuples",
-  "module_id": "data-structures",
-  "module": "data-structures",
+  "module_id": "sequences",
+  "module": "sequences",
   "readingTime": 8,
   "enriched_content": {
     "title": "Tuples: Immutable Sequences and When to Use Them",

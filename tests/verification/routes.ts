@@ -20,9 +20,9 @@ export const THEME_COOKIE = "MahadiLabs_theme";
 
 /** Signed-out pages: Tier 1, Tier 2 and Tier 3 (REDESIGN_PLAN section 6) plus the 404. */
 export const PUBLIC_ROUTES = [
-  "/", "/courses", "/course/python-from-scratch-v1", "/module/basics", "/lesson/first-program", "/quiz/first-program",
+  "/", "/courses", "/course/python-foundations-v1", "/module/basics", "/lesson/first-program", "/quiz/first-program",
   "/playground", "/lab", "/lab/for-loop", "/lab/module/basics", "/cheatsheets", "/reference", "/docs", "/quizzes",
-  "/exam/final", "/exam/module/basics", "/leaderboard", "/search?q=list", "/signin", "/signup", "/forgot",
+  "/exam/final/python-foundations-v1", "/exam/module/basics", "/leaderboard", "/search?q=list", "/signin", "/signup", "/forgot",
   "/privacy", "/terms", "/certificate/verify", "/no-such-page",
 ] as const;
 

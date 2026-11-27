@@ -16,8 +16,8 @@
     "tests": "assert list(evens(6)) == [0, 2, 4, 6], 'Must yield 0, 2, 4, 6.'\nassert OUTPUT.strip() == 'Evens: [0, 2, 4, 6]', 'Output must match exactly.'"
   },
   "lesson_id": "generators-yield",
-  "module_id": "protocols-advanced",
-  "module": "protocols-advanced",
+  "module_id": "iteration",
+  "module": "iteration",
   "readingTime": 8,
   "enriched_content": {
     "title": "Generator Functions: yield, Paused State, Endless Streams, yield from and Pipelines",

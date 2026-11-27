@@ -95,7 +95,7 @@ describe("complete critical application paths", () => {
       }
       sqlite.prepare("INSERT INTO learning_quiz_best (user_id, scope, target_id, best_score, total, perfect, attempts) VALUES (?, 'module', ?, 10, 10, 1, 1)").run(user.id, mod.id);
     }
-    const first = await quizzes.beginQuiz("final", "all");
+    const first = await quizzes.beginQuiz("final", "python-foundations-v1");
     expect(first.ok).toBe(true);
     if (!first.ok || !first.data) throw new Error("Expected issued final attempt");
     const submission = { attemptId: first.data.attemptId, selections: correctSelections(first.data.attemptId) };
@@ -105,7 +105,7 @@ describe("complete critical application paths", () => {
     expect((await learn.submitQuiz(submission)).ok).toBe(true);
     expect((await queries.progressSnapshot(user.id)).xp).toBe(beforeReplay.xp);
     const certificates = await import("@/lib/certificates");
-    const issued = await certificates.issueCertificate(user.id, "python-from-scratch-v1");
+    const issued = await certificates.issueCertificate(user.id, "python-foundations-v1");
     expect(issued).toBeDefined();
     expect(await certificates.verifyCertificate(issued!.id)).toMatchObject({ valid: true, recipientName: "Flow Learner", revoked: false });
     expect((await session.currentUser())?.id).toBe(user.id);
@@ -200,7 +200,7 @@ describe("complete critical application paths", () => {
 
   it("stores notes and bookmarks, saves practice without mastery XP, and rejects guest and forged updates", async () => {
     expect((await learn.touchLesson(LESSONS[0].id, true)).ok).toBe(false);
-    expect((await quizzes.beginQuiz("final", "all")).ok).toBe(false);
+    expect((await quizzes.beginQuiz("final", "python-foundations-v1")).ok).toBe(false);
     expect((await learn.submitExercise({})).ok).toBe(false);
     const user = await signup("noteflow");
     const lesson = LESSONS.find(item => item.exercise?.expectedOutput !== undefined)!;

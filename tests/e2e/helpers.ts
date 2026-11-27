@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Cookie, type Page } from "@playwright/test";
 import { validateNameMeaningfulness } from "../../src/lib/xp/contracts";
+import { correctLineOrder, correctMatches, isChoiceKind, publicQuestion, type QuizQuestion } from "../../src/lib/quiz-kinds";
 
 export const ADMIN = {
   username: process.env.ADMIN_USERNAME ?? "operator",
@@ -228,4 +229,53 @@ export async function requestRecoveryCode(
   await page.getByTestId("button-send-recovery-code").click();
   await expect(page.getByTestId("text-masked-phone")).toBeVisible();
   return readSmsCode(phone);
+}
+
+/**
+ * Answers the quiz question on screen, right or wrong, whatever its kind.
+ * Every 2.0 lesson bank mixes all nine kinds, so a flow that only clicks
+ * `option-N` can no longer answer a whole quiz. A wrong order-lines or
+ * match-output answer is left as shown, which grades as incorrect.
+ */
+export async function answerQuestion(page: Page, question: QuizQuestion, right: boolean): Promise<void> {
+  const quiz = page.getByTestId("quiz");
+  if (isChoiceKind(question.kind) && "options" in question && typeof question.answer === "number") {
+    await quiz.getByTestId(`option-${right ? question.answer : (question.answer + 1) % question.options.length}`).click();
+    return;
+  }
+  switch (question.kind) {
+    case "true-false":
+      await quiz.getByTestId(`option-${question.answer === right ? 0 : 1}`).click();
+      return;
+    case "multi-select":
+      for (const index of right ? question.answer : question.options.map((_, i) => i)) await quiz.getByTestId(`option-${index}`).click();
+      return;
+    case "fill-blank":
+      await quiz.getByTestId("input-blank").fill(right ? question.answer[0] : "not-the-answer");
+      return;
+    case "order-lines": {
+      if (!right) return;
+      const shown = publicQuestion(question);
+      if (shown.kind !== "order-lines") return;
+      const current = shown.lines.map((line) => line.id);
+      for (const [target, id] of correctLineOrder(question).entries()) {
+        for (let position = current.indexOf(id); position > target; position -= 1) {
+          await quiz.getByRole("button", { name: `Move line ${position + 1} up` }).click();
+          [current[position - 1], current[position]] = [current[position], current[position - 1]];
+        }
+      }
+      return;
+    }
+    case "match-output": {
+      if (!right) return;
+      const shown = publicQuestion(question);
+      if (shown.kind !== "match-output") return;
+      for (const [index, match] of correctMatches(question).entries()) {
+        const letter = String.fromCharCode(65 + shown.outputs.findIndex((output) => output.id === match.outputId));
+        await quiz.getByTestId(`match-${index}`).click();
+        await page.getByRole("option", { name: `Output ${letter}`, exact: true }).click();
+      }
+      return;
+    }
+  }
 }

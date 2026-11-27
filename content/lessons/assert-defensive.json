@@ -16,8 +16,8 @@
     "tests": "assert calc_box_volume(2, 3, 4) == 24, 'Volume should be 24.'\nassert OUTPUT.strip() == 'Volume: 24', 'Output must match exactly.'"
   },
   "lesson_id": "assert-defensive",
-  "module_id": "next-steps",
-  "module": "next-steps",
+  "module_id": "robust-code",
+  "module": "robust-code",
   "readingTime": 10,
   "enriched_content": {
     "title": "Assertions and Defensive Programming: assert, Invariants, Guard Clauses and Failing Fast",
