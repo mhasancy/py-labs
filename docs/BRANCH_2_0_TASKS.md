@@ -241,7 +241,7 @@ Restyled from scratch in Run it, one stacked branch per page group (`feat/r5-NN-
 - [x] Survey the Tier 2 pages, their components, loading skeletons and the tests that pin them.
 - [x] Shared blocks: `PageHero`, `Window` and `StatStrip` in `src/components/run-it/`, with a hero skeleton.
 - [x] 1. Certificates `/certificate`, `/certificate/verify`, `/certificate/verify/[id]` (`feat/r5-01-certificate`): hero with a "certificate checks" window, the two requirement cards side by side, the certificate on the amber `highlight` border (print too); lookup and record pages as a hero with the form or the issuance record in a window; new page smoke cases.
-- [ ] 2. Achievements `/achievements` (`feat/r5-02-achievements`).
+- [x] 2. Achievements `/achievements` (`feat/r5-02-achievements`): hero with a "badges earned" window, the summary as a stat strip, earned, in progress and still ahead as section heads over badge lists; the copy now says badges carry no XP; `bg-accent` (a shadcn alias) and `opacity-65` dropped; new page smoke cases.
 - [ ] 3. Account `/account` (`feat/r5-03-account`).
 - [ ] 4. Playground `/playground` (`feat/r5-04-playground`): page frame only; editor and terminal dimensions unchanged.
 - [ ] 5. Reference `/reference`, `/reference/[category]`, `/reference/[category]/[id]` and cheat sheets `/cheatsheets`, `/cheatsheet/[id]` (`feat/r5-05-reference`).
