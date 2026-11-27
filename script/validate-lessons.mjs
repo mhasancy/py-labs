@@ -65,6 +65,8 @@ const NOT_PROSE = new Set([
   "time_estimate_minutes",
   "difficulty",
   "title",
+  // Hands-on activities (game levels, card blurbs, guess cards) are not reading prose.
+  "activities",
 ]);
 // Built from code points so this file never holds the character it bans.
 const EM_DASH = String.fromCodePoint(0x2014);
@@ -152,6 +154,17 @@ export function examplePrograms(enriched) {
     ...(enriched.worked_examples ?? []).map((example, index) => ({ code: example.solution || example.code || "", output: example.output, label: `worked example ${index + 1}` })),
     ...(enriched.real_world_examples ?? []).map((example, index) => ({ code: example.code || "", output: example.output, label: `real-world example ${index + 1}` })),
   ];
+  for (const activity of enriched.activities ?? []) {
+    // A code tour's step outputs, in order, are what its program prints.
+    if (activity.type === "tour") {
+      const printed = (activity.steps ?? []).flatMap((step) => (step.output ? [step.output] : [])).join("\n");
+      examples.push({ code: activity.code, output: printed, label: `activity ${activity.id}` });
+    }
+    // An anatomy line with a stated output must print it.
+    if (activity.type === "anatomy" && activity.output !== undefined) {
+      examples.push({ code: activity.code, output: activity.output, label: `activity ${activity.id}` });
+    }
+  }
   return examples.filter((example) => example.code.trim());
 }
 

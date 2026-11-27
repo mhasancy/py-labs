@@ -124,7 +124,10 @@ test("lesson code cards preserve their output node and publish an exact large tr
   await finishObservation(page, testInfo);
 });
 
-test("an exercise is runnable while its completed result is still being saved", async ({ page }) => {
+// The lesson page no longer hosts a practice exercise (owner decision
+// 2026-11-27: practice lives in the Lab). Move this check to a Lab task once a
+// fixture can unlock a module's Lab (every lesson complete, every quiz verified).
+test.fixme("an exercise is runnable while its completed result is still being saved", async ({ page }) => {
   test.setTimeout(PYTHON_TIMEOUT * 2);
   await signUp(page, uniqueUsername("smoothsave"), GOOD_PASSWORD);
   await page.goto("/lesson/variables-constants");

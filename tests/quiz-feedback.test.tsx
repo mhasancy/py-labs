@@ -102,7 +102,7 @@ describe("quiz answer and XP presentation", () => {
 
   it("asks a guest to sign in before a quiz starts and shows no questions or XP", () => {
     const html = renderToStaticMarkup(<QuizRunner questions={questions.map(publicQuestion)} title="Practice" mode="practice" scope="lesson" targetId="first-program" signedIn={false} />);
-    expect(html).toContain('data-testid="quiz-locked"');
+    expect(html).toContain('data-testid="quiz-signin"');
     expect(html).toContain("Sign in to start quiz");
     expect(html).not.toContain("XP earned");
     expect(html).not.toContain("Shows Hi");

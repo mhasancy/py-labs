@@ -1,10 +1,10 @@
-# PyLabs v1.9.0 — Complete System Design
+# PyLabs v2.0.0, complete system design
 
 **PyLabs** is a hardened, self-paced Python course platform with server-scored quizzes and exams, browser-run coding practice, a Python playground, private file storage (Drive), and an administrator console.
 
 | Attribute | Value |
 |---|---|
-| Version | 1.9.0 |
+| Version | 2.0.0 |
 | Primary runtime | Next.js 16 App Router on Cloudflare Workers (OpenNext adapter) |
 | Database | Native D1 (SQLite) binding; local `better-sqlite3` for dev/tests |
 | Object storage | Native R2 (BUCKET) binding |

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PyLabs application HTTP API and Server Action catalog
-  version: 1.9.0
+  version: 2.0.0
   description: 'Actual Next route handlers only are listed under paths. Server Actions are compiled Next transport, not
     invented REST endpoints: their complete export catalog is x-next-server-actions with contracts in docs/API_REFERENCE.md.
     Cookie authorization uses the primary database; replicas/bookmarks never grant access. No API key for third-party
@@ -1706,11 +1706,6 @@ x-next-server-actions:
 - module: src/app/actions/learn.ts
   name: updateNote
   arguments: (lessonId,body)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/learn.ts
-  name: toggleSaved
-  arguments: (kind:lesson|reference|cheatsheet,targetId)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts

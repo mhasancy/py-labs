@@ -85,7 +85,7 @@ test("a module page collects its lessons and its exam", async ({ page }) => {
   await page.getByTestId("button-module-exam").click();
   await expect(page).toHaveURL(/\/exam\/module\/basics$/);
   // Exams are graded on the server, so a visitor is asked to sign in first.
-  await expect(page.getByTestId("quiz-locked")).toBeVisible();
+  await expect(page.getByTestId("quiz-signin")).toBeVisible();
 });
 
 test("the quiz hub leads to a lesson quiz and to the final exam", async ({
@@ -112,7 +112,7 @@ test("an exam is locked to visitors and issues no questions", async ({
   page,
 }) => {
   await page.goto("/exam/final/python-foundations-v1");
-  const locked = page.getByTestId("quiz-locked");
+  const locked = page.getByTestId("quiz-signin");
   await expect(locked).toBeVisible();
   await expect(locked.getByRole("link", { name: /^Sign in to start exam$/ })).toHaveAttribute(
     "href",
@@ -194,7 +194,6 @@ test("every private route sends a visitor to sign in and remembers where they we
     "/account",
     "/review",
     "/notes",
-    "/bookmarks",
     "/certificate",
     "/files",
   ]) {

@@ -3,15 +3,13 @@ import type { Course } from "@/content";
 
 const PLACEMENT_SUFFIX = ":placement";
 
-export const COURSE_LOCKED_MESSAGE = "This course is locked. Earn the previous course's certificate or pass its placement exam first.";
-
 /** Final exam target id: the course id. */
 export const finalTargetId = (course: Course): string => course.id;
 
-/** Placement exam that tests out of `course` and unlocks the course that requires it. */
+/** Placement exam: an optional skill check on `course` before the course that builds on it. */
 export const placementTargetId = (course: Course): string => `${course.id}${PLACEMENT_SUFFIX}`;
 
-/** The course that `course` unlocks, if any. */
+/** The course that builds on `course`, if any. */
 export const nextCourse = (course: Course): Course | undefined =>
   COURSES.find((candidate) => candidate.prerequisite === course.id);
 

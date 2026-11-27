@@ -12,7 +12,8 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { rawGet } from "@/db/client";
 import { sessionTokenHash } from "./auth-security";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { describeDevice } from "./device";
 import { cache } from "react";
 import { getSessionUser, createSession, deleteSession } from "@/db/queries/auth";
 import { setUserRole, toAuthUser, touchUser } from "@/db/queries/users";
@@ -95,7 +96,13 @@ export async function signInPath(next: string): Promise<string> {
 
 export async function startSession(userId: number, verifiedPasswordHash?: string): Promise<void> {
   const token = newToken();
-  await createSession(userId, token, SESSION_DAYS, verifiedPasswordHash);
+  const request = await headers();
+  const device = describeDevice(request.get("user-agent"), {
+    platform: request.get("sec-ch-ua-platform"),
+    mobile: request.get("sec-ch-ua-mobile"),
+    model: request.get("sec-ch-ua-model"),
+  });
+  await createSession(userId, token, SESSION_DAYS, verifiedPasswordHash, device);
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,

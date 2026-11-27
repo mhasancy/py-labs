@@ -3,20 +3,18 @@ import { FULL_LESSONS as LESSONS } from "../helpers/lessons";
 import { GOOD_PASSWORD, answerQuestion, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 /**
- * The course itself: lessons, coding practice, quizzes, the graded exercise,
- * notes, bookmarks, the review queue, flashcards, the reference and the cheat
- * sheets.
+ * The course itself: lessons, quizzes, notes, the review queue, flashcards,
+ * the reference and the cheat sheets. Lessons hold no practice or quiz of
+ * their own; they point to the quiz page and the Lab (2026-11-27).
  *
  * Most of this works signed out, which is the point of the site, so only the
  * tests that assert saved progress bother creating an account.
  */
 
-// Pyodide is downloaded and booted in the browser the first time Python runs.
-const PYTHON_TIMEOUT = 180_000;
-
 // first-program is content-only (its quiz completes it), so the interactive lesson flow is tested on a later lesson.
 const LESSON_ID = "variables-constants";
 const LESSON = `/lesson/${LESSON_ID}`;
+const QUIZ_PAGE = `/quiz/${LESSON_ID}`;
 const QUIZ = LESSONS.find((lesson) => lesson.id === LESSON_ID)!.quiz;
 const QUIZ_LENGTH = QUIZ.length;
 const ONE_CLICK = new Set(["concept", "predict-output", "syntax", "spot-the-bug", "true-false"]);
@@ -47,52 +45,39 @@ test("a lesson page carries the whole lesson without an account", async ({
   await page.goto(LESSON);
 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  // Quizzes are graded on the server and need an account, so a guest gets a
-  // locked card that signs them in and brings them back to this lesson.
-  const quiz = page.getByTestId("quiz-locked");
-  await expect(quiz).toBeVisible();
-  await expect(quiz.getByRole("link", { name: "Sign in to start quiz" })).toHaveAttribute(
-    "href",
-    `/signin?next=${encodeURIComponent(LESSON)}`,
-  );
+  // The lesson hosts no quiz; it says where the quiz is.
+  await expect(page.getByTestId("quiz-signin")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Take the lesson quiz" })).toHaveAttribute("href", QUIZ_PAGE);
   // Prev and next move through the lessons of the course in order; the first
   // lesson has no previous one, so a later lesson has both.
   await expect(page.getByTestId("button-prev-lesson")).toBeVisible();
   await expect(page.getByTestId("button-next-lesson")).toBeVisible();
 
-  // Notes and bookmarks are the two things that need an account, and the page
-  // says so rather than showing controls that would fail.
+  // Notes need an account, and the page says so rather than showing a control
+  // that would fail.
   await expect(page.getByText(/Sign in to keep private notes/i)).toBeVisible();
-  await expect(page.getByTestId("button-save")).toHaveCount(0);
 });
 
-test("lesson practice uses the interactive coding workflow", async ({
+test("a lesson points to its quiz and its Lab instead of hosting them", async ({
   page,
 }) => {
   await signUp(page, uniqueUsername("practice"), GOOD_PASSWORD);
   await page.goto(LESSON);
 
-  // The old reveal-answer questions are replaced by the checked editor
-  // exercise later in the lesson.
-  await expect(page.getByTestId("button-reveal-answer")).toHaveCount(0);
-
-  await expect(page.getByRole("region", { name: "Practice exercise" })).toBeVisible();
-  const exercise = page.locator(`#exercise-${LESSON_ID}`);
-  await expect(exercise.getByTestId("button-check")).toBeVisible();
-  await expect(exercise.getByTestId("button-hint")).toBeVisible();
-  await expect(exercise.getByText("Reset code")).toBeVisible();
-  // Every 2.0 lesson ends with a link to its Lab.
-  await expect(page.getByRole("link", { name: /Open the lesson Lab/i })).toHaveAttribute("href", `/lab/${LESSON_ID}`);
+  await expect(page.getByRole("region", { name: "Practice exercise" })).toHaveCount(0);
+  await expect(page.locator(`#exercise-${LESSON_ID}`)).toHaveCount(0);
+  await expect(page.getByTestId("quiz")).toHaveCount(0);
+  const next = page.getByRole("region", { name: "Where to go next" });
+  await expect(next.getByRole("link", { name: "Open the Lab" })).toHaveAttribute("href", `/lab/${LESSON_ID}`);
+  await expect(next.getByRole("link", { name: "Take the lesson quiz" })).toHaveAttribute("href", QUIZ_PAGE);
 });
 
-test("a lesson quiz unlocks after completion, waits to be started, and keeps answers hidden until it is finished", async ({
+test("a lesson quiz is open before the lesson is done, waits to be started, and keeps answers hidden until it is finished", async ({
   page,
 }) => {
   await page.clock.install();
   await signUp(page, uniqueUsername("quizzer"), GOOD_PASSWORD);
-  await page.goto(LESSON);
-  await expect(page.getByTestId("quiz-locked")).toBeVisible();
-  await studyLesson(page);
+  await page.goto(QUIZ_PAGE);
 
   // Questions appear only when the learner explicitly starts the quiz.
   await expect(page.getByTestId("quiz")).toHaveCount(0);
@@ -117,6 +102,7 @@ test("finishing a quiz shows every answer and can be retaken", async ({
   await signUp(page, uniqueUsername("finisher"), GOOD_PASSWORD);
   await page.goto(LESSON);
   await studyLesson(page);
+  await page.goto(QUIZ_PAGE);
   await playQuiz(page);
 
   const results = page.getByTestId("quiz-results");
@@ -137,8 +123,8 @@ test("signed out, the quiz asks for an account and sign-in returns to the lesson
   await signUp(page, username, GOOD_PASSWORD);
   await page.context().clearCookies();
 
-  await page.goto(LESSON);
-  await page.getByTestId("quiz-locked").getByRole("link", { name: "Sign in to start quiz" }).click();
+  await page.goto(QUIZ_PAGE);
+  await page.getByTestId("quiz-signin").getByRole("link", { name: "Sign in to start quiz" }).click();
   await expect(page).toHaveURL(`/signin?next=${encodeURIComponent(LESSON)}`);
   await page.getByTestId("input-identity").fill(username);
   await page.getByTestId("input-password").fill(GOOD_PASSWORD);
@@ -151,6 +137,7 @@ test("a missed quiz question becomes a review card", async ({ page }) => {
   await signUp(page, uniqueUsername("review"), GOOD_PASSWORD, "Nadia Karim");
   await page.goto(LESSON);
   await studyLesson(page);
+  await page.goto(QUIZ_PAGE);
   await playQuiz(page);
 
   // Whatever the fixed content makes of one option per question, the number of
@@ -195,6 +182,7 @@ test("a review session shows every card it opened with", async ({
   await signUp(page, uniqueUsername("skip"), GOOD_PASSWORD);
   await page.goto(LESSON);
   await studyLesson(page);
+  await page.goto(QUIZ_PAGE);
   await playQuiz(page);
   const due = await page
     .getByTestId("quiz-results")
@@ -317,52 +305,6 @@ test("the first finished lesson earns an achievement", async ({ page }) => {
   await expect(page.getByText(/Earned/).first()).toBeVisible();
 });
 
-// @python: needs the separate runner origin (pnpm runner:dev), so the CI
-// critical run (test:e2e:critical) leaves it out.
-test("coding practice runs Python and persists self-reported completion without mastery XP", { tag: "@python" }, async ({
-  page,
-}) => {
-  test.setTimeout(PYTHON_TIMEOUT + 60_000);
-  await signUp(page, uniqueUsername("exercise"), GOOD_PASSWORD);
-  await page.goto(LESSON);
-
-  const exercise = page.locator(`#exercise-${LESSON_ID}`);
-  await expect(exercise).toContainText("Not passed yet");
-
-  // Hints are handed out one at a time, and the solution only unlocks once they
-  // have all been read, so it cannot be used to skip the thinking.
-  await expect(page.getByText("Show solution")).toHaveCount(0);
-  const hint = page.getByTestId("button-hint");
-  await hint.click();
-  await expect(exercise).toContainText("Hint 1:");
-  await hint.click();
-  await hint.click();
-  await expect(hint).toBeDisabled();
-  await expect(hint).toContainText(/No hints left/i);
-  await expect(page.getByText("Show solution")).toBeVisible();
-
-  // Typing into CodeMirror character by character is slow and flaky; its own API
-  // is the supported way to replace the document.
-  const editor = `#exercise-${LESSON_ID} .CodeMirror`;
-  await page.waitForFunction((selector) => Boolean(document.querySelector(selector)), editor);
-  await page.evaluate(([selector, code]) => {
-    const host = document.querySelector(selector) as unknown as {
-      CodeMirror: { setValue: (value: string) => void };
-    };
-    host.CodeMirror.setValue(code);
-  }, [editor, LESSONS.find((lesson) => lesson.id === LESSON_ID)!.exercise!.solution] as const);
-
-  await page.getByTestId("button-check").click();
-  await expect(exercise).toContainText("Practice complete", {
-    timeout: PYTHON_TIMEOUT,
-  });
-
-  // Practice completion persists, but browser output never earns assessment XP.
-  await expect(exercise).toContainText("does not award assessment XP");
-  await page.reload();
-  await expect(page.locator(`#exercise-${LESSON_ID}`)).toContainText("Practice complete");
-});
-
 test("a note is saved against the lesson and found again in the notebook", async ({
   page,
 }) => {
@@ -389,35 +331,6 @@ test("a note is saved against the lesson and found again in the notebook", async
   await expect(page.getByTestId("input-note")).toHaveValue(
     "sep changes what goes between printed values",
   );
-});
-
-test("a lesson can be bookmarked and unbookmarked", async ({ page }) => {
-  await signUp(page, uniqueUsername("saves"), GOOD_PASSWORD);
-  await page.goto(LESSON);
-
-  const save = page.getByTestId("button-save");
-  await expect(save).toHaveAttribute("aria-pressed", "false");
-  await save.click();
-  await expect(save).toHaveAttribute("aria-pressed", "true");
-  await expect(save).toBeEnabled();
-
-  await page.goto("/saved");
-  await expect(page.getByRole("heading", { name: "Bookmarks", level: 1 })).toBeVisible();
-  const savedLesson = page.locator(`a[href="${LESSON}"]`);
-  await expect(savedLesson.first()).toBeVisible();
-
-  // Toggling it off has to empty the library again, not leave a dead entry.
-  await page.goto(LESSON);
-  await page.getByTestId("button-save").click();
-  await expect(page.getByTestId("button-save")).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
-  await expect(page.getByTestId("button-save")).toBeEnabled();
-  await page.goto("/saved");
-  await expect(
-    page.locator(`a[href="${LESSON}"]`),
-  ).toHaveCount(0);
 });
 
 test("flashcards flip and move through a chosen deck", async ({ page }) => {

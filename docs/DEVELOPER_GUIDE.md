@@ -126,6 +126,11 @@ The database layer runs on Cloudflare D1 in production and `better-sqlite3` in l
 | `0027` | `xp_ledger_completeness.sql` | Ledger events for quiz receipts and lesson completion; backfilled `other_xp` counter for the leaderboard (audit F016) |
 | `0028` | `lesson_timer_off.sql` | Admin per-learner lesson timer switch (removed by 0029) |
 | `0029` | `drop_study_timers.sql` | **Irreversible:** drops the study timer tables; timers removed from the product |
+| `0030` | `xp_ledger.sql` | `xp_ledger`, the only record of an XP award; legacy key markers |
+| `0031` | `xp_award_paths.sql` | Ledger award paths and the frozen `xp_award_baseline` |
+| `0032` | `season_summaries.sql` | Ledger-derived `user_season_xp` and `user_season_course_xp` |
+| `0033` | `season_close.sql` | `seasons`, `season_archive`, `season_course_archive` and close guards |
+| `0034` | `season_badge_indexes.sql` | Indexes for season badges from the course archives |
 
 ---
 

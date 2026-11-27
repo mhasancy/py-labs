@@ -43,7 +43,7 @@ describe("feedback fixes regression test suite", () => {
       "utf-8",
     );
     expect(runner).toContain("if (!signedIn) {");
-    expect(runner).toContain('data-testid="quiz-locked"');
+    expect(runner).toContain('data-testid="quiz-signin"');
     expect(runner).toContain('Sign in to start {mode === "exam" ? "exam" : "quiz"}');
   });
 

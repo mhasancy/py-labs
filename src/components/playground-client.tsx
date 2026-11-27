@@ -2,7 +2,8 @@
 
 /**
  * A two-pane playground: code on the left, a terminal-style output pane on
- * the right, separated by a draggable divider, with a fullscreen toggle.
+ * the right, separated by a draggable divider, with a full view toggle (fills
+ * the browser window) and a fullscreen toggle (fills the screen).
  *
  * - The split percentage lives in state and is dragged with Pointer Events
  *   (one code path for mouse, touch and pen); arrow keys nudge it too.
@@ -19,6 +20,7 @@ import {
   Check,
   Copy,
   CornerDownLeft,
+  Expand,
   FileCode,
   FilePlus2,
   FolderOpen,
@@ -33,6 +35,7 @@ import {
   RefreshCw,
   RotateCcw,
   Save,
+  Shrink,
   Square,
   TerminalSquare,
   Trash2,
@@ -114,8 +117,11 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   const [inputError, setInputError] = useState<string | null>(null);
   /** Editor pane width as a percentage of the split row (lg+ only). */
   const [split, setSplit] = useState(63);
-  /** Full-viewport mode. Drives the layout on its own, with no API needed. */
+  /** Full-viewport layout, shared by full view and fullscreen. Needs no browser API. */
   const [expanded, setExpanded] = useState(false);
+  /** Whether the expanded layout also holds the browser's Fullscreen API. */
+  const [fullscreen, setFullscreen] = useState(false);
+  const fullscreenRef = useRef(false);
   const [editorFontSize, setEditorFontSize] = useState(DEFAULT_EDITOR_FONT_SIZE);
   const [fontPreferenceLoaded, setFontPreferenceLoaded] = useState(false);
 
@@ -540,36 +546,61 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   }, [saveQueue]);
 
   useEffect(() => {
+    // Leaving browser fullscreen (Esc, the browser's own control) closes the
+    // layout too, unless the learner switched to full view on purpose.
     const onChange = () => {
-      if (!document.fullscreenElement) setExpanded(false);
+      if (!document.fullscreenElement && fullscreenRef.current) {
+        fullscreenRef.current = false;
+        setFullscreen(false);
+        setExpanded(false);
+      }
     };
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
-  const toggleFullscreen = useCallback(() => {
-    setExpanded((prev) => {
-      const next = !prev;
-      void (async () => {
-        try {
-          if (next) await workspaceRef.current?.requestFullscreen();
-          else if (document.fullscreenElement) await document.exitFullscreen();
-        } catch {
-          /* not permitted here; overlay handles layout */
-        }
-      })();
-      return next;
-    });
+  const leaveBrowserFullscreen = useCallback(() => {
+    fullscreenRef.current = false;
+    setFullscreen(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
   }, []);
+
+  /** Fills the screen with the Fullscreen API; the overlay layout still works where it is refused. */
+  const toggleFullscreen = useCallback(() => {
+    if (fullscreenRef.current) {
+      leaveBrowserFullscreen();
+      setExpanded(false);
+      return;
+    }
+    fullscreenRef.current = true;
+    setFullscreen(true);
+    setExpanded(true);
+    void (async () => {
+      try {
+        await workspaceRef.current?.requestFullscreen();
+      } catch {
+        /* not permitted here (a sandboxed frame, iPhone Safari): the overlay
+           still fills the window and the button still offers Exit */
+      }
+    })();
+  }, [leaveBrowserFullscreen]);
+
+  /** Fills the browser window only: no Fullscreen API, so it works on every browser. */
+  const toggleFullView = useCallback(() => {
+    if (fullscreenRef.current) {
+      leaveBrowserFullscreen();
+      setExpanded(true);
+      return;
+    }
+    setExpanded((prev) => !prev);
+  }, [leaveBrowserFullscreen]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      // Escape closes fullscreen
+      // Escape closes full view and fullscreen
       if (event.key === "Escape" && expanded) {
         setExpanded(false);
-        if (document.fullscreenElement) {
-          void document.exitFullscreen().catch(() => undefined);
-        }
+        leaveBrowserFullscreen();
         return;
       }
 
@@ -595,7 +626,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [expanded, toggleFullscreen]);
+  }, [expanded, leaveBrowserFullscreen, toggleFullscreen]);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -746,13 +777,35 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
 
         <Button
           size="sm"
-          variant={expanded ? "outline" : "ghost"}
+          variant={expanded && !fullscreen ? "outline" : "ghost"}
           className="ml-auto gap-1.5"
+          onClick={toggleFullView}
+          title={expanded && !fullscreen ? "Exit full view (Esc)" : "Full view: fill the browser window"}
+          aria-pressed={expanded && !fullscreen}
+          data-testid="button-full-view"
+        >
+          {expanded && !fullscreen ? (
+            <>
+              <Shrink size={14} aria-hidden="true" />
+              <span>Exit full view</span>
+            </>
+          ) : (
+            <>
+              <Expand size={14} aria-hidden="true" />
+              <span>Full view</span>
+            </>
+          )}
+        </Button>
+        <Button
+          size="sm"
+          variant={fullscreen ? "outline" : "ghost"}
+          className="gap-1.5"
           onClick={toggleFullscreen}
-          title={expanded ? "Exit fullscreen (Esc)" : "Enter fullscreen (Press F)"}
+          title={fullscreen ? "Exit fullscreen (Esc)" : "Enter fullscreen (Press F)"}
+          aria-pressed={fullscreen}
           data-testid="button-fullscreen"
         >
-          {expanded ? (
+          {fullscreen ? (
             <>
               <Minimize2 size={14} />
               <span>Exit fullscreen</span>
@@ -1221,7 +1274,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
 
       {!expanded ? (
         <p className="text-xs text-muted-foreground">
-          Tip: drag the middle bar to resize panes, or press <strong>F</strong> for fullscreen (<strong>Esc</strong> to exit). Press{" "}
+          Tip: drag the middle bar to resize panes. Use <strong>Full view</strong> to fill the window, or press <strong>F</strong> for fullscreen (<strong>Esc</strong> exits either). Press{" "}
           <strong>Ctrl+Enter</strong> to run, and <strong>Ctrl+S</strong> to
           save to PyLabs Drive.
         </p>

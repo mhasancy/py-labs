@@ -30,7 +30,8 @@ import {
 import { Badge, Button, ButtonLink, Card, inputClass } from "@/components/ui";
 import { PageHero, SectionHead, Window } from "@/components/run-it";
 import { cn } from "@/lib/utils";
-import { FAQ_ITEMS } from "@/lib/faq";
+import type { FaqItem } from "@/lib/faq";
+import type { DocsFacts } from "@/lib/docs-facts";
 
 type DocSection = {
   id: string;
@@ -41,7 +42,12 @@ type DocSection = {
   content: React.ReactNode;
 };
 
-export function DocsClient() {
+/**
+ * /docs body. `facts` and `faq` are built on the server from the generated
+ * content bundle (src/lib/docs-facts.ts, FAQ_ITEMS in src/lib/faq.ts), so the
+ * counts and course list follow the curriculum without shipping the bundle.
+ */
+export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }) {
   const [search, setSearch] = useState("");
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
 
@@ -89,8 +95,8 @@ export function DocsClient() {
                   Personalized Learning Profile
                 </h4>
                 <p className="mt-1.5 text-xs text-muted-foreground">
-                  Set your display name, optional school/institution, daily lesson
-                  targets, and manage multiple recovery methods in your{" "}
+                  Set your display name and optional school, manage your recovery
+                  methods, or delete your account and its data in your{" "}
                   <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline">
                     Account Settings
                   </Link>
@@ -112,32 +118,43 @@ export function DocsClient() {
         title: "Curriculum & Interactive Lessons",
         icon: BookOpen,
         badge: "Course",
-        description:
-          "Explore the 6 structured modules, 29 in-depth lessons, and client-side Python execution engine.",
+        description: `Explore ${facts.courses.length} courses, ${facts.modules} modules and ${facts.lessons} lessons, and the in-browser Python engine.`,
         content: (
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
-              The course takes you from foundational syntax all the way to
-              object-oriented architecture and practical standard library usage:
+              The courses run in order, from your first program to iterators, decorators and
+              tested, robust code. Every course is open from the start; each builds on the one
+              before it, and a placement exam lets you check you are ready. Every lesson has a
+              Lab and a quiz.
             </p>
-            <div className="grid gap-2.5 sm:grid-cols-3">
-              {[
-                { mod: "Module 1", name: "Python Fundamentals", lessons: "Lessons 1–5" },
-                { mod: "Module 2", name: "Control Flow & Logic", lessons: "Lessons 6–10" },
-                { mod: "Module 3", name: "Data Collections", lessons: "Lessons 11–15" },
-                { mod: "Module 4", name: "Functions & Scope", lessons: "Lessons 16–20" },
-                { mod: "Module 5", name: "Object-Oriented Programming", lessons: "Lessons 21–25" },
-                { mod: "Module 6", name: "Ecosystem & File I/O", lessons: "Lessons 26–29" },
-              ].map((m) => (
-                <div
-                  key={m.mod}
-                  className="rounded-lg border border-border bg-card p-3 shadow-xs"
-                >
-                  <span className="text-3xs font-bold tracking-wider text-primary-text uppercase">
-                    {m.mod}
-                  </span>
-                  <h5 className="mt-0.5 text-xs font-semibold text-foreground">{m.name}</h5>
-                  <p className="text-2xs text-muted-foreground">{m.lessons}</p>
+            <div className="space-y-4">
+              {facts.courses.map((course, courseIndex) => (
+                <div key={course.id} className="space-y-2">
+                  <h4 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+                    <span>
+                      Course {courseIndex + 1}: {course.name}
+                    </span>
+                    <Badge tone="neutral" className="text-3xs">{course.badge}</Badge>
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {course.modules.length} modules, {course.lessons} lessons
+                    </span>
+                  </h4>
+                  <div className="grid gap-2.5 sm:grid-cols-3">
+                    {course.modules.map((m, moduleIndex) => (
+                      <div
+                        key={m.id}
+                        className="rounded-lg border border-border bg-card p-3 shadow-xs"
+                      >
+                        <span className="text-3xs font-bold tracking-wider text-primary-text uppercase">
+                          Module {moduleIndex + 1}
+                        </span>
+                        <h5 className="mt-0.5 text-xs font-semibold text-foreground">{m.title}</h5>
+                        <p className="text-2xs text-muted-foreground">
+                          {m.lessons} {m.lessons === 1 ? "lesson" : "lessons"}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
@@ -232,16 +249,22 @@ export function DocsClient() {
         title: "Quizzes, Exams & Verifiable Certificates",
         icon: GraduationCap,
         badge: "Credentials",
-        description:
-          "Test your knowledge with 290 quiz questions, complete module exams, and earn your official certificate.",
+        description: `Test your knowledge with ${facts.questions} quiz questions, pass module exams, and earn a certificate for each course.`,
         content: (
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
-              Reinforce what you learn through progressive assessments designed to validate your genuine Python proficiency:
+              Every lesson has a quiz, every module has a {facts.moduleExamSize}-question exam, and
+              every course ends with a final exam. All of them are marked on the server, so only
+              these results earn XP. Lesson quizzes show explanations as you go; exams wait until
+              you finish. Questions you miss come back later in{" "}
+              <Link href="/review" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+                Spaced Review
+              </Link>
+              .
             </p>
 
             <div className="grid gap-4 md:grid-cols-2">
-              {/* Card 1: 29 Lesson Quizzes */}
+              {/* Card 1: Lesson Quizzes */}
               <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xs">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2.5">
@@ -249,13 +272,15 @@ export function DocsClient() {
                       <CheckCircle2 size={18} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-foreground text-sm">29 Lesson Quizzes</h4>
-                      <p className="text-2xs text-muted-foreground">Tested after every lesson</p>
+                      <h4 className="font-bold text-foreground text-sm">{facts.lessons} Lesson Quizzes</h4>
+                      <p className="text-2xs text-muted-foreground">One after every lesson</p>
                     </div>
                   </div>
-                  <Badge tone="good" className="text-xs font-semibold px-2 py-0.5">
-                    10 Questions
-                  </Badge>
+                  {facts.quizSize ? (
+                    <Badge tone="good" className="text-xs font-semibold px-2 py-0.5">
+                      {facts.quizSize} Questions
+                    </Badge>
+                  ) : null}
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
@@ -266,7 +291,8 @@ export function DocsClient() {
                   </div>
                   <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
                     <span className="text-3xs uppercase font-bold tracking-wider text-muted-foreground block">Prerequisite</span>
-                    <span className="font-semibold text-foreground">Complete the lesson</span>
+                    <span className="font-semibold text-foreground">None</span>
+                    <span className="mt-1 block text-muted-foreground">Open any time. A few short lessons are completed by passing their quiz.</span>
                   </div>
                 </div>
 
@@ -302,12 +328,12 @@ export function DocsClient() {
                       <GraduationCap size={18} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-foreground text-sm">Comprehensive Final Exam</h4>
-                      <p className="text-2xs text-muted-foreground">Official course certification</p>
+                      <h4 className="font-bold text-foreground text-sm">Course Final Exam</h4>
+                      <p className="text-2xs text-muted-foreground">One certificate per course</p>
                     </div>
                   </div>
                   <Badge tone="primary" className="text-xs font-semibold px-2 py-0.5">
-                    30 Qs · 15 Min
+                    {facts.finalExamSize} Qs · 1 hour
                   </Badge>
                 </div>
 
@@ -327,15 +353,15 @@ export function DocsClient() {
                   <div className="rounded-lg border border-border-subtle bg-muted p-2.5 space-y-1 text-xs text-muted-foreground">
                     <div className="flex items-center gap-2 text-foreground">
                       <CheckCircle2 size={13} className="text-primary-text shrink-0" />
-                      <span>Tamper-proof cryptographic Verification ID &amp; QR hash</span>
+                      <span>A random Verification ID with a fixed name and issue date</span>
                     </div>
                     <div className="flex items-center gap-2 text-foreground">
                       <CheckCircle2 size={13} className="text-primary-text shrink-0" />
-                      <span>Permanent public URL verification for resume / LinkedIn</span>
+                      <span>A public verify page that shows only the essentials</span>
                     </div>
                     <div className="flex items-center gap-2 text-foreground">
                       <CheckCircle2 size={13} className="text-primary-text shrink-0" />
-                      <span>High-resolution printable PDF certificate download</span>
+                      <span>Print it, or save it as a PDF from the print dialog</span>
                     </div>
                   </div>
                 </div>
@@ -369,7 +395,7 @@ export function DocsClient() {
         content: (
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
-              Every registered learner receives a personal encrypted Cloud Drive backed by Cloudflare R2 storage for saving scripts and assets:
+              Every registered learner receives a private Drive, backed by Cloudflare R2 storage, for saving scripts and project files:
             </p>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -382,7 +408,7 @@ export function DocsClient() {
                   <Badge tone="neutral" className="text-3xs">10 MiB / file</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Store Python scripts (<code>.py</code>), configuration files, text notes, JSON datasets, and reference documents securely up to your account allowance.
+                  Store Python scripts (<code>.py</code>), data files such as CSV and JSON, documents, images, web files and archives, up to your account allowance.
                 </p>
               </div>
 
@@ -433,16 +459,15 @@ export function DocsClient() {
         title: "Practice Exercises, Worked Examples & Flashcards",
         icon: Layers,
         badge: "Practice",
-        description:
-          "Work through 53 coding challenges, run modified worked examples, and review flashcards.",
+        description: `Work through ${facts.labTasks} Lab tasks, run worked examples, and review with flashcards and spaced review.`,
         content: (
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
-              Mastery is reinforced through three distinct, hands-on practice formats available throughout the platform:
+              Practice is where you write the code yourself. It is hands-on and earns no XP:
             </p>
 
             <div className="space-y-4">
-              {/* Box 1: 53 Coding Challenges */}
+              {/* Box 1: Lab tasks */}
               <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2.5">
@@ -450,8 +475,10 @@ export function DocsClient() {
                       <Code2 size={18} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-foreground text-sm">53 Coding Challenges</h4>
-                      <p className="text-2xs text-muted-foreground">Graded practice problems across all curriculum modules</p>
+                      <h4 className="font-bold text-foreground text-sm">{facts.labTasks} Lab Tasks</h4>
+                      <p className="text-2xs text-muted-foreground">
+                        {facts.labTaskKinds} kinds, from write and fix to trace, refactor and challenge
+                      </p>
                     </div>
                   </div>
                   <Badge tone="neutral" className="text-xs font-semibold px-2 py-0.5">
@@ -459,8 +486,17 @@ export function DocsClient() {
                   </Badge>
                 </div>
 
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Every lesson has a{" "}
+                  <Link href="/lab" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+                    Lab
+                  </Link>{" "}
+                  of tasks, easy to hard, and modules add coding exercises and projects. Coding
+                  practice needs a free account. Every lab is open from the start.
+                </p>
+
                 <p className="rounded-lg border border-border-subtle bg-muted p-2.5 text-xs text-muted-foreground">
-                  Practice earns no XP: output produced in your browser never proves mastery. Solved challenges count toward Lab progress, badges and streaks, and hints or a revealed solution never cost you anything.
+                  Practice earns no XP: output produced in your browser never proves mastery. Solved tasks count toward Lab progress, badges and streaks, and hints or a revealed solution never cost you anything.
                 </p>
               </div>
 
@@ -504,23 +540,26 @@ export function DocsClient() {
                         <Zap size={18} />
                       </div>
                       <div>
-                        <h4 className="font-bold text-foreground text-sm">Active Recall Cards</h4>
-                        <p className="text-2xs text-muted-foreground">Spaced repetition memory review</p>
+                        <h4 className="font-bold text-foreground text-sm">Flashcards &amp; Spaced Review</h4>
+                        <p className="text-2xs text-muted-foreground">Recall what you learned</p>
                       </div>
                     </div>
                     <Badge tone="neutral" className="text-xs font-semibold px-2 py-0.5">
-                      Smart Schedule
+                      Box Ladder
                     </Badge>
                   </div>
 
                   <div className="space-y-2 text-xs text-muted-foreground">
                     <p className="leading-relaxed">
-                      Interactive flashcards covering built-in functions, slice syntax, methods, and data structures.
+                      <Link href="/flashcards" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+                        Flashcards
+                      </Link>{" "}
+                      are built from quiz questions: pick a module or mix a whole course, and flip each card when you are ready.
                     </p>
                     <div className="rounded-lg border border-border-subtle bg-muted p-2.5 space-y-1 text-foreground">
-                      <span className="font-semibold text-xs block text-foreground">Leitner Retention Engine:</span>
+                      <span className="font-semibold text-xs block text-foreground">Spaced Review:</span>
                       <p className="text-2xs text-muted-foreground leading-relaxed">
-                        Cards are resurfaced on spaced review intervals to cement syntax into your long-term memory.
+                        Questions you miss in quizzes and exams return on a fixed box ladder, from ten minutes up to weeks. A correct recall moves a card up one box; a miss sends it back to the first.
                       </p>
                     </div>
                   </div>
@@ -532,11 +571,11 @@ export function DocsClient() {
       },
       {
         id: "xp-leaderboard",
-        title: "XP Scoring, Streaks & Public Leaderboard",
+        title: "XP, Levels, Seasons & Leaderboards",
         icon: Trophy,
-        badge: "Gamification",
+        badge: "XP & Seasons",
         description:
-          "Earn XP from completed lessons and verified quiz and exam results. View the full table on the XP Tracker.",
+          "Earn XP from completed lessons and verified quiz and exam results, level up, and compete on season boards for each course.",
         content: (
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
@@ -629,11 +668,38 @@ export function DocsClient() {
               </div>
             </div>
 
+            <div className="grid gap-3 sm:grid-cols-2 text-xs">
+              <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1.5">
+                <p className="font-semibold text-foreground">Levels</p>
+                <p className="text-muted-foreground">
+                  Your level comes from lifetime XP, and each level needs a little more than the last. Lifetime XP never resets and is never taken away.
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1.5">
+                <p className="font-semibold text-foreground">Seasons</p>
+                <p className="text-muted-foreground">
+                  Seasons are fixed four-month periods in UTC: January to April, May to August, and September to December. XP you earn counts toward the current season and the course it came from.
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1.5">
+                <p className="font-semibold text-foreground">Course boards</p>
+                <p className="text-muted-foreground">
+                  Each course has its own season leaderboard, beside an overall season board and an all-time board. Ties go to more lessons completed, then to whoever reached that XP first.
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1.5">
+                <p className="font-semibold text-foreground">Season badges</p>
+                <p className="text-muted-foreground">
+                  An hour after a season ends its standings become final. The top 3, the top 10 and the top 10% of each course board earn a badge, which carries no XP.
+                </p>
+              </div>
+            </div>
+
             <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 text-xs">
               <div className="space-y-0.5">
-                <p className="font-semibold text-foreground">Public Leaderboard Qualification:</p>
+                <p className="font-semibold text-foreground">Who appears on a board:</p>
                 <p className="text-muted-foreground">
-                  Learners must have <strong>more than 0 XP</strong> to appear on the rankings. This keeps the leaderboard active and free of inactive placeholders.
+                  Active learners with <strong>more than 0 XP</strong> for that board. Names are read live, so a name change or account deletion shows on past seasons too.
                 </p>
               </div>
               <ButtonLink href="/leaderboard" size="sm" variant="outline" className="shrink-0 text-xs">
@@ -649,7 +715,7 @@ export function DocsClient() {
         icon: ShieldCheck,
         badge: "Security",
         description:
-          "Explore our 3-tier recovery options, security questions, phone OTP, and Google linking.",
+          "Set up recovery with security questions, a verified phone, or a linked Google account.",
         content: (
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
@@ -670,7 +736,7 @@ export function DocsClient() {
                   <Badge tone="neutral" className="text-3xs">Recovery</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Choose 3 security prompts and configure secret answers. Answers are securely hashed, enabling self-service password reset if you forget credentials.
+                  Choose two private security questions and set your answers. Answers are stored only as hashes, and answering both on the Forgot Password page lets you reset your password yourself.
                 </p>
               </div>
 
@@ -740,15 +806,21 @@ export function DocsClient() {
                 </kbd>
               </div>
               <div className="flex items-center justify-between rounded-lg border border-border bg-muted px-3 py-2">
-                <span className="text-foreground font-medium">Auto-Indent / Tab</span>
+                <span className="text-foreground font-medium">Run Code (alternative)</span>
+                <kbd className="rounded border border-border bg-card px-2 py-0.5 font-mono font-bold text-foreground">
+                  Shift + Enter
+                </kbd>
+              </div>
+              <div className="flex items-center justify-between rounded-lg border border-border bg-muted px-3 py-2">
+                <span className="text-foreground font-medium">Indent (4 spaces)</span>
                 <kbd className="rounded border border-border bg-card px-2 py-0.5 font-mono font-bold text-foreground">
                   Tab
                 </kbd>
               </div>
               <div className="flex items-center justify-between rounded-lg border border-border bg-muted px-3 py-2">
-                <span className="text-foreground font-medium">Comment Line</span>
+                <span className="text-foreground font-medium">Leave the editor</span>
                 <kbd className="rounded border border-border bg-card px-2 py-0.5 font-mono font-bold text-foreground">
-                  Ctrl + /
+                  Esc
                 </kbd>
               </div>
             </div>
@@ -791,18 +863,18 @@ export function DocsClient() {
                   <Badge tone="good" className="text-3xs">Instant &amp; Synced</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Your chosen zoom factor (from 90% up to 130%) is cached in browser <code>localStorage</code> for zero-flicker rendering and automatically saved to your user profile in the database.
+                  Your chosen zoom factor (from {facts.minFontPercent}% up to {facts.maxFontPercent}%) is cached in your browser for flicker-free rendering and, when you are signed in, saved to your account so it follows you to other devices.
                 </p>
               </div>
             </div>
 
             <div className="rounded-xl border border-border bg-card p-4 space-y-2 text-xs">
               <h5 className="font-semibold text-foreground">Where to find the controls:</h5>
-              <ul className="space-y-1 text-muted-foreground">
-                <li>• <strong>Header Navigation:</strong> Click the text size dropdown (e.g. <code>100%</code>) in the top navigation bar.</li>
-                <li>• <strong>Lesson Headers:</strong> Inline steppers are embedded directly beside the lesson title and bookmark button.</li>
-                <li>• <strong>Mobile &amp; Tablets:</strong> A floating accessibility button is anchored on the bottom-left corner with iOS safe-area support.</li>
-              </ul>
+              <p className="text-muted-foreground">
+                Use the floating text size button on the right side of every page, just above the
+                feedback button. It stays clear of phone safe areas, and its panel switches between{" "}
+                <strong>All pages</strong> and <strong>This page only</strong>.
+              </p>
             </div>
           </div>
         ),
@@ -813,7 +885,7 @@ export function DocsClient() {
         icon: MessageSquare,
         badge: "Support",
         description:
-          "Submit feedback with screenshots, receive solutions from administrators, and get assistance.",
+          "Send feedback with a screenshot and get replies from the administrator in your notifications.",
         content: (
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
@@ -830,7 +902,7 @@ export function DocsClient() {
                   <Badge tone="primary" className="text-3xs">Always Ready</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Click the floating chat icon at the bottom-right corner of any page to open the feedback panel. Type your observation or issue and hit send.
+                  Click the floating feedback button at the bottom-right corner of any page to open the feedback panel. Describe what happened and send it.
                 </p>
               </div>
 
@@ -838,12 +910,12 @@ export function DocsClient() {
                 <div className="flex items-center justify-between">
                   <h4 className="font-semibold text-foreground text-sm flex items-center gap-2">
                     <Camera size={16} className="text-primary-text" />
-                    Screenshot Attachment &amp; Paste
+                    Screenshot Attachment
                   </h4>
                   <Badge tone="neutral" className="text-3xs">Visual Proof</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Attach an image file or simply paste an image directly from your clipboard (<kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-2xs text-foreground">Ctrl+V</kbd>). Screenshots are downscaled and kept for 30 days.
+                  Attach an image file to show what you saw. Screenshots are downscaled, and messages and screenshots are kept for 30 days with basic browser details. Remove passwords and personal information before sending.
                 </p>
               </div>
             </div>
@@ -851,7 +923,7 @@ export function DocsClient() {
             <div className="rounded-xl border border-primary-border bg-primary-subtle p-4 text-xs space-y-1">
               <strong className="font-semibold text-foreground">Admin Solutions:</strong>
               <p className="text-muted-foreground">
-                When you report an exercise bug or confusion while signed in, administrators can review your diagnostic telemetry and reply with personalized solutions and explanations directly through your notification feed.
+                When you send feedback while signed in, the administrator can reply with a fix or an explanation, and the reply arrives in your notifications.
               </p>
             </div>
           </div>
@@ -865,7 +937,7 @@ export function DocsClient() {
         description: "Answers to the most common questions about PyLabs and Python learning.",
         content: (
           <div className="space-y-3">
-            {FAQ_ITEMS.map((faq, index) => {
+            {faq.map((item, index) => {
               const isOpen = expandedFaq === `faq-${index}`;
               return (
                 <div
@@ -879,7 +951,7 @@ export function DocsClient() {
                     aria-controls={`faq-${index}-answer`}
                     className="flex w-full items-center justify-between gap-3 p-4 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                   >
-                    <span>{faq.q}</span>
+                    <span>{item.q}</span>
                     <ChevronDown
                       size={16}
                       aria-hidden="true"
@@ -891,7 +963,7 @@ export function DocsClient() {
                       id={`faq-${index}-answer`}
                       className="border-t border-border-subtle bg-muted p-4 pt-3 text-sm leading-relaxed text-muted-foreground"
                     >
-                      {faq.a}
+                      {item.a}
                     </div>
                   ) : null}
                 </div>
@@ -901,7 +973,7 @@ export function DocsClient() {
         ),
       },
     ],
-    [expandedFaq],
+    [expandedFaq, facts, faq],
   );
 
   const filteredSections = useMemo(() => {
@@ -928,7 +1000,7 @@ export function DocsClient() {
             Learn Everything You Can Do on <span className="text-primary-text">PyLabs</span>
           </>
         }
-        lede="Your comprehensive handbook for interactive Python learning, the in-browser playground, cloud drive saving, coding practice, verifiable certificates, and platform features."
+        lede="Your handbook for the Python courses, Lab practice, the in-browser playground, Drive saving, quizzes and exams, XP seasons, and course certificates."
         panel={
           <Window
             label="search the guide"

@@ -32,12 +32,13 @@ describe("quiz economy copy matches the atomic finalization rules", () => {
     expect(runner).not.toContain("active-timer-bar");
     expect(docs).toContain("No countdown");
     expect(docs).toContain("Submit within one hour of starting.");
-    expect(docs).toContain("30 Qs");
+    expect(docs).toContain("{facts.finalExamSize} Qs · 1 hour");
+    expect(docs).not.toContain("15 Min");
     expect(docs).not.toContain("15 sec / question");
     expect(docs).not.toContain("50 Qs");
   });
-  it("explains locked lesson quizzes as a prerequisite, not breakage", () => {
-    expect(runner).toContain("locked until the lesson is complete");
-    expect(runner).toContain("Mark lesson complete");
+  it("has no progression lock: a lesson quiz opens before the lesson is complete", () => {
+    expect(runner).not.toContain("locked until the lesson is complete");
+    expect(runner).not.toContain("lessonCompleted");
   });
 });

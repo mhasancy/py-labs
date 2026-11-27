@@ -52,7 +52,7 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
             rel="noopener noreferrer"
             className="group ml-auto inline-flex min-h-11 items-center gap-1.5 text-sm"
           >
-            Made by
+            Crafted with care by
             <WhatsAppMark className="shrink-0" />
             <span className="font-semibold text-primary-text group-hover:underline">Mahadi</span>
           </a>

@@ -31,7 +31,7 @@ The old single course `python-from-scratch-v1` was deleted in the 2.0 restructur
 
 ### Unlocking
 
-A course unlocks when the learner holds the previous course's certificate, or passed the previous course's placement exam. The check runs on primary in every server action that serves or grades that course's Labs, quizzes and exams, not only in the page.
+A course unlocks when the learner holds the previous course's certificate, or passed the previous course's placement exam. The check runs on primary in every server action that serves or grades that course's Labs, quizzes and exams, not only in the page. **Superseded 2026-11-28:** the owner removed every progression lock; all courses, Labs, quizzes and exams are open, and the placement exam is an optional skill check.
 
 Placement exam: `quiz_attempts` with `scope='final'` and `target_id='<courseId>:placement'`; no lesson gates; unlocks the next course only and never issues a certificate; bounded through the existing distributed budget (proposal: one attempt per 24 hours per course); same 80% `FINAL_PASS_RATIO`.
 

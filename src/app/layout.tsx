@@ -21,7 +21,7 @@ import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/fon
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import { MotionProvider } from "@/components/motion/motion-provider";
-import { outfit, dmMono } from "./fonts";
+import { outfit, dmMono, firaCode } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
 import { STATS } from "@/content/stats";
 import "./globals.css";
@@ -155,7 +155,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${dmMono.variable}${theme === "dark" ? " dark" : ""}`}
+      className={`${outfit.variable} ${dmMono.variable} ${firaCode.variable}${theme === "dark" ? " dark" : ""}`}
       style={{
         "--font-scale": String(initialScale),
         fontSize: `${Math.round(initialScale * 100)}%`,

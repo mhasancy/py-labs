@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Award, CheckCircle2, Circle, Lock } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, Circle } from "lucide-react";
 import { PageHero } from "@/components/run-it";
 import { Badge } from "@/components/ui";
 import { COURSES } from "@/content";
@@ -11,7 +11,7 @@ import { finalTargetId } from "@/lib/courses";
 import { certificateHref } from "@/lib/course-url";
 import { currentUser, signInPath } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
-import { certificateForUser, courseUnlocked } from "@/db/queries/certificates";
+import { certificateForUser } from "@/db/queries/certificates";
 
 export const metadata: Metadata = {
   title: "Certificates",
@@ -22,7 +22,7 @@ type State = { tone: "good" | "bad" | "primary" | "warn" | "neutral"; label: str
 
 /**
  * Every course's certificate state in one list (THREE_COURSE_PLAN section 5):
- * locked, in progress, ready for the final, earned or revoked. Display only;
+ * in progress, ready for the final, earned or revoked. Display only;
  * issuing happens on the course's own certificate page, rechecked in SQL.
  */
 export default async function CertificatesPage() {
@@ -33,17 +33,15 @@ export default async function CertificatesPage() {
   const rows = await Promise.all(
     COURSES.filter((course) => course.released).map(async (course) => {
       const summary = summarizeCourse(course, progress);
-      const [certificate, unlocked] = await Promise.all([certificateForUser(user.id, course.id), courseUnlocked(user.id, course.id)]);
+      const certificate = await certificateForUser(user.id, course.id);
       const final = progress.quizzes[`final:${finalTargetId(course)}`];
       const state: State = certificate && certificate.revoked === 0
         ? { tone: "good", label: "Earned" }
         : certificate
           ? { tone: "bad", label: "Revoked" }
-          : !unlocked
-            ? { tone: "neutral", label: "Locked" }
-            : summary.lessons > 0 && summary.completed === summary.lessons
-              ? { tone: "primary", label: "Ready for the final" }
-              : { tone: "warn", label: "In progress" };
+          : summary.lessons > 0 && summary.completed === summary.lessons
+            ? { tone: "primary", label: "Ready for the final" }
+            : { tone: "warn", label: "In progress" };
       return { course, summary, state, final, earned: Boolean(certificate && certificate.revoked === 0) };
     }),
   );
@@ -69,7 +67,7 @@ export default async function CertificatesPage() {
               >
                 <div className="flex items-start gap-4">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-highlight-subtle text-highlight-text" aria-hidden="true">
-                    {earned ? <Award size={22} /> : state.label === "Locked" ? <Lock size={20} /> : <Circle size={20} />}
+                    {earned ? <Award size={22} /> : <Circle size={20} />}
                   </span>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">

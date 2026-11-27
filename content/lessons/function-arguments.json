@@ -32,6 +32,331 @@
     ],
     "why_this_matters": "Good functions are easy to call correctly. Defaults let the common case be short while still allowing options, and keyword arguments make calls readable: `book(seats=2, window=True)` explains itself, while `book(2, True)` does not. Functions such as `print()` and `sorted()` use exactly these features, so learning them also explains how the built-ins you already use work.",
     "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Ways to hand values in",
+        "intro": "You can pass values by position, by name, rely on defaults, or accept any number of them.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Positional",
+            "body": "`describe(\"cat\", 3)` fills the parameters in order."
+          },
+          {
+            "icon": "star",
+            "title": "Keyword",
+            "body": "`describe(age=3, pet=\"cat\")` names each one, so the order does not matter."
+          },
+          {
+            "icon": "lightbulb",
+            "title": "Defaults",
+            "body": "`def tea(sugar=0):` means sugar is 0 unless the caller says otherwise."
+          },
+          {
+            "icon": "repeat",
+            "title": "Any number",
+            "body": "`*args` collects extra values into a tuple; `**kwargs` collects extra names into a dictionary."
+          }
+        ],
+        "more": {
+          "title": "You already use these",
+          "intro": "Built-in functions lean on keyword arguments and defaults all the time.",
+          "cards": [
+            {
+              "icon": "terminal",
+              "title": "print()",
+              "body": "`sep=` and `end=` are keyword arguments with defaults: a space and a new line."
+            },
+            {
+              "icon": "zap",
+              "title": "sorted()",
+              "body": "`sorted(scores, reverse=True)` flips the order with one named setting."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Game settings",
+              "body": "`start_game(level=1, sound=True)` works with no arguments and lets players change one."
+            },
+            {
+              "icon": "cpu",
+              "title": "max() and min()",
+              "body": "They take any number of values, just like a function with `*args`."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-signature",
+        "nav": "Inside a def",
+        "title": "A parameter with a default",
+        "intro": "This first line has a required parameter and an optional one. Tap each part to see its job.",
+        "code": "def greet(name, greeting=\"Hi\"):",
+        "parts": [
+          {
+            "text": "def ",
+            "kind": "keyword"
+          },
+          {
+            "text": "greet",
+            "kind": "name"
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "name",
+            "kind": "name",
+            "label": "required",
+            "note": "No default, so every call must give a value: `greet(\"Ana\")`."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "greeting",
+            "kind": "name",
+            "label": "optional",
+            "note": "A parameter with a default. Callers may leave it out."
+          },
+          {
+            "text": "=",
+            "kind": "operator",
+            "label": "default",
+            "note": "No spaces around `=` here, by Python style. It sets the value used when nothing is passed."
+          },
+          {
+            "text": "\"Hi\"",
+            "kind": "string",
+            "label": "value",
+            "note": "`greet(\"Ana\")` says Hi; `greet(\"Ana\", \"Hello\")` overrides it."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          },
+          {
+            "text": ":",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Pass values every way",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "By name",
+            "icon": "star",
+            "about": "Keyword arguments can come in any order.",
+            "code": "def describe(pet, age):\n    print(f\"A {age} year old {pet}\")\n\ndescribe(\"cat\", 3)\ndescribe(age=5, pet=\"dog\")",
+            "task": "Call it once more with the values swapped by position. What goes wrong?"
+          },
+          {
+            "label": "Defaults",
+            "icon": "lightbulb",
+            "about": "Leave out any argument that has a default.",
+            "code": "def make_tea(sugar=0, milk=True):\n    print(f\"Tea: {sugar} sugar, milk: {milk}\")\n\nmake_tea()\nmake_tea(2)\nmake_tea(milk=False)",
+            "task": "Add a `size` parameter with the default `\"mug\"`."
+          },
+          {
+            "label": "Any number",
+            "icon": "repeat",
+            "about": "`*prices` collects every value into a tuple.",
+            "code": "def total(*prices):\n    print(prices)\n    return sum(prices)\n\nprint(total(2, 3))\nprint(total(1, 1, 1, 1, 1))",
+            "task": "Call `total()` with no prices. What do you get?"
+          },
+          {
+            "label": "Named extras",
+            "icon": "book",
+            "about": "`**info` collects every extra name into a dictionary.",
+            "code": "def profile(name, **info):\n    print(\"Name:\", name)\n    for key, value in info.items():\n        print(f\"  {key}: {value}\")\n\nprofile(\"Ana\", age=12, town=\"York\", pet=\"cat\")",
+            "task": "Add a favourite food to the call. The function does not need to change."
+          },
+          {
+            "label": "Unpack in",
+            "icon": "zap",
+            "about": "`*` spreads a list into separate arguments, `**` spreads a dictionary into named ones.",
+            "code": "def box(width, height):\n    return width * height\n\nsize = [4, 3]\nprint(box(*size))\nsettings = {\"width\": 2, \"height\": 9}\nprint(box(**settings))",
+            "task": "Make `size` a tuple instead of a list. Does it still work?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "The keyword in this call is misspelt. Run it and read Python's message.",
+            "code": "def welcome(name):\n    print(\"Welcome,\", name)\n\nwelcome(nam=\"Ana\")",
+            "task": "Press Run, read the last line of the red message, then fix the keyword.",
+            "tip": "A keyword must match a parameter name exactly. The message names the keyword Python did not expect: `nam`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch defaults fill the gaps",
+        "intro": "Press Step to run one line at a time. Watch which values come from the call and which from the defaults.",
+        "code": "def ticket(film, seats=1, snack=\"none\"):\n    return f\"{film} x{seats}, snack: {snack}\"\n\nfirst = ticket(\"Space Cats\")\nsecond = ticket(\"Robots\", 3, snack=\"popcorn\")\nprint(first)\nprint(second)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Python stores the function. `seats` and `snack` have defaults."
+          },
+          {
+            "line": 4,
+            "note": "Only the film is given, so the two defaults are used."
+          },
+          {
+            "line": 2,
+            "note": "Inside: `seats` is 1 and `snack` is `none`, both from the defaults.",
+            "vars": {
+              "first": "'Space Cats x1, snack: none'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "The film and seats by position, the snack by name.",
+            "vars": {
+              "first": "'Space Cats x1, snack: none'"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Now nothing comes from the defaults.",
+            "vars": {
+              "first": "'Space Cats x1, snack: none'",
+              "second": "'Robots x3, snack: popcorn'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "The first ticket.",
+            "output": "Space Cats x1, snack: none",
+            "vars": {
+              "first": "'Space Cats x1, snack: none'",
+              "second": "'Robots x3, snack: popcorn'"
+            }
+          },
+          {
+            "line": 7,
+            "note": "The second ticket. Then the program ends.",
+            "output": "Robots x3, snack: popcorn",
+            "vars": {
+              "first": "'Space Cats x1, snack: none'",
+              "second": "'Robots x3, snack: popcorn'"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Using a default: what prints?",
+            "code": "def f(a, b=2):\n    return a * b\n\nprint(f(5))",
+            "options": [
+              "5",
+              "10",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "Only `a` is given, so `b` uses its default, 2."
+          },
+          {
+            "q": "Names in any order: what prints?",
+            "code": "def f(a, b=2):\n    return a - b\n\nprint(f(b=1, a=9))",
+            "options": [
+              "8",
+              "-8",
+              "7"
+            ],
+            "answer": 0,
+            "explain": "Keywords match by name, so `a` is 9 and `b` is 1 whatever the order."
+          },
+          {
+            "q": "How many came in?",
+            "code": "def count(*things):\n    return len(things)\n\nprint(count(\"x\", \"y\", \"z\"))",
+            "options": [
+              "1",
+              "3",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "`*things` collects all three values into one tuple."
+          },
+          {
+            "q": "Collected names: what prints?",
+            "code": "def info(**kw):\n    return list(kw)\n\nprint(info(a=1, b=2))",
+            "options": [
+              "['a', 'b']",
+              "[1, 2]",
+              "{'a': 1, 'b': 2}"
+            ],
+            "answer": 0,
+            "explain": "`kw` is a dictionary, and `list()` of a dictionary gives its keys."
+          },
+          {
+            "q": "Spreading a list: what prints?",
+            "code": "def plus(x, y):\n    return x + y\n\nnums = [4, 6]\nprint(plus(*nums))",
+            "options": [
+              "[4, 6]",
+              "10",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "`*nums` hands the two items over as two separate arguments."
+          },
+          {
+            "q": "A keyword on a built-in: what prints?",
+            "code": "print(sorted([3, 1, 2], reverse=True))",
+            "options": [
+              "[1, 2, 3]",
+              "[3, 2, 1]",
+              "[2, 1, 3]"
+            ],
+            "answer": 1,
+            "explain": "`reverse` is a keyword argument with the default `False`. Setting it to `True` sorts biggest first."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common argument misconceptions",
+        "intro": "Each card is something beginners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Keyword arguments must follow the parameter order.",
+            "truth": "Any order works, because each one is matched by its name."
+          },
+          {
+            "myth": "A default value can never be changed.",
+            "truth": "It is only used when the caller leaves that argument out. Pass a value to override it."
+          },
+          {
+            "myth": "Built-in functions do not use keyword arguments.",
+            "truth": "`print(sep=\"-\")` and `sorted(reverse=True)` are keyword arguments you already know."
+          },
+          {
+            "myth": "`*args` collects the values into a list.",
+            "truth": "It makes a tuple. Turn it into a list with `list(args)` if you need to change it."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Flexible ways to pass values\n\n### Positional and keyword arguments\n\nSo far every call has used **positional arguments**: values matched to parameters by their order. You can also pass **keyword arguments**, which name the parameter they are for. Keyword arguments can come in any order.\n\n```python\ndef introduce(name, age):\n    print(f\"{name} is {age}\")\n\nintroduce(\"Mina\", 12)            # positional\nintroduce(age=12, name=\"Mina\")   # keyword: order does not matter\nintroduce(\"Mina\", age=12)        # mixed\n```\n\nAll three calls print `Mina is 12`. When you mix the two kinds, **positional arguments must come first**. `introduce(name=\"Mina\", 12)` is a `SyntaxError`, and giving the same parameter twice, as in `introduce(\"Mina\", name=\"Kai\")`, is a `TypeError`.\n\nKeyword arguments are most useful for values whose meaning is not obvious at the call site, such as numbers and `True` or `False`. Compare `resize(img, 300, 200, True)` with `resize(img, width=300, height=200, keep_ratio=True)`.\n\n### Default values\n\nA parameter can have a **default value**, written with `=` in the definition. If the caller leaves that argument out, the default is used.\n\n```python\ndef greet(name, greeting=\"Hello\", punctuation=\"!\"):\n    print(f\"{greeting}, {name}{punctuation}\")\n\ngreet(\"Kai\")                         # Hello, Kai!\ngreet(\"Kai\", \"Hi\")                   # Hi, Kai!\ngreet(\"Kai\", punctuation=\"?\")        # Hello, Kai?\n```\n\nParameters with defaults must come **after** those without, so `def greet(greeting=\"Hello\", name):` is a `SyntaxError`. You have used defaults many times already: `print()` has `sep=\" \"` and `end=\"\\n\"`, and `sorted()` has `reverse=False`.\n\n### The shared default trap\n\nA default value is created **once**, when the function is defined, not each time it is called. For numbers and strings that never matters. For a list or dictionary it matters a lot, because every call that uses the default shares the same object.\n\n```python\ndef add_item(item, basket=[]):\n    basket.append(item)\n    return basket\n\nprint(add_item(\"tea\"))      # ['tea']\nprint(add_item(\"milk\"))     # ['tea', 'milk'], surprise!\n```\n\nThe fix is the standard Python pattern: use `None` as the default and create a new list inside the function.\n\n```python\ndef add_item(item, basket=None):\n    if basket is None:\n        basket = []\n    basket.append(item)\n    return basket\n```\n\nNow each call that leaves out `basket` gets a fresh empty list. Never use `[]`, `{}` or `set()` as a default.\n\n### Any number of positional arguments: *args\n\nSome functions should accept as many values as the caller likes, as `print()` does. A parameter written with a star, conventionally `*args`, collects every extra positional argument into a **tuple**.\n\n```python\ndef total(*numbers):\n    result = 0\n    for n in numbers:\n        result += n\n    return result\n\nprint(total(2, 3))           # 5\nprint(total(1, 2, 3, 4))     # 10\nprint(total())               # 0\n```\n\nNormal parameters can come before it: in `def show(title, *items):`, the first argument goes to `title` and the rest are collected in `items`.\n\n### Any number of keyword arguments: **kwargs\n\nTwo stars, conventionally `**kwargs`, collect every extra keyword argument into a **dictionary**, with the parameter names as keys.\n\n```python\ndef profile(name, **details):\n    print(name)\n    for key, value in details.items():\n        print(f\"  {key}: {value}\")\n\nprofile(\"Ana\", age=14, town=\"Leeds\")\n```\n\nThis prints the name and then `age: 14` and `town: Leeds`. The full order of parameters in a definition is: normal parameters, `*args`, parameters with defaults that can only be given by keyword, then `**kwargs`.\n\n### Keyword-only parameters\n\nParameters listed after `*args`, or after a bare `*`, can only be passed by keyword. This forces callers to name options, which protects them from mixing up the order.\n\n```python\ndef book(room, *, nights=1, breakfast=False):\n    return f\"{room}: {nights} nights, breakfast {breakfast}\"\n\nprint(book(\"Blue\", nights=3, breakfast=True))\n```\n\n`book(\"Blue\", 3, True)` would raise `TypeError`, which is exactly the point: the call has to say what 3 and `True` mean.\n\n### Unpacking into a call\n\nThe stars also work the other way, in a **call**. `*list` spreads a list into positional arguments, and `**dict` spreads a dictionary into keyword arguments.\n\n```python\nnumbers = [4, 5, 6]\nprint(total(*numbers))                       # same as total(4, 5, 6)\noptions = {\"greeting\": \"Hey\", \"punctuation\": \".\"}\ngreet(\"Bo\", **options)                       # Hey, Bo.\n```\n\n### Reading a signature\n\nThe first line of a definition, with its parameters, is called the function's **signature**, and learning to read one is a skill in itself. Take `sorted(iterable, *, key=None, reverse=False)` from the documentation: one required positional argument, then a bare star, so `key` and `reverse` can only be passed by name, and both have defaults. `print(*objects, sep=\" \", end=\"\\n\")` says print takes any number of values and two keyword options. Once you can read signatures, the documentation for any function tells you at a glance how to call it, and `help(name)` in the editor shows the same line.\n\n### Choosing parameters well\n\nWhen you design your own function, put the values every caller must supply first, as plain positional parameters, in the order a reader would expect: `move(piece, row, column)`, not `move(column, piece, row)`. Give sensible defaults to options that most callers will not change. Make true or false flags keyword-only, so every call says what the flag means. And keep the list short; four or five parameters is a lot, and a long list is often a sign that the function should be split.\n\nTogether, defaults, keywords and stars let you design calls that are short for the common case and clear for the rare one. Use them for readability, not cleverness: a function with a dozen options is usually doing too many jobs.",
     "syntax_reference": "f(1, 2)          f(a=1, b=2)        f(1, b=2)        # positional first\ndef f(a, b=10):                                       # default\ndef f(a, items=None): items = [] if items is None else items\ndef f(*args):        # args is a tuple\ndef f(**kwargs):     # kwargs is a dictionary\ndef f(a, *, flag=False):                              # keyword-only after *\nf(*my_list)      f(**my_dict)                         # unpack into a call\n",
     "worked_examples": [

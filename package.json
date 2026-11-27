@@ -1,6 +1,6 @@
 {
   "name": "pylabs",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "content": "node script/content.mjs",

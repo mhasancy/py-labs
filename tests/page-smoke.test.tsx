@@ -101,10 +101,10 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(find(tree, "lessonId", "initialNote")).toMatchObject({ signedIn: false });
     });
 
-    it("renders the lesson for a signed-in learner with save button and signed-in editors", async () => {
+    it("renders the lesson for a signed-in learner with signed-in editors and no save button", async () => {
       await asUser(1);
       const tree = await render();
-      expect(find(tree, "kind", "initialSaved")).toMatchObject({ kind: "lesson", targetId: "variables-constants" });
+      expect(find(tree, "kind", "initialSaved")).toBeUndefined();
       expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ signedIn: true });
       expect(find(tree, "lessonId", "initialNote")).toMatchObject({ signedIn: true });
     });
@@ -308,23 +308,16 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
-  describe("/bookmarks and /notes (R5)", () => {
-    it("send a guest to sign in", async () => {
-      const { default: BookmarksPage } = await import("@/app/bookmarks/page");
+  describe("/notes (R5)", () => {
+    it("sends a guest to sign in", async () => {
       const { default: NotesPage } = await import("@/app/notes/page");
       asGuest();
-      await expect(BookmarksPage()).rejects.toThrow("REDIRECT:/signin?next=%2Fbookmarks");
       await expect(NotesPage()).rejects.toThrow("REDIRECT:/signin?next=%2Fnotes");
     });
 
-    it("show a learner their saved groups and their notebook", async () => {
-      const { default: BookmarksPage } = await import("@/app/bookmarks/page");
+    it("shows a learner their notebook", async () => {
       const { default: NotesPage } = await import("@/app/notes/page");
       await asUser(1);
-      const bookmarks = inspect(await BookmarksPage());
-      expect(bookmarks.text).toContain("bookmarks-page");
-      const saved = find(bookmarks, "groups") as { groups: { kind: string }[] };
-      expect(saved.groups.map((group) => group.kind)).toEqual(["lesson", "reference", "cheatsheet"]);
       const notes = inspect(await NotesPage());
       expect(notes.text).toContain("notes-count");
       expect(find(notes, "notes")).toMatchObject({ notes: expect.any(Array) });
@@ -372,13 +365,11 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const found = await render("append");
       expect(found.text).toContain("search-results");
       expect(found.text).toMatch(/\d+\s+result/);
-      expect(found.text).not.toContain("search-feature-bookmarks");
     });
 
-    it("answers a query with no match and offers bookmarks for a bookmark query", async () => {
+    it("answers a query with no match", async () => {
       asGuest();
       expect((await render("zzzqqqxxnothing")).text).toContain("No matches found");
-      expect((await render("my bookmarks")).text).toContain("search-feature-bookmarks");
     });
   });
 
@@ -436,7 +427,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
         expect(tree.elements.some((props) => props.href === `/certificate/${id}`)).toBe(true);
       }
       expect(tree.text).toContain("In progress");
-      expect(tree.text).toContain("Locked");
+      expect(tree.text).not.toContain("Locked");
     });
 
     it("is a 404 for an unknown or removed course", async () => {
@@ -602,7 +593,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       asGuest();
       const tree = await render("basics");
       expect(tree.text).toContain("Sign in to use this Lab");
-      expect(tree.elements.some((props) => props.href === `/signin?next=${encodeURIComponent("/lab/module/basics")}`)).toBe(true);
+      // SignInPrompt builds /signin?next=<next> from this prop.
+      expect(tree.elements.some((props) => props.testId === "lab-signin" && props.next === "/lab/module/basics")).toBe(true);
     });
 
     it("is a 404 for an unknown module", async () => {
@@ -692,14 +684,16 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       asGuest();
       const tree = await render("practical-python-v1");
       const runner = tree.elements.find((props) => props.scope === "final" && "targetId" in props)!;
-      expect(runner).toMatchObject({ targetId: "practical-python-v1", locked: true, lockedActionHref: "/signin?next=%2Fexam%2Ffinal%2Fpractical-python-v1" });
+      expect(runner).toMatchObject({ targetId: "practical-python-v1", signedIn: false, signInHref: "/signin?next=%2Fexam%2Ffinal%2Fpractical-python-v1" });
       expect(tree.text).toContain("Practical Python");
     });
 
-    it("shows a signed-in learner the locked course message before the prerequisite", async () => {
+    it("opens the final to a signed-in learner with no prerequisite or progress", async () => {
       await asUser(1);
       const tree = await render("python-in-depth-v1");
-      expect(tree.elements.find((props) => props.scope === "final" && "targetId" in props)).toMatchObject({ locked: true, lockedReason: expect.stringContaining("This course is locked") });
+      const runner = tree.elements.find((props) => props.scope === "final" && "targetId" in props)!;
+      expect(runner).toMatchObject({ signedIn: true });
+      expect(runner).not.toHaveProperty("locked");
     });
 
     it("is a 404 for a removed or unknown course", async () => {

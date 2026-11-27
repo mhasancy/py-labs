@@ -129,8 +129,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   },
   {
     code: "all-modules",
-    title: "Six of six",
-    body: "Complete all six modules.",
+    title: "Six modules",
+    body: "Complete six modules.",
     icon: "Layers",
     ...count("modulesCompleted", 6),
   },

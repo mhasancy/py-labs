@@ -8,13 +8,12 @@
  * hidden `name` value rather than changing the persistence contract.
  */
 import { useActionState, useState } from "react";
-import { AlertCircle, AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
 import { UserHandle } from "@/components/user-handle";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";
 import type { FormResult } from "@/lib/scoring";
 import { updateMyProfile } from "@/app/actions/auth";
-import { validateNameMeaningfulness } from "@/lib/xp/contracts";
 
 export function ProfileNameForm({
   currentName,
@@ -34,8 +33,6 @@ export function ProfileNameForm({
   const [firstName, setFirstName] = useState(parts[0] ?? "");
   const [lastName, setLastName] = useState(parts.slice(1).join(" "));
   const fullName = `${firstName} ${lastName}`.trim();
-  const nameValidation = validateNameMeaningfulness(fullName);
-  const isMeaningful = nameValidation.valid;
 
   // Success clears itself after three seconds; a refusal stays until edited.
   const showSuccess = useAutoDismiss(state?.ok ? state : null);
@@ -65,7 +62,7 @@ export function ProfileNameForm({
       <input type="hidden" name="name" value={fullName} readOnly />
       <Field
         label="Display name"
-        hint="4–30 characters. Real personal first and last name (English dictionary words, cartoon characters, animals, places, and programming terms are strictly forbidden)."
+        hint="4–30 characters. Shown on your profile, leaderboards and certificates."
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <Input
@@ -91,37 +88,6 @@ export function ProfileNameForm({
             data-testid="input-last-name"
           />
         </div>
-        {nameValidation.isForbidden ? (
-          <div
-            className="mt-2 rounded-lg border border-danger-border bg-danger-subtle p-3 text-xs text-danger-text space-y-2"
-            data-testid="alert-forbidden-name"
-          >
-            <div className="flex items-start gap-2 font-semibold text-danger-text">
-              <AlertCircle size={15} className="shrink-0 mt-0.5" />
-              <span>Not a valid personal name</span>
-            </div>
-            <p className="text-danger-text leading-relaxed font-medium">
-              {nameValidation.reason}
-            </p>
-            <p className="text-muted-foreground leading-relaxed">
-              Names cannot be English dictionary words, Japanese cartoon/anime characters, animals, birds, places, programming keywords, numbers, or keyboard patterns. Words with prepended or appended letters (e.g. FrustratedFI) are also forbidden. Please enter your real personal first and last name.
-            </p>
-          </div>
-        ) : isMeaningful ? (
-          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-success-text font-medium">
-            <CheckCircle2 size={13} /> Looks like a real first and last name
-          </p>
-        ) : fullName.length >= 4 ? (
-          <div className="mt-2 rounded-lg border border-warning-border bg-warning-subtle p-3 text-xs text-foreground space-y-2">
-            <div className="flex items-start gap-2 font-semibold text-warning-text">
-              <AlertTriangle size={15} className="shrink-0 mt-0.5" />
-              <span>Use your real name</span>
-            </div>
-            <p className="text-muted-foreground leading-relaxed">
-              A realistic first and last name (for example &quot;Ada Lovelace&quot;) helps teachers and classmates recognise you.
-            </p>
-          </div>
-        ) : null}
       </Field>
 
       <Field

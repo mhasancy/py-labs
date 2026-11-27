@@ -198,7 +198,7 @@ describe("complete critical application paths", () => {
     sqlite.prepare("UPDATE rate_limit_buckets SET reset_at=0").run();
   });
 
-  it("stores notes and bookmarks, saves practice without mastery XP, and rejects guest and forged updates", async () => {
+  it("stores notes, saves practice without mastery XP, and rejects guest and forged updates", async () => {
     expect((await learn.touchLesson(LESSONS[0].id, true)).ok).toBe(false);
     expect((await quizzes.beginQuiz("final", "python-foundations-v1")).ok).toBe(false);
     expect((await learn.submitExercise({})).ok).toBe(false);
@@ -206,14 +206,12 @@ describe("complete critical application paths", () => {
     const lesson = LESSONS.find(item => item.exercise?.expectedOutput !== undefined)!;
     expect((await learn.updateNote(lesson.id, "  persistent note  ")).ok).toBe(true);
     expect(await queries.getNote(user.id, lesson.id)).toBe("persistent note");
-    expect((await learn.toggleSaved("lesson", lesson.id))).toMatchObject({ ok: true, data: { saved: true } });
-    expect(await queries.isBookmarked(user.id, "lesson", lesson.id)).toBe(true);
-    expect((await learn.toggleSaved("lesson", lesson.id))).toMatchObject({ ok: true, data: { saved: false } });
     expect((await learn.updateDailyGoal(5)).ok).toBe(true);
     expect((await learn.updateDailyGoal(99)).ok).toBe(false);
     expect((await learn.updateNote(lesson.id, "x".repeat(8001))).ok).toBe(false);
     expect((await learn.touchLesson("invented", true)).ok).toBe(false);
-    expect((await learn.toggleSaved("lesson", "invented")).ok).toBe(false);
+    // Bookmarks were removed (2026-11-27): no save action remains.
+    expect("toggleSaved" in learn).toBe(false);
     expect((await learn.submitQuiz({ score: 999, correct: true })).ok).toBe(false);
     vi.mocked(revalidatePath).mockClear();
     const result = await learn.submitExercise({ lessonId: lesson.id, code: "print('practice')", reportedOutput: lesson.exercise!.expectedOutput });
