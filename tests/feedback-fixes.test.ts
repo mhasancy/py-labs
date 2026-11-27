@@ -2,7 +2,6 @@ import { describe, expect, it } from "vite-plus/test";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 import { XP_RULES, assessmentXpRule } from "../src/lib/xp/rules";
 import { renderQuizOptionText } from "../src/components/quiz";
-import { choice } from "./helpers/quiz";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -70,17 +69,6 @@ describe("feedback fixes regression test suite", () => {
     expect(achievementsFile).toContain("Unlocked milestones");
     expect(achievementsFile).toContain("In progress");
     expect(achievementsFile).toContain("Still ahead");
-  });
-
-  it("verifies sets-dicts-q7 has valid Python options with colors |= {'green'} (#31, item 5)", () => {
-    const lesson = LESSONS.find((l) => l.id === "sets-dicts");
-    expect(lesson).toBeDefined();
-    const found = lesson?.quiz.find((q) => q.id === "sets-dicts-q7");
-    expect(found).toBeDefined();
-    const q7 = found && choice(found);
-    expect(q7?.options).toContain("colors |= {'green'}");
-    expect(q7?.options).not.toContain("colors = {'green'}");
-    expect(q7?.answer).toBe(0); // colors.append('green')
   });
 
   it("verifies variables-constants exercise tests accept both newline and space separated output (#30, item 6)", () => {

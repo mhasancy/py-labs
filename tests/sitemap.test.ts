@@ -8,7 +8,9 @@ describe("sitemap routes", () => {
     expect(sitemap).toContain("/exam/module/${mod.id}");
     expect(sitemap).not.toMatch(/\/exam\/\$\{mod\.id\}/);
   });
-  it("keeps the final exam entry", () => {
-    expect(sitemap).toContain("/exam/final");
+  it("lists one final exam per released course", async () => {
+    const { default: build } = await import("../src/app/sitemap");
+    const finals = build().map((entry) => new URL(entry.url).pathname).filter((path) => path.startsWith("/exam/final"));
+    expect(finals).toEqual(["/exam/final/python-foundations-v1", "/exam/final/practical-python-v1", "/exam/final/python-in-depth-v1"]);
   });
 });

@@ -127,14 +127,14 @@ test("lesson code cards preserve their output node and publish an exact large tr
 test("an exercise is runnable while its completed result is still being saved", async ({ page }) => {
   test.setTimeout(PYTHON_TIMEOUT * 2);
   await signUp(page, uniqueUsername("smoothsave"), GOOD_PASSWORD);
-  await page.goto("/lesson/syntax-comments");
-  const exercise = page.locator("#exercise-syntax-comments");
-  const source = 'if True:\n    print("Indented correctly")\n# ASYNC_EXECUTION_UI\n';
+  await page.goto("/lesson/variables-constants");
+  const exercise = page.locator("#exercise-variables-constants");
+  const source = 'first = "sun"\nsecond = "moon"\nfirst, second = second, first\nprint(first, second)\n# ASYNC_EXECUTION_UI\n';
   await replaceSource(exercise, source);
   let release: () => void = () => {};
   const pendingDelivery = new Promise<void>((resolve) => { release = resolve; });
   let persisted = false;
-  await page.route("**/lesson/syntax-comments", async (route) => {
+  await page.route("**/lesson/variables-constants", async (route) => {
     const request = route.request();
     if (request.method() !== "POST" || !request.headers()["next-action"] || !request.postData()?.includes("ASYNC_EXECUTION_UI")) {
       await route.continue(); return;

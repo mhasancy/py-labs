@@ -86,7 +86,7 @@ afterAll(() => fixture.close());
 // Cold page imports pull in the whole curriculum.
 describe("page smoke renders", { timeout: 60_000 }, () => {
   describe("/lesson/[id]", () => {
-    const render = async (id = "syntax-comments") => {
+    const render = async (id = "variables-constants") => {
       const { default: LessonPage } = await import("@/app/lesson/[id]/page");
       return inspect(await LessonPage({ params: Promise.resolve({ id }) }));
     };
@@ -95,7 +95,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const { getLesson } = await import("@/content");
       asGuest();
       const tree = await render();
-      expect(tree.text).toContain(getLesson("syntax-comments")!.title);
+      expect(tree.text).toContain(getLesson("variables-constants")!.title);
       expect(find(tree, "kind", "initialSaved")).toBeUndefined();
       expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ signedIn: false });
       expect(find(tree, "lessonId", "initialNote")).toMatchObject({ signedIn: false });
@@ -104,7 +104,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     it("renders the lesson for a signed-in learner with save button and signed-in editors", async () => {
       await asUser(1);
       const tree = await render();
-      expect(find(tree, "kind", "initialSaved")).toMatchObject({ kind: "lesson", targetId: "syntax-comments" });
+      expect(find(tree, "kind", "initialSaved")).toMatchObject({ kind: "lesson", targetId: "variables-constants" });
       expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ signedIn: true });
       expect(find(tree, "lessonId", "initialNote")).toMatchObject({ signedIn: true });
     });
@@ -417,17 +417,38 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
-  describe("/certificate (R5)", () => {
+  describe("/certificate (R5, one per course since 2.0)", () => {
+    const course = (courseId: string) => ({ params: Promise.resolve({ courseId }) });
+
     it("sends a guest to sign in", async () => {
-      const { default: CertificatePage } = await import("@/app/certificate/page");
+      const { default: CertificatesPage } = await import("@/app/certificate/page");
+      const { default: CertificatePage } = await import("@/app/certificate/[courseId]/page");
       asGuest();
-      await expect(CertificatePage()).rejects.toThrow("REDIRECT:/signin?next=%2Fcertificate");
+      await expect(CertificatesPage()).rejects.toThrow("REDIRECT:/signin?next=%2Fcertificate");
+      await expect(CertificatePage(course("python-foundations-v1"))).rejects.toThrow("REDIRECT:/signin?next=%2Fcertificate%2Fpython-foundations-v1");
+    });
+
+    it("lists every course's certificate state", async () => {
+      const { default: CertificatesPage } = await import("@/app/certificate/page");
+      await asUser(2);
+      const tree = inspect(await CertificatesPage());
+      for (const id of ["python-foundations-v1", "practical-python-v1", "python-in-depth-v1"]) {
+        expect(tree.elements.some((props) => props.href === `/certificate/${id}`)).toBe(true);
+      }
+      expect(tree.text).toContain("In progress");
+      expect(tree.text).toContain("Locked");
+    });
+
+    it("is a 404 for an unknown or removed course", async () => {
+      const { default: CertificatePage } = await import("@/app/certificate/[courseId]/page");
+      await asUser(2);
+      await expect(CertificatePage(course("python-from-scratch-v1"))).rejects.toThrow("NOT_FOUND");
     });
 
     it("shows a learner without a certificate the checks still to pass", async () => {
-      const { default: CertificatePage } = await import("@/app/certificate/page");
+      const { default: CertificatePage } = await import("@/app/certificate/[courseId]/page");
       await asUser(2);
-      const tree = inspect(await CertificatePage());
+      const tree = inspect(await CertificatePage(course("python-foundations-v1")));
       expect(tree.text).toContain("Keep going");
       expect(tree.text).toContain("certificate-checks");
       expect(tree.text).toContain("button-take-final-exam");
@@ -493,7 +514,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       asGuest();
       const tree = await render("trace");
       expect(tree.elements.some((props) => props.href === "/lab/for-loop")).toBe(true);
-      // introspection (a legacy lesson outside the three course plans) has no Lab, so it has no trace task.
+      // introspection was outside the three course plans and is deleted in 2.0.
       expect(tree.elements.some((props) => props.href === "/lab/introspection")).toBe(false);
       expect(tree.elements.some((props) => props.href === "/lab?kind=trace" && props["aria-current"] === "page")).toBe(true);
     });
@@ -518,7 +539,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const tree = await render("order-lines");
       expect(tree.elements.some((props) => props.href === signInFor("for-loop"))).toBe(true);
       expect(tree.elements.some((props) => props.href === signInFor("lists"))).toBe(true);
-      // syntax-comments is a merged-away lesson that keeps its original four-kind bank.
+      // syntax-comments merged into first-program in 2.0 and has no quiz of its own.
       expect(tree.elements.some((props) => props.href === signInFor("syntax-comments"))).toBe(false);
       expect(tree.elements.some((props) => props.href === "/quizzes?kind=order-lines#lesson-quizzes" && props["aria-current"] === "page")).toBe(true);
       expect(tree.text).toContain("Move the lines into the order that makes a working program.");
@@ -565,7 +586,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(JSON.stringify(lab.tasks)).not.toContain('"rows"');
     });
 
-    it("is a 404 for a lesson without Lab tasks", async () => {
+    it("is a 404 for a lesson that is no longer served", async () => {
       asGuest();
       await expect(render("syntax-comments")).rejects.toThrow("NOT_FOUND");
     });
@@ -596,20 +617,20 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       return inspect(await CoursesPage());
     };
 
-    it("lists the live course and the three announced courses with their prerequisites", async () => {
+    it("lists the three courses with their prerequisites", async () => {
       asGuest();
       const tree = await render();
-      for (const name of ["PyLabs | Python from scratch", "Python Foundations", "Practical Python", "Python in Depth"]) {
+      for (const name of ["Python Foundations", "Practical Python", "Python in Depth"]) {
         expect(tree.text).toContain(name);
       }
+      expect(tree.text).not.toContain("Python from scratch");
       const summaries = tree.elements
         .map((props) => props.summary as { course: { id: string }; availability: string; href?: string } | undefined)
         .filter((summary): summary is { course: { id: string }; availability: string; href?: string } => Boolean(summary));
       expect(summaries.map((summary) => [summary.course.id, summary.availability, summary.href])).toEqual([
-        ["python-from-scratch-v1", "open", "/course/python-from-scratch-v1"],
-        ["python-foundations-v1", "coming-soon", undefined],
-        ["practical-python-v1", "coming-soon", undefined],
-        ["python-in-depth-v1", "coming-soon", undefined],
+        ["python-foundations-v1", "open", "/course/python-foundations-v1"],
+        ["practical-python-v1", "open", "/course/practical-python-v1"],
+        ["python-in-depth-v1", "open", "/course/python-in-depth-v1"],
       ]);
     });
   });
@@ -620,29 +641,30 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       return inspect(await CoursePage({ params: Promise.resolve({ courseId }) }));
     };
 
-    it("shows the legacy course's modules, Labs and final exam to a guest", async () => {
-      const { courseModules } = await import("@/content");
+    it.each(["python-foundations-v1", "practical-python-v1", "python-in-depth-v1"])("shows %s's modules, Labs, final exam and certificate to a guest", async (courseId) => {
+      const { courseModules, getCourse } = await import("@/content");
       asGuest();
-      const tree = await render("python-from-scratch-v1");
-      expect(tree.text).toContain("PyLabs | Python from scratch");
+      const tree = await render(courseId);
+      expect(tree.text).toContain(getCourse(courseId)!.name);
       expect(tree.text).toContain("Sign in to track");
-      for (const courseModule of courseModules("python-from-scratch-v1")) {
-        expect(tree.elements.some((props) => props.href === `/lab/module/${courseModule.id}`)).toBe(true);
+      for (const courseModule of courseModules(courseId)) {
+        expect(tree.elements.some((props) => props.href === `/module/${courseModule.id}`)).toBe(true);
       }
-      expect(tree.elements.some((props) => props.href === "/exam/final")).toBe(true);
+      expect(tree.elements.some((props) => props.href === `/exam/final/${courseId}`)).toBe(true);
+      expect(tree.elements.some((props) => props.href === `/certificate/${courseId}`)).toBe(true);
       const crumbs = tree.elements.find((props) => Array.isArray(props.items))?.items as { href?: string }[];
       expect(crumbs[0].href).toBe("/courses");
     });
 
     it("shows progress and an in-progress certificate state to a signed-in learner", async () => {
       await asUser(1);
-      const tree = await render("python-from-scratch-v1");
+      const tree = await render("python-foundations-v1");
       expect(tree.text).toContain("Your progress");
       expect(tree.text).toContain("In progress");
     });
 
-    it.each(["python-foundations-v1", "practical-python-v1", "python-in-depth-v1", "no-such-course"])(
-      "is a 404 for the unreleased or unknown id %s",
+    it.each(["python-from-scratch-v1", "no-such-course"])(
+      "is a 404 for the removed or unknown id %s",
       async (courseId) => {
         asGuest();
         await expect(render(courseId)).rejects.toThrow("NOT_FOUND");
@@ -652,7 +674,38 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     it("prebuilds only released course ids", async () => {
       const page = await import("@/app/course/[courseId]/page");
       expect(page.dynamicParams).toBe(false);
-      expect(page.generateStaticParams()).toEqual([{ courseId: "python-from-scratch-v1" }]);
+      expect(page.generateStaticParams()).toEqual([
+        { courseId: "python-foundations-v1" },
+        { courseId: "practical-python-v1" },
+        { courseId: "python-in-depth-v1" },
+      ]);
+    });
+  });
+
+  describe("/exam/final/[courseId]", () => {
+    const render = async (courseId: string) => {
+      const { default: FinalExamPage } = await import("@/app/exam/final/[courseId]/page");
+      return inspect(await FinalExamPage({ params: Promise.resolve({ courseId }) }));
+    };
+
+    it("targets the course final and asks a guest to sign in", async () => {
+      asGuest();
+      const tree = await render("practical-python-v1");
+      const runner = tree.elements.find((props) => props.scope === "final" && "targetId" in props)!;
+      expect(runner).toMatchObject({ targetId: "practical-python-v1", locked: true, lockedActionHref: "/signin?next=%2Fexam%2Ffinal%2Fpractical-python-v1" });
+      expect(tree.text).toContain("Practical Python");
+    });
+
+    it("shows a signed-in learner the locked course message before the prerequisite", async () => {
+      await asUser(1);
+      const tree = await render("python-in-depth-v1");
+      expect(tree.elements.find((props) => props.scope === "final" && "targetId" in props)).toMatchObject({ locked: true, lockedReason: expect.stringContaining("This course is locked") });
+    });
+
+    it("is a 404 for a removed or unknown course", async () => {
+      asGuest();
+      await expect(render("python-from-scratch-v1")).rejects.toThrow("NOT_FOUND");
+      await expect(render("all")).rejects.toThrow("NOT_FOUND");
     });
   });
 
@@ -689,7 +742,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const { default: LeaderboardPage } = await import("@/app/leaderboard/page");
       return inspect(await LeaderboardPage({ searchParams: Promise.resolve(params) }));
     };
-    const LEGACY = "python-from-scratch-v1";
+    const COURSE = "python-foundations-v1";
 
     it("opens a guest on the current season across all courses, with course tabs and no personal panel", async () => {
       const { currentSeason } = await import("@/lib/xp/seasons");
@@ -701,7 +754,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(board || tree.text.includes("No learners on this board yet")).toBe(true);
       expect(tree.elements.some((props) => props["data-testid"] === "leaderboard-you")).toBe(false);
       expect(tree.elements.some((props) => props.href === "/leaderboard" && props["aria-current"] === "page")).toBe(true);
-      expect(tree.elements.some((props) => props.href === `/leaderboard?course=${LEGACY}`)).toBe(true);
+      expect(tree.elements.some((props) => props.href === `/leaderboard?course=${COURSE}`)).toBe(true);
       const picker = find(tree, "options", "value") as { value: string; options: { value: string; href: string }[] };
       expect(picker.value).toBe(currentSeason().id);
       expect(picker.options.at(-1)).toMatchObject({ value: "all-time", href: "/leaderboard?season=all-time" });
@@ -709,13 +762,13 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
 
     it("shows a course board with its tab current", async () => {
       asGuest();
-      const tree = await render({ course: LEGACY });
-      expect(tree.elements.some((props) => props.href === `/leaderboard?course=${LEGACY}` && props["aria-current"] === "page")).toBe(true);
+      const tree = await render({ course: COURSE });
+      expect(tree.elements.some((props) => props.href === `/leaderboard?course=${COURSE}` && props["aria-current"] === "page")).toBe(true);
     });
 
     it("shows the all-time board without course tabs", async () => {
       asGuest();
-      const tree = await render({ season: "all-time", course: LEGACY });
+      const tree = await render({ season: "all-time", course: COURSE });
       expect(tree.text).toContain("All time");
       expect(tree.elements.some((props) => props["data-testid"] === "leaderboard-courses-note")).toBe(true);
       expect(tree.elements.some((props) => props["data-testid"] === "leaderboard-courses")).toBe(false);
@@ -765,9 +818,9 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
   });
 
   describe("/exam/placement/[courseId]", () => {
-    // No new course is released yet and the legacy course has no placement exam,
-    // so every id is a 404 today. tests/placement-page.test.tsx covers a released course.
-    it.each(["python-foundations-v1", "practical-python-v1", "python-in-depth-v1", "python-from-scratch-v1", "no-such-course"])(
+    // Nothing requires Python in Depth, so it has no placement exam; the removed
+    // and unknown ids are a 404 too. tests/placement-page.test.tsx covers the rest.
+    it.each(["python-in-depth-v1", "python-from-scratch-v1", "no-such-course"])(
       "is a 404 for %s",
       async (courseId) => {
         const { default: PlacementExamPage } = await import("@/app/exam/placement/[courseId]/page");

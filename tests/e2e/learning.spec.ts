@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FULL_LESSONS as LESSONS } from "../helpers/lessons";
-import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
+import { GOOD_PASSWORD, answerQuestion, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 /**
  * The course itself: lessons, coding practice, quizzes, the graded exercise,
@@ -14,17 +14,23 @@ import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 // Pyodide is downloaded and booted in the browser the first time Python runs.
 const PYTHON_TIMEOUT = 180_000;
 
-// first-program is content-only (its quiz completes it), so the interactive lesson flow is tested on the next lesson.
-const LESSON = "/lesson/syntax-comments";
-const QUIZ_LENGTH = LESSONS.find((lesson) => lesson.id === "syntax-comments")!.quiz.length;
+// first-program is content-only (its quiz completes it), so the interactive lesson flow is tested on a later lesson.
+const LESSON_ID = "variables-constants";
+const LESSON = `/lesson/${LESSON_ID}`;
+const QUIZ = LESSONS.find((lesson) => lesson.id === LESSON_ID)!.quiz;
+const QUIZ_LENGTH = QUIZ.length;
+const ONE_CLICK = new Set(["concept", "predict-output", "syntax", "spot-the-bug", "true-false"]);
 
-/** Starts the lesson quiz and answers every question with the same option. */
-async function playQuiz(page: Page, option = 0): Promise<void> {
+/**
+ * Starts the lesson quiz and answers every question: the one-click kinds
+ * wrong (they become review cards answered with `option-0`), the rest right.
+ */
+async function playQuiz(page: Page): Promise<void> {
   await page.getByTestId("button-start-quiz").click();
   await expect(page.getByTestId("quiz")).toBeVisible();
 
-  for (let question = 0; question < QUIZ_LENGTH; question += 1) {
-    await page.getByTestId(`option-${option}`).click();
+  for (const question of QUIZ) {
+    await answerQuestion(page, question, !ONE_CLICK.has(question.kind));
     const next = page.getByTestId("button-next-question");
     if (await next.count()) {
       await next.click();
@@ -49,8 +55,8 @@ test("a lesson page carries the whole lesson without an account", async ({
     "href",
     `/signin?next=${encodeURIComponent(LESSON)}`,
   );
-  // Prev and next move through the 29 lessons in course order; the first lesson
-  // has no previous one, so a later lesson has both.
+  // Prev and next move through the lessons of the course in order; the first
+  // lesson has no previous one, so a later lesson has both.
   await expect(page.getByTestId("button-prev-lesson")).toBeVisible();
   await expect(page.getByTestId("button-next-lesson")).toBeVisible();
 
@@ -71,11 +77,12 @@ test("lesson practice uses the interactive coding workflow", async ({
   await expect(page.getByTestId("button-reveal-answer")).toHaveCount(0);
 
   await expect(page.getByRole("region", { name: "Practice exercise" })).toBeVisible();
-  const exercise = page.locator("#exercise-syntax-comments");
+  const exercise = page.locator(`#exercise-${LESSON_ID}`);
   await expect(exercise.getByTestId("button-check")).toBeVisible();
   await expect(exercise.getByTestId("button-hint")).toBeVisible();
   await expect(exercise.getByText("Reset code")).toBeVisible();
-  await expect(page.getByRole("link", { name: /More coding practice/i })).toBeVisible();
+  // Every 2.0 lesson ends with a link to its Lab.
+  await expect(page.getByRole("link", { name: /Open the lesson Lab/i })).toHaveAttribute("href", `/lab/${LESSON_ID}`);
 });
 
 test("a lesson quiz unlocks after completion, waits to be started, and keeps answers hidden until it is finished", async ({
@@ -116,7 +123,7 @@ test("finishing a quiz shows every answer and can be retaken", async ({
   await expect(results).toContainText(new RegExp(`\\d+ / ${QUIZ_LENGTH} correct`));
   // Every question is shown with its correct answer and an explanation, so a
   // wrong answer is a teaching moment rather than a dead end.
-  await expect(results.getByText("Correct answer:")).toHaveCount(QUIZ_LENGTH);
+  await expect(results.getByText(/^Correct (answer|options|program|pairs):/)).toHaveCount(QUIZ_LENGTH);
 
   await page.getByTestId("button-retry-quiz").click();
   await expect(page.getByTestId("quiz")).toBeVisible();
@@ -318,7 +325,7 @@ test("coding practice runs Python and persists self-reported completion without 
   await signUp(page, uniqueUsername("exercise"), GOOD_PASSWORD);
   await page.goto(LESSON);
 
-  const exercise = page.locator("#exercise-syntax-comments");
+  const exercise = page.locator(`#exercise-${LESSON_ID}`);
   await expect(exercise).toContainText("Not passed yet");
 
   // Hints are handed out one at a time, and the solution only unlocks once they
@@ -335,17 +342,14 @@ test("coding practice runs Python and persists self-reported completion without 
 
   // Typing into CodeMirror character by character is slow and flaky; its own API
   // is the supported way to replace the document.
-  await page.waitForFunction(() =>
-    Boolean(document.querySelector("#exercise-syntax-comments .CodeMirror")),
-  );
-  await page.evaluate(() => {
-    const host = document.querySelector(
-      "#exercise-syntax-comments .CodeMirror",
-    ) as unknown as {
+  const editor = `#exercise-${LESSON_ID} .CodeMirror`;
+  await page.waitForFunction((selector) => Boolean(document.querySelector(selector)), editor);
+  await page.evaluate(([selector, code]) => {
+    const host = document.querySelector(selector) as unknown as {
       CodeMirror: { setValue: (value: string) => void };
     };
-    host.CodeMirror.setValue('if True:\n    print("Indented correctly")\n');
-  });
+    host.CodeMirror.setValue(code);
+  }, [editor, LESSONS.find((lesson) => lesson.id === LESSON_ID)!.exercise!.solution] as const);
 
   await page.getByTestId("button-check").click();
   await expect(exercise).toContainText("Practice complete", {
@@ -355,7 +359,7 @@ test("coding practice runs Python and persists self-reported completion without 
   // Practice completion persists, but browser output never earns assessment XP.
   await expect(exercise).toContainText("does not award assessment XP");
   await page.reload();
-  await expect(page.locator("#exercise-syntax-comments")).toContainText("Practice complete");
+  await expect(page.locator(`#exercise-${LESSON_ID}`)).toContainText("Practice complete");
 });
 
 test("a note is saved against the lesson and found again in the notebook", async ({

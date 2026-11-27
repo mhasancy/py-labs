@@ -5,6 +5,9 @@ const state = vi.hoisted(() => ({ user: null as { id: number } | null, allow: tr
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/session", () => ({ currentUser: async () => state.user }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: async () => state.allow }));
+// The 2.0 lessons author no in-page reveals (their practice is in the Lab), so
+// the generated file is empty; the action is checked against a fixture entry.
+vi.mock("@/content/lesson-secrets.json", () => ({ default: { "for-loop": { "exercises.0.hints": ["Count from 1."], "exercises.0.solution": "print(1)" } } }));
 
 import { revealLessonSecret } from "@/app/actions/lesson-reveal";
 import lessonSecrets from "@/content/lesson-secrets.json";
