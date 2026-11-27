@@ -18,6 +18,8 @@ Scope: local only, Windows, Node 26. Cheap checks per page group only (typecheck
 | `feat/r5-05-reference` | `pnpm test tests/page-smoke.test.tsx -t "R5"`, then `pnpm test tests/skeletons.test.ts tests/theme-tokens.test.ts tests/link-integrity.test.ts` | 9 passed (two new reference and cheat sheet cases); 12 passed. |
 | `feat/r5-06-search` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r5-06-search` | `pnpm test tests/page-smoke.test.tsx -t "R5"`, `pnpm test tests/skeletons.test.ts tests/theme-tokens.test.ts` | 10 passed, 1 failed: a wrong expectation in the new search case (the inspector joins the count and "result" with two spaces); fixed, `-t "search"` rerun: 2 passed. 11 passed. |
+| `feat/r5-07-review` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r5-07-review` | `pnpm test tests/page-smoke.test.tsx -t "R5"`, `pnpm test tests/skeletons.test.ts tests/theme-tokens.test.ts` | 13 passed (two new review and flashcard cases, one checks no deck question carries an answer key); 11 passed. |
 
 Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, builds, `pnpm test:a11y`, e2e, `pnpm test:visual:update`. No page was looked at in a browser, and the certificate was not printed.
 
