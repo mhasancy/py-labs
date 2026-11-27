@@ -1,11 +1,8 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { Files, HardDrive, Users } from "lucide-react";
-import {
-  Card,
-  PageHeader,
-  Progress,
-} from "@/components/ui";
+import { Files, HardDrive, Upload, Users } from "lucide-react";
+import { Progress } from "@/components/ui";
+import { PageHero, SectionHead, Window } from "@/components/run-it";
 import { FileList } from "@/components/file-list";
 import { FileUploader } from "@/components/file-uploader";
 import { SharedFileList } from "@/components/shared-file-list";
@@ -69,93 +66,96 @@ export default async function FilesPage() {
   const remaining = Math.max(0, MAX_TOTAL_BYTES - used);
   const usedPercent = (used / MAX_TOTAL_BYTES) * 100;
 
+
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="mx-auto max-w-6xl space-y-10">
       <DriveRefresh />
-      <PageHeader
+      <PageHero
+        id="files-title"
         eyebrow="Cloud Storage"
         title="PyLabs Drive"
-        lead="Your uploads are private by default. Download them again anytime, or explicitly share one with administrators or another learner ID."
-      />
-
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] gap-6 items-stretch">
-        <div className="h-full">
-          <Card className="h-full flex flex-col justify-between space-y-4 hover-lift p-6 border-border" data-testid="storage-meter">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-subtle text-primary-text shrink-0">
-                    <HardDrive size={18} />
-                  </div>
-                  <h2 className="text-lg font-bold text-foreground">Storage Quota</h2>
-                </div>
-                <p className="text-sm font-semibold tabular-nums text-muted-foreground">
-                  {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
-                </p>
+        lede="Your uploads are private by default. Download them again anytime, or explicitly share one with administrators or another learner ID."
+        panel={
+          <Window
+            label="storage quota"
+            tone="primary"
+            status={<HardDrive size={14} className="text-primary-text" aria-hidden="true" />}
+            testId="storage-meter"
+          >
+            <p className="font-mono text-sm font-medium tabular-nums text-foreground">
+              {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
+            </p>
+            <Progress value={usedPercent} label="Storage used" className="progress-shimmer mt-3" />
+            <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-border-subtle pt-3 text-sm">
+              <div>
+                <dt className="text-xs text-muted-foreground">Files</dt>
+                <dd className="mt-1 font-mono font-medium tabular-nums">{files.length}</dd>
               </div>
-              <Progress value={usedPercent} label="Storage used" className="progress-shimmer" />
-              <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
-              <div className="sm:justify-self-start text-left">
-                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  Files
-                </dt>
-                <dd className="mt-1 font-medium tabular-nums">{files.length}</dd>
+              <div>
+                <dt className="text-xs text-muted-foreground">Space left</dt>
+                <dd className="mt-1 font-mono font-medium tabular-nums">{formatBytes(remaining)}</dd>
               </div>
-              <div className="sm:justify-self-center text-left">
-                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  Space left
-                </dt>
-                <dd className="mt-1 font-medium tabular-nums">
-                  {formatBytes(remaining)}
-                </dd>
-              </div>
-              <div className="sm:justify-self-end text-right">
-                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  Per file
-                </dt>
-                <dd className="mt-1 font-medium tabular-nums">
-                  {formatBytes(MAX_FILE_BYTES)}
-                </dd>
+              <div>
+                <dt className="text-xs text-muted-foreground">Per file</dt>
+                <dd className="mt-1 font-mono font-medium tabular-nums">{formatBytes(MAX_FILE_BYTES)}</dd>
               </div>
             </dl>
-          </div>
+          </Window>
+        }
+      />
 
-          <div className="mt-auto pt-3 border-t border-border-subtle text-2xs break-words leading-relaxed text-muted-foreground">
-            Accepted file types: {ALLOWED_EXTENSIONS.join(" ")}
-          </div>
-          </Card>
-        </div>
+      <section aria-labelledby="files-upload" className="space-y-5">
+        <SectionHead
+          id="files-upload"
+          eyebrow={
+            <span className="inline-flex items-center gap-1.5">
+              <Upload size={13} aria-hidden="true" /> Upload
+            </span>
+          }
+          title="Add a file"
+          size="md"
+        />
+        <FileUploader
+          maxFileBytes={MAX_FILE_BYTES}
+          maxFileLabel={formatBytes(MAX_FILE_BYTES)}
+          extensions={ALLOWED_EXTENSIONS}
+          isGlobalLimitReached={globalStatus.isExceeded}
+          globalResetDate={globalStatus.resetDateFormatted}
+        />
+        <p className="break-words text-2xs leading-relaxed text-muted-foreground">
+          Accepted file types: <span className="font-mono">{ALLOWED_EXTENSIONS.join(" ")}</span>
+        </p>
+      </section>
 
-        <div className="h-full">
-          <FileUploader
-            maxFileBytes={MAX_FILE_BYTES}
-            maxFileLabel={formatBytes(MAX_FILE_BYTES)}
-            extensions={ALLOWED_EXTENSIONS}
-            isGlobalLimitReached={globalStatus.isExceeded}
-            globalResetDate={globalStatus.resetDateFormatted}
-          />
-        </div>
-      </div>
-
-      <section className="space-y-4">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <Files size={18} className="text-primary-text" /> Your files
-        </h2>
+      <section aria-labelledby="files-yours" className="space-y-5">
+        <SectionHead
+          id="files-yours"
+          eyebrow={
+            <span className="inline-flex items-center gap-1.5">
+              <Files size={13} aria-hidden="true" /> Private
+            </span>
+          }
+          title="Your files"
+          size="md"
+        />
         <FileList
           files={files}
           emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${formatBytes(MAX_FILE_BYTES)} per file and ${formatBytes(MAX_TOTAL_BYTES)} in total, for these types: ${ALLOWED_EXTENSIONS.join(" ")}`}
         />
       </section>
 
-      <section className="space-y-4" data-testid="shared-with-me">
-        <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Users size={18} className="text-primary-text" /> Shared with you
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Files other learners have deliberately made available to your ID.
-          </p>
-        </div>
+      <section aria-labelledby="files-shared" className="space-y-5" data-testid="shared-with-me">
+        <SectionHead
+          id="files-shared"
+          eyebrow={
+            <span className="inline-flex items-center gap-1.5">
+              <Users size={13} aria-hidden="true" /> Shared
+            </span>
+          }
+          title="Shared with you"
+          lede="Files other learners have deliberately made available to your ID."
+          size="md"
+        />
         <SharedFileList files={sharedWithMe} />
       </section>
     </div>
