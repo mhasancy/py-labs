@@ -5,7 +5,7 @@
       "name": "Python Foundations",
       "badge": "Beginner",
       "prerequisite": null,
-      "released": false
+      "released": true
     },
     {
       "id": "practical-python-v1",
