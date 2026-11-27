@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-28: Practical Python lessons get the Foundations activities
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked for every lesson of `/course/practical-python-v1` to match the feel of the Python Foundations lessons, done in batches.
+- **Task list:** `docs/LESSON_INTERACTIVITY_TASKS.md` Round 9 (six batches by module, then the final validation).
+- **Files changed:** `enriched_content.activities` added to the 16 Practical Python lessons and 3 projects in `content/lessons/` (`lambda-builtins`, `comprehensions`, `modules-packages`, `file-handling`, `pathlib-files`, `json-handling`, `csv-processing`, `errors-exceptions`, `try-except-blocks`, `custom-exceptions`, `oop-classes`, `init-self-attributes`, `inheritance`, `regex-basics`, `datetime-dates`, `random-module`, `project-word-stats`, `project-expense-tracker`, `project-bank-account`); their entries in `content/lesson-extras.json` (four learn titles, two explore searches, two short doc labels); regenerated `src/content/` bundle output; `docs/LESSON_INTERACTIVITY_TASKS.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Same recipe as the Foundations rounds: toolkit cards with real-world tiles, a tap-to-inspect line, a six-preset playground ending in a Fix the bug (projects use five numbered build steps), a code tour, six guesses clear of every scored quiz, and four myths that avoid the FAQ and the scored answers. No turtle, robot or compare blocks: none fit these topics. Reading prose, quizzes, exercises and Labs were left alone. Errors-lesson presets run cleanly and ask the learner to trigger each exception, so only Fix the bug raises.
+- **Risks:** Not seen in a browser. Tour names-box values were written by hand, so a wrong repr would show only in the box, not in output. File presets assume each Run starts with an empty folder, which matches one interpreter per run. The pathlib tour shows `PosixPath`, which is what the browser runner prints; local Windows Python would print `WindowsPath`.
+- **Rollback:** Revert the 19 lesson files and `content/lesson-extras.json`, then run `pnpm content`.
+- **Evidence:** TESTING_EVIDENCE.md addendum "2026-11-28 Practical Python activities, every lesson".
+
 ## 2026-11-28: Progression locks removed, session devices, name rule dropped, Playground full view
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted.

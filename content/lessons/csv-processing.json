@@ -36,6 +36,382 @@
     ],
     "why_this_matters": "CSV is the language spreadsheets speak. Bank statements, sales exports, class registers, sensor readings and government open data all arrive as CSV files, because every spreadsheet program can open and save them. Being able to read a CSV, add up a column, filter rows and write a new file is one of the most useful practical skills in Python: it turns hours of copying cells by hand into a few seconds of running a program.",
     "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Tables as text",
+        "intro": "A CSV file is a table saved as plain text: one row per line, values split by commas.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "The format",
+            "body": "`name,score` on the first line is the header. Each line after it is one row."
+          },
+          {
+            "icon": "star",
+            "title": "reader",
+            "body": "`csv.reader(f)` gives each row as a list of strings."
+          },
+          {
+            "icon": "repeat",
+            "title": "DictReader",
+            "body": "`csv.DictReader(f)` gives each row as a dictionary keyed by the header."
+          },
+          {
+            "icon": "brain",
+            "title": "writer",
+            "body": "`csv.writer(f).writerow([...])` writes a row. Open the file with `newline=\"\"`."
+          }
+        ],
+        "more": {
+          "title": "Tables everywhere",
+          "intro": "CSV is the simplest way to move a table from one program to another.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Spreadsheets",
+              "body": "Excel and Google Sheets can save and open CSV files."
+            },
+            {
+              "icon": "heart",
+              "title": "Bank statements",
+              "body": "Most banks let you download your spending as a CSV."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Sports stats",
+              "body": "Match results and player scores are often shared as CSV tables."
+            },
+            {
+              "icon": "terminal",
+              "title": "Data sets",
+              "body": "Most data you can download for projects starts life as a CSV."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-dictreader",
+        "nav": "Inside a line",
+        "title": "Looping over rows",
+        "intro": "This line reads a table one row at a time. Tap each part to see its job.",
+        "code": "for row in csv.DictReader(f):",
+        "parts": [
+          {
+            "text": "for ",
+            "kind": "keyword",
+            "label": "loop",
+            "note": "One pass of the loop for each data row."
+          },
+          {
+            "text": "row",
+            "kind": "name",
+            "label": "row",
+            "note": "A dictionary such as `{\"name\": \"Ana\", \"score\": \"82\"}`. Every value is a string."
+          },
+          {
+            "text": " in ",
+            "kind": "keyword"
+          },
+          {
+            "text": "csv",
+            "kind": "name",
+            "label": "module",
+            "note": "The csv module, loaded with `import csv`."
+          },
+          {
+            "text": ".",
+            "kind": "punctuation"
+          },
+          {
+            "text": "DictReader",
+            "kind": "builtin",
+            "label": "DictReader",
+            "note": "Reads the header line once and uses it as the keys for every row after it."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "f",
+            "kind": "name",
+            "label": "source",
+            "note": "An open file, or any list of text lines."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          },
+          {
+            "text": ":",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Read and write tables",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press. Each Run starts with no files, so every example writes its own.",
+        "presets": [
+          {
+            "label": "Read rows",
+            "icon": "book",
+            "about": "`csv.reader` turns each line into a list of strings.",
+            "code": "import csv\nwith open(\"pets.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    f.write(\"name,kind,age\\nRex,dog,4\\nTom,cat,2\\n\")\nwith open(\"pets.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.reader(f):\n        print(row)",
+            "task": "Skip the header row by calling `next()` on the reader before the loop."
+          },
+          {
+            "label": "Rows as dicts",
+            "icon": "star",
+            "about": "`DictReader` uses the header as keys, so you ask for a column by its name.",
+            "code": "import csv\nlines = [\"item,price,qty\", \"pen,1.5,4\", \"book,8,1\", \"bag,12,2\"]\nfor row in csv.DictReader(lines):\n    print(row[\"item\"], \"costs\", row[\"price\"])",
+            "task": "Also print how many of each item there are."
+          },
+          {
+            "label": "Text to numbers",
+            "icon": "repeat",
+            "about": "Every value is a string. Convert it before you do any maths.",
+            "code": "import csv\nlines = [\"item,price,qty\", \"pen,1.5,4\", \"book,8,1\", \"bag,12,2\"]\ntotal = 0\nfor row in csv.DictReader(lines):\n    total += float(row[\"price\"]) * int(row[\"qty\"])\nprint(\"Total:\", total)",
+            "task": "Also print the name of the most expensive item."
+          },
+          {
+            "label": "Write a table",
+            "icon": "brain",
+            "about": "`writerows` writes many rows at once. `newline=\"\"` stops blank lines appearing on Windows.",
+            "code": "import csv\nrows = [[\"day\", \"steps\"], [\"Mon\", 5200], [\"Tue\", 8100]]\nwith open(\"steps.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    csv.writer(f).writerows(rows)\nwith open(\"steps.csv\", encoding=\"utf-8\") as f:\n    print(f.read())",
+            "task": "Add Wednesday with 6400 steps."
+          },
+          {
+            "label": "Commas inside",
+            "icon": "zap",
+            "about": "A value that holds a comma is wrapped in quotes. `csv` understands that; `split(\",\")` does not.",
+            "code": "import csv\nline = 'Kim,\"Rome, Italy\",28'\nprint(line.split(\",\"))\nprint(next(csv.reader([line])))",
+            "task": "Count the values in each version with `len()`."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This writes rows of dictionaries. Run it and read Python's message.",
+            "code": "import csv\nrows = [{\"name\": \"Ana\", \"age\": 12}, {\"name\": \"Ben\", \"age\": 13}]\nwith open(\"people.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    writer = csv.DictWriter(f)\n    writer.writeheader()\n    writer.writerows(rows)",
+            "task": "Press Run, read the last line of the red message, then tell `DictWriter` the column names.",
+            "tip": "`DictWriter` must know the column order: `csv.DictWriter(f, fieldnames=[\"name\", \"age\"])`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch the warmest city win",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "import csv\nlines = [\"city,temp\", \"Oslo,3\", \"Rome,18\"]\nwarmest = None\nfor row in csv.DictReader(lines):\n    temp = int(row[\"temp\"])\n    if warmest is None or temp > warmest[1]:\n        warmest = (row[\"city\"], temp)\nprint(warmest)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "The csv module."
+          },
+          {
+            "line": 2,
+            "note": "Three lines of CSV text. The first is the header.",
+            "vars": {
+              "lines": "['city,temp', 'Oslo,3', 'Rome,18']"
+            }
+          },
+          {
+            "line": 3,
+            "note": "No city seen yet.",
+            "vars": {
+              "warmest": "None"
+            }
+          },
+          {
+            "line": 4,
+            "note": "`DictReader` read the header and turned the first data row into a dictionary. The 3 is still text.",
+            "vars": {
+              "warmest": "None",
+              "row": "{'city': 'Oslo', 'temp': '3'}"
+            }
+          },
+          {
+            "line": 5,
+            "note": "`int()` turns the text into a number.",
+            "vars": {
+              "warmest": "None",
+              "row": "{'city': 'Oslo', 'temp': '3'}",
+              "temp": "3"
+            }
+          },
+          {
+            "line": 6,
+            "note": "Nothing seen yet, so this city wins for now.",
+            "vars": {
+              "warmest": "None",
+              "row": "{'city': 'Oslo', 'temp': '3'}",
+              "temp": "3"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Oslo is the warmest so far.",
+            "vars": {
+              "warmest": "('Oslo', 3)",
+              "row": "{'city': 'Oslo', 'temp': '3'}",
+              "temp": "3"
+            }
+          },
+          {
+            "line": 4,
+            "note": "The next row.",
+            "vars": {
+              "warmest": "('Oslo', 3)",
+              "row": "{'city': 'Rome', 'temp': '18'}",
+              "temp": "3"
+            }
+          },
+          {
+            "line": 5,
+            "note": "18, as a number.",
+            "vars": {
+              "warmest": "('Oslo', 3)",
+              "row": "{'city': 'Rome', 'temp': '18'}",
+              "temp": "18"
+            }
+          },
+          {
+            "line": 6,
+            "note": "18 is more than 3.",
+            "vars": {
+              "warmest": "('Oslo', 3)",
+              "row": "{'city': 'Rome', 'temp': '18'}",
+              "temp": "18"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Rome takes the lead. No rows are left.",
+            "vars": {
+              "warmest": "('Rome', 18)",
+              "row": "{'city': 'Rome', 'temp': '18'}",
+              "temp": "18"
+            }
+          },
+          {
+            "line": 8,
+            "note": "The winner. Then the program ends.",
+            "output": "('Rome', 18)",
+            "vars": {
+              "warmest": "('Rome', 18)"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "A row with an empty value:",
+            "code": "import csv\nprint(next(csv.reader([\"a,,c\"])))",
+            "options": [
+              "['a', 'c']",
+              "['a', '', 'c']",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "Two commas in a row mean an empty value between them, kept as an empty string."
+          },
+          {
+            "q": "How many data rows?",
+            "code": "import csv\nrows = list(csv.DictReader([\"k,v\", \"a,1\", \"b,2\"]))\nprint(len(rows))",
+            "options": [
+              "3",
+              "2",
+              "1"
+            ],
+            "answer": 1,
+            "explain": "The first line becomes the keys, so only two lines are data rows."
+          },
+          {
+            "q": "A different separator:",
+            "code": "import csv\nprint(next(csv.reader([\"1;2;3\"], delimiter=\";\")))",
+            "options": [
+              "['1;2;3']",
+              "['1', '2', '3']",
+              "[1, 2, 3]"
+            ],
+            "answer": 1,
+            "explain": "`delimiter=\";\"` splits on semicolons, and the values are still strings."
+          },
+          {
+            "q": "Quotes around a value:",
+            "code": "import csv\nprint(next(csv.reader(['\"hi\",5'])))",
+            "options": [
+              "['\"hi\"', '5']",
+              "['hi', '5']",
+              "['hi', 5]"
+            ],
+            "answer": 1,
+            "explain": "The quotes only mark where the value starts and ends, so they are removed."
+          },
+          {
+            "q": "The column names:",
+            "code": "import csv\nreader = csv.DictReader([\"id,name\", \"1,Ana\"])\nprint(reader.fieldnames)",
+            "options": [
+              "['id', 'name']",
+              "['1', 'Ana']",
+              "None"
+            ],
+            "answer": 0,
+            "explain": "`fieldnames` holds the header that `DictReader` uses as keys."
+          },
+          {
+            "q": "A space after the comma:",
+            "code": "import csv\nprint(next(csv.reader([\"a, b\"])))",
+            "options": [
+              "['a', 'b']",
+              "['a', ' b']",
+              "['a, b']"
+            ],
+            "answer": 1,
+            "explain": "csv keeps every character between the commas, spaces included. `skipinitialspace=True` would drop it."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common CSV misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Splitting on commas is just as good.",
+            "truth": "A value like `\"Paris, France\"` has a comma inside quotes. `split(\",\")` breaks it in two; `csv` reads it as one value."
+          },
+          {
+            "myth": "CSV files store numbers.",
+            "truth": "They store text only. `\"42\"` must go through `int()` or `float()` before you add it up."
+          },
+          {
+            "myth": "Every CSV file uses commas.",
+            "truth": "Some use semicolons or tabs. Pass `delimiter=\";\"` or `delimiter=\"\\t\"` to read them."
+          },
+          {
+            "myth": "The header is just another row.",
+            "truth": "With `DictReader` it becomes the keys. With `csv.reader` it is the first row, and you skip it with `next()`."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## What a CSV file looks like\n\nA **CSV** (comma-separated values) file is a plain text table. Each line is a row, and commas separate the columns. The first row is usually a **header** that names the columns:\n\n```text\nname,city,age\nAna,Lisbon,31\nBen,Leeds,25\n```\n\nIt looks easy enough to split each line on commas yourself, but real data contains surprises. A value can itself contain a comma, such as `\"Smith, John\"`, in which case the value is wrapped in double quotes. A value can even contain a line break. Python's `csv` module understands all of these rules, so always use it instead of `split(\",\")`.\n\n### Reading rows with csv.reader\n\n```python\nimport csv\n\nwith open(\"people.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    reader = csv.reader(f)\n    header = next(reader)          # the first row\n    for row in reader:\n        print(row)                 # ['Ana', 'Lisbon', '31']\n```\n\n`csv.reader` wraps an open file. Looping over it gives each row as a **list of strings**. `next(reader)` takes one row, which is the usual way to read the header before the loop handles the data rows. Pass `newline=\"\"` when opening any CSV file; the csv module handles line endings itself and this setting stops them being changed on the way.\n\n### Everything is text\n\nEvery value a CSV reader gives you is a string, even if it looks like a number. `\"31\" + \"25\"` is `\"3125\"`, not `56`. Convert columns before doing maths:\n\n```python\ntotal_age = 0\nfor name, city, age in reader:\n    total_age += int(age)\n```\n\nUnpacking the row into named variables, as above, makes the loop far easier to read than `row[2]`. Use `float()` for prices and measurements with decimals.\n\n### Rows as dictionaries: DictReader\n\nWhen a file has a header, `csv.DictReader` is usually more convenient. Each row becomes a dictionary whose keys come from the header:\n\n```python\nwith open(\"people.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    for person in csv.DictReader(f):\n        print(person[\"name\"], \"is\", person[\"age\"])\n```\n\nThe header row is used for the keys and is not returned as data, so there is no need to skip it. Code that uses names like `person[\"city\"]` keeps working even if someone adds a column or reorders the existing ones, which would silently break code that relies on positions. `reader.fieldnames` holds the list of column names.\n\n### Writing with csv.writer\n\n```python\nrows = [[\"product\", \"price\"], [\"tea\", 2.5], [\"cake\", 4.0]]\nwith open(\"menu.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.writer(f)\n    writer.writerows(rows)\n```\n\n`writerow()` writes one list as one line, and `writerows()` writes a whole list of lists. The writer converts numbers to text for you and adds quotes around any value that contains a comma or a quote. Again, open the file with `newline=\"\"`; without it, Windows can end up with an extra blank line between rows.\n\n### Writing dictionaries with DictWriter\n\n`csv.DictWriter` writes dictionaries. You tell it the column order with `fieldnames`, and call `writeheader()` once before the rows:\n\n```python\npeople = [{\"name\": \"Ana\", \"age\": 31}, {\"name\": \"Ben\", \"age\": 25}]\nwith open(\"out.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.DictWriter(f, fieldnames=[\"name\", \"age\"])\n    writer.writeheader()\n    writer.writerows(people)\n```\n\nA dictionary with a key that is not in `fieldnames` raises a `ValueError`, which catches typos early. A missing key is written as an empty cell.\n\n### Other separators\n\nNot every \"CSV\" uses commas. Files from some countries and programs use semicolons, and tab-separated files are common too. Pass `delimiter`: `csv.reader(f, delimiter=\";\")` or `delimiter=\"\\t\"`. The same argument works for the writers.\n\n### Messy real-world rows\n\nFiles typed by people are rarely perfect. Cells may have stray spaces, such as `\" 12 \"`, which `int()` happily accepts but which spoil comparisons between names. A row may be completely empty, or have fewer cells than the header, in which case DictReader fills the missing keys with `None`. A quick clean-up step at the start of the loop saves a lot of confusion later: strip each name, skip rows whose important cells are empty, and convert the numbers once. If a value cannot be converted at all, the error lessons in the next module show how to report the bad row and carry on instead of stopping the whole program.\n\n### A typical job: read, process, write\n\nMost CSV programs follow the same three steps. Read the rows into a list, usually of dictionaries. Process them in memory: convert types, filter, sort, total. Then write the results to a new file, leaving the original untouched so you can always run the program again. Keeping the steps separate, ideally in small functions, makes the program easy to test and change.\n\n### CSV or JSON?\n\nCSV suits flat tables where every row has the same columns, and anyone can open it in a spreadsheet. JSON suits nested data, such as an order holding a list of items, and keeps types like numbers and booleans. Choose CSV when people will look at the data in a spreadsheet, and JSON when programs will exchange structured records.",
     "syntax_reference": "import csv\nwith open(\"in.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    reader = csv.reader(f)            # rows as lists of strings\n    header = next(reader)\n    for row in reader: ...\nwith open(\"in.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):     # rows as dictionaries\n        row[\"price\"]\nwith open(\"out.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    csv.writer(f).writerows(rows)\n    w = csv.DictWriter(f, fieldnames=[\"a\", \"b\"])\n    w.writeheader(); w.writerows(dicts)\ncsv.reader(f, delimiter=\";\")\n",
     "worked_examples": [

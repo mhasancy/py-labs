@@ -1,5 +1,15 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-28 Practical Python activities, every lesson
+
+Scope: local Windows machine, Node 26, CPython 3.14.7 for the scratch checks; branch `feat/cleanup-leftovers`, uncommitted. Owner rule: no test suites.
+
+- `pnpm content` after each of the six batches: pass. Two earlier runs failed on guess cards that reused scored quiz code (`math.floor(-2.5)`, `print(__name__)`); a scratch pre-check copying the build's reuse rule then caught three more before any build (`json.dumps("hi")`, `timedelta(hours=36).days`, `"to be or not to be".split()`). Each card was replaced.
+- Every playground preset in the 19 Practical Python lessons and projects run with `python -I -c` in an empty temp folder: 114 presets; every normal preset exits cleanly, every Fix the bug preset raises its error (19 errors). Every guess card's code run and its printed result compared with the marked answer: 114 cards, all match.
+- Tour outputs checked against a CPython run of each tour program. The names-box values were written by hand (two seeded `random` results and the regex match object were taken from a CPython run), not traced line by line.
+- `pnpm validate:lessons` after the last batch: first run failed (`pathlib-files: has a Level 3 tier`, from the tour's saved text "level 3"); text changed to "stage 3"; rerun pass, 60 lessons in budget, 229 examples print their stated output on CPython.
+- Not run (owner rule): browser look at any reworked lesson, typecheck, lint, Vitest, a11y/e2e/visual suites.
+
 ## Addendum, 2026-11-28 progression locks removed, session devices, name rule, Playground full view
 
 Scope: local Windows machine; branch `feat/cleanup-leftovers`, uncommitted. Targeted Vitest files only (owner rule).

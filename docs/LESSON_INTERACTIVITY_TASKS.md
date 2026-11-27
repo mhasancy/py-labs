@@ -88,6 +88,19 @@ Owner: "in all lessons of /course/python-foundations-v1, make the page as per th
 - [x] Every playground preset run on CPython: normal ones exit cleanly, every Fix the bug raises its error
 - [ ] Browser look at the reworked lessons (not run, owner rule)
 
+## Round 9: every Practical Python lesson gets the Foundations treatment (2026-11-28)
+
+Owner: "in all lessons of /course/practical-python-v1, update them as per the vibe of /course/python-foundations-v1, do them in batch wise". Same recipe as Round 8: an `activities` block per lesson (toolkit cards with real-world tiles, tap-to-inspect line, six-preset playground ending in a fix-the-bug, a code tour, guesses clear of the scored quiz, myths) and plain extras (four learn titles that name the activities, two plain explore searches, two short doc labels). Reading prose, quizzes and exercises stay as they are. One batch per module, content build after each.
+
+- [x] Batch 1 (functional tools): `lambda-builtins`, `comprehensions`, `modules-packages`
+- [x] Batch 2 (files and data): `file-handling`, `pathlib-files`, `json-handling`, `csv-processing`
+- [x] Batch 3 (errors): `errors-exceptions`, `try-except-blocks`, `custom-exceptions`
+- [x] Batch 4 (OOP): `oop-classes`, `init-self-attributes`, `inheritance`
+- [x] Batch 5 (standard library): `regex-basics`, `datetime-dates`, `random-module`
+- [x] Batch 6 (projects): `project-word-stats`, `project-expense-tracker`, `project-bank-account`
+- [x] Content build and lesson validation after the last batch
+- [ ] Browser look at the reworked lessons (not run, owner rule)
+
 ## Found while working
 
 - [ ] Local Run is broken: no `.env.local` sets `NEXT_PUBLIC_PYTHON_RUNNER_URL`, and `pnpm runner:dev` (port 8788) is not running. Owner action.
