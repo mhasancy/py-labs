@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { AdminCharts } from "@/components/admin-charts";
-import { Card, PageHeader, Stat } from "@/components/ui";
+import { Card } from "@/components/ui";
+import { PageHero, StatStrip } from "@/components/run-it";
 import { getLesson, getModule } from "@/content";
 import { adminOverview } from "@/db/queries/admin";
 import {
@@ -57,23 +58,22 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
+    <div className="space-y-8">
+      <PageHero
+        id="admin-title"
+        size="compact"
         eyebrow="Platform controls"
         title="Admin console"
-        lead="Monitor course activity, analyze trends, and manage platform resources."
+        lede="Monitor course activity, analyze trends, and manage platform resources."
       />
 
-      {/* Metrics Row */}
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {Object.entries(overview.totals).map(([label, value]) => (
-          <Stat
-            key={label}
-            label={titleCase(label)}
-            value={value.toLocaleString()}
-          />
-        ))}
-      </section>
+      <StatStrip
+        label="Platform totals"
+        stats={Object.entries(overview.totals).map(([label, value]) => ({
+          label: titleCase(label),
+          value: value.toLocaleString(),
+        }))}
+      />
 
       {/* Charts Row: signups, storage quota and learning activity side by side */}
       <AdminCharts
@@ -148,10 +148,10 @@ function DataList({
 }) {
   return (
     <Card className="min-w-0 p-5 sm:p-6">
-      <h2 className="text-xl font-semibold">{title}</h2>
+      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{lead}</p>
       {rows.length ? (
-        <div className="mt-4">
+        <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="text-xs text-muted-foreground">
               <tr>
@@ -172,7 +172,10 @@ function DataList({
                   className="border-b border-border last:border-0"
                 >
                   {row.map((cell, cellIndex) => (
-                    <td key={cellIndex} className="px-2 py-2.5">
+                    <td
+                      key={cellIndex}
+                      className={cellIndex === 0 ? "px-2 py-2.5" : "px-2 py-2.5 font-mono tabular-nums"}
+                    >
                       {cell}
                     </td>
                   ))}

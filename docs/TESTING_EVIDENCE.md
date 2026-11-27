@@ -12,6 +12,9 @@ Scope: local only, Windows, Node 26. Cheap checks per page group only (typecheck
 | `feat/r6-02-docs` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r6-02-docs` | `pnpm vitest run tests/docs-page.test.tsx tests/structured-data.test.ts tests/skeletons.test.ts tests/theme-tokens.test.ts tests/quiz-economy.test.ts` | 5 files, 21 passed (new `tests/docs-page.test.tsx`: hero, labelled search, twelve numbered sections linked from the contents, FAQ toggles closed with `aria-expanded`). |
 | `feat/r6-02-docs` | Em dash and `Sparkles` scan of the touched files | None. |
+| `feat/r6-03-admin` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r6-03-admin` | `pnpm vitest run tests/page-smoke.test.tsx -t "admin"`, then `pnpm vitest run tests/skeletons.test.ts tests/theme-tokens.test.ts` | 5 passed (new R6 console case: compact hero and the totals strip; the shell case now checks the sidebar gets the real release); 11 passed. |
+| `feat/r6-03-admin` | Em dash and `Sparkles` scan of the touched files | None. |
 
 Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, builds, `pnpm test:a11y`, e2e, `pnpm test:visual:update`. No page was looked at in a browser.
 
