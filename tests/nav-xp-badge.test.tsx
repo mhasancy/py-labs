@@ -4,11 +4,13 @@ import { NavXpBadge } from "../src/components/nav-xp-badge";
 import { emitXpToast, XP_CHANNEL } from "../src/components/xp-toast";
 
 describe("NavXpBadge and XP toast broadcast", () => {
-  it("renders initial XP formatted correctly with accessible labels and links", () => {
+  it("renders the level and XP with accessible labels and the XP page link", () => {
     const html = renderToStaticMarkup(<NavXpBadge initialXp={1250} />);
     expect(html).toContain('href="/xp"');
     expect(html).toContain("1,250");
-    expect(html).toContain('aria-label="1,250 XP, View XP Tracker"');
+    // 25 * 6 * 7 = 1,050 <= 1,250 < 1,400 = 25 * 7 * 8
+    expect(html).toContain("Lv 6");
+    expect(html).toContain('aria-label="Level 6, 1,250 XP. View XP and level"');
     expect(html).toContain('data-testid="link-xp"');
   });
 
@@ -25,9 +27,9 @@ describe("NavXpBadge and XP toast broadcast", () => {
       globalThis.BroadcastChannel = originalBroadcastChannel;
     });
 
-    it("emits both same-tab CustomEvent and cross-tab BroadcastChannel message", () => {
+    it("emits a same-tab CustomEvent and a tab-tagged BroadcastChannel message", () => {
       const dispatchedEvents: Event[] = [];
-      const broadcastMessages: unknown[] = [];
+      const broadcastMessages: { channel: string; data: { amount: number; tab: string } }[] = [];
       const closeFn = vi.fn();
 
       class MockBroadcastChannel {
@@ -35,7 +37,7 @@ describe("NavXpBadge and XP toast broadcast", () => {
         constructor(name: string) {
           this.name = name;
         }
-        postMessage(msg: unknown) {
+        postMessage(msg: { amount: number; tab: string }) {
           broadcastMessages.push({ channel: this.name, data: msg });
         }
         close() {
@@ -43,14 +45,7 @@ describe("NavXpBadge and XP toast broadcast", () => {
         }
       }
 
-      const mockWindow = {
-        dispatchEvent: (e: Event) => {
-          dispatchedEvents.push(e);
-          return true;
-        },
-      };
-
-      globalThis.window = mockWindow as unknown as Window & typeof globalThis;
+      globalThis.window = { dispatchEvent: (e: Event) => (dispatchedEvents.push(e), true) } as unknown as Window & typeof globalThis;
       globalThis.BroadcastChannel = MockBroadcastChannel as unknown as typeof BroadcastChannel;
 
       emitXpToast(50, "Quiz check passed");
@@ -61,26 +56,20 @@ describe("NavXpBadge and XP toast broadcast", () => {
       expect(event.detail.amount).toBe(50);
       expect(event.detail.reason).toBe("Quiz check passed");
 
-      expect(broadcastMessages.length).toBe(1);
-      expect(broadcastMessages[0]).toEqual({
-        channel: XP_CHANNEL,
-        data: { amount: 50 },
-      });
+      expect(broadcastMessages).toHaveLength(1);
+      expect(broadcastMessages[0].channel).toBe(XP_CHANNEL);
+      expect(broadcastMessages[0].data.amount).toBe(50);
+      expect(typeof broadcastMessages[0].data.tab).toBe("string");
       expect(closeFn).toHaveBeenCalled();
     });
 
-    it("ignores zero or negative amount when emitXpToast is invoked with 0", () => {
+    it("ignores zero, negative and fractional amounts (there are no penalties)", () => {
       const dispatchedEvents: Event[] = [];
-      const mockWindow = {
-        dispatchEvent: (e: Event) => {
-          dispatchedEvents.push(e);
-          return true;
-        },
-      };
-
-      globalThis.window = mockWindow as unknown as Window & typeof globalThis;
+      globalThis.window = { dispatchEvent: (e: Event) => (dispatchedEvents.push(e), true) } as unknown as Window & typeof globalThis;
 
       emitXpToast(0, "No award");
+      emitXpToast(-20, "Penalty");
+      emitXpToast(2.5, "Fraction");
 
       expect(dispatchedEvents.length).toBe(0);
     });

@@ -7,6 +7,7 @@ import { lessonProgress } from "@/db/schema";
 import type { ProgressSnapshot, LeaderboardRow } from "@/lib/scoring";
 import { getCourse } from "@/content";
 import { parseSeasonId } from "@/lib/xp/seasons";
+import { seasonBadgeTier, type SeasonBadgeTier } from "@/lib/xp/badges";
 import { eq } from "drizzle-orm";
 import { DAY } from "./shared";
 import { getUserById } from "./users";
@@ -397,6 +398,52 @@ export async function seasonArchiveRankForUser(userId: number, board: SeasonBoar
     ? await rawGet<{ position: number }>(ARCHIVE_SQL.overall.rank, checked.seasonId, userId)
     : await rawGet<{ position: number }>(ARCHIVE_SQL.course.rank, checked.seasonId, checked.courseId, userId);
   return row?.position ?? null;
+}
+
+/**
+ * A learner's XP on one season board, from the 0032 summary; 0 when they have
+ * none. Valid for open and closed seasons alike: a closed season's archive XP
+ * equals its summary (0033 guards), and no award lands after the close.
+ * The learner's own figure, so no eligibility filter.
+ */
+export async function seasonXpForUser(userId: number, board: SeasonBoard): Promise<number> {
+  const checked = checkedBoard(board);
+  if (!checked || !Number.isSafeInteger(userId) || userId <= 0) return 0;
+  const row = checked.courseId === null
+    ? await rawGet<{ xp: number }>("SELECT xp FROM user_season_xp WHERE user_id = ? AND season_id = ?", userId, checked.seasonId)
+    : await rawGet<{ xp: number }>(
+        "SELECT xp FROM user_season_course_xp WHERE user_id = ? AND season_id = ? AND course_id = ?",
+        userId, checked.seasonId, checked.courseId);
+  return row?.xp ?? 0;
+}
+
+/**
+ * Season badges (XP_SEASONS_PLAN.md section 4, phase X5): read from the
+ * per-course archives of closed seasons, never stored. `entrants` is the
+ * board's highest final rank (one index seek on `season_course_archive_rank`);
+ * the learner-first read uses 0034's `season_course_archive_user`. Only a
+ * learner still eligible gets badges, as on the archived boards themselves.
+ * The SQL keeps only ranks that earn a tier; `seasonBadgeTier` names it.
+ */
+export type SeasonBadge = { seasonId: string; courseId: string; rank: number; entrants: number; tier: SeasonBadgeTier };
+
+const SEASON_BADGES_SQL = `SELECT seasonId, courseId, rank, entrants FROM (
+    SELECT a.season_id AS seasonId, a.course_id AS courseId, a.rank AS rank,
+      (SELECT MAX(b.rank) FROM season_course_archive b WHERE b.season_id = a.season_id AND b.course_id = a.course_id) AS entrants
+    FROM season_course_archive a JOIN user_learning_stats u ON u.user_id = a.user_id
+    WHERE a.user_id = ? AND u.eligible = 1 AND ${CLOSED}
+  ) WHERE rank <= 10 OR rank * 10 <= entrants + 9
+  ORDER BY seasonId DESC, rank, courseId LIMIT ?`;
+
+/** A learner's season badges, newest season first, best rank first within a season. */
+export async function seasonBadgesForUser(userId: number, limit = 24): Promise<SeasonBadge[]> {
+  if (!Number.isSafeInteger(userId) || userId <= 0) return [];
+  const bounded = Math.min(60, Math.max(1, Math.trunc(limit) || 1));
+  const rows = await rawAll<Omit<SeasonBadge, "tier">>(SEASON_BADGES_SQL, userId, bounded);
+  return rows.flatMap((row) => {
+    const tier = seasonBadgeTier(row.rank, row.entrants);
+    return tier ? [{ ...row, tier }] : [];
+  });
 }
 
 /**

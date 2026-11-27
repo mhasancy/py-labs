@@ -32,7 +32,7 @@ Output: `docs/design/moodboard.md` with screenshots, links and a short note per 
 | Lesson page | reading progress bar, code blocks that highlight the line being explained on scroll | GSAP ScrollTrigger |
 | Lab | pass: check mark draw and green pulse; fail: short horizontal shake on the result, not the editor | Motion |
 | Quiz | option press feedback, correct/incorrect reveal after finalization, order-lines drag with keyboard fallback | Motion Reorder |
-| XP | counter roll-up on gain, level-up burst, season rank change toast | Motion, small canvas burst |
+| XP | counter roll-up on gain, level-up burst, season rank change toast | Motion, small canvas burst. As built in X5 (2026-11-27): the XP page counts lifetime XP up with `Counter`, the nav pill's number pops in on each award, and the level-up card uses the existing `pop-in` and `pulse-ring` effects (no canvas, no new keyframe); the rank change toast is not built, since it would need polling |
 | Leaderboard | rows animate to new positions, own row highlighted and pinned | Motion layout |
 | Page changes | cross-fade and shared element transition for course card to course page | View Transitions API, Motion fallback |
 | Certificate | seal reveal on earn | Motion |
