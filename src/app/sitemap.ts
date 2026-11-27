@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { CHEATSHEETS, COURSES, LESSONS, MODULES, REFERENCE, getCourse, moduleForLesson } from "@/content";
-import { courseHref, labModuleHref } from "@/lib/course-url";
+import { courseHref, finalExamHref, labModuleHref } from "@/lib/course-url";
 import { labLessonHref } from "@/lib/lab-tasks";
 import { lessonHref } from "@/lib/lesson-url";
 
@@ -103,7 +103,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Exam routes
   const examRoutes: MetadataRoute.Sitemap = [
-    { url: `${baseUrl}/exam/final`, lastModified, changeFrequency: "monthly", priority: 0.75 },
+    ...COURSES.filter((course) => course.released).map((course) => ({
+      url: `${baseUrl}${finalExamHref(course.id)}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+    })),
     ...MODULES.map((mod) => ({
       url: `${baseUrl}/exam/module/${mod.id}`,
       lastModified,

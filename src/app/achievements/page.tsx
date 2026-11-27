@@ -28,7 +28,7 @@ import type { LucideIcon } from "lucide-react";
 import { Badge, ButtonLink, Progress } from "@/components/ui";
 import { PageHero, SectionHead, StatStrip, Window } from "@/components/run-it";
 import { MODULES } from "@/content";
-import { ACHIEVEMENTS } from "@/lib/achievements";
+import { ACHIEVEMENTS, bestFinalRatio } from "@/lib/achievements";
 import type { Achievement, AchievementStats } from "@/lib/achievements";
 import { achievementStatsFor, listNotes, reviewStats, syncAchievements } from "@/db/queries/learning";
 import { playgroundRunsCount, progressSnapshot } from "@/db/queries/analytics";
@@ -99,19 +99,8 @@ async function achievementProgressStats(userId: number): Promise<AchievementStat
         (lesson) => snapshot.lessons[lesson.id]?.completed,
       ),
     ).length,
-    finalExamPassed: Boolean(
-      snapshot.quizzes["final:all"] &&
-      snapshot.quizzes["final:all"].best /
-        snapshot.quizzes["final:all"].total >=
-        FINAL_PASS_RATIO,
-    ),
-    finalExamScore: snapshot.quizzes["final:all"]
-      ? Math.round(
-          (snapshot.quizzes["final:all"].best /
-            snapshot.quizzes["final:all"].total) *
-            100,
-        )
-      : 0,
+    finalExamPassed: bestFinalRatio(snapshot.quizzes) >= FINAL_PASS_RATIO,
+    finalExamScore: Math.round(bestFinalRatio(snapshot.quizzes) * 100),
     streak: snapshot.streak,
     xp: snapshot.xp,
     reviewsCleared: reviews.reviewsCleared,

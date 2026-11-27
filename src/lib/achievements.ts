@@ -24,6 +24,19 @@ export type AchievementStats = {
   playgroundRuns: number;
 };
 
+/**
+ * The best course-final ratio among the learner's quiz bests (keys
+ * `final:<courseId>`; placement exams are not finals), or 0 with none.
+ */
+export function bestFinalRatio(quizzes: Record<string, { best: number; total: number }>): number {
+  let best = 0;
+  for (const [key, quiz] of Object.entries(quizzes)) {
+    if (!key.startsWith("final:") || key.endsWith(":placement") || quiz.total <= 0) continue;
+    best = Math.max(best, quiz.best / quiz.total);
+  }
+  return best;
+}
+
 export type Achievement = {
   code: string;
   title: string;

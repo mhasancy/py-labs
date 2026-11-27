@@ -16,8 +16,8 @@
     "tests": "assert count_200 == 2, 'Should count 2 successful requests.'\nassert OUTPUT.strip() == 'Successful 200 requests: 2', 'Output must match exactly.'"
   },
   "lesson_id": "project-log-analyzer",
-  "module_id": "projects",
-  "module": "projects",
+  "module_id": "depth-projects",
+  "module": "depth-projects",
   "readingTime": 10,
   "enriched_content": {
     "title": "Project: A Web Server Log Analyzer",

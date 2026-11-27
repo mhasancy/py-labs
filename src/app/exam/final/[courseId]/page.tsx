@@ -1,36 +1,59 @@
 import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Award } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { ExamBrief } from "@/components/run-it";
 import { XP_RULES } from "@/lib/xp/rules";
 import { QuizRunner } from "@/components/quiz-runner";
 import { ButtonLink } from "@/components/ui";
-import { FINAL_EXAM_SIZE, MODULES, allQuestions, exerciseIdsForModule, sampleQuestions } from "@/content";
+import { FINAL_EXAM_SIZE, courseModules, courseQuestions, exerciseIdsForModule, sampleQuestions } from "@/content";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
-import { DEFAULT_COURSE_PATH } from "@/lib/course-catalog";
+import { courseUnlocked } from "@/db/queries/certificates";
+import { releasedCourse } from "@/lib/course-catalog";
+import { COURSE_LOCKED_MESSAGE, finalTargetId } from "@/lib/courses";
+import { certificateHref, courseHref, finalExamHref } from "@/lib/course-url";
 
-export const metadata: Metadata = {
-  title: "Final exam",
-  description: "A full-course Python final exam.",
-};
+type Params = { params: Promise<{ courseId: string }> };
 
-export default async function FinalExamPage() {
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { courseId } = await params;
+  const course = releasedCourse(courseId);
+  if (!course) return { title: "Exam not found" };
+  return { title: `${course.name} final exam`, description: `The final exam of ${course.name}; 80% earns its certificate.` };
+}
+
+/**
+ * The final exam of one course. It draws only from that course's modules and
+ * is gated by them; beginQuiz re-checks the unlock and every gate on primary,
+ * so this page's lock is display only. Unknown and unreleased ids are a 404.
+ */
+export default async function FinalExamPage({ params }: Params) {
+  const { courseId } = await params;
+  const course = releasedCourse(courseId);
+  if (!course) notFound();
+  const MODULES = courseModules(course.id);
+  const targetId = finalTargetId(course);
+  const examHref = finalExamHref(course.id);
+
   const user = await currentUser();
-  const progress = user ? await progressSnapshot(user.id) : null;
-  const best = progress ? (progress.quizzes["final:all"] ?? null) : null;
+  const [progress, unlocked] = user ? await Promise.all([progressSnapshot(user.id), courseUnlocked(user.id, course.id)]) : [null, false];
+  const best = progress ? (progress.quizzes[`final:${targetId}`] ?? null) : null;
 
   let locked = false;
   let lockedReason = "";
-  let lockedActionHref = DEFAULT_COURSE_PATH;
+  let lockedActionHref = courseHref(course.id);
   let lockedActionLabel = "Open the course";
 
   if (!user) {
     locked = true;
     lockedReason = "The Final Exam is locked. You must sign in and complete the course curriculum before taking the full-course final examination.";
-    lockedActionHref = "/signin?next=/exam/final";
+    lockedActionHref = `/signin?next=${encodeURIComponent(examHref)}`;
     lockedActionLabel = "Sign in to continue";
+  } else if (!unlocked) {
+    locked = true;
+    lockedReason = COURSE_LOCKED_MESSAGE;
   } else if (progress) {
     let missingLessonCount = 0;
     let missingQuizCount = 0;
@@ -63,7 +86,7 @@ export default async function FinalExamPage() {
       if (missingExerciseCount > 0) parts.push(`${missingExerciseCount} coding exercise${missingExerciseCount === 1 ? "" : "s"}`);
       if (missingExamCount > 0) parts.push(`${missingExamCount} module exam${missingExamCount === 1 ? "" : "s"}`);
 
-      lockedReason = `The Final Exam is locked. To take the final capstone exam, you must complete all ${MODULES.length} modules of the course (all lessons, quizzes, coding practice, and module exams). Remaining items: ${parts.join(", ")}.`;
+      lockedReason = `The Final Exam is locked. To take the final capstone exam, you must complete all ${MODULES.length} modules of ${course.name} (all lessons, quizzes, coding practice, and module exams). Remaining items: ${parts.join(", ")}.`;
       if (firstIncompleteModule) {
         lockedActionHref = `/module/${firstIncompleteModule.id}`;
         lockedActionLabel = `Continue ${firstIncompleteModule.title}`;
@@ -72,7 +95,7 @@ export default async function FinalExamPage() {
   }
 
   const questions = sampleQuestions(
-    await allQuestions(),
+    await courseQuestions(course.id),
     FINAL_EXAM_SIZE,
   );
   const allLessons = MODULES.flatMap((courseModule) => courseModule.lessons);
@@ -88,15 +111,15 @@ export default async function FinalExamPage() {
     <div className="mx-auto max-w-5xl space-y-8">
       <Crumbs
         items={[
-          { label: "Quizzes", href: "/quizzes" },
+          { label: course.name, href: courseHref(course.id) },
           { label: "Final exam" },
         ]}
       />
       <ExamBrief
         id="final-exam-title"
-        eyebrow="Whole course · Capstone"
+        eyebrow={`${course.name} · Capstone`}
         title="Final exam"
-        lede={`${questions.length} questions drawn from across the curriculum. Answers stay hidden until you finish. Score 80%+ to qualify for your course certificate.`}
+        lede={`${questions.length} questions drawn from every module of ${course.name}. Answers stay hidden until you finish. Score 80%+ to qualify for your course certificate.`}
         facts={[
           { label: "Questions", value: String(questions.length) },
           { label: "Pass mark", value: "80%" },
@@ -106,17 +129,17 @@ export default async function FinalExamPage() {
         checks={checks}
         signedIn={Boolean(user)}
         action={
-          <ButtonLink href="/certificate" variant="outline" className="press rounded-full" data-testid="button-final-exam-certificate">
+          <ButtonLink href={certificateHref(course.id)} variant="outline" className="press rounded-full" data-testid="button-final-exam-certificate">
             <Award size={15} className="text-highlight-text" aria-hidden="true" /> Certificate
           </ButtonLink>
         }
       />
       <QuizRunner
         questions={questions.map(publicQuestion)}
-        title="Final exam"
+        title={`${course.name} final exam`}
         mode="exam"
         scope="final"
-        targetId="all"
+        targetId={targetId}
         best={best}
         signedIn={Boolean(user)}
         locked={locked}

@@ -16,8 +16,8 @@
     "tests": "assert globals().get(\"text\") == \"  red,blue  \", \"Set text to the given string, including its surrounding spaces.\"\nassert OUTPUT.strip() == \"red | blue\", \"Strip the outside spaces, split at the comma, and join the colors with a vertical-bar separator.\"\nassert len(LINES) == 1, \"Print the joined colors once on a single line.\"\n"
   },
   "lesson_id": "strings",
-  "module_id": "data-structures",
-  "module": "data-structures",
+  "module_id": "sequences",
+  "module": "sequences",
   "readingTime": 8,
   "enriched_content": {
     "title": "Working with Strings: Creation, Indexing, and Immutability",

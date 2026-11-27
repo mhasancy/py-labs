@@ -16,8 +16,8 @@
     "tests": "assert secret == 5, \"Set secret to 5.\"\nassert guesses == [3, 5], \"Use the two requested guesses in order.\"\nassert attempts == 2, \"Count both guesses before the correct one.\"\nassert \"Correct!\" in OUTPUT and \"Attempts: 2\" in OUTPUT, \"Print the success message and final attempt count.\"\n"
   },
   "lesson_id": "project-guessing-game",
-  "module_id": "projects",
-  "module": "projects",
+  "module_id": "foundations-projects",
+  "module": "foundations-projects",
   "readingTime": 8,
   "enriched_content": {
     "title": "Project: Number Guessing Game - Random Numbers and User Input",

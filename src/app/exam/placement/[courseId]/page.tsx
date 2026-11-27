@@ -19,7 +19,7 @@ import { courseUnlocked } from "@/db/queries/certificates";
  * (80%, a verified `scope='final'` attempt on `<courseId>:placement`) unlocks
  * the course that requires it. It never issues a certificate and earns no XP;
  * issuing, the 24-hour limit and grading stay server-side in beginQuiz and
- * finalizeQuizAttempt. Unknown, unreleased and legacy ids, and courses that
+ * finalizeQuizAttempt. Unknown and unreleased ids, and courses that
  * nothing requires, are a 404, like `/course/<unreleased id>`.
  */
 

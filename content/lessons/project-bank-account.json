@@ -16,8 +16,8 @@
     "tests": "assert acct.balance == 120.0, 'Balance must be 120.0.'\nassert OUTPUT.strip() == 'Alice balance: $120.00', 'Output must match exactly.'"
   },
   "lesson_id": "project-bank-account",
-  "module_id": "projects",
-  "module": "projects",
+  "module_id": "practical-projects",
+  "module": "practical-projects",
   "readingTime": 8,
   "enriched_content": {
     "title": "Project: Bank Accounts with Inheritance and Custom Exceptions",

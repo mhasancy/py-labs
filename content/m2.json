@@ -1,13 +1,12 @@
 {
   "module": {
     "id": "flow",
-    "course": "python-from-scratch-v1",
+    "course": "python-foundations-v1",
     "title": "Operators and Control Flow",
-    "blurb": "Master Python operators, user input, smart decision branching, and powerful loops."
+    "blurb": "Calculate with operators, talk to the user, and steer a program with decisions and loops."
   },
   "lessons": [
     "operators",
-    "operator-precedence",
     "input-output",
     "if-else",
     "for-loop",

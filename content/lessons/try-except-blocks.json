@@ -16,8 +16,8 @@
     "tests": "assert callable(calculate_ratio), 'Must define calculate_ratio.'\nassert OUTPUT.strip() == 'Ratio: 2.5', 'Output must match exactly.'"
   },
   "lesson_id": "try-except-blocks",
-  "module_id": "next-steps",
-  "module": "next-steps",
+  "module_id": "errors",
+  "module": "errors",
   "readingTime": 8,
   "enriched_content": {
     "title": "try and except: Catching, else, finally and Re-raising Exceptions",

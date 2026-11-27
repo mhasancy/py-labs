@@ -1,0 +1,13 @@
+{
+  "module": {
+    "id": "classes-in-depth",
+    "course": "python-in-depth-v1",
+    "title": "Classes in Depth",
+    "blurb": "Plug classes into Python's protocols, choose the right kind of method, and guard attributes."
+  },
+  "lessons": [
+    "dunder-methods",
+    "methods-class-static",
+    "encapsulation-property"
+  ]
+}

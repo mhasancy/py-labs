@@ -5,6 +5,7 @@
  *
  * Sources, one per kind of data:
  * - content/courses.json: courses (ids are permanent once a certificate exists)
+ * - content/course-plan.json: the lessons each course holds and its merges
  * - content/m<N>.json: module metadata and the ordered lesson ids
  * - content/lessons/<id>.json: everything about one lesson, including its
  *   server-only Lab tasks (`labTasks`, checked by ./lab-tasks.mjs)
@@ -58,7 +59,7 @@ function loadCourses(read) {
   for (const course of courses) {
     if (course.prerequisite !== null && !ids.has(course.prerequisite)) fail(`Unknown prerequisite for course ${course.id}`);
   }
-  if (courses.filter((course) => course.legacy).length !== 1) fail("content/courses.json needs exactly one legacy course");
+  if (courses.length === 0) fail("content/courses.json needs at least one course");
   return { courses, ids };
 }
 
@@ -71,6 +72,31 @@ function referenceResolver(reference, related) {
   );
   return (scope, id) =>
     (related[scope]?.[id] ?? []).map((referenceId) => links.get(referenceId) ?? fail(`Unknown related reference ${referenceId} for ${scope}.${id}`));
+}
+
+/**
+ * Checks the modules against content/course-plan.json (when present): every
+ * course serves exactly its planned lessons and projects, and a merged-away id
+ * is never a lesson. Returns the merged-away id to survivor map, which the app
+ * uses so a completion stored under a merged id counts for its survivor
+ * (progress and unlocks only, never XP).
+ */
+function checkCoursePlan(plan, modules) {
+  if (!plan) return {};
+  const aliases = {};
+  for (const [courseId, course] of Object.entries(plan.courses)) {
+    const planned = [...course.lessons, ...course.projects].sort();
+    const served = modules.filter((courseModule) => courseModule.course === courseId).flatMap((courseModule) => courseModule.lessons).sort();
+    if (JSON.stringify(planned) !== JSON.stringify(served)) fail(`Modules of ${courseId} do not serve exactly the lessons in content/course-plan.json`);
+    for (const [survivor, merged] of Object.entries(course.merges ?? {})) {
+      if (!planned.includes(survivor)) fail(`Merge survivor ${survivor} is not a lesson of ${courseId}`);
+      for (const id of merged) {
+        if (aliases[id] || modules.some((courseModule) => courseModule.lessons.includes(id))) fail(`Merged lesson ${id} must not be served or merged twice`);
+        aliases[id] = survivor;
+      }
+    }
+  }
+  return aliases;
 }
 
 /** The authored lesson without its Lab tasks: they are server-only and never part of the public copy or renderer data. */
@@ -97,6 +123,10 @@ export function buildContent(contentDir) {
   const practicePacks = Object.assign({}, ...PRACTICE_PACKS.map((file) => optional(file) ?? {}));
   const moduleLabs = optional("coding-practice.json");
   const lessonExtras = optional("lesson-extras.json") ?? {};
+  const aliases = checkCoursePlan(
+    optional("course-plan.json"),
+    moduleFiles(contentDir).map((file) => ({ course: read(file).module.course, lessons: read(file).lessons })),
+  );
   const scoredQuestions = new Set(jsonFiles("quizzes").flatMap((file) => read("quizzes", file).questions.map((question) => normalizeQuestion(question.q))));
 
   const files = new Map();
@@ -187,7 +217,7 @@ export function buildContent(contentDir) {
     ...courseModule,
     lessons: courseModule.lessons.map(({ exercise, quiz, ...meta }) => meta),
   }));
-  files.set("bundle.json", jsonLine({ courses, modules: indexModules, cheatsheets, reference, stats }));
+  files.set("bundle.json", jsonLine({ courses, modules: indexModules, aliases, cheatsheets, reference, stats }));
   files.set("search-lessons.json", jsonLine(searchLessons));
   files.set(
     "lesson-loaders.ts",

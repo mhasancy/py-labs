@@ -16,8 +16,8 @@
     "tests": "assert get_role() == 'ADMIN', 'get_role() must return ADMIN.'\nassert OUTPUT.strip() == 'ADMIN', 'Output must match exactly.'"
   },
   "lesson_id": "decorators",
-  "module_id": "functional-python",
-  "module": "functional-python",
+  "module_id": "functions-resources",
+  "module": "functions-resources",
   "readingTime": 8,
   "enriched_content": {
     "title": "Decorators: Closures, the @ Syntax, functools.wraps, Arguments and Stacking",

@@ -23,7 +23,7 @@ import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientLab } from "@/lib/exercise-projection";
 import { LAB_LOCKED_MESSAGE, modulePracticeLock } from "@/lib/practice-lock";
 import { courseOfModule } from "@/lib/course-catalog";
-import { COURSES_PATH, courseHref, labModuleHref } from "@/lib/course-url";
+import { COURSES_PATH, courseHref, finalExamHref, labModuleHref } from "@/lib/course-url";
 import { passesAt80 } from "@/lib/xp/rules";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +53,6 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
   const siblings = courseModules(course.id);
   const position = siblings.findIndex((item) => item.id === courseModule.id);
   const user = await currentUser();
-  const index = MODULES.findIndex((item) => item.id === courseModule.id);
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
   const lessonCount = courseModule.lessons.length;
   const completed = courseModule.lessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length;
@@ -63,8 +62,9 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
   const sheet = getCheatSheet(courseModule.id);
   const examBest = progress.quizzes[`module:${courseModule.id}`];
   const examPassed = Boolean(examBest && passesAt80(examBest.best, examBest.total));
-  const prev = MODULES[index - 1];
-  const next = MODULES[index + 1];
+  // Previous and next stay inside the course; the last module leads to the course final.
+  const prev = siblings[position - 1];
+  const next = siblings[position + 1];
   const exerciseIds = exerciseIdsForModule(courseModule);
   const passedExercises = exerciseIds.filter((exerciseId) => progress.exercises[exerciseId]?.passed).length;
   const practiceLock = modulePracticeLock(courseModule, progress);
@@ -290,7 +290,7 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
             <ArrowRight size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
           </Link>
         ) : (
-          <ButtonLink href="/exam/final" className="press justify-self-end rounded-full">
+          <ButtonLink href={finalExamHref(course.id)} className="press justify-self-end rounded-full">
             <GraduationCap size={16} aria-hidden="true" /> Final exam
           </ButtonLink>
         )}

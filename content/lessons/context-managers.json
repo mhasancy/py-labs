@@ -16,8 +16,8 @@
     "tests": "assert OUTPUT.strip() == 'Session started\\nWorking...\\nSession closed', 'Output must match exactly.'"
   },
   "lesson_id": "context-managers",
-  "module_id": "protocols-advanced",
-  "module": "protocols-advanced",
+  "module_id": "functions-resources",
+  "module": "functions-resources",
   "readingTime": 9,
   "enriched_content": {
     "title": "Context Managers: with, __enter__ and __exit__, Errors, contextmanager and suppress",

@@ -16,8 +16,8 @@
     "tests": "assert color == 'red', 'Color should be red.'\nassert score == 74, 'Score should be 74 with seed 10.'\nassert OUTPUT.strip() == 'Picked red with score 74', 'Output must match exactly.'"
   },
   "lesson_id": "random-module",
-  "module_id": "stdlib-tools",
-  "module": "stdlib-tools",
+  "module_id": "stdlib",
+  "module": "stdlib",
   "readingTime": 8,
   "enriched_content": {
     "title": "random: randint, choice, sample, shuffle, seed and the secrets Module",

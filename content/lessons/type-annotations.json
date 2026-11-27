@@ -16,8 +16,8 @@
     "tests": "assert format_price(1999) == '$19.99', 'Should format 1999 to $19.99.'\nassert format_price.__annotations__['cents'] is int, 'cents must be annotated int.'\nassert OUTPUT.strip() == 'Price: $19.99', 'Output must match exactly.'"
   },
   "lesson_id": "type-annotations",
-  "module_id": "protocols-advanced",
-  "module": "protocols-advanced",
+  "module_id": "robust-code",
+  "module": "robust-code",
   "readingTime": 9,
   "enriched_content": {
     "title": "Type Annotations: Hints for Functions, Collections, Optional Values, Callables and Generics",

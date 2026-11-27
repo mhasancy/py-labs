@@ -1,15 +1,13 @@
 {
   "module": {
-    "id": "protocols-advanced",
-    "course": "python-from-scratch-v1",
-    "title": "Protocols and Advanced Iteration",
-    "blurb": "Build memory-efficient iterators, custom context managers, and type-annotated code."
+    "id": "oop",
+    "course": "practical-python-v1",
+    "title": "Classes and Objects",
+    "blurb": "Model things as classes with their own data and behaviour, and build on them with inheritance."
   },
   "lessons": [
-    "iterators-generators",
-    "generators-yield",
-    "context-managers",
-    "itertools-tools",
-    "type-annotations"
+    "oop-classes",
+    "init-self-attributes",
+    "inheritance"
   ]
 }

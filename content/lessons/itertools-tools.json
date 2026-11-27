@@ -16,8 +16,8 @@
     "tests": "assert res == ['alpha', 'beta', 'gamma'], 'Should match first 3 items.'\nassert OUTPUT.strip() == \"['alpha', 'beta', 'gamma']\", 'Output must match exactly.'"
   },
   "lesson_id": "itertools-tools",
-  "module_id": "protocols-advanced",
-  "module": "protocols-advanced",
+  "module_id": "iteration",
+  "module": "iteration",
   "readingTime": 9,
   "enriched_content": {
     "title": "itertools: count, cycle, islice, chain, accumulate, groupby, batched and Combinatorics",

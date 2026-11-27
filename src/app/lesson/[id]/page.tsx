@@ -28,7 +28,7 @@ import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientExercise } from "@/lib/exercise-projection";
 import { lessonHref, lessonSlug } from "@/lib/lesson-url";
 import { courseOfModule } from "@/lib/course-catalog";
-import { courseHref } from "@/lib/course-url";
+import { courseHref, finalExamHref } from "@/lib/course-url";
 import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
 import { labLessonHref } from "@/lib/lab-tasks";
 
@@ -99,6 +99,7 @@ export default async function LessonPage({
     <LessonOutro
       lessonId={lesson.id}
       moduleId={courseModule.id}
+      courseId={courseModule.course}
       quizCount={lesson.quiz.length}
       extras={lesson.extras}
       references={lesson.practice?.references ?? []}
@@ -225,7 +226,7 @@ export default async function LessonPage({
               <ArrowRight size={18} className="shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-hover:translate-x-1" aria-hidden="true" />
             </Link>
           ) : (
-            <ButtonLink href="/exam/final" size="lg" className="press justify-self-end rounded-full">
+            <ButtonLink href={finalExamHref(courseModule.course)} size="lg" className="press justify-self-end rounded-full">
               Take the final exam <ArrowRight size={16} aria-hidden="true" />
             </ButtonLink>
           )}

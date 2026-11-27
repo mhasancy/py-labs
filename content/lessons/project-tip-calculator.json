@@ -16,8 +16,8 @@
     "tests": "assert bill == 36.0 and tip_rate == 0.15 and people == 3, \"Use the bill, rate, and number of people from the task.\"\nassert total == 41.4, \"total should include the 15% tip.\"\nassert share == 13.8, \"share should be the total split among three people.\"\nassert OUTPUT.strip() == \"Total: $41.40\\nEach person pays: $13.80\", \"Format both money amounts with two decimal places.\"\n"
   },
   "lesson_id": "project-tip-calculator",
-  "module_id": "projects",
-  "module": "projects",
+  "module_id": "foundations-projects",
+  "module": "foundations-projects",
   "readingTime": 8,
   "enriched_content": {
     "title": "Project: Tip & Bill Splitter - Calculations and Formatting",

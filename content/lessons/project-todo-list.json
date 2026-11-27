@@ -16,8 +16,8 @@
     "tests": "assert tasks[0][\"done\"] is True and tasks[1][\"done\"] is False, \"Only the first task should be done.\"\nassert LINES == [\"[x] Plan trip\", \"[ ] Pack bag\"], \"Print both tasks with their marks.\"\n"
   },
   "lesson_id": "project-todo-list",
-  "module_id": "projects",
-  "module": "projects",
+  "module_id": "foundations-projects",
+  "module": "foundations-projects",
   "readingTime": 8,
   "enriched_content": {
     "title": "Project: To-Do List Manager - Lists, Dictionaries, and File I/O",

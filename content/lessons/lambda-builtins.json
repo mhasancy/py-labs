@@ -16,8 +16,8 @@
     "tests": "assert '[4,5]' in OUTPUT.replace(' ', '').replace('\\n', ''), \"Filter the list so the printed result contains only 4 and 5.\"\nassert '4' in OUTPUT and '5' in OUTPUT, \"The values greater than 3 should appear in your printed list.\""
   },
   "lesson_id": "lambda-builtins",
-  "module_id": "functional-python",
-  "module": "functional-python",
+  "module_id": "functional-tools",
+  "module": "functional-tools",
   "readingTime": 8,
   "enriched_content": {
     "title": "Lambda Functions: Functions as Values, key=, map, filter and zip",

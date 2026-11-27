@@ -15,8 +15,8 @@
     "tests": "assert holiday == date(2026, 12, 25), 'Date must be 2026-12-25.'\nassert OUTPUT.strip() == 'Holiday on 2026-12-25 (Year: 2026)', 'Output must match exactly.'"
   },
   "lesson_id": "datetime-dates",
-  "module_id": "stdlib-tools",
-  "module": "stdlib-tools",
+  "module_id": "stdlib",
+  "module": "stdlib",
   "readingTime": 8,
   "enriched_content": {
     "title": "datetime: date, datetime, timedelta, Formatting and Parsing",

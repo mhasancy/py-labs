@@ -16,8 +16,8 @@
     "tests": "assert p3.x == 4 and p3.y == 6, 'Point sum should be (4, 6).'\nassert repr(p3) == 'Point(4, 6)', 'Repr must match Point(4, 6).'\nassert OUTPUT.strip() == 'Point(4, 6)', 'Output must match exactly.'"
   },
   "lesson_id": "dunder-methods",
-  "module_id": "oop",
-  "module": "oop",
+  "module_id": "classes-in-depth",
+  "module": "classes-in-depth",
   "readingTime": 9,
   "enriched_content": {
     "title": "Dunder Methods: Printing, Comparing, Arithmetic and Container Behaviour",

@@ -1,6 +1,7 @@
 import { Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
 import { getLesson, getModule } from "@/content";
 import { recentQuizAttempts } from "@/db/queries/analytics";
+import { finalAttemptHref, finalAttemptLabel } from "@/lib/course-catalog";
 import { formatDateTime } from "@/lib/date";
 import {
   BookOpen,
@@ -15,7 +16,7 @@ const percent = (part: number, total: number) =>
   total ? Math.round((part / total) * 100) : 0;
 
 function targetLabel(scope: string, targetId: string) {
-  if (scope === "final") return "Final exam";
+  if (scope === "final") return finalAttemptLabel(targetId);
   return scope === "module"
     ? (getModule(targetId)?.title ?? targetId)
     : (getLesson(targetId)?.title ?? targetId);
@@ -24,7 +25,7 @@ function targetLabel(scope: string, targetId: string) {
 /** Category icon and retake destination for each quiz scope. */
 function scopeMeta(scope: string, targetId: string) {
   if (scope === "final") {
-    return { Icon: Trophy, label: "Final exam", retake: "/exam/final" };
+    return { Icon: Trophy, label: "Final exam", retake: finalAttemptHref(targetId) };
   }
   if (scope === "module") {
     return {

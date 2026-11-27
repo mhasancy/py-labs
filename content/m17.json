@@ -1,0 +1,13 @@
+{
+  "module": {
+    "id": "text-data",
+    "course": "python-in-depth-v1",
+    "title": "Text and Data",
+    "blurb": "Parse text with advanced patterns, handle bytes and encodings, and build a data pipeline."
+  },
+  "lessons": [
+    "regex-advanced",
+    "encodings-binary",
+    "data-pipeline"
+  ]
+}
