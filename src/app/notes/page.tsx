@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/ui";
+import { NotebookPen } from "lucide-react";
+import { PageHero, Window } from "@/components/run-it";
 import { NotesList } from "@/components/notes-list";
 import { getLesson } from "@/content";
 import { listNotes } from "@/db/queries/learning";
@@ -24,13 +25,26 @@ export default async function NotesPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
-      <PageHeader
+    <div className="mx-auto max-w-5xl space-y-10">
+      <PageHero
+        id="notes-title"
         eyebrow="Notebook"
         title="Your notes"
-        lead="Every note you save while studying, in the order you last updated it."
+        lede="Every note you save while studying, in the order you last updated it."
+        panel={
+          <Window label="notebook" status={<NotebookPen size={14} className="text-primary-text" aria-hidden="true" />} testId="notes-count">
+            <p className="font-mono text-4xl font-medium tabular-nums text-foreground">
+              {notes.length} <span className="text-base text-primary-text">{notes.length === 1 ? "note" : "notes"}</span>
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              Write a note from any lesson page and it is saved to your ID.
+            </p>
+          </Window>
+        }
       />
-      <NotesList notes={notes} />
+      <div className="mx-auto max-w-3xl">
+        <NotesList notes={notes} />
+      </div>
     </div>
   );
 }
