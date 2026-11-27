@@ -19,6 +19,10 @@ Scope: local only, Windows, Node 26. Cheap checks per page group only (typecheck
 | `feat/r6-04-admin-learners` | `pnpm vitest run tests/page-smoke.test.tsx -t "admin"` | 7 passed (two new R6 cases: learners, activity and learner detail heroes, the six-figure learner strip, the activity refusal kept). |
 | `feat/r6-04-admin-learners` | `pnpm vitest run tests/skeletons.test.ts tests/theme-tokens.test.ts tests/admin-username.test.ts tests/leaderboard-admin.test.ts` | 22 passed, 4 failed, all in `leaderboard-admin.test.ts` ("expected undefined to be defined" on board rows). The same file fails 4 of 5 with the R6-04 changes stashed (base `b8faed3`), so it predates R6; it tests queries, not pages. |
 | `feat/r6-04-admin-learners` | Em dash and `Sparkles` scan of `src/app/admin` and the smoke test | None. |
+| `feat/r6-05-admin-ops` | `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm docs:validate` | No errors; exit 0; valid. |
+| `feat/r6-05-admin-ops` | `pnpm vitest run tests/page-smoke.test.tsx -t "admin"` | 13 passed (six new R6 cases: feedback, files, notifications, recovery and reports heroes for the administrator, files and reports stat strips). A first run used a template-literal dynamic import that Vite warned about; replaced by a loader map, rerun: 13 passed, no warning. |
+| `feat/r6-05-admin-ops` | `pnpm vitest run tests/skeletons.test.ts tests/theme-tokens.test.ts tests/legal-pages.test.tsx tests/docs-page.test.tsx tests/notifications.test.ts tests/file-sharing.test.ts` | 6 files, 39 passed (after the kit `PageHeader` and the `terminal-cursor` CSS were removed). |
+| `feat/r6-05-admin-ops` | Em dash and `Sparkles` scan of the touched files | None added (one hit is the existing DESIGN_SYSTEM rule that names `Sparkles`). |
 
 Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, builds, `pnpm test:a11y`, e2e, `pnpm test:visual:update`. No page was looked at in a browser.
 

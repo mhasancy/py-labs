@@ -26,7 +26,7 @@ export function AdminFeedbackImage({
       <Button variant="ghost"
         type="button"
         onClick={() => setOpen(true)}
-        className="group relative block max-w-sm overflow-hidden rounded-lg border border-border bg-background p-1 transition-all hover:border-primary-border hover:shadow-md text-left"
+        className="group relative block max-w-sm overflow-hidden rounded-lg border border-border bg-background p-1 transition-all hover:border-primary-border hover:shadow-card text-left"
         title="Click to view full screenshot"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -43,7 +43,7 @@ export function AdminFeedbackImage({
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-[calc(100%-2rem)] border-border bg-card p-4 sm:max-w-4xl sm:p-6">
+        <DialogContent className="max-w-[calc(100%-2rem)] border-border bg-popover p-4 sm:max-w-4xl sm:p-6">
           <DialogHeader className="flex flex-row items-center justify-between pb-2 border-b border-border">
             <DialogTitle className="text-sm font-semibold">
               Feedback Screenshot Preview

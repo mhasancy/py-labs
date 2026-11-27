@@ -4,7 +4,8 @@ import { ArrowLeft, KeyRound, ShieldAlert } from "lucide-react";
 import { AdminRecoveryActions } from "@/components/admin-recovery-actions";
 import { UserHandle } from "@/components/user-handle";
 import { Crumbs } from "@/components/crumbs";
-import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
+import { Badge, ButtonLink, Card } from "@/components/ui";
+import { PageHero } from "@/components/run-it";
 import { listAdminRecoveryRequests } from "@/db/queries/auth";
 import { requireAdmin, signInPath } from "@/lib/session";
 
@@ -43,19 +44,21 @@ export default async function AdminRecoveryPage() {
 
   const requests = await listAdminRecoveryRequests();
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Crumbs
         items={[
           { label: "Admin console", href: "/admin" },
           { label: "Recovery requests" },
         ]}
       />
-      <PageHeader
+      <PageHero
+        id="admin-recovery-title"
+        size="compact"
         eyebrow="Account safety"
         title="Recovery requests"
-        lead="Approve a supervised reset only after confirming the learner’s identity outside MahadiLabs. Approval unlocks a one-time reset in the requesting browser for 24 hours; no code needs to be shared."
+        lede="Approve a supervised reset only after confirming the learner’s identity outside MahadiLabs. Approval unlocks a one-time reset in the requesting browser for 24 hours; no code needs to be shared."
         actions={
-          <ButtonLink href="/admin" variant="outline">
+          <ButtonLink href="/admin" variant="outline" className="press rounded-full">
             <ArrowLeft size={16} /> Admin console
           </ButtonLink>
         }

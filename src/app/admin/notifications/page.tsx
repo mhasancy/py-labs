@@ -7,7 +7,8 @@ import {
   Users,
   User,
 } from "lucide-react";
-import { ButtonLink, Card, PageHeader } from "@/components/ui";
+import { ButtonLink, Card } from "@/components/ui";
+import { PageHero } from "@/components/run-it";
 import { Crumbs } from "@/components/crumbs";
 import { AdminNotificationForm } from "@/components/admin-notification-form";
 import { AdminNotificationDelete } from "@/components/admin-notification-delete";
@@ -42,7 +43,7 @@ export default async function AdminNotificationsPage() {
   const notifications = await adminListNotifications(100);
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-8 pb-12">
       <Crumbs
         items={[
           { label: "Admin console", href: "/admin" },
@@ -50,12 +51,14 @@ export default async function AdminNotificationsPage() {
         ]}
       />
 
-      <PageHeader
+      <PageHero
+        id="admin-notifications-title"
+        size="compact"
         eyebrow="Platform Communication"
         title="Notification Manager"
-        lead="Broadcast platform updates and feature releases to all learners, or send targeted direct messages."
+        lede="Broadcast platform updates and feature releases to all learners, or send targeted direct messages."
         actions={
-          <ButtonLink href="/admin" variant="outline">
+          <ButtonLink href="/admin" variant="outline" className="press rounded-full">
             <ArrowLeft size={16} /> Admin console
           </ButtonLink>
         }

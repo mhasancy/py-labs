@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, MessageSquare, ShieldAlert, Monitor, Smartphone, Tablet, Compass, Globe, ExternalLink } from "lucide-react";
-import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
+import { Badge, ButtonLink, Card } from "@/components/ui";
+import { PageHero } from "@/components/run-it";
 import { Crumbs } from "@/components/crumbs";
 import { AdminFeedbackDelete } from "@/components/admin-feedback-delete";
 import { AdminFeedbackSolutionModal } from "@/components/admin-feedback-solution-modal";
@@ -88,19 +89,21 @@ export default async function AdminFeedbackPage() {
   const feedbackItems = await adminFeedbackList();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Crumbs
         items={[
           { label: "Admin console", href: "/admin" },
           { label: "Learner feedback" },
         ]}
       />
-      <PageHeader
+      <PageHero
+        id="admin-feedback-title"
+        size="compact"
         eyebrow="Moderation"
         title="Learner feedback"
-        lead="Feedback is retained for 30 days. Screenshots may contain personal information; use only to investigate the reported issue."
+        lede="Feedback is retained for 30 days. Screenshots may contain personal information; use only to investigate the reported issue."
         actions={
-          <ButtonLink href="/admin" variant="outline">
+          <ButtonLink href="/admin" variant="outline" className="press rounded-full">
             <ArrowLeft size={16} /> Admin console
           </ButtonLink>
         }
@@ -182,7 +185,7 @@ export default async function AdminFeedbackPage() {
                                 .join(" · ")}
                             </span>
                             {telemetry.viewport ? (
-                              <span className="opacity-70 font-mono text-2xs">
+                              <span className="font-mono text-2xs text-muted-foreground">
                                 ({telemetry.viewport})
                               </span>
                             ) : null}
@@ -201,7 +204,7 @@ export default async function AdminFeedbackPage() {
                               className="truncate text-primary-text hover:underline font-mono inline-flex items-center gap-1"
                             >
                               <span>{telemetry.url}</span>
-                              <ExternalLink size={10} className="shrink-0 opacity-70" />
+                              <ExternalLink size={10} aria-hidden="true" className="shrink-0" />
                             </a>
                           </div>
                         )}

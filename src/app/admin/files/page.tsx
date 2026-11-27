@@ -16,10 +16,9 @@ import {
   ButtonLink,
   Card,
   EmptyState,
-  PageHeader,
   Progress,
-  Stat,
 } from "@/components/ui";
+import { PageHero, StatStrip } from "@/components/run-it";
 import { adminFiles } from "@/db/queries/admin";
 import {
   adminStorageTotals,
@@ -67,30 +66,35 @@ export default async function AdminFilesPage() {
   ]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Crumbs
         items={[
           { label: "Admin console", href: "/admin" },
           { label: "Stored files" },
         ]}
       />
-      <PageHeader
+      <PageHero
+        id="admin-files-title"
+        size="compact"
         eyebrow="Platform controls"
         title="Stored files & Storage Quota"
-        lead="Monitor instance storage, Cloudflare R2 monthly bandwidth safety limits, and files shared with administrators."
+        lede="Monitor instance storage, Cloudflare R2 monthly bandwidth safety limits, and files shared with administrators."
         actions={
-          <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
+          <ButtonLink href="/admin" variant="outline" className="press rounded-full" data-testid="link-admin">
             <ArrowLeft size={16} />
             Admin console
           </ButtonLink>
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-3">
-        <Stat label="Files stored" value={totals.count.toLocaleString()} />
-        <Stat label="Active storage" value={formatBytes(totals.bytes)} />
-        <Stat label="Shared with admin" value={totals.shared.toLocaleString()} />
-      </section>
+      <StatStrip
+        label="Stored files"
+        stats={[
+          { label: "Files stored", value: totals.count.toLocaleString() },
+          { label: "Active storage", value: formatBytes(totals.bytes) },
+          { label: "Shared with admin", value: totals.shared.toLocaleString() },
+        ]}
+      />
 
       <div className="space-y-4">
         {/* Cloudflare Storage Shield, compact full-width bar */}
@@ -161,7 +165,7 @@ export default async function AdminFilesPage() {
             <div className="flex items-center gap-2">
               <HardDrive size={18} className="text-primary-text" />
               <div>
-                <h2 className="text-xl font-semibold">Shared with admin</h2>
+                <h2 className="text-lg font-semibold tracking-tight">Shared with admin</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Up to 200 recent files whose owners granted administrator access.
                 </p>

@@ -321,52 +321,6 @@ export function Select({
 
 /* --------------------------------------------------------------- layout */
 
-export function PageHeader({
-  eyebrow,
-  title,
-  lead,
-  actions,
-}: {
-  eyebrow?: string;
-  title: string;
-  lead?: ReactNode;
-  actions?: ReactNode;
-}) {
-  return (
-    <header className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0 flex-1 space-y-2">
-        {eyebrow ? (
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold tracking-wider text-primary-text uppercase backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl flex items-baseline gap-2">
-          <span
-            className="font-mono text-primary-text text-xl sm:text-2xl select-none opacity-80 font-bold shrink-0"
-            aria-hidden="true"
-          >
-            &gt;
-          </span>
-          <span className="gradient-heading">{title}</span>
-          <span
-            className="terminal-cursor inline-block w-2.5 h-[1.15em] bg-primary align-middle ml-1 shrink-0"
-            aria-hidden="true"
-          />
-        </h1>
-        {lead ? (
-          <div className="max-w-2xl text-sm text-muted-foreground sm:text-base leading-relaxed">{lead}</div>
-        ) : null}
-      </div>
-      {actions ? (
-        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:shrink-0 whitespace-nowrap">
-          {actions}
-        </div>
-      ) : null}
-    </header>
-  );
-}
-
 export function Stat({
   label,
   value,

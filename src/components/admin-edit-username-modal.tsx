@@ -297,7 +297,7 @@ export function AdminEditUsernameModal({
 }: AdminEditUsernameModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md border border-border bg-card backdrop-blur-xl shadow-2xl p-6">
+      <DialogContent className="sm:max-w-md border border-border bg-popover shadow-card p-6">
         {open ? (
           <EditUsernameForm
             userId={userId}

@@ -441,7 +441,6 @@ Catppuccin Latte (light) / Mocha (dark): `syn-fg`, `syn-keyword`, `syn-string`, 
 | `Badge` | tone: neutral/primary/good/warn/bad (semantic grading meaning) |
 | `Progress` | `value`, `label`; server-rendered, zero JS |
 | `Input`, `Select`, `Field` | Consistent chrome; `inputClass` shared |
-| `PageHeader` | Eyebrow, `>` prompt, gradient title, blinking cursor |
 | `Stat` | label, value, hint, icon |
 | `EmptyState` | title, body, action |
 
