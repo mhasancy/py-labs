@@ -60,6 +60,7 @@
     "benchmark:database": "node --import tsx script/benchmark-database.ts",
     "test:a11y": "playwright test --config playwright.a11y.config.ts",
     "test:keyboard": "playwright test --config playwright.verification.config.ts --project=desktop keyboard.spec.ts",
+    "test:motion": "playwright test --config playwright.verification.config.ts reduced-motion.spec.ts",
     "test:visual": "playwright test --config playwright.visual.config.ts",
     "test:visual:update": "playwright test --config playwright.visual.config.ts --update-snapshots=all",
     "docs:validate": "redocly lint openapi.yaml",

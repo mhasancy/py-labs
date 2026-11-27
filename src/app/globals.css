@@ -1568,11 +1568,14 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
   }
 }
 
+/* One iteration too, like paused motion: an infinite loop at 0.01ms (spinners,
+ * skeleton pulses) would otherwise keep repainting at a random phase (R7). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
