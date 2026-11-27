@@ -40,13 +40,13 @@ Each page decides access itself with `currentUser`, `requireUser` or `requireAdm
 | Area | Pages | Access |
 | --- | --- | --- |
 | Course | `/`, `/courses`, `/course/[courseId]`, `/module/[id]`, `/lesson/[id]`, `/quiz/[lessonId]`, `/quizzes` | Public. Progress and verified attempts only for a signed-in learner. Only released course ids have a course page (`dynamicParams = false`); `/course` is a temporary redirect to the live course in `next.config.ts`. |
-| Lab and exams | `/lab`, `/lab/module/[moduleId]`, `/exam/module/[id]`, `/exam/final`, `/exam/placement/[courseId]` | Pages are public; guests see Lab tasks and exams behind a sign-in lock. The placement page is a 404 until the tested course is released and another course requires it. `/practice` and `/practice/[moduleId]` are permanent redirects to the Lab. |
+| Lab and exams | `/lab`, `/lab/module/[moduleId]`, `/exam/module/[id]`, `/exam/final/[courseId]`, `/exam/placement/[courseId]` | Pages are public; guests see Lab tasks and exams behind a sign-in lock. The placement page is a 404 until the tested course is released and another course requires it. `/practice` and `/practice/[moduleId]` are permanent redirects to the Lab. |
 | Tools and reference | `/playground`, `/flashcards`, `/cheatsheets`, `/cheatsheet/[id]`, `/reference`, `/reference/[category]`, `/reference/[category]/[id]`, `/docs`, `/search` | Public. |
 | Progress displays | `/leaderboard`, `/achievements`, `/xp`, `/notifications` | Public pages; the learner's own data only when signed in. |
 | Certificate lookup | `/certificate/verify`, `/certificate/verify/[id]` | Public. |
 | Account entry | `/signin`, `/signup`, `/forgot` | Public; a signed-in visitor is redirected away. |
 | Legal | `/privacy`, `/terms` | Public. |
-| Learner | `/dashboard`, `/account`, `/files`, `/notes`, `/bookmarks`, `/review`, `/certificate` | Signed in; guests are redirected to `/signin?next=<path>`. `/saved` redirects to `/bookmarks`. |
+| Learner | `/dashboard`, `/account`, `/files`, `/notes`, `/bookmarks`, `/review`, `/certificate`, `/certificate/[courseId]` | Signed in; guests are redirected to `/signin?next=<path>`. `/saved` redirects to `/bookmarks`; `/exam/final` redirects to `/quizzes`, which lists the course finals. |
 | Administration | `/admin`, `/admin/activity`, `/admin/feedback`, `/admin/files`, `/admin/learners`, `/admin/notifications`, `/admin/recovery`, `/admin/reports`, `/admin/users/[id]` | Every page calls `requireAdmin`: guests go to sign-in and other learners get a refusal card. `admin/layout.tsx` renders the sidebar only for the administrator. |
 
 The ten route handlers under `src/app/api` match the paths in `openapi.yaml`; contracts are in the [API reference](API_REFERENCE.md).

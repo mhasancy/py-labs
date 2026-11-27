@@ -87,7 +87,7 @@ beforeEach(() => {
 
 describe("placement exam page", () => {
   it.each(["python-from-scratch-v1", "python-in-depth-v1", "no-such-course"])(
-    "is a 404 for %s (legacy, required by no course, or unknown)",
+    "is a 404 for %s (removed, required by no course, or unknown)",
     async (courseId) => {
       await expect(placement(courseId)).rejects.toThrow("NOT_FOUND");
     },

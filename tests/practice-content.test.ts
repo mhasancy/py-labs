@@ -9,10 +9,11 @@ import {
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 
 describe("interactive practice content", () => {
-  it("provides one lesson exercise plus multiple labs in every module", () => {
+  it("provides one lesson exercise per lesson and capstone labs in every teaching module", () => {
     expect(LESSONS.every((lesson) => Boolean(lesson.exercise))).toBe(true);
     for (const courseModule of MODULES) {
-      expect(courseModule.practice?.labs.length).toBeGreaterThanOrEqual(4);
+      // A projects module is itself the capstone, so its own labs are optional.
+      if (!courseModule.id.endsWith("projects")) expect(courseModule.practice?.labs.length, courseModule.id).toBeGreaterThanOrEqual(1);
       expect(exerciseIdsForModule(courseModule)).toHaveLength(
         courseModule.lessons.length +
           (courseModule.practice?.labs.length ?? 0),

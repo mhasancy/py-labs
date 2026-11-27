@@ -24,15 +24,14 @@ The single course is 12 modules, 72 lessons and about 408,000 words. The median 
 | 1 | `python-foundations-v1` | Python Foundations | Beginner | none |
 | 2 | `practical-python-v1` | Practical Python | Intermediate | Foundations |
 | 3 | `python-in-depth-v1` | Python in Depth | Advanced | Practical Python |
-| legacy | `python-from-scratch-v1` | PyLabs, Python from scratch | retired | not issuable |
 
 **Decision:** course names. Ids are permanent once a certificate is issued; names can change.
 
-The legacy id stays valid for verification only. Its certificates cover the full 72-lesson course and their verification hash includes the course id, so it must never be renamed or reused. A legacy holder unlocks all three courses and keeps the legacy certificate.
+The old single course `python-from-scratch-v1` was deleted in the 2.0 restructure (owner decision 2026-11-27: hosted learner data is reset, so no old certificate or progress is kept). Its id must never be reused.
 
 ### Unlocking
 
-A course unlocks when the learner holds the previous course's certificate (or the legacy one), or passed the previous course's placement exam. The check runs on primary in every server action that serves or grades that course's Labs, quizzes and exams, not only in the page.
+A course unlocks when the learner holds the previous course's certificate, or passed the previous course's placement exam. The check runs on primary in every server action that serves or grades that course's Labs, quizzes and exams, not only in the page.
 
 Placement exam: `quiz_attempts` with `scope='final'` and `target_id='<courseId>:placement'`; no lesson gates; unlocks the next course only and never issues a certificate; bounded through the existing distributed budget (proposal: one attempt per 24 hours per course); same 80% `FINAL_PASS_RATIO`.
 
@@ -48,7 +47,7 @@ Lesson ids never change; lessons move between courses, so progress rows stay val
 
 **Python in Depth (about 15 lessons):** iterators-generators; generator-expressions; generators-yield; decorators; context-managers; itertools-tools; dunder-methods; methods-class-static; encapsulation-property; type-annotations; pattern-matching; assert-defensive; regex-advanced; encodings-binary; data-pipeline. Projects: log-analyzer, caesar-cipher, password-generator.
 
-**Hidden (kept in `content/`):** introspection, math-statistics, project-credit-card, list-algorithms after its sort section moves. **Decision:** whether project-credit-card returns as an optional extra.
+**Removed (owner 2026-11-27):** introspection, map-filter-reduce, math-statistics and project-credit-card are deleted, as are the 8 merged-away lessons; a completion under a merged-away id counts for its survivor (progress and unlocks only, no XP).
 
 **Lesson budget**, enforced by `script/validate-lessons.mjs` (`pnpm validate:lessons`, lessons listed in `content/course-plan.json`): 1,200 to 1,800 prose words in Foundations, 1,200 to 2,000 in Practical Python (owner 2026-11-26), up to 2,500 in In Depth; one concept section, 2 worked examples, 3 pitfalls, 1 relatable real-world example; no in-lesson Level 3 tier in Foundations; stated minutes within 25% of words / 150; no emoji, no em dash.
 
@@ -163,6 +162,7 @@ Companion plans: [REDESIGN_PLAN.md](REDESIGN_PLAN.md) owns sections 9 and the pa
 - [x] **P7 Quiz kinds.** Contract types, server grading, accessible UI, quiz hub filters. (Rebuilt on 2.0, 2026-11-25; tests written, not run. Sample questions of each new kind on `for-loop` and `lists`; full banks are P8 to P10.)
 - [x] **P8 Foundations content.** Lesson trims and merges, full Labs and quiz banks for about 24 lessons; validator gates the PR. (Rebuilt on 2.0, 2026-11-25: 20 lessons and 3 projects rewritten to the budget, 7 Lab tasks and 12 questions each, `pnpm validate:lessons` gate. Owner decision: content only; modules stay legacy and Foundations stays unreleased until a restructure step. Tests written, not run.)
 - [x] **P9 Practical Python content and release**, with its placement exam. (Rebuilt on 2.0, 2026-11-26: 16 lessons and 3 projects rewritten to a 1,200 to 2,000 word budget, 7 Lab tasks and 12 questions each, `datetime-parsing` merged into `datetime-dates`; placement exam page `/exam/placement/[courseId]` and a locked-course card linking to it. Owner decision: no release yet; Practical Python, like Foundations, stays unreleased until the restructure step, so the placement page is a 404 until then. Tests written, not run.)
+- [x] **Restructure and release (2026-11-27, order steps 2 to 5).** Six modules per course from the P8 to P10 notes, old course and 12 lessons deleted, merged-id aliasing and redirects, per-course final `/exam/final/[courseId]` and certificate `/certificate/[courseId]`, all three courses released.
 - [x] **P10 Python in Depth content and release.** (Rebuilt on 2.0, 2026-11-26 to 27: 15 lessons and 3 projects rewritten to a 1,200 to 2,500 word budget, 7 Lab tasks and 12 questions each; the existing `exercise` is kept in all three projects and in `data-pipeline`. Owner decision: content only, no module move and no release; Python in Depth stays unreleased with the other two courses until the restructure step. Tests written, not run.)
 - [ ] Docs per phase: `docs/CONTENT_AND_LEARNING_ENGINE.md`, `docs/DATABASE_AND_MIGRATIONS.md` (P5), `openapi.yaml` only if a REST route changes, `docs/TESTING_EVIDENCE.md` for executed results.
 

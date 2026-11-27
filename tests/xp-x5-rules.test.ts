@@ -61,7 +61,7 @@ describe("season badge tiers", () => {
 
 describe("leaderboard view", () => {
   const now = Date.UTC(2027, 5, 10); // 2027-S2
-  const courses = [{ id: "python-from-scratch-v1", name: "Legacy" }];
+  const courses = [{ id: "python-in-depth-v1", name: "Python in Depth" }];
   const view = (params: Record<string, string | string[]>, closed: string[] = []) =>
     leaderboardView(params, { now, closedSeasonIds: closed, courses });
 
@@ -70,12 +70,12 @@ describe("leaderboard view", () => {
   });
 
   it("shows a closed season's final standings, a course board and the all-time board", () => {
-    expect(view({ season: "2027-S1", course: "python-from-scratch-v1" }, ["2027-S1"])).toMatchObject({
+    expect(view({ season: "2027-S1", course: "python-in-depth-v1" }, ["2027-S1"])).toMatchObject({
       kind: "final",
-      courseId: "python-from-scratch-v1",
+      courseId: "python-in-depth-v1",
       season: parseSeasonId("2027-S1"),
     });
-    expect(view({ season: ALL_TIME, course: "python-from-scratch-v1" })).toMatchObject({ kind: "all-time", season: null, courseId: null });
+    expect(view({ season: ALL_TIME, course: "python-in-depth-v1" })).toMatchObject({ kind: "all-time", season: null, courseId: null });
   });
 
   it("falls back to the default board for anything it does not offer", () => {

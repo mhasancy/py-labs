@@ -101,8 +101,8 @@ describe("Foundations content (P8)", () => {
   it("plans about 24 lessons, and merges only into planned lessons", () => {
     expect(ids).toHaveLength(23);
     for (const survivor of Object.keys(foundations.merges)) expect(foundations.lessons).toContain(survivor);
-    // Absorbed lessons keep their files and stay in their legacy module until the restructure.
-    for (const absorbed of Object.values(foundations.merges).flat()) expect(() => read("lessons", `${absorbed}.json`)).not.toThrow();
+    // Since the 2.0 restructure an absorbed lesson is deleted; its id only aliases the survivor.
+    for (const absorbed of Object.values(foundations.merges).flat()) expect(() => read("lessons", `${absorbed}.json`)).toThrow();
   });
 
   it.each(ids)("%s meets the lesson budget", (id) => {
@@ -118,8 +118,8 @@ describe("Practical Python content (P9)", () => {
     expect(practical.projects).toHaveLength(3);
     expect(practical.merges).toEqual({ "datetime-dates": ["datetime-parsing"] });
     expect(practical.budget).toEqual({ minWords: 1200, maxWords: 2000 });
-    // The absorbed lesson keeps its file and stays in its legacy module until the restructure.
-    expect(() => read("lessons", "datetime-parsing.json")).not.toThrow();
+    // Since the 2.0 restructure the absorbed lesson is deleted; its id only aliases the survivor.
+    expect(() => read("lessons", "datetime-parsing.json")).toThrow();
   });
 
   it("shares no lesson with Foundations", () => {

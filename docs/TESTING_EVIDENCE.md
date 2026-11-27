@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-27 three-course restructure and releases on branch feat/restructure-courses
+
+Scope: local only, Windows, Node 26; targeted Vitest files only (owner rule). Browser, full-suite and coverage results come from CI on the PR.
+
+| Command | Result |
+|---|---|
+| `pnpm content` | 18 modules, 60 lessons, 720 quiz questions, 107 exercises, 420 Lab tasks, 171 reference entries, 151 cheat sheet rows; 8 aliases in `bundle.json`. |
+| `pnpm typecheck` (after `next typegen` for the moved routes), `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `pnpm test` on the 18 files that named the old course, lessons or routes (assessment-security, content-pipeline, course-unlock, critical-paths, db/queries/certificates, feedback-fixes, learning-refresh, lesson-budget, page-smoke, placement-page, seo, shell, sitemap, study-timer-removal, xp-season-badges, xp-season-close, xp-seasons, xp-x5-rules) | Before the test updates: 12 files, 40 tests failed. After: 18 files, 400 passed. |
+| `pnpm test tests/practice-content.test.ts tests/lab-engine.test.ts tests/quiz-kinds.test.ts tests/lesson-reveal.test.ts tests/link-integrity.test.ts tests/curriculum-route.test.ts tests/content-split.test.ts tests/home-page.test.tsx tests/lesson-public.test.ts tests/lesson-xp.test.ts tests/quiz-economy.test.ts tests/next-config.test.ts` | Before: 4 files failed (3 tests and 1 file import). After the fixes, the 4 failed files: 43 passed. |
+| `pnpm test tests/content-sanitizer.test.ts` | 6 passed. |
+| `pnpm docs:validate` | Valid. |
+
+Not run here (CI): the full `pnpm test`, coverage, `test:security`, `test:integration`, `verify` (includes `validate:lessons`, `validate:labs`, `validate:quiz`), build and every Playwright suite, including the rewritten e2e quiz flows.
+
 ## Addendum, 2026-11-27 red tests fixed on branch fix/red-tests
 
 Scope: local only, Windows, Node 26. The failing list comes from CI run 45934922078 (`feat/r7-06-docs`): 24 Vitest failures in 15 files and 1 e2e failure. The owner allowed targeted Vitest files only (2026-11-27); the full suite, coverage and browser suites run in CI.

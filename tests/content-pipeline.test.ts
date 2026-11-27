@@ -34,7 +34,7 @@ describe("content pipeline output", () => {
 function fixture(overrides: Record<string, unknown> = {}) {
   const dir = mkdtempSync(join(tmpdir(), "pylabs-content-"));
   const tree: Record<string, unknown> = {
-    "courses.json": { courses: [{ id: "py", name: "Python", badge: "P", prerequisite: null, released: true, legacy: true }] },
+    "courses.json": { courses: [{ id: "py", name: "Python", badge: "P", prerequisite: null, released: true }] },
     "m1.json": { module: { id: "basics", course: "py", title: "Basics", blurb: "b" }, lessons: ["intro"] },
     "lessons/intro.json": {
       id: "intro",
@@ -116,15 +116,22 @@ describe("content pipeline rules", () => {
 
   it.each([
     ["a duplicate course id", { "courses.json": { courses: [
-      { id: "py", prerequisite: null, legacy: true },
-      { id: "py", prerequisite: null, legacy: false },
+      { id: "py", prerequisite: null },
+      { id: "py", prerequisite: null },
     ] } }, "Duplicate course id"],
-    ["an unknown prerequisite", { "courses.json": { courses: [{ id: "py", prerequisite: "x", legacy: true }] } }, "Unknown prerequisite for course py"],
-    ["no legacy course", { "courses.json": { courses: [{ id: "py", prerequisite: null, legacy: false }] } }, "exactly one legacy course"],
+    ["an unknown prerequisite", { "courses.json": { courses: [{ id: "py", prerequisite: "x" }] } }, "Unknown prerequisite for course py"],
+    ["no course", { "courses.json": { courses: [] } }, "needs at least one course"],
+    ["a course serving lessons outside its plan", { "course-plan.json": { courses: { py: { lessons: ["other"], projects: [] } } } }, "Modules of py do not serve exactly"],
+    ["a merged-away lesson that is still served", { "course-plan.json": { courses: { py: { lessons: ["intro"], projects: [], merges: { intro: ["intro"] } } } } }, "Merged lesson intro must not be served"],
     ["a module in an unknown course", { "m1.json": { module: { id: "basics", course: "nope" }, lessons: ["intro"] } }, "m1.json: module.course"],
     ["an unsafe lesson id", { "m1.json": { module: { id: "basics", course: "py" }, lessons: ["../x"] } }, "Unsafe lesson id"],
     ["a lesson file whose id differs", { "m1.json": { module: { id: "basics", course: "py" }, lessons: ["other"] }, "lessons/other.json": { id: "intro" } }, "content/lessons/other.json has id intro"],
   ])("fails the build on %s", (_name, overrides, message) => {
     expect(() => buildContent(fixture(overrides))).toThrow(message);
+  });
+
+  it("emits the merged-away lesson map from the course plan", () => {
+    const { files } = buildContent(fixture({ "course-plan.json": { courses: { py: { lessons: ["intro"], projects: [], merges: { intro: ["old-intro"] } } } } }));
+    expect(JSON.parse(files.get("bundle.json")!).aliases).toEqual({ "old-intro": "intro" });
   });
 });

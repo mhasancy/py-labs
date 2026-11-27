@@ -22,7 +22,7 @@ const writer = await import("@/lib/xp/ledger");
 const users = await import("@/db/queries/users");
 afterAll(() => fixture.close());
 
-const LEGACY = "python-from-scratch-v1";
+const IN_DEPTH = "python-in-depth-v1";
 const FOUNDATIONS = "python-foundations-v1";
 const HOUR = 3_600_000;
 let nextUser = 100;
@@ -34,7 +34,7 @@ function addUser(name = "Learner"): number {
     .run(id, `c${id}@example.invalid`, `c${id}`, name, Date.UTC(2023, 0, 1));
   return id;
 }
-async function award(userId: number, amount: number, at: number, courseId: string | null = LEGACY, source: "quiz" | "lesson" = "quiz") {
+async function award(userId: number, amount: number, at: number, courseId: string | null = IN_DEPTH, source: "quiz" | "lesson" = "quiz") {
   const targetId = `t${nextKey++}`;
   return writer.awardXp({ userId, amount, at, courseId, source, targetId, key: `close:${userId}:${targetId}` });
 }
@@ -111,18 +111,18 @@ describe("closing a season", () => {
     await award(b, 50, inSeason(id, 5 * HOUR)); // same XP, reached it earlier
     await award(c, 30, inSeason(id), FOUNDATIONS);
     await award(d, 12, inSeason(id), null); // no course: overall board only
-    await award(e, 40, inSeason(id), LEGACY, "lesson");
+    await award(e, 40, inSeason(id), IN_DEPTH, "lesson");
     await award(a, 9, inSeason("2025-S2")); // another season stays out
 
     const live = await analytics.seasonLeaderboard({ seasonId: id, courseId: null });
-    const liveLegacy = await analytics.seasonLeaderboard({ seasonId: id, courseId: LEGACY });
+    const liveInDepth = await analytics.seasonLeaderboard({ seasonId: id, courseId: IN_DEPTH });
     const result = await job.closeSeason(id, due(id));
     expect(result).toEqual({ seasonId: id, status: "closed", rows: 5 + 4 });
 
     expect(archive(id)).toEqual(live.map((row) => ({ user_id: row.userId, rank: row.position, xp: row.xp })));
     expect(archive(id).map((row) => row.user_id)).toEqual([b, a, e, c, d]);
-    expect(courseArchive(id, LEGACY)).toEqual(liveLegacy.map((row) => ({ user_id: row.userId, rank: row.position, xp: row.xp })));
-    expect(courseArchive(id, LEGACY).map((row) => row.user_id)).toEqual([b, a, e]);
+    expect(courseArchive(id, IN_DEPTH)).toEqual(liveInDepth.map((row) => ({ user_id: row.userId, rank: row.position, xp: row.xp })));
+    expect(courseArchive(id, IN_DEPTH).map((row) => row.user_id)).toEqual([b, a, e]);
     expect(courseArchive(id, FOUNDATIONS)).toEqual([{ user_id: c, rank: 1, xp: 30 }]);
 
     const row = seasonRow(id)!;
@@ -303,7 +303,7 @@ describe("archive reads", () => {
     const closed = seasonRow(id);
     await users.deleteUser(second.userId);
     expect(archive(id).some((row) => row.user_id === second.userId)).toBe(false);
-    expect(courseArchive(id, LEGACY).some((row) => row.user_id === second.userId)).toBe(false);
+    expect(courseArchive(id, IN_DEPTH).some((row) => row.user_id === second.userId)).toBe(false);
     expect((await analytics.seasonArchiveBoard(board)).map((row) => row.position)).toEqual([1, 3, 4, 5]);
     expect(seasonRow(id)).toEqual(closed);
   });
@@ -323,7 +323,7 @@ describe("archive reads", () => {
     const plan = (sql: string, ...params: unknown[]) =>
       (db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...params) as Array<{ detail: string }>).map((row) => row.detail).join("\n");
     expect(plan("SELECT user_id FROM season_archive WHERE season_id = ? ORDER BY rank LIMIT 50", "2025-S1")).toMatch(/season_archive_rank/);
-    expect(plan("SELECT user_id FROM season_course_archive WHERE season_id = ? AND course_id = ? ORDER BY rank LIMIT 50", "2025-S1", LEGACY)).toMatch(/season_course_archive_rank/);
+    expect(plan("SELECT user_id FROM season_course_archive WHERE season_id = ? AND course_id = ? ORDER BY rank LIMIT 50", "2025-S1", IN_DEPTH)).toMatch(/season_course_archive_rank/);
     expect(plan("SELECT user_id FROM season_archive WHERE season_id = ? ORDER BY rank LIMIT 50", "2025-S1")).not.toMatch(/TEMP B-TREE/);
   });
 });
