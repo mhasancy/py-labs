@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-27: R7 verification harness, built from scratch
+
+- **Agent:** Claude Code (Claude Opus 5.5), stacked branches `feat/r7-01-a11y` onward, the first on `2.0` at `c975777`.
+- **Goal:** The owner asked to reimplement R7 (REDESIGN_PLAN.md section 7: a11y, visual, Lighthouse, reduced-motion, keyboard and mobile passes) from scratch on branch 2.0.
+- **Files changed:** new `tests/verification/routes.ts` (one route inventory, sign-in cookie cache, `openRoute`, page-error guard), new `tests/verification/axe-pages.spec.ts`, `tests/visual/pages.spec.ts` on the shared inventory (adds `/certificate`), `playwright.a11y.config.ts` runs the page scan too (1/6).
+- **Rationale:** The visual spec already walked every page; the passes reuse its list instead of each keeping a copy, so a new page is added once. The axe scan adds the `wcag22aa` tag (target size) because the phone project makes it meaningful. The owner rule forbids long local test runs, so this session builds the passes and leaves running them to the owner or CI.
+- **Risks:** No pass has been run, so the specs themselves may need fixes on first run, and the first runs will likely report real findings on the R4 to R6 pages. The visual cookie cache file name changed (`verification-*`), harmless because the output folder is emptied each run.
+- **Rollback:** Revert the R7 commits, newest first (each branch is one commit on the one before).
+- **Evidence:** [TESTING_EVIDENCE.md, R7 addendum](TESTING_EVIDENCE.md#addendum-2026-11-27-r7-verification-harness-from-scratch-on-branch-20).
+
 ## 2026-11-27: R6 Tier 3 pages, restyled from scratch in Run it
 
 - **Agent:** Claude Code (Claude Opus 5.5), stacked branches `feat/r6-01-legal` onward, the first on `2.0` at `f0eaa07`.
