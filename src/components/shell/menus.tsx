@@ -111,14 +111,20 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
         ))}
         {isAdmin ? <MenuLink item={ADMIN_NAV} pathname={pathname} /> : null}
         <DropdownMenuSeparator className="my-1 bg-border" />
+        {/* A menu item, not a bare button: the menu keeps Tab out of its
+            content, so only items are reachable from the keyboard (R7).
+            onSelect keeps the menu, and so this form, mounted until the
+            submit lands; the sign-out redirect then replaces the page. */}
         <form action={signOut}>
-          <button
-            type="submit"
-            data-testid="button-logout"
-            className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-danger-text transition-colors duration-(--motion-quick) ease-crisp hover:bg-danger-subtle"
-          >
-            <LogOut size={15} aria-hidden="true" /> Sign out
-          </button>
+          <DropdownMenuItem asChild variant="destructive" onSelect={(event) => event.preventDefault()}>
+            <button
+              type="submit"
+              data-testid="button-logout"
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-danger-text transition-colors duration-(--motion-quick) ease-crisp hover:bg-danger-subtle"
+            >
+              <LogOut size={15} aria-hidden="true" /> Sign out
+            </button>
+          </DropdownMenuItem>
         </form>
       </DropdownMenuContent>
     </DropdownMenu>
