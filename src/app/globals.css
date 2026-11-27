@@ -1495,8 +1495,11 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
 .cm-s-PyLabs .CodeMirror-focused .CodeMirror-selected {
   background: color-mix(in srgb, var(--syn-comment) 25%, transparent) !important;
 }
+/* A solid neutral, not a color-mix with transparent: contrast checkers
+   (axe, Lighthouse) misread the mixed colour and report the code on the
+   active line as unreadable (R7, 2026-11-27). */
 .cm-s-PyLabs .CodeMirror-activeline-background {
-  background: color-mix(in srgb, var(--syn-fg) 5%, transparent);
+  background: var(--card);
 }
 .cm-s-PyLabs .CodeMirror-matchingbracket {
   color: var(--syn-fg) !important;
@@ -1528,7 +1531,8 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
 .cm-s-PyLabs .cm-def {
   color: var(--syn-def);
 }
-/* Stored variables (pygments .nv) */
+/* Plain and stored variables (pygments .n, .nv) */
+.cm-s-PyLabs .cm-variable,
 .cm-s-PyLabs .cm-variable-2 {
   color: var(--syn-fg);
 }

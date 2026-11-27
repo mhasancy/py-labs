@@ -156,11 +156,14 @@ export function QuestionPrompt({ question, id, className = "text-lg" }: { questi
         {QUIZ_KIND_INFO[question.kind].label}
       </Badge>
       {/* Prompts are build-time authored HTML from the content bundle, as before. */}
-      <div id={id} className={`quiz-prompt ${className}`} dangerouslySetInnerHTML={{ __html: question.q }} />
+      <div id={id} className={`quiz-prompt ${className}`} dangerouslySetInnerHTML={{ __html: focusableCode(question.q) }} />
       <QuestionExtras question={question} />
     </div>
   );
 }
+
+/** A prompt's code block can scroll sideways, so keyboard users must be able to focus it (WCAG 2.1.1). */
+const focusableCode = (html: string) => html.replaceAll("<pre>", '<pre tabindex="0">');
 
 /** A kind's fixed parts beside the prompt: the fill-blank program and the output a fill-blank or order-lines program prints. */
 export function QuestionExtras({ question }: { question: PublicQuestion }) {
