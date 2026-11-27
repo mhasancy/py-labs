@@ -1,6 +1,6 @@
 # Database and migrations
 
-The v1.9 release extends the P0/P1 security implementation with the P2 operations and performance changes. Use [Database and migrations runbook](MIGRATION_RUNBOOK.md) for current configuration, complete source paths, migration steps and validation gates.
+The v2.0 release extends the P0/P1 security implementation with the P2 operations and performance changes. Use [Database and migrations runbook](MIGRATION_RUNBOOK.md) for current configuration, complete source paths, migration steps and validation gates.
 
 Developer invariants are in [AGENTS.md](../AGENTS.md). Read the [deployment checklist](DEPLOYMENT_CHECKLIST.md), [actual testing evidence](TESTING_EVIDENCE.md), [API contracts](API_CONTRACTS.md) and [security fix register](SECURITY_AUDIT_SUMMARY.md) before deploying. Older audit/test reports describe historical snapshots, not the state of this release.
 
@@ -49,5 +49,6 @@ Archives store user ids, ranks and XP only. Names come from the live profile at 
 - 0031 to 0034 are expand migrations, applied by `pnpm deploy:cf` after the deploy gates and before the Worker deploy. None is in `CONTRACT_MIGRATIONS`.
 - 0030 to 0033 have no inverse script. Leave them installed during a Worker rollback and repair forward with a new migration. Never delete or edit ledger, baseline, summary or archive rows to correct XP; the guards refuse it.
 - 0034 is index-only; `migrations/rollback/0034_season_badge_indexes.sql` drops both indexes and is safe to retain.
+- 0035 (`0035_session_device.sql`) adds nullable `device_name`, `device_type`, `device_os` and `device_browser` to `sessions` for the Active Logins & Sessions list. The values are coarse labels from `src/lib/device.ts`, never the raw User-Agent, and leave with their session row. It is an expand migration: older code ignores the columns, so leave it installed during a Worker rollback.
 - A season closed in error is recovered from a matched D1/R2 snapshot restored into new resources, then the erasure and revocation replay in [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md#data-recovery-after-rollback).
 - The pre-ledger XP tables (`user_xp_events`, `user_one_time_rewards` and the other per-source records) receive no writes and are kept. A later migration drops them only after one full season proves the ledger and the owner confirms.

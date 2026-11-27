@@ -15,7 +15,7 @@ import {
   CircleCheck,
   CircleAlert,
   AlertTriangle,
-  Lock,
+  LogIn,
 } from "lucide-react";
 import { loadCodeMirror, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
@@ -173,6 +173,8 @@ type CodeCardProps = {
   caption?: string;
   expectedOutput?: string;
   runnable?: boolean;
+  /** Drops the outer vertical margin, for cards placed inside a spaced panel rather than in prose. */
+  flush?: boolean;
 };
 
 /** Trailing spaces and a trailing newline are not a difference worth flagging. */
@@ -186,11 +188,14 @@ function normalizeOutput(text: string) {
 }
 
 export function CodeCard({
-  code,
+  code: rawCode,
   caption,
   expectedOutput,
   runnable = true,
+  flush = false,
 }: CodeCardProps) {
+  // Content often ends with a newline, which the editor shows as an empty numbered last line.
+  const code = rawCode.replace(/\s+$/, "");
   const [source, setSource] = useState(code);
   const [output, setOutput] = useState<string | null>(null);
   const [previousOutput, setPreviousOutput] = useState(false);
@@ -337,7 +342,7 @@ export function CodeCard({
   const parsedCaption = caption ? parseTierHeading(caption) : null;
 
   return (
-    <div data-python-editor className="my-6 overflow-hidden rounded-lg border border-border bg-card">
+    <div data-python-editor className={`${flush ? "" : "my-6 "}overflow-hidden rounded-lg border border-border bg-card`}>
       <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted px-3 py-2">
         <span className="min-w-0 flex-1 basis-full text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:basis-auto flex flex-wrap items-center gap-2">
           {parsedCaption?.tier ? (
@@ -440,7 +445,8 @@ export function CodeCard({
         </div>
       )}
 
-      {(output !== null || busy) && (
+      {/* Always shown for runnable code, so the card keeps its shape and the first Run does not push the page down. */}
+      {(runnable || output !== null || busy) && (
         <div className="border-t border-border" role="region" aria-label="Python execution output">
           <div className="flex items-center justify-between px-3 py-2">
             <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -450,7 +456,7 @@ export function CodeCard({
               type="button"
               size="sm"
               variant="ghost"
-              disabled={busy}
+              disabled={busy || output === null}
               onClick={() => {
                 setOutput(null);
                 setPreviousOutput(false);
@@ -474,7 +480,11 @@ export function CodeCard({
             }`}
             data-testid="text-output"
           >
-            <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
+            {output === null && !busy ? (
+              <span className="font-sans text-sm text-muted-foreground">Press Run to see what it prints.</span>
+            ) : (
+              <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
+            )}
           </pre>
           {comparable ? (
             <p
@@ -783,15 +793,13 @@ export function ExerciseCard({
         className="my-8 rounded-lg border border-border bg-card p-5 sm:p-6"
         id={`exercise-${exerciseId.replace(/[^a-z0-9_-]/gi, "-")}`}
         data-exercise-id={exerciseId}
-        data-testid="exercise-locked"
+        data-testid="exercise-signin"
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <h2 className="m-0 text-xl font-semibold">{title}</h2>
           </div>
-          <Badge tone="warn" className="gap-1 text-xs">
-            <Lock size={12} /> Sign-in required
-          </Badge>
+          <span className="text-xs text-muted-foreground">Sign-in required</span>
         </div>
 
         <div
@@ -800,16 +808,13 @@ export function ExerciseCard({
         />
 
         <div className="mt-5 rounded-xl border border-dashed border-border bg-muted p-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary-text">
-            <Lock size={22} />
-          </div>
-          <h3 className="text-base font-semibold text-foreground">Coding Practice is Locked</h3>
+          <h3 className="text-base font-semibold text-foreground">Sign in to practise</h3>
           <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground leading-relaxed">
             Sign in to access the interactive Python editor, write and run code checks against automated tests, use hints, and save your practice. Practice does not award XP.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
             <ButtonLink href={`/signin?next=${nextUrl}`} variant="primary" size="sm">
-              Sign in to practice
+              <LogIn size={14} aria-hidden="true" /> Sign in to practise
             </ButtonLink>
             <ButtonLink href={`/signup?next=${nextUrl}`} variant="outline" size="sm">
               Create free account
@@ -1125,7 +1130,7 @@ export function ExerciseCard({
         confirmText={signInReason === "hint" ? "Sign in to view hint" : "Sign in to view solution"}
         cancelText="Keep trying"
         tone="primary"
-        icon={Lock}
+        icon={LogIn}
         onConfirm={() => {
           router.push(`/signin?next=${encodeURIComponent(pathname || "/courses")}`);
         }}

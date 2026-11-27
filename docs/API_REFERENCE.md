@@ -1,4 +1,4 @@
-# API reference, v1.9
+# API reference, v2.0
 
 Audit reference: original production audit §4, §9 and §11, with learning and privacy contracts in §10. The original Markdown audit has no stable page numbers. This reference lists the implemented surface; it does not create a new third-party REST API.
 
@@ -129,7 +129,6 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})` |
 | `submitReview` | `({id,questionId,revision,curriculumRevision,...QuizResponse})`: returns `{correct,answer,question}`, the graded answer and the keyed question with its explanation |
 | `updateNote` | `(lessonId,body)` |
-| `toggleSaved` | `(kind:lesson / reference / cheatsheet,targetId)` |
 | `updateDailyGoal` | `(goal:integer1..10)` |
 | `logPlaygroundRun` | `()` |
 

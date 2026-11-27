@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { expect, type Cookie, type Page } from "@playwright/test";
-import { validateNameMeaningfulness } from "../../src/lib/xp/contracts";
 import { correctLineOrder, correctMatches, isChoiceKind, publicQuestion, type QuizQuestion } from "../../src/lib/quiz-kinds";
 
 export const ADMIN = {
@@ -119,7 +118,7 @@ export function uniqueUsername(prefix = "learner"): string {
  */
 export async function studyLesson(page: Page): Promise<void> {
   const panel = page.getByTestId("lesson-completion-panel");
-  await expect(panel).toContainText("Lesson incomplete");
+  await expect(panel).toContainText("Finished this lesson?");
   const complete = panel.getByTestId("button-complete");
   await expect(complete).toBeEnabled();
   await complete.click();
@@ -127,21 +126,14 @@ export async function studyLesson(page: Page): Promise<void> {
 }
 
 /**
- * A display name unique to this call that the sign-up name rules accept.
- *
- * Names may not contain digits, dictionary words or keyboard patterns, so a
- * username cannot be reused as a name. The surname is built from four
- * consonant-vowel syllables and checked with the application's own validator.
+ * A display name unique to this call. The surname is built from four
+ * consonant-vowel syllables so names stay readable in screenshots.
  */
 const SYLLABLES = ["ba", "de", "ki", "lo", "ma", "ne", "ri", "so", "tu", "va", "ze", "ha"];
 export function uniqueName(first = "Amara"): string {
-  for (let attempt = 0; attempt < 50; attempt++) {
-    const picks = crypto.getRandomValues(new Uint8Array(4));
-    const last = Array.from(picks, (n) => SYLLABLES[n % SYLLABLES.length]).join("");
-    const name = `${first} ${last[0].toUpperCase()}${last.slice(1)}`;
-    if (validateNameMeaningfulness(name).valid) return name;
-  }
-  throw new Error("No valid unique test name was generated.");
+  const picks = crypto.getRandomValues(new Uint8Array(4));
+  const last = Array.from(picks, (n) => SYLLABLES[n % SYLLABLES.length]).join("");
+  return `${first} ${last[0].toUpperCase()}${last.slice(1)}`;
 }
 
 /**

@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpen, FlaskConical, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, FlaskConical, LogIn } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { LessonLab } from "@/components/lab/lesson-lab";
 import Link from "next/link";
 import { ButtonLink, Progress } from "@/components/ui";
 import { Eyebrow } from "@/components/run-it";
 import { getLesson, LESSONS, loadLesson, moduleForLesson, type LessonMeta } from "@/content";
-import { courseUnlocked } from "@/db/queries/certificates";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { releasedCourse } from "@/lib/course-catalog";
-import { COURSE_LOCKED_MESSAGE } from "@/lib/courses";
 import { LAB_PATH, labModuleHref } from "@/lib/course-url";
 import { clientLabTask } from "@/lib/exercise-projection";
 import { LAB_KIND_INFO, labLessonHref } from "@/lib/lab-tasks";
@@ -51,9 +49,8 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
   const { lesson, courseModule } = found;
 
   const user = await currentUser();
-  const [progress, unlocked, body] = await Promise.all([
+  const [progress, body] = await Promise.all([
     user ? progressSnapshot(user.id) : EMPTY_PROGRESS,
-    user ? courseUnlocked(user.id, courseModule.course) : true,
     loadLesson(lesson.id),
   ]);
   const tasks = (body?.labTasks ?? []).map((task) => clientLabTask(lesson.id, task));
@@ -97,10 +94,10 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
         ) : (
           <div
             className="space-y-3 rounded-xl border border-primary-border bg-primary-subtle p-4 lg:col-span-4"
-            data-testid="lab-locked"
+            data-testid="lab-signin"
           >
             <h2 className="flex items-center gap-2 font-semibold">
-              <Lock size={16} className="text-primary-text" aria-hidden="true" /> Sign in to use this Lab
+              <LogIn size={16} className="text-primary-text" aria-hidden="true" /> Sign in to use this Lab
             </h2>
             <p className="text-sm text-foreground">
               You can read every task below. Running, checking and saving them needs a free ID.
@@ -117,19 +114,13 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
         )}
       </section>
 
-      {unlocked ? (
-        <LessonLab
-          key={lesson.id}
-          tasks={tasks}
-          signedIn={Boolean(user)}
-          initialPassed={Object.fromEntries(ids.map((id) => [id, Boolean(progress.exercises[id]?.passed)]))}
-          initialStatuses={Object.fromEntries(ids.flatMap((id) => (progress.exercises[id]?.status ? [[id, progress.exercises[id]!.status!]] : [])))}
-        />
-      ) : (
-        <p className="rounded-xl border border-warning-border bg-warning-subtle p-5 text-sm" data-testid="lab-course-locked">
-          {COURSE_LOCKED_MESSAGE}
-        </p>
-      )}
+      <LessonLab
+        key={lesson.id}
+        tasks={tasks}
+        signedIn={Boolean(user)}
+        initialPassed={Object.fromEntries(ids.map((id) => [id, Boolean(progress.exercises[id]?.passed)]))}
+        initialStatuses={Object.fromEntries(ids.flatMap((id) => (progress.exercises[id]?.status ? [[id, progress.exercises[id]!.status!]] : [])))}
+      />
 
       <nav className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2" aria-label="Lesson Lab navigation">
         <Link

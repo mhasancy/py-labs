@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Lock, Play, RotateCcw, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, LogIn, Play, RotateCcw, Trophy } from "lucide-react";
 import { beginQuiz, submitQuiz } from "@/actions/quiz-submit";
 import { withTimeout } from "@/lib/with-timeout";
 import { QuizReview, QuizXpAward } from "@/components/quiz";
@@ -21,12 +21,9 @@ type QuizRunnerProps = {
   targetId: string;
   best?: { best: number; total: number } | null;
   signedIn: boolean;
-  lessonCompleted?: boolean;
+  /** Where sign-in returns to; defaults to this quiz's own page. */
+  signInHref?: string;
   lessonUrl?: string;
-  locked?: boolean;
-  lockedReason?: string;
-  lockedActionHref?: string;
-  lockedActionLabel?: string;
 };
 
 /** Guest quizzes are local practice. Signed-in results always come from a server-issued attempt. */
@@ -38,12 +35,8 @@ export function QuizRunner({
   targetId,
   best = null,
   signedIn,
-  lessonCompleted,
+  signInHref,
   lessonUrl,
-  locked,
-  lockedReason,
-  lockedActionHref,
-  lockedActionLabel,
 }: QuizRunnerProps) {
   const [attempt, setAttempt] = useState<IssuedAssessment | null>(null);
   const [picked, setPicked] = useState<Record<string, QuizResponse>>({});
@@ -106,59 +99,23 @@ export function QuizRunner({
 
   if (!signedIn) {
     const nextPath = lessonUrl || (scope === "lesson" ? lessonHref(targetId) : scope === "module" ? `/exam/module/${targetId}` : "/quizzes");
-    const signinUrl = `/signin?next=${encodeURIComponent(nextPath)}`;
+    const signinUrl = signInHref ?? `/signin?next=${encodeURIComponent(nextPath)}`;
     const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
     return (
-      <Card className="space-y-4 rounded-2xl border-border p-6 text-center sm:p-10" data-testid="quiz-locked">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-primary-border bg-primary-subtle text-primary-text">
-          <Lock className="h-7 w-7" aria-hidden="true" />
-        </div>
-        <div className="space-y-1.5 max-w-md mx-auto">
-          <div className="flex items-center justify-center gap-2">
-            <h3 className="text-xl font-semibold text-foreground">{title}</h3>
-            <Badge tone="warn" className="gap-1 text-xs">
-              <Lock size={11} /> Locked
-            </Badge>
-          </div>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            You must be signed in to take this {mode === "exam" ? "exam" : "quiz"}. Sign in to test your understanding, track your answers, and earn XP.
+      <Card className="space-y-4 rounded-2xl border-border p-6 text-center sm:p-10" data-testid="quiz-signin">
+        <div className="mx-auto max-w-md space-y-1.5">
+          <h3 className="text-xl font-semibold text-foreground">{title}</h3>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Sign in to take this {mode === "exam" ? "exam" : "quiz"}. Your answers are graded on the server, saved to your progress and earn XP.
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
           <ButtonLink href={signinUrl} variant="primary" size="sm" className="press rounded-full">
-            Sign in to start {mode === "exam" ? "exam" : "quiz"}
+            <LogIn size={14} aria-hidden="true" /> Sign in to start {mode === "exam" ? "exam" : "quiz"}
           </ButtonLink>
           <ButtonLink href={signupUrl} variant="outline" size="sm" className="press rounded-full">
             Create free account
           </ButtonLink>
-        </div>
-      </Card>
-    );
-  }
-
-  const isLocked = locked || (scope === "lesson" && lessonCompleted === false);
-
-  if (isLocked) {
-    const defaultReason = scope === "lesson"
-      ? "This quiz is locked until the lesson is complete, this is not an error. Scroll to the lesson completion panel, press \"Mark lesson complete\" and return here."
-      : scope === "module"
-      ? "This module exam is locked. You must complete all lessons, lesson quizzes, and coding practice in this module before taking the exam."
-      : "This final exam is locked. You must complete all modules, quizzes, coding practice, and module exams before taking the final exam.";
-
-    const defaultHref = lockedActionHref ?? lessonUrl ?? (scope === "lesson" ? lessonHref(targetId) : scope === "module" ? `/module/${targetId}` : "/courses");
-    const defaultLabel = lockedActionLabel ?? (scope === "lesson" ? "Go to lesson" : scope === "module" ? "Go to module" : "Go to course");
-
-    return (
-      <Card className="space-y-3 p-6 text-center" data-testid="quiz-locked">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-warning-subtle text-warning-text">
-          <Lock className="h-6 w-6" />
-        </div>
-        <h2 className="text-xl font-semibold">{title}</h2>
-        <p className="text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed">
-          {lockedReason || defaultReason}
-        </p>
-        <div className="pt-2">
-          <ButtonLink href={defaultHref}>{defaultLabel}</ButtonLink>
         </div>
       </Card>
     );

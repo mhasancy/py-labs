@@ -87,6 +87,17 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        // Bookmarks were removed (2026-11-27); old links land on the dashboard.
+        source: "/bookmarks",
+        destination: "/dashboard",
+        permanent: false,
+      },
+      {
+        source: "/saved",
+        destination: "/dashboard",
+        permanent: false,
+      },
+      {
         // Practice became the Lab (P4).
         source: "/practice",
         destination: "/lab",

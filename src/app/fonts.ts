@@ -22,3 +22,15 @@ export const dmMono = localFont({
   // Code is never the largest paint; load it after the text font.
   preload: false,
 });
+
+/**
+ * Fira Code for the code-anatomy activity only (owner request, 2026-11-27).
+ * Fontsource 5.2.6 variable latin subset, SIL OFL 1.1 (OFL-Fira-Code.txt).
+ */
+export const firaCode = localFont({
+  src: "./fonts/fira-code-latin-wght.woff2",
+  weight: "300 700",
+  display: "swap",
+  variable: "--font-fira-code",
+  preload: false,
+});

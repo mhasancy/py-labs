@@ -7,9 +7,6 @@ import { CodeCard } from "@/components/code";
 import { CodeWindow, PageHero, SectionHead } from "@/components/run-it";
 import { getReferenceEntry, REFERENCE } from "@/content";
 import { Crumbs } from "@/components/crumbs";
-import { SaveButton } from "@/components/save-button";
-import { currentUser } from "@/lib/session";
-import { isBookmarked } from "@/db/queries/learning";
 
 export function generateStaticParams() {
   return REFERENCE.flatMap((group) =>
@@ -46,8 +43,6 @@ export default async function ReferenceEntryPage({
   const position = group.entries.findIndex((item) => item.id === entry.id);
   const prev = group.entries[position - 1];
   const next = group.entries[position + 1];
-  const user = await currentUser();
-  const isSaved = user ? await isBookmarked(user.id, "reference", entry.id) : false;
 
   return (
     <article className="mx-auto max-w-5xl space-y-10">
@@ -63,15 +58,6 @@ export default async function ReferenceEntryPage({
         eyebrow={group.label}
         title={<span className="font-mono">{entry.name}</span>}
         lede={entry.summary}
-        actions={
-          user ? (
-            <SaveButton
-              kind="reference"
-              targetId={entry.id}
-              initialSaved={isSaved}
-            />
-          ) : null
-        }
         panel={<CodeWindow file="signature" lines={[entry.signature]} label={`${entry.name} signature`} />}
       />
 

@@ -5,66 +5,19 @@ import { createQuizAttempt, finalizeQuizAttempt, AssessmentError } from "@/lib/a
 import type { AssessmentScope, AssessmentResult, IssuedAssessment } from "@/lib/assessment-contract";
 import type { ActionResult } from "@/lib/scoring";
 import { revalidatePath } from "next/cache";
-import { invalidateLeaderboardCache, progressSnapshot } from "@/db/queries/analytics";
-import { isLessonCompleted, syncAchievements } from "@/db/queries/learning";
-import { getModule, courseModules, exerciseIdsForModule, moduleForLesson } from "@/content";
-import { courseUnlocked } from "@/db/queries/certificates";
-import { COURSE_LOCKED_MESSAGE, resolveFinalTarget } from "@/lib/courses";
+import { invalidateLeaderboardCache } from "@/db/queries/analytics";
+import { syncAchievements } from "@/db/queries/learning";
+import { getModule, moduleForLesson } from "@/content";
+import { resolveFinalTarget } from "@/lib/courses";
 import { QUIZ_COMPLETED_LESSONS, passesLessonQuiz, recordLessonProgress } from "@/lib/lesson-completion";
 
 export async function beginQuiz(scope:AssessmentScope,targetId:string):Promise<ActionResult<IssuedAssessment>> {
   const user=await currentUser();
   if(!user) return {ok:false,message:"Sign in to save an assessment."};
   if(!await enforceRateLimit("learning", String(user.id))) return {ok:false,message:"Too many learning updates. Please try again later."};
-  const final = scope === "final" ? resolveFinalTarget(targetId) : undefined;
-  if (scope === "final" && !final) return { ok: false, message: "Unknown assessment." };
-  const courseId = final?.course.id ?? (scope === "module" ? getModule(targetId) : moduleForLesson(targetId))?.course;
-  // Checked on primary in the action, not only in the page. A placement exam needs its own course unlocked.
-  if (courseId && !await courseUnlocked(user.id, courseId)) return { ok: false, message: COURSE_LOCKED_MESSAGE };
-  if (scope === "lesson") {
-    // Quiz-completed lessons have no complete button, so their quiz is open.
-    if (!QUIZ_COMPLETED_LESSONS.has(targetId) && !await isLessonCompleted(user.id, targetId)) {
-      return { ok: false, message: "You must complete the lesson before attempting its quiz." };
-    }
-  } else if (scope === "module") {
-    const courseModule = getModule(targetId);
-    if (!courseModule) return { ok: false, message: "Module not found." };
-    const progress = await progressSnapshot(user.id);
-    const incompleteLessons = courseModule.lessons.filter((l) => !progress.lessons[l.id]?.completed);
-    if (incompleteLessons.length > 0) {
-      return { ok: false, message: "You must complete all lessons in this module before taking the module exam." };
-    }
-    const incompleteQuizzes = courseModule.lessons.filter((l) => !progress.quizzes["lesson:" + l.id]);
-    if (incompleteQuizzes.length > 0) {
-      return { ok: false, message: "You must complete all lesson quizzes in this module before taking the module exam." };
-    }
-    const exerciseIds = exerciseIdsForModule(courseModule);
-    const incompleteExercises = exerciseIds.filter((id) => !progress.exercises[id]?.passed);
-    if (incompleteExercises.length > 0) {
-      return { ok: false, message: "You must complete all coding practice in this module before taking the module exam." };
-    }
-  } else if (final && !final.placement) {
-    // Placement exams have no lesson gates; a course final checks only that course's modules.
-    const progress = await progressSnapshot(user.id);
-    for (const courseModule of courseModules(final.course.id)) {
-      const incompleteLessons = courseModule.lessons.filter((l) => !progress.lessons[l.id]?.completed);
-      if (incompleteLessons.length > 0) {
-        return { ok: false, message: "You must complete all lessons across all modules before taking the final exam." };
-      }
-      const incompleteQuizzes = courseModule.lessons.filter((l) => !progress.quizzes["lesson:" + l.id]);
-      if (incompleteQuizzes.length > 0) {
-        return { ok: false, message: "You must complete all lesson quizzes across all modules before taking the final exam." };
-      }
-      const exerciseIds = exerciseIdsForModule(courseModule);
-      const incompleteExercises = exerciseIds.filter((id) => !progress.exercises[id]?.passed);
-      if (incompleteExercises.length > 0) {
-        return { ok: false, message: "You must complete all coding practice exercises before taking the final exam." };
-      }
-      if (!progress.quizzes["module:" + courseModule.id]) {
-        return { ok: false, message: `You must complete the module exam for ${courseModule.title} before taking the final exam.` };
-      }
-    }
-  }
+  // Every quiz and exam is open: no course, lesson or module prerequisite.
+  if (scope === "final" && !resolveFinalTarget(targetId)) return { ok: false, message: "Unknown assessment." };
+  if (scope === "module" && !getModule(targetId)) return { ok: false, message: "Module not found." };
   try{return {ok:true,data:await createQuizAttempt(user.id,scope,targetId)};}
   catch(error){if(!(error instanceof AssessmentError)) console.error("assessment.issue.failed");return {ok:false,message:error instanceof AssessmentError?error.message:"Could not start the assessment. Please retry."};}
 }

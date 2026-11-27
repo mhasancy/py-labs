@@ -561,6 +561,22 @@ test.describe("playground", () => {
     expect(after.bodyOverflow).toBe("hidden");
   });
 
+  test("full view fills the window without the Fullscreen API", async ({ page }) => {
+    await page.goto("/playground");
+    await page.waitForFunction(() => Boolean(document.querySelector(".CodeMirror")));
+
+    await page.getByTestId("button-full-view").click();
+    await expect(page.getByTestId("button-full-view")).toContainText("Exit full view");
+    const after = await paneHeights(page);
+    expect(after.workspace).toBeGreaterThanOrEqual(after.viewport - 2);
+    expect(after.bodyOverflow).toBe("hidden");
+    expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("button-full-view")).toContainText("Full view");
+    await expect(page.getByTestId("button-full-view")).not.toContainText("Exit");
+  });
+
   test("Escape leaves fullscreen and keeps the code", async ({ page }) => {
     await page.goto("/playground");
     await page.waitForFunction(() => Boolean(document.querySelector(".CodeMirror")));

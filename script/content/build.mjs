@@ -128,6 +128,16 @@ export function buildContent(contentDir) {
     moduleFiles(contentDir).map((file) => ({ course: read(file).module.course, lessons: read(file).lessons })),
   );
   const scoredQuestions = new Set(jsonFiles("quizzes").flatMap((file) => read("quizzes", file).questions.map((question) => normalizeQuestion(question.q))));
+  // Every prompt and code fragment of every scored question, so a public guess card cannot repeat one.
+  const scoredTexts = new Set(
+    jsonFiles("quizzes").flatMap((file) =>
+      read("quizzes", file).questions.flatMap((question) =>
+        [question.q, question.code, ...(question.lines ?? []), ...(question.pairs ?? []).map((pair) => pair.code)]
+          .filter((text) => typeof text === "string")
+          .map((text) => String(text).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().toLowerCase()),
+      ),
+    ),
+  );
 
   const files = new Map();
   /** Lesson id to `{ publicLesson, secrets, revealable }` from the module pass. */
@@ -149,7 +159,7 @@ export function buildContent(contentDir) {
         practicePacks[id] || relatedReferences.lessons?.[id]
           ? { example: practicePacks[id]?.example, references: references("lessons", id) }
           : undefined;
-      const body = lessonBody(withoutLab(authored), scoredQuestions);
+      const body = lessonBody(withoutLab(authored), scoredQuestions, scoredTexts);
       bodies.set(id, body);
       const { enriched } = body;
 

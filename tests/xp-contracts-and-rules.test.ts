@@ -1,31 +1,7 @@
 import { describe, it, expect } from "vite-plus/test";
-import { isMeaningfulName } from "@/lib/xp/contracts";
 import { XP_RULES, XP_TABLE, assessmentAwards, assessmentXpRule, passesAt80 } from "@/lib/xp/rules";
 
 describe("Round 3 XP Contracts and Rules", () => {
-  describe("Meaningful Name Rules (Section A2 / Section 9)", () => {
-    it("accepts valid two-part real names", () => {
-      expect(isMeaningfulName("Mahadi Hasan")).toBe(true);
-      expect(isMeaningfulName("Grace Hopper")).toBe(true);
-      expect(isMeaningfulName("Anne-Marie O'Connor")).toBe(true);
-      expect(isMeaningfulName("Ada Lovelace")).toBe(true);
-      expect(isMeaningfulName("Alan Turing")).toBe(true);
-    });
-
-    it("rejects single names, short words, gibberish, digits and placeholders", () => {
-      expect(isMeaningfulName("")).toBe(false);
-      expect(isMeaningfulName("Mahadi")).toBe(false);
-      expect(isMeaningfulName("a b")).toBe(false);
-      expect(isMeaningfulName("User 1234")).toBe(false);
-      expect(isMeaningfulName("test user")).toBe(false);
-      expect(isMeaningfulName("admin root")).toBe(false);
-      expect(isMeaningfulName("Jane Doe")).toBe(false);
-      expect(isMeaningfulName("John Doe")).toBe(false);
-      expect(isMeaningfulName("asdf asdf")).toBe(false);
-      expect(isMeaningfulName("aaaa bbbb")).toBe(false);
-    });
-  });
-
   describe("X2 XP table (XP_SEASONS_PLAN.md section 3)", () => {
     it("uses the approved numbers", () => {
       expect(XP_RULES).toEqual({

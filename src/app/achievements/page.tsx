@@ -392,7 +392,7 @@ export default async function AchievementsPage() {
       {lockedList.length > 0 && (
         <AchievementTier
           id="achievements-ahead"
-          eyebrow="Locked"
+          eyebrow="Not earned yet"
           title="Still ahead"
           achievements={lockedList}
           render={(achievement) => <AchievementCard achievement={achievement} stats={stats} />}

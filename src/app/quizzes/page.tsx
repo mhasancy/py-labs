@@ -5,18 +5,17 @@ import {
   ClipboardCheck,
   GraduationCap,
   ListChecks,
-  Lock,
+  LogIn,
   Play,
 } from "lucide-react";
 import Link from "next/link";
 import { ButtonLink, Badge, EmptyState } from "@/components/ui";
 import { Eyebrow } from "@/components/run-it";
-import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS, exerciseIdsForModule, type LessonMeta } from "@/content";
+import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS, type LessonMeta } from "@/content";
 import { courseCatalog } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
 import { certificateHref, finalExamHref } from "@/lib/course-url";
 import { currentUser } from "@/lib/session";
-import { lessonHref } from "@/lib/lesson-url";
 import { isQuizKind, QUIZ_KIND_INFO, QUIZ_KINDS, type QuizKind } from "@/lib/quiz-kinds";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
@@ -43,25 +42,14 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
   const lessonQuizzesTaken = Object.keys(progress.quizzes).filter((key) =>
     key.startsWith("lesson:"),
   ).length;
-  // One final per released course; its gates cover only that course's modules (display only, beginQuiz re-checks).
+  // One final per released course. Every quiz and exam is open to signed-in learners.
   const finals = courseCatalog(progress)
     .filter((summary) => summary.availability === "open")
-    .map(({ course, modules }) => ({
+    .map(({ course }) => ({
       course,
       best: progress.quizzes[`final:${finalTargetId(course)}`],
-      locked: Boolean(user) && modules.some((m) =>
-        m.lessons.some((l) => !progress.lessons[l.id]?.completed) ||
-        m.lessons.some((l) => !progress.quizzes["lesson:" + l.id]) ||
-        exerciseIdsForModule(m).some((id) => !progress.exercises[id]?.passed) ||
-        !progress.quizzes["module:" + m.id]),
     }));
   const finalBest = finals.map((final) => final.best).find(Boolean);
-
-  const moduleExamLocked = (courseModule: (typeof MODULES)[number]) =>
-    Boolean(user) &&
-    (courseModule.lessons.some((lesson) => !progress.lessons[lesson.id]?.completed) ||
-      courseModule.lessons.some((lesson) => !progress.quizzes[`lesson:${lesson.id}`]) ||
-      exerciseIdsForModule(courseModule).some((id) => !progress.exercises[id]?.passed));
 
   const shown = courseCatalog(progress)
     .filter((summary) => summary.availability === "open")
@@ -110,7 +98,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
         </dl>
       </section>
 
-      {finals.map(({ course, best, locked: finalLocked }) => (
+      {finals.map(({ course, best }) => (
         <section key={course.id} aria-labelledby={`final-exam-title-${course.id}`} className="flex flex-col gap-5 rounded-2xl bg-primary p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8" data-testid={`final-exam-${course.id}`}>
           <div className="space-y-2">
             <p className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-wider">
@@ -121,7 +109,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
             </h2>
             <p className="max-w-2xl text-sm leading-relaxed">
               {FINAL_EXAM_SIZE} questions drawn from every module of {course.name}. Answers stay hidden until the end.
-              {!user ? " Sign-in required." : finalLocked ? " Prerequisites remaining." : ""}
+              {!user ? " Sign-in required." : ""}
               {best ? ` Best ${best.best}/${best.total}.` : ""}
             </p>
           </div>
@@ -134,8 +122,8 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
               data-testid="button-final-exam"
               className="press rounded-full bg-background text-foreground hover:bg-background"
             >
-              {!user || finalLocked ? <Lock size={14} aria-hidden="true" /> : null}
-              {!user ? "Sign in to take exam" : finalLocked ? "View final exam status" : "Start final exam"}
+              {!user ? <LogIn size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+              {!user ? "Sign in to take exam" : "Start final exam"}
             </ButtonLink>
           </div>
         </section>
@@ -152,7 +140,6 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
           {MODULES.map((courseModule, index) => {
             const questionCount = courseModule.lessons.reduce((sum, lesson) => sum + lesson.quizCount, 0);
             const best = progress.quizzes[`module:${courseModule.id}`];
-            const locked = moduleExamLocked(courseModule);
             return (
               <li key={courseModule.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
                 <span className="font-mono text-xs text-muted-foreground" aria-hidden="true">
@@ -169,13 +156,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
                     Best {best.best}/{best.total}
                   </Badge>
                 ) : !user ? (
-                  <Badge tone="warn" className="gap-1 text-2xs">
-                    <Lock size={11} aria-hidden="true" /> Sign-in required
-                  </Badge>
-                ) : locked ? (
-                  <Badge tone="warn" className="gap-1 text-2xs">
-                    <Lock size={11} aria-hidden="true" /> Locked
-                  </Badge>
+                  <span className="text-xs text-muted-foreground">Sign-in required</span>
                 ) : (
                   <span className="text-xs text-muted-foreground">Not attempted</span>
                 )}
@@ -185,8 +166,8 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
                   variant="outline"
                   className="press shrink-0 rounded-full"
                 >
-                  {!user || locked ? <Lock size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
-                  {!user ? "Sign in" : locked ? "Locked" : "Take exam"}
+                  {!user ? <LogIn size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
+                  {!user ? "Sign in" : "Take exam"}
                 </ButtonLink>
               </li>
             );
@@ -254,7 +235,6 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
                     <ul className="divide-y divide-border-subtle">
                       {lessons.map((lesson) => {
                         const best = progress.quizzes[`lesson:${lesson.id}`];
-                        const isLessonComplete = Boolean(progress.lessons[lesson.id]?.completed);
                         const kinds = Object.keys(lesson.quizKinds).length;
                         return (
                           <li key={lesson.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
@@ -271,13 +251,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
                                 Completed ({best.best}/{best.total})
                               </Badge>
                             ) : !user ? (
-                              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Lock size={12} aria-hidden="true" /> Sign-in required
-                              </span>
-                            ) : !isLessonComplete ? (
-                              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Lock size={12} aria-hidden="true" /> Lesson incomplete
-                              </span>
+                              <span className="text-xs text-muted-foreground">Sign-in required</span>
                             ) : null}
                             {!user ? (
                               <ButtonLink
@@ -288,16 +262,6 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
                                 title="Sign in to take this quiz"
                               >
                                 Sign in
-                              </ButtonLink>
-                            ) : !isLessonComplete ? (
-                              <ButtonLink
-                                href={lessonHref(lesson.id)}
-                                size="sm"
-                                variant="outline"
-                                className="press shrink-0 rounded-full"
-                                title="Complete the lesson to unlock"
-                              >
-                                Locked
                               </ButtonLink>
                             ) : (
                               <ButtonLink href={`/quiz/${lesson.id}`} size="sm" variant="outline" className="press shrink-0 rounded-full">

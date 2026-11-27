@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FlaskConical, Lock, Terminal } from "lucide-react";
-import { Badge, ButtonLink, EmptyState, Progress } from "@/components/ui";
+import { ArrowRight, CheckCircle2, FlaskConical, LogIn, Terminal } from "lucide-react";
+import { ButtonLink, EmptyState, Progress } from "@/components/ui";
 import { Eyebrow } from "@/components/run-it";
 import { exerciseIdsForModule, MODULES, STATS, type LessonMeta } from "@/content";
 import { courseCatalog } from "@/lib/course-catalog";
 import { LAB_PATH, labModuleHref } from "@/lib/course-url";
 import { isLabTaskKind, LAB_KIND_INFO, LAB_TASK_KINDS, labLessonHref, labTaskProgressId, type LabTaskKind } from "@/lib/lab-tasks";
-import { modulePracticeLock } from "@/lib/practice-lock";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS, type ProgressSnapshot } from "@/lib/scoring";
@@ -83,7 +82,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
         >
           <div>
             <h2 id="lab-sign-in" className="flex items-center gap-2 font-semibold">
-              <Lock size={16} className="text-primary-text" aria-hidden="true" /> Sign in to use the Lab
+              <LogIn size={16} className="text-primary-text" aria-hidden="true" /> Sign in to use the Lab
             </h2>
             <p className="mt-1 text-sm text-foreground">
               Lab tasks need a free ID, which keeps your progress on every device. Lessons, worked examples and the
@@ -145,7 +144,6 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                 {shown.map(({ courseModule, lessons }, index) => {
                   const capstone = exerciseIdsForModule(courseModule);
                   const capstonePassed = capstone.filter((id) => progress.exercises[id]?.passed).length;
-                  const locked = Boolean(user) && modulePracticeLock(courseModule, progress).locked;
                   const moduleTotal = lessons.reduce((sum, item) => sum + item.tasks.length, 0);
                   const moduleDone = lessons.reduce((sum, item) => sum + item.done, 0);
                   return (
@@ -212,15 +210,9 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                         </div>
                         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle bg-muted px-5 py-3">
                           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            {locked ? (
-                              <Badge tone="warn" className="gap-1">
-                                <Lock size={11} aria-hidden="true" /> Capstone locked
-                              </Badge>
-                            ) : (
-                              <span className="font-mono tabular-nums">
-                                {user ? `Capstone ${capstonePassed}/${capstone.length}` : `Capstone, ${capstone.length} tasks`}
-                              </span>
-                            )}
+                            <span className="font-mono tabular-nums">
+                              {user ? `Capstone ${capstonePassed}/${capstone.length}` : `Capstone, ${capstone.length} tasks`}
+                            </span>
                           </span>
                           <ButtonLink
                             href={labModuleHref(courseModule.id)}
@@ -229,7 +221,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                             className="press rounded-full"
                             data-testid={`button-lab-${courseModule.id}`}
                           >
-                            {locked ? "Finish the lessons first" : "Drills and capstone"} <ArrowRight size={15} aria-hidden="true" />
+                            Drills and capstone <ArrowRight size={15} aria-hidden="true" />
                           </ButtonLink>
                         </footer>
                       </article>

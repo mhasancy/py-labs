@@ -190,7 +190,8 @@ export default async function HomePage() {
             </ButtonLink>
           }
         />
-        <ol className="rail-draw grid gap-6 max-md:after:hidden md:grid-cols-2 xl:grid-cols-4" aria-label="Courses">
+        {/* One row from md up, one equal column per course, so the cards fill the width whatever the course count. */}
+        <ol className="rail-draw grid gap-6 max-md:after:hidden md:auto-cols-fr md:grid-flow-col" aria-label="Courses">
           {catalog.map((summary, index) => (
             <li key={summary.course.id} className="flex flex-col gap-4">
               <span
@@ -342,7 +343,7 @@ export default async function HomePage() {
             id="home-id"
             eyebrow="Free learner ID"
             title="What an ID Gets You"
-            lede="Store your files, save lesson and Lab progress, keep quiz marks, use review tools, collect XP and continue on another device. The course itself stays open without an account."
+            lede="Your progress, quiz marks and files stay with you on any device. The course itself is open without an account."
             action={
               <ButtonLink href="/signup" className="press rounded-full" data-testid="button-signup-benefits">
                 Create a free ID <ArrowRight size={16} aria-hidden="true" />

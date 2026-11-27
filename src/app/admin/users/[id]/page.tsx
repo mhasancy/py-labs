@@ -206,14 +206,6 @@ export default async function AdminLearnerPage({
               {profile.notes}
             </p>
           </div>
-          <div className="rounded-xl border border-border bg-muted p-3.5">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Bookmarks
-            </p>
-            <p className="mt-1 font-semibold tabular-nums text-foreground">
-              {profile.bookmarks}
-            </p>
-          </div>
         </div>
       </Card>
 

@@ -28,8 +28,8 @@ export const PUBLIC_ROUTES = [
 
 /** "/" again: signed in, Home shows the today layer instead of the ID pitch (R4). */
 export const LEARNER_ROUTES = [
-  "/", "/dashboard", "/account", "/achievements", "/xp", "/certificate", "/notes", "/files", "/bookmarks",
-  "/saved", "/review", "/flashcards", "/notifications",
+  "/", "/dashboard", "/account", "/achievements", "/xp", "/certificate", "/notes", "/files",
+  "/review", "/flashcards", "/notifications",
 ] as const;
 
 /** /admin/activity is left out: it is a live event feed of the current run. */

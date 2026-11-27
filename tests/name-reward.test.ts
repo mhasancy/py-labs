@@ -1,8 +1,8 @@
 /**
  * X2 (XP_SEASONS_PLAN.md): display names never move XP. The +20 meaningful
- * name reward, the -20 immediate penalty and the -5 daily penalty are gone;
- * forbidden names (dictionary words, keyboard patterns, numbers) are still
- * refused, and a single-word name is accepted without a confirmation step.
+ * name reward, the -20 immediate penalty and the -5 daily penalty are gone.
+ * There is no "real name" rule: any 4 to 30 character name saves, and a
+ * single-word name is accepted without a confirmation step.
  */
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -63,9 +63,16 @@ describe("display name changes and XP", () => {
     expect(xp()).toBe(0);
   });
 
-  it("a forbidden name is refused and changes nothing", async () => {
+  it("dictionary words, characters and handles save like any name", async () => {
+    for (const name of ["Qwerty Asdfgh", "Pikachu Tiger", "Python Coder"]) {
+      expect((await auth.updateMyProfile(undefined, form(name))).ok).toBe(true);
+      expect(storedName()).toBe(name);
+    }
+  });
+
+  it("a name outside 4 to 30 characters is refused and changes nothing", async () => {
     const before = storedName();
-    const result = await auth.updateMyProfile(undefined, form("Qwerty Asdfgh"));
+    const result = await auth.updateMyProfile(undefined, form("Al"));
     expect(result.ok).toBe(false);
     expect(storedName()).toBe(before);
   });

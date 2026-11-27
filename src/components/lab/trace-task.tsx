@@ -9,7 +9,7 @@
  */
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, CircleAlert, CircleCheck, Eye, Lightbulb, Lock, Table2 } from "lucide-react";
+import { AlertTriangle, CircleAlert, CircleCheck, Eye, Lightbulb, Table2 } from "lucide-react";
 import { checkLabTrace, revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
 import { CodeCard } from "@/components/code";
 import { ConfirmModal } from "@/components/confirm-modal";
@@ -117,9 +117,7 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
         ) : signedIn ? (
           <Badge tone="neutral">Not passed yet</Badge>
         ) : (
-          <Badge tone="warn" className="gap-1">
-            <Lock size={12} aria-hidden="true" /> Sign-in required
-          </Badge>
+          <Badge tone="neutral">Sign-in required</Badge>
         )}
       </div>
       <div className="prose-lesson text-md" dangerouslySetInnerHTML={{ __html: task.prompt }} />

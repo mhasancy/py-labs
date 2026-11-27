@@ -29,12 +29,20 @@ export function LessonSection({
 }
 
 /** Small uppercase label above a block inside a card. */
-export function BlockLabel({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "danger" | "success" | "primary" }) {
+export function BlockLabel({
+  children,
+  tone = "muted",
+}: {
+  children: ReactNode;
+  tone?: "muted" | "danger" | "success" | "primary" | "highlight" | "warning";
+}) {
   const colour = {
     muted: "text-muted-foreground",
     danger: "text-danger-text",
     success: "text-success-text",
     primary: "text-primary-text",
+    highlight: "text-highlight-text",
+    warning: "text-warning-text",
   }[tone];
   return <p className={`text-xs font-bold uppercase tracking-wider ${colour}`}>{children}</p>;
 }

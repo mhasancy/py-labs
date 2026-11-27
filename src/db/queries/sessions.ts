@@ -8,6 +8,7 @@ import { eq, sql } from "drizzle-orm";
 import { now, DAY } from "./shared";
 import { getUserById } from "./user-record";
 import { isAdminEmail } from "@/lib/roles";
+import type { DeviceInfo } from "@/lib/device";
 
 /* --------------------------------------------------------------- sessions */
 
@@ -33,14 +34,18 @@ export async function createSession(
   token: string,
   ttlDays = 3650,
   verifiedPasswordHash?: string,
+  device?: DeviceInfo,
 ): Promise<void> {
   const stamp = now();
   const user = await getUserById(userId);
   if (!user || user.active !== 1) throw new Error("Account is unavailable");
   const duration = isAdminEmail(user.email) ? Math.min(ttlDays * DAY, ADMIN_SESSION_MS) : ttlDays * DAY;
-  const created = await rawRun(`INSERT INTO sessions (token, user_id, created_at, expires_at, last_seen_at)
-    SELECT ?, id, ?, ?, ? FROM users WHERE id = ? AND active = 1
-    AND (? IS NULL OR password_hash = ?)`, sessionTokenHash(token), stamp, stamp + duration, stamp, userId, verifiedPasswordHash ?? null, verifiedPasswordHash ?? null);
+  // Device labels are display only (see lib/device.ts); the raw User-Agent is never stored.
+  const created = await rawRun(`INSERT INTO sessions (token, user_id, created_at, expires_at, last_seen_at, device_name, device_type, device_os, device_browser)
+    SELECT ?, id, ?, ?, ?, ?, ?, ?, ? FROM users WHERE id = ? AND active = 1
+    AND (? IS NULL OR password_hash = ?)`, sessionTokenHash(token), stamp, stamp + duration, stamp,
+    device?.name ?? null, device?.type ?? null, device?.os ?? null, device?.browser ?? null,
+    userId, verifiedPasswordHash ?? null, verifiedPasswordHash ?? null);
   if (created !== 1) throw new Error("Credentials changed during sign-in");
 }
 
@@ -72,6 +77,11 @@ export type UserSessionInfo = {
   createdAt: number;
   lastSeenAt: number;
   expiresAt: number;
+  /** Null for a session created before migration 0035. */
+  deviceName: string | null;
+  deviceType: string | null;
+  deviceOs: string | null;
+  deviceBrowser: string | null;
 };
 
 export async function getActiveSessionsForUser(
@@ -88,8 +98,12 @@ export async function getActiveSessionsForUser(
     created_at: number;
     last_seen_at: number;
     expires_at: number;
+    device_name: string | null;
+    device_type: string | null;
+    device_os: string | null;
+    device_browser: string | null;
   }>(
-    "SELECT token, created_at, last_seen_at, expires_at FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY last_seen_at DESC",
+    "SELECT token, created_at, last_seen_at, expires_at, device_name, device_type, device_os, device_browser FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY last_seen_at DESC",
     userId,
     now(),
   );
@@ -100,6 +114,10 @@ export async function getActiveSessionsForUser(
     createdAt: r.created_at,
     lastSeenAt: r.last_seen_at,
     expiresAt: r.expires_at,
+    deviceName: r.device_name,
+    deviceType: r.device_type,
+    deviceOs: r.device_os,
+    deviceBrowser: r.device_browser,
   }));
 }
 

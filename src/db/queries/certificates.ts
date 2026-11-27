@@ -3,7 +3,7 @@ import { rawGet, rawRun } from "@/db/client";
 import { aliasesOf, courseModules, getCourse } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { sha256 } from "@/lib/assessment";
-import { finalTargetId, placementTargetId } from "@/lib/courses";
+import { finalTargetId } from "@/lib/courses";
 export type CertificateRecord = {id:string;user_id:number;course_id:string;qualifying_attempt_id:number;issued_at:number;recipient_name:string;verification_hash:string;revoked:number};
 function canonical(record:Omit<CertificateRecord,"verification_hash"|"revoked">):string {
   return JSON.stringify([1,record.id,record.user_id,record.course_id,record.qualifying_attempt_id,record.issued_at,record.recipient_name]);
@@ -36,21 +36,6 @@ export async function issueCertificate(userId:number,courseId:string):Promise<Ce
     ON CONFLICT(user_id,course_id) DO NOTHING`,record.id,userId,courseId,candidate.id,record.issued_at,record.recipient_name,hash,
     userId,candidate.name,candidate.id,userId,target,FINAL_PASS_RATIO,JSON.stringify(required),userId);
   return certificateForUser(userId,courseId);
-}
-/**
- * Primary-only course unlock decision. A course with a prerequisite opens when
- * the learner holds an unrevoked certificate for that prerequisite, or has a
- * verified passing placement exam for the prerequisite.
- */
-export async function courseUnlocked(userId:number,courseId:string):Promise<boolean> {
-  const course=getCourse(courseId);
-  if(!course?.released) return false;
-  if(course.prerequisite===null) return true;
-  const prerequisite=getCourse(course.prerequisite)!;
-  const row=await rawGet<{ok:number}>(`SELECT 1 AS ok WHERE EXISTS(SELECT 1 FROM certificate_issuance WHERE user_id=? AND revoked=0 AND course_id=?)
-    OR EXISTS(SELECT 1 FROM quiz_attempts WHERE user_id=? AND verified=1 AND scope='final' AND target_id=? AND total>0 AND score*1.0/total>=?)`,
-    userId,prerequisite.id,userId,placementTargetId(prerequisite),FINAL_PASS_RATIO);
-  return row?.ok===1;
 }
 export type CertificateVerification = {valid:false} | {valid:boolean;courseName:string;recipientName:string;issuedAt:number;revoked:boolean};
 /** Verification accepts every known course id, released or not. */

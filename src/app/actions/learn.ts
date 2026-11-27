@@ -15,15 +15,13 @@ import { AssessmentError, recordPractice, finalizeReview } from "@/lib/assessmen
 import { submitQuiz as submitIssuedQuiz } from "@/actions/quiz-submit";
 import type { AssessmentResult, ReviewResult } from "@/lib/assessment-contract";
 import { answerText } from "@/lib/quiz-kinds";
-import { getReferenceEntry, getCheatSheet } from "@/content";
 import {
   progressSchema,
 } from "@/lib/scoring";
 import type { ActionResult, ProgressSnapshot } from "@/lib/scoring";
-import { logActivity, syncAchievements, saveNote, toggleBookmark, lessonsAndQuizzesComplete } from "@/db/queries/learning";
+import { logActivity, syncAchievements, saveNote } from "@/db/queries/learning";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { setDailyGoal } from "@/db/queries/users";
-import type { BookmarkKind } from "@/db/queries/learning";
 import { currentUser } from "@/lib/session";
 import {
   findQuestion,
@@ -35,11 +33,8 @@ import {
   recordExerciseHintReveal,
   recordExerciseSolutionReveal,
 } from "@/lib/xp/service";
-import { findExercise, isLabTask, labModule, moduleForExercise, practicePassed, revealedAnswer } from "@/lib/exercise-projection";
+import { findExercise, isLabTask, practicePassed, revealedAnswer } from "@/lib/exercise-projection";
 import { parseLabTaskId, TRACE_LIMITS, traceMistakes } from "@/lib/lab-tasks";
-import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
-import { COURSE_LOCKED_MESSAGE } from "@/lib/courses";
-import { courseUnlocked } from "@/db/queries/certificates";
 
 const GUEST = "Sign in to save this to your progress.";
 
@@ -81,18 +76,6 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
       solutionViewed?: boolean;
       prediction?: string;
     };
-    // A module lab stays locked until that module's lessons and lesson quizzes
-    // are done; the pages only hide it, so the rule is enforced here too.
-    const lockedBy = typeof raw.lessonId === "string" ? labModule(raw.lessonId) : undefined;
-    // The owning course must be unlocked on primary before any Lab is served or graded.
-    // A Lab task (`lab:<lessonId>:<taskId>`) is gated by its lesson's course.
-    const courseId = (lockedBy ?? (typeof raw.lessonId === "string" ? moduleForExercise(raw.lessonId) : undefined))?.course;
-    if (courseId && !await courseUnlocked(me.id, courseId)) {
-      return { ok: false, message: COURSE_LOCKED_MESSAGE };
-    }
-    if (lockedBy && !await lessonsAndQuizzesComplete(me.id, lockedBy.lessons.map((lesson) => lesson.id))) {
-      return { ok: false, message: LAB_LOCKED_MESSAGE };
-    }
     // recordPractice validates the payload shape and exercise id first. Practice
     // never earns XP (browser output proves nothing), so this only stores the
     // self-reported status; hint/solution reveals recorded by the server apply.
@@ -193,8 +176,6 @@ export async function checkLabTrace(input: unknown): Promise<ActionResult<{ pass
   const ids = parsed.success ? parseLabTaskId(parsed.data.taskId) : undefined;
   const task = parsed.success && ids ? await findExercise(parsed.data.taskId) : undefined;
   if (!parsed.success || !ids || !isLabTask(task) || !task.trace) return { ok: false, message: "Unknown trace task." };
-  const courseId = moduleForLesson(ids.lessonId)?.course;
-  if (courseId && !await courseUnlocked(me.id, courseId)) return { ok: false, message: COURSE_LOCKED_MESSAGE };
 
   const wrong = traceMistakes(task.trace.rows, parsed.data.cells);
   const practice = await recordExerciseAttempt(me.id, {
@@ -265,23 +246,6 @@ export async function updateNote(
   await syncAchievements(me.id);
   revalidatePath("/notes");
   return { ok: true };
-}
-
-export async function toggleSaved(
-  kind: BookmarkKind,
-  targetId: string,
-): Promise<ActionResult<{ saved: boolean }>> {
-  const me = await currentUser();
-  if (!me) return { ok: false, message: GUEST };
-  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
-
-  const parsed = z.object({ kind: z.enum(["lesson", "reference", "cheatsheet"]), targetId: z.string().min(1).max(100) }).safeParse({kind, targetId});
-  if (!parsed.success || !(kind === "lesson" ? getLesson(targetId) : kind === "reference" ? getReferenceEntry(targetId) : getCheatSheet(targetId))) return { ok: false, message: "Unknown saved item." };
-  const saved = await toggleBookmark(me.id, kind, targetId);
-  revalidatePath("/bookmarks");
-  revalidatePath("/saved");
-  revalidatePath("/dashboard");
-  return { ok: true, data: { saved } };
 }
 
 export async function updateDailyGoal(goal: number): Promise<ActionResult> {

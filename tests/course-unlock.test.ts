@@ -7,7 +7,7 @@ import { applyLocalMigrations } from "../script/migrations";
 import { COURSES, LESSON_ALIASES, courseModules, getCourse } from "../src/content";
 import type { QuizQuestion } from "../src/content";
 import { selectionFor } from "./helpers/quiz";
-import { COURSE_LOCKED_MESSAGE, resolveFinalTarget } from "../src/lib/courses";
+import { resolveFinalTarget } from "../src/lib/courses";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
@@ -91,36 +91,6 @@ describe("course registry", () => {
   });
 });
 
-describe("courseUnlocked on primary", () => {
-  it("opens prerequisite-free courses and refuses unreleased or unknown ones", async () => {
-    expect(await certificates.courseUnlocked(1, FOUNDATIONS)).toBe(true);
-    expect(await certificates.courseUnlocked(1, PRACTICAL)).toBe(false);
-    expect(await certificates.courseUnlocked(1, IN_DEPTH)).toBe(false);
-    expect(await certificates.courseUnlocked(1, "invented-course")).toBe(false);
-  });
-  it("unlocks through the prerequisite certificate, never a revoked or unrelated one", async () => {
-    grantCertificate(2, FOUNDATIONS);
-    expect(await certificates.courseUnlocked(2, PRACTICAL)).toBe(true);
-    expect(await certificates.courseUnlocked(2, IN_DEPTH)).toBe(false);
-    grantCertificate(3, "python-from-scratch-v1");
-    expect(await certificates.courseUnlocked(3, PRACTICAL)).toBe(false);
-    grantCertificate(4, FOUNDATIONS, 1);
-    expect(await certificates.courseUnlocked(4, PRACTICAL)).toBe(false);
-    grantCertificate(5, PRACTICAL);
-    expect(await certificates.courseUnlocked(5, PRACTICAL)).toBe(false);
-  });
-  it("unlocks through a verified passing placement only", async () => {
-    db.prepare(`INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,created_at) VALUES(6,'final',?,30,30,0,?)`).run(`${FOUNDATIONS}:placement`, Date.now());
-    expect(await certificates.courseUnlocked(6, PRACTICAL)).toBe(false);
-    const fail = await takeFinal(7, `${FOUNDATIONS}:placement`, 0);
-    expect(fail.result.score).toBe(0);
-    expect(await certificates.courseUnlocked(7, PRACTICAL)).toBe(false);
-    const pass = await takeFinal(8, `${FOUNDATIONS}:placement`, 100);
-    expect(pass.result.score).toBe(pass.result.total);
-    expect(await certificates.courseUnlocked(8, PRACTICAL)).toBe(true);
-  });
-});
-
 describe("placement exam", () => {
   it("draws only from its course and allows one issue per 24 hours per learner", async () => {
     const lessonIds = new Set(courseModules(FOUNDATIONS).flatMap((m) => m.lessons.map((l) => l.id)));
@@ -146,7 +116,6 @@ describe("per-course certificates", () => {
     expect(record?.course_id).toBe(FOUNDATIONS);
     expect(await certificates.issueCertificate(11, PRACTICAL)).toBeUndefined();
     expect(await certificates.verifyCertificate(record!.id)).toMatchObject({ valid: true, courseName: "Python Foundations" });
-    expect(await certificates.courseUnlocked(11, PRACTICAL)).toBe(true);
   });
   it("refuses unknown and removed courses", async () => {
     expect(await certificates.issueCertificate(11, "python-from-scratch-v1")).toBeUndefined();
@@ -161,7 +130,7 @@ describe("per-course certificates", () => {
   });
 });
 
-describe("merged lessons count for their survivor (progress and unlocks only)", () => {
+describe("merged lessons count for their survivor (progress only)", () => {
   it("maps every merged-away id to a served Foundations or Practical lesson", () => {
     expect(LESSON_ALIASES).toMatchObject({ "syntax-comments": "first-program", "datetime-parsing": "datetime-dates" });
     expect(Object.keys(LESSON_ALIASES)).toHaveLength(8);
@@ -173,39 +142,38 @@ describe("merged lessons count for their survivor (progress and unlocks only)", 
     complete(15, "syntax-comments", "basics");
     expect((await certificates.issueCertificate(15, FOUNDATIONS))?.course_id).toBe(FOUNDATIONS);
   });
-  it("opens the survivor's quiz and pays no lesson XP for the alias", async () => {
-    const learning = await import("../src/db/queries/learning");
+  it("counts the survivor's completion and pays no lesson XP for the alias", async () => {
     complete(16, "operator-precedence", "flow");
-    expect(await learning.isLessonCompleted(16, "operators")).toBe(true);
-    expect(await learning.isLessonCompleted(16, "if-else")).toBe(false);
     const analytics = await import("../src/db/queries/analytics");
-    expect((await analytics.progressSnapshot(16)).lessons.operators?.completed).toBe(true);
+    const snapshot = await analytics.progressSnapshot(16);
+    expect(snapshot.lessons.operators?.completed).toBe(true);
+    expect(snapshot.lessons["if-else"]?.completed).toBeFalsy();
     expect(db.prepare("SELECT COUNT(*) AS n FROM xp_ledger WHERE user_id=16").get()).toEqual({ n: 0 });
   });
 });
 
-describe("server actions enforce the course lock (bypass attempts)", () => {
-  it("rejects quizzes, exams and finals in a locked course", async () => {
+describe("every course and assessment is open (no progression locks)", () => {
+  it("starts quizzes, exams and finals in any released course without progress", async () => {
     signedIn = { id: 13 };
     const lesson = practicalModule.lessons[0];
-    expect(await quizzes.beginQuiz("lesson", lesson.id)).toEqual({ ok: false, message: COURSE_LOCKED_MESSAGE });
-    expect(await quizzes.beginQuiz("module", practicalModule.id)).toEqual({ ok: false, message: COURSE_LOCKED_MESSAGE });
-    expect(await quizzes.beginQuiz("final", PRACTICAL)).toEqual({ ok: false, message: COURSE_LOCKED_MESSAGE });
-    expect(await quizzes.beginQuiz("final", `${PRACTICAL}:placement`)).toEqual({ ok: false, message: COURSE_LOCKED_MESSAGE });
-    expect(await quizzes.beginQuiz("final", IN_DEPTH)).toEqual({ ok: false, message: COURSE_LOCKED_MESSAGE });
+    expect((await quizzes.beginQuiz("lesson", lesson.id)).ok).toBe(true);
+    expect((await quizzes.beginQuiz("module", practicalModule.id)).ok).toBe(true);
+    expect((await quizzes.beginQuiz("final", PRACTICAL)).ok).toBe(true);
+    expect((await quizzes.beginQuiz("final", `${PRACTICAL}:placement`)).ok).toBe(true);
+    expect((await quizzes.beginQuiz("final", IN_DEPTH)).ok).toBe(true);
     expect(await quizzes.beginQuiz("final", `${IN_DEPTH}:placement`)).toEqual({ ok: false, message: "Unknown assessment." });
     expect(await quizzes.beginQuiz("final", "all")).toEqual({ ok: false, message: "Unknown assessment." });
   });
-  it("rejects Lab saves in a locked course", async () => {
+  it("never refuses a Lab save because of course progress", async () => {
     signedIn = { id: 13 };
-    const lesson = practicalModule.lessons.find((l) => l.id)!;
-    expect(await learn.submitExercise({ lessonId: lesson.id, code: "print(1)", reportedOutput: "1" })).toEqual({ ok: false, message: COURSE_LOCKED_MESSAGE });
+    const lesson = practicalModule.lessons[0];
+    const saved = await learn.submitExercise({ lessonId: lesson.id, code: "print(1)", reportedOutput: "1" });
+    expect(saved.ok ? "" : saved.message).not.toMatch(/locked|unlock|finish this module/i);
   });
-  it("gates a course final on that course's modules only and leaves placement ungated", async () => {
+  it("opens a course final and its module exams with nothing completed", async () => {
     signedIn = { id: 14 };
-    const final = await quizzes.beginQuiz("final", FOUNDATIONS);
-    expect(final.ok).toBe(false);
-    expect(final.message).toMatch(/complete all lessons/);
+    expect((await quizzes.beginQuiz("final", FOUNDATIONS)).ok).toBe(true);
+    expect((await quizzes.beginQuiz("module", foundationsModule.id)).ok).toBe(true);
     expect((await quizzes.beginQuiz("final", `${FOUNDATIONS}:placement`)).ok).toBe(true);
   });
 });

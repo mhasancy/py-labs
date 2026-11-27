@@ -32,6 +32,297 @@
     ],
     "why_this_matters": "Real programs react: a game ends when lives reach zero, a shop charges delivery only below a certain spend, a thermostat turns on the heating when it is cold. Every one of those is an if statement. Branching is also where many subtle bugs live, because the order of conditions decides which branch wins.",
     "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Teach your program to decide",
+        "intro": "So far every line ran. Now some lines run only when a condition is `True`.",
+        "cards": [
+          {
+            "icon": "lightbulb",
+            "title": "if",
+            "body": "`if lives == 0:` runs the indented lines under it only when the condition is `True`."
+          },
+          {
+            "icon": "repeat",
+            "title": "else",
+            "body": "`else:` catches every other case, so exactly one of the two paths runs."
+          },
+          {
+            "icon": "star",
+            "title": "elif",
+            "body": "`elif` adds more choices. Python checks them top to bottom and runs only the first `True` one."
+          },
+          {
+            "icon": "book",
+            "title": "Shape",
+            "body": "The colon ends the question. Four spaces at the start of a line put it inside the block."
+          }
+        ],
+        "more": {
+          "title": "Decisions everywhere",
+          "intro": "Every app makes thousands of small yes-or-no choices a second.",
+          "cards": [
+            {
+              "icon": "gamepad",
+              "title": "Games",
+              "body": "If lives reach 0, show Game Over. Else, keep playing."
+            },
+            {
+              "icon": "zap",
+              "title": "Phones",
+              "body": "If the battery drops below 20 percent, show the low battery warning."
+            },
+            {
+              "icon": "globe",
+              "title": "Thermostats",
+              "body": "If the room is colder than the setting, switch the heating on."
+            },
+            {
+              "icon": "music",
+              "title": "Video sites",
+              "body": "If you are old enough, show the video. Elif a parent says yes, show it. Else, hide it."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-if",
+        "nav": "Inside an if",
+        "title": "One question, one colon",
+        "intro": "The first line of every decision has the same shape. Tap each part to see its job.",
+        "code": "if lives == 0:",
+        "parts": [
+          {
+            "text": "if ",
+            "kind": "keyword",
+            "label": "keyword",
+            "note": "`if` starts a decision. Python is about to ask a True-or-False question."
+          },
+          {
+            "text": "lives ",
+            "kind": "name",
+            "label": "value",
+            "note": "Python looks up the current value of `lives`."
+          },
+          {
+            "text": "== ",
+            "kind": "operator",
+            "label": "compare",
+            "note": "Two equals signs ask \"is it equal?\". One equals sign would try to store a value and is an error here."
+          },
+          {
+            "text": "0",
+            "kind": "number"
+          },
+          {
+            "text": ":",
+            "kind": "punctuation",
+            "label": "colon",
+            "note": "The colon ends the question. The indented lines below it are what runs when the answer is `True`."
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Make decisions",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Hot or not",
+            "icon": "lightbulb",
+            "about": "Two paths, and exactly one of them runs.",
+            "code": "temperature = 24\nif temperature > 25:\n    print(\"Shorts weather\")\nelse:\n    print(\"Bring a jumper\")\nprint(\"Have a nice day\")",
+            "task": "Change the temperature so the other path runs. Which line runs either way?"
+          },
+          {
+            "label": "Grade ladder",
+            "icon": "star",
+            "about": "`elif` checks the rungs one by one, highest first.",
+            "code": "marks = 72\nif marks >= 80:\n    print(\"Gold\")\nelif marks >= 60:\n    print(\"Silver\")\nelif marks >= 40:\n    print(\"Bronze\")\nelse:\n    print(\"Keep practising\")",
+            "task": "Try 80, 79, 40 and 39. Then add a Platinum rung for 95 and above."
+          },
+          {
+            "label": "And, or",
+            "icon": "zap",
+            "about": "Combine two questions into one decision.",
+            "code": "is_weekend = True\nis_sunny = False\nif is_weekend and is_sunny:\n    print(\"Park day\")\nelif is_weekend or is_sunny:\n    print(\"Maybe a walk\")\nelse:\n    print(\"School day\")",
+            "task": "Find the settings that print each of the three messages."
+          },
+          {
+            "label": "Empty or not",
+            "icon": "brain",
+            "about": "Any value can be a condition. Empty text and 0 count as `False`.",
+            "code": "nickname = \"\"\nif nickname:\n    print(\"Hi\", nickname)\nelse:\n    print(\"Hi, stranger\")",
+            "task": "Give yourself a nickname and run it again."
+          },
+          {
+            "label": "One-line choice",
+            "icon": "repeat",
+            "about": "A short choice fits on one line: value if condition else other value.",
+            "code": "age = 15\nticket = \"child\" if age < 16 else \"adult\"\nprint(ticket)",
+            "task": "Change the line so 65 and over get a \"senior\" ticket. You will need a full if, elif and else."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "Python cannot tell which line belongs to the `if`. Run it and read the message.",
+            "code": "stars = 3\nif stars > 2:\nprint(\"Great job\")",
+            "task": "Press Run, read the last line of the red message, then fix the line under the `if`.",
+            "tip": "The line after a colon needs four spaces in front of it. That is how Python knows it belongs to the `if`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch Python skip lines",
+        "intro": "Press Step to run one line at a time. Watch which lines Python jumps over.",
+        "code": "battery = 15\nif battery < 10:\n    print(\"Plug in now\")\nelif battery < 20:\n    print(\"Low battery\")\nelse:\n    print(\"Battery fine\")\nprint(\"Done\")",
+        "steps": [
+          {
+            "line": 1,
+            "note": "The battery is at 15 percent.",
+            "vars": {
+              "battery": "15"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Is 15 less than 10? No, so Python skips line 3 and moves to the `elif`.",
+            "vars": {
+              "battery": "15"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Is 15 less than 20? Yes.",
+            "vars": {
+              "battery": "15"
+            }
+          },
+          {
+            "line": 5,
+            "note": "This branch runs. Now the whole chain is finished, so the `else` is skipped.",
+            "output": "Low battery",
+            "vars": {
+              "battery": "15"
+            }
+          },
+          {
+            "line": 8,
+            "note": "This line is not indented, so it runs whichever branch was chosen. Then the program ends.",
+            "output": "Done",
+            "vars": {
+              "battery": "15"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Two separate ifs: what prints?",
+            "code": "x = 7\nif x > 5:\n    print(\"big\")\nif x > 3:\n    print(\"medium\")",
+            "options": [
+              "big",
+              "medium",
+              "big, then medium"
+            ],
+            "answer": 2,
+            "explain": "These are two separate `if` statements, not a chain, so Python checks both and both are `True`."
+          },
+          {
+            "q": "What does this print?",
+            "code": "if 0:\n    print(\"yes\")\nelse:\n    print(\"no\")",
+            "options": [
+              "yes",
+              "no",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "The number 0 counts as `False`, so the `else` path runs."
+          },
+          {
+            "q": "What does this print?",
+            "code": "n = 5\nprint(\"even\" if n % 2 == 0 else \"odd\")",
+            "options": [
+              "even",
+              "odd"
+            ],
+            "answer": 1,
+            "explain": "5 % 2 is 1, not 0, so the condition is `False` and the value after `else` is used."
+          },
+          {
+            "q": "An if inside an if: what prints?",
+            "code": "a = 3\nif a > 1:\n    if a > 5:\n        print(\"A\")\n    else:\n        print(\"B\")",
+            "options": [
+              "A",
+              "B",
+              "Nothing"
+            ],
+            "answer": 1,
+            "explain": "The outer question is `True`, so Python goes inside. There, 3 is not more than 5, so the inner `else` runs."
+          },
+          {
+            "q": "Is the text \"False\" false?",
+            "code": "if \"False\":\n    print(\"ran\")",
+            "options": [
+              "It prints ran",
+              "Nothing prints"
+            ],
+            "answer": 0,
+            "explain": "Any text that is not empty counts as `True`, even the word False."
+          },
+          {
+            "q": "Which part runs when no condition is True?",
+            "options": [
+              "The if",
+              "The first elif",
+              "The else"
+            ],
+            "answer": 2,
+            "explain": "`else` has no question of its own. It catches everything the conditions above it did not."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common decision misconceptions",
+        "intro": "Each card is something beginners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Indenting is only to make code look neat.",
+            "truth": "In Python the spaces decide which lines are inside the `if`. Move a line left and it runs every time."
+          },
+          {
+            "myth": "You can write `else if` like in other languages.",
+            "truth": "Python spells it `elif`, one word. `else if` on one line is a syntax error."
+          },
+          {
+            "myth": "A condition must be a comparison.",
+            "truth": "Any value works. Empty text, 0 and empty lists count as `False`; most other values count as `True`."
+          },
+          {
+            "myth": "Nesting ifs is always clearer.",
+            "truth": "Often `and` says the same thing in one line: `if age >= 12 and has_ticket:`."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Making decisions\n\nSo far every line of every program has run. An **if statement** runs a block of code only when a condition is true.\n\n```python\ntemperature = 31\nif temperature > 30:\n    print(\"Hot day\")\n    print(\"Drink water\")\nprint(\"Have a nice day\")\n```\n\nThe line starting with `if` ends with a **colon**. The lines below it that are indented by four spaces form its **block**. When the condition is `True`, the block runs; when it is `False`, Python skips the whole block and carries on with the first line that is not indented. Here all three messages print. With a temperature of 20, only `Have a nice day` would.\n\n### else: the other way\n\n`else` gives a block to run when the condition is false. Exactly one of the two blocks runs, never both and never neither.\n\n```python\nnumber = 7\nif number % 2 == 0:\n    print(\"even\")\nelse:\n    print(\"odd\")\n```\n\n`else` has no condition of its own and is lined up with its `if`.\n\n### elif: more than two choices\n\n`elif`, short for \"else if\", adds more conditions. Python checks them **from top to bottom** and runs the block of the **first** condition that is true. Every later branch is skipped, even if its condition would also be true. The final `else` catches everything that matched nothing.\n\n```python\nscore = 82\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"F\"\nprint(grade)\n```\n\nWith 82, the first test fails, the second passes, `grade` becomes `\"B\"`, and the remaining tests are never looked at. Because Python stops at the first match, **order matters**. If `score >= 70` came first, a score of 95 would get a C. A good rule is to put the most specific or the highest threshold first.\n\nUse one if-elif-else chain when the options are mutually exclusive, like grades. Use separate `if` statements when several things can be true at once, for example printing a warning for low battery and another for no signal.\n\n### Conditions\n\nAny expression can be a condition. The comparisons and logical operators from the operators lesson are the usual building blocks.\n\n```python\nage = 15\nhas_permission = True\nif age >= 13 and has_permission:\n    print(\"You can join the club\")\nif age < 5 or age > 65:\n    print(\"Free entry\")\nif not has_permission:\n    print(\"Ask a parent first\")\n```\n\n### Truthy and falsy\n\nA condition does not have to be a bool. Python treats some values as false: `False`, `0`, `0.0`, the empty string `\"\"`, `None`, and empty collections such as `[]`. These are called **falsy**. Every other value is **truthy**. This makes some checks very short.\n\n```python\nnickname = \"\"\nif nickname:\n    print(f\"Hi {nickname}\")\nelse:\n    print(\"Hi there\")\n```\n\nThis prints `Hi there`, because the empty string is falsy. Writing `if nickname:` reads as \"if there is a nickname\" and is the usual style.\n\n### Nested ifs\n\nA block can contain another if statement. This is called **nesting**, and the inner block is indented one more level.\n\n```python\nmember = True\nage = 16\nif member:\n    if age < 18:\n        print(\"Junior member\")\n    else:\n        print(\"Adult member\")\nelse:\n    print(\"Please sign up\")\n```\n\nNesting is useful when the second question only makes sense after the first one. But deep nesting is hard to read. Two levels are fine; at three or more, look for a way to combine conditions with `and`, or to put the simplest case first.\n\n### A one-line choice\n\nWhen you only need to pick one of two values, a **conditional expression** fits on one line: `value_if_true if condition else value_if_false`.\n\n```python\nstock = 0\nlabel = \"In stock\" if stock > 0 else \"Sold out\"\nprint(label)\n```\n\nIt is perfect for a short choice like this. For anything with more than two outcomes, or with several statements in each branch, a normal if statement is clearer.\n\n### Testing the edges\n\nMost branching bugs hide at the boundaries. If a rule says \"under 20\", ask what happens at exactly 20, just below it and just above it. Decide whether each boundary belongs to the branch above or below, then pick `<` or `<=` on purpose. A good habit is to try a program with one value from each branch and one value sitting exactly on each boundary. For the grade chain above, that means trying 95, 90, 85, 80, 75, 70 and 10. It takes a minute and catches the mistakes that otherwise surface only when a real user hits them. The Labs for this lesson include a fix task where the order of the conditions is the bug.\n\n### Python is strict about the shape\n\nEvery `if`, `elif` and `else` line ends with a colon, and every block is indented consistently. A block cannot be empty; if you need a placeholder while you are still writing, use the keyword `pass`, which does nothing. Python 3.10 also added a `match` statement for choosing between many fixed values. It is covered in a later course; if-elif-else handles everything you need for now.",
     "syntax_reference": "if condition:\n    ...                  # runs when condition is truthy\nelif other_condition:\n    ...                  # first true branch wins\nelse:\n    ...                  # nothing above matched\nx = \"yes\" if ok else \"no\"   # conditional expression\n# falsy: False, 0, 0.0, \"\", None, []\n",
     "worked_examples": [

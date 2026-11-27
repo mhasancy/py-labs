@@ -1,5 +1,29 @@
 [
   {
+    "version": "v2.0.0",
+    "date": 1795824000000,
+    "releaseDate": "Nov 28, 2026",
+    "type": "major",
+    "title": "Three courses, the Lab and XP seasons",
+    "summary": "PyLabs now has three courses, each with its own final exam and certificate, a Lab for hands-on coding, hands-on activities in every Python Foundations lesson, and XP seasons with season and all-time leaderboards.",
+    "features": [
+      "Three courses: Python Foundations, Practical Python and Python in Depth, each with its own certificate",
+      "The Lab: coding tasks for every module, open from the start",
+      "Every course, Lab, quiz and exam is open: no progression locks",
+      "Hands-on lesson activities: guess cards, code tours, misconceptions, playground presets and more",
+      "XP seasons with season and all-time leaderboards, season badges and levels"
+    ],
+    "improvements": [
+      "Lesson quizzes live on their own page, with spaced review for the questions you miss",
+      "XP comes only from verified learning, and a retake pays only the improvement over your best",
+      "A refreshed, consistent design with better contrast and keyboard focus"
+    ],
+    "fixes": [
+      "Lessons completed by their quiz now show how to complete them",
+      "Lab practice saves no longer hold up running code"
+    ]
+  },
+  {
     "version": "v1.9.0",
     "date": 1789344000000,
     "releaseDate": "Sep 14, 2026",
@@ -263,7 +287,7 @@
       "Dedicated 'Shared With You' Drive table separating personal uploads from files shared with you, complete with owner attribution, direct downloads, and playground loading",
       "Practice Exercise Solution Warning Modal: protects learners by warning of 0 XP forfeiture before revealing official solutions",
       "Dedicated In-App Notification Detail Dialog Modal in the header bell, allowing full message inspection without leaving active learning pages",
-      "Standardized 5\u201312 Character Username Policy: strict alphanumeric handles enforced across registration, file sharing, and account management",
+      "Standardized 5–12 Character Username Policy: strict alphanumeric handles enforced across registration, file sharing, and account management",
       "Redesigned User Profile dropdown menu with avatar, stats, streak counter, quick links, and theme toggle",
       "Sleek Radix-based navigation dropdown menus for Quizzes and Resources with rich previews and smooth transitions",
       "Interactive Feedback modal supporting user issue reports and optional screenshot attachments",

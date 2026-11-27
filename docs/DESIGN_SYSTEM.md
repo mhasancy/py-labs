@@ -90,7 +90,7 @@ A callout is always `border border-X-border bg-X-subtle` with `text-X-text` for 
 
 - **Radius:** `--radius` is `0.75rem`. `rounded-sm/md/lg/xl` derive from it; `.card` uses `--radius-card` (same value).
 - **Shadow:** `shadow-card` (`--shadow-card`) is the only card elevation; it is tuned separately for each theme.
-- **Fonts:** `font-sans` is Outfit and `font-mono` is DM Mono (code, the terminal and stat values), both self-hosted through `next/font/local` from `src/app/fonts/` (SIL OFL 1.1, licences beside the files), with system fallbacks.
+- **Fonts:** `font-sans` is Outfit and `font-mono` is DM Mono (code, the terminal and stat values), both self-hosted through `next/font/local` from `src/app/fonts/` (SIL OFL 1.1, licences beside the files), with system fallbacks. `font-code` is Fira Code, used only by the code-anatomy activity ("Your first line of Python"); everything else keeps `font-mono`.
 - **Headings:** `h1–h4` get `-0.02em` tracking and balanced wrapping. Page headings come from the Run it `PageHero` (`h1`) and `SectionHead`; the kit `PageHeader` (`>` prompt, gradient title, blinking cursor) was retired in R6.
 - **Type scale:** Tailwind's `text-xs` (12px) … `text-4xl`, plus four app sizes defined in `@theme` in `globals.css`. Do not write `text-[11px]`: pixel sizes ignore the learner's font-size setting.
 
@@ -149,7 +149,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `page-enter` | Page change rise (`src/app/template.tsx`) |
 | `flashcard-surface`, `flashcard-perspective`, `flashcard-face-in` | Flashcard flip |
 | `code-window` (+ `code-line`, `data-mark="bug"\|"focus"`) | Run it code window: numbered, highlighted lines (`src/components/run-it`) |
-| `lesson-jump`, `reading-progress` | The lesson section bar's offset under the site header (moves up while the header hides, CSS `:has`) and its scroll-linked reading line |
+| `lesson-jump` | The lesson section bar's offset under the site header (moves up while the header hides, CSS `:has`) |
 | `digit-roll` | One character rolls to the next (the Home Fix it demo) |
 | `scroll-rise`, `scroll-light`, `iris-open`, `rail-draw`, `tile-settle` | Scroll-driven moments (Home): rise in, words light up, the lime band opens, the course rail draws (`data-axis="y"` for the vertical one on `/courses`), lesson tiles settle. Only with `animation-timeline` support and unpaused motion; otherwise the end state |
 | `page-center` | Vertically centered sparse pages (sign-in, errors) |

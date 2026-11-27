@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Clock3, Layers, Lock } from "lucide-react";
+import { ArrowRight, BookOpen, Clock3, Layers } from "lucide-react";
 import { Badge, ButtonLink, Progress } from "@/components/ui";
 import { SpotlightCard } from "@/components/motion";
 import { formatStudyTime, type CourseSummary } from "@/lib/course-catalog";
@@ -50,9 +50,7 @@ export function CourseCard({
         ) : null}
         <Badge tone={open ? "primary" : "neutral"}>{course.badge}</Badge>
         {open ? null : (
-          <Badge tone="neutral" className="gap-1">
-            <Lock size={11} aria-hidden="true" /> Coming soon
-          </Badge>
+          <Badge tone="neutral">Coming soon</Badge>
         )}
       </div>
 
@@ -61,7 +59,7 @@ export function CourseCard({
           {course.name}
         </Heading>
         <p className="text-sm text-muted-foreground">
-          {prerequisite ? `Needs ${prerequisite.name} first.` : "No prerequisite."}
+          {prerequisite ? `Builds on ${prerequisite.name}.` : "No prerequisite."}
         </p>
       </div>
 
@@ -93,9 +91,7 @@ export function CourseCard({
         </>
       ) : (
         <p className="text-sm leading-relaxed text-muted-foreground">
-          {prerequisite
-            ? `Opens when it is released. It then unlocks with the ${prerequisite.name} certificate or by passing that course's placement exam.`
-            : "Opens to everyone when it is released."}
+          Opens to everyone when it is released.
         </p>
       )}
 

@@ -7,6 +7,7 @@
  */
 import { splitLesson } from "../lesson-public.mjs";
 import { deepDiveSections, markdownHtml, stripCodeFences } from "./html.mjs";
+import { checkedActivities } from "./activities.mjs";
 
 /** Whitespace- and case-insensitive question text, to match booster copies of scored questions. */
 export const normalizeQuestion = (text) => String(text).replace(/\s+/g, " ").trim().toLowerCase();
@@ -22,10 +23,12 @@ const BOOSTER_KINDS = ["additional_quiz_questions", "interactive_quiz", "quiz_qu
  * @param authoredLesson the raw lesson JSON
  * @param scoredQuestions normalized text of every scored lesson-quiz question;
  *   booster copies of these are dropped so a reveal cannot leak a scored key
+ * @param scoredTexts normalized prompts and code of every scored question; a
+ *   public guess-card activity may not repeat one
  * @returns `{ enriched, secrets, revealable }`, where `revealable` is the set of
  *   secret paths the renderer references
  */
-export function lessonBody(authoredLesson, scoredQuestions) {
+export function lessonBody(authoredLesson, scoredQuestions, scoredTexts = new Set()) {
   const { publicLesson, secrets } = splitLesson(authoredLesson);
   // Content may sit under `enriched_content` or at the lesson root.
   const source = publicLesson.enriched_content || publicLesson;
@@ -72,6 +75,11 @@ export function lessonBody(authoredLesson, scoredQuestions) {
 
   const enriched = {
     concept_html: markdownHtml(field("concept_explanation", "")),
+    // Optional hands-on activities: absent stays absent, so lessons without them build unchanged.
+    ...(() => {
+      const activities = checkedActivities(field("activities", null), authoredLesson.id, scoredTexts);
+      return activities ? { activities } : {};
+    })(),
     syntax_reference: stripCodeFences(field("syntax_reference", "")),
     worked_examples: field("worked_examples", []).map((example) => ({
       title: example.title || "Worked Example",

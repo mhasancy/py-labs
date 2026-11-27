@@ -68,7 +68,7 @@ test("selected quiz colors persist through navigation and review shows authorita
 
 test("a guest is asked to sign in before a lesson quiz and sees no questions", async ({ page }) => {
   await page.goto(quizPath);
-  const locked = page.getByTestId("quiz-locked");
+  const locked = page.getByTestId("quiz-signin");
   await expect(locked).toBeVisible();
   await expect(locked.getByRole("link", { name: "Sign in to start quiz" })).toHaveAttribute("href", /^\/signin\?next=/);
   // Questions and the answer key are only issued to a signed-in attempt.

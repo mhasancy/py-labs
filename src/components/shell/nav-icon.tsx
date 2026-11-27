@@ -1,7 +1,6 @@
 import {
   Award,
   BookMarked,
-  Bookmark,
   BookOpen,
   Compass,
   FileText,
@@ -38,7 +37,6 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   account: UserRound,
   files: HardDrive,
   achievements: Medal,
-  bookmarks: Bookmark,
   docs: Compass,
   admin: Shield,
 };
