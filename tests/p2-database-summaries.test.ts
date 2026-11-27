@@ -4,6 +4,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../script/migrations";
+import { LESSON_XP, payLessonXp } from "./helpers/xp";
 
 vi.mock("server-only", () => ({}));
 const directory = mkdtempSync(join(tmpdir(), "pylabs-p2-summary-"));
@@ -35,9 +36,10 @@ function practice(userId: number, complete: number) {
 describe("P2 transactional learning summaries", () => {
   it("uses canonical XP and idempotent practice counters without trusting old quiz scores", async () => {
     lesson(1, "what-is-python", stamp);
+    payLessonXp(sqlite, 1, "what-is-python", { at: stamp });
     practice(1, 0); const completed = practice(1, 1); practice(1, 1);
     sqlite.prepare("INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,created_at) VALUES(1,'final','old-forgery',999,1,?)").run(stamp);
-    expect(await jobs.incrementUserTotals(1)).toEqual({ totalXp: 10, completedLessons: 1, completedExercises: 1, completedQuizzes: 0 });
+    expect(await jobs.incrementUserTotals(1)).toEqual({ totalXp: LESSON_XP, completedLessons: 1, completedExercises: 1, completedQuizzes: 0 });
     expect(await queries.getPracticeProgress(1)).toEqual([{ lessonId: "what-is-python", passed: 1, attempts: 3 }]);
     sqlite.prepare("DELETE FROM exercise_attempts WHERE id=?").run(completed.lastInsertRowid);
     expect(await queries.getPracticeProgress(1)).toEqual([{ lessonId: "what-is-python", passed: 1, attempts: 2 }]);
@@ -69,7 +71,7 @@ describe("P2 transactional learning summaries", () => {
   });
   it("protects publication with a lease and atomically suppresses hidden cached learners", async () => {
     expect((await jobs.rebuildLeaderboardCache()).status).toBe("complete");
-    expect((await queries.getLeaderboardSnapshot(Number.NaN))[0]).toMatchObject({ userId: 1, username: "Summary", totalXp: 10 });
+    expect((await queries.getLeaderboardSnapshot(Number.NaN))[0]).toMatchObject({ userId: 1, username: "Summary", totalXp: LESSON_XP });
     sqlite.prepare("UPDATE users SET name='Renamed' WHERE id=1").run();
     expect((await queries.getLeaderboardSnapshot())[0].username).toBe("Renamed");
     sqlite.prepare("UPDATE summary_job_leases SET holder='other',expires_at=? WHERE name='leaderboard'").run(Date.now() + 120_000);

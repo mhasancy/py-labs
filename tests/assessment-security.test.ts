@@ -166,7 +166,8 @@ describe("X2 assessment XP through the ledger",()=>{
  });
  it("an expired attempt pays nothing and records nothing",async()=>{
   const issued=await assessment.createQuizAttempt(20,"lesson",first.id);
-  db.prepare("UPDATE issued_assessment_attempts SET expires_at=? WHERE id=?").run(Date.now()-1,issued.attemptId);
+  // expires_at must stay after created_at (CHECK), so backdate both.
+  db.prepare("UPDATE issued_assessment_attempts SET created_at=?,expires_at=? WHERE id=?").run(Date.now()-60_000,Date.now()-1,issued.attemptId);
   await expect(assessment.finalizeQuizAttempt(20,{attemptId:issued.attemptId,selections:selections(issued.attemptId)})).rejects.toThrow("expired");
   expect(xpOf(20)).toBe(0);
   expect(db.prepare("SELECT COUNT(*) AS n FROM xp_ledger WHERE user_id=20").get()).toEqual({n:0});

@@ -144,7 +144,8 @@ describe("ledger rules", () => {
     insertLedger(id, { amount: 3, at: Date.UTC(2027, 0, 1, 23, 59) });
     insertLedger(id, { amount: 4, at: Date.UTC(2027, 0, 2, 0, 1) });
     expect(xp(id)).toBe(7);
-    expect(db.prepare("SELECT day, xp FROM user_daily_activity WHERE user_id = ? ORDER BY day").all(id))
+    // The sign-up day has its own zero-XP activity row; only award days are checked.
+    expect(db.prepare("SELECT day, xp FROM user_daily_activity WHERE user_id = ? AND xp > 0 ORDER BY day").all(id))
       .toEqual([{ day: "2027-01-01", xp: 3 }, { day: "2027-01-02", xp: 4 }]);
   });
 

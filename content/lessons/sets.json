@@ -169,8 +169,8 @@
       "solution": "seen = set()\nfor colour in [\"red\", \"blue\", \"red\", \"green\", \"blue\"]:\n    if colour not in seen:\n        print(colour)\n        seen.add(colour)\nprint(len(seen), \"colours\")\n",
       "expectedOutput": "red\nblue\ngreen\n3 colours",
       "hints": [
-        "{} is an empty dictionary.",
-        "An empty set is written set()."
+        "Curly braces on their own build the other collection type.",
+        "Start from the set constructor with no arguments."
       ],
       "tests": "assert isinstance(seen, set), \"seen should be a set.\"\n"
     },

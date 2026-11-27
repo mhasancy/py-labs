@@ -40,7 +40,8 @@ describe("WAL-safe validated database migration and full backup",()=>{
     expect(target.prepare("SELECT COUNT(*) n FROM notification_dismissals").get()).toEqual({n:1});
     expect(target.prepare("SELECT included FROM leaderboard_overrides").get()).toEqual({included:0});
     expect(target.prepare("SELECT passed,practice_completed FROM exercise_attempts").get()).toEqual({passed:0,practice_completed:1});
-    expect(target.prepare("SELECT xp FROM user_learning_stats").get()).toEqual({xp:10});
+    // Since 0031 only the ledger writer pays XP; imported progress rows pay nothing.
+    expect(target.prepare("SELECT xp FROM user_learning_stats").get()).toEqual({xp:0});
     expect(target.prepare("SELECT baseline_verified FROM storage_policy_state").get()).toEqual({baseline_verified:0});
     expect(target.prepare("SELECT quarantined FROM files").get()).toEqual({quarantined:1});
     expect(target.pragma("foreign_key_check")).toEqual([]);

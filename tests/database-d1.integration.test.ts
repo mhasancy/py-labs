@@ -33,7 +33,9 @@ function applicationBinding(observe?: (sql:string,result:D1Result)=>void):import
     async all(){const result=(await batch([{sql:this.sql,params:this.params}]))[0];observe?.(this.sql,result);return result;},
     async run(){return await this.all();}};
   },
-  async batch(statements:NativeStatement[]){return await batch(statements.map(({sql,params})=>({sql,params})));},
+  // Quiz finalization commits its attempt and ledger rows in one batch, so
+  // observe batched statements too, not only single ones.
+  async batch(statements:NativeStatement[]){const results=await batch(statements.map(({sql,params})=>({sql,params})));statements.forEach((statement,index)=>observe?.(statement.sql,results[index]));return results;},
  };
  // Only transport is bridged; every application SQL statement executes in workerd D1.
  return binding as unknown as import("@/db/client").D1Binding;
@@ -168,7 +170,8 @@ describe("native D1 integration",()=>{
   expect(plan.some(row=>row.detail.includes("xp_ledger_user_target"))).toBe(true);
   expect(plan.some(row=>/xp_award_baseline USING PRIMARY KEY/.test(row.detail))).toBe(true);
   expect(plan.some(row=>/SCAN xp_ledger\b/.test(row.detail))).toBe(false);
-  expect(plan.some(row=>row.detail.includes("SCAN"))).toBe(false);
+  // The FROM-less outer SELECT is SQLite's one-row "SCAN CONSTANT ROW"; no table is scanned.
+  expect(plan.some(row=>row.detail.includes("SCAN")&&!row.detail.includes("CONSTANT ROW")),JSON.stringify(plan)).toBe(false);
  },30000);
 
 });

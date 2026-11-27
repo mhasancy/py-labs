@@ -23,6 +23,26 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-27: 2.0 order of work, steps 1 to 9
+
+- **Agent:** Claude Code (Claude Opus 5.5), branches `fix/red-tests` onward, the first on `2.0` at `d122f99`.
+- **Goal:** Owner's order of work: fix the failing tests, restructure into three courses (old course and the 12 lessons outside the plan deleted), release the three courses, clean up leftovers, browser checks in CI, staging deploy, merge 2.0 into main.
+- **Files changed:** step 1: `tests/helpers/xp.ts` (new fixture helper that pays lesson XP through the ledger), 14 test files, `content/lessons/sets.json` (a Lab hint that repeated pitfall prose word for word); `docs/BRANCH_2_0_TASKS.md` task list; this entry.
+- **Rationale:** Most red tests seeded XP by inserting `lesson_progress`, which pays nothing since 0031; fixtures now write the ledger row the app writes. Others asserted UI copy or sample content that R4 and P8 to P10 replaced.
+- **Risks:** Only the touched Vitest files ran locally; the full suite and coverage gate run in CI.
+- **Rollback:** revert the step's commit.
+- **Evidence:** TESTING_EVIDENCE.md, "Addendum, 2026-11-27 red tests fixed on branch fix/red-tests".
+
+## 2026-11-27: Completion audit of the 2.0 order
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `2.0` at `d122f99`, uncommitted.
+- **Goal:** The owner asked whether any of the 22 steps of the 2.0 order is missing or incomplete, and for a plan to finish them.
+- **Files changed:** `docs/BRANCH_2_0_TASKS.md` (new "Completion audit" section with the gap list and plan A to I); this entry.
+- **Rationale:** The audit is read-only; the plan goes in the branch task list so later sessions pick it up from one place.
+- **Risks:** The gaps were found by reading files and counting content, not by running suites; a red test may hide further gaps.
+- **Rollback:** `git checkout -- docs/BRANCH_2_0_TASKS.md docs/AGENT_LOG.md`.
+- **Evidence:** No commands with results to record; nothing added to TESTING_EVIDENCE.md.
+
 ## 2026-11-27: R7 verification harness, built from scratch
 
 - **Agent:** Claude Code (Claude Opus 5.5), stacked branches `feat/r7-01-a11y` onward, the first on `2.0` at `c975777`.
