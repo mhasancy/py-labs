@@ -9,6 +9,9 @@ Scope: local only, Windows, Node 26. Cheap checks per page group only (typecheck
 | `feat/r6-01-legal` | `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm docs:validate` | No errors; exit 0; valid. |
 | `feat/r6-01-legal` | `pnpm vitest run tests/legal-pages.test.tsx tests/theme-tokens.test.ts tests/site-pages.test.ts` | 3 files, 17 passed (new `tests/legal-pages.test.tsx`: hero, contents links resolve to section headings, kit header gone, X6 retention cards kept). |
 | `feat/r6-01-legal` | Em dash and `Sparkles` scan of the touched files | None. |
+| `feat/r6-02-docs` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r6-02-docs` | `pnpm vitest run tests/docs-page.test.tsx tests/structured-data.test.ts tests/skeletons.test.ts tests/theme-tokens.test.ts tests/quiz-economy.test.ts` | 5 files, 21 passed (new `tests/docs-page.test.tsx`: hero, labelled search, twelve numbered sections linked from the contents, FAQ toggles closed with `aria-expanded`). |
+| `feat/r6-02-docs` | Em dash and `Sparkles` scan of the touched files | None. |
 
 Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, builds, `pnpm test:a11y`, e2e, `pnpm test:visual:update`. No page was looked at in a browser.
 

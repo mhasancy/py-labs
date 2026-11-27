@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   BookOpen,
   Camera,
   CheckCircle2,
@@ -26,7 +27,9 @@ import {
   Type,
   Zap,
 } from "lucide-react";
-import { Badge, Button, ButtonLink, Card } from "@/components/ui";
+import { Badge, Button, ButtonLink, Card, inputClass } from "@/components/ui";
+import { PageHero, SectionHead, Window } from "@/components/run-it";
+import { cn } from "@/lib/utils";
 import { FAQ_ITEMS } from "@/lib/faq";
 
 type DocSection = {
@@ -51,7 +54,7 @@ export function DocsClient() {
     () => [
       {
         id: "getting-started",
-        title: "1. Getting Started & Account Creation",
+        title: "Getting Started & Account Creation",
         icon: Rocket,
         badge: "Basics",
         description:
@@ -106,7 +109,7 @@ export function DocsClient() {
       },
       {
         id: "curriculum-lessons",
-        title: "2. Curriculum & Interactive Lessons",
+        title: "Curriculum & Interactive Lessons",
         icon: BookOpen,
         badge: "Course",
         description:
@@ -153,7 +156,7 @@ export function DocsClient() {
       },
       {
         id: "playground",
-        title: "3. In-Browser Python Playground & Cloud Save",
+        title: "In-Browser Python Playground & Cloud Save",
         icon: Play,
         badge: "Playground",
         description:
@@ -226,7 +229,7 @@ export function DocsClient() {
       },
       {
         id: "quizzes-exams-certificates",
-        title: "4. Quizzes, Exams & Verifiable Certificates",
+        title: "Quizzes, Exams & Verifiable Certificates",
         icon: GraduationCap,
         badge: "Credentials",
         description:
@@ -239,7 +242,7 @@ export function DocsClient() {
 
             <div className="grid gap-4 md:grid-cols-2">
               {/* Card 1: 29 Lesson Quizzes */}
-              <div className="rounded-2xl border border-border bg-gradient-to-b from-card to-muted p-5 space-y-4 shadow-xs">
+              <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xs">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2.5">
                     <div className="flex size-9 items-center justify-center rounded-xl bg-success-subtle text-success-text">
@@ -292,7 +295,7 @@ export function DocsClient() {
               </div>
 
               {/* Card 2: Comprehensive Final Exam */}
-              <div className="rounded-2xl border border-border bg-gradient-to-b from-card to-muted p-5 space-y-4 shadow-xs">
+              <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xs">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2.5">
                     <div className="flex size-9 items-center justify-center rounded-xl bg-primary-subtle text-primary-text">
@@ -358,7 +361,7 @@ export function DocsClient() {
       },
       {
         id: "drive-storage",
-        title: "5. PyLabs Cloud Drive & File Sharing",
+        title: "PyLabs Cloud Drive & File Sharing",
         icon: HardDrive,
         badge: "Storage",
         description:
@@ -427,7 +430,7 @@ export function DocsClient() {
       },
       {
         id: "practice-flashcards",
-        title: "6. Practice Exercises, Worked Examples & Flashcards",
+        title: "Practice Exercises, Worked Examples & Flashcards",
         icon: Layers,
         badge: "Practice",
         description:
@@ -440,7 +443,7 @@ export function DocsClient() {
 
             <div className="space-y-4">
               {/* Box 1: 53 Coding Challenges */}
-              <div className="rounded-2xl border border-border bg-gradient-to-b from-card to-muted p-5 space-y-4 shadow-xs">
+              <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2.5">
                     <div className="flex size-9 items-center justify-center rounded-xl bg-primary-subtle text-primary-text">
@@ -464,7 +467,7 @@ export function DocsClient() {
               {/* 2-Column Row for Worked Examples & Active Recall Cards */}
               <div className="grid gap-4 md:grid-cols-2">
                 {/* Box 2: Worked Examples */}
-                <div className="rounded-2xl border border-border bg-gradient-to-b from-card to-muted p-5 space-y-3.5 shadow-xs">
+                <div className="rounded-2xl border border-border bg-card p-5 space-y-3.5 shadow-xs">
                   <div className="flex items-center justify-between border-b border-border-subtle pb-3">
                     <div className="flex items-center gap-2.5">
                       <div className="flex size-9 items-center justify-center rounded-xl bg-success-subtle text-success-text">
@@ -494,7 +497,7 @@ export function DocsClient() {
                 </div>
 
                 {/* Box 3: Active Recall Cards */}
-                <div className="rounded-2xl border border-border bg-gradient-to-b from-card to-muted p-5 space-y-3.5 shadow-xs">
+                <div className="rounded-2xl border border-border bg-card p-5 space-y-3.5 shadow-xs">
                   <div className="flex items-center justify-between border-b border-border-subtle pb-3">
                     <div className="flex items-center gap-2.5">
                       <div className="flex size-9 items-center justify-center rounded-xl bg-warning-subtle text-warning-text">
@@ -529,7 +532,7 @@ export function DocsClient() {
       },
       {
         id: "xp-leaderboard",
-        title: "7. XP Scoring, Streaks & Public Leaderboard",
+        title: "XP Scoring, Streaks & Public Leaderboard",
         icon: Trophy,
         badge: "Gamification",
         description:
@@ -642,7 +645,7 @@ export function DocsClient() {
       },
       {
         id: "security-recovery",
-        title: "8. Account Security & Recovery Methods",
+        title: "Account Security & Recovery Methods",
         icon: ShieldCheck,
         badge: "Security",
         description:
@@ -715,7 +718,7 @@ export function DocsClient() {
       },
       {
         id: "shortcuts-tips",
-        title: "9. Pro Tips & Keyboard Shortcuts",
+        title: "Pro Tips & Keyboard Shortcuts",
         icon: Keyboard,
         badge: "Shortcuts",
         description:
@@ -754,7 +757,7 @@ export function DocsClient() {
       },
       {
         id: "accessibility-font-size",
-        title: "10. Text Size & Accessibility Zoom",
+        title: "Text Size & Accessibility Zoom",
         icon: Type,
         badge: "Accessibility",
         description:
@@ -806,7 +809,7 @@ export function DocsClient() {
       },
       {
         id: "feedback-support",
-        title: "11. Feedback, Bug Reporting & Support",
+        title: "Feedback, Bug Reporting & Support",
         icon: MessageSquare,
         badge: "Support",
         description:
@@ -856,7 +859,7 @@ export function DocsClient() {
       },
       {
         id: "faq",
-        title: "12. Frequently Asked Questions (FAQ)",
+        title: "Frequently Asked Questions (FAQ)",
         icon: HelpCircle,
         badge: "FAQ",
         description: "Answers to the most common questions about PyLabs and Python learning.",
@@ -867,23 +870,27 @@ export function DocsClient() {
               return (
                 <div
                   key={index}
-                  className="rounded-xl border border-border bg-card overflow-hidden transition-colors"
+                  className="overflow-hidden rounded-xl border border-border bg-card"
                 >
                   <button
                     type="button"
                     onClick={() => toggleFaq(`faq-${index}`)}
-                    className="flex w-full items-center justify-between p-4 text-left font-semibold text-sm text-foreground hover:bg-muted transition-colors"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-${index}-answer`}
+                    className="flex w-full items-center justify-between gap-3 p-4 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                   >
                     <span>{faq.q}</span>
                     <ChevronDown
                       size={16}
-                      className={`shrink-0 text-muted-foreground transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
+                      aria-hidden="true"
+                      className={cn("shrink-0 text-muted-foreground transition-transform", isOpen ? "rotate-180" : null)}
                     />
                   </button>
                   {isOpen ? (
-                    <div className="border-t border-border-subtle p-4 pt-3 text-xs leading-relaxed text-muted-foreground bg-muted">
+                    <div
+                      id={`faq-${index}-answer`}
+                      className="border-t border-border-subtle bg-muted p-4 pt-3 text-sm leading-relaxed text-muted-foreground"
+                    >
                       {faq.a}
                     </div>
                   ) : null}
@@ -908,103 +915,104 @@ export function DocsClient() {
     );
   }, [sections, search]);
 
+  /** Section number from the full list, so a filtered view keeps each section's number. */
+  const numberOf = (section: DocSection) => String(sections.indexOf(section) + 1).padStart(2, "0");
+
   return (
-    <div className="w-full space-y-8">
-      {/* Hero Header */}
-      <header className="rounded-2xl border border-border bg-gradient-to-br from-card via-muted to-card p-6 sm:p-8 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2">
-              <Badge tone="primary" className="px-2.5 py-0.5 font-semibold text-xs">
-                <BookOpen size={12} className="mr-1 inline" /> Platform Documentation
-              </Badge>
-              <span className="text-xs text-muted-foreground">Complete User Guide</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              Learn Everything You Can Do on <span className="text-primary-text">PyLabs</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Your comprehensive handbook for interactive Python learning, the in-browser
-              playground, cloud drive saving, coding practice, verifiable certificates, and
-              platform features.
-            </p>
-          </div>
-
-          {/* Quick Search */}
-          <div className="w-full md:w-80 shrink-0">
-            <div className="relative">
-              <Search
-                size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-              />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search topics (e.g. playground, certificate)..."
-                className="h-10 w-full rounded-xl border border-border bg-card pl-10 pr-4 text-sm text-foreground shadow-xs transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-border"
-              />
-            </div>
-            {search && (
-              <p className="mt-1.5 text-2xs text-muted-foreground text-right">
-                {filteredSections.length} {filteredSections.length === 1 ? "section" : "sections"} found
-              </p>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* Two-Column Documentation Layout */}
-      <div className="lg:grid lg:grid-cols-[260px_1fr] xl:grid-cols-[280px_1fr] lg:gap-8 items-start">
-        {/* Sticky Table of Contents Sidebar */}
-        <aside className="hidden lg:block sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto space-y-4 pr-1">
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-3">
-            <div className="flex items-center justify-between pb-2.5 border-b border-border-subtle">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <BookOpen size={13} className="text-primary-text" /> On This Page
-              </span>
-              <Badge tone="neutral" className="text-3xs font-semibold px-1.5 py-0.5">
+    <div className="w-full space-y-10">
+      <PageHero
+        id="docs-title"
+        eyebrow="Platform Documentation"
+        title={
+          <>
+            Learn Everything You Can Do on <span className="text-primary-text">PyLabs</span>
+          </>
+        }
+        lede="Your comprehensive handbook for interactive Python learning, the in-browser playground, cloud drive saving, coding practice, verifiable certificates, and platform features."
+        panel={
+          <Window
+            label="search the guide"
+            status={
+              <span className="font-mono tabular-nums" aria-hidden="true">
                 {filteredSections.length} / {sections.length}
-              </Badge>
+              </span>
+            }
+          >
+            <div className="space-y-3">
+              <label htmlFor="docs-search" className="text-sm font-medium text-foreground">
+                Search topics
+              </label>
+              <div className="relative">
+                <Search
+                  size={16}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+                />
+                <input
+                  id="docs-search"
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="playground, certificate, recovery..."
+                  className={cn(inputClass, "pl-10")}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground" aria-live="polite">
+                {search
+                  ? `${filteredSections.length} ${filteredSections.length === 1 ? "section" : "sections"} found`
+                  : `${sections.length} sections, from your first account to keyboard shortcuts.`}
+              </p>
             </div>
-            <nav className="space-y-1">
-              {filteredSections.map((s) => {
-                const Icon = s.icon;
-                return (
-                  <a
-                    key={s.id}
-                    href={`#${s.id}`}
-                    className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-all group"
-                  >
-                    <span className="flex items-center gap-2 truncate">
-                      <Icon size={14} className="shrink-0 text-muted-foreground group-hover:text-primary-text transition-colors" />
-                      <span className="truncate">{s.title.replace(/^\d+\.\s*/, "")}</span>
-                    </span>
-                    <span className="text-3xs text-muted-foreground shrink-0 font-normal">{s.badge}</span>
-                  </a>
-                );
-              })}
+          </Window>
+        }
+      />
+
+      <div className="items-start gap-8 lg:grid lg:grid-cols-12">
+        <aside className="hidden lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:col-span-4 lg:block xl:col-span-3">
+          <Window label="on this page" bodyClassName="p-0">
+            <nav aria-label="Documentation sections">
+              <ol className="divide-y divide-border-subtle text-sm">
+                {filteredSections.map((s) => {
+                  const Icon = s.icon;
+                  return (
+                    <li key={s.id}>
+                      <a
+                        href={`#${s.id}`}
+                        className="group flex items-center gap-3 px-4 py-2.5 text-muted-foreground transition-colors hover:bg-primary-subtle hover:text-foreground"
+                      >
+                        <span className="font-mono text-xs">{numberOf(s)}</span>
+                        <Icon
+                          size={14}
+                          aria-hidden="true"
+                          className="shrink-0 transition-colors group-hover:text-primary-text"
+                        />
+                        <span className="min-w-0 flex-1 truncate">{s.title}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
             </nav>
-          </div>
+          </Window>
         </aside>
 
-        {/* Content Column */}
-        <div className="min-w-0 space-y-6">
-          {/* Mobile Quick Nav Pills */}
-          <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none text-xs">
-            {filteredSections.map((s) => (
-              <a
-                key={s.id}
-                href={`#${s.id}`}
-                className="shrink-0 rounded-lg border border-border bg-card px-2.5 py-1.5 font-medium text-muted-foreground hover:text-primary-text hover:border-primary-border transition-colors flex items-center gap-1.5"
-              >
-                <s.icon size={12} className="text-primary-text" />
-                <span>{s.badge}</span>
-              </a>
-            ))}
-          </div>
+        <div className="min-w-0 space-y-8 lg:col-span-8 xl:col-span-9">
+          <nav aria-label="Documentation sections, short" className="lg:hidden">
+            <ul className="scrollbar-none flex items-center gap-2 overflow-x-auto pb-2 text-xs">
+              {filteredSections.map((s) => (
+                <li key={s.id} className="shrink-0">
+                  <a
+                    href={`#${s.id}`}
+                    className="press flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:border-primary-border hover:text-primary-text"
+                  >
+                    <s.icon size={12} aria-hidden="true" className="text-primary-text" />
+                    <span>{s.badge}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-          {/* Section Cards */}
           {filteredSections.length > 0 ? (
             filteredSections.map((sec) => {
               const Icon = sec.icon;
@@ -1012,66 +1020,66 @@ export function DocsClient() {
                 <section
                   key={sec.id}
                   id={sec.id}
-                  className="scroll-mt-24 rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-xs"
+                  aria-labelledby={`${sec.id}-title`}
+                  className="scroll-mt-20 space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-8"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border-subtle pb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex size-9 items-center justify-center rounded-xl bg-primary-subtle text-primary-text">
-                        <Icon size={18} />
-                      </div>
-                      <div>
-                        <h2 className="text-lg sm:text-xl font-bold text-foreground">
-                          {sec.title}
-                        </h2>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {sec.description}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge tone="neutral" className="text-xs font-semibold">
-                      {sec.badge}
-                    </Badge>
+                  <div className="flex flex-wrap items-start gap-4">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text">
+                      <Icon size={18} aria-hidden="true" />
+                    </span>
+                    <SectionHead
+                      id={`${sec.id}-title`}
+                      eyebrow={`Section ${numberOf(sec)}`}
+                      title={sec.title}
+                      lede={sec.description}
+                      size="md"
+                      className="min-w-0 flex-1"
+                      action={
+                        <Badge tone="neutral" className="text-xs">
+                          {sec.badge}
+                        </Badge>
+                      }
+                    />
                   </div>
-
-                  <div className="mt-5">{sec.content}</div>
+                  <div className="border-t border-border-subtle pt-5">{sec.content}</div>
                 </section>
               );
             })
           ) : (
             <Card className="p-12 text-center">
-              <HelpCircle size={32} className="mx-auto text-muted-foreground" />
-              <h3 className="mt-3 text-base font-semibold text-foreground">
+              <HelpCircle size={32} aria-hidden="true" className="mx-auto text-muted-foreground" />
+              <h2 className="mt-3 text-base font-semibold text-foreground">
                 No documentation sections found
-              </h3>
-              <p className="mt-1 text-xs text-muted-foreground">
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Try searching for something else, like &quot;playground&quot;, &quot;saving&quot;, or &quot;certificate&quot;.
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setSearch("")}
-                className="mt-4"
-              >
+              <Button variant="outline" size="sm" onClick={() => setSearch("")} className="press mt-4 rounded-full">
                 Clear search filter
               </Button>
             </Card>
           )}
 
-          {/* Call to Action Footer */}
-          <Card className="p-6 sm:p-8 bg-gradient-to-r from-primary-subtle via-card to-primary-subtle text-center">
-            <h3 className="text-lg font-bold text-foreground">Ready to start coding?</h3>
-            <p className="mt-1 text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto">
-              Jump into lesson one or open the playground right now to test out your Python skills.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <ButtonLink href="/courses" variant="primary">
-                Start Learning Course →
+          <section
+            aria-labelledby="docs-start"
+            className="space-y-5 rounded-2xl border border-primary-border bg-primary-subtle p-6 sm:p-8"
+          >
+            <SectionHead
+              id="docs-start"
+              eyebrow="Next"
+              title="Ready to start coding?"
+              lede="Jump into lesson one or open the playground right now to test out your Python skills."
+              size="md"
+            />
+            <div className="flex flex-wrap items-center gap-3">
+              <ButtonLink href="/courses" variant="primary" className="press rounded-full">
+                Start Learning Course <ArrowRight size={16} aria-hidden="true" />
               </ButtonLink>
-              <ButtonLink href="/playground" variant="outline">
+              <ButtonLink href="/playground" variant="outline" className="press rounded-full">
                 Open Python Playground
               </ButtonLink>
             </div>
-          </Card>
+          </section>
         </div>
       </div>
     </div>

@@ -240,7 +240,7 @@ Restyled from scratch in Run it, one stacked branch per page group (`feat/r6-NN-
 
 - [x] Survey the Tier 3 pages, their components, loading skeletons and the tests that pin them.
 - [x] 1. Privacy `/privacy` and terms `/terms` (`feat/r6-01-legal`): shared `src/components/legal.tsx`; a hero with an "on this page" window of section links, the three commitments as cards on the card ground (gradients gone), each policy section as a `SectionHead size="md"` with a "Section 01" eyebrow and its badge, boxes in `text-sm` with real list markers; copy unchanged; new `tests/legal-pages.test.tsx`.
-- [ ] 2. Docs `/docs` (`feat/r6-02-docs`).
+- [x] 2. Docs `/docs` (`feat/r6-02-docs`): hero with the topic search in a "search the guide" window (the field now has a visible label and a polite count), a sticky "on this page" window on a 4/8 grid (was a pixel column template), section numbers moved from the titles into "Section 01" eyebrows (a filtered view keeps each number), the mobile jump links as pills, FAQ toggles with `aria-expanded`, the start band on the primary tint with pill links; content gradients gone; section copy unchanged; skeleton follows; new `tests/docs-page.test.tsx`.
 - [ ] 3. Admin shell and overview `/admin` (`feat/r6-03-admin`): layout, sidebar, overview, loading.
 - [ ] 4. Admin learners `/admin/learners`, `/admin/users/[id]`, `/admin/activity` (`feat/r6-04-admin-learners`).
 - [ ] 5. Admin operations `/admin/feedback`, `/admin/files`, `/admin/notifications`, `/admin/recovery`, `/admin/reports` (`feat/r6-05-admin-ops`).
