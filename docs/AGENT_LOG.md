@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-27: R6 Tier 3 pages, restyled from scratch in Run it
+
+- **Agent:** Claude Code (Claude Opus 5.5), stacked branches `feat/r6-01-legal` onward, the first on `2.0` at `f0eaa07`.
+- **Goal:** The owner asked to reimplement R6 (REDESIGN_PLAN.md section 6, Tier 3: tokens and layout only) from scratch on branch 2.0: privacy, terms, docs and the admin console.
+- **Files changed:** new `src/components/legal.tsx` (`LegalHero` with an "on this page" window, `LegalPrinciples`, `LegalSection`, `LegalBox`, `LegalList`, `LegalCode`), `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, new `tests/legal-pages.test.tsx` (1/5).
+- **Rationale:** Tier 3 is tokens and layout only, so the policy copy is kept word for word (only the "1." prefixes moved into the "Section 01" eyebrows and the typed bullets became list markers); the frame moves to the R5 `PageHero` and `SectionHead` so both legal pages share one structure and their contents window cannot drift from the headings. Gradients and `text-xs` body copy were replaced by the card ground and `text-sm`.
+- **Risks:** No page was looked at in a browser; visual baselines change for `/privacy` and `/terms`. Section anchors are new URLs (`/privacy#retention`); nothing linked to the old page by fragment.
+- **Rollback:** Revert the R6 commits, newest first (each branch is one commit on the one before).
+- **Evidence:** [TESTING_EVIDENCE.md, R6 addendum](TESTING_EVIDENCE.md#addendum-2026-11-27-r6-tier-3-pages-from-scratch-on-branch-20).
+
 ## 2026-11-27: R5 Tier 2 pages, restyled from scratch in Run it
 
 - **Agent:** Claude Code (Claude Opus 5.5), stacked branches `feat/r5-01-certificate` onward, the first on `feat/x6-xp-docs`.
