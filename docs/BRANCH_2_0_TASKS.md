@@ -244,9 +244,10 @@ Restyled from scratch in Run it, one stacked branch per page group (`feat/r6-NN-
 - [x] 3. Admin shell and overview `/admin` (`feat/r6-03-admin`): sidebar on tokens only (`hover:bg-accent` to `hover:bg-muted`, no backdrop blurs, no pulsing count badges or status dot, `font-bold`, `shadow-card`, `w-18` instead of `w-[4.5rem]`, the mobile drawer on opaque `popover`), `aria-current="page"` on the current link, and the footer shows the layout's `DISPLAY_VERSION` (it said "v1.3.0"); collapse control, drawer, test ids and widths unchanged. Overview: compact `PageHero`, the eight totals as one `StatStrip`, tables scroll sideways and show figures in mono; skeleton follows. New page smoke case.
 - [x] 4. Admin learners `/admin/learners`, `/admin/users/[id]`, `/admin/activity` (`feat/r6-04-admin-learners`): compact `PageHero` with the back link as a pill on each; the learner's six figures as one `StatStrip` (was six `Stat` cards with a stagger); the activity feed in an "audit event feed" window, one column on phones (was two at every width); section headings at `text-lg`; `AdminLearnersTable` and the learner forms unchanged; skeletons follow; new page smoke cases.
 - [ ] Found, not in scope: `tests/leaderboard-admin.test.ts` fails 4 of 5 on `b8faed3` before the R6-04 change (board rows undefined); a query test, likely stale after the X3 season boards.
-- [ ] 5. Admin operations `/admin/feedback`, `/admin/files`, `/admin/notifications`, `/admin/recovery`, `/admin/reports` (`feat/r6-05-admin-ops`).
-- [ ] Retire the kit `PageHeader` once no page uses it (`_logs` included), with DESIGN_SYSTEM notes.
-- [ ] Each branch: touched tests, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run, REDESIGN_PLAN R6 note at the end.
+- [x] 5. Admin operations `/admin/feedback`, `/admin/files`, `/admin/notifications`, `/admin/recovery`, `/admin/reports` (`feat/r6-05-admin-ops`): compact `PageHero` with the back link as a pill on each; Drive and report figures as `StatStrip`s; feedback telemetry without `opacity-70` (muted text instead); the username and screenshot dialogs on opaque `popover` (were translucent `card` with a blur); forms, actions, quarantine and test ids unchanged; feedback skeleton follows; new page smoke cases.
+- [x] Retire the kit `PageHeader` once no page uses it (`_logs` included, an unrouted private folder), with the `terminal-cursor` CSS and DESIGN_SYSTEM, SYSTEM_DESIGN and ARCHITECTURE notes.
+- [x] Each branch: touched tests, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run, REDESIGN_PLAN R6 note at the end.
+- [ ] Found, not in scope: `src/app/_logs/page.tsx` is not a route (Next treats `_` folders as private) and nothing imports it; decide whether to route it or delete it. The `xl:grid-cols-[65fr_35fr]` split on the learner detail page and the admin table internals (`admin-learners-table`, `admin-quarantined-files`) were left as they were.
 - [ ] Owner or CI: e2e (admin, admin-sidebar, public), `pnpm test:visual:update` baselines, a11y and a look in a browser for every page.
 
 ## R5 Tier 2 pages, from scratch (owner request 2026-11-27)
@@ -392,5 +393,5 @@ Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion R
 14. [x] X5 XP and leaderboard UI, with R4's leaderboard and dashboard pages (built from scratch 2026-11-27 on `feat/x5-xp-ui`, stacked on the R4 chain; `0034_season_badge_indexes.sql`; cheap checks only).
 15. [x] X6 XP docs (written from scratch 2026-11-27 on `feat/x6-xp-docs`, stacked on X5; cheap checks only).
 16. [x] R5 Tier 2 pages (restyled from scratch 2026-11-27 as eleven stacked branches `feat/r5-01-certificate` to `feat/r5-11-auth` on `feat/x6-xp-docs`; cheap checks only, CI and the owner's look still to come).
-17. [ ] R6 Tier 3 pages.
+17. [x] R6 Tier 3 pages (restyled from scratch 2026-11-27 as five stacked branches `feat/r6-01-legal` to `feat/r6-05-admin-ops` on `2.0`; the kit `PageHeader` retired; cheap checks only, CI and the owner's look still to come).
 18. [ ] R7 verification.

@@ -1079,15 +1079,6 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
   }
 }
 
-@keyframes cursor-blink {
-  0%, 49% {
-    opacity: 1;
-  }
-  50%, 100% {
-    opacity: 0;
-  }
-}
-
 @keyframes row-sweep-kf {
   0% {
     background-position: -200% 0;
@@ -1173,18 +1164,6 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
 .stagger-grid > *:nth-child(10) { animation-delay: 0.30s; }
 .stagger-grid > *:nth-child(11) { animation-delay: 0.33s; }
 .stagger-grid > *:nth-child(12) { animation-delay: 0.36s; }
-
-/* ---- Terminal typing cursor -------------------------------------------- */
-
-.terminal-cursor {
-  display: inline-block;
-  width: 0.45em;
-  height: 1.15em;
-  background: var(--primary);
-  vertical-align: middle;
-  animation: cursor-blink 0.9s step-end infinite;
-  border-radius: 1px;
-}
 
 /* ---- Heatmap cell pop -------------------------------------------------- */
 
@@ -1596,11 +1575,6 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .terminal-cursor {
-    animation: none !important;
-    opacity: 1 !important;
   }
 }
 

@@ -847,6 +847,37 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(strip?.stats).toHaveLength(6);
     });
 
+    const opsPages: Record<string, () => Promise<{ default: () => Promise<unknown> }>> = {
+      feedback: () => import("@/app/admin/feedback/page"),
+      files: () => import("@/app/admin/files/page"),
+      notifications: () => import("@/app/admin/notifications/page"),
+      recovery: () => import("@/app/admin/recovery/page"),
+      reports: () => import("@/app/admin/reports/page"),
+    };
+    it.each([
+      ["feedback", "admin-feedback-title"],
+      ["files", "admin-files-title"],
+      ["notifications", "admin-notifications-title"],
+      ["recovery", "admin-recovery-title"],
+      ["reports", "admin-reports-title"],
+    ])("opens /admin/%s with a compact Run it hero for the administrator", async (route, heroId) => {
+      const { default: Page } = await opsPages[route]();
+      await asUser(7);
+      const tree = inspect(await Page());
+      expect(find(tree, "id", "size", "title")).toMatchObject({ id: heroId, size: "compact" });
+      expect(tree.text).not.toContain("You need an admin account");
+    });
+
+    it("shows the file and report figures as stat strips", async () => {
+      const { default: AdminFilesPage } = await import("@/app/admin/files/page");
+      const { default: FileReportsPage } = await import("@/app/admin/reports/page");
+      await asUser(7);
+      const files = find(inspect(await AdminFilesPage()), "stats", "label") as { stats: unknown[] } | undefined;
+      expect(files?.stats).toHaveLength(3);
+      const reports = find(inspect(await FileReportsPage()), "stats", "label") as { stats: unknown[] } | undefined;
+      expect(reports?.stats).toHaveLength(4);
+    });
+
     it("still refuses a non-admin learner on the activity page", async () => {
       const { default: AdminActivityPage } = await import("@/app/admin/activity/page");
       await asUser(1);

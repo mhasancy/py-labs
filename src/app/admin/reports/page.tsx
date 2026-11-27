@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
-import { Badge, ButtonLink, Card, EmptyState, PageHeader, Stat } from "@/components/ui";
+import { Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
+import { PageHero, StatStrip } from "@/components/run-it";
 import { Crumbs } from "@/components/crumbs";
 import { FileModerationControl } from "@/components/file-report-control";
 import { UserHandle } from "@/components/user-handle";
@@ -45,7 +46,7 @@ export default async function FileReportsPage() {
   ]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Crumbs
         items={[
           { label: "Admin console", href: "/admin" },
@@ -53,32 +54,37 @@ export default async function FileReportsPage() {
         ]}
       />
 
-      <PageHeader
+      <PageHero
+        id="admin-reports-title"
+        size="compact"
         eyebrow="Moderation"
         title="File safety reports"
-        lead="Reports filed by owners or recipients of a file. Review each concern and restrict access when needed; file contents stay bound to the owner's sharing grants."
+        lede="Reports filed by owners or recipients of a file. Review each concern and restrict access when needed; file contents stay bound to the owner's sharing grants."
         actions={
-          <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
+          <ButtonLink href="/admin" variant="outline" className="press rounded-full" data-testid="link-admin">
             <ArrowLeft size={16} />
             Admin console
           </ButtonLink>
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Total reports" value={overview.total.toLocaleString()} />
-        <Stat
-          label="Awaiting review"
-          value={overview.open.toLocaleString()}
-          hint={overview.open > 0 ? "Needs attention" : "All reviewed"}
-        />
-        <Stat label="Reported files" value={overview.files.toLocaleString()} />
-        <Stat
-          label="Quarantined"
-          value={overview.quarantined.toLocaleString()}
-          hint="Access blocked"
-        />
-      </section>
+      <StatStrip
+        label="File safety reports"
+        stats={[
+          { label: "Total reports", value: overview.total.toLocaleString() },
+          {
+            label: "Awaiting review",
+            value: overview.open.toLocaleString(),
+            hint: overview.open > 0 ? "Needs attention" : "All reviewed",
+          },
+          { label: "Reported files", value: overview.files.toLocaleString() },
+          {
+            label: "Quarantined",
+            value: overview.quarantined.toLocaleString(),
+            hint: "Access blocked",
+          },
+        ]}
+      />
 
       {/* Quarantined Files Management Section */}
       <AdminQuarantinedFiles initialFiles={quarantinedFiles} />

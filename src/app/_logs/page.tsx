@@ -9,7 +9,8 @@ import {
   Layers,
   Rocket,
 } from "lucide-react";
-import { Badge, Card, PageHeader } from "@/components/ui";
+import { Badge, Card } from "@/components/ui";
+import { PageHero } from "@/components/run-it";
 import { CHANGELOG, APP_VERSION } from "@/lib/version";
 import { ClientDate } from "@/components/client-date";
 
@@ -33,10 +34,11 @@ export default function LogsPage() {
         </span>
       </div>
 
-      <PageHeader
+      <PageHero
+        id="logs-title"
         eyebrow="Release History"
         title="Version Logs & Updates"
-        lead="Explore what's new, what was improved, and fixed in PyLabs. Major and minor releases automatically broadcast notifications to all learners."
+        lede="Explore what's new, what was improved, and fixed in PyLabs. Major and minor releases automatically broadcast notifications to all learners."
       />
 
       <div className="space-y-8">
@@ -51,7 +53,7 @@ export default function LogsPage() {
               <Card
                 className={`overflow-hidden border p-6 transition-all sm:p-7 ${
                   isLatest
-                    ? "border-primary-border bg-card shadow-lg shadow-primary-border"
+                    ? "border-primary-border bg-card shadow-card"
                     : "border-border bg-card"
                 }`}
               >
