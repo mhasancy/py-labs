@@ -12,7 +12,7 @@
       "name": "Practical Python",
       "badge": "Intermediate",
       "prerequisite": "python-foundations-v1",
-      "released": false
+      "released": true
     },
     {
       "id": "python-in-depth-v1",
