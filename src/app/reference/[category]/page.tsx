@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { Card, PageHeader } from "@/components/ui";
+import { ArrowRight, Library } from "lucide-react";
+import { ButtonLink } from "@/components/ui";
+import { PageHero } from "@/components/run-it";
 import { getReferenceGroup, REFERENCE } from "@/content";
 import { Crumbs } from "@/components/crumbs";
 
@@ -31,29 +32,39 @@ export default async function ReferenceGroupPage({
   if (!group) notFound();
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-8">
       <Crumbs
         items={[
           { label: "Reference", href: "/reference" },
           { label: group.label },
         ]}
       />
-      <PageHeader
+      <PageHero
+        id="reference-group-title"
         eyebrow="Reference group"
         title={group.label}
-        lead={`${group.blurb} ${group.entries.length} entries.`}
+        lede={`${group.blurb} ${group.entries.length} entries.`}
+        actions={
+          <ButtonLink href="/reference" variant="outline" className="press rounded-full">
+            <Library size={15} aria-hidden="true" /> All reference groups
+          </ButtonLink>
+        }
       />
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <ul className="divide-y divide-border">
+      <section aria-label={`${group.label} entries`} className="overflow-hidden rounded-xl border border-border bg-popover shadow-card">
+        <p className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-2.5 text-xs">
+          <span className="font-mono text-muted-foreground">{group.category}</span>
+          <span className="font-mono tabular-nums text-muted-foreground">{group.entries.length} entries</span>
+        </p>
+        <ul className="divide-y divide-border-subtle">
           {group.entries.map((entry) => (
             <li key={entry.id}>
               <Link
                 href={`/reference/${group.category}/${entry.id}`}
-                className="flex gap-3 px-4 py-4 transition-colors hover:bg-accent"
+                className="group flex gap-3 px-4 py-4 transition-colors duration-(--motion-quick) ease-crisp hover:bg-primary-subtle"
                 data-testid={`link-reference-${entry.id}`}
               >
                 <span className="min-w-0 flex-1">
-                  <code className="font-semibold text-primary-text">
+                  <code className="font-semibold text-syn-def">
                     {entry.name}
                   </code>
                   <span className="mt-1 block overflow-x-auto font-mono text-xs text-muted-foreground">
@@ -63,21 +74,16 @@ export default async function ReferenceGroupPage({
                     {entry.summary}
                   </span>
                 </span>
-                <ArrowRight size={17} className="mt-1 shrink-0 text-muted-foreground" />
+                <ArrowRight
+                  size={17}
+                  className="mt-1 shrink-0 text-muted-foreground transition-transform duration-(--motion-quick) ease-crisp group-hover:translate-x-0.5 group-hover:text-primary-text"
+                  aria-hidden="true"
+                />
               </Link>
             </li>
           ))}
         </ul>
-      </div>
-      <Card className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Looking for something else?</p>
-        <Link
-          href="/reference"
-          className="inline-flex items-center gap-1 text-sm font-medium text-primary-text hover:underline"
-        >
-          All reference groups <ArrowRight size={15} />
-        </Link>
-      </Card>
+      </section>
     </div>
   );
 }
