@@ -30,6 +30,8 @@ export interface AdminSidebarProps {
   storagePercent?: number;
   storageBackend?: string;
   isEmergencyPaused?: boolean;
+  /** The release shown in the footer (the site footer's `DISPLAY_VERSION`). */
+  version?: string;
 }
 
 interface NavItem {
@@ -52,6 +54,7 @@ export function AdminSidebar({
   storagePercent = 0,
   storageBackend = "Local Disk",
   isEmergencyPaused = false,
+  version,
 }: AdminSidebarProps) {
   const pathname = usePathname();
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
@@ -217,7 +220,7 @@ export function AdminSidebar({
   return (
     <>
       {/* Mobile Top Navigation Bar */}
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2.5 backdrop-blur-md lg:hidden">
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2.5 lg:hidden">
         <div className="flex items-center gap-2.5">
           <button
             ref={mobileTriggerRef}
@@ -226,7 +229,7 @@ export function AdminSidebar({
             aria-label="Open admin sidebar menu"
             aria-expanded={mobileOpen}
             aria-controls="mobile-admin-navigation"
-            className="flex size-10 items-center justify-center rounded-lg border border-border bg-muted text-foreground hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="flex size-10 items-center justify-center rounded-lg border border-border bg-muted text-foreground hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Menu size={18} />
           </button>
@@ -238,7 +241,7 @@ export function AdminSidebar({
 
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
         >
           <ArrowLeft size={13} />
           <span>Exit</span>
@@ -248,7 +251,7 @@ export function AdminSidebar({
       {/* Mobile Slide-over Drawer Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 bg-scrim/60 backdrop-blur-xs lg:hidden transition-opacity"
+          className="fixed inset-0 z-50 bg-scrim/60 lg:hidden transition-opacity"
           onClick={closeMobileMenu}
           aria-hidden="true"
         />
@@ -258,7 +261,7 @@ export function AdminSidebar({
       <aside
         id="mobile-admin-navigation"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-card border-r border-border p-4 shadow-xl transition-transform duration-300 ease-in-out lg:hidden",
+          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-popover border-r border-border p-4 shadow-card transition-transform duration-300 ease-in-out lg:hidden",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
         aria-label="Mobile admin navigation"
@@ -279,7 +282,7 @@ export function AdminSidebar({
             type="button"
             onClick={closeMobileMenu}
             aria-label="Close admin menu"
-            className="flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <X size={18} />
           </button>
@@ -302,11 +305,12 @@ export function AdminSidebar({
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       data-testid={item.testId}
+                      aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                         active
                           ? "bg-primary-subtle text-primary-text font-semibold border-l-2 border-primary"
-                          : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}
                     >
                       <div className="flex items-center gap-2.5">
@@ -316,9 +320,9 @@ export function AdminSidebar({
                       {item.badge !== undefined && (
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-3xs font-extrabold tabular-nums shadow-xs",
+                            "rounded-full px-2 py-0.5 text-3xs font-bold tabular-nums shadow-xs",
                             item.badgeTone === "bad"
-                              ? "bg-danger text-danger-foreground animate-pulse"
+                              ? "bg-danger text-danger-foreground"
                               : item.badgeTone === "warn"
                                 ? "bg-warning-subtle text-warning-text"
                                 : "bg-muted text-muted-foreground",
@@ -337,7 +341,7 @@ export function AdminSidebar({
         <div className="border-t border-border pt-3">
           <Link
             href="/dashboard"
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <ArrowLeft size={14} />
             <span>Return to Learner Site</span>
@@ -349,7 +353,7 @@ export function AdminSidebar({
       <div
         className={cn(
           "hidden lg:block shrink-0 transition-[width] duration-300 ease-in-out",
-          collapsed ? "w-[4.5rem]" : "w-64",
+          collapsed ? "w-18" : "w-64",
         )}
         aria-hidden="true"
       />
@@ -357,8 +361,8 @@ export function AdminSidebar({
       {/* Desktop Sidebar (Collapsible, Full-Height Top to Bottom) */}
       <aside
         className={cn(
-          "admin-dashboard-sidebar hidden lg:flex flex-col fixed top-(--nav-h) bottom-0 left-0 z-40 h-[calc(100dvh-var(--nav-h))] border-r border-border bg-card backdrop-blur-xl shadow-xs transition-all duration-300 ease-in-out select-none overflow-x-hidden",
-          collapsed ? "w-[4.5rem] p-2.5" : "w-64 p-4",
+          "admin-dashboard-sidebar hidden lg:flex flex-col fixed top-(--nav-h) bottom-0 left-0 z-40 h-[calc(100dvh-var(--nav-h))] border-r border-border bg-card shadow-xs transition-all duration-300 ease-in-out select-none overflow-x-hidden",
+          collapsed ? "w-18 p-2.5" : "w-64 p-4",
         )}
         aria-label="Admin sidebar"
         data-hydrated={mounted ? "true" : undefined}
@@ -385,7 +389,7 @@ export function AdminSidebar({
                 aria-expanded={!collapsed}
                 aria-controls="admin-console-navigation"
                 data-testid="button-collapse-sidebar"
-                className="group flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="group flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <span className="relative flex size-8 items-center justify-center rounded-lg bg-primary-subtle text-primary-text transition-colors group-hover:bg-primary-subtle">
                   <Shield
@@ -407,7 +411,7 @@ export function AdminSidebar({
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm font-bold text-foreground truncate">Admin Console</span>
-                  <span className="size-1.5 rounded-full bg-success animate-pulse" title="Connected" />
+                  <span className="size-1.5 rounded-full bg-success" title="Connected" />
                 </div>
                 <p className="text-2xs text-muted-foreground truncate">Command & Controls</p>
               </div>
@@ -445,16 +449,17 @@ export function AdminSidebar({
                             href={item.href}
                             aria-label={item.label}
                             data-testid={item.testId}
+                            aria-current={active ? "page" : undefined}
                             className={cn(
                               "flex size-10 items-center justify-center rounded-xl transition-colors relative",
                               active
                                 ? "bg-primary text-primary-foreground shadow-xs"
-                                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                                : "text-muted-foreground hover:bg-muted hover:text-foreground",
                             )}
                           >
                             <Icon size={18} />
                             {item.badge !== undefined && (
-                              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-3xs font-extrabold text-danger-foreground shadow-md ring-2 ring-card animate-pulse">
+                              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-3xs font-bold text-danger-foreground shadow-card ring-2 ring-card">
                                 {typeof item.badge === "number" && item.badge > 99 ? "99+" : item.badge}
                               </span>
                             )}
@@ -469,11 +474,12 @@ export function AdminSidebar({
                       key={item.href}
                       href={item.href}
                       data-testid={item.testId}
+                      aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors",
                         active
                           ? "bg-primary-subtle text-primary-text font-semibold border-l-2 border-primary"
-                          : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}
                     >
                       <div className="flex items-center gap-2.5">
@@ -483,9 +489,9 @@ export function AdminSidebar({
                       {item.badge !== undefined && (
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-3xs font-extrabold tabular-nums shadow-xs",
+                            "rounded-full px-2 py-0.5 text-3xs font-bold tabular-nums shadow-xs",
                             item.badgeTone === "bad"
-                              ? "bg-danger text-danger-foreground animate-pulse"
+                              ? "bg-danger text-danger-foreground"
                               : item.badgeTone === "warn"
                                 ? "bg-warning-subtle text-warning-text"
                                 : "bg-muted text-muted-foreground",
@@ -539,7 +545,7 @@ export function AdminSidebar({
                   <ArrowLeft size={12} />
                   <span>Exit to App</span>
                 </Link>
-                <span className="font-mono text-3xs text-muted-foreground">v1.3.0</span>
+                {version ? <span className="font-mono text-3xs text-muted-foreground">{version}</span> : null}
               </div>
             </>
           ) : (
@@ -548,7 +554,7 @@ export function AdminSidebar({
                 <Link
                   href="/dashboard"
                   aria-label="Exit to Learner App"
-                  className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+                  className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <ArrowLeft size={16} />
                 </Link>

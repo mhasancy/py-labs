@@ -804,6 +804,15 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).not.toContain("You need an admin account");
     });
 
+    it("R6: opens the console with a compact Run it hero and the totals as one stat strip", async () => {
+      await asUser(7);
+      const tree = await render();
+      expect(find(tree, "id", "size", "title")).toMatchObject({ id: "admin-title", size: "compact", title: "Admin console" });
+      const strip = find(tree, "stats", "label") as { stats: { label: string }[]; label: string } | undefined;
+      expect(strip?.label).toBe("Platform totals");
+      expect(strip?.stats.map((stat) => stat.label)).toContain("Active Week");
+    });
+
     it("wraps pages in the admin shell only for the administrator", async () => {
       const { default: AdminLayout } = await import("@/app/admin/layout");
       const child = "child-page";
@@ -815,6 +824,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const shell = inspect(await AdminLayout({ children: child }));
       expect(shell.text).toContain(child);
       expect(find(shell, "feedbackCount", "storagePercent")).toBeDefined();
+      // R6: the sidebar footer shows the real release, not a hard-coded one.
+      expect(find(shell, "feedbackCount", "version")).toMatchObject({ version: expect.stringMatching(/^v\d/) });
     });
   });
 });

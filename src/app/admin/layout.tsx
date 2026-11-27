@@ -8,6 +8,7 @@ import {
 } from "@/db/queries/files";
 import { pendingAdminRecoveryCount } from "@/db/queries/auth";
 import { currentUser } from "@/lib/session";
+import { DISPLAY_VERSION } from "@/lib/version";
 
 export default async function AdminLayout({
   children,
@@ -44,6 +45,7 @@ export default async function AdminLayout({
         storagePercent={globalStatus.percentUsed}
         storageBackend={storageBackendLabel(globalStatus.backend)}
         isEmergencyPaused={Boolean(globalStatus.isEmergencyPaused)}
+        version={DISPLAY_VERSION}
       />
       <div className="min-w-0 flex-1 w-full space-y-6">
         {children}
