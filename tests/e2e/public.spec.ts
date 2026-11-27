@@ -101,10 +101,10 @@ test("the quiz hub leads to a lesson quiz and to the final exam", async ({
   await page.locator(`a[href="${quizSignIn}"]`).first().click();
   await expect(page).toHaveURL(quizSignIn);
 
-  // The final exam button does the same for a visitor.
+  // Each course has its own final; its button does the same for a visitor.
   await page.goto("/quizzes");
-  await page.getByTestId("button-final-exam").click();
-  await expect(page).toHaveURL(/\/signin\?next=(\/|%2F)exam(\/|%2F)final$/);
+  await page.getByTestId("final-exam-python-foundations-v1").getByTestId("button-final-exam").click();
+  await expect(page).toHaveURL(/\/signin\?next=(\/|%2F)exam(\/|%2F)final(\/|%2F)python-foundations-v1$/);
   await expect(page.getByRole("heading", { name: "Welcome back", level: 1 })).toBeVisible();
 });
 
