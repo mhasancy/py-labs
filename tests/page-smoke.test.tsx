@@ -238,6 +238,30 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/achievements (R5)", () => {
+    const render = async () => {
+      const { default: AchievementsPage } = await import("@/app/achievements/page");
+      return inspect(await AchievementsPage());
+    };
+
+    it("shows a guest the catalogue with a sign-in pill and no personal panel", async () => {
+      asGuest();
+      const tree = await render();
+      expect(tree.text).toContain("Milestones worth keeping");
+      expect(tree.text).toContain("carry no XP");
+      expect(tree.elements.some((props) => props.href === "/signin?next=/achievements")).toBe(true);
+      expect(tree.text).not.toContain("achievements-panel");
+    });
+
+    it("shows a signed-in learner their earned count and summary strip", async () => {
+      await asUser(1);
+      const tree = await render();
+      expect(tree.text).toContain("Achievements");
+      expect(tree.text).toContain("achievements-panel");
+      expect(find(tree, "stats", "label")).toMatchObject({ label: "Achievement summary" });
+    });
+  });
+
   describe("/certificate (R5)", () => {
     it("sends a guest to sign in", async () => {
       const { default: CertificatePage } = await import("@/app/certificate/page");

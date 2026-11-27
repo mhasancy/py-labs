@@ -1,6 +1,8 @@
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import {
+  ArrowRight,
   Award,
   BookOpen,
   CalendarCheck,
@@ -23,20 +25,16 @@ import {
   Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import {
-  Badge,
-  ButtonLink,
-  Card,
-  PageHeader,
-  Progress,
-  Stat,
-} from "@/components/ui";
+import { Badge, ButtonLink, Progress } from "@/components/ui";
+import { PageHero, SectionHead, StatStrip, Window } from "@/components/run-it";
 import { MODULES } from "@/content";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import type { Achievement, AchievementStats } from "@/lib/achievements";
 import { achievementStatsFor, listNotes, reviewStats, syncAchievements } from "@/db/queries/learning";
 import { playgroundRunsCount, progressSnapshot } from "@/db/queries/analytics";
+import { formatDateTime } from "@/lib/date";
 import { currentUser } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Achievements",
@@ -69,8 +67,6 @@ const ACHIEVEMENT_ICONS = {
 } satisfies Record<string, LucideIcon>;
 
 type AchievementIconName = keyof typeof ACHIEVEMENT_ICONS;
-
-import { formatDateTime } from "@/lib/date";
 
 const formatDate = (stamp: number) => formatDateTime(stamp);
 
@@ -139,20 +135,20 @@ function AchievementCard({
   const earned = earnedAt !== undefined;
 
   return (
-    <Card
-      className={`flex min-w-0 flex-col p-4 ${
-        earned ? "earned-badge-glow" : ""
-      } ${
-        !earned && stats ? "opacity-65" : ""
-      }`}
+    <article
+      className={cn(
+        "flex h-full min-w-0 flex-col rounded-xl border bg-card p-4",
+        earned ? "earned-badge-glow border-primary-border" : "border-border",
+      )}
     >
-      <div className="flex items-start justify-between gap-2.5">
+      <div className="flex items-start justify-between gap-2">
         <div
-          className={`rounded-lg p-2 ${
-            earned ? "bg-accent text-primary-text" : "bg-muted text-muted-foreground"
-          }`}
+          className={cn(
+            "rounded-lg p-2",
+            earned ? "bg-primary-subtle text-primary-text" : "bg-muted text-muted-foreground",
+          )}
         >
-          <Icon size={18} />
+          <Icon size={18} aria-hidden="true" />
         </div>
         {earned ? (
           <Badge tone="good">Earned {formatDate(earnedAt)}</Badge>
@@ -162,15 +158,15 @@ function AchievementCard({
           <Badge tone="neutral">Sign in</Badge>
         )}
       </div>
-      <h2 className="mt-2.5 text-sm font-semibold">{achievement.title}</h2>
-      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground line-clamp-2">{achievement.body}</p>
+      <h3 className="mt-3 text-sm font-semibold">{achievement.title}</h3>
+      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{achievement.body}</p>
       {stats ? (
-        <div className="mt-3 space-y-1.5">
+        <div className="mt-auto space-y-1.5 pt-3">
           {progress ? (
             <>
               <div className="flex justify-between gap-3 text-2xs text-muted-foreground">
                 <span>Progress</span>
-                <span className="tabular-nums font-medium">
+                <span className="font-mono font-medium tabular-nums">
                   {progress.value.toLocaleString()}/
                   {progress.target.toLocaleString()}
                 </span>
@@ -187,7 +183,7 @@ function AchievementCard({
             <>
               <div className="flex justify-between gap-3 text-2xs text-muted-foreground">
                 <span>Progress</span>
-                <span className="tabular-nums font-medium">
+                <span className="font-mono font-medium tabular-nums">
                   {stats.finalExamScore}/{Math.round(FINAL_PASS_RATIO * 100)}
                 </span>
               </div>
@@ -205,22 +201,54 @@ function AchievementCard({
         </div>
       ) : null}
       {achievement.code === "final-exam" && earned ? (
-        <div className="mt-3.5 pt-2 border-t border-border-subtle">
+        <div className="mt-4 border-t border-border-subtle pt-2">
           <ButtonLink
             href="/certificate"
             size="sm"
             variant="outline"
-            className="w-full text-xs gap-1.5"
+            className="press w-full rounded-full text-xs"
             data-testid="link-badge-certificate"
           >
-            <Award size={13} className="text-primary-text" />
+            <Award size={13} className="text-highlight-text" aria-hidden="true" />
             <span>View Certificate</span>
           </ButtonLink>
         </div>
       ) : null}
-    </Card>
+    </article>
   );
 }
+
+/** One tier of badges: a Run it section head over a three-column list. */
+function AchievementTier({
+  id,
+  eyebrow,
+  title,
+  lede,
+  achievements,
+  render,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  lede?: string;
+  achievements: Achievement[];
+  render: (achievement: Achievement) => ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="space-y-5">
+      <SectionHead id={id} eyebrow={`${eyebrow} · ${achievements.length}`} title={title} lede={lede} />
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {achievements.map((achievement, i) => (
+          <li key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
+            {render(achievement)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const NO_XP_NOTE = "Badges mark milestones and carry no XP: only verified learning earns XP.";
 
 export default async function AchievementsPage() {
   const user = await currentUser();
@@ -228,35 +256,43 @@ export default async function AchievementsPage() {
   if (!user) {
     const all = ACHIEVEMENTS;
     return (
-      <div className="mx-auto max-w-5xl space-y-8">
-        <PageHeader
+      <div className="mx-auto max-w-6xl space-y-12">
+        <PageHero
+          id="achievements-title"
           eyebrow="Achievement catalogue"
           title="Milestones worth keeping"
-          lead="Browse every course badge, then sign in to track your own progress."
+          lede={`Browse every course badge, then sign in to track your own progress. ${NO_XP_NOTE}`}
           actions={
-            <div className="flex items-center gap-2">
-              <ButtonLink href="/certificate" variant="outline" size="sm">
-                <Award size={14} /> Certificate
+            <>
+              <ButtonLink href="/signin?next=/achievements" className="press rounded-full">
+                Sign in to track progress <ArrowRight size={16} aria-hidden="true" />
               </ButtonLink>
-              <ButtonLink href="/signin?next=/achievements" size="sm">
-                Sign in to track progress
+              <ButtonLink href="/certificate" variant="outline" className="press rounded-full">
+                <Award size={15} aria-hidden="true" /> Certificate
               </ButtonLink>
-            </div>
+            </>
+          }
+          panel={
+            <Window label="catalogue" status={<Trophy size={14} className="text-primary-text" aria-hidden="true" />}>
+              <p className="font-mono text-4xl font-medium tabular-nums text-foreground">
+                {all.length} <span className="text-base text-primary-text">badges</span>
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                You are viewing the full catalogue. Sign in to see earned dates and
+                progress toward each milestone.
+              </p>
+            </Window>
           }
         />
-        <Card className="border-primary-border bg-primary-subtle p-4 text-sm text-muted-foreground">
-          You are viewing the full catalogue. Sign in to see earned dates and
-          progress toward each milestone.
-        </Card>
-        <section
-          className="grid gap-3 sm:grid-cols-2 md:grid-cols-3"
-          aria-label="Achievement catalogue"
-        >
-          {all.map((achievement, i) => (
-            <div key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
-              <AchievementCard achievement={achievement} />
-            </div>
-          ))}
+        <section aria-labelledby="achievements-catalogue" className="space-y-5">
+          <SectionHead id="achievements-catalogue" eyebrow={`Every badge · ${all.length}`} title="The catalogue" />
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {all.map((achievement, i) => (
+              <li key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
+                <AchievementCard achievement={achievement} />
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
     );
@@ -303,120 +339,75 @@ export default async function AchievementsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <PageHeader
+    <div className="mx-auto max-w-6xl space-y-12">
+      <PageHero
+        id="achievements-title"
         eyebrow="Your milestones"
         title="Achievements"
-        lead="Each badge reflects a piece of the learning work you have put in."
+        lede={`Each badge reflects a piece of the learning work you have put in. ${NO_XP_NOTE}`}
         actions={
-          <ButtonLink href="/certificate" variant="outline" size="sm">
-            <Award size={14} /> Course Certificate
+          <ButtonLink href="/certificate" variant="outline" className="press rounded-full">
+            <Award size={15} aria-hidden="true" /> Course Certificate
           </ButtonLink>
         }
+        panel={
+          <Window
+            label="badges earned"
+            status={<Trophy size={14} className="text-primary-text" aria-hidden="true" />}
+            tone="primary"
+            testId="achievements-panel"
+          >
+            <p className="font-mono text-4xl font-medium tabular-nums text-foreground">
+              {earnedCount}
+              <span className="text-base text-muted-foreground">/{all.length}</span>
+            </p>
+            <Progress value={percentage(earnedCount, all.length)} label="Achievements earned" className="mt-4" />
+          </Window>
+        }
       />
-      <section
-        className="grid gap-3 sm:grid-cols-3"
-        aria-label="Achievement summary"
-      >
-        <Stat
-          label="Earned"
-          value={`${earnedCount}/${all.length}`}
-          hint="Milestones unlocked"
-        />
-        <Stat
-          label="In progress"
-          value={inProgressList.length}
-          hint="Badges you have started"
-        />
-        <Stat
-          label="Still ahead"
-          value={lockedList.length}
-          hint="Keep practising to unlock more"
-        />
-      </section>
+      <StatStrip
+        label="Achievement summary"
+        stats={[
+          { label: "Earned", value: `${earnedCount}/${all.length}`, hint: "Milestones unlocked" },
+          { label: "In progress", value: inProgressList.length, hint: "Badges you have started" },
+          { label: "Still ahead", value: lockedList.length, hint: "Keep practising to unlock more" },
+        ]}
+      />
 
       {/* 1. Unlocked Milestones (Top tier) */}
       {earnedList.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <h3 className="flex items-center gap-2 text-base font-semibold">
-              <Trophy size={17} className="text-primary-text" aria-hidden="true" />{" "}
-              Unlocked milestones
-            </h3>
-            <Badge tone="good" className="text-xs font-bold">
-              {earnedList.length}
-            </Badge>
-          </div>
-          <section
-            className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3"
-            aria-label="Unlocked achievements"
-          >
-            {earnedList.map((achievement, i) => (
-              <div key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
-                <AchievementCard
-                  achievement={achievement}
-                  earnedAt={earnedByCode.get(achievement.code)}
-                />
-              </div>
-            ))}
-          </section>
-        </div>
+        <AchievementTier
+          id="achievements-earned"
+          eyebrow="Earned"
+          title="Unlocked milestones"
+          achievements={earnedList}
+          render={(achievement) => (
+            <AchievementCard achievement={achievement} earnedAt={earnedByCode.get(achievement.code)} />
+          )}
+        />
       )}
 
       {/* 2. In Progress (Middle tier) */}
       {inProgressList.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <h3 className="flex items-center gap-2 text-base font-semibold">
-              <RefreshCw size={17} className="text-primary-text" aria-hidden="true" />{" "}
-              In progress
-            </h3>
-            <Badge tone="primary" className="text-xs font-bold">
-              {inProgressList.length}
-            </Badge>
-          </div>
-          <section
-            className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3"
-            aria-label="In-progress achievements"
-          >
-            {inProgressList.map((achievement, i) => (
-              <div key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
-                <AchievementCard
-                  achievement={achievement}
-                  stats={stats}
-                />
-              </div>
-            ))}
-          </section>
-        </div>
+        <AchievementTier
+          id="achievements-progress"
+          eyebrow="Started"
+          title="In progress"
+          lede="Closest to done first."
+          achievements={inProgressList}
+          render={(achievement) => <AchievementCard achievement={achievement} stats={stats} />}
+        />
       )}
 
       {/* 3. Locked Milestones (Bottom tier) */}
       {lockedList.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <h3 className="flex items-center gap-2 text-base font-semibold text-muted-foreground">
-              <Target size={17} className="text-primary-text" aria-hidden="true" />{" "}
-              Still ahead
-            </h3>
-            <Badge tone="neutral" className="text-xs">
-              {lockedList.length}
-            </Badge>
-          </div>
-          <section
-            className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3"
-            aria-label="Locked achievements"
-          >
-            {lockedList.map((achievement, i) => (
-              <div key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
-                <AchievementCard
-                  achievement={achievement}
-                  stats={stats}
-                />
-              </div>
-            ))}
-          </section>
-        </div>
+        <AchievementTier
+          id="achievements-ahead"
+          eyebrow="Locked"
+          title="Still ahead"
+          achievements={lockedList}
+          render={(achievement) => <AchievementCard achievement={achievement} stats={stats} />}
+        />
       )}
     </div>
   );
