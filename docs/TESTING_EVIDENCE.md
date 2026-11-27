@@ -22,6 +22,8 @@ Scope: local only, Windows, Node 26. Cheap checks per page group only (typecheck
 | `feat/r5-07-review` | `pnpm test tests/page-smoke.test.tsx -t "R5"`, `pnpm test tests/skeletons.test.ts tests/theme-tokens.test.ts` | 13 passed (two new review and flashcard cases, one checks no deck question carries an answer key); 11 passed. |
 | `feat/r5-08-saved` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
 | `feat/r5-08-saved` | `pnpm test tests/page-smoke.test.tsx -t "R5"`, `pnpm test tests/theme-tokens.test.ts` | 15 passed (two new bookmarks and notes cases); 6 passed. |
+| `feat/r5-09-files` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r5-09-files` | `pnpm test tests/page-smoke.test.tsx -t "files"`, `pnpm test tests/theme-tokens.test.ts tests/drive-refresh.test.ts tests/upload-formats.test.ts` | 3 passed (the existing `/files` cases: guest and stale-cookie redirects, own files only, `storage-meter` and `shared-with-me` kept); 140 passed. |
 
 Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, builds, `pnpm test:a11y`, e2e, `pnpm test:visual:update`. No page was looked at in a browser, and the certificate was not printed.
 

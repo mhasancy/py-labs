@@ -248,7 +248,7 @@ Restyled from scratch in Run it, one stacked branch per page group (`feat/r5-NN-
 - [x] 6. Search `/search` (`feat/r5-06-search`): compact hero holding the search form, the bookmarks card as a primary callout with a pill, results as one window per kind with a polite result count; empty states and the `#search-query` field unchanged; skeleton follows; new page smoke cases.
 - [x] 7. Review `/review` and flashcards `/flashcards` (`feat/r5-07-review`): review hero with a "due now" window and a start pill to the session, a stat strip, and the schedule drawn as the seven-box ladder (mastered box on amber); flashcards hero with a "keyboard ready" window (card count and keys); the review session and flashcard deck components unchanged; skeletons follow; new page smoke cases.
 - [x] 8. Bookmarks `/bookmarks` and notes `/notes` (`feat/r5-08-saved`): heroes with a "saved items" window (total and per kind) and a "notebook" window (note count); `SavedList` and `NotesList` unchanged; `/saved` still redirects; new page smoke cases.
-- [ ] 9. Files `/files` (`feat/r5-09-files`).
+- [x] 9. Files `/files` (`feat/r5-09-files`): hero with the storage quota as its window (`storage-meter`, the "X of Y used" line, the progress bar and the per-file limit kept for the Drive e2e), upload, your files and shared with you as section heads; uploader, lists and `DriveRefresh` unchanged; skeleton follows.
 - [ ] 10. Notifications `/notifications` (`feat/r5-10-notifications`).
 - [ ] 11. Sign-in `/signin`, sign-up `/signup`, forgot password `/forgot` (`feat/r5-11-auth`).
 - [ ] Each branch: touched tests, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run, REDESIGN_PLAN R5 note at the end.
