@@ -56,17 +56,18 @@
   /* Text on any solid family fill. */
   --on-solid: #ffffff;
 
-  /* Code text: Catppuccin Latte. Backgrounds stay the site's own. */
+  /* Code text: Catppuccin Latte hues, darkened (R7 axe, 2026-11-27) to at
+     least 4.6:1 on every light code ground, the darkest included. */
   --syn-fg: #4c4f69;
-  --syn-keyword: #8839ef;
-  --syn-string: #40a02b;
-  --syn-number: #fe640b;
-  --syn-comment: #7c7f93;
-  --syn-operator: #04a5e5;
-  --syn-def: #1e66f5;
-  --syn-builtin: #d20f39;
-  --syn-meta: #df8e1d;
-  --syn-line-number: #8c8fa1;
+  --syn-keyword: #8136e3;
+  --syn-string: #2d721f;
+  --syn-number: #aa4307;
+  --syn-comment: #616373;
+  --syn-operator: #036b95;
+  --syn-def: #1b5bda;
+  --syn-builtin: #c70e36;
+  --syn-meta: #8c5912;
+  --syn-line-number: #626471;
   --syn-cursor: #dc8a78;
 
   /* Shadows and scrims are ink; sheen is the lightest tone of the theme. */
@@ -1312,9 +1313,11 @@ body {
     translate: 0 calc(var(--motion-rise) * 3);
   }
 }
+/* Starts at 0.75, not dimmer: the words stay at 4.5:1 or more on the lime
+   ground in both themes while they light up (R7 Lighthouse, 2026-11-27). */
 @keyframes scroll-light {
   from {
-    opacity: 0.3;
+    opacity: 0.75;
   }
 }
 @keyframes iris-open {
@@ -1378,11 +1381,14 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
     scale: 1 1;
   }
 }
+/* Moves with the scroll, so it stays off under reduced motion and Pause motion. */
 @supports (animation-timeline: scroll()) {
-  .reading-progress {
-    display: block;
-    animation: reading-progress linear both;
-    animation-timeline: scroll(root);
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"]) .reading-progress {
+      display: block;
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root);
+    }
   }
 }
 
