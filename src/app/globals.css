@@ -1307,9 +1307,10 @@ body {
 /* Scroll moments on Home and the course pages. They exist only where the
    browser has scroll-driven animation and motion is not reduced or paused;
    everywhere else the content simply stands in its end state. */
+/* Rises without fading: text below the fold keeps full contrast before it
+   scrolls in (R7 Lighthouse, 2026-11-27). */
 @keyframes scroll-rise {
   from {
-    opacity: 0.15;
     translate: 0 calc(var(--motion-rise) * 3);
   }
 }
