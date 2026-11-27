@@ -106,8 +106,9 @@ describe("lesson renderer", { timeout: 120_000 }, () => {
       expect((html.match(/aria-pressed="false"/g) ?? []).length, id).toBe(booster.reduce((sum, question) => sum + question.options.length, 0));
       if (booster.length) expect(html, id).toContain(`0 of ${booster.length} answered`);
     }
-    // The content actually exercises both interactive sections.
-    expect(labs).toBeGreaterThan(0);
-    expect(questions).toBeGreaterThan(0);
+    // The 2.0 lessons author neither section (practice lives in the Lab and
+    // the scored quiz), so the checks above hold for zero instances today.
+    expect(labs).toBe(0);
+    expect(questions).toBe(0);
   });
 });

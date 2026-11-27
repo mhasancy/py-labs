@@ -80,7 +80,7 @@ test("the course page reaches a lesson through its module", async ({
 
 test("a module page collects its lessons and its exam", async ({ page }) => {
   await page.goto("/module/basics");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/basics/i);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Getting Started");
   await expect(page.getByTestId("button-module-exam")).toBeVisible();
   await page.getByTestId("button-module-exam").click();
   await expect(page).toHaveURL(/\/exam\/module\/basics$/);
