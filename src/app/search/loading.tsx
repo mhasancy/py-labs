@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeroSkeleton } from "@/components/run-it";
 
 export default function SearchLoading() {
   return (
@@ -8,28 +9,19 @@ export default function SearchLoading() {
       aria-label="Loading search"
       aria-live="polite"
     >
-      {/* PageHeader Skeleton */}
-      <div className="space-y-2">
-        <Skeleton className="h-4 w-24 rounded-full" />
-        <Skeleton className="h-9 w-48" />
-        <Skeleton className="h-4 w-full max-w-md" />
-      </div>
+      <PageHeroSkeleton size="compact" />
 
-      {/* Search input */}
-      <Skeleton className="h-12 w-full rounded-xl" />
-
-      {/* Result groups */}
+      {/* Result windows */}
       <div className="space-y-6">
         {Array.from({ length: 2 }, (_, i) => (
-          <div key={i} className="space-y-2">
-            <Skeleton className="h-5 w-28" />
+          <div key={i} className="overflow-hidden rounded-xl border border-border bg-popover">
+            <div className="border-b border-border-subtle px-4 py-2.5">
+              <Skeleton className="h-3 w-24" />
+            </div>
             {Array.from({ length: 3 }, (_, j) => (
-              <div
-                key={j}
-                className="rounded-lg border border-border bg-card p-3 space-y-2"
-              >
+              <div key={j} className="space-y-2 border-b border-border-subtle px-4 py-3 last:border-b-0">
                 <Skeleton className="h-4 w-2/3" />
-                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3 w-full" />
               </div>
             ))}
           </div>
