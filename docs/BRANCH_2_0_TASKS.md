@@ -234,6 +234,19 @@ Built from scratch on 2.0; the earlier `feat/p6-lab-engine` commit (`e3468fb`) i
 - [ ] Found, not in scope: only 7 sample tasks; full Labs (6 to 8 per lesson) are P8 to P10 content work.
 
 
+## R7 verification, from scratch (owner request 2026-11-27)
+
+Built from scratch on `2.0` at the R6 tip `c975777`, one stacked branch per pass (`feat/r7-NN-<pass>`). REDESIGN_PLAN R7 asks for `pnpm test:a11y`, visual tests, Lighthouse on Home and a lesson, and reduced-motion, keyboard and mobile passes. This session builds the harness for each pass; the owner rule (no long local test runs) means the browser suites themselves are run by the owner or CI, and TESTING_EVIDENCE records them as not run until then. Owner chose a pinned `lighthouse` devDependency (2026-11-27). Checks per branch: typecheck, lint and docs:validate only.
+
+- [x] Survey the existing a11y, visual and e2e harness, the shell (skip links, menus, drawer, Pause motion), motion CSS and the route list.
+- [x] 1. Route inventory and axe pass (`feat/r7-01-a11y`): one shared route list in `tests/verification/routes.ts` used by the visual spec (now also `/certificate`) and the new passes; `tests/verification/axe-pages.spec.ts` scans every public, learner and admin route in both themes; `pnpm test:a11y` runs it with the existing journeys.
+- [ ] 2. Keyboard pass (`feat/r7-02-keyboard`): skip links first in tab order, primary nav order, More and profile menus open, move and close with focus returned, the mobile drawer by keyboard, Pause motion and theme toggles, and a tab walk on Home, a lesson and the dashboard that checks every stop is visible, outlined and outside hidden content.
+- [ ] 3. Reduced-motion pass (`feat/r7-03-reduced-motion`): under `prefers-reduced-motion` and under Pause motion, no animation keeps running, scroll moments and reveals rest at their end state, and the choice survives a reload.
+- [ ] 4. Mobile pass (`feat/r7-04-mobile`): on the phone project and at 320 CSS px, no page scrolls sideways, controls meet the 24 px target minimum, and the drawer fits the screen and closes.
+- [ ] 5. Lighthouse (`feat/r7-05-lighthouse`): pinned `lighthouse` devDependency, a spec that runs it against the production test server for Home and `/lesson/first-program` through Playwright's Chromium, keeps the reports and fails below the 2026-09 Home baseline (Performance 88, Accessibility 100, Best practices 96, SEO 100).
+- [ ] 6. Visual and docs (`feat/r7-06-docs`): visual spec on the shared inventory (adds `/certificate`), `pnpm test:verification`, ACCESSIBILITY_REPORT and DESIGN_SYSTEM notes, TESTING_EVIDENCE rows marked not run, AGENT_LOG entry, REDESIGN_PLAN R7 note.
+- [ ] Owner or CI: `pnpm test:a11y`, `pnpm test:keyboard`, `pnpm test:motion`, `pnpm test:mobile`, `pnpm test:lighthouse`, `pnpm test:visual:update` then a look at every baseline; record results in TESTING_EVIDENCE.
+
 ## R6 Tier 3 pages, from scratch (owner request 2026-11-27)
 
 Restyled from scratch in Run it, one stacked branch per page group (`feat/r6-NN-<group>`, the first on `2.0` at the R5 tip `f0eaa07`). Scope is REDESIGN_PLAN section 6 Tier 3, "tokens and layout only" (directions.md): `/privacy`, `/terms`, `/docs` and `/admin/*`. The kit `PageHeader` (`>` prompt, gradient title, blinking cursor) gives way to the R5 `PageHero` and `SectionHead`; values outside the DESIGN_SYSTEM scales, shadcn aliases and opacity tricks are replaced by tokens. Behaviour, data reads, server actions, admin guards, test ids and accessible names stay as they are. Checks per branch: typecheck, lint, docs:validate and the touched Vitest files only; e2e, visual, a11y and full suites are left to CI (owner rule).
