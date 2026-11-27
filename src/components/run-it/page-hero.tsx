@@ -19,6 +19,7 @@ export function PageHero({
   children,
   className,
   testId,
+  size = "full",
 }: {
   id: string;
   eyebrow?: ReactNode;
@@ -31,20 +32,27 @@ export function PageHero({
   children?: ReactNode;
   className?: string;
   testId?: string;
+  /** `compact` for tool pages (playground, search) whose work area must stay near the fold. */
+  size?: "full" | "compact";
 }) {
+  const compact = size === "compact";
   return (
     <section
       aria-labelledby={id}
       data-testid={testId}
       className={cn(
-        "grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:gap-12 lg:p-10",
+        "grid rounded-2xl border border-border bg-card",
+        compact ? "gap-6 p-5 sm:p-6 lg:gap-8" : "gap-8 p-6 sm:p-8 lg:gap-12 lg:p-10",
         panel ? "lg:grid-cols-12 lg:items-center" : null,
         className,
       )}
     >
-      <div className={cn("min-w-0 space-y-4", panel ? "lg:col-span-7" : "max-w-3xl")}>
+      <div className={cn("min-w-0", compact ? "space-y-3" : "space-y-4", panel ? "lg:col-span-7" : "max-w-3xl")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h1 id={id} className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
+        <h1
+          id={id}
+          className={cn("font-bold leading-snug tracking-tight", compact ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl")}
+        >
           {title}
         </h1>
         {lede ? <div className="max-w-2xl text-base leading-relaxed text-muted-foreground">{lede}</div> : null}
@@ -133,17 +141,19 @@ export function StatStrip({
 }
 
 /** Loading shape of `PageHero`, for `loading.tsx` files. */
-export function PageHeroSkeleton({ panel = false }: { panel?: boolean }) {
+export function PageHeroSkeleton({ panel = false, size = "full" }: { panel?: boolean; size?: "full" | "compact" }) {
+  const compact = size === "compact";
   return (
     <div
       className={cn(
-        "grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:gap-12 lg:p-10",
+        "grid rounded-2xl border border-border bg-card",
+        compact ? "gap-6 p-5 sm:p-6 lg:gap-8" : "gap-8 p-6 sm:p-8 lg:gap-12 lg:p-10",
         panel ? "lg:grid-cols-12 lg:items-center" : null,
       )}
     >
-      <div className={cn("space-y-4", panel ? "lg:col-span-7" : "max-w-3xl")}>
+      <div className={cn(compact ? "space-y-3" : "space-y-4", panel ? "lg:col-span-7" : "max-w-3xl")}>
         <Skeleton className="h-4 w-28" />
-        <Skeleton className="h-10 w-3/4 max-w-md" />
+        <Skeleton className={cn("w-3/4 max-w-md", compact ? "h-8" : "h-10")} />
         <Skeleton className="h-4 w-full max-w-xl" />
         <Skeleton className="h-4 w-2/3 max-w-lg" />
       </div>

@@ -240,6 +240,17 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/playground (R5)", () => {
+    it("gives a guest the editor with no user and the shortcut pills, and ignores a file id", async () => {
+      const { default: PlaygroundPage } = await import("@/app/playground/page");
+      asGuest();
+      const tree = inspect(await PlaygroundPage({ searchParams: Promise.resolve({ fileId: "1" }) }));
+      expect(tree.text).toContain("A blank file and a Run button");
+      expect(tree.text).toContain("playground-keys");
+      expect(find(tree, "user", "initialFile")).toMatchObject({ user: null, initialFile: undefined });
+    });
+  });
+
   describe("/achievements (R5)", () => {
     const render = async () => {
       const { default: AchievementsPage } = await import("@/app/achievements/page");
