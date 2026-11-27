@@ -1,5 +1,21 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-27 Home course path fills its row
+
+Scope: local only, Windows, Node 26, against the running dev server on port 3000. Layout was measured in the DOM and by screenshot; no Vitest or Playwright suite was run.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | Exit 0, both `tsconfig.json` and `tsconfig.worker.json`. |
+| `pnpm lint --max-warnings=0` | 0 warnings, 0 errors, 600 files. |
+| Dev server `/`, course row computed grid at 1376px | `gridTemplateColumns` 394.656px 394.672px 394.656px; three items at x 65, 483, 902, right edge 1296 against the section's 1297. No empty column. |
+| Dev server `/`, course row at 820px | Three equal 236.328px columns; cards read, module pills wrap inside them. |
+| Dev server `/`, course row at 390px | One 343px column; `documentElement.scrollWidth` equals `clientWidth`, no horizontal overflow. |
+| `pnpm db:migrate:local` | The local `pylabs.db` had an empty migration ledger; all 34 migrations applied (through `0034_season_badge_indexes.sql`), creating `seasons`, `season_archive`, `season_course_archive` and the summary tables. Before this, `/xp` failed with SqliteError "no such table: seasons". |
+| `curl` on the dev server after migrating | 200 for `/`, `/xp`, `/leaderboard`. |
+
+Not run: `pnpm test`, coverage, `test:security`, `test:integration`, `verify`, the build and every Playwright suite. CI on the PR is the gate.
+
 ## Addendum, 2026-11-27 browser checks in CI and staging deploy
 
 Scope: CI (GitHub Actions, ubuntu-latest) for the browser checks; the staging deploy ran from this Windows machine.
