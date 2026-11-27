@@ -46,7 +46,7 @@ Decisions: hosted learner data will be reset, so nothing is kept for the old cou
 - [x] Tests for the 2.0 structure: unit files touched pass locally; e2e quiz flows answer every kind through `answerQuestion` in `tests/e2e/helpers.ts`; e2e and browser suites run in CI.
 - [ ] Found: `src/content/lesson-secrets.json` is now empty (only removed lessons authored in-page reveals); `revealLessonSecret`, the renderer's reveal paths and `script/lesson-public.mjs` secrets are dead code. Step 6.
 - [ ] Found: `depth-projects` has no module capstone Lab and `practical-projects` has one; projects modules are capstones themselves. Owner may want more.
-- [ ] 6. Clean up the leftovers (item 6 above).
+- [x] 6. Clean up the leftovers (`feat/cleanup-leftovers`): `xp_reward` out of the lesson body builder and type; layout metadata reads `STATS` (was "72 lessons, 1080 quizzes, 120 exercises"); cookie test sample renamed; unrouted `src/app/_logs/page.tsx` and unwired `content/validate_content.py` deleted; stale ticks fixed. Left for the owner: lesson editor Escape focus (`src/components/code.tsx`, a decision); the dead in-page reveal path (empty `lesson-secrets.json`) as its own change because it touches the assessment-boundary check.
 - [ ] 7. Browser checks (a11y, R7 verification) as a CI job; fix what they find.
 - [ ] 8. Deploy to staging (not production).
 - [ ] 9. Merge 2.0 into main through a PR with green CI.
@@ -444,14 +444,14 @@ Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion R
 2. [x] R2 motion tokens and interaction primitives, in the picked direction's motion language (with the Run it palette and fonts, 2026-11-14).
 3. [x] P4 + R3 navigation, Lab rename and shell (redone from scratch 2026-11-24).
 4. [x] P6 Lab engine (rebuilt from scratch 2026-11-25; tests written, not run).
-5. [ ] P7 quiz kinds.
+5. [x] P7 quiz kinds (rebuilt from scratch 2026-11-25; see its section).
 6. [x] X1 XP ledger and authority (`0030_xp_ledger.sql`, rebuilt from scratch 2026-11-25; tests written, not run).
 7. [x] X2 award paths through the ledger (`0031_xp_award_paths.sql`, built from scratch 2026-11-25; tests written, not run).
 8. [x] X3 seasons and per-course leaderboard query (P5 is replaced by X1 to X3; `0032_season_summaries.sql`, built from scratch 2026-11-25; tests written, not run).
 9. [x] X4 season close job (`0033_season_close.sql`, built from scratch 2026-11-25; tests written, not run).
 10. [x] P8 Foundations content (rebuilt from scratch 2026-11-25, content only; release is a later step; tests written, not run).
 11. [x] P9 Practical Python content and placement exam page (rebuilt from scratch 2026-11-26; release waits for the restructure step; tests written, not run).
-12. [ ] P10 Python in Depth content and release (settle 12 vs 15 questions per lesson first).
+12. [x] P10 Python in Depth content (2026-11-26, 12 questions per lesson); released with the restructure (2026-11-27, order step 5).
 13. [x] R4 Tier 1 pages, one PR per page (rebuilt from scratch 2026-11-27, PRs #40 to #49 stacked on 2.0; cheap checks only, CI and the owner's look still to come).
 14. [x] X5 XP and leaderboard UI, with R4's leaderboard and dashboard pages (built from scratch 2026-11-27 on `feat/x5-xp-ui`, stacked on the R4 chain; `0034_season_badge_indexes.sql`; cheap checks only).
 15. [x] X6 XP docs (written from scratch 2026-11-27 on `feat/x6-xp-docs`, stacked on X5; cheap checks only).

@@ -220,7 +220,6 @@ export type EnrichedGuidedExercise = {
   title: string;
   type?: string;
   difficulty?: string;
-  xp_reward?: number;
   starter_code?: string;
   instructions?: string;
   common_mistakes?: string[];

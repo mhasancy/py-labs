@@ -15,16 +15,16 @@ function sandbox() {
 afterEach(() => {
   delete (document as { cookie?: string }).cookie;
   Object.defineProperty(Document.prototype, "cookie", original);
-  for (const name of ["a", "pylabs_xp_toast"]) document.cookie = `${name}=; path=/; max-age=0`;
+  for (const name of ["a", "sample_flag_long"]) document.cookie = `${name}=; path=/; max-age=0`;
 });
 
 describe("browser cookie access", () => {
   it("reads one cookie by exact name, keeping '=' in the value", () => {
     document.cookie = "a=1";
-    document.cookie = "pylabs_xp_toast=x%3Dy=z";
+    document.cookie = "sample_flag_long=x%3Dy=z";
     expect(readCookie("a")).toBe("1");
-    expect(readCookie("pylabs_xp_toast")).toBe("x%3Dy=z");
-    expect(readCookie("pylabs_xp")).toBeUndefined();
+    expect(readCookie("sample_flag_long")).toBe("x%3Dy=z");
+    expect(readCookie("sample_flag")).toBeUndefined();
   });
 
   it("writes a cookie and reports success", () => {

@@ -47,7 +47,6 @@ export function lessonBody(authoredLesson, scoredQuestions) {
         title: exercise.title || defaults.title,
         type: exercise.type || defaults.type,
         difficulty: exercise.difficulty || "Beginner",
-        xp_reward: exercise.xp_reward || 0,
         starter_code: exercise.starter_code || "",
         instructions: exercise.instructions || exercise.prompt || exercise.problem || "",
         common_mistakes: exercise.common_mistakes || [],
