@@ -77,7 +77,7 @@ Navigation: top level Courses, Lab, Quiz, Leaderboard, Playground; secondary men
 - [x] **R2 Foundations of the system.** Motion tokens, shared interaction primitives (spotlight card, magnetic button, ripple, counter, reveal), reduced-motion handling, tests for the primitives. Done on branch 2.0 (2026-11-14) with the Run it palette and fonts, Motion React for `CheckDraw` and `Magnetic`, and a `press` utility; see DESIGN_SYSTEM.md, Motion.
 - [x] **R3 Shell.** Navigation, footer, page transition, layout grid. Done on branch 2.0 (2026-11-24) with P4; see DESIGN_SYSTEM.md, Shell.
 - [x] **R4 Tier 1 pages**, in this order: Home, courses, course, module, lesson, Lab, quiz, exams, leaderboard, dashboard. Each page lands with its visual test update. Rebuilt from scratch on branch 2.0 (2026-11-27) as ten stacked PRs; shared blocks in `src/components/run-it/`; no GSAP, Lenis or three.js (CSS scroll-driven moments instead); visual baselines still to be recorded (see BRANCH_2_0_TASKS.md).
-- [ ] **R5 Tier 2 pages.**
+- [x] **R5 Tier 2 pages.** Restyled from scratch on branch 2.0 (2026-11-27) as eleven stacked branches: certificate and verify, achievements, account, playground (frame only), reference and cheat sheets, search, review and flashcards, bookmarks and notes, Drive, notifications, sign-in, sign-up and forgot password. Shared `PageHero`, `Window`, `StatStrip` and `PageHeroSkeleton` in `src/components/run-it/`; `/xp` was already Run it from X5. Visual baselines still to be recorded (see BRANCH_2_0_TASKS.md).
 - [ ] **R6 Tier 3 pages.**
 - [ ] **R7 Verification.** `pnpm test:a11y`, visual tests, Lighthouse on Home and lesson, reduced-motion pass, keyboard pass, mobile pass; results recorded in `docs/TESTING_EVIDENCE.md`.
 

@@ -250,8 +250,9 @@ Restyled from scratch in Run it, one stacked branch per page group (`feat/r5-NN-
 - [x] 8. Bookmarks `/bookmarks` and notes `/notes` (`feat/r5-08-saved`): heroes with a "saved items" window (total and per kind) and a "notebook" window (note count); `SavedList` and `NotesList` unchanged; `/saved` still redirects; new page smoke cases.
 - [x] 9. Files `/files` (`feat/r5-09-files`): hero with the storage quota as its window (`storage-meter`, the "X of Y used" line, the progress bar and the per-file limit kept for the Drive e2e), upload, your files and shared with you as section heads; uploader, lists and `DriveRefresh` unchanged; skeleton follows.
 - [x] 10. Notifications `/notifications` (`feat/r5-10-notifications`): the client's own header, back link and double page padding replaced by `PageHero` with an "inbox" (or "public announcements") window and the mark-all and clear-all actions as pills; the two filters as pill buttons (`aria-pressed` and test ids kept); unread cards carry a primary accent bar; the error live region stays mounted. Found and fixed: the active filter's count was `text-primary-foreground` on `bg-primary-foreground`, so it could not be read. Skeleton follows; new `tests/notifications-page.test.tsx`.
-- [ ] 11. Sign-in `/signin`, sign-up `/signup`, forgot password `/forgot` (`feat/r5-11-auth`).
-- [ ] Each branch: touched tests, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run, REDESIGN_PLAN R5 note at the end.
+- [x] 11. Sign-in `/signin`, sign-up `/signup`, forgot password `/forgot` (`feat/r5-11-auth`): the form beside a Run it side column on a 6/6 grid (form first in the DOM so its `h1` leads; the column sits left from `lg`): `SignInAside` (a small greeting program in a `CodeWindow` and what the ID keeps), the sign-up benefits aside with an eyebrow and larger heading, `RecoverAside` (the four recovery steps the form offers); auth and forgot form cards on the hero ground with an eyebrow, a `text-3xl` heading and pill buttons; form logic, Turnstile, test ids and the `/forgot` anchors unchanged; new page smoke cases.
+- [x] Each branch: touched tests, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run, REDESIGN_PLAN R5 note at the end.
+- [ ] Found, not in scope: the `feedback-fixes` exam answer defense test still fails (known since R4, base `bfdfdb2`). The kit `PageHeader` stays for the Tier 3 pages (R6). Components behind the pages (`playground-client`, `review-session`, `flashcard-deck`, `file-list`, `file-uploader`, `saved-list`, `notes-list`, `active-sessions-card` and the account forms) were not restyled beyond what the page frame needed.
 - [ ] Owner or CI: e2e, `pnpm test:visual:update` baselines, a11y and a look in a browser for every page.
 
 ## X6 XP docs, from scratch (owner request 2026-11-27)
@@ -375,6 +376,6 @@ Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion R
 13. [x] R4 Tier 1 pages, one PR per page (rebuilt from scratch 2026-11-27, PRs #40 to #49 stacked on 2.0; cheap checks only, CI and the owner's look still to come).
 14. [x] X5 XP and leaderboard UI, with R4's leaderboard and dashboard pages (built from scratch 2026-11-27 on `feat/x5-xp-ui`, stacked on the R4 chain; `0034_season_badge_indexes.sql`; cheap checks only).
 15. [x] X6 XP docs (written from scratch 2026-11-27 on `feat/x6-xp-docs`, stacked on X5; cheap checks only).
-16. [ ] R5 Tier 2 pages (in progress 2026-11-27, see the R5 section).
+16. [x] R5 Tier 2 pages (restyled from scratch 2026-11-27 as eleven stacked branches `feat/r5-01-certificate` to `feat/r5-11-auth` on `feat/x6-xp-docs`; cheap checks only, CI and the owner's look still to come).
 17. [ ] R6 Tier 3 pages.
 18. [ ] R7 verification.
