@@ -234,6 +234,26 @@ Built from scratch on 2.0; the earlier `feat/p6-lab-engine` commit (`e3468fb`) i
 - [ ] Found, not in scope: only 7 sample tasks; full Labs (6 to 8 per lesson) are P8 to P10 content work.
 
 
+## R5 Tier 2 pages, from scratch (owner request 2026-11-27)
+
+Restyled from scratch in Run it, one stacked branch per page group (`feat/r5-NN-<page>`, the first on `feat/x6-xp-docs`), in REDESIGN_PLAN section 6 order. Scope is "restyle to the new system" (directions.md: tokens and type only, no page-specific direction styles): the Run it hero, section heads, windows and stat strips from `src/components/run-it/`, pills with `press`, values inside the DESIGN_SYSTEM scales, and loading skeletons that mirror the new layout. Behaviour, data reads, server actions, test ids and accessible names stay as they are. `/xp` is already Run it from X5 and is not redone. Checks per page: typecheck, lint, docs:validate and the page's own Vitest files only; e2e, visual, a11y and full suites are left to CI (owner rule).
+
+- [x] Survey the Tier 2 pages, their components, loading skeletons and the tests that pin them.
+- [x] Shared blocks: `PageHero`, `Window` and `StatStrip` in `src/components/run-it/`, with a hero skeleton.
+- [x] 1. Certificates `/certificate`, `/certificate/verify`, `/certificate/verify/[id]` (`feat/r5-01-certificate`): hero with a "certificate checks" window, the two requirement cards side by side, the certificate on the amber `highlight` border (print too); lookup and record pages as a hero with the form or the issuance record in a window; new page smoke cases.
+- [ ] 2. Achievements `/achievements` (`feat/r5-02-achievements`).
+- [ ] 3. Account `/account` (`feat/r5-03-account`).
+- [ ] 4. Playground `/playground` (`feat/r5-04-playground`): page frame only; editor and terminal dimensions unchanged.
+- [ ] 5. Reference `/reference`, `/reference/[category]`, `/reference/[category]/[id]` and cheat sheets `/cheatsheets`, `/cheatsheet/[id]` (`feat/r5-05-reference`).
+- [ ] 6. Search `/search` (`feat/r5-06-search`).
+- [ ] 7. Review `/review` and flashcards `/flashcards` (`feat/r5-07-review`).
+- [ ] 8. Bookmarks `/bookmarks` and notes `/notes` (`feat/r5-08-saved`).
+- [ ] 9. Files `/files` (`feat/r5-09-files`).
+- [ ] 10. Notifications `/notifications` (`feat/r5-10-notifications`).
+- [ ] 11. Sign-in `/signin`, sign-up `/signup`, forgot password `/forgot` (`feat/r5-11-auth`).
+- [ ] Each branch: touched tests, AGENT_LOG entry kept current, TESTING_EVIDENCE addendum with the cheap checks run, REDESIGN_PLAN R5 note at the end.
+- [ ] Owner or CI: e2e, `pnpm test:visual:update` baselines, a11y and a look in a browser for every page.
+
 ## X6 XP docs, from scratch (owner request 2026-11-27)
 
 Written from scratch on `feat/x6-xp-docs`, stacked on `feat/x5-xp-ui`. Scope from XP_SEASONS_PLAN.md X6: AGENTS.md XP invariants, `docs/DATABASE_AND_MIGRATIONS.md`, the privacy page (archive retention) and `docs/TESTING_EVIDENCE.md` for executed results. Docs and page copy only; no schema or behavior change.
@@ -355,6 +375,6 @@ Owner chose: R2 applies the Run it palette and fonts as well as motion; Motion R
 13. [x] R4 Tier 1 pages, one PR per page (rebuilt from scratch 2026-11-27, PRs #40 to #49 stacked on 2.0; cheap checks only, CI and the owner's look still to come).
 14. [x] X5 XP and leaderboard UI, with R4's leaderboard and dashboard pages (built from scratch 2026-11-27 on `feat/x5-xp-ui`, stacked on the R4 chain; `0034_season_badge_indexes.sql`; cheap checks only).
 15. [x] X6 XP docs (written from scratch 2026-11-27 on `feat/x6-xp-docs`, stacked on X5; cheap checks only).
-16. [ ] R5 Tier 2 pages.
+16. [ ] R5 Tier 2 pages (in progress 2026-11-27, see the R5 section).
 17. [ ] R6 Tier 3 pages.
 18. [ ] R7 verification.
