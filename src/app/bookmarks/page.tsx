@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Bookmark, Cloud } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import { PageHero, Window } from "@/components/run-it";
 import { SavedList } from "@/components/saved-list";
 import { getCheatSheet, getLesson, getReferenceEntry } from "@/content";
 import { listBookmarks } from "@/db/queries/learning";
@@ -89,24 +89,39 @@ export default async function BookmarksPage() {
   const totalBookmarks = allBookmarks.length;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8" data-testid="bookmarks-page">
-      <PageHeader
+    <div className="mx-auto max-w-6xl space-y-10" data-testid="bookmarks-page">
+      <PageHero
+        id="bookmarks-title"
         eyebrow="Personal Library"
         title="Bookmarks"
-        lead="Quickly access lessons, reference entries, and cheat sheets you have saved to return to."
+        lede="Quickly access lessons, reference entries, and cheat sheets you have saved to return to."
+        panel={
+          <Window
+            label="saved items"
+            tone="primary"
+            status={
+              <span className="flex items-center gap-1.5">
+                <Cloud size={13} className="text-primary-text" aria-hidden="true" /> Persistent across devices
+              </span>
+            }
+          >
+            <p className="flex items-baseline gap-2 font-mono text-4xl font-medium tabular-nums text-foreground">
+              {totalBookmarks}
+              <span className="flex items-center gap-1.5 text-base text-primary-text">
+                <Bookmark size={16} aria-hidden="true" /> saved item{totalBookmarks === 1 ? "" : "s"}
+              </span>
+            </p>
+            <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-border-subtle pt-3 text-xs">
+              {groups.map((group) => (
+                <div key={group.kind}>
+                  <dt className="text-muted-foreground">{group.label}</dt>
+                  <dd className="mt-0.5 font-mono text-base font-medium tabular-nums text-foreground">{group.items.length}</dd>
+                </div>
+              ))}
+            </dl>
+          </Window>
+        }
       />
-      <div className="flex items-center justify-between border-b border-border pb-3">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Bookmark size={16} className="text-primary-text" />
-          <span>
-            <strong className="text-foreground">{totalBookmarks}</strong> saved item{totalBookmarks === 1 ? "" : "s"}
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-medium text-primary-text">
-          <Cloud size={12} />
-          <span>Persistent across devices</span>
-        </div>
-      </div>
       <SavedList groups={groups} />
     </div>
   );

@@ -280,6 +280,29 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/bookmarks and /notes (R5)", () => {
+    it("send a guest to sign in", async () => {
+      const { default: BookmarksPage } = await import("@/app/bookmarks/page");
+      const { default: NotesPage } = await import("@/app/notes/page");
+      asGuest();
+      await expect(BookmarksPage()).rejects.toThrow("REDIRECT:/signin?next=%2Fbookmarks");
+      await expect(NotesPage()).rejects.toThrow("REDIRECT:/signin?next=%2Fnotes");
+    });
+
+    it("show a learner their saved groups and their notebook", async () => {
+      const { default: BookmarksPage } = await import("@/app/bookmarks/page");
+      const { default: NotesPage } = await import("@/app/notes/page");
+      await asUser(1);
+      const bookmarks = inspect(await BookmarksPage());
+      expect(bookmarks.text).toContain("bookmarks-page");
+      const saved = find(bookmarks, "groups") as { groups: { kind: string }[] };
+      expect(saved.groups.map((group) => group.kind)).toEqual(["lesson", "reference", "cheatsheet"]);
+      const notes = inspect(await NotesPage());
+      expect(notes.text).toContain("notes-count");
+      expect(find(notes, "notes")).toMatchObject({ notes: expect.any(Array) });
+    });
+  });
+
   describe("/review and /flashcards (R5)", () => {
     it("sends a guest to sign in and shows a learner the due panel and the box ladder", async () => {
       const { default: ReviewPage } = await import("@/app/review/page");
