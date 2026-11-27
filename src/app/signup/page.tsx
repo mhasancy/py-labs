@@ -26,11 +26,8 @@ export default async function SignUpPage({
 
   return (
     <div className="page-center slide-up">
-      <div className="mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[1fr_28rem] lg:items-center lg:gap-10">
-        <div className="order-2 lg:order-1">
-          <SignupBenefits variant="aside" />
-        </div>
-        <div className="order-1 lg:order-2">
+      <div className="mx-auto grid w-full max-w-5xl gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+        <div className="lg:col-span-6 lg:col-start-7 lg:row-start-1">
           <AuthForm
             mode="signup"
             action={signUp}
@@ -39,6 +36,10 @@ export default async function SignUpPage({
             turnstileSiteKey={turnstileSiteKey()}
             error={error}
           />
+        </div>
+        {/* After the form in the DOM so the form's h1 comes first; shown on the left from lg. */}
+        <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1">
+          <SignupBenefits variant="aside" />
         </div>
       </div>
     </div>

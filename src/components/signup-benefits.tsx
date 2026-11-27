@@ -10,6 +10,7 @@
  * `variant="aside"`, the home page gets the full grid, and both read from the
  * same source so the pitch never drifts between them.
  */
+import { Eyebrow } from "@/components/run-it/section-head";
 import {
   BadgeCheck,
   CalendarCheck,
@@ -120,11 +121,12 @@ export function SignupBenefits({
         data-testid="signup-benefits"
       >
         <div>
-          <h2 className="text-base font-semibold">Signing up takes a minute</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <Eyebrow>Your PyLabs ID</Eyebrow>
+          <h2 className="mt-3 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">Signing up takes a minute</h2>
+          <p className="mt-2 text-base text-muted-foreground">
             No email address, no card, nothing to confirm.
           </p>
-          <ul className="mt-5 space-y-3.5">
+          <ul className="mt-5 space-y-3">
             {SIGNUP_EASE.map(({ icon: Icon, title, short }, i) => (
               <li
                 key={title}

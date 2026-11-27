@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
+import { SignInAside } from "@/components/auth-aside";
 import { signIn } from "@/app/actions/auth";
 import { currentUser } from "@/lib/session";
 import { googleEnabled } from "@/lib/google";
@@ -28,7 +29,8 @@ export default async function SignInPage({
 
   return (
     <div className="page-center slide-up">
-      <div className="w-full max-w-md space-y-4">
+      <div className="mx-auto grid w-full max-w-5xl gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+      <div className="w-full space-y-4 lg:col-span-6 lg:col-start-7 lg:row-start-1">
         {reason === "reauthenticate" ? (
           <p role="status" className="rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-sm">
             Confirm your sign-in again to continue with this security-sensitive action.
@@ -63,6 +65,11 @@ export default async function SignInPage({
           turnstileSiteKey={turnstileSiteKey()}
           error={error}
         />
+      </div>
+      {/* After the form in the DOM so the form's h1 comes first; shown on the left from lg. */}
+      <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1">
+        <SignInAside />
+      </div>
       </div>
     </div>
   );

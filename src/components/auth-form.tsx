@@ -16,6 +16,7 @@ import { Loader2, LogIn } from "lucide-react";
 import { Button, buttonClass, Card, Field, Input } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
 import { GoogleMark } from "@/components/google-mark";
+import { Eyebrow } from "@/components/run-it/section-head";
 import {
   PasswordChecklist,
 } from "@/components/password-rules";
@@ -170,9 +171,10 @@ export function AuthForm({
   }, [state]);
 
   return (
-    <Card className="mx-auto w-full max-w-md space-y-3 px-6 py-3 sm:px-8 sm:py-4 glass-card border border-primary-border">
-      <div className="space-y-1.5">
-        <h1 className="text-2xl font-semibold">
+    <Card className="mx-auto w-full max-w-md space-y-4 rounded-2xl border-border bg-card p-6 shadow-card sm:p-8">
+      <div className="space-y-2">
+        <Eyebrow>{isSignup ? "New PyLabs ID" : "Sign in"}</Eyebrow>
+        <h1 className="text-3xl font-bold leading-snug tracking-tight">
           {isSignup ? "Create your ID" : "Welcome back"}
         </h1>
         {isSignup ? null : (
@@ -354,7 +356,7 @@ export function AuthForm({
         <Button
           type="submit"
           size="lg"
-          className="w-full"
+          className="press w-full rounded-full"
           disabled={pending || navigating || !verified}
           data-testid="button-submit-auth"
         >
@@ -382,7 +384,7 @@ export function AuthForm({
           <a
             href={`/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`}
             className={
-              buttonClass({ variant: "outline", size: "lg" }) + " w-full"
+              buttonClass({ variant: "outline", size: "lg" }) + " press w-full rounded-full"
             }
             data-testid="button-google"
           >
