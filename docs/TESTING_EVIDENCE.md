@@ -1,5 +1,25 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-27 browser checks in CI and staging deploy
+
+Scope: CI (GitHub Actions, ubuntu-latest) for the browser checks; the staging deploy ran from this Windows machine.
+
+| Command | Result |
+|---|---|
+| CI `browser-checks` on PR #71, run 45961045913 (first run) | `test:a11y` and `test:verification` failed widely: axe label-content-name-mismatch on 41 pages, color-contrast, label, aria-valid-attr-value, scrollable-region-focusable, link-in-text-block; phone targets under 24 px; a running animation under reduced motion; Lighthouse Home accessibility 0.96, lesson performance 0.84. |
+| CI run 45992587630 on `13516a6` | `verify`, `e2e` (`test:e2e:critical`) and `secrets` passed. `browser-checks`: `test:a11y` 185 passed, 2 failed; `test:verification` 98 passed, 9 failed. Open: dark-theme editor contrast (4 pages, both projects), phone detail page React #418, lesson Lighthouse performance 0.76 (budget 0.88). Home Lighthouse now meets its budget. |
+| CI run 45992082625 on PR #70 | `verify`, `e2e`, `secrets` passed. |
+| CI run 45992075069 on PR #69 | `verify` passed; `e2e` failed only on the `syntax-comments` lesson test that PR #70 retargets. |
+| `node script/deploy-preflight.mjs staging` | PASS. |
+| `wrangler d1 time-travel info DB --env staging` | Bookmark `00000809-00000000-00005130-82d1b580595d2c0442bdbca85ac95e09`. |
+| `wrangler d1 export DB --remote --env staging --table user_timer_records --table user_lesson_timer_off` | 10,611 bytes, both tables present. |
+| `wrangler d1 migrations apply DB --remote --env staging` | 0029 to 0034 applied. |
+| `pnpm build:cf`, `pnpm verify:bundle` (staging env) | Built; 2,389 files, no native addon, S3 client or R2 credential path. |
+| `opennextjs-cloudflare deploy --env staging`, `pnpm runner:deploy:staging` | Worker version `90ad470c-8c50-49d9-9e82-b080d4c90310`; runner version `e26de2a4-21dc-490d-9474-c3c9da006681`. |
+| `curl` smoke on staging | 200 for `/`, `/courses`, all three course pages, `/module/basics`, `/lesson/variables-constants`, `/exam/final/python-foundations-v1`, `/api/health`, the runner page; 404 for `/course/python-from-scratch-v1`; 308 `/lesson/syntax-comments` to `/lesson/first-program`; 307 `/course` to Foundations. |
+
+Not done: the deploy script's local gates (`test:coverage:check` and the rest) were not rerun locally (owner rule); CI on the same commit is the gate. No signed-in browser journey on staging, no load, alert or rollback rehearsal.
+
 ## Addendum, 2026-11-27 leftovers and CI browser checks on branch feat/cleanup-leftovers
 
 Scope: local only, Windows, Node 26; targeted Vitest files only (owner rule).
