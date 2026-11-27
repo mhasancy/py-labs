@@ -13,6 +13,7 @@
 | Security and integration | `pnpm test:security`, `pnpm test:integration`, `pnpm verify` |
 | Coverage and API contracts | `pnpm test:coverage:check`, `pnpm docs:validate` |
 | Browser accessibility and isolation | `pnpm test:a11y`, `pnpm test:runner` |
+| R7 browser passes | `pnpm test:keyboard`, `pnpm test:motion`, `pnpm test:mobile`, `pnpm test:lighthouse` (all: `pnpm test:verification`); routes in `tests/verification/routes.ts` |
 | Actual Worker boundaries | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm analyze:bundle`, `pnpm test:worker` |
 | SQL measurements | `pnpm benchmark:database` |
 | Supply chain and packaging | `pnpm audit:deps`, `pnpm sbom:generate`, `pnpm scan:secrets`, `pnpm release` |

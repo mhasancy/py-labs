@@ -91,6 +91,7 @@ pnpm runner:build
 pnpm test:runner:assets
 pnpm exec playwright install chromium
 pnpm test:a11y
+pnpm test:verification
 pnpm test:runner
 pnpm build:cf
 pnpm verify:bundle
