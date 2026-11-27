@@ -1,5 +1,16 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-27 R5 Tier 2 pages from scratch on branch 2.0
+
+Scope: local only, Windows, Node 26. Cheap checks per page group only (typecheck, lint, docs:validate and the group's own Vitest files), per the owner's rule; e2e, visual, a11y, full suites and builds are left to CI. One stacked branch per page group, the first on `feat/x6-xp-docs`; each row names its branch.
+
+| Branch | Command | Result |
+|---|---|---|
+| `feat/r5-01-certificate` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r5-01-certificate` | `pnpm test tests/page-smoke.test.tsx -t "R5"`, `pnpm test tests/theme-tokens.test.ts` | 4 passed (four new `/certificate` and verify cases); 6 passed. |
+
+Not run (owner or CI): `pnpm test` (full), `pnpm test:security`, `pnpm test:integration`, `pnpm test:coverage:check`, `pnpm verify`, builds, `pnpm test:a11y`, e2e, `pnpm test:visual:update`. No page was looked at in a browser, and the certificate was not printed.
+
 ## Addendum, 2026-11-27 X6 XP docs from scratch on branch 2.0
 
 Scope: local only, Windows, Node 26, branch `feat/x6-xp-docs` (stacked on `feat/x5-xp-ui`). Docs and privacy page copy only; cheap checks only, per the owner's rule.

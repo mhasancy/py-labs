@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-27: R5 Tier 2 pages, restyled from scratch in Run it
+
+- **Agent:** Claude Code (Claude Opus 5.5), stacked branches `feat/r5-01-certificate` onward, the first on `feat/x6-xp-docs`.
+- **Goal:** The owner asked to reimplement R5 (REDESIGN_PLAN.md section 6, Tier 2: restyle to the new system) from scratch on branch 2.0.
+- **Files changed:** `src/components/run-it/page-hero.tsx` (new `PageHero`, `Window`, `StatStrip`, `PageHeroSkeleton`) and the run-it barrel; `src/app/certificate/page.tsx`, `src/app/certificate/verify/page.tsx`, `src/app/certificate/verify/[id]/page.tsx`; the certificate print border in `src/app/globals.css` (amber, as on screen); `tests/page-smoke.test.tsx` (certificate cases); `docs/DESIGN_SYSTEM.md` (R5 blocks); `docs/BRANCH_2_0_TASKS.md` (R5 section).
+- **Rationale:** Tier 2 is a restyle, so pages keep their data reads, actions, test ids and accessible names; only the frame changes, to the R4 hero, window and pill language. One shared `PageHero` replaces the kit `PageHeader` on Tier 2 pages instead of restyling `PageHeader` itself, because the Tier 3 pages (admin, docs, privacy, terms) still use it and belong to R6.
+- **Risks:** No page was looked at in a browser; visual baselines change for every Tier 2 route. The certificate's print layout was not printed.
+- **Rollback:** Revert the R5 commits, newest first (each branch is one commit on the one before).
+- **Evidence:** [TESTING_EVIDENCE.md, R5 addendum](TESTING_EVIDENCE.md#addendum-2026-11-27-r5-tier-2-pages-from-scratch-on-branch-20).
+
 ## 2026-11-27: X6 XP docs, written from scratch
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `feat/x6-xp-docs`, stacked on `feat/x5-xp-ui`.
