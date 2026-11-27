@@ -1,0 +1,24 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "pylabs-python-runner",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-09-02",
+  "workers_dev": false,
+  "routes": [{ "pattern": "runner.mahadi.net", "custom_domain": true }],
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "vars": { "RUNNER_ALLOWED_ORIGINS": "https://pylabs.mahadi.net" },
+  "observability": { "enabled": false },
+  "env": {
+    "staging": {
+      "name": "pylabs-python-runner-staging",
+      "workers_dev": true,
+      "routes": [],
+      "vars": { "RUNNER_ALLOWED_ORIGINS": "https://pylabs-staging.mhasancy.workers.dev" }
+    },
+    "local": {
+      "name": "pylabs-python-runner-local",
+      "routes": [],
+      "vars": { "RUNNER_ALLOWED_ORIGINS": "http://localhost:3000,http://127.0.0.1:3000,http://127.0.0.1:3210" }
+    }
+  }
+}

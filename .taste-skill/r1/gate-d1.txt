@@ -1,0 +1,6 @@
+gate: build started for docs/design/mockups/d1-home.html (software), 3 rounds; finish with: node "C:\Users\Mahadi\.claude\plugins\cache\taste-skill\taste-skill\2.5.1\skills\taste-skill\scripts\gate.mjs"
+gate: checking docs/design/mockups/d1-home.html (software); this takes a few minutes on a CPU Chrome
+gate: no open FAIL
+  waiver ignored (matches no open finding): one-section "div.closing__cta.close--type > a.btn.btn--primary"
+  28 WARN (not blocking), first: flush section#quizzes > div.mo-io__stage > div; cta section#lab "Lab tasks for every lesson.; copy-headings h2#statement-h "Read it, run it, change ; text-contrast div.ui.ui-notify > ul.ui-notify__list > ; section-gaps section#lab / section#quizzes
+GATE: PASS

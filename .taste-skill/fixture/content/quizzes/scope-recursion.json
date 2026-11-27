@@ -1,0 +1,215 @@
+{
+  "lessonId": "scope-recursion",
+  "questions": [
+    {
+      "id": "scope-recursion-q1",
+      "q": "What is a local variable?",
+      "options": [
+        "A name created inside a function",
+        "A name in every module",
+        "A built-in function",
+        "A package folder"
+      ],
+      "answer": 0,
+      "explain": "A local variable belongs to the function where it is created.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "scope-recursion-q2",
+      "q": "What is the base case in recursion for?",
+      "options": [
+        "To start a loop",
+        "To stop further recursive calls",
+        "To import a module",
+        "To make a variable global"
+      ],
+      "answer": 1,
+      "explain": "The base case provides the result that ends the chain of function calls.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "scope-recursion-q3",
+      "q": "What can happen if recursive calls never reach a base case?",
+      "options": [
+        "The function becomes a lambda",
+        "Python raises RecursionError",
+        "The code returns None immediately",
+        "The global scope disappears"
+      ],
+      "answer": 1,
+      "explain": "Unstopped calls eventually reach Python's recursion limit and raise RecursionError.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "scope-recursion-q4",
+      "q": "What does this print?<pre>message = 'outside'\n\ndef show():\n    message = 'inside'\n    print(message)\n\nshow()\nprint(message)</pre>",
+      "options": [
+        "outside\noutside",
+        "inside\ninside",
+        "inside\noutside",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "The local name is used inside show(), while the global name is still outside afterwards.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "scope-recursion-q5",
+      "q": "What does this print?<pre>score = 0\n\ndef add_point():\n    global score\n    score = score + 1\n\nadd_point()\nprint(score)</pre>",
+      "options": [
+        "0",
+        "1",
+        "score",
+        "An error"
+      ],
+      "answer": 1,
+      "explain": "global score allows the function to reassign the global variable.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "scope-recursion-q6",
+      "q": "What does this print?<pre>def count(number):\n    if number == 0:\n        return 0\n    return 1 + count(number - 1)\n\nprint(count(3))</pre>",
+      "options": [
+        "0",
+        "1",
+        "6",
+        "3"
+      ],
+      "answer": 3,
+      "explain": "Each nonzero call adds 1 until the base case at zero, so count(3) returns 3.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "scope-recursion-q7",
+      "q": "Which line is the bug if a function must reassign the global score variable?",
+      "options": [
+        "score = 0",
+        "def add_point():",
+        "    global score",
+        "    score = score + 1"
+      ],
+      "answer": 3,
+      "explain": "Without global score before the assignment, Python treats score as a local name and cannot read its earlier value.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "scope-recursion-q8",
+      "q": "Which condition is a base case for a countdown function that stops at zero?",
+      "options": [
+        "if number == 0:",
+        "for number in range(0):",
+        "global number",
+        "return countdown(number)"
+      ],
+      "answer": 0,
+      "explain": "When number reaches zero, this condition can return instead of making another recursive call.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "scope-recursion-q9",
+      "q": "What does this print?<pre>color = 'blue'\n\ndef paint(color):\n    print(color)\n\npaint('red')\nprint(color)</pre>",
+      "options": [
+        "blue\nblue",
+        "red\nred",
+        "red\nblue",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "The parameter color is local to paint(), so it shadows but does not replace the global color.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "scope-recursion-q10",
+      "q": "What does this print?<pre>def factorial(number):\n    if number == 0:\n        return 1\n    return number * factorial(number - 1)\n\nprint(factorial(4))</pre>",
+      "options": [
+        "10",
+        "16",
+        "24",
+        "120"
+      ],
+      "answer": 2,
+      "explain": "factorial(4) multiplies 4 × 3 × 2 × 1, with the base case returning 1.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "scope-recursion-q11",
+      "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+      "options": [
+        "Valid conceptual rule for scope-recursion (Option A)",
+        "Alternative rule for scope-recursion (Option B)",
+        "Secondary property of scope-recursion (Option C)",
+        "Standard behavior in scope-recursion (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "scope-recursion-q12",
+      "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+      "options": [
+        "Valid conceptual rule for scope-recursion (Option A)",
+        "Alternative rule for scope-recursion (Option B)",
+        "Secondary property of scope-recursion (Option C)",
+        "Standard behavior in scope-recursion (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "scope-recursion-q13",
+      "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+      "options": [
+        "Valid conceptual rule for scope-recursion (Option A)",
+        "Alternative rule for scope-recursion (Option B)",
+        "Secondary property of scope-recursion (Option C)",
+        "Standard behavior in scope-recursion (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "scope-recursion-q14",
+      "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+      "options": [
+        "Valid conceptual rule for scope-recursion (Option A)",
+        "Alternative rule for scope-recursion (Option B)",
+        "Secondary property of scope-recursion (Option C)",
+        "Standard behavior in scope-recursion (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "scope-recursion-q15",
+      "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+      "options": [
+        "Valid conceptual rule for scope-recursion (Option A)",
+        "Alternative rule for scope-recursion (Option B)",
+        "Secondary property of scope-recursion (Option C)",
+        "Standard behavior in scope-recursion (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

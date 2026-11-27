@@ -1,0 +1,276 @@
+{
+  "category": "list",
+  "label": "List Methods",
+  "blurb": "Common ways to add, find, remove, and arrange items in a list.",
+  "entries": [
+    {
+      "id": "list-append",
+      "name": "append()",
+      "signature": "list.append(item)",
+      "summary": "Add a single item to the end of the list.",
+      "description": "<p><code>list.append()</code> adds the specified <code>item</code> to the end of the list, increasing the list's length by one.</p><p>The operation modifies the list in place and does not return a new list.</p>",
+      "params": [
+        {
+          "name": "item",
+          "desc": "The element to add (can be any object, including another list or dictionary)."
+        }
+      ],
+      "returns": "<code>None</code> — the list is mutated in place.",
+      "example": "fruits = [\"apple\", \"banana\"]\nfruits.append(\"cherry\")\nprint(fruits)",
+      "output": "['apple', 'banana', 'cherry']",
+      "notes": [
+        "<strong>Nested lists:</strong> Passing a list to <code>append()</code> adds the entire list as a single nested element: <code>[1].append([2, 3])</code> becomes <code>[1, [2, 3]]</code>. To merge elements individually, use <code>extend()</code>."
+      ],
+      "related": [
+        "list-extend",
+        "list-insert",
+        "list-pop"
+      ]
+    },
+    {
+      "id": "list-clear",
+      "name": "clear()",
+      "signature": "list.clear()",
+      "summary": "Remove all items from the list.",
+      "description": "<p><code>list.clear()</code> removes every element from the list, reducing its length to zero.</p><p>This mutation affects all references to the list.</p>",
+      "params": [],
+      "returns": "<code>None</code> — the list is emptied in place.",
+      "example": "items = [\"alpha\", \"beta\", \"gamma\"]\nitems.clear()\nprint(\"Cleared list:\", items)",
+      "output": "Cleared list: []",
+      "notes": [
+        "<strong>Slice assignment alternative:</strong> <code>del items[:]</code> or <code>items[:] = []</code> performs the exact same in-place clearing operation."
+      ],
+      "related": [
+        "list-pop",
+        "list-remove",
+        "dict-clear"
+      ]
+    },
+    {
+      "id": "list-copy",
+      "name": "copy()",
+      "signature": "list.copy()",
+      "summary": "Make a shallow copy of a list.",
+      "description": "<p><code>list.copy()</code> creates a new list with the same elements as the original list.</p><p>Modifications to the copy (like appending or removing elements) do not affect the original list.</p>",
+      "params": [],
+      "returns": "A new shallow copy of the list.",
+      "example": "original = [10, 20, 30]\nclone = original.copy()\nclone.append(40)\nprint(\"Original:\", original)\nprint(\"Clone:\", clone)",
+      "output": "Original: [10, 20, 30]\nClone: [10, 20, 30, 40]",
+      "notes": [
+        "<strong>Slice syntax equivalent:</strong> <code>clone = original[:]</code> or <code>list(original)</code> produces an identical shallow copy.",
+        "<strong>Deep copies:</strong> If the list contains nested lists or mutable objects, use <code>copy.deepcopy()</code>."
+      ],
+      "related": [
+        "list-append",
+        "list-extend",
+        "dict-copy"
+      ]
+    },
+    {
+      "id": "list-count",
+      "name": "count()",
+      "signature": "list.count(value)",
+      "summary": "Count the number of times a value appears in the list.",
+      "description": "<p><code>list.count()</code> returns the number of times <code>value</code> occurs in the list.</p><p>It performs an <code>O(n)</code> linear scan of the list elements using standard equality comparison.</p>",
+      "params": [
+        {
+          "name": "value",
+          "desc": "The value to search for and count."
+        }
+      ],
+      "returns": "The integer count of matching elements (0 if absent).",
+      "example": "scores = [95, 80, 95, 70, 95, 85]\nprint(\"Count of 95:\", scores.count(95))\nprint(\"Count of 100:\", scores.count(100))",
+      "output": "Count of 95: 3\nCount of 100: 0",
+      "notes": [
+        "<strong>Safe query:</strong> Does not raise an exception if the item is absent, returning <code>0</code>."
+      ],
+      "related": [
+        "list-index",
+        "tuple-count",
+        "builtin-len"
+      ]
+    },
+    {
+      "id": "list-extend",
+      "name": "extend()",
+      "signature": "list.extend(iterable)",
+      "summary": "Append elements from an iterable to the end of the list.",
+      "description": "<p><code>list.extend()</code> iterates over <code>iterable</code> and appends each element individually to the end of the list.</p><p>This is equivalent to iterating with a <code>for</code> loop and calling <code>append()</code> on each item, but implemented in optimized C.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "Any iterable object (list, tuple, set, string, or generator) whose items will be appended."
+        }
+      ],
+      "returns": "<code>None</code> — the list is extended in place.",
+      "example": "primary = [\"red\", \"green\"]\nsecondary = [\"yellow\", \"cyan\"]\nprimary.extend(secondary)\nprint(primary)",
+      "output": "['red', 'green', 'yellow', 'cyan']",
+      "notes": [
+        "<strong>Extending strings:</strong> If you pass a string to <code>extend()</code>, it unpacks each individual character into the list: <code>[].extend('cat')</code> becomes <code>['c', 'a', 't']</code>.",
+        "<strong>In-place operator:</strong> The <code>+=</code> operator on lists (e.g. <code>list_a += list_b</code>) calls <code>extend()</code> under the hood."
+      ],
+      "related": [
+        "list-append",
+        "list-insert",
+        "builtin-list"
+      ]
+    },
+    {
+      "id": "list-index",
+      "name": "index()",
+      "signature": "list.index(value, start=0, stop=len(list))",
+      "summary": "Return the zero-based index of the first occurrence of a value.",
+      "description": "<p><code>list.index()</code> searches for <code>value</code> and returns the zero-based index of the first match.</p><p>Optional <code>start</code> and <code>stop</code> arguments limit the search to a slice of the list. Raises <code>ValueError</code> if not found.</p>",
+      "params": [
+        {
+          "name": "value",
+          "desc": "The value to locate."
+        },
+        {
+          "name": "start",
+          "desc": "Optional start index for the search slice (defaults to 0)."
+        },
+        {
+          "name": "stop",
+          "desc": "Optional stop index for the search slice (defaults to length of list)."
+        }
+      ],
+      "returns": "The integer index of the first matching item.",
+      "example": "letters = [\"p\", \"y\", \"t\", \"h\", \"o\", \"n\"]\npos = letters.index(\"t\")\nprint(f\"'t' is at index: {pos}\")",
+      "output": "'t' is at index: 2",
+      "notes": [
+        "<strong>Handling ValueErrors:</strong> If the element is not found, Python raises <code>ValueError</code>. Check with <code>if item in my_list:</code> or wrap in a <code>try...except ValueError</code> block."
+      ],
+      "related": [
+        "list-count",
+        "tuple-index",
+        "builtin-enumerate"
+      ]
+    },
+    {
+      "id": "list-insert",
+      "name": "insert()",
+      "signature": "list.insert(index, item)",
+      "summary": "Insert an item at a specified index.",
+      "description": "<p><code>list.insert()</code> inserts <code>item</code> at the given <code>index</code>, shifting all subsequent elements one position to the right.</p><p>Inserting at index <code>0</code> prepends the item to the beginning of the list.</p>",
+      "params": [
+        {
+          "name": "index",
+          "desc": "The position where the new element should be inserted."
+        },
+        {
+          "name": "item",
+          "desc": "The item to insert."
+        }
+      ],
+      "returns": "<code>None</code> — the list is modified in place.",
+      "example": "numbers = [1, 2, 4, 5]\nnumbers.insert(2, 3)\nprint(numbers)",
+      "output": "[1, 2, 3, 4, 5]",
+      "notes": [
+        "<strong>Out of bounds indices:</strong> An index larger than the list length appends the item to the end; a negative index smaller than <code>-len(list)</code> prepends it to the front without error.",
+        "<strong>Performance consideration:</strong> Inserting at the front (index 0) requires shifting all elements and is <code>O(n)</code>. For frequent insertions at both ends, use <code>collections.deque</code>."
+      ],
+      "related": [
+        "list-append",
+        "list-extend",
+        "list-pop"
+      ]
+    },
+    {
+      "id": "list-pop",
+      "name": "pop()",
+      "signature": "list.pop(index=-1)",
+      "summary": "Remove and return the item at the specified index.",
+      "description": "<p><code>list.pop()</code> removes the item at <code>index</code> and returns it.</p><p>If no index is specified, it removes and returns the last item in the list (<code>index=-1</code>), making it ideal for stack (LIFO) operations.</p>",
+      "params": [
+        {
+          "name": "index",
+          "desc": "Optional index of the item to remove. Defaults to <code>-1</code> (the last item)."
+        }
+      ],
+      "returns": "The removed element.",
+      "example": "queue = [\"task1\", \"task2\", \"task3\"]\nlast_task = queue.pop()\nfirst_task = queue.pop(0)\nprint(\"Popped last:\", last_task)\nprint(\"Popped first:\", first_task)\nprint(\"Remaining:\", queue)",
+      "output": "Popped last: task3\nPopped first: task1\nRemaining: ['task2']",
+      "notes": [
+        "<strong>IndexError:</strong> Raises <code>IndexError</code> if the list is empty or the index is out of range.",
+        "<strong>Fastest removal:</strong> Popping from the end (<code>pop()</code>) is <code>O(1)</code> constant time."
+      ],
+      "related": [
+        "list-remove",
+        "list-append",
+        "dict-pop"
+      ]
+    },
+    {
+      "id": "list-remove",
+      "name": "remove()",
+      "signature": "list.remove(value)",
+      "summary": "Remove the first matching value from the list.",
+      "description": "<p><code>list.remove()</code> searches for <code>value</code> and removes its first occurrence from the list.</p><p>It modifies the list in place and shifts subsequent elements to close the gap. Raises <code>ValueError</code> if not found.</p>",
+      "params": [
+        {
+          "name": "value",
+          "desc": "The value to remove from the list."
+        }
+      ],
+      "returns": "<code>None</code> — the list is modified in place.",
+      "example": "languages = [\"Python\", \"C++\", \"Java\", \"Python\"]\nlanguages.remove(\"Python\")\nprint(languages)",
+      "output": "['C++', 'Java', 'Python']",
+      "notes": [
+        "<strong>Removes only first match:</strong> If duplicates exist, only the first occurrence is removed. To remove all occurrences, use a list comprehension: <code>[x for x in list if x != value]</code>.",
+        "<strong>ValueError:</strong> Raises <code>ValueError</code> if the item is not present in the list."
+      ],
+      "related": [
+        "list-pop",
+        "list-clear",
+        "builtin-delattr"
+      ]
+    },
+    {
+      "id": "list-reverse",
+      "name": "reverse()",
+      "signature": "list.reverse()",
+      "summary": "Reverse the elements of the list in place.",
+      "description": "<p><code>list.reverse()</code> reverses the order of elements directly inside the list without creating a new copy.</p><p>Because it operates in place, it uses <code>O(1)</code> extra memory.</p>",
+      "params": [],
+      "returns": "<code>None</code> — the list is reversed in place.",
+      "example": "countdown = [1, 2, 3, 4, 5]\ncountdown.reverse()\nprint(countdown)",
+      "output": "[5, 4, 3, 2, 1]",
+      "notes": [
+        "<strong>reverse() vs reversed():</strong> <code>list.reverse()</code> modifies the list in place and returns <code>None</code>. The built-in <code>reversed(list)</code> returns an iterator leaving the original list unchanged."
+      ],
+      "related": [
+        "builtin-reversed",
+        "list-sort"
+      ]
+    },
+    {
+      "id": "list-sort",
+      "name": "sort()",
+      "signature": "list.sort(key=None, reverse=False)",
+      "summary": "Sort the elements of the list in ascending or custom order.",
+      "description": "<p><code>list.sort()</code> sorts the list in place using Python's Timsort algorithm (stable <code>O(n log n)</code>).</p><p>You can customize the sorting logic with a <code>key</code> transformation function and sort in descending order with <code>reverse=True</code>.</p>",
+      "params": [
+        {
+          "name": "key",
+          "desc": "Optional one-argument function used to extract a comparison key from each element (e.g. <code>len</code>, <code>str.lower</code>)."
+        },
+        {
+          "name": "reverse",
+          "desc": "Optional boolean. If <code>True</code>, sorts the list in descending order (defaults to <code>False</code>)."
+        }
+      ],
+      "returns": "<code>None</code> — the list is sorted in place.",
+      "example": "words = [\"banana\", \"pie\", \"apple\", \"strawberry\"]\nwords.sort(key=len)\nprint(\"Sorted by length:\", words)\nwords.sort(reverse=True)\nprint(\"Alphabetical reverse:\", words)",
+      "output": "Sorted by length: ['pie', 'apple', 'banana', 'strawberry']\nAlphabetical reverse: ['strawberry', 'pie', 'banana', 'apple']",
+      "notes": [
+        "<strong>sort() vs sorted():</strong> <code>list.sort()</code> mutates the list in place and returns <code>None</code>. The built-in <code>sorted(iterable)</code> returns a brand new sorted list.",
+        "<strong>Stability:</strong> Python's sort is guaranteed to be stable — elements with equal keys maintain their original relative order."
+      ],
+      "related": [
+        "builtin-sorted",
+        "list-reverse"
+      ]
+    }
+  ]
+}

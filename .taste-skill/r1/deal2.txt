@@ -1,0 +1,18 @@
+PALETTES for a developer tool (made for the trade; take the first, the next only when the first clashes with the client's own logo or photographs; ignore a "note" about layout):
+  green-black-bone           Green-black and bone  bg #161c1a surface #1f2725 ink #e3e2da accent #9fc7b8  [dark-neutral, earth]
+      near-black ground, muted green accent; made for devtool
+  cool-grey-cobalt           Cool grey, cobalt  bg #eef0f3 surface #e2e5ea ink #0b0c0e accent #1f2de6  [mono-accent]
+      cool off-white ground, blue accent; made for devtool
+  white-link-blue            Sheet and biro  bg #ffffff surface #f4f4f4 ink #111111 accent #1a4be0  [light-neutral, mono-accent]
+      white ground, blue accent; made for devtool
+  plan line 2: "palette green-black-bone" and one sentence on why it fits a developer tool: what in the trade its near-black ground and muted green accent answer (the room, the material, the goods; never a fact the brief does not give)
+TYPE for software (take the first; all Google Fonts; headlines 400 or 500, text 400, 500 for buttons and labels; sentence case, sizes come from system.css):
+  geist              Geist + Geist Mono  (neo-grotesk; display 500, tracking -4.5% at hero size, axis wght; precise, technical, calm)
+      suits: developer tools, AI, infrastructure, fintech: exact, plain and fast
+  gabarito           Gabarito / Figtree + DM Mono  (geometric; display 400, tracking -4% at hero size, axis wght; friendly, playful)
+      suits: consumer apps and casual games: round and friendly
+  host               Host Grotesk + JetBrains Mono  (neo-grotesk; display 500, tracking -4% at hero size, axis wght; calm, precise)
+      suits: software, studios and agencies that want a quiet, exact page
+  (a word or editorial hero needs a weight or width axis: deal again with --axis)
+
+then: node C:/Users/Mahadi/.claude/plugins/cache/taste-skill/taste-skill/2.5.1/skills/taste-skill/scripts/start.mjs css --page software --palette <id> --type <id> --radius soft --history .taste-skill/history.json

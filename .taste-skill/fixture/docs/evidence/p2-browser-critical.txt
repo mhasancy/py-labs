@@ -1,0 +1,11 @@
+Running 9 tests using 1 worker
+  ✓  1 [desktop] › tests/e2e/accessibility-security.spec.ts:3:5 › feedback is keyboard reachable, labelled and returns focus on Escape (770ms)
+  ✓  2 [desktop] › tests/e2e/accessibility-security.spec.ts:20:5 › notification filters expose their selected state to keyboard users (885ms)
+  ✓  3 [desktop] › tests/e2e/accounts.spec.ts:30:5 › a new ID needs only a username, a name and a password (2.6s)
+  ✓  4 [desktop] › tests/e2e/drive.spec.ts:78:5 › an uploaded file is listed and can be fetched back byte for byte (1.8s)
+  ✓  5 [desktop] › tests/e2e/learning.spec.ts:270:5 › marking a lesson complete records it and earns XP (3.7s)
+  ✓  6 [desktop] › tests/e2e/learning.spec.ts:313:5 › coding practice runs Python and persists self-reported completion without mastery XP (6.7s)
+  ✓  7 [desktop] › tests/e2e/security-smoke.spec.ts:3:5 › production HTML uses unique CSP nonces with hydration and safe framing (952ms)
+  ✓  8 [desktop] › tests/e2e/security-smoke.spec.ts:23:5 › health is minimal and maintenance requires a separate secret (46ms)
+  ✓  9 [desktop] › tests/e2e/security-smoke.spec.ts:30:5 › keyboard navigation exposes skip link and public verification (990ms)
+  9 passed (45.6s)

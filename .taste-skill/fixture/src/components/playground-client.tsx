@@ -1,0 +1,1446 @@
+"use client";
+
+/**
+ * A two-pane playground: code on the left, a terminal-style output pane on
+ * the right, separated by a draggable divider, with a fullscreen toggle.
+ *
+ * - The split percentage lives in state and is dragged with Pointer Events
+ *   (one code path for mouse, touch and pen); arrow keys nudge it too.
+ * - Below the lg breakpoint the panes stack vertically and the divider
+ *   disappears, since stacking is the better mobile layout anyway.
+ * - Interactive input() prompts right in the output terminal.
+ * - Cloud file saving & autosave into PyLabs Drive with duplicate detection.
+ * - "Open from Drive" modal to browse and switch between Python projects.
+ */
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  Check,
+  Copy,
+  CornerDownLeft,
+  FileCode,
+  FilePlus2,
+  FolderOpen,
+  HardDrive,
+  Loader2,
+  Maximize2,
+  Minimize2,
+  Minus,
+  Pencil,
+  Play,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Square,
+  TerminalSquare,
+  Trash2,
+} from "lucide-react";
+import { Button, ButtonLink, Input } from "@/components/ui";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { RuntimeChip } from "@/components/code";
+import { loadCodeMirror, type CmEditor } from "@/lib/editor";
+import { TerminalText } from "@/components/terminal-text";
+import { isPythonPrepared, prewarmPython, runPython, submitPythonInput, type InputRequest } from "@/lib/python";
+import { logPlaygroundRun } from "@/app/actions/learn";
+import { DocumentSaveQueue } from "@/lib/document-save-queue";
+import { markDriveDirty } from "@/lib/drive-refresh";
+import { createOutputBatcher, type OutputBatcher } from "@/lib/output-batcher";
+import {
+  listPlaygroundFiles,
+  loadPlaygroundFile,
+  savePlaygroundFile,
+} from "@/app/actions/playground";
+import { ClientDate } from "@/components/client-date";
+
+const START = `# The playground runs Python in your browser.\n# Press Ctrl+Enter (or Cmd+Enter) to run.\n\nprint("Hello, PyLabs!")\n\nname = "Ada"\nage = 10\n\nprint(f"{name} is {age} years old.")\nprint(f"Next year, {name} will be {age + 1}.")\n`;
+
+const DEFAULT_EDITOR_FONT_SIZE = 14;
+const MIN_EDITOR_FONT_SIZE = 12;
+const MAX_EDITOR_FONT_SIZE = 24;
+const FONT_SIZE_STORAGE_KEY = "pylabs-playground-font-size";
+
+function formatByteSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export type PlaygroundClientProps = {
+  user?: { id: number; name: string; email: string } | null;
+  initialFile?: { id: number; name: string; code: string; version?: number; readOnly?: boolean } | null;
+};
+
+export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<CmEditor | null>(null);
+  const initialCode = initialFile?.code ?? START;
+  const sourceRef = useRef(initialCode);
+  const lastSavedCode = useRef(initialCode);
+  const lastSavedName = useRef(initialFile?.name ?? "main.py");
+  const [saveQueue] = useState(() => new DocumentSaveQueue());
+  const fileLoadGeneration = useRef(0);
+  const promptRef = useRef<HTMLInputElement>(null);
+  const terminalRef = useRef<HTMLDivElement>(null);
+  const followOutputRef = useRef(true);
+  const pendingInputRef = useRef<InputRequest | null>(null);
+  const activeRunRef = useRef<AbortController | null>(null);
+  const outputBatchRef = useRef<OutputBatcher | null>(null);
+  const runGenerationRef = useRef(0);
+  const runRef = useRef<() => Promise<void>>(async () => {});
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
+
+  const [ready, setReady] = useState(false);
+  const [source, setSource] = useState(initialCode);
+  const [output, setOutput] = useState("");
+  const [showPreviousOutput, setShowPreviousOutput] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  /** Set while a run is parked on an input() the learner has not answered. */
+  const [prompt, setPrompt] = useState<InputRequest | null>(null);
+  const [reply, setReply] = useState("");
+  const [inputError, setInputError] = useState<string | null>(null);
+  /** Editor pane width as a percentage of the split row (lg+ only). */
+  const [split, setSplit] = useState(63);
+  /** Full-viewport mode. Drives the layout on its own, with no API needed. */
+  const [expanded, setExpanded] = useState(false);
+  const [editorFontSize, setEditorFontSize] = useState(DEFAULT_EDITOR_FONT_SIZE);
+  const [fontPreferenceLoaded, setFontPreferenceLoaded] = useState(false);
+
+  // File identity & Cloud saving state
+  const [fileId, setFileId] = useState<number | null>(initialFile?.readOnly ? null : initialFile?.id ?? null);
+  const fileIdentity = useRef({
+    id: initialFile?.readOnly ? null : initialFile?.id ?? null,
+    version: initialFile?.version ?? 1,
+    name: initialFile?.name ?? "main.py",
+  });
+  const [sharedSource, setSharedSource] = useState(initialFile?.readOnly ?? false);
+  const [filename, setFilename] = useState<string>(initialFile?.name ?? "main.py");
+  const [editingFilename, setEditingFilename] = useState(false);
+  const [filenameInput, setFilenameInput] = useState<string>(
+    initialFile?.name ?? "main.py",
+  );
+  const [saveStatus, setSaveStatus] = useState<
+    "saved" | "saving" | "unsaved" | "error"
+  >("saved");
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [autosave, setAutosave] = useState(!initialFile?.readOnly);
+
+  // Duplicate prompt dialog
+  const [duplicateModalOpen, setDuplicateModalOpen] = useState(false);
+  const [duplicateInfo, setDuplicateInfo] = useState<{
+    existingFileId: number;
+    existingVersion: number;
+    filename: string;
+    suggestedName: string;
+  } | null>(null);
+  const [renameInput, setRenameInput] = useState("");
+
+  // Drive files modal
+  const [driveModalOpen, setDriveModalOpen] = useState(false);
+  const [driveFiles, setDriveFiles] = useState<
+    { id: number; name: string; size: number; createdAt: number }[]
+  >([]);
+  const [loadingDriveFiles, setLoadingDriveFiles] = useState(false);
+
+  useEffect(() => {
+    sourceRef.current = source;
+  }, [source]);
+
+  useEffect(() => {
+    saveQueue.activate();
+    const loadGeneration = fileLoadGeneration;
+    return () => {
+      saveQueue.dispose();
+      loadGeneration.current++;
+    };
+  }, [saveQueue]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const stored = Number.parseInt(
+          window.localStorage.getItem(FONT_SIZE_STORAGE_KEY) ?? "",
+          10,
+        );
+        if (
+          Number.isFinite(stored) &&
+          stored >= MIN_EDITOR_FONT_SIZE &&
+          stored <= MAX_EDITOR_FONT_SIZE
+        ) {
+          setEditorFontSize(stored);
+        }
+      } catch {
+        /* Storage can be unavailable in privacy-restricted contexts. */
+      } finally {
+        setFontPreferenceLoaded(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!fontPreferenceLoaded) return;
+    try {
+      window.localStorage.setItem(
+        FONT_SIZE_STORAGE_KEY,
+        String(editorFontSize),
+      );
+    } catch {
+      /* Font controls still work for this visit when storage is unavailable. */
+    }
+    const frame = window.requestAnimationFrame(() =>
+      editorRef.current?.refresh(),
+    );
+    return () => window.cancelAnimationFrame(frame);
+  }, [editorFontSize, fontPreferenceLoaded]);
+
+  const stopRun = useCallback(() => {
+    const controller = activeRunRef.current;
+    if (!controller) return;
+    // Commit the last received text before the run's UI guard is invalidated.
+    outputBatchRef.current?.flush();
+    outputBatchRef.current?.dispose();
+    outputBatchRef.current = null;
+    ++runGenerationRef.current;
+    activeRunRef.current = null;
+    pendingInputRef.current = null;
+    controller.abort();
+    setPrompt(null);
+    setReply("");
+    setInputError(null);
+    setBusy(false);
+    setFailed(false);
+    setStopped(true);
+  }, []);
+
+  const run = useCallback(async () => {
+    // Keyboard shortcuts and rapid clicks cannot create competing logical runs.
+    if (activeRunRef.current) return;
+    const controller = new AbortController();
+    const generation = ++runGenerationRef.current;
+    activeRunRef.current = controller;
+    const isCurrent = () => runGenerationRef.current === generation && activeRunRef.current === controller;
+    const frozenSource = sourceRef.current;
+    let logged = false;
+    const stream = createOutputBatcher((snapshot) => {
+      if (!isCurrent()) return;
+      setShowPreviousOutput(false);
+      setOutput(snapshot);
+    });
+    outputBatchRef.current = stream;
+    const recordStartedRun = () => {
+      if (logged) return;
+      logged = true;
+      // Recording progress never interrupts a live interpreter or loses output.
+      void logPlaygroundRun().catch(() => undefined);
+    };
+    const dispatchedAt = Date.now();
+    let settled = false;
+    setBusy(true);
+    // A prepared interpreter can dispatch immediately; only a cold Run shows
+    // startup. Progress accounting still waits for the actual started message.
+    setStarted(isPythonPrepared());
+    setStopped(false);
+    setFailed(false);
+    pendingInputRef.current = null;
+    setPrompt(null);
+    setReply("");
+    setInputError(null);
+    // Keep the previous result visible until this run supplies new content.
+    // Clearing on click paints an empty terminal during every cold/warm start.
+    // A prepared interpreter dispatches within a frame, so only a genuinely
+    // cold start shows the retention note — warm re-runs look exactly like the
+    // first run instead of flashing it.
+    setShowPreviousOutput(!isPythonPrepared());
+    followOutputRef.current = true;
+    try {
+      const result = await runPython(frozenSource, {
+        interactive: true,
+        signal: controller.signal,
+        onStarted: () => {
+          if (!isCurrent()) return;
+          setStarted(true);
+          recordStartedRun();
+        },
+        onInput: (request) => {
+          if (!isCurrent()) return;
+          stream.flush();
+          setShowPreviousOutput(false);
+          if (!stream.snapshot()) setOutput("");
+          pendingInputRef.current = request;
+          setPrompt(request);
+          setReply("");
+          setInputError(null);
+        },
+        onOutput: (chunk) => {
+          if (!isCurrent()) return;
+          stream.append(chunk);
+        },
+      });
+      if (!isCurrent()) return;
+      stream.flush();
+      if (result.started) recordStartedRun();
+      setStopped(result.cancelled === true);
+      setShowPreviousOutput(false);
+      if (result.inputUnavailable) {
+        setFailed(false);
+        setOutput(
+          `${result.output ? `${result.output.replace(/\n+$/, "")}\n\n` : ""}This browser does not support live input, so the program could not read from input().`,
+        );
+      } else {
+        setFailed(!result.ok && !result.cancelled);
+        setOutput(
+          result.ok
+            ? result.output || "(no output)"
+            : `${result.output}${result.error}`,
+        );
+      }
+      settled = !result.cancelled;
+    } catch {
+      if (!isCurrent()) return;
+      const streamedOutput = stream.snapshot();
+      stream.flush();
+      setShowPreviousOutput(false);
+      setFailed(true);
+      setOutput(`${streamedOutput}${streamedOutput && !streamedOutput.endsWith("\n") ? "\n" : ""}Python could not complete this run. Check the runner connection and try again.`);
+      settled = true;
+    } finally {
+      stream.dispose();
+      if (outputBatchRef.current === stream) outputBatchRef.current = null;
+      if (isCurrent()) {
+        activeRunRef.current = null;
+        pendingInputRef.current = null;
+        setPrompt(null);
+        setReply("");
+        setInputError(null);
+        // An instant warm run would flash Running for a single frame. Hold the
+        // busy indicator briefly so the feedback reads as deliberate; a stopped
+        // run releases immediately so Stop stays responsive.
+        const holdMs = settled ? Math.max(0, 320 - (Date.now() - dispatchedAt)) : 0;
+        if (holdMs <= 0) setBusy(false);
+        else window.setTimeout(() => { if (activeRunRef.current === null) setBusy(false); }, holdMs);
+      }
+    }
+  }, []);
+
+  useEffect(() => { runRef.current = run; }, [run]);
+  useEffect(() => () => {
+    outputBatchRef.current?.dispose();
+    outputBatchRef.current = null;
+    ++runGenerationRef.current;
+    pendingInputRef.current = null;
+    activeRunRef.current?.abort();
+    activeRunRef.current = null;
+  }, []);
+
+  const answer = useCallback(() => {
+    const request = pendingInputRef.current;
+    const controller = activeRunRef.current;
+    if (!request || request !== prompt || !controller) return;
+    // Clear synchronously: a second Enter from the same rendered form is stale.
+    pendingInputRef.current = null;
+    let accepted = false;
+    try { accepted = submitPythonInput(request, reply); } catch { /* Keep a usable prompt when submission fails. */ }
+    if (!accepted) {
+      if (activeRunRef.current === controller && pendingInputRef.current === null) {
+        pendingInputRef.current = request;
+        setInputError("This input could not be sent. Use a shorter, single-line answer, or stop and run again.");
+      }
+      return;
+    }
+    if (pendingInputRef.current === null) {
+      setPrompt(null);
+      setReply("");
+      setInputError(null);
+    }
+  }, [prompt, reply]);
+
+  // Execute Save to Drive
+  const executeSave = useCallback(
+    async (opts?: {
+      overwrite?: boolean;
+      customFilename?: string;
+      targetFileId?: number;
+      targetVersion?: number;
+      isAutosave?: boolean;
+    }) => {
+      if (!user) return;
+      await saveQueue.enqueue(async ({ isCurrent }) => {
+        // Read after any earlier save commits: queued saves need its returned
+        // file ID/version and the newest draft, never a stale React closure.
+        const identity = fileIdentity.current;
+        const targetName = opts?.customFilename ?? identity.name;
+        const savingCode = sourceRef.current;
+        if (opts?.isAutosave && savingCode === lastSavedCode.current && targetName === lastSavedName.current) return;
+        const targetId = opts?.targetFileId ?? (opts?.customFilename ? null : identity.id);
+        setSaveStatus("saving");
+        setSaveMessage(null);
+        try {
+          const res = await savePlaygroundFile({
+            fileId: targetId,
+            filename: targetName,
+            code: savingCode,
+            overwrite: opts?.overwrite,
+            expectedVersion: targetId ? opts?.targetVersion ?? identity.version : undefined,
+          });
+          if (res.ok) markDriveDirty(); // Even a stale editor response represents a real saved file.
+          if (!isCurrent()) return;
+          if (res.ok) {
+            fileIdentity.current = { id: res.fileId, version: res.version, name: res.filename };
+            setFileId(res.fileId);
+            setSharedSource(false);
+            setFilename(res.filename);
+            setFilenameInput(res.filename);
+            lastSavedCode.current = savingCode;
+            lastSavedName.current = res.filename;
+            setSaveStatus(sourceRef.current === savingCode ? "saved" : "unsaved");
+            setSaveMessage("Saved to PyLabs Drive");
+            setDuplicateModalOpen(false);
+            setDuplicateInfo(null);
+          } else if (res.duplicate) {
+            setSaveStatus("unsaved");
+            setDuplicateInfo({
+              existingFileId: res.existingFileId!,
+              existingVersion: res.existingVersion!,
+              filename: res.filename!,
+              suggestedName: res.suggestedName!,
+            });
+            setRenameInput("");
+            if (!opts?.isAutosave) setDuplicateModalOpen(true);
+            else setSaveMessage(`"${res.filename}" already exists. Click Save to overwrite or rename.`);
+          } else {
+            setSaveStatus("error");
+            setSaveMessage(res.message);
+          }
+        } catch {
+          if (!isCurrent()) return;
+          setSaveStatus("error");
+          setSaveMessage("Could not save to Drive.");
+        }
+      }, opts?.isAutosave ? 0 : 1);
+    },
+    [user, saveQueue],
+  );
+
+  const executeSaveRef = useRef(executeSave);
+  useEffect(() => {
+    executeSaveRef.current = executeSave;
+  }, [executeSave]);
+
+  // Autosave (1500ms debouncing, matching notes)
+  useEffect(() => {
+    if (!user || !autosave) return;
+    if (source === lastSavedCode.current && filename === lastSavedName.current) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!duplicateModalOpen) {
+        void executeSave({ isAutosave: true });
+      }
+    }, 1500);
+
+    return () => window.clearTimeout(timer);
+  }, [source, filename, fileId, user, autosave, executeSave, duplicateModalOpen, saveQueue]);
+
+  // Global Ctrl+S / Cmd+S handler
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (user) {
+          void executeSave();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [user, executeSave]);
+
+  useEffect(() => {
+    // Follow streaming output only while the learner is at the terminal bottom.
+    // Scrolling up to inspect earlier output must not pull them back down.
+    const terminal = terminalRef.current;
+    if (terminal && followOutputRef.current) terminal.scrollTop = terminal.scrollHeight;
+  }, [output]);
+
+  useEffect(() => {
+    // Focusing a prompt must not scroll the whole page away from the editor.
+    if (prompt) {
+      // Long transcripts can put the input below the terminal's fold. Scroll
+      // this viewport only, keeping the page and editor in their current place.
+      const terminal = terminalRef.current;
+      followOutputRef.current = true;
+      if (terminal) terminal.scrollTop = terminal.scrollHeight;
+      promptRef.current?.focus({ preventScroll: true });
+    }
+  }, [prompt]);
+
+  useEffect(() => {
+    const releasePython = prewarmPython();
+    let cancelled = false;
+    loadCodeMirror()
+      .then((CodeMirror) => {
+        if (cancelled || !hostRef.current || editorRef.current) return;
+        const editor = CodeMirror(hostRef.current, {
+          value: sourceRef.current,
+          mode: "python",
+          screenReaderLabel: "Python code editor. Press Escape to leave the editor.",
+          theme: "PyLabs",
+          lineNumbers: true,
+          indentUnit: 4,
+          tabSize: 4,
+          matchBrackets: true,
+          styleActiveLine: true,
+          viewportMargin: 40,
+          extraKeys: {
+            Esc: () => document.querySelector<HTMLButtonElement>('[data-testid="button-run"]')?.focus(),
+            "Ctrl-Enter": () => { void runRef.current(); },
+            "Cmd-Enter": () => { void runRef.current(); },
+            "Ctrl-S": () => {
+              void executeSaveRef.current?.();
+              return false;
+            },
+            "Cmd-S": () => {
+              void executeSaveRef.current?.();
+              return false;
+            },
+          },
+        });
+        editor.getInputField().setAttribute("role", "textbox");
+        editor.getInputField().setAttribute("aria-multiline", "true");
+        editor.on("change", () => {
+          sourceRef.current = editor.getValue();
+          setSource(sourceRef.current);
+          if (!saveQueue.currentBusy) setSaveStatus(
+            sourceRef.current === lastSavedCode.current && fileIdentity.current.name === lastSavedName.current ? "saved" : "unsaved",
+          );
+        });
+        editorRef.current = editor;
+        setReady(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+      releasePython();
+    };
+  }, [saveQueue]);
+
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement) setExpanded(false);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    setExpanded((prev) => {
+      const next = !prev;
+      void (async () => {
+        try {
+          if (next) await workspaceRef.current?.requestFullscreen();
+          else if (document.fullscreenElement) await document.exitFullscreen();
+        } catch {
+          /* not permitted here; overlay handles layout */
+        }
+      })();
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // Escape closes fullscreen
+      if (event.key === "Escape" && expanded) {
+        setExpanded(false);
+        if (document.fullscreenElement) {
+          void document.exitFullscreen().catch(() => undefined);
+        }
+        return;
+      }
+
+      // 'f' or 'F' opens/toggles fullscreen when not typing in an input or code editor
+      if (
+        (event.key === "f" || event.key === "F") &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        const target = event.target as HTMLElement | null;
+        const isTyping =
+          target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          target?.isContentEditable ||
+          target?.closest(".CodeMirror") != null;
+
+        if (!isTyping) {
+          event.preventDefault();
+          toggleFullscreen();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [expanded, toggleFullscreen]);
+
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    if (expanded) document.body.style.overflow = "hidden";
+    const timer = window.setTimeout(() => editorRef.current?.refresh(), 60);
+    return () => {
+      document.body.style.overflow = previous;
+      window.clearTimeout(timer);
+    };
+  }, [expanded]);
+
+  const onDividerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    draggingRef.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onDividerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current || !rowRef.current) return;
+    const rect = rowRef.current.getBoundingClientRect();
+    const pct = ((event.clientX - rect.left) / rect.width) * 100;
+    setSplit(Math.min(80, Math.max(20, Math.round(pct))));
+  };
+
+  const endDrag = () => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    editorRef.current?.refresh();
+  };
+
+  const load = (code: string) => {
+    stopRun();
+    setShowPreviousOutput(false);
+    setStopped(false);
+    setFailed(false);
+    sourceRef.current = code;
+    setSource(code);
+    if (!saveQueue.currentBusy) setSaveStatus(code === lastSavedCode.current && fileIdentity.current.name === lastSavedName.current ? "saved" : "unsaved");
+    editorRef.current?.setValue(code);
+  };
+
+  const invalidateDocument = () => {
+    saveQueue.invalidate();
+    fileLoadGeneration.current++;
+    setDuplicateModalOpen(false);
+    setDuplicateInfo(null);
+    setEditingFilename(false);
+  };
+
+  const commitFilename = () => {
+    let cleaned = filenameInput.trim() || "main.py";
+    if (!cleaned.toLowerCase().endsWith(".py")) cleaned += ".py";
+    setEditingFilename(false);
+    setFilenameInput(cleaned);
+    if (cleaned === fileIdentity.current.name) return;
+    invalidateDocument();
+    fileIdentity.current = { id: null, version: 1, name: cleaned };
+    setFilename(cleaned);
+    setFileId(null);
+    setSaveStatus("unsaved");
+    setSaveMessage(null);
+  };
+
+  const loadFileIntoEditor = (file: { id: number; name: string; code: string; version: number; readOnly: boolean }) => {
+    invalidateDocument();
+    fileIdentity.current = { id: file.readOnly ? null : file.id, version: file.version, name: file.name };
+    setFileId(file.readOnly ? null : file.id);
+    setSharedSource(file.readOnly);
+    if (file.readOnly) setAutosave(false);
+    setFilename(file.name);
+    setFilenameInput(file.name);
+    lastSavedCode.current = file.code;
+    lastSavedName.current = file.name;
+    setSaveStatus("saved");
+    setSaveMessage("Loaded from Drive");
+    load(file.code);
+    setOutput("");
+    setDriveModalOpen(false);
+    setLoadingDriveFiles(false);
+  };
+
+  const startNewFile = () => {
+    invalidateDocument();
+    fileIdentity.current = { id: null, version: 1, name: "main.py" };
+    setFileId(null);
+    setSharedSource(false);
+    setFilename("main.py");
+    setFilenameInput("main.py");
+    lastSavedCode.current = START;
+    lastSavedName.current = "main.py";
+    setSaveStatus("saved");
+    setSaveMessage(null);
+    load(START);
+    setOutput("");
+    setDriveModalOpen(false);
+    setLoadingDriveFiles(false);
+  };
+
+  const handleOpenDriveModal = async () => {
+    const generation = ++fileLoadGeneration.current;
+    setDriveModalOpen(true);
+    setLoadingDriveFiles(true);
+    try {
+      const files = await listPlaygroundFiles();
+      if (generation !== fileLoadGeneration.current) return;
+      setDriveFiles(files);
+    } catch {
+      if (generation === fileLoadGeneration.current) setDriveFiles([]);
+    } finally {
+      if (generation === fileLoadGeneration.current) setLoadingDriveFiles(false);
+    }
+  };
+
+  const handleSelectDriveFile = async (targetFileId: number) => {
+    const generation = ++fileLoadGeneration.current;
+    setLoadingDriveFiles(true);
+    try {
+      const res = await loadPlaygroundFile(targetFileId);
+      if (res.ok && generation === fileLoadGeneration.current) {
+        loadFileIntoEditor({
+          id: res.fileId,
+          name: res.filename,
+          code: res.code,
+          version: res.version,
+          readOnly: res.readOnly,
+        });
+      }
+    } catch {
+      // Ignore
+    } finally {
+      if (generation === fileLoadGeneration.current) setLoadingDriveFiles(false);
+    }
+  };
+
+  return (
+    <div
+      ref={workspaceRef}
+      className={
+        expanded
+          ? "fixed inset-0 z-100 flex h-screen w-screen flex-col gap-3 overflow-hidden bg-bg p-2 sm:p-4"
+          : "space-y-3"
+      }
+      data-testid="playground-workspace"
+    >
+      {sharedSource && <p role="status" className="rounded-lg bg-muted p-3 text-sm">Shared file: you have read-only access to the original. Edits stay in this editor; Save creates your own copy.</p>}
+      {/* ---------------------------------------------------- top bar */}
+      <div className="flex flex-wrap items-center gap-2">
+        <RuntimeChip stableWidth />
+
+        <Button
+          size="sm"
+          variant={expanded ? "outline" : "ghost"}
+          className="ml-auto gap-1.5"
+          onClick={toggleFullscreen}
+          title={expanded ? "Exit fullscreen (Esc)" : "Enter fullscreen (Press F)"}
+          data-testid="button-fullscreen"
+        >
+          {expanded ? (
+            <>
+              <Minimize2 size={14} />
+              <span>Exit fullscreen</span>
+              <kbd className="hidden text-3xs font-mono font-semibold bg-bg-subtle px-1.5 py-0.5 rounded border border-border/70 text-muted-fg sm:inline">Esc</kbd>
+            </>
+          ) : (
+            <>
+              <Maximize2 size={14} />
+              <span>Fullscreen</span>
+              <kbd className="hidden text-3xs font-mono font-semibold bg-bg-subtle px-1.5 py-0.5 rounded border border-border/70 text-muted-fg sm:inline">F</kbd>
+            </>
+          )}
+        </Button>
+      </div>
+
+      {/* -------------------------------------------------- split panes */}
+      <div
+        ref={rowRef}
+        className={
+          expanded
+            ? "flex min-h-0 flex-1 flex-col lg:flex-row"
+            : "flex h-[min(34rem,68dvh)] flex-col lg:h-[70vh] lg:flex-row"
+        }
+        style={{ "--pane": `${split}%` } as React.CSSProperties}
+      >
+        {/* ---------------------------------------------------- editor */}
+        <section
+          className="playground-editor-pane flex min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl border-b border-border bg-card max-lg:basis-auto lg:rounded-l-xl lg:rounded-tr-none lg:border-r-0"
+          id="playground-code-pane"
+          data-testid="pane-editor"
+        >
+          {/* Compact toolbar: auxiliary actions are icon-only with tooltips so
+              the row never wraps to a second line at desktop widths. */}
+          <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-1.5 border-b border-border bg-bg-subtle px-3 py-1.5" data-testid="editor-toolbar">
+            {/* Filename & Status — min-w-0 lets the truncate span absorb
+                narrow panes so the toolbar never wraps on desktop widths. */}
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+              <FileCode size={15} className="text-primary shrink-0" />
+              {editingFilename ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    commitFilename();
+                  }}
+                  className="flex items-center gap-1"
+                >
+                  <Input
+                    value={filenameInput}
+                    onChange={(e) => setFilenameInput(e.target.value)}
+                    onBlur={commitFilename}
+                    autoFocus
+                    className="h-8 w-36 px-1.5 py-0 text-base font-mono sm:h-6 sm:w-32 sm:text-xs"
+                    data-testid="input-filename"
+                  />
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (user) {
+                      setFilenameInput(filename);
+                      setEditingFilename(true);
+                    }
+                  }}
+                  className="group flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-card transition-colors text-xs font-mono font-medium text-foreground"
+                  title={
+                    user
+                      ? "Click to rename file"
+                      : "Sign in to name and save files to PyLabs Drive"
+                  }
+                  data-testid="button-filename"
+                >
+                  <span className="truncate max-w-[140px] sm:max-w-[200px]">
+                    {filename}
+                  </span>
+                  {user ? (
+                    <Pencil
+                      size={11}
+                      className="opacity-0 group-hover:opacity-60 transition-opacity"
+                    />
+                  ) : null}
+                </button>
+              )}
+
+              {/* Save Status Badge */}
+              {user ? (
+                <span
+                  className={`inline-flex items-center gap-1 text-3xs px-1.5 py-0.5 rounded-full font-medium transition-colors ${
+                    saveStatus === "saving"
+                      ? "text-warn bg-warn/10"
+                      : saveStatus === "saved"
+                        ? "text-good bg-good/10"
+                        : saveStatus === "error"
+                          ? "text-bad bg-bad/10"
+                          : "text-muted-fg bg-bg"
+                  }`}
+                  title={saveMessage ?? undefined}
+                  data-testid="badge-save-status"
+                >
+                  {saveStatus === "saving" ? (
+                    <>
+                      <Loader2 size={10} className="animate-spin" />
+                      <span className="hidden xl:inline">Saving</span>
+                    </>
+                  ) : saveStatus === "saved" ? (
+                    <>
+                      <Check size={10} />
+                      <span className="hidden xl:inline">Saved</span>
+                    </>
+                  ) : saveStatus === "error" ? (
+                    <>
+                      <AlertCircle size={10} />
+                      <span className="hidden xl:inline">Error</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="h-1.5 w-1.5 rounded-full bg-warn" />
+                      <span className="hidden xl:inline">Unsaved</span>
+                    </>
+                  )}
+                </span>
+              ) : null}
+            </div>
+
+            {/* Font size control */}
+            <div
+              className="flex items-center rounded-md border border-border bg-card"
+              role="group"
+              aria-label="Editor font size"
+            >
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-7 w-7 rounded-r-none p-0"
+                onClick={() =>
+                  setEditorFontSize((current) =>
+                    Math.max(MIN_EDITOR_FONT_SIZE, current - 1),
+                  )
+                }
+                disabled={editorFontSize <= MIN_EDITOR_FONT_SIZE}
+                aria-label="Decrease editor font size"
+                title="Decrease editor font size"
+                data-testid="button-font-decrease"
+              >
+                <Minus size={13} />
+              </Button>
+              <span
+                className="min-w-9 border-x border-border px-1 text-center text-2xs tabular-nums text-muted-fg"
+                aria-live="polite"
+                data-testid="text-editor-font-size"
+              >
+                {editorFontSize}px
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-7 w-7 rounded-l-none p-0"
+                onClick={() =>
+                  setEditorFontSize((current) =>
+                    Math.min(MAX_EDITOR_FONT_SIZE, current + 1),
+                  )
+                }
+                disabled={editorFontSize >= MAX_EDITOR_FONT_SIZE}
+                aria-label="Increase editor font size"
+                title="Increase editor font size"
+                data-testid="button-font-increase"
+              >
+                <Plus size={13} />
+              </Button>
+            </div>
+
+            {/* Open / Drive Modal Button (Signed-in only) */}
+            {user ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={handleOpenDriveModal}
+                title="Open saved files from PyLabs Drive"
+                aria-label="Open saved files from PyLabs Drive"
+                className="px-2"
+                data-testid="button-open-drive"
+              >
+                <FolderOpen size={14} />
+              </Button>
+            ) : null}
+
+            {/* Save Button (Adjacent to Reset, Clear, Run) */}
+            {user ? (
+              <Button
+                size="sm"
+                variant={saveStatus === "unsaved" ? "primary" : "outline"}
+                onClick={() => executeSave()}
+                disabled={saveStatus === "saving"}
+                title="Save file to PyLabs Drive (Ctrl+S)"
+                aria-label="Save file to PyLabs Drive"
+                className="px-2"
+                data-testid="button-save-file"
+              >
+                {saveStatus === "saving" ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Save size={14} />
+                )}
+              </Button>
+            ) : (
+              <ButtonLink
+                href="/signin?next=/playground"
+                size="sm"
+                variant="outline"
+                title="Sign in to save your files to PyLabs Drive"
+                aria-label="Sign in to save your files"
+                className="px-2"
+                data-testid="link-signin-save"
+              >
+                <Save size={14} />
+              </ButtonLink>
+            )}
+
+            {/* Autosave Checkbox (Signed-in only) */}
+            {user ? (
+              <label
+                className="flex items-center gap-1.5 text-2xs font-medium text-muted-fg hover:text-fg cursor-pointer select-none px-1.5 py-0.5 rounded hover:bg-bg-subtle transition-colors"
+                title="Automatically save changes to Drive"
+              >
+                <input
+                  type="checkbox"
+                  checked={autosave}
+                  onChange={(e) => setAutosave(e.target.checked)}
+                  style={{ accentColor: "var(--primary)" }}
+                  className="size-3.5 rounded border border-border text-primary accent-primary cursor-pointer transition-colors"
+                  data-testid="checkbox-autosave"
+                />
+                <span className="hidden xl:inline">Autosave</span>
+              </label>
+            ) : null}
+
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                load(START);
+                setOutput("");
+              }}
+              title="Reset to starter code"
+              aria-label="Reset to starter code"
+              className="px-2"
+              data-testid="button-reset"
+            >
+              <RotateCcw size={14} />
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => load("")}
+              title="Clear the editor"
+              aria-label="Clear the editor"
+              className="px-2"
+              data-testid="button-clear"
+            >
+              <Trash2 size={14} />
+            </Button>
+            <div className="ml-auto flex min-w-0 items-center gap-1.5" role="group" aria-label="Program execution">
+            <Button
+              size="sm"
+              onClick={run}
+              disabled={busy}
+              className="w-24 transition-colors hover:translate-y-0 active:scale-100"
+              type="button"
+              data-testid="button-run"
+            >
+              {busy ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <Play size={14} />
+              )}
+              {prompt ? "Waiting" : busy ? started ? "Running" : "Starting" : "Run"}
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={stopRun} disabled={!busy}
+              className="w-[4.5rem] transition-colors hover:translate-y-0 active:scale-100"
+              data-testid="button-stop"><Square size={14} aria-hidden="true" /> Stop</Button>
+            </div>
+          </div>
+
+          <div className="relative min-h-0 flex-1">
+            <div
+              ref={hostRef}
+              className="cm-fill absolute inset-0 overflow-hidden text-sm"
+              style={
+                {
+                  "--editor-font-size": `${editorFontSize}px`,
+                } as React.CSSProperties
+              }
+            />
+            {!ready ? (
+              <pre
+                className="absolute inset-0 m-0 overflow-x-auto bg-code-bg p-4 font-mono leading-relaxed text-fg"
+                style={{ fontSize: `${editorFontSize}px` }}
+              >
+                {source}
+              </pre>
+            ) : null}
+          </div>
+        </section>
+
+        {/* --------------------------------------------------- divider */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize code and output panes"
+          aria-controls="playground-code-pane"
+          aria-valuemin={20}
+          aria-valuemax={80}
+          aria-valuenow={Math.round(split)}
+          aria-valuetext={`Code pane ${Math.round(split)} percent`}
+          tabIndex={0}
+          onPointerDown={onDividerDown}
+          onPointerMove={onDividerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onKeyDown={(event) => {
+            if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) event.preventDefault();
+            if (event.key === "ArrowLeft")
+              setSplit((value) => Math.max(20, value - 3));
+            if (event.key === "ArrowRight")
+              setSplit((value) => Math.min(80, value + 3));
+            if (event.key === "Home") setSplit(20);
+            if (event.key === "End") setSplit(80);
+          }}
+          className="group hidden w-1.5 shrink-0 cursor-col-resize items-stretch border-border bg-border transition-colors hover:bg-primary/50 focus-visible:bg-primary focus-visible:outline-none lg:flex"
+          title="Drag to resize"
+          data-testid="divider"
+        >
+          <span className="pointer-events-none m-auto h-8 w-1 rounded-full bg-muted-fg/50 group-hover:bg-primary" />
+        </div>
+
+        {/* ---------------------------------------------------- output */}
+        <section
+          className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-b-xl border-t border-border bg-card lg:rounded-r-xl lg:rounded-bl-none lg:border-t-0"
+          role="region"
+          aria-label="Python execution output"
+          data-testid="pane-output"
+        >
+          <div className="flex min-h-12 items-center justify-between gap-2 border-b border-border bg-bg-subtle px-3 py-1.5 lg:h-12 lg:py-0">
+            <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-fg uppercase">
+              <TerminalSquare size={13} /> Output
+            </span>
+            <div className="ml-auto flex items-center gap-2">
+              <span
+                className="text-xs text-muted-fg"
+                data-testid="text-run-state"
+                role={failed && !busy ? "alert" : "status"}
+                aria-live={failed && !busy ? "assertive" : "polite"}
+                aria-atomic="true"
+              >
+                {prompt
+                  ? "Waiting for input"
+                  : busy
+                    ? started ? "Running…" : "Starting Python…"
+                    : stopped
+                      ? "Stopped"
+                    : failed
+                      ? "Finished with errors"
+                      : output
+                        ? "Finished"
+                        : "Idle"}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setOutput("");
+                  setFailed(false);
+                  setStopped(false);
+                  setPrompt(null);
+                }}
+                disabled={busy || (!output && !failed && !prompt)}
+                className="h-7 px-2 text-xs text-muted-fg hover:text-fg gap-1 rounded-md"
+                title="Clear output console"
+                data-testid="button-clear-output"
+              >
+                <Trash2 size={12} />
+                <span>Clear</span>
+              </Button>
+            </div>
+          </div>
+
+          <div ref={terminalRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto [overflow-anchor:none]" data-testid="terminal-scroll"
+            onScroll={(event) => {
+              const terminal = event.currentTarget;
+              followOutputRef.current = terminal.scrollHeight - terminal.scrollTop - terminal.clientHeight <= 24;
+            }}>
+            {showPreviousOutput && output ? (
+              <div className="h-5 shrink-0 px-4 pt-1 text-3xs text-muted-fg" data-testid="previous-output-label">
+                {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
+              </div>
+            ) : null}
+            <pre
+              className={`m-0 shrink-0 px-4 pt-2 pb-1 font-mono text-sm leading-relaxed whitespace-pre-wrap ${failed ? "text-bad" : "text-fg"}`}
+              data-testid="text-output"
+              tabIndex={0}
+              aria-label="Python output"
+            >
+              <TerminalText
+                text={
+                  output
+                    ? output.replace(/\n+$/, "")
+                    : prompt || busy
+                      ? ""
+                      : "Nothing yet. Press Run to execute your code."
+                }
+              />
+            </pre>
+
+            {prompt ? (
+              <form
+                className="flex min-h-12 shrink-0 items-center gap-2 px-4 py-2 font-mono text-sm"
+                data-testid="form-input-prompt"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  answer();
+                }}
+              >
+                <label
+                  htmlFor="playground-answer"
+                  className="shrink-0 whitespace-pre-wrap text-fg"
+                >
+                  Your input
+                </label>
+                <span id="playground-input-description" className="sr-only" data-testid="text-input-prompt">{prompt.prompt || "Your program is asking for a value"}</span>
+                <input
+                  id="playground-answer"
+                  ref={promptRef}
+                  value={reply}
+                  onChange={(event) => setReply(event.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={16384}
+                  aria-describedby={`playground-input-description${inputError ? " playground-input-error" : ""}`}
+                  aria-invalid={inputError ? true : undefined}
+                  className="min-w-0 flex-1 border-0 border-b border-border bg-transparent py-0.5 font-mono text-base text-fg outline-none focus:border-primary sm:text-sm"
+                  data-testid="input-answer"
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0 px-2 py-1 text-xs"
+                  data-testid="button-answer"
+                >
+                  <CornerDownLeft size={13} /> Enter
+                </Button>
+              </form>
+            ) : <div className="min-h-12 shrink-0" aria-hidden="true" />}
+            {inputError && <p id="playground-input-error" role="alert" className="px-4 pb-3 text-xs text-bad">{inputError}</p>}
+          </div>
+
+          <p className="m-0 flex h-12 shrink-0 items-center border-t border-border bg-bg-subtle px-3 py-1.5 text-xs text-muted-fg" data-testid="terminal-help">
+            {prompt ? "Type a value and press Enter to continue. Stop cancels this run."
+              : "Output appears here. Code edits apply to your next run."}
+          </p>
+        </section>
+      </div>
+
+      {!expanded ? (
+        <p className="text-xs text-muted-fg">
+          Tip: drag the middle bar to resize panes, or press <strong>F</strong> for fullscreen (<strong>Esc</strong> to exit). Press{" "}
+          <strong>Ctrl+Enter</strong> to run, and <strong>Ctrl+S</strong> to
+          save to PyLabs Drive.
+        </p>
+      ) : null}
+
+      {/* ----------------------------------- Duplicate Resolution Dialog */}
+      <Dialog
+        open={duplicateModalOpen}
+        onOpenChange={setDuplicateModalOpen}
+      >
+        <DialogContent className="sm:max-w-md bg-card text-card-foreground border border-border shadow-2xl">
+          <DialogHeader>
+            <div className="flex items-center gap-2 text-warn">
+              <AlertTriangle size={20} className="shrink-0" />
+              <DialogTitle className="text-base sm:text-lg font-bold">File Already Exists</DialogTitle>
+            </div>
+            <DialogDescription className="text-xs sm:text-sm text-muted-fg mt-1">
+              A file named{" "}
+              <strong className="text-foreground font-mono font-bold">
+                {duplicateInfo?.filename}
+              </strong>{" "}
+              already exists in your PyLabs Drive. Choose how to save this file:
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2">
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                className="w-full text-left rounded-xl border border-primary/40 bg-primary/5 p-3 hover:border-primary/80 hover:bg-primary/10 transition-all cursor-pointer group focus:outline-hidden focus:ring-2 focus:ring-primary/40"
+                onClick={() =>
+                  executeSave({
+                    customFilename: duplicateInfo?.suggestedName,
+                  })
+                }
+                data-testid="button-save-suggested"
+              >
+                <div className="flex items-center justify-between font-semibold text-sm text-primary">
+                  <span className="flex items-center gap-2">
+                    <Copy size={15} className="shrink-0" />
+                    <span>Save as &ldquo;{duplicateInfo?.suggestedName}&rdquo;</span>
+                  </span>
+                  <span className="text-3xs font-bold text-primary bg-primary/15 px-2 py-0.5 rounded-full">
+                    Recommended
+                  </span>
+                </div>
+                <p className="text-xs text-muted-fg mt-1 pl-5.5">
+                  Keep the existing file and save your current code under an incremental name.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                className="w-full text-left rounded-xl border border-warn/40 bg-warn/5 p-3 hover:border-warn/80 hover:bg-warn/10 transition-all cursor-pointer group focus:outline-hidden focus:ring-2 focus:ring-warn/40"
+                onClick={() =>
+                  executeSave({
+                    overwrite: true,
+                    targetFileId: duplicateInfo?.existingFileId,
+                    targetVersion: duplicateInfo?.existingVersion,
+                  })
+                }
+                data-testid="button-overwrite-file"
+              >
+                <div className="flex items-center gap-2 font-semibold text-sm text-warn">
+                  <RefreshCw size={15} className="shrink-0" />
+                  <span>Overwrite &ldquo;{duplicateInfo?.filename}&rdquo;</span>
+                </div>
+                <p className="text-xs text-muted-fg mt-1 pl-5.5">
+                  Replace the content of the existing file in your Drive.
+                </p>
+              </button>
+            </div>
+
+            <div className="pt-3 border-t border-border">
+              <label className="text-xs font-semibold text-foreground mb-1.5 block">
+                Or enter a different filename:
+              </label>
+              <div className="flex items-center gap-2">
+                <Input
+                  value={renameInput}
+                  onChange={(e) => setRenameInput(e.target.value)}
+                  placeholder="e.g. my_script.py"
+                  className="h-9 flex-1 min-w-0 text-xs font-mono"
+                  data-testid="input-rename-duplicate"
+                />
+                <Button
+                  size="sm"
+                  className="h-9 shrink-0 px-4 text-xs font-semibold"
+                  onClick={() =>
+                    executeSave({ customFilename: renameInput })
+                  }
+                  disabled={!renameInput.trim()}
+                  data-testid="button-save-renamed"
+                >
+                  Save
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="mt-2 flex items-center justify-end">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setDuplicateModalOpen(false)}
+            >
+              Cancel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ---------------------------------------- Open from Drive Modal */}
+      <Dialog open={driveModalOpen} onOpenChange={setDriveModalOpen}>
+        <DialogContent className="sm:max-w-lg max-h-[85vh] flex flex-col bg-card text-card-foreground border border-border shadow-2xl">
+          <DialogHeader>
+            <div className="flex items-center gap-2 text-primary font-semibold">
+              <HardDrive size={18} />
+              <DialogTitle>PyLabs Drive Files</DialogTitle>
+            </div>
+            <DialogDescription>
+              Select any Python file from your Drive to open and run in the
+              playground.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto min-h-0 py-2 space-y-2">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={startNewFile}
+                className="gap-1.5"
+                data-testid="button-new-file"
+              >
+                <FilePlus2 size={14} aria-hidden="true" />
+                <span>New Blank File</span>
+              </Button>
+              <span className="text-xs text-muted-fg">
+                {driveFiles.length} file{driveFiles.length === 1 ? "" : "s"}
+              </span>
+            </div>
+
+            {loadingDriveFiles ? (
+              <div className="flex items-center justify-center py-8 text-muted-fg text-sm gap-2">
+                <Loader2 size={16} className="animate-spin text-primary" />
+                <span>Loading your files…</span>
+              </div>
+            ) : driveFiles.length === 0 ? (
+              <div className="text-center py-8 space-y-2">
+                <FileCode
+                  size={32}
+                  className="mx-auto text-muted-fg opacity-50"
+                />
+                <p className="text-sm font-medium text-foreground">
+                  No Python files yet
+                </p>
+                <p className="text-xs text-muted-fg max-w-xs mx-auto">
+                  Click the Save button in the playground to store your code in
+                  PyLabs Drive.
+                </p>
+              </div>
+            ) : (
+              <ul className="divide-y divide-border rounded-lg border border-border overflow-hidden">
+                {driveFiles.map((f) => {
+                  const isCurrent = f.id === fileId;
+                  return (
+                    <li
+                      key={f.id}
+                      className={`flex items-center justify-between p-3 transition-colors ${
+                        isCurrent
+                          ? "bg-primary/5 hover:bg-primary/10"
+                          : "hover:bg-card"
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1 pr-3">
+                        <div className="flex items-center gap-1.5">
+                          <FileCode size={14} className="text-primary shrink-0" />
+                          <span className="font-mono text-xs font-semibold text-foreground truncate">
+                            {f.name}
+                          </span>
+                          {isCurrent ? (
+                            <span className="text-3xs bg-primary/15 text-primary px-1.5 rounded font-medium">
+                              Current
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="mt-0.5 text-2xs text-muted-fg">
+                          {formatByteSize(f.size)} ·{" "}
+                          <ClientDate stamp={f.createdAt} />
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant={isCurrent ? "outline" : "primary"}
+                        onClick={() => handleSelectDriveFile(f.id)}
+                        disabled={isCurrent}
+                        data-testid={`button-open-file-${f.id}`}
+                      >
+                        {isCurrent ? "Editing" : "Open"}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setDriveModalOpen(false)}
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

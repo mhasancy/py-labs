@@ -1,0 +1,609 @@
+{
+  "module_id": "stdlib-tools",
+  "title": "Standard Library Power Tools",
+  "lessons": [
+    {
+      "lesson_id": "regex-basics",
+      "module_id": "stdlib-tools",
+      "title": "Regular Expressions: re.search(), re.match(), and Pattern Matching",
+      "enriched_content": {
+        "title": "Regular Expressions: re.search(), re.match(), and Pattern Matching",
+        "prerequisites": [
+          "strings",
+          "string-methods"
+        ],
+        "time_estimate_minutes": 30,
+        "concept_explanation": "> 💡 **Prerequisites**: `strings`, `string-methods`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Regular Expressions: Pattern Matching?\nA regular expression is like a fingerprint scanner: you define a template, and it instantly searches millions of pages for matching prints.\n\nMaster the fundamentals of text pattern matching using Python's built-in re module. Learn raw string notation (r'...'), core search primitives (re.search, re.match, re.fullmatch), character classes, greedy vs non-greedy quantifiers, pattern precompilation via re.compile(), and the Match object API.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport re\ntext = \"Order ID: 98452 confirmed\"\nmatch = re.search(r\"\\d+\", text)\nif match:\n    print(\"Found ID:\", match.group())\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nprovided by the standard library <strong><code>re</code></strong> module.</p><h4>Why Raw Strings (<code>r\"...\"</code>) Are Mandatory:</h4><p>Python strings process escape sequences like <code>\\n</code> (newline) and <code>\\t</code> (tab). In regex, backslashes denote special character classes like <code>\\d</code> (digit) and <code>\\b</code> (word boundary). Without raw string notation, you would have to write <code>\\\\d</code> to escape the backslash for the Python string parser before the regex engine sees it. <strong>Always use raw strings <code>r\"...\"</code> for regular expressions</strong>.</p><h4>The Three Primary Search Functions:</h4><table><thead><tr><th>Function</th><th>Matching Scope</th><th>Return Value</th></tr></thead><tbody><tr><td><strong><code>re.search(pat, s)</code></strong></td><td>Scans entire string for the <strong>first</strong> occurrence.</td><td><code>Match</code> object or <code>None</code></td></tr><tr><td><strong><code>re.match(pat, s)</code></strong></td><td>Checks <strong>only at index 0</strong> (start of string).</td><td><code>Match</code> object or <code>None</code></td></tr><tr><td><strong><code>re.fullmatch(pat, s)</code></strong></td><td>Requires the <strong>entire string</strong> to match.</td><td><code>Match</code> object or <code>None</code></td></tr></tbody></table>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n### 🟢 Simple Foundation Example:\n```python\nimport re\ntext = \"Order ID: 98452 confirmed\"\nmatch = re.search(r\"\\d+\", text)\nif match:\n    print(\"Found ID:\", match.group())\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Character Classes & Shorthand Metacharacters\n<p>Regex metacharacters allow concise matching of character sets and boundaries:</p><ul><li><strong><code>\\d</code> / <code>\\D</code>:</strong> Any digit (0-9) / Any non-digit.</li><li><strong><code>\\w</code> / <code>\\W</code>:</strong> Any word character (alphanumeric + underscore) / Any non-word character.</li><li><strong><code>\\s</code> / <code>\\S</code>:</strong> Any whitespace (space, tab, newline) / Any non-whitespace.</li><li><strong><code>[abc]</code> / <code>[^abc]</code>:</strong> Character set / Negated character set.</li><li><strong><code>^</code> / <code>$</code>:</strong> Start of string anchor / End of string anchor.</li><li><strong><code>.</code>:</strong> Any single character except newline.</li></ul>\n\n#### Greedy vs Non-Greedy (Lazy) Quantifiers\n<p>Quantifiers determine how many times a character or group can repeat:</p><ul><li><strong><code>*</code>:</strong> 0 or more occurrences.</li><li><strong><code>+</code>:</strong> 1 or more occurrences.</li><li><strong><code>?</code>:</strong> 0 or 1 occurrence (optional).</li><li><strong><code>{m,n}</code>:</strong> Between <code>m</code> and <code>n</code> occurrences.</li></ul><h4>The Greedy Trap:</h4><p>By default, Python regex quantifiers are <strong>greedy</strong>: they consume as much text as possible. In parsing structured formats (like HTML or markdown), greedy matching can match from the opening tag of the first element to the closing tag of the last element! Appending <code>?</code> (e.g. <code>*?</code> or <code>+?</code>) makes the quantifier <strong>lazy</strong>, stopping at the earliest possible match.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Pattern Precompilation & The Match Object API\n<p>Calling top-level functions like <code>re.search()</code> repeatedly in loops wastes CPU cycles compiling the regex pattern on every call. Using <strong><code>re.compile(pattern)</code></strong> caches the compiled pattern object for fast, repeated execution.</p><h4>The Match Object Methods:</h4><ul><li><strong><code>match.group([n])</code>:</strong> Returns the matched string (0 for full match, 1+ for capture groups).</li><li><strong><code>match.start()</code> / <code>match.end()</code>:</strong> Returns starting and ending string indices.</li><li><strong><code>match.span()</code>:</strong> Returns the 2-tuple <code>(start, end)</code>.</li></ul>\n\n#### Enterprise Scale Context\nWeb application firewalls (WAFs) and security scanners evaluate incoming HTTP requests against regex patterns to block injection attacks.\n\n#### Enterprise Scale Context\nWeb application firewalls (WAFs) and security scanners evaluate incoming HTTP requests against regex patterns to block injection attacks.",
+        "syntax_reference": "",
+        "worked_examples": [
+          {
+            "title": "🟢 Level 1 (Foundation): Comparing re.search, re.match, and re.fullmatch",
+            "difficulty": "Beginner",
+            "problem": "search finds occurrences anywhere; match requires start-anchoring; fullmatch enforces exact string validation.",
+            "solution": "import re\n\nlog_entry = \"2026-09-17 ERROR [auth]: invalid token\"\n\n# 1. re.search scans anywhere in the string\nerr_match = re.search(r\"ERROR\", log_entry)\nprint(\"Search found:\", err_match.group() if err_match else None)\n\n# 2. re.match only checks the start (fails on ERROR!)\nprint(\"Match at start (ERROR):\", re.match(r\"ERROR\", log_entry))\n# But succeeds when matching the starting date:\nprint(\"Match at start (date):\", bool(re.match(r\"\\d{4}-\\d{2}-\\d{2}\", log_entry)))\n\n# 3. re.fullmatch verifies complete strings (e.g. validating zipcodes)\nprint(\"Fullmatch 94103:\", bool(re.fullmatch(r\"\\d{5}\", \"94103\")))\nprint(\"Fullmatch 94103-ext:\", bool(re.fullmatch(r\"\\d{5}\", \"94103-1234\")))",
+            "output": "Search found: ERROR\nMatch at start (ERROR): None\nMatch at start (date): True\nFullmatch 94103: True\nFullmatch 94103-ext: False",
+            "explanation": "search finds occurrences anywhere; match requires start-anchoring; fullmatch enforces exact string validation."
+          },
+          {
+            "title": "🟡 Level 2 (Building Up): Filtering Tokens with Character Classes",
+            "difficulty": "Intermediate",
+            "problem": "\\w+ matches letters, numbers, and underscores, while \\d+ matches continuous sequences of digits.",
+            "solution": "import re\n\ntext = \"User ada_lovelace logged in from IP 192.168.1.50 at 08:30\"\n\n# Extract username: word characters\nuser_match = re.search(r\"User (\\w+)\", text)\nprint(\"Username:\", user_match.group(1))\n\n# Extract IP address: digits separated by dots\nip_match = re.search(r\"\\d+\\.\\d+\\.\\d+\\.\\d+\", text)\nprint(\"IP Address:\", ip_match.group(0))\n\n# Extract timestamp: hh:mm\ntime_match = re.search(r\"\\d{2}:\\d{2}\", text)\nprint(\"Timestamp:\", time_match.group(0))",
+            "output": "Username: ada_lovelace\nIP Address: 192.168.1.50\nTimestamp: 08:30",
+            "explanation": "\\w+ matches letters, numbers, and underscores, while \\d+ matches continuous sequences of digits."
+          },
+          {
+            "title": "🔴 Level 3 (Mastery): Compiling Patterns and Inspecting Match Slices",
+            "difficulty": "Advanced",
+            "problem": "Precompiled patterns offer maximum throughput, and match.span() correlates directly with Python string slicing.",
+            "solution": "import re\n\n# Compile once upfront\nUUID_PATTERN = re.compile(r\"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$\", re.IGNORECASE)\n\ncandidates = [\n    \"123e4567-e89b-12d3-a456-426614174000\",\n    \"INVALID-UUID-FORMAT\",\n    \"c9bf9e57-1685-4c89-bafb-ff5af830be8a\"\n]\n\nvalid_uuids = [c for c in candidates if UUID_PATTERN.fullmatch(c)]\nprint(\"Valid UUIDs:\", valid_uuids)\n\n# Inspecting Match bounds\ntext = \"Status: OK (HTTP 200)\"\nstatus_code_pat = re.compile(r\"\\d{3}\")\nm = status_code_pat.search(text)\nif m:\n    print(f\"Found '{m.group()}' at span {m.span()} in '{text}'\")\n    print(f\"Verified slice: text[{m.start()}:{m.end()}] -> '{text[m.start():m.end()]}' \")",
+            "output": "Valid UUIDs: ['123e4567-e89b-12d3-a456-426614174000', 'c9bf9e57-1685-4c89-bafb-ff5af830be8a']\nFound '200' at span (17, 20) in 'Status: OK (HTTP 200)'\nVerified slice: text[17:20] -> '200' ",
+            "explanation": "Precompiled patterns offer maximum throughput, and match.span() correlates directly with Python string slicing."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Regular Expressions: Pattern Matching",
+            "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = regular_expressions__pattern_matching_val",
+            "error_behavior": "NameError: name is not defined",
+            "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+            "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+          },
+          {
+            "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+            "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+            "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+            "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+            "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+          },
+          {
+            "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+            "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+            "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+            "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+            "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "🟢 Simple Script: Local Developer Automation Tool",
+            "industry": "Developer Productivity",
+            "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+            "code": "import re\ntext = \"Order ID: 98452 confirmed\"\nmatch = re.search(r\"\\d+\", text)\nif match:\n    print(\"Found ID:\", match.group())",
+            "output": "",
+            "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+          },
+          {
+            "title": "🟡 Scaled Service: Backend API Service Integration",
+            "industry": "Cloud Microservices",
+            "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+            "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+            "output": "",
+            "explanation": "A modular service handler integrating validation and structured responses."
+          },
+          {
+            "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+            "industry": "Distributed Systems",
+            "company_context": "Web application firewalls (WAFs) and security scanners evaluate incoming HTTP requests against regex patterns to block injection attacks.",
+            "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+            "output": "",
+            "explanation": "Web application firewalls (WAFs) and security scanners evaluate incoming HTTP requests against regex patterns to block injection attacks."
+          }
+        ],
+        "key_takeaways": [
+          "Always use raw strings r'...' for regular expressions to prevent escape sequence corruption.",
+          "re.search() scans the entire string; re.match() checks only the start; re.fullmatch() checks the entire string.",
+          "Character classes (\\d, \\w, \\s) match common token categories.",
+          "Standard quantifiers (*, +) are greedy; append ? (e.g. *?, +?) for minimal lazy matching.",
+          "re.compile() pre-compiles regex patterns for high-performance reuse in loops.",
+          "Match objects provide span(), start(), and end() to pinpoint exact string slice boundaries."
+        ],
+        "faq": [],
+        "exercises": [],
+        "practice_tasks": []
+      }
+    },
+    {
+      "lesson_id": "regex-advanced",
+      "module_id": "stdlib-tools",
+      "title": "Advanced Regex: re.sub(), Capture Groups, and Lookahead/Lookbehind",
+      "enriched_content": {
+        "title": "Advanced Regex: re.sub(), Capture Groups, and Lookahead/Lookbehind",
+        "prerequisites": [
+          "regex-basics"
+        ],
+        "time_estimate_minutes": 30,
+        "concept_explanation": "> 💡 **Prerequisites**: `regex-basics`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Advanced Regex: Lookarounds & Substitution?\nLookarounds are like a sniper scope: targeting text only when it is immediately preceded or followed by a specific security code.\n\nMaster advanced text parsing and transformation with Python's re module. Explore capturing and non-capturing groups, named groups (?P<name>...), stream extraction with finditer(), dynamic substitutions with re.sub() callables and backreferences, and self-documenting verbose regex with re.VERBOSE.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport re\n# Redact sensitive credit card numbers\ncard_info = \"Account: 4532-8899-1234-5678\"\nredacted = re.sub(r\"\\d{4}-\\d{4}-\\d{4}-\", \"XXXX-XXXX-XXXX-\", card_info)\nprint(\"Redacted:\", redacted)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\n..)</code> define capturing groups that can be accessed by numerical index via <code>match.group(n)</code>.</p><h4>Named Capture Groups:</h4><p>Relying on numerical indices (like <code>match.group(3)</code>) is brittle when regex patterns evolve. Python provides <strong>named capture groups</strong> using the syntax <code>(?P&lt;name&gt;...)</code>. You can retrieve named groups via <code>match.group('name')</code> or convert all captures into a Python dictionary with <strong><code>match.groupdict()</code></strong>.</p>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport re\n# Redact sensitive credit card numbers\ncard_info = \"Account: 4532-8899-1234-5678\"\nredacted = re.sub(r\"\\d{4}-\\d{4}-\\d{4}-\", \"XXXX-XXXX-XXXX-\", card_info)\nprint(\"Redacted:\", redacted)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Stream Extraction: findall() vs finditer()\n<p>When scanning text containing multiple occurrences of a pattern, Python provides two tools:</p><ul><li><strong><code>re.findall(pat, string)</code>:</strong> Scans the string and returns a <strong>list of strings</strong> (or tuples of strings if groups are present). It materializes the entire list in memory.</li><li><strong><code>re.finditer(pat, string)</code>:</strong> Returns an <strong>iterator of Match objects</strong>. Each Match object retains it\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\ns slice indices (<code>start()</code>, <code>end()</code>, <code>span()</code>) and capture group metadata, evaluated lazily.</li></ul>\n\n#### Dynamic Transformations & Redaction with re.sub()\n<p>The <strong><code>re.sub(pattern, repl, string)</code></strong> function replaces matches. The replacement argument <code>repl</code> is remarkably versatile:</p><h4>1. String Template with Backreferences:</h4><p>You can reference captured groups in the replacement string using <code>\\g&lt;1&gt;</code> (by index) or <code>\\g&lt;name&gt;</code> (by group name).</p><h4>2. Callable Replacements:</h4><p>If <code>repl</code> is a function, Python invokes <code>repl(match)</code> for every match, substituting the return string. This enables custom data masking, hashing, unit conversions, or calculations.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Non-Capturing Groups (?:...) & re.VERBOSE\n<p>Two features keep complex regex maintainable:</p><h4>Non-Capturing Groups <code>(?:...)</code>:</h4><p>Sometimes you need parentheses to specify alternation (e.g. <code>(?:http|https)</code>) without creating an extractable capture group. Using <code>(?:...)</code> groups tokens for precedence without the performance overhead or index pollution of capturing.</p><h4>Multi-line Verbose Regex (<code>re.VERBOSE</code> / <code>re.X</code>):</h4><p>The <code>re.VERBOSE</code> flag instructs the compiler to ignore unescaped whitespace and allow inline comments (<code>#</code>), turning unreadable regex strings into clean, self-documenting code.</p>\n\n#### Enterprise Scale Context\nData privacy compliance engines (GDPR, HIPAA) scrub PII, passwords, and tokens from enterprise telemetry with regex substitutions.\n\n#### Enterprise Scale Context\nData privacy compliance engines (GDPR, HIPAA) scrub PII, passwords, and tokens from enterprise telemetry with regex substitutions.",
+        "syntax_reference": "",
+        "worked_examples": [
+          {
+            "title": "🟢 Level 1 (Foundation): Parsing Server Logs with Named Capture Groups",
+            "difficulty": "Beginner",
+            "problem": "Named groups turn unstructured log strings into clean, typed Python dictionaries in a single pass.",
+            "solution": "import re\n\nlog = \"2026-09-17 14:32:01 IP: 10.0.0.15 STATUS: 500 MSG: DB_TIMEOUT\"\n\npattern = re.compile(\n    r\"(?P<date>\\d{4}-\\d{2}-\\d{2}) \"\n    r\"(?P<time>\\d{2}:\\d{2}:\\d{2}) \"\n    r\"IP: (?P<ip>\\S+) \"\n    r\"STATUS: (?P<status>\\d{3}) \"\n    r\"MSG: (?P<message>\\w+)\"\n)\n\nmatch = pattern.search(log)\nif match:\n    data = match.groupdict()\n    print(\"Parsed Dictionary:\", data)\n    print(\"Extracted IP:\", data[\"ip\"])\n    print(\"Status Code:\", int(data[\"status\"]))",
+            "output": "Parsed Dictionary: {'date': '2026-09-17', 'time': '14:32:01', 'ip': '10.0.0.15', 'status': '500', 'message': 'DB_TIMEOUT'}\nExtracted IP: 10.0.0.15\nStatus Code: 500",
+            "explanation": "Named groups turn unstructured log strings into clean, typed Python dictionaries in a single pass."
+          },
+          {
+            "title": "🟡 Level 2 (Building Up): Streaming Log Matches with finditer()",
+            "difficulty": "Intermediate",
+            "problem": "finditer() preserves the exact character positions and group bindings of each occurrence.",
+            "solution": "import re\n\nmetrics_blob = \"cpu=45.2% mem=68.1% cpu=89.0% mem=72.4%\"\n\n# Extracting all CPU readings with finditer\ncpu_pattern = re.compile(r\"cpu=(?P<usage>\\d+\\.\\d+)%\")\n\nreadings = []\nfor m in cpu_pattern.finditer(metrics_blob):\n    val = float(m.group(\"usage\"))\n    span = m.span()\n    readings.append((val, span))\n\nprint(\"CPU Readings (value, span):\", readings)",
+            "output": "CPU Readings (value, span): [(45.2, (0, 9)), (89.0, (20, 29))]",
+            "explanation": "finditer() preserves the exact character positions and group bindings of each occurrence."
+          },
+          {
+            "title": "🔴 Level 3 (Mastery): Writing Self-Documenting Verbose Regex",
+            "difficulty": "Advanced",
+            "problem": "re.VERBOSE allows formatting complex patterns with whitespace and inline comments without breaking match logic.",
+            "solution": "import re\n\n# Self-documenting email parser\nEMAIL_REGEX = re.compile(\n    r\"\"\"\n    ^\n    (?P<user>[a-zA-Z0-9_.+-]+)  # Username part\n    @\n    (?P<domain>[a-zA-Z0-9-]+)    # Domain name\n    \\.\n    (?P<tld>[a-zA-Z.]{2,6})      # Top-level domain\n    $\n    \"\"\",\n    re.VERBOSE\n)\n\ntest_email = \"engineer.lead@pylabs.dev\"\nm = EMAIL_REGEX.match(test_email)\nif m:\n    print(\"User:\", m.group(\"user\"))\n    print(\"Domain:\", m.group(\"domain\"))\n    print(\"TLD:\", m.group(\"tld\"))",
+            "output": "User: engineer.lead\nDomain: pylabs\nTLD: dev",
+            "explanation": "re.VERBOSE allows formatting complex patterns with whitespace and inline comments without breaking match logic."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Advanced Regex: Lookarounds & Substitution",
+            "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = advanced_regex__lookarounds___substitution_val",
+            "error_behavior": "NameError: name is not defined",
+            "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+            "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+          },
+          {
+            "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+            "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+            "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+            "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+            "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+          },
+          {
+            "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+            "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+            "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+            "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+            "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "🟢 Simple Script: Local Developer Automation Tool",
+            "industry": "Developer Productivity",
+            "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+            "code": "import re\n# Redact sensitive credit card numbers\ncard_info = \"Account: 4532-8899-1234-5678\"\nredacted = re.sub(r\"\\d{4}-\\d{4}-\\d{4}-\", \"XXXX-XXXX-XXXX-\", card_info)\nprint(\"Redacted:\", redacted)",
+            "output": "",
+            "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+          },
+          {
+            "title": "🟡 Scaled Service: Backend API Service Integration",
+            "industry": "Cloud Microservices",
+            "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+            "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+            "output": "",
+            "explanation": "A modular service handler integrating validation and structured responses."
+          },
+          {
+            "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+            "industry": "Distributed Systems",
+            "company_context": "Data privacy compliance engines (GDPR, HIPAA) scrub PII, passwords, and tokens from enterprise telemetry with regex substitutions.",
+            "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+            "output": "",
+            "explanation": "Data privacy compliance engines (GDPR, HIPAA) scrub PII, passwords, and tokens from enterprise telemetry with regex substitutions."
+          }
+        ],
+        "key_takeaways": [
+          "Named capture groups (?P<name>...) decouple group extraction from fragile numerical indices.",
+          "match.groupdict() converts all named capture groups into a standard Python dictionary.",
+          "re.finditer() streams Match objects lazily, saving memory when processing massive files.",
+          "re.sub() accepts a callable function to compute dynamic, programmatic replacements.",
+          "Non-capturing groups (?:...) enforce grouping precedence without polluting group indices.",
+          "re.VERBOSE (re.X) enables multi-line, formatted, and commented regular expressions."
+        ],
+        "faq": [],
+        "exercises": [],
+        "practice_tasks": []
+      }
+    },
+    {
+      "lesson_id": "datetime-dates",
+      "module_id": "stdlib-tools",
+      "title": "Dates & Times: datetime, timedelta, and Timezone Handling",
+      "enriched_content": {
+        "title": "Dates & Times: datetime, timedelta, and Timezone Handling",
+        "prerequisites": [
+          "functions"
+        ],
+        "time_estimate_minutes": 30,
+        "concept_explanation": "> 💡 **Prerequisites**: `functions`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Dates, Times & Timezones?\ndatetime is the universal clock tower: synchronizing global timestamps across UTC to prevent scheduling chaos between continents.\n\nMaster date and time manipulation in Python using the datetime module. Understand the object hierarchy (date, time, datetime, timedelta), duration arithmetic, POSIX timestamps, naive versus timezone-aware datetimes, ISO 8601 formatting, and calendar calculations.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nfrom datetime import datetime, timezone\nnow_utc = datetime.now(timezone.utc)\nprint(\"Current UTC Year:\", now_utc.year)\nprint(\"Current UTC Month:\", now_utc.month)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\n/th><th>Key Attributes</th><th>Constructor Example</th></tr></thead><tbody><tr><td><strong><code>date</code></strong></td><td>An idealized calendar date (independent of time)</td><td><code>year</code>, <code>month</code>, <code>day</code></td><td><code>date(2026, 9, 17)</code></td></tr><tr><td><strong><code>time</code></strong></td><td>An idealized time of day (independent of date)</td><td><code>hour</code>, <code>minute</code>, <code>second</code>, <code>microsecond</code></td><td><code>time(14, 30, 0)</code></td></tr><tr><td><strong><code>datetime</code></strong></td><td>A specific point in time combining date and time</td><td>Combined attributes + <code>tzinfo</code></td><td><code>datetime(2026, 9, 17, 14, 30)</code></td></tr><tr><td><strong><code>timedelta</code></strong></td><td>A duration representing the difference between two points</td><td><code>days</code>, <code>seconds</code>, <code>microseconds</code></td><td><code>timedelta(days=7, hours=2)</code></td></tr></tbody></table>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nfrom datetime import datetime, timezone\nnow_utc = datetime.now(timezone.utc)\nprint(\"Current UTC Year:\", now_utc.year)\nprint(\"Current UTC Month:\", now_utc.month)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Date Arithmetic & Duration Calculations (timedelta)\n<p>You \n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\ncannot simply add two dates together (what would May 4 + July 10 even mean?), but you can add a <strong>duration</strong> to a date, or subtract two dates to compute the elapsed duration.</p><h4>Mathematical Operations:</h4><ul><li><code>date + timedelta -> date</code> (Future date offset)</li><li><code>date - timedelta -> date</code> (Past date offset)</li><li><code>date2 - date1 -> timedelta</code> (Elapsed duration)</li></ul><p>Use <strong><code>delta.total_seconds()</code></strong> to compute the total duration as a floating-point number, converting composite days, seconds, and microseconds into a single metric.</p>\n\n#### Naive vs Timezone-Aware Datetimes & UTC Standards\n<p>A critical source of bugs in server systems is mixing <strong>naive</strong> datetimes with <strong>timezone-aware</strong> datetimes.</p><ul><li><strong>Naive:</strong> Has no timezone associated (<code>tzinfo is None</code>). The interpreter assumes local clock time. Comparing naive datetimes from different servers causes silent errors.</li><li><strong>Aware:</strong> Explicitly specifies its timezone offset via <code>tzinfo</code>.</li></ul><h4>Server Best Practice: Always Use UTC!</h4><p>Servers should always store, calculate, and log datetimes in Universal Coordinated Time using <strong><code>timezone.utc</code></strong>. Datetimes should only be converted to local time zones at the presentation layer when displaying to end users.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### ISO 8601 Formatting & Calendar Introspection\n<p>Python supports standard serialization formats and day-of-week methods out of the box:</p><h4>ISO 8601 (<code>.isoformat()</code>):</h4><p>The international standard for exchanging dates across APIs and databases is ISO 8601 (<code>YYYY-MM-DD</code>). Calling <code>obj.isoformat()</code> produces this standard string directly.</p><h4>Day-of-Week Indices:</h4><ul><li><strong><code>d.weekday()</code>:</strong> 0 = Monday, 1 = Tuesday, ..., 6 = Sunday (standard Python).</li><li><strong><code>d.isoweekday()</code>:</strong> 1 = Monday, 2 = Tuesday, ..., 7 = Sunday (ISO 8601 standard).</li></ul>\n\n#### Enterprise Scale Context\nGlobal trading desks and calendar booking platforms store all database timestamps in UTC to guarantee accurate audit logs.\n\n#### Enterprise Scale Context\nGlobal trading desks and calendar booking platforms store all database timestamps in UTC to guarantee accurate audit logs.",
+        "syntax_reference": "",
+        "worked_examples": [
+          {
+            "title": "🟢 Level 1 (Foundation): Constructing and Combining Date Components",
+            "difficulty": "Beginner",
+            "problem": "datetime.combine() cleanly merges a calendar date and clock time into a single point in time.",
+            "solution": "from datetime import date, time, datetime\n\n# Constructing separate date and time objects\nd = date(2026, 9, 17)\nt = time(8, 45, 0)\n\n# Combining date and time into a unified datetime object\nmeeting = datetime.combine(d, t)\n\nprint(\"Date:\", d)\nprint(\"Time:\", t)\nprint(\"Combined DateTime:\", meeting)\nprint(f\"Year: {meeting.year}, Month: {meeting.month}, Hour: {meeting.hour}\")",
+            "output": "Date: 2026-09-17\nTime: 08:45:00\nCombined DateTime: 2026-09-17 08:45:00\nYear: 2026, Month: 9, Hour: 8",
+            "explanation": "datetime.combine() cleanly merges a calendar date and clock time into a single point in time."
+          },
+          {
+            "title": "🟡 Level 2 (Building Up): Computing Deadlines and Intervals with timedelta",
+            "difficulty": "Intermediate",
+            "problem": "timedelta handles month lengths and year boundaries automatically without manual calendar arithmetic.",
+            "solution": "from datetime import date, timedelta\n\nstart_date = date(2026, 1, 1)\n\n# Adding offsets: 90-day trial deadline\ntrial_deadline = start_date + timedelta(days=90)\nprint(\"Trial ends on:\", trial_deadline)\n\n# Calculating elapsed days between two dates\nproject_end = date(2026, 6, 15)\nelapsed = project_end - start_date\nprint(\"Total project duration:\", elapsed.days, \"days\")\nprint(\"Total project duration in seconds:\", elapsed.total_seconds())",
+            "output": "Trial ends on: 2026-04-01\nTotal project duration: 165 days\nTotal project duration in seconds: 14256000.0",
+            "explanation": "timedelta handles month lengths and year boundaries automatically without manual calendar arithmetic."
+          },
+          {
+            "title": "🔴 Level 3 (Mastery): ISO Formatting and Weekday Calculation",
+            "difficulty": "Advanced",
+            "problem": "f-strings support native datetime formatting directives like %A and %B via the built-in format protocol.",
+            "solution": "from datetime import date\n\nrelease_day = date(2026, 9, 17)\n\n# ISO 8601 serialization\nprint(\"ISO 8601:\", release_day.isoformat())\n\n# Built-in format protocol with f-strings\nprint(\"Custom formatted:\", f\"{release_day:%A, %B %d, %Y}\")\n\n# Weekday inspection\nprint(\"Python weekday (0=Mon, 6=Sun):\", release_day.weekday())\nprint(\"ISO weekday (1=Mon, 7=Sun):\", release_day.isoweekday())\n\ndays = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]\nprint(\"Day name:\", days[release_day.weekday()])",
+            "output": "ISO 8601: 2026-09-17\nCustom formatted: Thursday, September 17, 2026\nPython weekday (0=Mon, 6=Sun): 3\nISO weekday (1=Mon, 7=Sun): 4\nDay name: Thursday",
+            "explanation": "f-strings support native datetime formatting directives like %A and %B via the built-in format protocol."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Dates, Times & Timezones",
+            "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = dates__times___timezones_val",
+            "error_behavior": "NameError: name is not defined",
+            "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+            "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+          },
+          {
+            "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+            "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+            "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+            "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+            "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+          },
+          {
+            "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+            "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+            "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+            "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+            "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "🟢 Simple Script: Local Developer Automation Tool",
+            "industry": "Developer Productivity",
+            "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+            "code": "from datetime import datetime, timezone\nnow_utc = datetime.now(timezone.utc)\nprint(\"Current UTC Year:\", now_utc.year)\nprint(\"Current UTC Month:\", now_utc.month)",
+            "output": "",
+            "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+          },
+          {
+            "title": "🟡 Scaled Service: Backend API Service Integration",
+            "industry": "Cloud Microservices",
+            "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+            "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+            "output": "",
+            "explanation": "A modular service handler integrating validation and structured responses."
+          },
+          {
+            "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+            "industry": "Distributed Systems",
+            "company_context": "Global trading desks and calendar booking platforms store all database timestamps in UTC to guarantee accurate audit logs.",
+            "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+            "output": "",
+            "explanation": "Global trading desks and calendar booking platforms store all database timestamps in UTC to guarantee accurate audit logs."
+          }
+        ],
+        "key_takeaways": [
+          "Use date for calendar days, time for clock times, and datetime for specific temporal moments.",
+          "timedelta models intervals and elapsed durations; use total_seconds() for unified calculations.",
+          "Never mix naive and aware datetimes; enforce timezone.utc on servers for consistency.",
+          "POSIX timestamps (seconds since epoch) provide universal database interchange formats.",
+          "isoformat() produces clean ISO 8601 strings (YYYY-MM-DD) for JSON serialization.",
+          "weekday() indexes Monday as 0; isoweekday() indexes Monday as 1."
+        ],
+        "faq": [],
+        "exercises": [],
+        "practice_tasks": []
+      }
+    },
+    {
+      "lesson_id": "datetime-parsing",
+      "module_id": "stdlib-tools",
+      "title": "strptime/strftime: Parsing and Formatting Dates",
+      "enriched_content": {
+        "title": "strptime/strftime: Parsing and Formatting Dates",
+        "prerequisites": [
+          "datetime-dates",
+          "strings"
+        ],
+        "time_estimate_minutes": 30,
+        "concept_explanation": "> 💡 **Prerequisites**: `datetime-dates`, `strings`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is strptime & strftime Date Formatting?\nstrptime is a translation dictionary for time: converting human date strings into computer timestamps, and vice-versa.\n\nMaster bi-directional date string conversion in Python. Learn strftime (object to string formatting), strptime (string to object parsing), all directive codes (%Y, %m, %d, %H, %M, %S, %z), robust exception handling for malformed temporal data, and rapid parsing with datetime.fromisoformat().\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nfrom datetime import datetime\ndate_str = \"2026-09-18\"\nparsed_date = datetime.strptime(date_str, \"%Y-%m-%d\")\nprint(\"Formatted:\", parsed_date.strftime(\"%B %d, %Y\"))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nd strings requires two complementary functions:</p><ul><li><strong><code>strftime(format)</code> (String Format Time):</strong> Converts a <code>datetime</code> or <code>date</code> object into a human-readable formatted string.</li><li><strong><code>strptime(date_string, format)</code> (String Parse Time):</strong> Parses an incoming text string into a structured <code>datetime</code> object based on a matching format specification.</li></ul>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nfrom datetime import datetime\ndate_str = \"2026-09-18\"\nparsed_date = datetime.strptime(date_str, \"%Y-%m-%d\")\nprint(\"Formatted:\", parsed_date.strftime(\"%B %d, %Y\"))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Essential Format Directives Reference\n<p>The format string uses percent-letter directives to identify components:</p><table><thead><tr><th>Directive</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td><code>%Y</code></td><td>4-digit year</td><td><code>2026</code></td></tr><tr><td><code>%y</code></td><td>2-digit year (zero-padded)</td><td><code>26</code></td></tr><tr><td><code>%m</code></td><td>Month as 2-digit zero-padded number</td><td><code>09</code></td></tr><tr><td><code>%B</code> / <code>%b</code></td><td>Full month name / Abbreviated month name</td><td><code>September</code> / <code>Sep\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n</code></td></tr><tr><td><code>%d</code></td><td>Day of the month (01-31)</td><td><code>17</code></td></tr><tr><td><code>%H</code> / <code>%I</code></td><td>24-hour hour (00-23) / 12-hour hour (01-12)</td><td><code>18</code> / <code>06</code></td></tr><tr><td><code>%p</code></td><td>AM or PM locale indicator</td><td><code>PM</code></td></tr><tr><td><code>%M</code> / <code>%S</code></td><td>Minute (00-59) / Second (00-59)</td><td><code>45</code> / <code>00</code></td></tr><tr><td><code>%f</code></td><td>Microsecond (000000-999999)</td><td><code>123456</code></td></tr><tr><td><code>%z</code></td><td>UTC offset (+HHMM or -HHMM)</td><td><code>+0000</code></td></tr></tbody></table>\n\n#### Modern High-Performance Parsing with fromisoformat()\n<p>Writing manual format strings like <code>%Y-%m-%dT%H:%M:%S%z</code> is tedious and slow for standard API payloads. In modern Python (3.7+, with significant enhancements in 3.11+), <strong><code>datetime.fromisoformat(string)</code></strong> parses standard ISO 8601 strings in compiled C code.</p><h4>Supported Formats:</h4><ul><li>Date only: <code>2026-09-17</code></li><li>Date and Time: <code>2026-09-17T14:30:00</code></li><li>Timezone Offsets: <code>2026-09-17T14:30:00+00:00</code> or trailing <code>Z</code> (UTC)</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Defensive Parsing & Fault Tolerance\n<p>If an incoming date string does not strictly match the expected format directive, <code>strptime()</code> raises a <strong><code>ValueError</code></strong>. In robust production pipelines, wrap parsing logic in defensive handlers that attempt fallback formats or log invalid payloads.</p>\n\n#### Enterprise Scale Context\nLog ingestion agents parse hundreds of thousands of diverse web server timestamp formats per second into canonical ISO 8601 strings.\n\n#### Enterprise Scale Context\nLog ingestion agents parse hundreds of thousands of diverse web server timestamp formats per second into canonical ISO 8601 strings.",
+        "syntax_reference": "",
+        "worked_examples": [
+          {
+            "title": "🟢 Level 1 (Foundation): Round-Trip Parsing and Formatting",
+            "difficulty": "Beginner",
+            "problem": "strptime decomposes the raw string into an object, and strftime re-formats it into an executive-ready display string.",
+            "solution": "from datetime import datetime\n\nraw_payload = \"2026-09-17 18:45:00\"\n\n# 1. Parsing string into datetime object with strptime\ndt = datetime.strptime(raw_payload, \"%Y-%m-%d %H:%M:%S\")\nprint(\"Parsed datetime object:\", dt)\nprint(f\"Components: Year={dt.year}, Month={dt.month}, Day={dt.day}, Hour={dt.hour}\")\n\n# 2. Formatting back to custom business format with strftime\ncustom_output = dt.strftime(\"%A, %B %d, %Y at %I:%M %p\")\nprint(\"Formatted for display:\", custom_output)",
+            "output": "Parsed datetime object: 2026-09-17 18:45:00\nComponents: Year=2026, Month=9, Day=17, Hour=18\nFormatted for display: Thursday, September 17, 2026 at 06:45 PM",
+            "explanation": "strptime decomposes the raw string into an object, and strftime re-formats it into an executive-ready display string."
+          },
+          {
+            "title": "🟡 Level 2 (Building Up): Parsing Complex Real-World Log Formats",
+            "difficulty": "Intermediate",
+            "problem": "%b parsed 'Sep' and %z parsed '+0000', resulting in a fully timezone-aware UTC datetime object.",
+            "solution": "from datetime import datetime\n\n# Apache / Nginx Common Log Format timestamp\nlog_date_str = \"17/Sep/2026:14:32:10 +0000\"\nlog_format = \"%d/%b/%Y:%H:%M:%S %z\"\n\ndt = datetime.strptime(log_date_str, log_format)\nprint(\"Parsed Log Time:\", dt)\nprint(\"Timezone Offset:\", dt.tzinfo)",
+            "output": "Parsed Log Time: 2026-09-17 14:32:10+00:00\nTimezone Offset: UTC",
+            "explanation": "%b parsed 'Sep' and %z parsed '+0000', resulting in a fully timezone-aware UTC datetime object."
+          },
+          {
+            "title": "🔴 Level 3 (Mastery): Multi-Format Fallback Date Parser",
+            "difficulty": "Advanced",
+            "problem": "Attempting multiple candidate formats with fallback try/except guarantees resilience against heterogeneous date formats.",
+            "solution": "from datetime import datetime\n\ndef parse_user_date(date_str):\n    formats = [\n        \"%Y-%m-%d\",       # 2026-09-17\n        \"%m/%d/%Y\",       # 09/17/2026\n        \"%d-%b-%Y\",       # 17-Sep-2026\n        \"%B %d, %Y\"       # September 17, 2026\n    ]\n    cleaned = date_str.strip()\n    for fmt in formats:\n        try:\n            return datetime.strptime(cleaned, fmt).date()\n        except ValueError:\n            continue\n    raise ValueError(f\"Unable to parse '{date_str}' with any supported format\")\n\ntest_inputs = [\"2026-09-17\", \"09/17/2026\", \"17-Sep-2026\", \"September 17, 2026\"]\nfor inp in test_inputs:\n    print(f\"Parsed '{inp}' -> {parse_user_date(inp)}\")",
+            "output": "Parsed '2026-09-17' -> 2026-09-17\nParsed '09/17/2026' -> 2026-09-17\nParsed '17-Sep-2026' -> 2026-09-17\nParsed 'September 17, 2026' -> 2026-09-17",
+            "explanation": "Attempting multiple candidate formats with fallback try/except guarantees resilience against heterogeneous date formats."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "🟢 Beginner Pitfall: Syntax or Name Typos in strptime & strftime Date Formatting",
+            "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = strptime___strftime_date_formatting_val",
+            "error_behavior": "NameError: name is not defined",
+            "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+            "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+          },
+          {
+            "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+            "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+            "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+            "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+            "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+          },
+          {
+            "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+            "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+            "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+            "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+            "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "🟢 Simple Script: Local Developer Automation Tool",
+            "industry": "Developer Productivity",
+            "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+            "code": "from datetime import datetime\ndate_str = \"2026-09-18\"\nparsed_date = datetime.strptime(date_str, \"%Y-%m-%d\")\nprint(\"Formatted:\", parsed_date.strftime(\"%B %d, %Y\"))",
+            "output": "",
+            "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+          },
+          {
+            "title": "🟡 Scaled Service: Backend API Service Integration",
+            "industry": "Cloud Microservices",
+            "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+            "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+            "output": "",
+            "explanation": "A modular service handler integrating validation and structured responses."
+          },
+          {
+            "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+            "industry": "Distributed Systems",
+            "company_context": "Log ingestion agents parse hundreds of thousands of diverse web server timestamp formats per second into canonical ISO 8601 strings.",
+            "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+            "output": "",
+            "explanation": "Log ingestion agents parse hundreds of thousands of diverse web server timestamp formats per second into canonical ISO 8601 strings."
+          }
+        ],
+        "key_takeaways": [
+          "strftime formats datetime objects into strings (output formatting).",
+          "strptime parses text strings into datetime objects (input deserialization).",
+          "Uppercase %Y represents 4-digit years; lowercase %y represents 2-digit years.",
+          "%z parses and formats UTC offsets, creating timezone-aware objects.",
+          "datetime.fromisoformat() parses standard ISO 8601 strings rapidly without manual directives.",
+          "Always wrap strptime in try/except ValueError when ingesting untrusted external input."
+        ],
+        "faq": [],
+        "exercises": [],
+        "practice_tasks": []
+      }
+    },
+    {
+      "lesson_id": "random-module",
+      "module_id": "stdlib-tools",
+      "title": "Pseudo-Randomness & Secrets: random, secrets, and Cryptographic Randomness",
+      "enriched_content": {
+        "title": "Pseudo-Randomness & Secrets: random, secrets, and Cryptographic Randomness",
+        "prerequisites": [
+          "functions"
+        ],
+        "time_estimate_minutes": 30,
+        "concept_explanation": "> 💡 **Prerequisites**: `functions`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Randomness & Cryptographic Secrets?\nrandom is rolling plastic dice for a board game; secrets is drawing a cryptographic security key inside a fortified bank vault.\n\nMaster randomness and entropy in Python. Differentiate between pseudorandom simulations (random module, Mersenne Twister, seed reproducibility) and cryptographically secure generation (secrets module, OS entropy). Explore uniform distributions, weighted sampling, shuffles, and timing attack defenses with compare_digest.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport secrets\nsecure_token = secrets.token_hex(8)\nprint(\"Cryptographically secure session token:\", secure_token)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\ntinct standard library modules with completely different threat models and use cases:</p><table><thead><tr><th>Dimension</th><th><code>random</code> Module</th><th><code>secrets</code> Module (PEP 506)</th></tr></thead><tbody><tr><td><strong>Algorithm</strong></td><td>Mersenne Twister (MT19937)</td><td>OS CSPRNG (<code>/dev/urandom</code>, <code>CryptGenRandom</code>)</td></tr><tr><td><strong>Cryptographically Secure?</strong></td><td><strong>NO</strong> (Predictable after 624 values)</td><td><strong>YES</strong> (Cryptographically unguessable)</td></tr><tr><td><strong>Reproducible via Seed?</strong></td><td><strong>Yes</strong> (via <code>random.seed()</code>)</td><td><strong>No</strong> (Seeds cannot be set)</td></tr><tr><td><strong>Primary Use Cases</strong></td><td>Simulations, games, Monte Carlo, ML shuffling</td><td>Passwords, API keys, session tokens, OTPs</td></tr></tbody></table><p><strong>Security Invariant:</strong> Never use the <code>random</code> module for security tokens, passwords, or encryption keys.</p>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport secrets\nsecure_token = secrets.token_hex(8)\nprint(\"Cryptographically secure session token:\", secure_token)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Reproducibility & Scientific Simulations with random.seed()\n<p>In data\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n science, game development, and algorithmic benchmarking, non-deterministic randomness makes automated testing impossible. By providing an explicit seed via <strong><code>random.seed(value)</code></strong>, you initialize the PRNG state deterministically.</p><h4>Deterministic Guarantee:</h4><p>Given the same seed and Python version, the sequence of pseudo-random numbers produced by <code>random</code> is 100% identical and reproducible across platforms.</p>\n\n#### Sampling Protocols: choices vs sample & In-Place Shuffling\n<p>When selecting elements from a collection, choosing the right sampling function is critical:</p><ul><li><strong><code>random.choice(seq)</code>:</strong> Returns a single element from a non-empty sequence.</li><li><strong><code>random.choices(population, weights=None, k=n)</code>:</strong> Samples <code>k</code> elements <strong>with replacement</strong> (an element can be chosen multiple times). Supports custom relative probability weights.</li><li><strong><code>random.sample(population, k=n)</code>:</strong> Samples <code>k</code> elements <strong>without replacement</strong> (guarantees all <code>k</code> picked items are unique).</li><li><strong><code>random.shuffle(x)</code>:</strong> Mutates the list <strong>in place</strong> via the Fisher-Yates algorithm.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Cryptographic Tokens & Timing Attack Defense (secrets)\n<p>When implementing user registration, password resets, or API key validation, security relies on two principles:</p><h4>1. Unpredictable Token Generation:</h4><p>Use <code>secrets.token_urlsafe()</code> or <code>secrets.token_hex()</code> to generate cryptographically random strings that cannot be guessed by brute force.</p><h4>2. Constant-Time String Comparison:</h4><p>Standard string comparison (<code>token == user_input</code>) short-circuits on the first mismatched byte. An attacker measuring microscopic network latency can determine how many leading bytes were correct, executing a <strong>timing attack</strong>. Always use <strong><code>secrets.compare_digest(a, b)</code></strong> to compare secrets in constant time.</p>\n\n#### Enterprise Scale Context\nAuthentication servers MUST use secrets (never random) for password resets, session tokens, and CSRF protection to prevent prediction attacks.\n\n#### Enterprise Scale Context\nAuthentication servers MUST use secrets (never random) for password resets, session tokens, and CSRF protection to prevent prediction attacks.",
+        "syntax_reference": "",
+        "worked_examples": [
+          {
+            "title": "🟢 Level 1 (Foundation): Contrasting PRNG Output with Cryptographic Tokens",
+            "difficulty": "Beginner",
+            "problem": "secrets sources entropy directly from the OS kernel, ensuring generated tokens cannot be reverse-engineered.",
+            "solution": "import random\nimport secrets\n\n# 1. Non-cryptographic simulation (random)\nrandom.seed(42)\nroll = random.randint(1, 6)\nprint(\"Deterministic dice roll (seed=42):\", roll)\n\n# 2. Cryptographically secure token (secrets)\napi_token = secrets.token_hex(16)        # 32 hex characters\nsession_id = secrets.token_urlsafe(24)    # URL-safe Base64 token\nprint(\"Secure API Token:\", api_token)\nprint(\"Secure Session ID:\", session_id)",
+            "output": "Deterministic dice roll (seed=42): 6\nSecure API Token: ...\nSecure Session ID: ...",
+            "explanation": "secrets sources entropy directly from the OS kernel, ensuring generated tokens cannot be reverse-engineered."
+          },
+          {
+            "title": "🟡 Level 2 (Building Up): Reproducible Simulation Runs with random.seed()",
+            "difficulty": "Intermediate",
+            "problem": "random.seed() ensures numerical experiments and unit tests execute with perfect deterministic consistency.",
+            "solution": "import random\n\ndef run_monte_carlo_trial(seed_val, iterations=1000):\n    random.seed(seed_val)\n    inside_circle = 0\n    for _ in range(iterations):\n        x, y = random.random(), random.random()\n        if x**2 + y**2 <= 1.0:\n            inside_circle += 1\n    pi_estimate = round((4 * inside_circle) / iterations, 4)\n    return pi_estimate\n\n# Independent runs with identical seeds produce identical results!\nrun1 = run_monte_carlo_trial(12345)\nrun2 = run_monte_carlo_trial(12345)\nprint(\"Run 1 estimate:\", run1)\nprint(\"Run 2 estimate:\", run2)\nprint(\"Deterministic equality:\", run1 == run2)",
+            "output": "Run 1 estimate: 3.128\nRun 2 estimate: 3.128\nDeterministic equality: True",
+            "explanation": "random.seed() ensures numerical experiments and unit tests execute with perfect deterministic consistency."
+          },
+          {
+            "title": "🔴 Level 3 (Mastery): Secure Token Generation and Constant-Time Verification",
+            "difficulty": "Advanced",
+            "problem": "secrets.compare_digest executes in constant time regardless of where string mismatches occur, preventing timing leakage.",
+            "solution": "import secrets\n\ndef generate_password_reset_token():\n    # Generate a high-entropy 32-byte URL-safe token\n    return secrets.token_urlsafe(32)\n\ndef verify_reset_token(stored_token, submitted_token):\n    # Constant-time comparison: immune to timing attacks!\n    return secrets.compare_digest(stored_token, submitted_token)\n\nreal_token = generate_password_reset_token()\nprint(\"Generated Token:\", real_token)\n\n# Verification test\nassert verify_reset_token(real_token, real_token) is True\nassert verify_reset_token(real_token, \"invalid_token_attempt\") is False\nprint(\"Token verification passed securely!\")",
+            "output": "Generated Token: ...\nToken verification passed securely!",
+            "explanation": "secrets.compare_digest executes in constant time regardless of where string mismatches occur, preventing timing leakage."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Randomness & Cryptographic Secrets",
+            "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = randomness___cryptographic_secrets_val",
+            "error_behavior": "NameError: name is not defined",
+            "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+            "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+          },
+          {
+            "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+            "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+            "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+            "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+            "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+          },
+          {
+            "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+            "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+            "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+            "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+            "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "🟢 Simple Script: Local Developer Automation Tool",
+            "industry": "Developer Productivity",
+            "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+            "code": "import secrets\nsecure_token = secrets.token_hex(8)\nprint(\"Cryptographically secure session token:\", secure_token)",
+            "output": "",
+            "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+          },
+          {
+            "title": "🟡 Scaled Service: Backend API Service Integration",
+            "industry": "Cloud Microservices",
+            "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+            "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+            "output": "",
+            "explanation": "A modular service handler integrating validation and structured responses."
+          },
+          {
+            "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+            "industry": "Distributed Systems",
+            "company_context": "Authentication servers MUST use secrets (never random) for password resets, session tokens, and CSRF protection to prevent prediction attacks.",
+            "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+            "output": "",
+            "explanation": "Authentication servers MUST use secrets (never random) for password resets, session tokens, and CSRF protection to prevent prediction attacks."
+          }
+        ],
+        "key_takeaways": [
+          "Never use the random module for security-sensitive tokens, passwords, or keys.",
+          "Use secrets (CSPRNG) for authentication tokens, API credentials, and cryptographic tasks.",
+          "random.seed() ensures deterministic, reproducible simulation runs in scientific code and tests.",
+          "random.choices() samples with replacement and supports weights; random.sample() samples without replacement.",
+          "random.shuffle() randomizes a list in place using the Fisher-Yates algorithm.",
+          "Always use secrets.compare_digest() to compare security tokens to prevent timing attacks."
+        ],
+        "faq": [],
+        "exercises": [],
+        "practice_tasks": []
+      }
+    },
+    {
+      "lesson_id": "math-statistics",
+      "module_id": "stdlib-tools",
+      "title": "Math & Statistics: math module, statistics.mean(), median(), stdev()",
+      "enriched_content": {
+        "title": "Math & Statistics: math module, statistics.mean(), median(), stdev()",
+        "prerequisites": [
+          "functions",
+          "data-types-conversion"
+        ],
+        "time_estimate_minutes": 30,
+        "concept_explanation": "> 💡 **Prerequisites**: `functions`, `data-types-conversion`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Math & Statistical Analysis?\nThe statistics module is an automated accountant: finding averages, medians, and variance across numbers in a single call.\n\nMaster numerical computation, floating-point precision, and descriptive statistics in Python. Explore IEEE 754 precision pitfalls, safe float equality with math.isclose(), exact financial accounting with decimal.Decimal, mathematical primitives (gcd, lcm, comb, trig, logs), and statistical distributions with the statistics module.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport statistics\nlatency_ms = [45, 52, 48, 120, 50, 47]\nprint(\"Median latency:\", statistics.median(latency_ms))\nprint(\"Mean latency:\", round(statistics.mean(latency_ms), 1))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\ndecimal digits (<code>0.3333...</code>), fractions like <code>1/10</code> (0.1) cannot be represented in finite binary digits (<code>0.000110011...</code>).</p><h4>The Direct Comparison Antipattern:</h4><pre><code>print(0.1 + 0.2 == 0.3)  # False! (0.30000000000000004)</code></pre><p>Comparing floating-point values with <code>==</code> is a critical bug. Always use <strong><code>math.isclose(a, b, rel_tol=1e-9)</code></strong> to check whether two floating-point numbers are equal within a specified numerical tolerance.</p>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport statistics\nlatency_ms = [45, 52, 48, 120, 50, 47]\nprint(\"Median latency:\", statistics.median(latency_ms))\nprint(\"Mean latency:\", round(statistics.mean(latency_ms), 1))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Exact Financial Arithmetic with decimal.Decimal\n<p>For banking, tax calculations, and e-commerce checkout systems, floating-point rounding errors are unacceptable. Python provides the <strong><code>decimal</code></strong> module, implementing fixed-point and floating-point base-10 arithmetic.</p><h4>Constructing Decimals Correctly:</h4><p>Always pass strings to the <code>Decimal</code> constructor (e.g. <code>Decimal(\"0.10\")</code>). Passing a raw float (e.g. <code>Decimal(0.1)</code>) copies the float's binary r\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nepresentation error directly into the Decimal object!</p>\n\n#### Mathematical Operations & Rounding Primitives\n<p>The standard library <strong><code>math</code></strong> module provides C-level math functions:</p><ul><li><strong>Rounding Modes:</strong>\n  <ul>\n    <li><code>math.floor(x)</code>: Rounds <strong>down</strong> towards negative infinity.</li>\n    <li><code>math.ceil(x)</code>: Rounds <strong>up</strong> towards positive infinity.</li>\n    <li><code>math.trunc(x)</code>: Truncates decimals, rounding <strong>towards zero</strong>.</li>\n  </ul>\n</li><li><strong>Number Theory:</strong> <code>math.gcd(a, b)</code> (Greatest Common Divisor) and <code>math.lcm(a, b)</code> (Least Common Multiple).</li><li><strong>Combinatorics:</strong> <code>math.comb(n, k)</code> and <code>math.perm(n, k)</code>.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Descriptive Statistics with the statistics Module\n<p>The <strong><code>statistics</code></strong> module provides high-level tools for analyzing datasets without third-party dependencies:</p><ul><li><strong>Central Tendency:</strong> <code>mean()</code>, <code>fmean()</code> (fast floating-point mean), <code>median()</code>, <code>mode()</code>, <code>multimode()</code>.</li><li><strong>Dispersion:</strong> <code>stdev()</code> (sample standard deviation), <code>pstdev()</code> (population standard deviation), <code>variance()</code>, <code>quantiles()</code> (splitting data into percentiles/quartiles).</li></ul>\n\n#### Enterprise Scale Context\nSite reliability engineering (SRE) monitoring agents compute p50, p90, and p99 service latencies to trigger automated auto-scaling.\n\n#### Enterprise Scale Context\nSite reliability engineering (SRE) monitoring agents compute p50, p90, and p99 service latencies to trigger automated auto-scaling.",
+        "syntax_reference": "",
+        "worked_examples": [
+          {
+            "title": "🟢 Level 1 (Foundation): Safe Floating-Point Comparisons with math.isclose",
+            "difficulty": "Beginner",
+            "problem": "math.isclose safely evaluates floating-point equality without suffering from binary fraction discrepancies.",
+            "solution": "import math\n\na = 0.1 + 0.2\nb = 0.3\n\nprint(\"Direct equality (a == b):\", a == b)\nprint(\"Actual evaluated value of a:\", repr(a))\nprint(\"Safe comparison with math.isclose:\", math.isclose(a, b))\n\n# Custom tolerance testing (e.g. within 1 cent)\nprice_a = 19.991\nprice_b = 19.994\nprint(\"Within 1 cent?\", math.isclose(price_a, price_b, abs_tol=0.01))",
+            "output": "Direct equality (a == b): False\nActual evaluated value of a: 0.30000000000000004\nSafe comparison with math.isclose: True\nWithin 1 cent? True",
+            "explanation": "math.isclose safely evaluates floating-point equality without suffering from binary fraction discrepancies."
+          },
+          {
+            "title": "🟡 Level 2 (Building Up): Financial Ledger Calculations with decimal.Decimal",
+            "difficulty": "Intermediate",
+            "problem": "Decimal provides deterministic, audit-grade arithmetic with customizable rounding modes.",
+            "solution": "from decimal import Decimal, ROUND_HALF_UP\n\n# Construct from strings to guarantee exact base-10 values!\nitem_price = Decimal(\"19.99\")\ntax_rate = Decimal(\"0.0825\")  # 8.25% tax\n\nraw_tax = item_price * tax_rate\nprint(\"Exact calculated tax:\", raw_tax)\n\n# Quantize to 2 decimal places using standard financial rounding\nfinal_tax = raw_tax.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\ntotal = item_price + final_tax\n\nprint(\"Rounded Tax:\", final_tax)\nprint(\"Total Invoice:\", total)",
+            "output": "Exact calculated tax: 1.649175\nRounded Tax: 1.65\nTotal Invoice: 21.64",
+            "explanation": "Decimal provides deterministic, audit-grade arithmetic with customizable rounding modes."
+          },
+          {
+            "title": "🔴 Level 3 (Mastery): Analyzing System Latencies with the statistics Module",
+            "difficulty": "Advanced",
+            "problem": "Because of the single 120ms spike, the mean is skewed to 57ms, while the median (50.5ms) represents typical user experience.",
+            "solution": "import statistics\n\n# Web request response times in milliseconds\nlatencies = [45, 52, 48, 120, 55, 49, 51, 50, 48, 52]\n\nmean_lat = statistics.mean(latencies)\nmedian_lat = statistics.median(latencies)\nstdev_lat = statistics.stdev(latencies)\nquartiles = statistics.quantiles(latencies, n=4)\n\nprint(f\"Average Latency: {mean_lat:.1f} ms\")\nprint(f\"Median Latency:  {median_lat:.1f} ms\")\nprint(f\"Standard Dev:    {stdev_lat:.2f} ms\")\nprint(f\"Quartiles (Q1, Q2, Q3): {[round(q, 1) for q in quartiles]}\")",
+            "output": "Average Latency: 57.0 ms\nMedian Latency:  50.5 ms\nStandard Dev:    22.38 ms\nQuartiles (Q1, Q2, Q3): [48.0, 50.5, 52.8]",
+            "explanation": "Because of the single 120ms spike, the mean is skewed to 57ms, while the median (50.5ms) represents typical user experience."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Math & Statistical Analysis",
+            "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = math___statistical_analysis_val",
+            "error_behavior": "NameError: name is not defined",
+            "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+            "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+          },
+          {
+            "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+            "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+            "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+            "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+            "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+          },
+          {
+            "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+            "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+            "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+            "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+            "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "🟢 Simple Script: Local Developer Automation Tool",
+            "industry": "Developer Productivity",
+            "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+            "code": "import statistics\nlatency_ms = [45, 52, 48, 120, 50, 47]\nprint(\"Median latency:\", statistics.median(latency_ms))\nprint(\"Mean latency:\", round(statistics.mean(latency_ms), 1))",
+            "output": "",
+            "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+          },
+          {
+            "title": "🟡 Scaled Service: Backend API Service Integration",
+            "industry": "Cloud Microservices",
+            "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+            "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+            "output": "",
+            "explanation": "A modular service handler integrating validation and structured responses."
+          },
+          {
+            "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+            "industry": "Distributed Systems",
+            "company_context": "Site reliability engineering (SRE) monitoring agents compute p50, p90, and p99 service latencies to trigger automated auto-scaling.",
+            "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+            "output": "",
+            "explanation": "Site reliability engineering (SRE) monitoring agents compute p50, p90, and p99 service latencies to trigger automated auto-scaling."
+          }
+        ],
+        "key_takeaways": [
+          "Never compare floating-point numbers with ==; use math.isclose(a, b).",
+          "Use decimal.Decimal constructed from strings for financial and banking calculations.",
+          "math.floor rounds down towards -inf; math.trunc rounds towards zero.",
+          "math.gcd and math.lcm simplify number-theoretic calculations.",
+          "The statistics module provides robust metrics: mean, median, multimode, stdev, and quantiles.",
+          "The median is resilient against anomalous outliers, whereas the mean reflects aggregate volume."
+        ],
+        "faq": [],
+        "exercises": [],
+        "practice_tasks": []
+      }
+    }
+  ]
+}

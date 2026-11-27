@@ -1,0 +1,52 @@
+import { withApiContext } from "@/lib/api-context";
+import { passwordIterations } from "@/lib/password";
+import { resolveR2 } from "@/lib/storage";
+import { getOperationalMetrics } from "@/lib/operational-metrics";
+import { rawGet } from "@/db/client";
+import { logEvent, matchesSecret } from "@/lib/observability";
+
+// ponytail: fixed threshold over the 15-minute window the metrics table keeps;
+// make it a var if real traffic makes 25 either noisy or too quiet.
+const SERVER_ERROR_ALERT = 25;
+
+export const dynamic = "force-dynamic";
+
+const handleGET = async function GET(request: Request): Promise<Response> {
+  const headers = { "Cache-Control": "no-store" };
+  if (new URL(request.url).searchParams.get("ready") !== "1") {
+    return Response.json({ status: "ok" }, { headers });
+  }
+  if (!await matchesSecret(request.headers.get("authorization")?.replace(/^Bearer /, "") ?? null, process.env.HEALTH_CHECK_TOKEN)) {
+    return Response.json({ status: "error" }, { status: 401, headers });
+  }
+  try {
+    for (const name of ["RECOVERY_PEPPER", "RATE_LIMIT_SECRET", "CRON_SECRET", "HEALTH_CHECK_TOKEN"]) {
+      if ((process.env[name]?.length ?? 0) < 32) throw new Error("Required secret missing");
+    }
+    passwordIterations();
+    const result = await rawGet<{ ok: number }>("SELECT 1 AS ok FROM certificate_issuance LIMIT 1");
+    // Empty tables are healthy; querying the final schema verifies migrations.
+    void result;
+    await rawGet("SELECT 1 FROM storage_reservations LIMIT 1");
+    await rawGet("SELECT 1 FROM rate_limit_buckets LIMIT 1");
+    await rawGet("SELECT playground_runs FROM user_learning_stats LIMIT 1");
+    await rawGet("SELECT xp_earned FROM quiz_attempts LIMIT 1");
+    await rawGet("SELECT 1 FROM learning_quiz_best LIMIT 1");
+    await rawGet("SELECT 1 FROM user_learning_totals LIMIT 1");
+    await rawGet("SELECT 1 FROM daily_activity_stats LIMIT 1");
+    await rawGet("SELECT 1 FROM leaderboard_cache LIMIT 1");
+    if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_STORAGE !== "true" && !await resolveR2()) throw new Error("Missing R2");
+    const metrics = await getOperationalMetrics();
+    const storage = await rawGet<{ retainedBytes: number }>("SELECT retained_bytes AS retainedBytes FROM storage_accounts WHERE scope='global'");
+    const cleanup = await rawGet<{ pending: number; failed: number; oldestDue: number | null }>("SELECT COUNT(*) AS pending, COALESCE(SUM(failed),0) AS failed, MIN(next_retry_at) AS oldestDue FROM (SELECT failed,next_retry_at FROM orphan_cleanup_queue WHERE reconciled=0 ORDER BY next_retry_at LIMIT 1000)");
+    const serverErrors = metrics.reportsLast15Minutes.find((row) => row.event === "server_error")?.count ?? 0;
+    // A burst of failed requests makes the scheduled monitor alert, not just storage trouble.
+    const degraded = serverErrors >= SERVER_ERROR_ALERT || (cleanup?.failed ?? 0) > 0 || ((cleanup?.oldestDue ?? Date.now()) < Date.now() - 86_400_000) || (storage?.retainedBytes ?? 0) >= 9_310_000_000;
+    return Response.json({ status: degraded ? "degraded" : "ok", ready: !degraded, checks: { d1: "ok", r2: "binding-present", environment: "ok" }, metrics, storage, cleanup }, { status: degraded ? 503 : 200, headers });
+  } catch {
+    logEvent("health.readiness_failed", { component: "database" }, "error");
+    return Response.json({ status: "error" }, { status: 503, headers });
+  }
+};
+
+export const GET = withApiContext("/api/health", handleGET, { database: false });

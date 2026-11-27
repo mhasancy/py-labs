@@ -1,0 +1,64 @@
+node_modules/
+.next/
+*.db
+*.db-shm
+*.db-wal
+.env.local
+port-*.md
+storage/
+drive-ui-report.md
+admin-report.md
+tsconfig.tsbuildinfo
+
+# Playwright
+/test-results/
+/playwright-report/
+/.visual-baseline/
+/.e2e-storage/
+/.qa-storage/
+.repo-map.json
+
+.env
+.venv/
+__pycache__/
+
+# OpenNext / Cloudflare build output
+.open-next/
+.wrangler/
+.dev.vars
+.data-import/
+release/
+scratch/
+
+# Local agent tooling state
+.kilo/
+.claude/settings.local.json
+
+# Release containment: SQLite backups, credential files, generated runner assets
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.pem
+*.key
+.env.*
+!.env.example
+.dev.vars*
+coverage/
+runner/public/pyodide/
+runner/vendor/
+
+artifacts/
+
+# Production data exports (learner PII) must live in access-controlled operator
+# storage, never in the repository.
+backups/
+.agents
+
+# Generated knowledge graph (graphify); keep local, rebuild with `graphify update .`
+graphify-out/
+.vitest/
+
+# Local taste browser profiles and pinned verification-tool cache
+.taste-skill/chrome*/
+.taste-skill/npm-cache/

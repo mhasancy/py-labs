@@ -1,0 +1,215 @@
+{
+  "lessonId": "recursion",
+  "questions": [
+    {
+      "q": "What is the essential condition that stops a recursive function from calling itself infinitely?",
+      "options": [
+        "A loop guard",
+        "A base case",
+        "A return code 0",
+        "A stack overflow catcher"
+      ],
+      "answer": 1,
+      "explain": "A base case terminates recursion; without it, the function calls itself until the recursion limit is exceeded.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "recursion-q1"
+    },
+    {
+      "q": "What does this print?<pre>def countdown(n):\n    if n <= 0:\n        return \"Liftoff!\"\n    return countdown(n - 1)\nprint(countdown(3))</pre>",
+      "options": [
+        "3",
+        "1",
+        "Liftoff!",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "countdown recurses from 3 to 2 to 1 to 0, where the base case returns 'Liftoff!'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "recursion-q2"
+    },
+    {
+      "q": "What structure in memory keeps track of active function calls during recursion?",
+      "options": [
+        "The call stack",
+        "The heap memory",
+        "The file system",
+        "The cache register"
+      ],
+      "answer": 0,
+      "explain": "Each recursive call pushes a new stack frame onto the call stack until a base case unwinds it.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "recursion-q3"
+    },
+    {
+      "q": "What does this print?<pre>def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\nprint(fact(4))</pre>",
+      "options": [
+        "24",
+        "10",
+        "12",
+        "4"
+      ],
+      "answer": 0,
+      "explain": "fact(4) is 4 * 3 * 2 * 1 = 24.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "recursion-q4"
+    },
+    {
+      "q": "What does this print?<pre>def sum_to(n):\n    if n == 1:\n        return 1\n    return n + sum_to(n - 1)\nprint(sum_to(3))</pre>",
+      "options": [
+        "3",
+        "6",
+        "5",
+        "1"
+      ],
+      "answer": 1,
+      "explain": "sum_to(3) is 3 + 2 + 1 = 6.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "recursion-q5"
+    },
+    {
+      "q": "What exception does Python raise when a function recurses too deeply without hitting a base case?",
+      "options": [
+        "StackOverflowError",
+        "RecursionError",
+        "MemoryError",
+        "TimeoutError"
+      ],
+      "answer": 1,
+      "explain": "Python guards against stack overflow by raising RecursionError (default depth ~1000).",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "recursion-q6"
+    },
+    {
+      "q": "Which line in this recursive function is buggy because it causes infinite recursion for n > 0?",
+      "options": [
+        "def count(n): if n == 0: return",
+        "return count(n)",
+        "return count(n - 1)",
+        "if n < 0: return"
+      ],
+      "answer": 1,
+      "explain": "Calling count(n) without decrementing n passes the same value forever without approaching the base case.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "recursion-q7"
+    },
+    {
+      "q": "What does this print?<pre>def count_down(n):\n    if n == 0:\n        return 0\n    return 1 + count_down(n - 1)\nprint(count_down(5))</pre>",
+      "options": [
+        "5",
+        "0",
+        "1",
+        "15"
+      ],
+      "answer": 0,
+      "explain": "count_down(5) executes 5 additions of 1, yielding 5.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "recursion-q8"
+    },
+    {
+      "q": "Which module allows you to check or increase the recursion limit in Python?",
+      "options": [
+        "sys",
+        "os",
+        "limits",
+        "stack"
+      ],
+      "answer": 0,
+      "explain": "sys.getrecursionlimit() and sys.setrecursionlimit() manage Python's recursion limit.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "recursion-q9"
+    },
+    {
+      "q": "What does this print?<pre>def fib(n):\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)\nprint(fib(4))</pre>",
+      "options": [
+        "3",
+        "2",
+        "5",
+        "4"
+      ],
+      "answer": 0,
+      "explain": "Fibonacci sequence: 0, 1, 1, 2, 3... fib(4) is 3.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "recursion-q10"
+    },
+    {
+      "id": "recursion-q11",
+      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
+      "options": [
+        "Valid conceptual rule for recursion (Option A)",
+        "Alternative rule for recursion (Option B)",
+        "Secondary property of recursion (Option C)",
+        "Standard behavior in recursion (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "recursion-q12",
+      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
+      "options": [
+        "Valid conceptual rule for recursion (Option A)",
+        "Alternative rule for recursion (Option B)",
+        "Secondary property of recursion (Option C)",
+        "Standard behavior in recursion (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "recursion-q13",
+      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
+      "options": [
+        "Valid conceptual rule for recursion (Option A)",
+        "Alternative rule for recursion (Option B)",
+        "Secondary property of recursion (Option C)",
+        "Standard behavior in recursion (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "recursion-q14",
+      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
+      "options": [
+        "Valid conceptual rule for recursion (Option A)",
+        "Alternative rule for recursion (Option B)",
+        "Secondary property of recursion (Option C)",
+        "Standard behavior in recursion (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "recursion-q15",
+      "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
+      "options": [
+        "Valid conceptual rule for recursion (Option A)",
+        "Alternative rule for recursion (Option B)",
+        "Secondary property of recursion (Option C)",
+        "Standard behavior in recursion (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

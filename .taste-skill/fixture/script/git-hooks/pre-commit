@@ -1,0 +1,7 @@
+#!/bin/sh
+# Refuses commits on main so every change reaches it through a PR and CI.
+# Emergency bypass for the owner: ALLOW_MAIN_COMMIT=1 git commit ...
+[ "$(git symbolic-ref --short -q HEAD)" = "main" ] || exit 0
+[ "${ALLOW_MAIN_COMMIT:-0}" = "1" ] && exit 0
+echo "pre-commit: direct commits to main are blocked. Use: git switch -c <branch>, commit, open a PR." >&2
+exit 1

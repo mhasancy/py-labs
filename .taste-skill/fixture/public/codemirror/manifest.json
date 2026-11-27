@@ -1,0 +1,49 @@
+{
+  "name": "CodeMirror",
+  "version": "5.65.16",
+  "license": "MIT",
+  "assets": [
+    {
+      "path": "public/codemirror/5.65.16/lib/codemirror.css",
+      "source": "https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css",
+      "bytes": 8720,
+      "sha256": "eb494ea972d2661ef86f7f6ac656dd6786d721e49c9c1b46e1eb967e4b6f9bf3"
+    },
+    {
+      "path": "public/codemirror/5.65.16/lib/codemirror.js",
+      "source": "https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js",
+      "bytes": 402012,
+      "sha256": "0644e6418c4129c9584b9b772b8b8bdb0b4fbab1efd848a98baf1fe147381f22"
+    },
+    {
+      "path": "public/codemirror/5.65.16/mode/python/python.js",
+      "source": "https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.js",
+      "bytes": 14984,
+      "sha256": "19a59ca387addb04e95002c9adbe2b8c231427ce49369ac537107e3088a6947c"
+    },
+    {
+      "path": "public/codemirror/5.65.16/addon/edit/matchbrackets.js",
+      "source": "https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.js",
+      "bytes": 6818,
+      "sha256": "9d0e5ee4c199fcbe487a901860c2cf7d007263852677dd5858098fcaa8580f1e"
+    },
+    {
+      "path": "public/codemirror/5.65.16/addon/selection/active-line.js",
+      "source": "https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/selection/active-line.js",
+      "bytes": 2509,
+      "sha256": "3afbcf78835c9bdc342e3992c53d9b74286722613bb1a8adc9d140edc8737ee8"
+    },
+    {
+      "path": "public/codemirror/5.65.16/addon/comment/comment.js",
+      "source": "https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/comment/comment.js",
+      "bytes": 9230,
+      "sha256": "a65c038258c6541658a0e9f24c56c78255e0e20d4cf06aa9ad83342069a589be"
+    },
+    {
+      "path": "public/codemirror/5.65.16/LICENSE",
+      "source": "https://cdn.jsdelivr.net/npm/codemirror@5.65.16/LICENSE",
+      "bytes": 1113,
+      "sha256": "168a4becc968f5001e2ee2e0291b6e4daabafc1894a11ade1e11d56e96096e07"
+    }
+  ]
+}

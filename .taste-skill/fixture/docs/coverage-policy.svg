@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="24" viewBox="0 0 330 24" role="img" aria-label="Coverage gate: 70 percent overall, 60 percent branches, 95 percent password">
+  <title>Configured coverage thresholds; see testing evidence for measured results</title>
+  <rect width="330" height="24" rx="4" fill="#174ea6"/>
+  <path d="M4 0h105v24H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4" fill="#263238"/>
+  <text x="55" y="16" text-anchor="middle" fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="11">coverage gate</text>
+  <text x="219" y="16" text-anchor="middle" fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="11">70% / branches 60% / password 95%</text>
+</svg>

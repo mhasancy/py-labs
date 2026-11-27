@@ -1,0 +1,54 @@
+/** Same-tab view revisions only: no learner identity, source or persistent data. */
+let revision = 0;
+const refreshedRoutes = new Map<string, number>();
+const MAX_REMEMBERED_ROUTES = 64;
+const progressPages = new Set([
+  "/", "/dashboard", "/course", "/practice", "/achievements", "/leaderboard",
+]);
+
+export function markLearningDirty(): void {
+  revision++;
+}
+
+function learningPath(pathname: string): string | null {
+  const path = pathname === "/" ? pathname : pathname.replace(/\/$/, "");
+  if (progressPages.has(path)) return path;
+  // Public curriculum slugs only. Never retain arbitrary URLs or query strings.
+  return /^\/(?:lesson|module|practice)\/[a-z0-9][a-z0-9-]{0,99}$/.test(path) ? path : null;
+}
+
+/** A controller belongs to the mounted root layout. Save completion alone does
+ * not call it or notify an active editor. Each affected route gets one refresh
+ * per dirty revision, so visiting Dashboard cannot consume Practice's update. */
+export function createLearningNavigationRefresh(): (
+  pathname: string,
+  actualPathname: string,
+  refresh: () => void,
+  restoredFromBfcache?: boolean,
+) => boolean {
+  let previousPath: string | null = null;
+  return (pathname, actualPathname, refresh, restoredFromBfcache = false) => {
+    // Ignore an effect retained from the route being left during navigation.
+    if (pathname !== actualPathname) return false;
+    if (pathname === previousPath && !restoredFromBfcache) return false;
+    previousPath = pathname;
+    const path = learningPath(pathname);
+    if (!path || revision === 0 || refreshedRoutes.get(path) === revision) return false;
+    const before = refreshedRoutes.get(path);
+    const selected = revision;
+    refreshedRoutes.delete(path);
+    refreshedRoutes.set(path, selected);
+    if (refreshedRoutes.size > MAX_REMEMBERED_ROUTES) {
+      refreshedRoutes.delete(refreshedRoutes.keys().next().value!);
+    }
+    try { refresh(); }
+    catch (error) {
+      if (refreshedRoutes.get(path) === selected) {
+        if (before === undefined) refreshedRoutes.delete(path);
+        else refreshedRoutes.set(path, before);
+      }
+      throw error;
+    }
+    return true;
+  };
+}

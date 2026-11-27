@@ -1,0 +1,182 @@
+{
+  "what-is-python": {
+    "example": {
+      "scenario": "A bookshop in Dhaka wants to greet customers and show the price of a 500-taka book after a 10% discount. Three lines of Python do the whole job.",
+      "code": "print(\"Welcome to Boi Bazar!\")\nprice = 500\ndiscount = price * 10 // 100\nprint(\"You pay\", price - discount, \"taka\")\n",
+      "output": "Welcome to Boi Bazar!\nYou pay 450 taka",
+      "steps": [
+        "print() displays text between quotes exactly as written.",
+        "The variable price stores the number 500 for later use.",
+        "10 // 100 keeps integer maths simple: 500 * 10 // 100 is the 50-taka discount.",
+        "The last print() mixes text and a calculated value in one line."
+      ]
+    }
+  },
+  "first-program": {
+    "example": {
+      "scenario": "Show the result of yesterday's Bangladesh vs India match with two tidy lines.",
+      "code": "print(\"BAN vs IND\")\nprint(\"Bangladesh scored\", 221)\n",
+      "output": "BAN vs IND\nBangladesh scored 221",
+      "steps": [
+        "The first print() shows the fixture header.",
+        "The second print() takes two arguments: text and a number, joined with a space automatically."
+      ]
+    }
+  },
+  "syntax-comments": {
+    "example": {
+      "scenario": "You leave a note for the shopkeeper inside the code itself — comments explain, Python ignores them.",
+      "code": "# Fare from home to coaching\nfare = 40   # one-way in taka\nprint(fare * 2)  # return trip\n",
+      "output": "80",
+      "steps": [
+        "Lines starting with # are comments; Python skips them completely.",
+        "Comments after code (same line) are ignored too.",
+        "Only the real code runs, so the output is just 80."
+      ]
+    }
+  },
+  "variables-constants": {
+    "example": {
+      "scenario": "Track a mobile wallet balance: start with 1000 taka, pay 250 for a train ticket, and see what remains.",
+      "code": "balance = 1000\nbalance = balance - 250\nprint(balance)\n",
+      "output": "750",
+      "steps": [
+        "balance starts as 1000.",
+        "The right side (balance - 250) is worked out first: 750.",
+        "Then the result is stored back into balance — assignment always goes right to left."
+      ]
+    }
+  },
+  "data-types-conversion": {
+    "example": {
+      "scenario": "An SMS arrives showing 12 as TEXT ('12'), but you need to add postage of 60 taka. Convert, then add.",
+      "code": "sms_number = \"12\"\ncost = int(sms_number) + 60\nprint(cost)\n",
+      "output": "72",
+      "steps": [
+        "\"12\" is a string — adding 60 directly would crash.",
+        "int(\"12\") converts it to the number 12.",
+        "Numbers add normally: 72."
+      ]
+    }
+  },
+  "operators": {
+    "example": {
+      "scenario": "Four friends share a 1250-taka dinner. Floor division gives everyone's share; modulo tells what is left over for the tip bowl.",
+      "code": "bill = 1250\nfriends = 4\nshare = bill // friends\nleftover = bill % friends\nprint(share, leftover)\n",
+      "output": "312 2",
+      "steps": [
+        "// divides and throws away the fraction: 1250 // 4 = 312.",
+        "% keeps only the remainder: 1250 % 4 = 2 taka.",
+        "Together they describe a complete division."
+      ]
+    }
+  },
+  "input-output": {
+    "example": {
+      "scenario": "A bKash-style receipt: build a neat line from a name and an amount with an f-string.",
+      "code": "name = \"Nusrat\"\namount = 1250.5\nprint(f\"{name} sent {amount:.2f} taka\")\n",
+      "output": "Nusrat sent 1250.50 taka",
+      "steps": [
+        "Put f before the quote to make an f-string.",
+        "{name} drops the variable's value into the text.",
+        "{amount:.2f} formats the number to exactly 2 decimal places."
+      ]
+    }
+  },
+  "if-else": {
+    "example": {
+      "scenario": "Bangladesh pass mark is 33. Decide PASS or FAIL for a given mark.",
+      "code": "mark = 61\nif mark >= 33:\n    print(\"PASS\")\nelse:\n    print(\"FAIL\")\n",
+      "output": "PASS",
+      "steps": [
+        "The condition mark >= 33 is True (61 is bigger).",
+        "So the if-block runs and the else-block is skipped.",
+        "Indentation (4 spaces) defines which lines belong to which block."
+      ]
+    }
+  },
+  "for-loop": {
+    "example": {
+      "scenario": "Print the 7-times table rows for a school wall chart — one row per day of practice.",
+      "code": "for day in range(1, 4):\n    print(day, \"x 7 =\", day * 7)\n",
+      "output": "1 x 7 = 7\n2 x 7 = 14\n3 x 7 = 21",
+      "steps": [
+        "range(1, 4) produces 1, 2, 3 — it stops BEFORE 4.",
+        "Each pass binds day to the next number.",
+        "The body computes and prints that day's row."
+      ]
+    }
+  },
+  "while-break-continue": {
+    "example": {
+      "scenario": "Save pocket money weekly until the fund reaches 1000 taka, then stop — break ends the loop early.",
+      "code": "fund = 0\nweek = 0\nwhile True:\n    week += 1\n    fund += 300\n    if fund >= 1000:\n        break\nprint(week, \"weeks\")\n",
+      "output": "4 weeks",
+      "steps": [
+        "while True loops forever unless something breaks out.",
+        "Each week adds 300 taka.",
+        "After week 4 the fund is 1200, the condition trips, and break exits."
+      ]
+    }
+  },
+  "lists": {
+    "example": {
+      "scenario": "A Saturday market list grows and shrinks: add coriander, buy the aubergine off, count what is left.",
+      "code": "basket = [\"rice\", \"aubergine\"]\nbasket.append(\"coriander\")\nbasket.remove(\"aubergine\")\nprint(basket, len(basket))\n",
+      "output": "['rice', 'coriander'] 2",
+      "steps": [
+        "append() adds to the END.",
+        "remove() deletes the first matching VALUE (not position).",
+        "len() counts current items."
+      ]
+    }
+  },
+  "tuples": {
+    "example": {
+      "scenario": "GPS coordinates never change in order — the Sundarbans station as an immutable pair.",
+      "code": "station = (21.9497, 89.1833)\nlat, lon = station\nprint(lat, lon)\n",
+      "output": "21.9497 89.1833",
+      "steps": [
+        "(...) makes a tuple: fixed structure, unchangeable contents.",
+        "Unpacking copies both fields into named variables in one line.",
+        "Trying station[0] = 0 would raise TypeError."
+      ]
+    }
+  },
+  "strings": {
+    "example": {
+      "scenario": "A courier app cleans a typed name and builds a tracking slug from an ID.",
+      "code": "raw_name = \"  md. rahim  \"\nclean = raw_name.strip().title()\nslug = \"BD-4821\".lower().replace(\"-\", \"\")\nprint(clean, slug)\n",
+      "output": "Md. Rahim bd4821",
+      "steps": [
+        ".strip() removes surrounding spaces.",
+        ".title() capitalises each word.",
+        "Chaining methods applies them left to right in one expression."
+      ]
+    }
+  },
+  "sets-dicts": {
+    "example": {
+      "scenario": "A libary app records who entered today; duplicates collapse in a set. Marks live in a dictionary keyed by student.",
+      "code": "visitors = [\"Mim\", \"Rafi\", \"Mim\"]\nunique = set(visitors)\nmarks = {\"Mim\": 78, \"Rafi\": 64}\nprint(len(unique), marks[\"Mim\"])\n",
+      "output": "2 78",
+      "steps": [
+        "set() keeps one copy of each value.",
+        "Dictionary lookup uses the KEY in square brackets.",
+        "len(set) counts distinct visitors: 2."
+      ]
+    }
+  },
+  "comprehensions": {
+    "example": {
+      "scenario": "Convert a week of taka amounts to dollars at rate 110 in one expressive line.",
+      "code": "taka = [110, 220, 330]\nusd = [round(amount / 110, 2) for amount in taka]\nprint(usd)\n",
+      "output": "[1.0, 2.0, 3.0]",
+      "steps": [
+        "Read it as: 'new list of round(amount/110, 2), FOR each amount in taka'.",
+        "The expression at the front runs once per item.",
+        "The result is a brand-new list; the old one is untouched."
+      ]
+    }
+  }
+}

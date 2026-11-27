@@ -1,0 +1,215 @@
+{
+  "lessonId": "methods-class-static",
+  "questions": [
+    {
+      "q": "What decorator creates a class method that receives the class 'cls' instead of an instance 'self'?",
+      "options": [
+        "@staticmethod",
+        "@classmethod",
+        "@instancemethod",
+        "@property"
+      ],
+      "answer": 1,
+      "explain": "@classmethod designates a method that receives the class object as its first argument (cls).",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "methods-class-static-q1"
+    },
+    {
+      "q": "What does this print?<pre>class Math:\n    @staticmethod\n    def add(a, b):\n        return a + b\nprint(Math.add(3, 7))</pre>",
+      "options": [
+        "10",
+        "add",
+        "None",
+        "Error"
+      ],
+      "answer": 0,
+      "explain": "A @staticmethod does not take self or cls, and can be called directly on the class.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "methods-class-static-q2"
+    },
+    {
+      "q": "When is @classmethod most commonly used in real-world Python applications?",
+      "options": [
+        "To define alternative constructors (e.g. from_json, from_dict)",
+        "To delete classes from memory",
+        "To encrypt data",
+        "To speed up integer addition"
+      ],
+      "answer": 0,
+      "explain": "Class methods are widely used as factory methods / alternative constructors (e.g., cls.from_string()).",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "methods-class-static-q3"
+    },
+    {
+      "q": "What does this print?<pre>class Pizza:\n    @classmethod\n    def margherita(cls):\n        return [\"cheese\", \"tomato\"]\nprint(len(Pizza.margherita()))</pre>",
+      "options": [
+        "1",
+        "2",
+        "Pizza",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "Pizza.margherita() returns a 2-item list ['cheese', 'tomato'].",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "methods-class-static-q4"
+    },
+    {
+      "q": "Does a @staticmethod have access to instance attributes (self) or class attributes (cls)?",
+      "options": [
+        "Yes, to both",
+        "No, it behaves like a regular standalone function scoped within the class namespace",
+        "Only to self",
+        "Only to cls"
+      ],
+      "answer": 1,
+      "explain": "Static methods are self-contained and receive neither self nor cls.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "methods-class-static-q5"
+    },
+    {
+      "q": "What does this print?<pre>class User:\n    count = 0\n    def __init__(self):\n        User.count += 1\nUser()\nUser()\nprint(User.count)</pre>",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "None"
+      ],
+      "answer": 2,
+      "explain": "Each instantiation increments class attribute User.count, resulting in 2.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "methods-class-static-q6"
+    },
+    {
+      "q": "Which line has a bug when defining a @classmethod?",
+      "options": [
+        "@classmethod\ndef create(cls): return cls()",
+        "@classmethod\ndef create(self): return self()",
+        "@classmethod\ndef from_val(cls, v): return cls(v)",
+        "@classmethod\ndef info(cls): return cls.__name__"
+      ],
+      "answer": 1,
+      "explain": "Class methods should accept 'cls' as the first parameter by convention, not 'self'.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "methods-class-static-q7"
+    },
+    {
+      "q": "What does this print?<pre>class Calc:\n    factor = 2\n    @classmethod\n    def mul(cls, x):\n        return x * cls.factor\nprint(Calc.mul(5))</pre>",
+      "options": [
+        "5",
+        "10",
+        "2",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "cls.factor is 2. 5 * 2 = 10.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "methods-class-static-q8"
+    },
+    {
+      "q": "Which syntax correctly defines a static method?",
+      "options": [
+        "@static\ndef f():",
+        "@staticmethod\ndef f():",
+        "def static f():",
+        "static def f():"
+      ],
+      "answer": 1,
+      "explain": "The standard Python decorator is @staticmethod.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "methods-class-static-q9"
+    },
+    {
+      "q": "What does this print?<pre>class Helper:\n    @staticmethod\n    def clean(s):\n        return s.strip()\nprint(Helper.clean(\"  hi  \"))</pre>",
+      "options": [
+        "hi",
+        "\"  hi  \"",
+        "HI",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "Helper.clean strips the spaces and returns 'hi'.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "methods-class-static-q10"
+    },
+    {
+      "id": "methods-class-static-q11",
+      "q": "Why is using 'cls(...)' inside a @classmethod factory preferred over hardcoding the class name like 'MyClass(...)'?",
+      "options": [
+        "cls runs faster than MyClass",
+        "Using cls(...) ensures that subclasses calling the factory instantiate instances of the subclass rather than the parent class",
+        "MyClass is not accessible inside @classmethod",
+        "Python syntax forbids referencing class names inside their own methods"
+      ],
+      "answer": 1,
+      "explain": "Using cls(...) preserves polymorphic inheritance. If SubClass inherits the factory method, SubClass.factory() passes SubClass as cls, returning a SubClass instance.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "methods-class-static-q12",
+      "q": "What argument is automatically passed as the first parameter to a method decorated with @staticmethod?",
+      "options": [
+        "self (the instance)",
+        "cls (the class)",
+        "None: static methods receive no implicit first argument",
+        "The module object"
+      ],
+      "answer": 2,
+      "explain": "Unlike instance methods (which receive self) or class methods (which receive cls), static methods receive no implicit first argument; they behave like ordinary functions residing in the class namespace.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "methods-class-static-q13",
+      "q": "What happens if you invoke a @classmethod through an instance rather than through the class directly (e.g., instance.my_class_method())?",
+      "options": [
+        "It raises an AttributeError",
+        "It raises a TypeError because instance cannot call class methods",
+        "Python automatically passes type(instance) as the cls parameter, executing normally",
+        "The instance is passed as self instead of cls"
+      ],
+      "answer": 2,
+      "explain": "When called through an instance, the descriptor protocol extracts type(instance) and binds it as the first parameter (cls).",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "methods-class-static-q14",
+      "q": "What error occurs if an instance method is called directly on the class without passing an instance (e.g., MyClass.do_work())?",
+      "options": [
+        "AttributeError: 'MyClass' has no attribute 'do_work'",
+        "TypeError: MyClass.do_work() missing 1 required positional argument: 'self'",
+        "SyntaxError: invalid call syntax",
+        "It executes with self set to None"
+      ],
+      "answer": 1,
+      "explain": "Instance methods require an instance as their first argument. Calling MyClass.do_work() without passing an instance leaves self unbound, raising a TypeError.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "methods-class-static-q15",
+      "q": "What does this code print?<pre>class Base:\n    @classmethod\n    def create(cls):\n        return cls.__name__\nclass Derived(Base):\n    pass\nprint(Derived.create())</pre>",
+      "options": [
+        "Base",
+        "Derived",
+        "cls",
+        "TypeError"
+      ],
+      "answer": 1,
+      "explain": "Derived.create() invokes the inherited classmethod with cls bound to Derived, so cls.__name__ outputs 'Derived'.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+
+== docs/design/mockups/d2-home.html  (472 words)  0 FAIL, 1 WARN
+  WARN copy-stat-strip      stat strip x2
+       - 55 / 7 / 9 / 80%
+       - 1 / 3 / 0 / 2 / 8 / 8 / 3 / 5 / 8 / 4 / 12 / 20
+       fix: a strip only of figures the brief gives (a price, hours, a count); otherwise put each number in the sentence it proves, or leave it out
+  INFO copy-triads          3 lists of three (about one in 157 words)
+       - CSV, errors and classes
+       - Generators, decorators and pattern
+       - trace it, refactor it, and a
+  INFO copy-rhythm          29 sentences, mean 13.0 words, spread 10.5, 3% of 4 words or fewer

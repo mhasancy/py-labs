@@ -1,0 +1,37 @@
+# PyLabs
+
+> Learn Python by writing it. An interactive Python course with lessons,
+> quizzes, coding exercises, worked examples, cheat sheets, a Python reference
+> library, flashcards, spaced review, and real CPython execution in the browser.
+
+## Docs
+
+- Platform guide: https://pylabs.mahadi.net/docs
+- Course outline: https://pylabs.mahadi.net/course
+- Quizzes and exams: https://pylabs.mahadi.net/quizzes
+- Python reference: https://pylabs.mahadi.net/reference
+- Cheat sheets: https://pylabs.mahadi.net/cheatsheets
+- Leaderboard: https://pylabs.mahadi.net/leaderboard
+- Full sitemap: https://pylabs.mahadi.net/sitemap.xml
+
+## Practice
+
+- Coding practice: https://pylabs.mahadi.net/practice
+- Python playground: https://pylabs.mahadi.net/playground
+- Spaced review: https://pylabs.mahadi.net/review
+- Flashcards: https://pylabs.mahadi.net/flashcards
+
+## Policies
+
+- Privacy policy: https://pylabs.mahadi.net/privacy
+- Terms of service: https://pylabs.mahadi.net/terms
+- Certificate verification: https://pylabs.mahadi.net/certificate/verify
+
+## Notes
+
+- Public learning content (lessons, reference, docs, cheat sheets) is free and
+  indexable. Dashboards, account pages, file storage, and assessments require
+  sign-in and are not indexed.
+- The Python runner executes learner code in an isolated origin; browser
+  practice never confers verified certificates. Certificates require
+  server-scored assessments.

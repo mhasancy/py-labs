@@ -1,0 +1,215 @@
+{
+  "lessonId": "errors-exceptions",
+  "questions": [
+    {
+      "id": "errors-exceptions-q1",
+      "q": "Which exception is raised by 5 / 0?",
+      "options": [
+        "TypeError",
+        "ZeroDivisionError",
+        "ValueError",
+        "KeyError"
+      ],
+      "answer": 1,
+      "explain": "Division by zero raises ZeroDivisionError.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q2",
+      "q": "When does a try block's else block run?",
+      "options": [
+        "Only after an exception",
+        "Before try",
+        "When no exception occurs",
+        "Never"
+      ],
+      "answer": 2,
+      "explain": "The else block runs if the try block finishes without an exception.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q3",
+      "q": "What should a custom exception class inherit from?",
+      "options": [
+        "object only",
+        "Exception",
+        "str",
+        "list"
+      ],
+      "answer": 1,
+      "explain": "Custom exceptions normally inherit from Exception.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q4",
+      "q": "What does this print?<pre>try:\n    print(12 / 3)\nexcept ZeroDivisionError:\n    print('No division')\nelse:\n    print('Done')</pre>",
+      "options": [
+        "4.0\nDone",
+        "4\nDone",
+        "No division",
+        "Done"
+      ],
+      "answer": 0,
+      "explain": "The division succeeds, so the try block prints 4.0 and the else block runs afterwards.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "errors-exceptions-q5",
+      "q": "What does this print?<pre>try:\n    int('cat')\nexcept ValueError:\n    print('Not a number')\nfinally:\n    print('Finished')</pre>",
+      "options": [
+        "Finished",
+        "Not a number",
+        "ValueError",
+        "Not a number\nFinished"
+      ],
+      "answer": 3,
+      "explain": "int('cat') raises ValueError, so the except block runs. The finally block then runs whether or not an exception occurred.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "errors-exceptions-q6",
+      "q": "What does this print?<pre>class SmallNumberError(Exception):\n    pass\n\ntry:\n    raise SmallNumberError('Too small')\nexcept SmallNumberError as error:\n    print(error)</pre>",
+      "options": [
+        "Too small",
+        "SmallNumberError",
+        "Exception",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "The raised exception carries the message 'Too small', and printing error prints that message.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "errors-exceptions-q7",
+      "q": "Which line is the bug in this code for handling invalid number text?\ntry:\n    value = int('cat')\nexcept TypeError:\n    print('Bad number')",
+      "options": [
+        "try:",
+        "value = int('cat')",
+        "except TypeError:",
+        "print('Bad number')"
+      ],
+      "answer": 2,
+      "explain": "int('cat') raises ValueError, not TypeError. The except clause should be except ValueError:.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "errors-exceptions-q8",
+      "q": "Which statement correctly raises a custom exception named TooYoungError?",
+      "options": [
+        "TooYoungError('Too young')",
+        "except TooYoungError('Too young')",
+        "print TooYoungError('Too young')",
+        "raise TooYoungError('Too young')"
+      ],
+      "answer": 3,
+      "explain": "raise tells Python to create and raise the exception. Merely writing the exception call does not raise it.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "errors-exceptions-q9",
+      "q": "Why is except Exception: usually less helpful than except ValueError: when converting text with int()?",
+      "options": [
+        "It only handles syntax errors",
+        "It runs after finally",
+        "It can hide unrelated problems",
+        "It prevents the conversion"
+      ],
+      "answer": 2,
+      "explain": "A broad Exception handler can catch mistakes you did not intend to handle. A specific ValueError handler keeps other bugs visible.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q10",
+      "q": "A try block raises an exception that its except clause does not match. What happens to the finally block?",
+      "options": [
+        "It runs only if else runs",
+        "It is skipped",
+        "It changes the exception type",
+        "It still runs"
+      ],
+      "answer": 3,
+      "explain": "finally runs whether the try block succeeds or fails, including when an exception is not handled there.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q11",
+      "q": "Which base class sits at the very root of Python's exception hierarchy?",
+      "options": [
+        "Exception",
+        "BaseException",
+        "RootError",
+        "SystemError"
+      ],
+      "answer": 1,
+      "explain": "BaseException is the root of the entire exception hierarchy. KeyboardInterrupt, SystemExit, and Exception inherit from it.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q12",
+      "q": "Why does 'except LookupError:' catch both IndexError and KeyError?",
+      "options": [
+        "Because they have the same string name",
+        "Because issubclass(IndexError, LookupError) and issubclass(KeyError, LookupError) are both True",
+        "Because Python converts all IndexErrors into KeyErrors",
+        "It only catches KeyError, not IndexError"
+      ],
+      "answer": 1,
+      "explain": "Exception catching evaluates inheritance using issubclass(); since both inherit from LookupError, both are caught.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q13",
+      "q": "What dangerous side effect occurs if a finally block executes a return statement while an exception is active?",
+      "options": [
+        "It causes a SegmentationFault",
+        "It silently suppresses and swallows the active exception",
+        "It raises a FinallyReturnError",
+        "It converts the exception into a warning"
+      ],
+      "answer": 1,
+      "explain": "Executing return inside finally discards any active exception that was raised in the try or except blocks.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q14",
+      "q": "Which built-in function tests whether an exception object 'e' belongs to a specific class or tuple of classes?",
+      "options": [
+        "isinstance(e, ExceptionClass)",
+        "type(e) == ExceptionClass only",
+        "e.has_type(ExceptionClass)",
+        "check_error(e, ExceptionClass)"
+      ],
+      "answer": 0,
+      "explain": "isinstance(e, ExceptionClass) returns True if e is an instance of ExceptionClass or any subclass thereof.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q15",
+      "q": "Why should custom application exceptions inherit from Exception rather than BaseException?",
+      "options": [
+        "BaseException cannot be raised",
+        "Inheriting from BaseException bypasses standard 'except Exception:' handlers and can block SystemExit signals",
+        "Exception executes faster in Python",
+        "Custom classes are not allowed to inherit from BaseException"
+      ],
+      "answer": 1,
+      "explain": "BaseException is reserved for system-terminating events like KeyboardInterrupt; application code should inherit from Exception.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

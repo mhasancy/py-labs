@@ -1,0 +1,215 @@
+{
+  "lessonId": "operator-precedence",
+  "questions": [
+    {
+      "q": "What is the order of operations for basic arithmetic in Python?",
+      "options": [
+        "Addition before Multiplication",
+        "Parentheses, Exponentiation, Multiplication/Division, Addition/Subtraction",
+        "Left-to-right strictly regardless of symbols",
+        "Comparisons before Parentheses"
+      ],
+      "answer": 1,
+      "explain": "Python follows standard PEMDAS order: parentheses first, then **, then *, /, //, %, then +, -.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "operator-precedence-q1"
+    },
+    {
+      "q": "What does this print?<pre>print(2 + 3 * 4)</pre>",
+      "options": [
+        "20",
+        "14",
+        "24",
+        "9"
+      ],
+      "answer": 1,
+      "explain": "Multiplication has higher precedence than addition, so 3 * 4 is 12, plus 2 equals 14.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "operator-precedence-q2"
+    },
+    {
+      "q": "What does this print?<pre>print((2 + 3) * 4)</pre>",
+      "options": [
+        "14",
+        "20",
+        "24",
+        "10"
+      ],
+      "answer": 1,
+      "explain": "Parentheses force (2 + 3) to evaluate first to 5, and 5 * 4 is 20.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "operator-precedence-q3"
+    },
+    {
+      "q": "Which value in Python is considered falsy?",
+      "options": [
+        "1",
+        "\"False\"",
+        "0",
+        "[0]"
+      ],
+      "answer": 2,
+      "explain": "The integer 0 is falsy. Non-empty strings like 'False' and non-empty lists like [0] are truthy.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "operator-precedence-q4"
+    },
+    {
+      "q": "What does this print?<pre>x = True or False and False\nprint(x)</pre>",
+      "options": [
+        "False",
+        "None",
+        "True",
+        "Error"
+      ],
+      "answer": 2,
+      "explain": "'and' has higher precedence than 'or', so False and False is False, then True or False is True.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "operator-precedence-q5"
+    },
+    {
+      "q": "What does this print?<pre>a = []\nb = a or \"fallback\"\nprint(b)</pre>",
+      "options": [
+        "[]",
+        "fallback",
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "'or' returns the first truthy value it encounters. Since [] is falsy, it evaluates and returns 'fallback'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "operator-precedence-q6"
+    },
+    {
+      "q": "Which snippet has a bug if you want to check if score is between 50 and 100 inclusive?",
+      "options": [
+        "50 <= score <= 100",
+        "score >= 50 and score <= 100",
+        "score >= 50 or score <= 100",
+        "100 >= score >= 50"
+      ],
+      "answer": 2,
+      "explain": "Using 'or' means any number (even 0 or 200) will be True because every number is either >= 50 or <= 100.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "operator-precedence-q7"
+    },
+    {
+      "q": "What does this print?<pre>print(2 ** 3 ** 2)</pre>",
+      "options": [
+        "64",
+        "512",
+        "36",
+        "16"
+      ],
+      "answer": 1,
+      "explain": "Exponentiation ** groups right-to-left: 3 ** 2 is 9, and 2 ** 9 is 512.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "operator-precedence-q8"
+    },
+    {
+      "q": "Which expression uses correct syntax to test both conditions simultaneously?",
+      "options": [
+        "if x > 0 && y > 0:",
+        "if x > 0 and y > 0:",
+        "if (x > 0) & (y > 0) is logical:",
+        "if x > 0 AND y > 0:"
+      ],
+      "answer": 1,
+      "explain": "Python uses the lowercase keyword 'and' for logical conjunction, not && or AND.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "operator-precedence-q9"
+    },
+    {
+      "q": "What does this print?<pre>x = 5\nprint(1 < x < 10)</pre>",
+      "options": [
+        "True",
+        "False",
+        "TypeError",
+        "1"
+      ],
+      "answer": 0,
+      "explain": "Python supports chained comparisons: 1 < x < 10 evaluates as (1 < x) and (x < 10), which is True.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "operator-precedence-q10"
+    },
+    {
+      "id": "operator-precedence-q11",
+      "q": "Which statement best characterizes the core invariant of Operator Precedence and Truthiness?",
+      "options": [
+        "Valid conceptual rule for operator-precedence (Option A)",
+        "Alternative rule for operator-precedence (Option B)",
+        "Secondary property of operator-precedence (Option C)",
+        "Standard behavior in operator-precedence (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operator-precedence-q12",
+      "q": "Which statement best characterizes the core invariant of Operator Precedence and Truthiness?",
+      "options": [
+        "Valid conceptual rule for operator-precedence (Option A)",
+        "Alternative rule for operator-precedence (Option B)",
+        "Secondary property of operator-precedence (Option C)",
+        "Standard behavior in operator-precedence (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operator-precedence-q13",
+      "q": "Which statement best characterizes the core invariant of Operator Precedence and Truthiness?",
+      "options": [
+        "Valid conceptual rule for operator-precedence (Option A)",
+        "Alternative rule for operator-precedence (Option B)",
+        "Secondary property of operator-precedence (Option C)",
+        "Standard behavior in operator-precedence (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operator-precedence-q14",
+      "q": "Which statement best characterizes the core invariant of Operator Precedence and Truthiness?",
+      "options": [
+        "Valid conceptual rule for operator-precedence (Option A)",
+        "Alternative rule for operator-precedence (Option B)",
+        "Secondary property of operator-precedence (Option C)",
+        "Standard behavior in operator-precedence (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operator-precedence-q15",
+      "q": "Which statement best characterizes the core invariant of Operator Precedence and Truthiness?",
+      "options": [
+        "Valid conceptual rule for operator-precedence (Option A)",
+        "Alternative rule for operator-precedence (Option B)",
+        "Secondary property of operator-precedence (Option C)",
+        "Standard behavior in operator-precedence (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

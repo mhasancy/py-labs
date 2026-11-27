@@ -1,0 +1,1588 @@
+openapi: 3.0.3
+info:
+  title: PyLabs application HTTP API and Server Action catalog
+  version: 1.9.0
+  description: 'Actual Next route handlers only are listed under paths. Server Actions are compiled Next transport, not
+    invented REST endpoints: their complete export catalog is x-next-server-actions with contracts in docs/API_REFERENCE.md.
+    Cookie authorization uses the primary database; replicas/bookmarks never grant access. No API key for third-party
+    integrations is currently provided.'
+  contact:
+    name: Platform administrator
+    url: https://pylabs.mahadi.net/privacy
+servers:
+- url: https://pylabs.mahadi.net
+  description: Production route; configure separate staging origins in Wrangler.
+- url: http://127.0.0.1:3000
+  description: Local app; local session-cookie name differs.
+tags:
+- name: Authentication
+  description: Google redirect transport; password/recovery mutation catalog is a vendor extension.
+- name: Learning
+  description: Public certificate verification; private learning mutations use Server Actions.
+- name: Files
+  description: Authenticated raw streaming file transport.
+- name: Operations
+  description: Public liveness, protected maintenance/readiness and minimized telemetry.
+- name: Curriculum
+  description: Public projected curriculum metadata without assessment keys.
+security: []
+paths:
+  /api/auth/google:
+    get:
+      operationId: startGoogleOAuth
+      summary: Start Google sign-in or explicit account linking
+      description: Sets a ten-minute HttpOnly OAuth state/PKCE/nonce cookie and redirects. Link mode additionally requires
+        a signed-in account and recent authentication. The OAuth cookie is a transport detail, never an API bearer.
+      tags:
+      - Authentication
+      security:
+      - {}
+      - sessionCookie: []
+      parameters:
+      - name: next
+        in: query
+        required: false
+        description: Safe internal destination; invalid values fall back to /dashboard.
+        schema:
+          type: string
+      - name: mode
+        in: query
+        required: false
+        description: Link requires recent authentication.
+        schema:
+          type: string
+          enum:
+          - signin
+          - link
+          default: signin
+      responses:
+        '307':
+          description: Redirect to Google, sign-in/reauthentication or a local configuration error page.
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: Trusted provider authorization URL or same-site destination.
+        '429':
+          description: OAuth request budget exceeded.
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Retry-After:
+              schema:
+                type: string
+              description: Retry delay in seconds, currently 900.
+        '500':
+          description: Unexpected framework failure; no stable JSON error envelope.
+  /api/auth/google/callback:
+    get:
+      operationId: completeGoogleOAuth
+      summary: Validate the Google authorization callback
+      description: Browser-only callback using the pending HttpOnly state cookie. Verifies state, PKCE, nonce, token
+        claims and provider subject. Failures redirect to a local sign-in/account page with a bounded reason. Existing
+        password accounts are not linked by matching email.
+      tags:
+      - Authentication
+      security: []
+      parameters:
+      - name: code
+        in: query
+        required: false
+        description: Provider authorization code; do not log.
+        schema:
+          type: string
+      - name: state
+        in: query
+        required: false
+        description: Must match the pending cookie; do not log.
+        schema:
+          type: string
+      - name: error
+        in: query
+        required: false
+        description: Provider denial/cancellation indicator.
+        schema:
+          type: string
+      responses:
+        '307':
+          description: Trusted same-site success or failure redirect.
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: Same-site destination.
+        '429':
+          description: OAuth request budget exceeded.
+          content:
+            text/plain:
+              schema:
+                type: string
+        '500':
+          description: Unexpected framework failure; no stable JSON error envelope.
+  /api/certificate/verify/{id}:
+    get:
+      operationId: verifyCertificate
+      summary: Verify a randomly identified certificate
+      description: Returns only public issuance fields. IssuedAt is milliseconds since Unix epoch. Revocation produces
+        valid:false. Invalid, unknown, deleted or internally inconsistent records return404.
+      tags:
+      - Learning
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Random issuance ID; non-UUID/unknown values return404.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Known, internally consistent issuance.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateVerification'
+          headers: &id001
+            Cache-Control: &id002
+              description: Explicit response cache policy. Authenticated/operational responses remain private, no-store.
+              schema:
+                type: string
+        '404':
+          description: Unknown, invalid or inconsistent issuance.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid: &id005
+                    type: boolean
+                required:
+                - valid
+                additionalProperties: false
+          headers: *id001
+        '503':
+          description: Verification unavailable.
+          content:
+            application/json:
+              schema: &id004
+                $ref: '#/components/schemas/Error'
+          headers: *id001
+  /api/files/{id}:
+    get:
+      operationId: downloadFile
+      summary: Download an authorized file attachment
+      description: Owner or current explicit recipient only. An administrator needs a specific admin share; role alone
+        is insufficient. Quarantine, session and grant checks precede object access, ranges and conditional replies.
+      tags:
+      - Files
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Positive safe integer file ID.
+        schema:
+          type: integer
+          minimum: 1
+      - name: Range
+        in: header
+        required: false
+        description: One bytes=start-end or suffix range.
+        schema:
+          type: string
+      - name: If-Range
+        in: header
+        required: false
+        description: Use range only when this ETag matches.
+        schema:
+          type: string
+      - name: If-None-Match
+        in: header
+        required: false
+        description: Matching current authorized ETag returns304.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Complete file.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          headers: &id003
+            Cache-Control: *id002
+            ETag:
+              schema:
+                type: string
+              description: Quoted digest of the immutable storage key (the key itself is never exposed); authorization is checked before 304. HTML, XHTML and SVG files are served as application/octet-stream.
+            Content-Disposition:
+              schema:
+                type: string
+              description: Attachment with sanitized ASCII and UTF-8 filename.
+            Accept-Ranges:
+              schema:
+                type: string
+                enum:
+                - bytes
+              description: Single byte ranges are supported.
+        '206':
+          description: Authorized byte range.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          headers: *id003
+        '304':
+          description: Authorized current version unchanged.
+          headers: *id003
+        '401':
+          description: No valid session.
+          content:
+            text/plain:
+              schema:
+                type: string
+        '404':
+          description: Unavailable, quarantined or unauthorized file.
+          content:
+            text/plain:
+              schema:
+                type: string
+        '410':
+          description: Metadata exists but object no longer exists.
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers: *id001
+        '416':
+          description: Range is invalid or unsatisfiable.
+          headers:
+            Content-Range:
+              schema:
+                type: string
+              description: bytes */full-size
+            Cache-Control: *id002
+        '503':
+          description: Storage budget or service unavailable.
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers: *id001
+  /api/files/upload:
+    post:
+      operationId: uploadFile
+      summary: Stream a newly uploaded file after quota reservation
+      description: Raw file body; do not send multipart. Session, exact app Origin, explicit byte length and supported
+        extension are checked before the stream is consumed. Reserves durable capacity before PUT. Return does not contain
+        a file ID; refresh the authenticated file listing.
+      tags:
+      - Files
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: Origin
+        in: header
+        required: true
+        description: Exact configured application origin.
+        schema:
+          type: string
+          format: uri
+      - name: Content-Length
+        in: header
+        required: true
+        description: Declared raw byte length, enforced while streaming.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 10485760
+      - name: X-File-Name
+        in: header
+        required: true
+        description: encodeURIComponent(filename); server sanitizes name and validates extension.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: Committed file upload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionMessage'
+          headers: *id001
+        '400':
+          description: Malformed name or missing body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionMessage'
+          headers: *id001
+        '401':
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionMessage'
+          headers: *id001
+        '403':
+          description: Origin rejected.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionMessage'
+          headers: *id001
+        '409':
+          description: Storage admission, content validation, conflict or service failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionMessage'
+          headers: *id001
+        '411':
+          description: Explicit Content-Length required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionMessage'
+          headers: *id001
+        '413':
+          description: Byte size outside 1..10MiB.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionMessage'
+          headers: *id001
+        '415':
+          description: Unsupported extension/content policy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionMessage'
+          headers: *id001
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Public liveness or protected dependency readiness
+      description: Without ready=1, returns200 status:ok without a database or object read. Readiness requires its independent
+        bearer; checks required environment, final D1 schema, configured password policy, R2 binding presence and bounded
+        operational aggregates. R2 binding presence is not a live PUT/delivery probe. A bounded cleanup count1000 means
+        at least1000.
+      tags:
+      - Operations
+      security:
+      - {}
+      - healthBearer: []
+      parameters:
+      - name: ready
+        in: query
+        required: false
+        description: When1, HEALTH_CHECK_TOKEN is mandatory.
+        schema:
+          type: string
+          enum:
+          - '1'
+      responses:
+        '200':
+          description: Liveness or successful protected readiness.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          headers:
+            Cache-Control: *id002
+            X-Request-ID:
+              description: Server-generated request UUID for nonpublic API responses. Caller input is not trusted as
+                its value.
+              schema:
+                type: string
+                format: uuid
+        '401':
+          description: Missing/incorrect readiness bearer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthError'
+          headers: *id001
+        '503':
+          description: Dependency/configuration failure or degraded storage/cleanup readiness.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/Health'
+                - $ref: '#/components/schemas/HealthError'
+          headers: *id001
+  /api/internal/maintenance:
+    post:
+      operationId: runMaintenance
+      summary: Run bounded hourly maintenance or daily aggregation
+      description: Separate CRON_SECRET bearer. No request body. Default runs cleanup, feedback/operational/rate/session
+        retention, abandoned assessment pruning, leaderboard refresh and current-day summary aggregation. daily computes
+        yesterday UTC only. Partial earlier steps may commit before a503; retries are safe. Inspect individual storage
+        failures even with200. Hourly catchUp processes at most two missing or stale closed UTC dates from the prior31
+        days after current-day aggregation. Inspect remaining; an over-limit aggregation returns503 rather than publishing
+        truncated totals.
+      tags:
+      - Operations
+      security:
+      - maintenanceBearer: []
+      parameters:
+      - name: x-maintenance-schedule
+        in: header
+        required: false
+        description: Optional daily-only mode; default is hourly full maintenance.
+        schema:
+          type: string
+          enum:
+          - daily
+      responses:
+        '200':
+          description: Job results; each job result may be complete or busy and storage failures require follow-up.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  storage:
+                    description: Cleanup result including cleaned and failed counts.
+                  feedback:
+                    description: Feedback rows deleted.
+                  rateLimits:
+                    description: Number of expired rate buckets deleted.
+                  sessions:
+                    description: Number of expired sessions deleted.
+                  metrics:
+                    description: Number of old metric rows deleted.
+                  abandonedAssessments:
+                    description: Number of expired unfinalized attempts deleted.
+                  namePenalties:
+                    description: Number of accounts charged today's non-meaningful name penalty.
+                  leaderboard:
+                    description: Bounded rebuild result.
+                  daily:
+                    description: Daily summary status and processed rows.
+                  summaryLeases:
+                    description: Number of expired job leases pruned.
+                  catchUp:
+                    type: object
+                    required:
+                    - days
+                    - remaining
+                    - overLimit
+                    additionalProperties: false
+                    properties:
+                      days:
+                        type: array
+                        maxItems: 2
+                        items:
+                          type: object
+                          required:
+                          - day
+                          - status
+                          - rows
+                          additionalProperties: false
+                          properties:
+                            day:
+                              type: string
+                              format: date
+                            status:
+                              type: string
+                              enum:
+                              - complete
+                              - busy
+                              - over-limit
+                            rows:
+                              type: integer
+                              minimum: 0
+                      remaining:
+                        type: integer
+                        minimum: 0
+                        maximum: 31
+                      overLimit:
+                        type: boolean
+                additionalProperties: false
+          headers: *id001
+        '401':
+          description: Maintenance bearer rejected.
+          content:
+            application/json:
+              schema: *id004
+          headers: *id001
+        '503':
+          description: One or more job steps failed; inspect and retry. `step` names the job step in progress when it
+            failed (for example storage_sweep, leaderboard_rebuild or daily_stats_over_limit).
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                - step
+                properties:
+                  error:
+                    type: string
+                  step:
+                    type: string
+                additionalProperties: false
+          headers: *id001
+  /api/telemetry:
+    post:
+      operationId: reportClientInfrastructureError
+      summary: Accept a bounded anonymous infrastructure report
+      description: Exact application Origin, JSON body<=1024bytes with a3-second body timeout, distributed IP/global
+        budgets. No error text, stack, full URL, code, input or account fields accepted. This endpoint never authorizes
+        mutations.
+      tags:
+      - Operations
+      security: []
+      parameters:
+      - name: Origin
+        in: header
+        required: true
+        description: Exact configured application origin.
+        schema:
+          type: string
+          format: uri
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientErrorReport'
+      responses:
+        '204':
+          description: Report accepted.
+          headers: *id001
+        '400':
+          description: Invalid report or ingestion failure.
+          headers: *id001
+        '403':
+          description: Origin rejected.
+          headers: *id001
+        '408':
+          description: Body timeout.
+          headers: *id001
+        '413':
+          description: Missing/oversized body.
+          headers: *id001
+        '415':
+          description: Expected JSON content type.
+          headers: *id001
+        '429':
+          description: Distributed report limit exceeded.
+          headers: *id001
+  /api/curriculum/latest:
+    get:
+      operationId: getLatestCurriculumVersion
+      summary: Discover the current public curriculum metadata version
+      description: No query parameters allowed. No answers, exercise solutions, user data or D1 access. Public responses
+        do not carry session cookies, request IDs or D1 bookmarks.
+      tags:
+      - Curriculum
+      security: []
+      responses:
+        '200':
+          description: Current content-addressed metadata URL.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version:
+                    type: string
+                    pattern: ^sha256-[a-f0-9]{64}$
+                  url:
+                    type: string
+                required:
+                - version
+                - url
+                additionalProperties: false
+          headers: *id001
+        '400':
+          description: Query parameters are not accepted.
+          content:
+            application/json:
+              schema: *id004
+          headers: *id001
+        '503':
+          description: Curriculum metadata unavailable.
+          content:
+            application/json:
+              schema: *id004
+          headers: *id001
+  /api/curriculum/{version}:
+    get:
+      operationId: getPublicCurriculumVersion
+      summary: Read immutable public curriculum metadata
+      description: The version is SHA-256-addressed. Only the current shipped version is served; discover it through
+        /api/curriculum/latest. No query parameters. Successful payload is public for one year with immutable and stale-while-revalidate86400;
+        errors are private,no-store,max-age0. Server keys/questions/solutions are not included.
+      tags:
+      - Curriculum
+      security: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        description: Current content-addressed version.
+        schema:
+          type: string
+          pattern: ^sha256-[a-f0-9]{64}$
+      - name: If-None-Match
+        in: header
+        required: false
+        description: Exact quoted version ETag yields304.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Projected public curriculum metadata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Curriculum'
+          headers:
+            Cache-Control: *id002
+            ETag:
+              schema:
+                type: string
+              description: Quoted version string.
+        '304':
+          description: Exact ETag match.
+          headers: *id001
+        '400':
+          description: Malformed version or forbidden query parameters.
+          content:
+            application/json:
+              schema: *id004
+          headers: *id001
+        '404':
+          description: Unknown or stale version; discover latest.
+          content:
+            application/json:
+              schema: *id004
+          headers: *id001
+        '503':
+          description: Metadata unavailable.
+          content:
+            application/json:
+              schema: *id004
+          headers: *id001
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-MahadiLabs_session
+      description: HttpOnly production cookie, created by the shipped sign-in UI. Local standalone development uses MahadiLabs_session.
+        It is never available to learner Python.
+    healthBearer:
+      type: http
+      scheme: bearer
+      description: Independent HEALTH_CHECK_TOKEN; required when ready=1.
+    maintenanceBearer:
+      type: http
+      scheme: bearer
+      description: Independent CRON_SECRET; never placed in querystrings.
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+      - error
+      additionalProperties: false
+    ActionMessage:
+      type: object
+      properties:
+        ok: *id005
+        message:
+          type: string
+      required:
+      - ok
+      additionalProperties: false
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        username:
+          type: string
+          nullable: true
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum:
+          - admin
+          - learner
+        image:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        phoneVerifiedAt:
+          type: integer
+          nullable: true
+        school:
+          type: string
+          nullable: true
+        dailyGoal:
+          type: integer
+        createdAt:
+          type: integer
+      required:
+      - id
+      - name
+      - role
+      - createdAt
+      additionalProperties: false
+    PublicQuestion:
+      type: object
+      properties:
+        id:
+          type: string
+        q:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        difficulty:
+          type: string
+          enum:
+          - easy
+          - medium
+          - hard
+        kind:
+          type: string
+          enum:
+          - concept
+          - predict-output
+          - spot-the-bug
+          - syntax
+      required:
+      - id
+      - q
+      - options
+      - difficulty
+      - kind
+      additionalProperties: false
+    QuizAttempt:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        expiresAt:
+          type: integer
+          format: int64
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicQuestion'
+      required:
+      - attemptId
+      - expiresAt
+      - questions
+      additionalProperties: false
+    QuizSubmission:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        selections:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: string
+                minLength: 1
+                maxLength: 120
+              chosenOptionId:
+                type: string
+                minLength: 1
+                maxLength: 160
+            required:
+            - questionId
+            - chosenOptionId
+            additionalProperties: false
+          maxItems: 100
+      required:
+      - attemptId
+      - selections
+      additionalProperties: false
+    AssessmentResult:
+      type: object
+      description: >-
+        Finalized server-scored result returned inside successful submitQuiz action data.
+        Requires migration 0017. xpEarned is the immutable incremental award at commit;
+        retries return the original receipt without another award. Historical unrecorded
+        awards are null and must not be estimated from today's best score.
+      required:
+      - attemptId
+      - score
+      - total
+      - seconds
+      - xpEarned
+      - answers
+      - questions
+      additionalProperties: false
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        score:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 1
+          maximum: 100
+        seconds:
+          type: integer
+          minimum: 0
+        xpEarned:
+          type: integer
+          nullable: true
+          minimum: 0
+          description: >-
+            Actual saved XP added by this attempt: five per newly improved best-score
+            correct answer plus 15 for the first perfect result at this scope/target.
+            Zero means no additional award; null means no historical receipt exists.
+        answers:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            required: [questionId, chosen, correct]
+            additionalProperties: false
+            properties:
+              questionId:
+                type: string
+              chosen:
+                type: integer
+                minimum: -1
+                description: Zero-based chosen option; -1 means unanswered.
+              correct:
+                type: boolean
+        questions:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/FinalizedQuestion'
+    FinalizedQuestion:
+      type: object
+      description: Issued question with answer key and explanation, returned only after finalization.
+      required: [id, q, options, difficulty, kind, answer, explain]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        q:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        kind:
+          type: string
+          enum: [concept, predict-output, spot-the-bug, syntax]
+        answer:
+          type: integer
+          minimum: 0
+          description: Zero-based correct option index.
+        explain:
+          type: string
+    PracticeSubmission:
+      type: object
+      properties:
+        lessonId:
+          type: string
+        code:
+          type: string
+          maxLength: 20000
+        reportedOutput:
+          type: string
+          maxLength: 20000
+        hintsUsed:
+          type: integer
+          minimum: 0
+          maximum: 10
+      required:
+      - lessonId
+      - code
+      additionalProperties: false
+    CertificateVerification:
+      type: object
+      properties:
+        valid: *id005
+        courseName:
+          type: string
+        recipientName:
+          type: string
+        issuedAt:
+          type: integer
+          format: int64
+        revoked: *id005
+      required:
+      - valid
+      - courseName
+      - recipientName
+      - issuedAt
+      - revoked
+      additionalProperties: false
+    Health:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - degraded
+        ready: *id005
+        checks:
+          type: object
+          properties:
+            d1:
+              type: string
+              enum:
+              - ok
+            r2:
+              type: string
+              enum:
+              - binding-present
+            environment:
+              type: string
+              enum:
+              - ok
+          required:
+          - d1
+          - r2
+          - environment
+          additionalProperties: false
+        metrics:
+          type: object
+          additionalProperties: true
+        storage:
+          type: object
+          nullable: true
+          properties:
+            retainedBytes:
+              type: integer
+        cleanup:
+          type: object
+          nullable: true
+          properties:
+            pending:
+              type: integer
+            failed:
+              type: integer
+            oldestDue:
+              type: integer
+              nullable: true
+      additionalProperties: false
+    HealthError:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - error
+      required:
+      - status
+      additionalProperties: false
+    ClientErrorReport:
+      type: object
+      properties:
+        event:
+          type: string
+          enum:
+          - client_runtime
+          - client_rejection
+          - error_boundary
+          - runner_initialization
+        release:
+          type: string
+          pattern: ^v?\d{1,4}\.\d{1,4}\.\d{1,4}(?:-[a-f0-9]{7,40})?$
+        digest:
+          type: string
+          pattern: ^[A-Fa-f0-9-]{6,64}$
+      required:
+      - event
+      - release
+      additionalProperties: false
+    Curriculum:
+      type: object
+      properties:
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        modules:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              blurb:
+                type: string
+              lessons:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    title:
+                      type: string
+                    summary:
+                      type: string
+                    minutes:
+                      type: integer
+                  required:
+                  - id
+                  - title
+                  - summary
+                  - minutes
+                  additionalProperties: false
+            required:
+            - id
+            - title
+            - blurb
+            - lessons
+            additionalProperties: false
+      required:
+      - schemaVersion
+      - modules
+      additionalProperties: false
+    SignUpForm:
+      type: object
+      properties:
+        username:
+          type: string
+          pattern: ^[a-z][a-z0-9_]{4,11}$
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+          format: password
+        confirm:
+          type: string
+          format: password
+        next:
+          type: string
+      required:
+      - username
+      - name
+      - password
+      - confirm
+      additionalProperties: true
+      description: Documented accepted fields. Unused input fields do not confer identity or permissions; the action
+        may ignore/strip them.
+    SignInForm:
+      type: object
+      properties:
+        identity:
+          type: string
+          minLength: 3
+          maxLength: 320
+        password:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          format: password
+        next:
+          type: string
+      required:
+      - identity
+      - password
+      additionalProperties: true
+      description: Documented accepted fields. Unused input fields do not confer identity or permissions; the action
+        may ignore/strip them.
+    DeleteAccountForm:
+      type: object
+      properties:
+        confirmation:
+          type: string
+          enum:
+          - DELETE
+      required:
+      - confirmation
+      additionalProperties: true
+      description: Documented accepted fields. Unused input fields do not confer identity or permissions; the action
+        may ignore/strip them.
+    SavePlaygroundInput:
+      type: object
+      properties:
+        filename:
+          type: string
+        code:
+          type: string
+        fileId:
+          type: integer
+          minimum: 1
+          nullable: true
+        overwrite: *id005
+        expectedVersion:
+          type: integer
+          minimum: 1
+      required:
+      - filename
+      - code
+      additionalProperties: true
+      description: Documented accepted fields. Unused input fields do not confer identity or permissions; the action
+        may ignore/strip them.
+x-next-server-actions:
+- module: src/actions/quiz-submit.ts
+  name: beginQuiz
+  arguments: '(scope: lesson|module|final, targetId)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  successDataSchema:
+    $ref: '#/components/schemas/QuizAttempt'
+- module: src/actions/quiz-submit.ts
+  name: submitQuiz
+  arguments: ({attemptId,selections:[{questionId,chosenOptionId}]})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/QuizSubmission'
+  successDataSchema:
+    $ref: '#/components/schemas/AssessmentResult'
+- module: src/app/actions/admin.ts
+  name: updateRole
+  arguments: (userId,role)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: setLessonTimer
+  arguments: (userId,lessonId,timerOn)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: setLessonTimers
+  arguments: (userId,lessonIds,timerOn)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: updateActive
+  arguments: (userId,active)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: removeUser
+  arguments: (userId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: adminDeleteFile
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: revokeSessions
+  arguments: (userId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: approveRecovery
+  arguments: (requestId, reference)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: rejectRecovery
+  arguments: (requestId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: checkUsernameAvailability
+  arguments: (rawUsername,currentUserId?)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: updateUserUsername
+  arguments: (userId,rawUsername)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: toggleLeaderboardVisibility
+  arguments: (userId,included:boolean)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: adminDeleteFileCompletely
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: adminLiftQuarantine
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: adminUpdateUserName
+  arguments: (userId,firstName,lastName)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: adminToggleForceNameChange
+  arguments: (userId,force:boolean)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: deleteAccount
+  arguments: '(_previous, FormData: confirmation=DELETE)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/DeleteAccountForm'
+- module: src/app/actions/auth.ts
+  name: signUp
+  arguments: '(_previous, FormData: username, name, password, confirm, next?)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/SignUpForm'
+- module: src/app/actions/auth.ts
+  name: signIn
+  arguments: '(_previous, FormData: identity, password, next?)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/SignInForm'
+- module: src/app/actions/auth.ts
+  name: signOut
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: changePassword
+  arguments: '(_previous, FormData: current, next, confirm)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: startPhoneVerification
+  arguments: '(_previous, FormData: phone)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: confirmPhoneVerification
+  arguments: '(_previous, FormData: phone, code)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: removeMyPhone
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: updateMyProfile
+  arguments: '(_previous, FormData: name, school?)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: updateMySecurityQuestions
+  arguments: '(_previous, FormData: current, remove?=1 OR question1,question2,answer1,answer2)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: startRecovery
+  arguments: '(_previous, FormData: identity)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: sendRecoveryPhoneCode
+  arguments: '(_previous, FormData: identity)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: requestAdminRecoveryHelp
+  arguments: '(_previous, FormData: identity)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: confirmRecovery
+  arguments: '(_previous, FormData: identity,code,next,confirm)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: confirmSecurityRecovery
+  arguments: '(_previous, FormData: identity,question1,answer1,question2,answer2,next,confirm)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: confirmAdminRecovery
+  arguments: '(_previous, FormData: identity,next,confirm)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: signOutAllDevices
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: signOutOtherDevices
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/feedback.ts
+  name: submitFeedback
+  arguments: (message,screenshot?,clientMeta?)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/feedback.ts
+  name: removeFeedback
+  arguments: (id)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: uploadFile
+  arguments: '(_previous, FormData: file); legacy compatibility path has1MiB parser cap'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: removeFile
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: renameOwnFile
+  arguments: (fileId,rawName)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: shareOwnFileWithAdmin
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: shareOwnFileWithUser
+  arguments: (fileId,rawUsername)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: revokeOwnFileShare
+  arguments: (fileId,shareKey:admin|user:<id>)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: reportFile
+  arguments: (fileId,reason:10..500characters)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: setFileQuarantine
+  arguments: (fileId,quarantined:boolean)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/font-size.ts
+  name: saveFontPreferencesAction
+  arguments: (params:{globalScale,localScales,activeScale})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/font-size.ts
+  name: getServerFontScale
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/font-size.ts
+  name: getAccountFontPreferences
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: touchLesson
+  arguments: (lessonId, completed?)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: submitExercise
+  arguments: ({lessonId,code,reportedOutput?,hintsUsed?})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/PracticeSubmission'
+- module: src/app/actions/learn.ts
+  name: submitQuiz
+  arguments: ({attemptId,selections:[{questionId,chosenOptionId}]})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/QuizSubmission'
+  successDataSchema:
+    $ref: '#/components/schemas/AssessmentResult'
+- module: src/app/actions/learn.ts
+  name: submitReview
+  arguments: ({id,questionId,chosenOptionId,revision,curriculumRevision})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: updateNote
+  arguments: (lessonId,body)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: toggleSaved
+  arguments: (kind:lesson|reference|cheatsheet,targetId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: updateDailyGoal
+  arguments: (goal:integer1..10)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: revealExerciseHint
+  arguments: (exerciseId, index)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: revealExerciseSolution
+  arguments: (exerciseId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: revealFlashcardAnswer
+  arguments: (questionId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/lesson-reveal.ts
+  name: revealLessonSecret
+  arguments: (lessonId, paths)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: submitWorkedExample
+  arguments: ({lessonId,originalCode,currentCode,output,starterOutput?,expectedOutput?})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: logPlaygroundRun
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: recordPageVisit
+  arguments: (rewardKey)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/notifications.ts
+  name: markNotificationReadAction
+  arguments: (notificationId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/notifications.ts
+  name: markAllNotificationsReadAction
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/notifications.ts
+  name: clearNotificationAction
+  arguments: (notificationId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/notifications.ts
+  name: clearAllNotificationsAction
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/notifications.ts
+  name: adminSendNotificationAction
+  arguments: '(FormData: title,message,type?,targetType?,targetUsername?,targetUserId?,link?)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/notifications.ts
+  name: adminSendFeedbackSolutionAction
+  arguments: '(FormData: userId,solutionMessage,feedbackMessage?,link?)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/notifications.ts
+  name: adminDeleteNotificationAction
+  arguments: (id)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/notifications.ts
+  name: getLatestNotificationsAction
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/playground.ts
+  name: savePlaygroundFile
+  arguments: ({filename,code,fileId?,overwrite?,expectedVersion?})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/SavePlaygroundInput'
+- module: src/app/actions/playground.ts
+  name: loadPlaygroundFile
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/playground.ts
+  name: listPlaygroundFiles
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/theme.ts
+  name: toggleTheme
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/theme.ts
+  name: setThemeCookieAction
+  arguments: (next:light|dark)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/timer.ts
+  name: checkTimerSession
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/timer.ts
+  name: submitTimerCompletion
+  arguments: (timerKey, activeSeconds)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+x-user-schema:
+  $ref: '#/components/schemas/User'
+x-global-response-contract:
+  privateRoutes: Server-generated X-Request-ID; X-D1-Bookmark may appear on successful responses when the request session
+    touched D1. x-d1-bookmark input is a bounded opaque consistency hint, not authentication. Errors use private/no-store.
+  publicCurriculum: No cookies, request IDs, bookmarks or user-dependent responses.
+  serverActions: Deploy clients and action builds together. Framework redirects/errors are not a uniform JSON envelope.
+    See per-action contracts.

@@ -1,0 +1,71 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+{"event":"runtime.started","component":"next","release":"v1.6.0"}
+{"event":"runtime.started","component":"next","release":"v1.6.0"}
+[worker smoke] PASS built Worker starts and liveness responds
+[worker smoke] PASS readiness rejects missing credentials
+{"event":"database.query_failed","component":"d1","durationMs":3,"count":1,"code":"QUERY_FAILED"}
+{"event":"health.readiness_failed","component":"database"}
+[worker smoke] PASS readiness fails closed before migrations
+[worker smoke] PASS all migrations run on native D1
+[worker smoke] PASS authenticated readiness validates native D1 and R2 bindings
+[worker smoke] PASS production HTML hydration scripts match fresh nonce CSP and HSTS
+[worker smoke] PASS native ASSETS serves Next chunks with embed CORS
+[worker smoke] PASS maintenance rejects missing credentials
+{"event":"maintenance.completed","durationMs":13,"cleaned":0,"failed":0}
+[worker smoke] PASS authorized maintenance executes against native D1 and R2
+{"event":"maintenance.completed","durationMs":7,"cleaned":0,"failed":0}
+{"event":"maintenance.completed","scheduledTime":1788808868004,"status":200}
+[worker smoke] PASS custom Worker scheduled handler completes hourly maintenance
+{
+  "runtime": "locked Miniflare/workerd",
+  "hosted": false,
+  "bundle": "<repository>/.wrangler/security-smoke/custom-worker.js",
+  "migrations": 13,
+  "checks": [
+    {
+      "check": "built Worker starts and liveness responds",
+      "status": "pass",
+      "startupAndFirstRequestMs": 786
+    },
+    {
+      "check": "readiness rejects missing credentials",
+      "status": "pass"
+    },
+    {
+      "check": "readiness fails closed before migrations",
+      "status": "pass"
+    },
+    {
+      "check": "all migrations run on native D1",
+      "status": "pass",
+      "migrationCount": 13
+    },
+    {
+      "check": "authenticated readiness validates native D1 and R2 bindings",
+      "status": "pass"
+    },
+    {
+      "check": "production HTML hydration scripts match fresh nonce CSP and HSTS",
+      "status": "pass",
+      "scriptCount": 17
+    },
+    {
+      "check": "native ASSETS serves Next chunks with embed CORS",
+      "status": "pass"
+    },
+    {
+      "check": "maintenance rejects missing credentials",
+      "status": "pass"
+    },
+    {
+      "check": "authorized maintenance executes against native D1 and R2",
+      "status": "pass"
+    },
+    {
+      "check": "custom Worker scheduled handler completes hourly maintenance",
+      "status": "pass"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+extends:
+  - recommended
+rules:
+  # OAuth's successful wire result is a redirect, never a fabricated HTTP 200.
+  operation-2xx-response: off
+  # These schemas are consumed by x-next-server-actions instead of REST paths.
+  # tests/api-catalog.test.ts verifies the real HTTP and Server Action inventory.
+  no-unused-components: off
+  # The source project does not grant an invented umbrella license URL.
+  info-license: off

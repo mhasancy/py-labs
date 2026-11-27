@@ -1,0 +1,2416 @@
+{
+  "measuredAt": "2026-09-19T17:43:03.585Z",
+  "runtime": "Wrangler-pinned Miniflare/workerd native D1 binding (local)",
+  "node": "v24.19.0",
+  "wrangler": "4.131.1",
+  "hosted": false,
+  "syntheticUsers": 15,
+  "repetitions": 3,
+  "queryFixtureSha256": "70f7bc708a7e16677c571b99bee7e4c6c3a43966f4491d0ebbe2db26a445d380",
+  "migrations": [
+    "0001_initial_schema.sql",
+    "0002_admin_recovery_backfill.sql",
+    "0003_drop_online_heartbeats.sql",
+    "0004_notifications.sql",
+    "0005_notification_dismissals.sql",
+    "0006_leaderboard_overrides.sql",
+    "0007_notifications_version_index.sql",
+    "0008_assessment_integrity.sql",
+    "0009_auth_security.sql",
+    "0010_storage_accounting.sql",
+    "0011_database_scaling.sql",
+    "0012_privacy_retention.sql",
+    "0013_observability.sql",
+    "0014_performance_indexes.sql",
+    "0015_summary_tables.sql",
+    "0016_read_budget.sql",
+    "0017_quiz_xp_awards.sql",
+    "0018_xp_and_timers.sql",
+    "0019_quiz_indexes_and_rewards.sql",
+    "0020_user_font_preferences.sql",
+    "0021_clear_previous_notifications.sql",
+    "0022_backup_and_reset_progress.sql",
+    "0023_force_name_change.sql",
+    "0024_first_attempt_quiz_xp.sql",
+    "0025_performance_indexes_2.sql"
+  ],
+  "interpretation": [
+    "Counts are actual local D1Result.meta.rows_read/rows_written, not elapsed-time estimates or returned-row counts.",
+    "Original v1.5 SQL is run against the current indexed schema. This isolates SQL shape and gives the old query the benefit of newer indexes; it is not a full historical v1.5 deployment replay.",
+    "v1.5 leaderboard measurements represent a cache miss. A warm old isolate cache could avoid that query, but misses were not shared across isolates.",
+    "Each scenario has 15 synthetic learners, half exercise and half verified quiz attempts, and a separate playground-activity history equal to half the learning attempts.",
+    "All database migrations, fixture inserts, and EXPLAIN calls are excluded from read-query measurements. They have their own costs.",
+    "These are selected SQL calls, not a complete page/request/day workload. Authentication, writes, notification counts, maintenance, triggers and background work still consume database rows.",
+    "Read replicas distribute reads but do not exempt their scanned rows from D1 usage accounting.",
+    "No hosted latency, replica routing, Cloudflare billing reconciliation or concurrent-user capacity is demonstrated."
+  ],
+  "scenarios": [
+    {
+      "learningAttempts": 15000,
+      "exerciseAttempts": 7500,
+      "quizAttempts": 7500,
+      "playgroundActivities": 7500,
+      "calendarDaysOfAttemptHistory": 30,
+      "notifications": 1500,
+      "queries": [
+        {
+          "name": "leaderboard",
+          "group": "v1.5",
+          "source": "v1.5 src/lib/queries.ts LEADERBOARD_SQL (uncached miss)",
+          "sql": "SELECT\n    u.id AS userId,\n    u.name AS name,\n    COALESCE(l.lessons, 0) AS lessonsCompleted,\n    COALESCE(e.exercises, 0) AS exercisesPassed,\n    COALESCE(q.quizPoints, 0) AS quizPoints,\n    COALESCE(q.quizzesTaken, 0) AS quizzesTaken,\n    COALESCE(q.answered, 0) AS answered,\n    COALESCE(q.correct, 0) AS correct,\n    COALESCE(p.perfect, 0) AS perfect\n  FROM users u\n  LEFT JOIN leaderboard_overrides lo ON lo.user_id = u.id\n  LEFT JOIN (\n    SELECT user_id, COUNT(*) AS lessons FROM lesson_progress WHERE completed = 1 GROUP BY user_id\n  ) l ON l.user_id = u.id\n  LEFT JOIN (\n    SELECT user_id, COUNT(DISTINCT lesson_id) AS exercises FROM exercise_attempts\n    WHERE passed = 1 GROUP BY user_id\n  ) e ON e.user_id = u.id\n  LEFT JOIN (\n    SELECT user_id,\n           SUM(best) AS quizPoints,\n           COUNT(*) AS quizzesTaken,\n           SUM(bestTotal) AS answered,\n           SUM(best) AS correct\n    FROM (\n      SELECT user_id, MAX(score) AS best, MAX(total) AS bestTotal\n      FROM quiz_attempts GROUP BY user_id, scope, target_id\n    ) GROUP BY user_id\n  ) q ON q.user_id = u.id\n  LEFT JOIN (\n    SELECT user_id, COUNT(*) AS perfect FROM (\n      SELECT user_id FROM quiz_attempts WHERE score = total GROUP BY user_id, scope, target_id\n    ) GROUP BY user_id\n  ) p ON p.user_id = u.id\n  WHERE u.active = 1\n    AND COALESCE(lo.included, CASE WHEN u.role = 'admin' THEN 0 ELSE 1 END) = 1",
+          "params": [],
+          "rowsRead": 22903,
+          "rowsWritten": 0,
+          "returnedRows": 15,
+          "resultSha256": "f38d53b8f34b649643cf2d016b6b46bb79bcab49b17bf568bf5305e71fbf1d00",
+          "samples": [
+            {
+              "rowsRead": 22903,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            },
+            {
+              "rowsRead": 22903,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            },
+            {
+              "rowsRead": 22903,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            }
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MATERIALIZE l"
+            },
+            {
+              "id": 10,
+              "parent": 3,
+              "notused": 200,
+              "detail": "SCAN lesson_progress USING COVERING INDEX lesson_user_completion_time"
+            },
+            {
+              "id": 43,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MATERIALIZE e"
+            },
+            {
+              "id": 51,
+              "parent": 43,
+              "notused": 222,
+              "detail": "SCAN exercise_attempts USING INDEX exercise_user_idx"
+            },
+            {
+              "id": 87,
+              "parent": 43,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR count(DISTINCT)"
+            },
+            {
+              "id": 93,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MATERIALIZE q"
+            },
+            {
+              "id": 95,
+              "parent": 93,
+              "notused": 0,
+              "detail": "CO-ROUTINE (subquery-3)"
+            },
+            {
+              "id": 102,
+              "parent": 95,
+              "notused": 225,
+              "detail": "SCAN quiz_attempts USING INDEX quiz_user_idx"
+            },
+            {
+              "id": 145,
+              "parent": 93,
+              "notused": 82,
+              "detail": "SCAN (subquery-3)"
+            },
+            {
+              "id": 148,
+              "parent": 93,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            },
+            {
+              "id": 198,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MATERIALIZE p"
+            },
+            {
+              "id": 200,
+              "parent": 198,
+              "notused": 0,
+              "detail": "CO-ROUTINE (subquery-5)"
+            },
+            {
+              "id": 207,
+              "parent": 200,
+              "notused": 225,
+              "detail": "SCAN quiz_attempts USING INDEX quiz_user_idx"
+            },
+            {
+              "id": 244,
+              "parent": 198,
+              "notused": 82,
+              "detail": "SCAN (subquery-5)"
+            },
+            {
+              "id": 247,
+              "parent": 198,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            },
+            {
+              "id": 286,
+              "parent": 0,
+              "notused": 216,
+              "detail": "SCAN u"
+            },
+            {
+              "id": 290,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH lo USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+            },
+            {
+              "id": 307,
+              "parent": 0,
+              "notused": 0,
+              "detail": "BLOOM FILTER ON l (user_id=?)"
+            },
+            {
+              "id": 317,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH l USING AUTOMATIC COVERING INDEX (user_id=?) LEFT-JOIN"
+            },
+            {
+              "id": 328,
+              "parent": 0,
+              "notused": 0,
+              "detail": "BLOOM FILTER ON e (user_id=?)"
+            },
+            {
+              "id": 338,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH e USING AUTOMATIC COVERING INDEX (user_id=?) LEFT-JOIN"
+            },
+            {
+              "id": 349,
+              "parent": 0,
+              "notused": 0,
+              "detail": "BLOOM FILTER ON q (user_id=?)"
+            },
+            {
+              "id": 362,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH q USING AUTOMATIC COVERING INDEX (user_id=?) LEFT-JOIN"
+            },
+            {
+              "id": 373,
+              "parent": 0,
+              "notused": 0,
+              "detail": "BLOOM FILTER ON p (user_id=?)"
+            },
+            {
+              "id": 383,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH p USING AUTOMATIC COVERING INDEX (user_id=?) LEFT-JOIN"
+            }
+          ]
+        },
+        {
+          "name": "learnerPractice",
+          "group": "v1.5",
+          "source": "v1.5 src/lib/queries.ts progressSnapshot",
+          "sql": "SELECT lesson_id AS lessonId, MAX(passed) AS passed, COUNT(*) AS attempts\n       FROM exercise_attempts WHERE user_id = ? GROUP BY lesson_id",
+          "params": [
+            8
+          ],
+          "rowsRead": 1001,
+          "rowsWritten": 0,
+          "returnedRows": 10,
+          "resultSha256": "42ae60bbd82de57ee1b54e868a8b872667209a682f07d7f3e5d15787d90f5436",
+          "samples": [
+            {
+              "rowsRead": 1001,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 1001,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 1001,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            }
+          ],
+          "plan": [
+            {
+              "id": 7,
+              "parent": 0,
+              "notused": 61,
+              "detail": "SEARCH exercise_attempts USING INDEX exercise_user_recent (user_id=?)"
+            },
+            {
+              "id": 14,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ]
+        },
+        {
+          "name": "learnerQuizzes",
+          "group": "v1.5",
+          "source": "v1.5 src/lib/queries.ts progressSnapshot",
+          "sql": "SELECT scope, target_id AS targetId, MAX(score) AS best, MAX(total) AS total, COUNT(*) AS attempts\n       FROM quiz_attempts WHERE user_id = ? GROUP BY scope, target_id",
+          "params": [
+            8
+          ],
+          "rowsRead": 501,
+          "rowsWritten": 0,
+          "returnedRows": 10,
+          "resultSha256": "8dc854b1a4e067a7852fc16cebe357ca5cc5f027b2914c887c45d731c7b3a936",
+          "samples": [
+            {
+              "rowsRead": 501,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 501,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 501,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            }
+          ],
+          "plan": [
+            {
+              "id": 7,
+              "parent": 0,
+              "notused": 62,
+              "detail": "SEARCH quiz_attempts USING INDEX quiz_user_idx (user_id=?)"
+            }
+          ]
+        },
+        {
+          "name": "streak",
+          "group": "v1.5",
+          "source": "v1.5 src/lib/queries.ts streakForUserCached",
+          "sql": "SELECT DISTINCT date(created_at / 1000, 'unixepoch') AS day FROM (\n         SELECT created_at FROM exercise_attempts WHERE user_id = ?\n         UNION ALL SELECT created_at FROM quiz_attempts WHERE user_id = ?\n         UNION ALL SELECT viewed_at AS created_at FROM lesson_progress WHERE user_id = ?\n       ) ORDER BY day DESC",
+          "params": [
+            8,
+            8,
+            8
+          ],
+          "rowsRead": 2005,
+          "rowsWritten": 0,
+          "returnedRows": 30,
+          "resultSha256": "551f5687ac221f8908b0dedec0a45dee2a2b7506a338821e3fc5aa8388ce099e",
+          "samples": [
+            {
+              "rowsRead": 2005,
+              "rowsWritten": 0,
+              "returnedRows": 30
+            },
+            {
+              "rowsRead": 2005,
+              "rowsWritten": 0,
+              "returnedRows": 30
+            },
+            {
+              "rowsRead": 2005,
+              "rowsWritten": 0,
+              "returnedRows": 30
+            }
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CO-ROUTINE (subquery-3)"
+            },
+            {
+              "id": 3,
+              "parent": 2,
+              "notused": 0,
+              "detail": "COMPOUND QUERY"
+            },
+            {
+              "id": 4,
+              "parent": 3,
+              "notused": 0,
+              "detail": "LEFT-MOST SUBQUERY"
+            },
+            {
+              "id": 6,
+              "parent": 4,
+              "notused": 53,
+              "detail": "SEARCH exercise_attempts USING COVERING INDEX exercise_user_recent (user_id=?)"
+            },
+            {
+              "id": 15,
+              "parent": 3,
+              "notused": 0,
+              "detail": "UNION ALL"
+            },
+            {
+              "id": 17,
+              "parent": 15,
+              "notused": 52,
+              "detail": "SEARCH quiz_attempts USING COVERING INDEX quiz_attempts_user_recent (user_id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 3,
+              "notused": 0,
+              "detail": "UNION ALL"
+            },
+            {
+              "id": 29,
+              "parent": 26,
+              "notused": 61,
+              "detail": "SEARCH lesson_progress USING INDEX lesson_user_completed (user_id=?)"
+            },
+            {
+              "id": 45,
+              "parent": 0,
+              "notused": 65,
+              "detail": "SCAN (subquery-3)"
+            },
+            {
+              "id": 48,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR DISTINCT"
+            }
+          ]
+        },
+        {
+          "name": "leaderboard",
+          "group": "v1.7",
+          "source": "src/db/queries/analytics.ts LEADERBOARD_SQL",
+          "sql": "SELECT user_id AS userId,name,lessons_completed AS lessonsCompleted,\n exercises_passed AS exercisesPassed,quiz_points AS quizPoints,quizzes_taken AS quizzesTaken,\n CASE WHEN answered>0 THEN CAST(ROUND(100.0*quiz_points/answered) AS INTEGER) ELSE 0 END AS accuracy,xp\n FROM user_learning_stats WHERE eligible=1 AND xp>0\n ORDER BY xp DESC,lessons_completed DESC,name COLLATE NOCASE,user_id LIMIT ?",
+          "params": [
+            50
+          ],
+          "rowsRead": 15,
+          "rowsWritten": 0,
+          "returnedRows": 15,
+          "resultSha256": "b87cc7467f74c45045523a3f2aa9801fc265253ca3011e7b2bbe5175599b28a1",
+          "samples": [
+            {
+              "rowsRead": 15,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            },
+            {
+              "rowsRead": 15,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            },
+            {
+              "rowsRead": 15,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            }
+          ],
+          "plan": [
+            {
+              "id": 7,
+              "parent": 0,
+              "notused": 51,
+              "detail": "SEARCH user_learning_stats USING INDEX learning_rank (eligible=? AND xp>?)"
+            }
+          ]
+        },
+        {
+          "name": "learnerPractice",
+          "group": "v1.7",
+          "source": "src/db/summary-queries.ts getPracticeProgress",
+          "sql": "SELECT lesson_id AS lessonId,completions>0 AS passed,attempts\n    FROM learning_exercise_summary WHERE user_id=?",
+          "params": [
+            8
+          ],
+          "rowsRead": 11,
+          "rowsWritten": 0,
+          "returnedRows": 10,
+          "resultSha256": "42ae60bbd82de57ee1b54e868a8b872667209a682f07d7f3e5d15787d90f5436",
+          "samples": [
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            }
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 62,
+              "detail": "SEARCH learning_exercise_summary USING INDEX sqlite_autoindex_learning_exercise_summary_1 (user_id=?)"
+            }
+          ]
+        },
+        {
+          "name": "learnerQuizzes",
+          "group": "v1.7",
+          "source": "src/db/queries/analytics.ts progressSnapshot",
+          "sql": "SELECT scope,target_id AS targetId,best_score AS best,total,attempts\n       FROM learning_quiz_best WHERE user_id=?",
+          "params": [
+            8
+          ],
+          "rowsRead": 11,
+          "rowsWritten": 0,
+          "returnedRows": 10,
+          "resultSha256": "8dc854b1a4e067a7852fc16cebe357ca5cc5f027b2914c887c45d731c7b3a936",
+          "samples": [
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            }
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 63,
+              "detail": "SEARCH learning_quiz_best USING INDEX sqlite_autoindex_learning_quiz_best_1 (user_id=?)"
+            }
+          ]
+        },
+        {
+          "name": "learningTotals",
+          "group": "v1.7",
+          "source": "src/db/summary-queries.ts getUserLearningTotals",
+          "sql": "SELECT total_xp AS totalXp,completed_lessons AS completedLessons,\n      completed_exercises AS completedExercises,completed_quizzes AS completedQuizzes\n      FROM user_learning_totals WHERE user_id=?",
+          "params": [
+            8
+          ],
+          "rowsRead": 2,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "d079a22a554f962759c5a5da55a693e3d69c772c3297727b370b688670a02a74",
+          "samples": [
+            {
+              "rowsRead": 2,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 2,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 2,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 6,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH p USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+            }
+          ]
+        },
+        {
+          "name": "streak",
+          "group": "v1.7",
+          "source": "src/db/summary-queries.ts getCurrentStreak",
+          "sql": "WITH RECURSIVE consecutive(day,n) AS (\n    SELECT day,1 FROM user_daily_activity WHERE user_id=? AND day=(\n      SELECT MAX(day) FROM user_daily_activity WHERE user_id=? AND day>=? AND day<=?\n        AND lesson_views+lessons+exercises+quizzes>0)\n    UNION ALL\n    SELECT d.day,c.n+1 FROM consecutive c JOIN user_daily_activity d\n      ON d.user_id=? AND d.day=date(c.day,'-1 day')\n      WHERE d.lesson_views+d.lessons+d.exercises+d.quizzes>0\n    ) SELECT COALESCE(MAX(n),0) AS count FROM consecutive",
+          "params": [
+            8,
+            8,
+            "2026-09-07",
+            "2026-09-08",
+            8
+          ],
+          "rowsRead": 62,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "97f88cc6f8bdd2a6c2291f28790d0eaa673f3b7dd198036358aa036866540525",
+          "samples": [
+            {
+              "rowsRead": 62,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 62,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 62,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CO-ROUTINE consecutive"
+            },
+            {
+              "id": 5,
+              "parent": 2,
+              "notused": 0,
+              "detail": "SETUP"
+            },
+            {
+              "id": 7,
+              "parent": 5,
+              "notused": 39,
+              "detail": "SEARCH user_daily_activity USING COVERING INDEX sqlite_autoindex_user_daily_activity_1 (user_id=? AND day=?)"
+            },
+            {
+              "id": 12,
+              "parent": 5,
+              "notused": 0,
+              "detail": "SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 18,
+              "parent": 12,
+              "notused": 49,
+              "detail": "SEARCH user_daily_activity USING INDEX sqlite_autoindex_user_daily_activity_1 (user_id=? AND day>? AND day<?)"
+            },
+            {
+              "id": 64,
+              "parent": 2,
+              "notused": 0,
+              "detail": "RECURSIVE STEP"
+            },
+            {
+              "id": 67,
+              "parent": 64,
+              "notused": 216,
+              "detail": "SCAN c"
+            },
+            {
+              "id": 68,
+              "parent": 64,
+              "notused": 47,
+              "detail": "SEARCH d USING INDEX sqlite_autoindex_user_daily_activity_1 (user_id=? AND day=?)"
+            },
+            {
+              "id": 95,
+              "parent": 0,
+              "notused": 215,
+              "detail": "SEARCH consecutive"
+            }
+          ]
+        },
+        {
+          "name": "rank",
+          "group": "v1.7",
+          "source": "src/db/queries/analytics.ts rankForUser",
+          "sql": "SELECT 1+(SELECT COUNT(*) FROM user_learning_stats s WHERE s.eligible=1 AND s.xp>0 AND\n      (s.xp>t.xp OR (s.xp=t.xp AND s.lessons_completed>t.lessons_completed) OR\n       (s.xp=t.xp AND s.lessons_completed=t.lessons_completed AND s.name COLLATE NOCASE<t.name COLLATE NOCASE) OR\n       (s.xp=t.xp AND s.lessons_completed=t.lessons_completed AND s.name COLLATE NOCASE=t.name COLLATE NOCASE AND s.user_id<t.user_id))) AS position\n     FROM user_learning_stats t WHERE t.user_id=? AND t.eligible=1 AND t.xp>0",
+          "params": [
+            8
+          ],
+          "rowsRead": 16,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "96e976213d08e3958bc6ce45c4e67ba03100e246363c4b7c68c4f07f741af83a",
+          "samples": [
+            {
+              "rowsRead": 16,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 16,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 16,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 33,
+              "detail": "SEARCH t USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 16,
+              "parent": 10,
+              "notused": 50,
+              "detail": "SEARCH s USING INDEX learning_stats_rank (eligible=? AND xp>?)"
+            }
+          ]
+        },
+        {
+          "name": "playgroundCount",
+          "group": "v1.7-before-followup",
+          "source": "src/db/queries/analytics.ts playgroundRunsCount",
+          "sql": "SELECT COUNT(*) AS n FROM activity\n     WHERE user_id = ? AND kind = 'playground'",
+          "params": [
+            8
+          ],
+          "rowsRead": 501,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "82be9c4ef54e4552c3a11d72790e5a42346b41776c602252dde1adf531169619",
+          "samples": [
+            {
+              "rowsRead": 501,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 501,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 501,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 55,
+              "detail": "SEARCH activity USING COVERING INDEX activity_user_kind_time (user_id=? AND kind=?)"
+            }
+          ]
+        },
+        {
+          "name": "notificationFeed",
+          "group": "v1.7-before-followup",
+          "source": "src/db/queries/notifications.ts getUserNotificationsCached",
+          "sql": "SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at, nr.read_at\n       FROM notifications n\n       LEFT JOIN notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ?\n       WHERE (n.user_id IS NULL OR n.user_id = ?)\n         AND NOT EXISTS (\n           SELECT 1 FROM notification_dismissals nd\n           WHERE nd.notification_id = n.id AND nd.user_id = ?\n         )\n       ORDER BY n.created_at DESC, n.id DESC\n       LIMIT ?",
+          "params": [
+            8,
+            8,
+            8,
+            20
+          ],
+          "rowsRead": 1352,
+          "rowsWritten": 0,
+          "returnedRows": 20,
+          "resultSha256": "75da76af0a067796477e3ba1878c6d2a7f31d5f12d8c774c8ff559f6e3dcacda",
+          "samples": [
+            {
+              "rowsRead": 1352,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            },
+            {
+              "rowsRead": 1352,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            },
+            {
+              "rowsRead": 1352,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            }
+          ],
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MULTI-INDEX OR"
+            },
+            {
+              "id": 11,
+              "parent": 10,
+              "notused": 0,
+              "detail": "INDEX 1"
+            },
+            {
+              "id": 18,
+              "parent": 11,
+              "notused": 69,
+              "detail": "SEARCH n USING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 23,
+              "parent": 10,
+              "notused": 0,
+              "detail": "INDEX 2"
+            },
+            {
+              "id": 31,
+              "parent": 23,
+              "notused": 61,
+              "detail": "SEARCH n USING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 42,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 46,
+              "parent": 42,
+              "notused": 39,
+              "detail": "SEARCH nd USING COVERING INDEX sqlite_autoindex_notification_dismissals_1 (notification_id=? AND user_id=?)"
+            },
+            {
+              "id": 57,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH nr USING INDEX sqlite_autoindex_notification_reads_1 (notification_id=? AND user_id=?) LEFT-JOIN"
+            },
+            {
+              "id": 88,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR ORDER BY"
+            }
+          ]
+        },
+        {
+          "name": "notificationUnread",
+          "group": "v1.7",
+          "source": "src/db/queries/notifications.ts getUnreadNotificationCount",
+          "sql": "SELECT COUNT(*) AS count\n     FROM notifications n\n     WHERE (n.user_id IS NULL OR n.user_id = ?)\n       AND NOT EXISTS (\n         SELECT 1 FROM notification_dismissals nd\n         WHERE nd.notification_id = n.id AND nd.user_id = ?\n       )\n       AND NOT EXISTS (\n         SELECT 1 FROM notification_reads nr\n         WHERE nr.notification_id = n.id AND nr.user_id = ?\n       )",
+          "params": [
+            8,
+            8,
+            8
+          ],
+          "rowsRead": 902,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "4fc310f770efc7e1fb9013a8383a80fb0dcbed36269e7edf553aab9ed0df8e11",
+          "samples": [
+            {
+              "rowsRead": 902,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 902,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 902,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 5,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MULTI-INDEX OR"
+            },
+            {
+              "id": 6,
+              "parent": 5,
+              "notused": 0,
+              "detail": "INDEX 1"
+            },
+            {
+              "id": 13,
+              "parent": 6,
+              "notused": 58,
+              "detail": "SEARCH n USING COVERING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 18,
+              "parent": 5,
+              "notused": 0,
+              "detail": "INDEX 2"
+            },
+            {
+              "id": 26,
+              "parent": 18,
+              "notused": 52,
+              "detail": "SEARCH n USING COVERING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 33,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 37,
+              "parent": 33,
+              "notused": 39,
+              "detail": "SEARCH nd USING COVERING INDEX sqlite_autoindex_notification_dismissals_1 (notification_id=? AND user_id=?)"
+            },
+            {
+              "id": 49,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 2"
+            },
+            {
+              "id": 53,
+              "parent": 49,
+              "notused": 39,
+              "detail": "SEARCH nr USING COVERING INDEX sqlite_autoindex_notification_reads_1 (notification_id=? AND user_id=?)"
+            }
+          ]
+        },
+        {
+          "name": "playgroundCount",
+          "group": "v1.7.1",
+          "source": "src/db/queries/analytics.ts playgroundRunsCount; migration0016",
+          "sql": "SELECT playground_runs AS n FROM user_learning_stats WHERE user_id=?",
+          "params": [
+            8
+          ],
+          "rowsRead": 1,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "82be9c4ef54e4552c3a11d72790e5a42346b41776c602252dde1adf531169619",
+          "samples": [
+            {
+              "rowsRead": 1,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 1,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 1,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 33,
+              "detail": "SEARCH user_learning_stats USING INTEGER PRIMARY KEY (rowid=?)"
+            }
+          ]
+        },
+        {
+          "name": "notificationFeed",
+          "group": "v1.7.1",
+          "source": "src/db/queries/notifications.ts getUserNotificationsCached",
+          "sql": "WITH candidates AS (\n         SELECT * FROM (\n           SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at\n           FROM notifications n WHERE n.user_id IS NULL\n             AND NOT EXISTS (SELECT 1 FROM notification_dismissals nd\n               WHERE nd.notification_id=n.id AND nd.user_id=?)\n           ORDER BY n.created_at DESC,n.id DESC LIMIT ?\n         )\n         UNION ALL\n         SELECT * FROM (\n           SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at\n           FROM notifications n WHERE n.user_id=?\n             AND NOT EXISTS (SELECT 1 FROM notification_dismissals nd\n               WHERE nd.notification_id=n.id AND nd.user_id=?)\n           ORDER BY n.created_at DESC,n.id DESC LIMIT ?\n         )\n       ), visible AS (\n         SELECT * FROM candidates ORDER BY created_at DESC,id DESC LIMIT ?\n       )\n       SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at, nr.read_at\n       FROM visible n\n       LEFT JOIN notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ?\n       ORDER BY n.created_at DESC, n.id DESC",
+          "params": [
+            8,
+            20,
+            8,
+            8,
+            20,
+            20,
+            8
+          ],
+          "rowsRead": 94,
+          "rowsWritten": 0,
+          "returnedRows": 20,
+          "resultSha256": "75da76af0a067796477e3ba1878c6d2a7f31d5f12d8c774c8ff559f6e3dcacda",
+          "samples": [
+            {
+              "rowsRead": 94,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            },
+            {
+              "rowsRead": 94,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            },
+            {
+              "rowsRead": 94,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            }
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CO-ROUTINE visible"
+            },
+            {
+              "id": 8,
+              "parent": 2,
+              "notused": 0,
+              "detail": "MERGE (UNION ALL)"
+            },
+            {
+              "id": 10,
+              "parent": 8,
+              "notused": 0,
+              "detail": "LEFT"
+            },
+            {
+              "id": 12,
+              "parent": 10,
+              "notused": 0,
+              "detail": "CO-ROUTINE (subquery-2)"
+            },
+            {
+              "id": 19,
+              "parent": 12,
+              "notused": 69,
+              "detail": "SEARCH n USING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 12,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 30,
+              "parent": 26,
+              "notused": 39,
+              "detail": "SEARCH nd USING COVERING INDEX sqlite_autoindex_notification_dismissals_1 (notification_id=? AND user_id=?)"
+            },
+            {
+              "id": 54,
+              "parent": 10,
+              "notused": 58,
+              "detail": "SCAN (subquery-2)"
+            },
+            {
+              "id": 73,
+              "parent": 10,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR ORDER BY"
+            },
+            {
+              "id": 87,
+              "parent": 8,
+              "notused": 0,
+              "detail": "RIGHT"
+            },
+            {
+              "id": 89,
+              "parent": 87,
+              "notused": 0,
+              "detail": "CO-ROUTINE (subquery-5)"
+            },
+            {
+              "id": 96,
+              "parent": 89,
+              "notused": 61,
+              "detail": "SEARCH n USING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 104,
+              "parent": 89,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 4"
+            },
+            {
+              "id": 108,
+              "parent": 104,
+              "notused": 39,
+              "detail": "SEARCH nd USING COVERING INDEX sqlite_autoindex_notification_dismissals_1 (notification_id=? AND user_id=?)"
+            },
+            {
+              "id": 132,
+              "parent": 87,
+              "notused": 48,
+              "detail": "SCAN (subquery-5)"
+            },
+            {
+              "id": 151,
+              "parent": 87,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR ORDER BY"
+            },
+            {
+              "id": 193,
+              "parent": 0,
+              "notused": 64,
+              "detail": "SCAN n"
+            },
+            {
+              "id": 196,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH nr USING INDEX sqlite_autoindex_notification_reads_1 (notification_id=? AND user_id=?) LEFT-JOIN"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "learningAttempts": 150000,
+      "exerciseAttempts": 75000,
+      "quizAttempts": 75000,
+      "playgroundActivities": 75000,
+      "calendarDaysOfAttemptHistory": 30,
+      "notifications": 15000,
+      "queries": [
+        {
+          "name": "leaderboard",
+          "group": "v1.5",
+          "source": "v1.5 src/lib/queries.ts LEADERBOARD_SQL (uncached miss)",
+          "sql": "SELECT\n    u.id AS userId,\n    u.name AS name,\n    COALESCE(l.lessons, 0) AS lessonsCompleted,\n    COALESCE(e.exercises, 0) AS exercisesPassed,\n    COALESCE(q.quizPoints, 0) AS quizPoints,\n    COALESCE(q.quizzesTaken, 0) AS quizzesTaken,\n    COALESCE(q.answered, 0) AS answered,\n    COALESCE(q.correct, 0) AS correct,\n    COALESCE(p.perfect, 0) AS perfect\n  FROM users u\n  LEFT JOIN leaderboard_overrides lo ON lo.user_id = u.id\n  LEFT JOIN (\n    SELECT user_id, COUNT(*) AS lessons FROM lesson_progress WHERE completed = 1 GROUP BY user_id\n  ) l ON l.user_id = u.id\n  LEFT JOIN (\n    SELECT user_id, COUNT(DISTINCT lesson_id) AS exercises FROM exercise_attempts\n    WHERE passed = 1 GROUP BY user_id\n  ) e ON e.user_id = u.id\n  LEFT JOIN (\n    SELECT user_id,\n           SUM(best) AS quizPoints,\n           COUNT(*) AS quizzesTaken,\n           SUM(bestTotal) AS answered,\n           SUM(best) AS correct\n    FROM (\n      SELECT user_id, MAX(score) AS best, MAX(total) AS bestTotal\n      FROM quiz_attempts GROUP BY user_id, scope, target_id\n    ) GROUP BY user_id\n  ) q ON q.user_id = u.id\n  LEFT JOIN (\n    SELECT user_id, COUNT(*) AS perfect FROM (\n      SELECT user_id FROM quiz_attempts WHERE score = total GROUP BY user_id, scope, target_id\n    ) GROUP BY user_id\n  ) p ON p.user_id = u.id\n  WHERE u.active = 1\n    AND COALESCE(lo.included, CASE WHEN u.role = 'admin' THEN 0 ELSE 1 END) = 1",
+          "params": [],
+          "rowsRead": 225403,
+          "rowsWritten": 0,
+          "returnedRows": 15,
+          "resultSha256": "f38d53b8f34b649643cf2d016b6b46bb79bcab49b17bf568bf5305e71fbf1d00",
+          "samples": [
+            {
+              "rowsRead": 225403,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            },
+            {
+              "rowsRead": 225403,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            },
+            {
+              "rowsRead": 225403,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            }
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MATERIALIZE l"
+            },
+            {
+              "id": 10,
+              "parent": 3,
+              "notused": 200,
+              "detail": "SCAN lesson_progress USING COVERING INDEX lesson_user_completion_time"
+            },
+            {
+              "id": 43,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MATERIALIZE e"
+            },
+            {
+              "id": 51,
+              "parent": 43,
+              "notused": 222,
+              "detail": "SCAN exercise_attempts USING INDEX exercise_user_idx"
+            },
+            {
+              "id": 87,
+              "parent": 43,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR count(DISTINCT)"
+            },
+            {
+              "id": 93,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MATERIALIZE q"
+            },
+            {
+              "id": 95,
+              "parent": 93,
+              "notused": 0,
+              "detail": "CO-ROUTINE (subquery-3)"
+            },
+            {
+              "id": 102,
+              "parent": 95,
+              "notused": 225,
+              "detail": "SCAN quiz_attempts USING INDEX quiz_user_idx"
+            },
+            {
+              "id": 145,
+              "parent": 93,
+              "notused": 82,
+              "detail": "SCAN (subquery-3)"
+            },
+            {
+              "id": 148,
+              "parent": 93,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            },
+            {
+              "id": 198,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MATERIALIZE p"
+            },
+            {
+              "id": 200,
+              "parent": 198,
+              "notused": 0,
+              "detail": "CO-ROUTINE (subquery-5)"
+            },
+            {
+              "id": 207,
+              "parent": 200,
+              "notused": 225,
+              "detail": "SCAN quiz_attempts USING INDEX quiz_user_idx"
+            },
+            {
+              "id": 244,
+              "parent": 198,
+              "notused": 82,
+              "detail": "SCAN (subquery-5)"
+            },
+            {
+              "id": 247,
+              "parent": 198,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            },
+            {
+              "id": 286,
+              "parent": 0,
+              "notused": 216,
+              "detail": "SCAN u"
+            },
+            {
+              "id": 290,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH lo USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+            },
+            {
+              "id": 307,
+              "parent": 0,
+              "notused": 0,
+              "detail": "BLOOM FILTER ON l (user_id=?)"
+            },
+            {
+              "id": 317,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH l USING AUTOMATIC COVERING INDEX (user_id=?) LEFT-JOIN"
+            },
+            {
+              "id": 328,
+              "parent": 0,
+              "notused": 0,
+              "detail": "BLOOM FILTER ON e (user_id=?)"
+            },
+            {
+              "id": 338,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH e USING AUTOMATIC COVERING INDEX (user_id=?) LEFT-JOIN"
+            },
+            {
+              "id": 349,
+              "parent": 0,
+              "notused": 0,
+              "detail": "BLOOM FILTER ON q (user_id=?)"
+            },
+            {
+              "id": 362,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH q USING AUTOMATIC COVERING INDEX (user_id=?) LEFT-JOIN"
+            },
+            {
+              "id": 373,
+              "parent": 0,
+              "notused": 0,
+              "detail": "BLOOM FILTER ON p (user_id=?)"
+            },
+            {
+              "id": 383,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH p USING AUTOMATIC COVERING INDEX (user_id=?) LEFT-JOIN"
+            }
+          ]
+        },
+        {
+          "name": "learnerPractice",
+          "group": "v1.5",
+          "source": "v1.5 src/lib/queries.ts progressSnapshot",
+          "sql": "SELECT lesson_id AS lessonId, MAX(passed) AS passed, COUNT(*) AS attempts\n       FROM exercise_attempts WHERE user_id = ? GROUP BY lesson_id",
+          "params": [
+            8
+          ],
+          "rowsRead": 10001,
+          "rowsWritten": 0,
+          "returnedRows": 10,
+          "resultSha256": "df1ad2b9e83f81c0b961d1ee8490b592c565a24507ad37be91ecc22a1bd8a3f8",
+          "samples": [
+            {
+              "rowsRead": 10001,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 10001,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 10001,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            }
+          ],
+          "plan": [
+            {
+              "id": 7,
+              "parent": 0,
+              "notused": 61,
+              "detail": "SEARCH exercise_attempts USING INDEX exercise_user_recent (user_id=?)"
+            },
+            {
+              "id": 14,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ]
+        },
+        {
+          "name": "learnerQuizzes",
+          "group": "v1.5",
+          "source": "v1.5 src/lib/queries.ts progressSnapshot",
+          "sql": "SELECT scope, target_id AS targetId, MAX(score) AS best, MAX(total) AS total, COUNT(*) AS attempts\n       FROM quiz_attempts WHERE user_id = ? GROUP BY scope, target_id",
+          "params": [
+            8
+          ],
+          "rowsRead": 5001,
+          "rowsWritten": 0,
+          "returnedRows": 10,
+          "resultSha256": "35ab4a9fb6886d8a8fbfd0f55671eb6347b0eddf683091e3fbb335d8fd6a3fb3",
+          "samples": [
+            {
+              "rowsRead": 5001,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 5001,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 5001,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            }
+          ],
+          "plan": [
+            {
+              "id": 7,
+              "parent": 0,
+              "notused": 62,
+              "detail": "SEARCH quiz_attempts USING INDEX quiz_user_idx (user_id=?)"
+            }
+          ]
+        },
+        {
+          "name": "streak",
+          "group": "v1.5",
+          "source": "v1.5 src/lib/queries.ts streakForUserCached",
+          "sql": "SELECT DISTINCT date(created_at / 1000, 'unixepoch') AS day FROM (\n         SELECT created_at FROM exercise_attempts WHERE user_id = ?\n         UNION ALL SELECT created_at FROM quiz_attempts WHERE user_id = ?\n         UNION ALL SELECT viewed_at AS created_at FROM lesson_progress WHERE user_id = ?\n       ) ORDER BY day DESC",
+          "params": [
+            8,
+            8,
+            8
+          ],
+          "rowsRead": 20005,
+          "rowsWritten": 0,
+          "returnedRows": 30,
+          "resultSha256": "551f5687ac221f8908b0dedec0a45dee2a2b7506a338821e3fc5aa8388ce099e",
+          "samples": [
+            {
+              "rowsRead": 20005,
+              "rowsWritten": 0,
+              "returnedRows": 30
+            },
+            {
+              "rowsRead": 20005,
+              "rowsWritten": 0,
+              "returnedRows": 30
+            },
+            {
+              "rowsRead": 20005,
+              "rowsWritten": 0,
+              "returnedRows": 30
+            }
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CO-ROUTINE (subquery-3)"
+            },
+            {
+              "id": 3,
+              "parent": 2,
+              "notused": 0,
+              "detail": "COMPOUND QUERY"
+            },
+            {
+              "id": 4,
+              "parent": 3,
+              "notused": 0,
+              "detail": "LEFT-MOST SUBQUERY"
+            },
+            {
+              "id": 6,
+              "parent": 4,
+              "notused": 53,
+              "detail": "SEARCH exercise_attempts USING COVERING INDEX exercise_user_recent (user_id=?)"
+            },
+            {
+              "id": 15,
+              "parent": 3,
+              "notused": 0,
+              "detail": "UNION ALL"
+            },
+            {
+              "id": 17,
+              "parent": 15,
+              "notused": 52,
+              "detail": "SEARCH quiz_attempts USING COVERING INDEX quiz_attempts_user_recent (user_id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 3,
+              "notused": 0,
+              "detail": "UNION ALL"
+            },
+            {
+              "id": 29,
+              "parent": 26,
+              "notused": 61,
+              "detail": "SEARCH lesson_progress USING INDEX lesson_user_completed (user_id=?)"
+            },
+            {
+              "id": 45,
+              "parent": 0,
+              "notused": 65,
+              "detail": "SCAN (subquery-3)"
+            },
+            {
+              "id": 48,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR DISTINCT"
+            }
+          ]
+        },
+        {
+          "name": "leaderboard",
+          "group": "v1.7",
+          "source": "src/db/queries/analytics.ts LEADERBOARD_SQL",
+          "sql": "SELECT user_id AS userId,name,lessons_completed AS lessonsCompleted,\n exercises_passed AS exercisesPassed,quiz_points AS quizPoints,quizzes_taken AS quizzesTaken,\n CASE WHEN answered>0 THEN CAST(ROUND(100.0*quiz_points/answered) AS INTEGER) ELSE 0 END AS accuracy,xp\n FROM user_learning_stats WHERE eligible=1 AND xp>0\n ORDER BY xp DESC,lessons_completed DESC,name COLLATE NOCASE,user_id LIMIT ?",
+          "params": [
+            50
+          ],
+          "rowsRead": 15,
+          "rowsWritten": 0,
+          "returnedRows": 15,
+          "resultSha256": "b87cc7467f74c45045523a3f2aa9801fc265253ca3011e7b2bbe5175599b28a1",
+          "samples": [
+            {
+              "rowsRead": 15,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            },
+            {
+              "rowsRead": 15,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            },
+            {
+              "rowsRead": 15,
+              "rowsWritten": 0,
+              "returnedRows": 15
+            }
+          ],
+          "plan": [
+            {
+              "id": 7,
+              "parent": 0,
+              "notused": 51,
+              "detail": "SEARCH user_learning_stats USING INDEX learning_rank (eligible=? AND xp>?)"
+            }
+          ]
+        },
+        {
+          "name": "learnerPractice",
+          "group": "v1.7",
+          "source": "src/db/summary-queries.ts getPracticeProgress",
+          "sql": "SELECT lesson_id AS lessonId,completions>0 AS passed,attempts\n    FROM learning_exercise_summary WHERE user_id=?",
+          "params": [
+            8
+          ],
+          "rowsRead": 11,
+          "rowsWritten": 0,
+          "returnedRows": 10,
+          "resultSha256": "df1ad2b9e83f81c0b961d1ee8490b592c565a24507ad37be91ecc22a1bd8a3f8",
+          "samples": [
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            }
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 62,
+              "detail": "SEARCH learning_exercise_summary USING INDEX sqlite_autoindex_learning_exercise_summary_1 (user_id=?)"
+            }
+          ]
+        },
+        {
+          "name": "learnerQuizzes",
+          "group": "v1.7",
+          "source": "src/db/queries/analytics.ts progressSnapshot",
+          "sql": "SELECT scope,target_id AS targetId,best_score AS best,total,attempts\n       FROM learning_quiz_best WHERE user_id=?",
+          "params": [
+            8
+          ],
+          "rowsRead": 11,
+          "rowsWritten": 0,
+          "returnedRows": 10,
+          "resultSha256": "35ab4a9fb6886d8a8fbfd0f55671eb6347b0eddf683091e3fbb335d8fd6a3fb3",
+          "samples": [
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            },
+            {
+              "rowsRead": 11,
+              "rowsWritten": 0,
+              "returnedRows": 10
+            }
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 63,
+              "detail": "SEARCH learning_quiz_best USING INDEX sqlite_autoindex_learning_quiz_best_1 (user_id=?)"
+            }
+          ]
+        },
+        {
+          "name": "learningTotals",
+          "group": "v1.7",
+          "source": "src/db/summary-queries.ts getUserLearningTotals",
+          "sql": "SELECT total_xp AS totalXp,completed_lessons AS completedLessons,\n      completed_exercises AS completedExercises,completed_quizzes AS completedQuizzes\n      FROM user_learning_totals WHERE user_id=?",
+          "params": [
+            8
+          ],
+          "rowsRead": 2,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "d079a22a554f962759c5a5da55a693e3d69c772c3297727b370b688670a02a74",
+          "samples": [
+            {
+              "rowsRead": 2,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 2,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 2,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 6,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH p USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+            }
+          ]
+        },
+        {
+          "name": "streak",
+          "group": "v1.7",
+          "source": "src/db/summary-queries.ts getCurrentStreak",
+          "sql": "WITH RECURSIVE consecutive(day,n) AS (\n    SELECT day,1 FROM user_daily_activity WHERE user_id=? AND day=(\n      SELECT MAX(day) FROM user_daily_activity WHERE user_id=? AND day>=? AND day<=?\n        AND lesson_views+lessons+exercises+quizzes>0)\n    UNION ALL\n    SELECT d.day,c.n+1 FROM consecutive c JOIN user_daily_activity d\n      ON d.user_id=? AND d.day=date(c.day,'-1 day')\n      WHERE d.lesson_views+d.lessons+d.exercises+d.quizzes>0\n    ) SELECT COALESCE(MAX(n),0) AS count FROM consecutive",
+          "params": [
+            8,
+            8,
+            "2026-09-07",
+            "2026-09-08",
+            8
+          ],
+          "rowsRead": 62,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "97f88cc6f8bdd2a6c2291f28790d0eaa673f3b7dd198036358aa036866540525",
+          "samples": [
+            {
+              "rowsRead": 62,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 62,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 62,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CO-ROUTINE consecutive"
+            },
+            {
+              "id": 5,
+              "parent": 2,
+              "notused": 0,
+              "detail": "SETUP"
+            },
+            {
+              "id": 7,
+              "parent": 5,
+              "notused": 39,
+              "detail": "SEARCH user_daily_activity USING COVERING INDEX sqlite_autoindex_user_daily_activity_1 (user_id=? AND day=?)"
+            },
+            {
+              "id": 12,
+              "parent": 5,
+              "notused": 0,
+              "detail": "SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 18,
+              "parent": 12,
+              "notused": 49,
+              "detail": "SEARCH user_daily_activity USING INDEX sqlite_autoindex_user_daily_activity_1 (user_id=? AND day>? AND day<?)"
+            },
+            {
+              "id": 64,
+              "parent": 2,
+              "notused": 0,
+              "detail": "RECURSIVE STEP"
+            },
+            {
+              "id": 67,
+              "parent": 64,
+              "notused": 216,
+              "detail": "SCAN c"
+            },
+            {
+              "id": 68,
+              "parent": 64,
+              "notused": 47,
+              "detail": "SEARCH d USING INDEX sqlite_autoindex_user_daily_activity_1 (user_id=? AND day=?)"
+            },
+            {
+              "id": 95,
+              "parent": 0,
+              "notused": 215,
+              "detail": "SEARCH consecutive"
+            }
+          ]
+        },
+        {
+          "name": "rank",
+          "group": "v1.7",
+          "source": "src/db/queries/analytics.ts rankForUser",
+          "sql": "SELECT 1+(SELECT COUNT(*) FROM user_learning_stats s WHERE s.eligible=1 AND s.xp>0 AND\n      (s.xp>t.xp OR (s.xp=t.xp AND s.lessons_completed>t.lessons_completed) OR\n       (s.xp=t.xp AND s.lessons_completed=t.lessons_completed AND s.name COLLATE NOCASE<t.name COLLATE NOCASE) OR\n       (s.xp=t.xp AND s.lessons_completed=t.lessons_completed AND s.name COLLATE NOCASE=t.name COLLATE NOCASE AND s.user_id<t.user_id))) AS position\n     FROM user_learning_stats t WHERE t.user_id=? AND t.eligible=1 AND t.xp>0",
+          "params": [
+            8
+          ],
+          "rowsRead": 16,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "96e976213d08e3958bc6ce45c4e67ba03100e246363c4b7c68c4f07f741af83a",
+          "samples": [
+            {
+              "rowsRead": 16,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 16,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 16,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 33,
+              "detail": "SEARCH t USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 16,
+              "parent": 10,
+              "notused": 50,
+              "detail": "SEARCH s USING INDEX learning_stats_rank (eligible=? AND xp>?)"
+            }
+          ]
+        },
+        {
+          "name": "playgroundCount",
+          "group": "v1.7-before-followup",
+          "source": "src/db/queries/analytics.ts playgroundRunsCount",
+          "sql": "SELECT COUNT(*) AS n FROM activity\n     WHERE user_id = ? AND kind = 'playground'",
+          "params": [
+            8
+          ],
+          "rowsRead": 5001,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "32276474d38cc7fa6e42b7abddaef6c3d90b46083ebbfcb99d04c0ef980a56c3",
+          "samples": [
+            {
+              "rowsRead": 5001,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 5001,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 5001,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 55,
+              "detail": "SEARCH activity USING COVERING INDEX activity_user_kind_time (user_id=? AND kind=?)"
+            }
+          ]
+        },
+        {
+          "name": "notificationFeed",
+          "group": "v1.7-before-followup",
+          "source": "src/db/queries/notifications.ts getUserNotificationsCached",
+          "sql": "SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at, nr.read_at\n       FROM notifications n\n       LEFT JOIN notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ?\n       WHERE (n.user_id IS NULL OR n.user_id = ?)\n         AND NOT EXISTS (\n           SELECT 1 FROM notification_dismissals nd\n           WHERE nd.notification_id = n.id AND nd.user_id = ?\n         )\n       ORDER BY n.created_at DESC, n.id DESC\n       LIMIT ?",
+          "params": [
+            8,
+            8,
+            8,
+            20
+          ],
+          "rowsRead": 13502,
+          "rowsWritten": 0,
+          "returnedRows": 20,
+          "resultSha256": "4b24410096e4fd0c8fb62450544fd975ced9eb528da92d9550528e47e9244389",
+          "samples": [
+            {
+              "rowsRead": 13502,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            },
+            {
+              "rowsRead": 13502,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            },
+            {
+              "rowsRead": 13502,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            }
+          ],
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MULTI-INDEX OR"
+            },
+            {
+              "id": 11,
+              "parent": 10,
+              "notused": 0,
+              "detail": "INDEX 1"
+            },
+            {
+              "id": 18,
+              "parent": 11,
+              "notused": 69,
+              "detail": "SEARCH n USING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 23,
+              "parent": 10,
+              "notused": 0,
+              "detail": "INDEX 2"
+            },
+            {
+              "id": 31,
+              "parent": 23,
+              "notused": 61,
+              "detail": "SEARCH n USING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 42,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 46,
+              "parent": 42,
+              "notused": 39,
+              "detail": "SEARCH nd USING COVERING INDEX sqlite_autoindex_notification_dismissals_1 (notification_id=? AND user_id=?)"
+            },
+            {
+              "id": 57,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH nr USING INDEX sqlite_autoindex_notification_reads_1 (notification_id=? AND user_id=?) LEFT-JOIN"
+            },
+            {
+              "id": 88,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR ORDER BY"
+            }
+          ]
+        },
+        {
+          "name": "notificationUnread",
+          "group": "v1.7",
+          "source": "src/db/queries/notifications.ts getUnreadNotificationCount",
+          "sql": "SELECT COUNT(*) AS count\n     FROM notifications n\n     WHERE (n.user_id IS NULL OR n.user_id = ?)\n       AND NOT EXISTS (\n         SELECT 1 FROM notification_dismissals nd\n         WHERE nd.notification_id = n.id AND nd.user_id = ?\n       )\n       AND NOT EXISTS (\n         SELECT 1 FROM notification_reads nr\n         WHERE nr.notification_id = n.id AND nr.user_id = ?\n       )",
+          "params": [
+            8,
+            8,
+            8
+          ],
+          "rowsRead": 9002,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "bc8ef227012a5d7bf13619b30efc89cfc1a546114d8a5e171b95872ea9b6f27b",
+          "samples": [
+            {
+              "rowsRead": 9002,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 9002,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 9002,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 5,
+              "parent": 0,
+              "notused": 0,
+              "detail": "MULTI-INDEX OR"
+            },
+            {
+              "id": 6,
+              "parent": 5,
+              "notused": 0,
+              "detail": "INDEX 1"
+            },
+            {
+              "id": 13,
+              "parent": 6,
+              "notused": 58,
+              "detail": "SEARCH n USING COVERING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 18,
+              "parent": 5,
+              "notused": 0,
+              "detail": "INDEX 2"
+            },
+            {
+              "id": 26,
+              "parent": 18,
+              "notused": 52,
+              "detail": "SEARCH n USING COVERING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 33,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 37,
+              "parent": 33,
+              "notused": 39,
+              "detail": "SEARCH nd USING COVERING INDEX sqlite_autoindex_notification_dismissals_1 (notification_id=? AND user_id=?)"
+            },
+            {
+              "id": 49,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 2"
+            },
+            {
+              "id": 53,
+              "parent": 49,
+              "notused": 39,
+              "detail": "SEARCH nr USING COVERING INDEX sqlite_autoindex_notification_reads_1 (notification_id=? AND user_id=?)"
+            }
+          ]
+        },
+        {
+          "name": "playgroundCount",
+          "group": "v1.7.1",
+          "source": "src/db/queries/analytics.ts playgroundRunsCount; migration0016",
+          "sql": "SELECT playground_runs AS n FROM user_learning_stats WHERE user_id=?",
+          "params": [
+            8
+          ],
+          "rowsRead": 1,
+          "rowsWritten": 0,
+          "returnedRows": 1,
+          "resultSha256": "32276474d38cc7fa6e42b7abddaef6c3d90b46083ebbfcb99d04c0ef980a56c3",
+          "samples": [
+            {
+              "rowsRead": 1,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 1,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            },
+            {
+              "rowsRead": 1,
+              "rowsWritten": 0,
+              "returnedRows": 1
+            }
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 33,
+              "detail": "SEARCH user_learning_stats USING INTEGER PRIMARY KEY (rowid=?)"
+            }
+          ]
+        },
+        {
+          "name": "notificationFeed",
+          "group": "v1.7.1",
+          "source": "src/db/queries/notifications.ts getUserNotificationsCached",
+          "sql": "WITH candidates AS (\n         SELECT * FROM (\n           SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at\n           FROM notifications n WHERE n.user_id IS NULL\n             AND NOT EXISTS (SELECT 1 FROM notification_dismissals nd\n               WHERE nd.notification_id=n.id AND nd.user_id=?)\n           ORDER BY n.created_at DESC,n.id DESC LIMIT ?\n         )\n         UNION ALL\n         SELECT * FROM (\n           SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at\n           FROM notifications n WHERE n.user_id=?\n             AND NOT EXISTS (SELECT 1 FROM notification_dismissals nd\n               WHERE nd.notification_id=n.id AND nd.user_id=?)\n           ORDER BY n.created_at DESC,n.id DESC LIMIT ?\n         )\n       ), visible AS (\n         SELECT * FROM candidates ORDER BY created_at DESC,id DESC LIMIT ?\n       )\n       SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at, nr.read_at\n       FROM visible n\n       LEFT JOIN notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ?\n       ORDER BY n.created_at DESC, n.id DESC",
+          "params": [
+            8,
+            20,
+            8,
+            8,
+            20,
+            20,
+            8
+          ],
+          "rowsRead": 94,
+          "rowsWritten": 0,
+          "returnedRows": 20,
+          "resultSha256": "4b24410096e4fd0c8fb62450544fd975ced9eb528da92d9550528e47e9244389",
+          "samples": [
+            {
+              "rowsRead": 94,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            },
+            {
+              "rowsRead": 94,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            },
+            {
+              "rowsRead": 94,
+              "rowsWritten": 0,
+              "returnedRows": 20
+            }
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 0,
+              "detail": "CO-ROUTINE visible"
+            },
+            {
+              "id": 8,
+              "parent": 2,
+              "notused": 0,
+              "detail": "MERGE (UNION ALL)"
+            },
+            {
+              "id": 10,
+              "parent": 8,
+              "notused": 0,
+              "detail": "LEFT"
+            },
+            {
+              "id": 12,
+              "parent": 10,
+              "notused": 0,
+              "detail": "CO-ROUTINE (subquery-2)"
+            },
+            {
+              "id": 19,
+              "parent": 12,
+              "notused": 69,
+              "detail": "SEARCH n USING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 12,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 30,
+              "parent": 26,
+              "notused": 39,
+              "detail": "SEARCH nd USING COVERING INDEX sqlite_autoindex_notification_dismissals_1 (notification_id=? AND user_id=?)"
+            },
+            {
+              "id": 54,
+              "parent": 10,
+              "notused": 58,
+              "detail": "SCAN (subquery-2)"
+            },
+            {
+              "id": 73,
+              "parent": 10,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR ORDER BY"
+            },
+            {
+              "id": 87,
+              "parent": 8,
+              "notused": 0,
+              "detail": "RIGHT"
+            },
+            {
+              "id": 89,
+              "parent": 87,
+              "notused": 0,
+              "detail": "CO-ROUTINE (subquery-5)"
+            },
+            {
+              "id": 96,
+              "parent": 89,
+              "notused": 61,
+              "detail": "SEARCH n USING INDEX notifications_user_created_idx (user_id=?)"
+            },
+            {
+              "id": 104,
+              "parent": 89,
+              "notused": 0,
+              "detail": "CORRELATED SCALAR SUBQUERY 4"
+            },
+            {
+              "id": 108,
+              "parent": 104,
+              "notused": 39,
+              "detail": "SEARCH nd USING COVERING INDEX sqlite_autoindex_notification_dismissals_1 (notification_id=? AND user_id=?)"
+            },
+            {
+              "id": 132,
+              "parent": 87,
+              "notused": 48,
+              "detail": "SCAN (subquery-5)"
+            },
+            {
+              "id": 151,
+              "parent": 87,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR ORDER BY"
+            },
+            {
+              "id": 193,
+              "parent": 0,
+              "notused": 64,
+              "detail": "SCAN n"
+            },
+            {
+              "id": 196,
+              "parent": 0,
+              "notused": 47,
+              "detail": "SEARCH nr USING INDEX sqlite_autoindex_notification_reads_1 (notification_id=? AND user_id=?) LEFT-JOIN"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "indexComparisons": [
+    {
+      "index": "quiz_verified_user_recent",
+      "additionalUnverifiedQuizAttempts": 15000,
+      "baselineLearningAttempts": 150000,
+      "finalizedIssuedAttempts": 75000,
+      "note": "Only the named 0016 partial index is removed/recreated; all other current indexes and triggers remain. No unfinished issued attempts exist, so maintenance must inspect finalized history only when the index cannot exclude it.",
+      "before": {
+        "name": "recentVerifiedQuizzes",
+        "group": "v1.7-indexes",
+        "source": "src/db/queries/analytics.ts recentQuizAttempts",
+        "sql": "SELECT id, scope, target_id AS targetId, score, total, created_at AS createdAt\n        FROM quiz_attempts WHERE user_id = ? AND verified=1 ORDER BY created_at DESC LIMIT ?",
+        "params": [
+          8,
+          10
+        ],
+        "rowsRead": 1010,
+        "rowsWritten": 0,
+        "returnedRows": 10,
+        "resultSha256": "9834933867a4c6ccdaf9fbc197d846995fe5085fb573c47d957ba3c14ab26517",
+        "samples": [
+          {
+            "rowsRead": 1010,
+            "rowsWritten": 0,
+            "returnedRows": 10
+          },
+          {
+            "rowsRead": 1010,
+            "rowsWritten": 0,
+            "returnedRows": 10
+          },
+          {
+            "rowsRead": 1010,
+            "rowsWritten": 0,
+            "returnedRows": 10
+          }
+        ],
+        "plan": [
+          {
+            "id": 7,
+            "parent": 0,
+            "notused": 61,
+            "detail": "SEARCH quiz_attempts USING INDEX quiz_attempts_user_recent (user_id=?)"
+          }
+        ]
+      },
+      "after": {
+        "name": "recentVerifiedQuizzes",
+        "group": "v1.7.1-indexes",
+        "source": "src/db/queries/analytics.ts recentQuizAttempts",
+        "sql": "SELECT id, scope, target_id AS targetId, score, total, created_at AS createdAt\n        FROM quiz_attempts WHERE user_id = ? AND verified=1 ORDER BY created_at DESC LIMIT ?",
+        "params": [
+          8,
+          10
+        ],
+        "rowsRead": 10,
+        "rowsWritten": 0,
+        "returnedRows": 10,
+        "resultSha256": "9834933867a4c6ccdaf9fbc197d846995fe5085fb573c47d957ba3c14ab26517",
+        "samples": [
+          {
+            "rowsRead": 10,
+            "rowsWritten": 0,
+            "returnedRows": 10
+          },
+          {
+            "rowsRead": 10,
+            "rowsWritten": 0,
+            "returnedRows": 10
+          },
+          {
+            "rowsRead": 10,
+            "rowsWritten": 0,
+            "returnedRows": 10
+          }
+        ],
+        "plan": [
+          {
+            "id": 7,
+            "parent": 0,
+            "notused": 61,
+            "detail": "SEARCH quiz_attempts USING INDEX quiz_verified_user_recent (user_id=?)"
+          }
+        ]
+      }
+    },
+    {
+      "index": "issued_unfinished_expiry",
+      "additionalUnverifiedQuizAttempts": 15000,
+      "baselineLearningAttempts": 150000,
+      "finalizedIssuedAttempts": 75000,
+      "note": "Only the named 0016 partial index is removed/recreated; all other current indexes and triggers remain. No unfinished issued attempts exist, so maintenance must inspect finalized history only when the index cannot exclude it.",
+      "before": {
+        "name": "expiredUnfinishedAssessmentCleanup",
+        "group": "v1.7-indexes",
+        "source": "src/app/api/internal/maintenance/route.ts",
+        "sql": "DELETE FROM issued_assessment_attempts WHERE id IN (SELECT id FROM issued_assessment_attempts WHERE finalized_at IS NULL AND expires_at < ? LIMIT 5000)",
+        "params": [
+          1788782400000
+        ],
+        "rowsRead": 69992,
+        "rowsWritten": 0,
+        "returnedRows": 0,
+        "resultSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "samples": [
+          {
+            "rowsRead": 69992,
+            "rowsWritten": 0,
+            "returnedRows": 0
+          },
+          {
+            "rowsRead": 69992,
+            "rowsWritten": 0,
+            "returnedRows": 0
+          },
+          {
+            "rowsRead": 69992,
+            "rowsWritten": 0,
+            "returnedRows": 0
+          }
+        ],
+        "plan": [
+          {
+            "id": 3,
+            "parent": 0,
+            "notused": 90,
+            "detail": "SEARCH issued_assessment_attempts USING COVERING INDEX sqlite_autoindex_issued_assessment_attempts_1 (id=?)"
+          },
+          {
+            "id": 7,
+            "parent": 0,
+            "notused": 0,
+            "detail": "LIST SUBQUERY 1"
+          },
+          {
+            "id": 11,
+            "parent": 7,
+            "notused": 202,
+            "detail": "SEARCH issued_assessment_attempts USING INDEX issued_assessment_expiry (expires_at<?)"
+          },
+          {
+            "id": 54,
+            "parent": 0,
+            "notused": 39,
+            "detail": "SEARCH quiz_attempts USING COVERING INDEX quiz_attempts_issued_unique (issued_attempt_id=?)"
+          }
+        ]
+      },
+      "after": {
+        "name": "expiredUnfinishedAssessmentCleanup",
+        "group": "v1.7.1-indexes",
+        "source": "src/app/api/internal/maintenance/route.ts",
+        "sql": "DELETE FROM issued_assessment_attempts WHERE id IN (SELECT id FROM issued_assessment_attempts WHERE finalized_at IS NULL AND expires_at < ? LIMIT 5000)",
+        "params": [
+          1788782400000
+        ],
+        "rowsRead": 2,
+        "rowsWritten": 0,
+        "returnedRows": 0,
+        "resultSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "samples": [
+          {
+            "rowsRead": 2,
+            "rowsWritten": 0,
+            "returnedRows": 0
+          },
+          {
+            "rowsRead": 2,
+            "rowsWritten": 0,
+            "returnedRows": 0
+          },
+          {
+            "rowsRead": 2,
+            "rowsWritten": 0,
+            "returnedRows": 0
+          }
+        ],
+        "plan": [
+          {
+            "id": 3,
+            "parent": 0,
+            "notused": 90,
+            "detail": "SEARCH issued_assessment_attempts USING COVERING INDEX sqlite_autoindex_issued_assessment_attempts_1 (id=?)"
+          },
+          {
+            "id": 7,
+            "parent": 0,
+            "notused": 0,
+            "detail": "LIST SUBQUERY 1"
+          },
+          {
+            "id": 11,
+            "parent": 7,
+            "notused": 192,
+            "detail": "SEARCH issued_assessment_attempts USING INDEX issued_unfinished_expiry (expires_at<?)"
+          },
+          {
+            "id": 53,
+            "parent": 0,
+            "notused": 39,
+            "detail": "SEARCH quiz_attempts USING COVERING INDEX quiz_attempts_issued_unique (issued_attempt_id=?)"
+          }
+        ]
+      }
+    }
+  ],
+  "writeProbes": [
+    {
+      "name": "playgroundActivityInsert",
+      "sql": "INSERT INTO activity(user_id,kind,detail,created_at) VALUES(8,'playground',NULL,?)",
+      "params": [
+        1788868800000
+      ],
+      "rowsRead": 9,
+      "rowsWritten": 6,
+      "changes": 2,
+      "note": "One direct SQL mutation, including its native index/trigger effects; not the complete authenticated Server Action."
+    },
+    {
+      "name": "exercisePracticeInsert",
+      "sql": "INSERT INTO exercise_attempts(user_id,lesson_id,passed,practice_completed,created_at) VALUES(8,'practice-0',0,1,?)",
+      "params": [
+        1788868800000
+      ],
+      "rowsRead": 9,
+      "rowsWritten": 10,
+      "changes": 5,
+      "note": "One direct SQL mutation, including its native index/trigger effects; not the complete authenticated Server Action."
+    },
+    {
+      "name": "verifiedQuizInsert",
+      "sql": "INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,verified,issued_attempt_id,answers,created_at) VALUES(8,'lesson','quiz-0',10,10,1,'synthetic-write-probe','[]',?)",
+      "params": [
+        1788868800000
+      ],
+      "rowsRead": 19,
+      "rowsWritten": 14,
+      "changes": 6,
+      "note": "One direct SQL mutation, including its native index/trigger effects; not the complete authenticated Server Action."
+    }
+  ]
+}

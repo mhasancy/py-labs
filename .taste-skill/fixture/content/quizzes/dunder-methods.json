@@ -1,0 +1,215 @@
+{
+  "lessonId": "dunder-methods",
+  "questions": [
+    {
+      "q": "What does 'dunder' stand for in Python terminology?",
+      "options": [
+        "Data Underflow",
+        "Double Underscore",
+        "Dynamic Universal",
+        "Direct Unpack"
+      ],
+      "answer": 1,
+      "explain": "Dunder is shorthand for 'Double Underscore', referring to special methods like __str__ and __init__.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "dunder-methods-q1"
+    },
+    {
+      "q": "What special method defines the human-readable string representation returned by str() and print()?",
+      "options": [
+        "__repr__",
+        "__str__",
+        "__print__",
+        "__format__"
+      ],
+      "answer": 1,
+      "explain": "__str__ returns an informal, nicely printable string representation of an object.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "dunder-methods-q2"
+    },
+    {
+      "q": "What does this print?<pre>class Book:\n    def __init__(self, title):\n        self.title = title\n    def __str__(self):\n        return f\"Book: {self.title}\"\nprint(str(Book(\"Python\")))</pre>",
+      "options": [
+        "Book",
+        "Book: Python",
+        "Python",
+        "<Book object>"
+      ],
+      "answer": 1,
+      "explain": "str(b) invokes __str__, returning 'Book: Python'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "dunder-methods-q3"
+    },
+    {
+      "q": "What special method is called when using the built-in len(obj)?",
+      "options": [
+        "__count__",
+        "__size__",
+        "__len__",
+        "__length__"
+      ],
+      "answer": 2,
+      "explain": "len(obj) translates directly to obj.__len__().",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "dunder-methods-q4"
+    },
+    {
+      "q": "What special method overloads the addition operator + (a + b)?",
+      "options": [
+        "__plus__",
+        "__add__",
+        "__sum__",
+        "__concat__"
+      ],
+      "answer": 1,
+      "explain": "The + operator is handled by the __add__ dunder method.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "dunder-methods-q5"
+    },
+    {
+      "q": "What does this print?<pre>class Basket:\n    def __init__(self, items):\n        self.items = items\n    def __len__(self):\n        return len(self.items)\nprint(len(Basket([\"apple\", \"pear\"])))</pre>",
+      "options": [
+        "1",
+        "2",
+        "apple",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "__len__ returns the length of self.items (2).",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "dunder-methods-q6"
+    },
+    {
+      "q": "Which line has a bug when defining an equality comparison method __eq__?",
+      "options": [
+        "def __eq__(self, other): return self.id == other.id",
+        "def __eq__(self): return self == other",
+        "def __eq__(self, other): return isinstance(other, Item) and self.id == other.id",
+        "def __eq__(self, other): return self.x == getattr(other, 'x', None)"
+      ],
+      "answer": 1,
+      "explain": "__eq__ requires an 'other' parameter representing the object being compared against.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "dunder-methods-q7"
+    },
+    {
+      "q": "What does this print?<pre>class Point:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __add__(self, o):\n        return Point(self.x + o.x, self.y + o.y)\np = Point(1, 2) + Point(3, 4)\nprint(p.x, p.y)</pre>",
+      "options": [
+        "4 6",
+        "1 2",
+        "3 4",
+        "Error"
+      ],
+      "answer": 0,
+      "explain": "__add__ adds coordinates: 1+3=4 and 2+4=6.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "dunder-methods-q8"
+    },
+    {
+      "q": "Which decorator from the dataclasses module automatically generates __init__, __repr__, and __eq__?",
+      "options": [
+        "@classmodel",
+        "@dataclass",
+        "@autoclass",
+        "@struct"
+      ],
+      "answer": 1,
+      "explain": "@dataclass (from dataclasses) automatically synthesizes boilerplate dunder methods.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "dunder-methods-q9"
+    },
+    {
+      "q": "What does this print?<pre>from dataclasses import dataclass\n@dataclass\nclass Box:\n    size: int\nb1 = Box(10)\nb2 = Box(10)\nprint(b1 == b2)</pre>",
+      "options": [
+        "False",
+        "True",
+        "10",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "@dataclass generates an __eq__ method that compares attribute values: 10 == 10 is True.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "dunder-methods-q10"
+    },
+    {
+      "id": "dunder-methods-q11",
+      "q": "What is the primary conceptual distinction between __str__ and __repr__?",
+      "options": [
+        "__str__ is for Python internal serialization; __repr__ is for writing to disk",
+        "__str__ provides a readable, user-facing representation; __repr__ provides an unambiguous developer representation, ideally evaluable as valid Python code",
+        "__repr__ is deprecated in Python 3",
+        "__str__ can only return ASCII; __repr__ supports Unicode"
+      ],
+      "answer": 1,
+      "explain": "The goal of __repr__ is to be unambiguous and aid developers during debugging and logging; the goal of __str__ is to produce clean, readable output for end users.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "dunder-methods-q12",
+      "q": "What happens when str(obj) is called on an instance whose class defines __repr__ but does not define __str__?",
+      "options": [
+        "Python raises an AttributeError",
+        "Python falls back to invoking __repr__",
+        "Python prints the default memory address",
+        "It returns an empty string"
+      ],
+      "answer": 1,
+      "explain": "Python's data model specifies that if __str__ is not implemented on a class, str() automatically falls back to __repr__.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "dunder-methods-q13",
+      "q": "What strict constraint does Python enforce on the return value of __len__?",
+      "options": [
+        "It can return any floating-point number",
+        "It must return a non-negative integer (>= 0)",
+        "It must return a string representing the size",
+        "It can return negative numbers to indicate reverse indexing"
+      ],
+      "answer": 1,
+      "explain": "Python strictly requires __len__() to return a non-negative integer. Returning a negative integer raises a ValueError, and returning a non-integer raises a TypeError.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "dunder-methods-q14",
+      "q": "Why should operator dunder methods (like __add__ or __eq__) return NotImplemented rather than raising a TypeError when encountering an unsupported operand type?",
+      "options": [
+        "NotImplemented suppresses error logging",
+        "Returning NotImplemented signals Python to fall back and try the reverse/reflected operator on the right-hand operand (e.g. other.__radd__(self))",
+        "Raising TypeError crashes the interpreter process",
+        "NotImplemented automatically converts the operand to an integer"
+      ],
+      "answer": 1,
+      "explain": "Returning the singleton NotImplemented informs the interpreter that this operand does not know how to handle the other operand, allowing Python to try other.__radd__(self) or other.__eq__(self).",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "dunder-methods-q15",
+      "q": "If a custom class does not implement __bool__, how does Python determine the truth value of its instances in an if-statement?",
+      "options": [
+        "It always evaluates to False",
+        "Python checks __len__(): if length is 0 it evaluates to False, if > 0 it evaluates to True; if __len__ is also missing, it defaults to True",
+        "It raises a TypeError",
+        "It checks whether the object's id is even or odd"
+      ],
+      "answer": 1,
+      "explain": "If __bool__() is not defined, Python falls back to calling __len__() to determine truthiness. If neither is defined, the object is considered True.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

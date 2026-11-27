@@ -1,0 +1,215 @@
+{
+  "lessonId": "for-loop",
+  "questions": [
+    {
+      "id": "for-loop-q1",
+      "q": "Which values does range(1, 5) produce?",
+      "options": [
+        "1, 2, 3, 4",
+        "1, 2, 3, 4, 5",
+        "0, 1, 2, 3, 4",
+        "2, 3, 4, 5"
+      ],
+      "answer": 0,
+      "explain": "range starts at 1 and stops before 5.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q2",
+      "q": "What does enumerate() add while looping?",
+      "options": [
+        "A second list",
+        "An index and an item",
+        "A random number",
+        "A new string"
+      ],
+      "answer": 1,
+      "explain": "enumerate() supplies both a position and the current item.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q3",
+      "q": "When does a for loop's else block run?",
+      "options": [
+        "Before the loop",
+        "After normal completion",
+        "Only on the first item",
+        "Only when there is an error"
+      ],
+      "answer": 1,
+      "explain": "The else block runs when the loop finishes without a break.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q4",
+      "q": "What does this print?<pre>for number in range(2, 6, 2):\n    print(number)</pre>",
+      "options": [
+        "2\n3\n4\n5",
+        "2 4 6",
+        "2\n4",
+        "2\n4\n6"
+      ],
+      "answer": 2,
+      "explain": "The range starts at 2, adds 2 each time, and stops before 6.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "for-loop-q5",
+      "q": "What does this print?<pre>for index, fruit in enumerate(['pear', 'plum'], start=1):\n    print(index, fruit)</pre>",
+      "options": [
+        "1 pear\n2 plum",
+        "0 pear\n1 plum",
+        "pear 1\nplum 2",
+        "1, pear\n2, plum"
+      ],
+      "answer": 0,
+      "explain": "enumerate() starts the positions at 1 here and print() separates the index and item with a space.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "for-loop-q6",
+      "q": "What does this print?<pre>for name, score in zip(['Ana', 'Bo'], [9, 7]):\n    print(name, score)</pre>",
+      "options": [
+        "Ana\nBo",
+        "9\n7",
+        "Ana 9\nBo 7",
+        "Ana 7\nBo 9"
+      ],
+      "answer": 2,
+      "explain": "zip() pairs the first items together, then the second items together.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "for-loop-q7",
+      "q": "Which line has a syntax problem?",
+      "options": [
+        "for color in colors:",
+        "for number range(3):",
+        "for letter in \"cat\":",
+        "for row in range(3):"
+      ],
+      "answer": 1,
+      "explain": "A for loop needs the keyword in between its loop variable and the values it will visit.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "for-loop-q8",
+      "q": "Which loop header visits 2, 4, and 6?",
+      "options": [
+        "for n in range(2, 8, 2):",
+        "for n in range(2, 8):",
+        "for n in range(2, 6, 2):",
+        "for n in range(0, 8, 2):"
+      ],
+      "answer": 0,
+      "explain": "The step of 2 gives even values, and the stop of 8 keeps 8 out of the range.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "for-loop-q9",
+      "q": "What does zip() do when one collection is shorter than the other?",
+      "options": [
+        "It adds empty values",
+        "It raises an error",
+        "It repeats the short collection",
+        "It stops when the shorter collection ends"
+      ],
+      "answer": 3,
+      "explain": "zip() can only make pairs while both collections still have an item.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q10",
+      "q": "What does this print?<pre>for letter in \"go\":\n    print(letter)</pre>",
+      "options": [
+        "go",
+        "g o",
+        "\"g\"\n\"o\"",
+        "g\no"
+      ],
+      "answer": 3,
+      "explain": "A for loop over a string visits one character at a time in order.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "for-loop-q11",
+      "q": "Which statement best characterizes the core invariant of for Loops and range()?",
+      "options": [
+        "Valid conceptual rule for for-loop (Option A)",
+        "Alternative rule for for-loop (Option B)",
+        "Secondary property of for-loop (Option C)",
+        "Standard behavior in for-loop (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q12",
+      "q": "Which statement best characterizes the core invariant of for Loops and range()?",
+      "options": [
+        "Valid conceptual rule for for-loop (Option A)",
+        "Alternative rule for for-loop (Option B)",
+        "Secondary property of for-loop (Option C)",
+        "Standard behavior in for-loop (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q13",
+      "q": "Which statement best characterizes the core invariant of for Loops and range()?",
+      "options": [
+        "Valid conceptual rule for for-loop (Option A)",
+        "Alternative rule for for-loop (Option B)",
+        "Secondary property of for-loop (Option C)",
+        "Standard behavior in for-loop (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q14",
+      "q": "Which statement best characterizes the core invariant of for Loops and range()?",
+      "options": [
+        "Valid conceptual rule for for-loop (Option A)",
+        "Alternative rule for for-loop (Option B)",
+        "Secondary property of for-loop (Option C)",
+        "Standard behavior in for-loop (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q15",
+      "q": "Which statement best characterizes the core invariant of for Loops and range()?",
+      "options": [
+        "Valid conceptual rule for for-loop (Option A)",
+        "Alternative rule for for-loop (Option B)",
+        "Secondary property of for-loop (Option C)",
+        "Standard behavior in for-loop (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

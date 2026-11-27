@@ -1,0 +1,215 @@
+{
+  "lessonId": "assert-defensive",
+  "questions": [
+    {
+      "q": "What does the assert statement do in Python?",
+      "options": [
+        "Tests an internal condition and raises AssertionError if it evaluates to False",
+        "Prints a debugging notice",
+        "Converts types strictly",
+        "Forces code to run faster"
+      ],
+      "answer": 0,
+      "explain": "assert condition, message tests an internal assumption and raises AssertionError if False.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "assert-defensive-q1"
+    },
+    {
+      "q": "What does this print?<pre>x = 10\nassert x > 0\nprint(\"OK\")</pre>",
+      "options": [
+        "AssertionError",
+        "OK",
+        "10",
+        "True"
+      ],
+      "answer": 1,
+      "explain": "Since 10 > 0 is True, the assertion passes silently and prints 'OK'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "assert-defensive-q2"
+    },
+    {
+      "q": "Why should assert NOT be used to validate untrusted user input in production?",
+      "options": [
+        "Assertions cannot test strings",
+        "Assertions are too slow",
+        "Assertions can be globally disabled with the Python -O optimize flag",
+        "Assertions crash the operating system"
+      ],
+      "answer": 2,
+      "explain": "Running python with -O disables all assert statements, bypassing any validation checks!",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "assert-defensive-q3"
+    },
+    {
+      "q": "What does this print?<pre>try:\n    assert 2 + 2 == 5, \"Math failed\"\nexcept AssertionError as e:\n    print(e)</pre>",
+      "options": [
+        "None",
+        "AssertionError",
+        "False",
+        "Math failed"
+      ],
+      "answer": 3,
+      "explain": "2 + 2 == 5 is False, raising AssertionError with message 'Math failed'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "assert-defensive-q4"
+    },
+    {
+      "q": "What is the primary role of assertions in software engineering?",
+      "options": [
+        "Verifying internal programmer invariants and catching developer bugs early",
+        "User input validation",
+        "Handling network drops",
+        "Formatting logs"
+      ],
+      "answer": 0,
+      "explain": "Assertions check internal invariants that should NEVER be false if the code has no bugs.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "assert-defensive-q5"
+    },
+    {
+      "q": "What does this print?<pre>def divide(a, b):\n    assert b != 0, \"b cannot be zero\"\n    return a // b\nprint(divide(10, 2))</pre>",
+      "options": [
+        "10",
+        "5",
+        "2",
+        "b cannot be zero"
+      ],
+      "answer": 1,
+      "explain": "Since b is 2 (not zero), assertion passes. 10 // 2 = 5.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "assert-defensive-q6"
+    },
+    {
+      "q": "Which line has a well-known assertion bug where the assertion is ALWAYS truthy?",
+      "options": [
+        "assert x > 0",
+        "assert x > 0, \"x must be positive\"",
+        "assert (x > 0, \"x must be positive\")",
+        "if not (x > 0): raise AssertionError('msg')"
+      ],
+      "answer": 2,
+      "explain": "assert (condition, message) passes a 2-tuple. A non-empty tuple is always truthy, so it NEVER fails!",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "assert-defensive-q7"
+    },
+    {
+      "q": "What does this print?<pre>items = [1, 2, 3]\nassert len(items) == 3\nprint(items[0])</pre>",
+      "options": [
+        "True",
+        "3",
+        "AssertionError",
+        "1"
+      ],
+      "answer": 3,
+      "explain": "len(items) == 3 is True. items[0] is 1.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "assert-defensive-q8"
+    },
+    {
+      "q": "Which command line flag disables assertions in CPython?",
+      "options": [
+        "-O",
+        "-d",
+        "-no-assert",
+        "-f"
+      ],
+      "answer": 0,
+      "explain": "The -O (optimize) flag instructs Python to strip all assert statements from bytecode.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "assert-defensive-q9"
+    },
+    {
+      "q": "What does this print?<pre>x = 5\nassert x == 5\nassert not (x == 6)\nprint(\"passed\")</pre>",
+      "options": [
+        "AssertionError",
+        "passed",
+        "False",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "Both assertions evaluate to True, printing 'passed'.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "assert-defensive-q10"
+    },
+    {
+      "id": "assert-defensive-q11",
+      "q": "Why is writing state-mutating expressions like 'assert stack.pop() == 42' dangerous?",
+      "options": [
+        "stack.pop() returns None in assert statements",
+        "If Python runs with optimizations (-O or -OO), the assert bytecode is completely removed, meaning stack.pop() is never executed, causing silent state corruption",
+        "pop() cannot be evaluated inside a conditional expression",
+        "It causes a TypeError at compile time"
+      ],
+      "answer": 1,
+      "explain": "Assertions must be free of side effects. Under -O flags, CPython strips assert statements entirely, meaning any mutation contained within the assertion is skipped, breaking program logic.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "assert-defensive-q12",
+      "q": "What is the internal translation of 'assert test, message' in CPython?",
+      "options": [
+        "try: test except AssertionError: print(message)",
+        "if __debug__: if not test: raise AssertionError(message)",
+        "while not test: raise SystemError(message)",
+        "if bool(test) is False: raise ValueError(message)"
+      ],
+      "answer": 1,
+      "explain": "The CPython compiler lowers 'assert test, message' directly into 'if __debug__: if not test: raise AssertionError(message)'. When __debug__ is False (-O flag), the block is eliminated.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "assert-defensive-q13",
+      "q": "Why does 'assert (x > 0, \"Must be positive\")' emit a SyntaxWarning in modern Python?",
+      "options": [
+        "Tuples are immutable and cannot be compared",
+        "A non-empty tuple (condition, message) is always truthy, so the assertion never fails even when condition is False",
+        "The message must be passed as a keyword argument",
+        "Parentheses are reserved for arithmetic operations in assert statements"
+      ],
+      "answer": 1,
+      "explain": "Passing a parenthesized pair creates a 2-tuple. Because any non-empty tuple evaluates to True in Python truth-value testing (bool((False, 'msg')) is True), the assertion will always pass silently.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "assert-defensive-q14",
+      "q": "What is the conceptual difference between defensive assertions and data validation?",
+      "options": [
+        "Data validation checks for programmer logic errors; assertions validate user inputs",
+        "Assertions document internal invariants and detect programmer bugs; data validation validates untrusted external inputs and raises standard exceptions",
+        "Assertions are for production only; validation is for testing only",
+        "There is no difference; both are interchangeable"
+      ],
+      "answer": 1,
+      "explain": "Data validation handles anticipated, untrusted runtime conditions (e.g., bad HTTP requests, invalid user inputs) and raises standard exceptions (e.g. ValueError). Assertions verify internal invariants that should mathematically never be violated unless there is a bug in the code.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "assert-defensive-q15",
+      "q": "What does this code print?<pre>def calculate_discount(price, pct):\n    assert 0 <= pct <= 1, \"Invalid discount\"\n    return price * (1 - pct)\n\ntry:\n    calculate_discount(100, 1.5)\nexcept AssertionError as e:\n    print(f\"Caught: {e}\")</pre>",
+      "options": [
+        "Caught: Invalid discount",
+        "Caught: AssertionError",
+        "-50",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "Because 1.5 violates the invariant '0 <= pct <= 1', an AssertionError is raised with the provided message.",
+      "difficulty": "easy",
+      "kind": "concept"
+    }
+  ]
+}

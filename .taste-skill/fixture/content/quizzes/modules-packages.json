@@ -1,0 +1,215 @@
+{
+  "lessonId": "modules-packages",
+  "questions": [
+    {
+      "id": "modules-packages-q1",
+      "q": "What does import math let you write?",
+      "options": [
+        "sqrt(9) only",
+        "math.sqrt(9)",
+        "random.sqrt(9)",
+        "pip.sqrt(9)"
+      ],
+      "answer": 1,
+      "explain": "After import math, names from that module are accessed with math. before them.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q2",
+      "q": "Why call random.seed(0) in a learning example?",
+      "options": [
+        "To make results repeatable",
+        "To install random",
+        "To make a package",
+        "To increase recursion"
+      ],
+      "answer": 0,
+      "explain": "A fixed seed produces the same sequence of random results for the example.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q3",
+      "q": "When does code inside if __name__ == \"__main__\": run?",
+      "options": [
+        "When the file runs directly",
+        "Only during import",
+        "Only in a package",
+        "Never"
+      ],
+      "answer": 0,
+      "explain": "Python sets __name__ to __main__ when it executes that file as the main script.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q4",
+      "q": "What does this print?<pre>import math\nprint(math.sqrt(81))</pre>",
+      "options": [
+        "9",
+        "81",
+        "An error",
+        "9.0"
+      ],
+      "answer": 3,
+      "explain": "math.sqrt returns a floating-point result, so the square root of 81 displays as 9.0.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "modules-packages-q5",
+      "q": "What does this print?<pre>import math\nprint(math.ceil(2.1))</pre>",
+      "options": [
+        "2",
+        "2.0",
+        "3",
+        "3.0"
+      ],
+      "answer": 2,
+      "explain": "ceil returns the smallest whole number that is not less than its argument.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "modules-packages-q6",
+      "q": "What does this print?<pre>from math import ceil as round_up\nprint(round_up(4.2))</pre>",
+      "options": [
+        "4",
+        "4.0",
+        "5",
+        "5.0"
+      ],
+      "answer": 2,
+      "explain": "The alias round_up refers to math.ceil, which rounds 4.2 upward to 5.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "modules-packages-q7",
+      "q": "Which line is the bug after writing import math?",
+      "options": [
+        "print(math.floor(6.9))",
+        "print(floor(6.9))",
+        "print(math.ceil(6.1))",
+        "print(math.sqrt(9))"
+      ],
+      "answer": 1,
+      "explain": "import math keeps names inside the module, so floor must be called as math.floor unless it was imported directly.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "modules-packages-q8",
+      "q": "Which statement imports ceil from math and renames it round_up?",
+      "options": [
+        "import ceil as round_up from math",
+        "from math import ceil as round_up",
+        "from ceil import math as round_up",
+        "import math.ceil as round_up"
+      ],
+      "answer": 1,
+      "explain": "from module import name as alias is the valid form for importing one name with an alias.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "modules-packages-q9",
+      "q": "What does this print?<pre>import random\nrandom.seed(0)\nprint(random.randint(1, 10))\nprint(random.choice(['red', 'blue', 'green']))</pre>",
+      "options": [
+        "7\nblue",
+        "7\nred",
+        "6\nblue",
+        "10\ngreen"
+      ],
+      "answer": 0,
+      "explain": "With seed 0, these calls produce the same repeatable results: 7 and blue.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "modules-packages-q10",
+      "q": "What is a package?",
+      "options": [
+        "A built-in function for random numbers",
+        "A name returned by math.sqrt",
+        "A special kind of list",
+        "A way to organize related modules in a directory"
+      ],
+      "answer": 3,
+      "explain": "A package organizes related Python modules together, usually in a directory.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q11",
+      "q": "What does dir(math) return when called on the imported math module?",
+      "options": [
+        "A dictionary containing all math variable memory addresses",
+        "An alphabetized list of strings representing all attributes and functions in math",
+        "The file path where the math module is saved on disk",
+        "The docstring documentation text of math"
+      ],
+      "answer": 1,
+      "explain": "dir(module) returns a sorted list of string names for all symbols and attributes defined on the module object.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q12",
+      "q": "What is the primary role of sys.modules in Python's import system?",
+      "options": [
+        "It stores the names of modules installed via pip",
+        "It is a runtime cache dictionary of all loaded module objects to prevent re-importing",
+        "It automatically deletes unused modules from memory",
+        "It verifies the cryptographic signatures of standard library files"
+      ],
+      "answer": 1,
+      "explain": "sys.modules is Python's in-memory cache dictionary mapping module names to loaded module objects, ensuring modules execute only once.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q13",
+      "q": "What does vars(module) return when passed a module object?",
+      "options": [
+        "The module's __dict__ attribute containing its namespace mapping",
+        "A tuple of local function argument names",
+        "A list of installed package versions",
+        "An empty list"
+      ],
+      "answer": 0,
+      "explain": "Calling vars(module) returns module.__dict__, which is the dictionary holding all attributes and bindings of that module.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q14",
+      "q": "What is the purpose of defining __all__ in a module?",
+      "options": [
+        "To enable all optimization flags during bytecode compilation",
+        "To declare which symbol names are exported when 'from module import *' is used",
+        "To prevent other modules from importing functions",
+        "To specify all required dependencies for pip install"
+      ],
+      "answer": 1,
+      "explain": "__all__ is a sequence of strings defining the explicit public export list when a consumer performs a wildcard import.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q15",
+      "q": "What happens if Module A and Module B import each other directly at the top level (circular import)?",
+      "options": [
+        "Python automatically executes both modules in parallel threads",
+        "An ImportError or AttributeError may be raised due to accessing an uninitialized module attribute",
+        "Python crashes with a segmentation fault",
+        "Python silently creates dummy None values for all functions"
+      ],
+      "answer": 1,
+      "explain": "Circular imports cause Python to return a partially initialized module where top-level symbols may not yet have been defined, raising an ImportError or AttributeError.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

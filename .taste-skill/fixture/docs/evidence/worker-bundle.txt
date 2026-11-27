@@ -1,0 +1,2 @@
+$ node script/verify-worker-bundle.mjs
+Worker bundle verified (1662 files; no native addon, S3 client, or R2 credential path).

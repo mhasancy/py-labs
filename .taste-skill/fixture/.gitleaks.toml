@@ -1,0 +1,32 @@
+title = "PyLabs release and source secret scanning"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "pylabs-runtime-credential-fallback"
+description = "Runtime credentials must have no literal fallback"
+regex = '''process\.env\.(?:ADMIN_PASSWORD|GOOGLE_CLIENT_SECRET|SESSION_SECRET|SMS_API_KEY|RECOVERY_PEPPER|RATE_LIMIT_SECRET|CRON_SECRET|HEALTH_CHECK_TOKEN)\s*(?:\?\?|\|\|)\s*["']([^"'\r\n]+)["']'''
+secretGroup = 1
+
+[[allowlists]]
+description = "Generated duplicate codebook, SBOM and verified third-party runtime code are scanned through source/manifests instead"
+paths = [
+  '''^docs/COMPLETE_UPDATED_FILES\.md$''',
+  '''^docs/evidence/.*sbom.*\.json$''',
+  '''^runner/public/pyodide/''',
+  '''^public/codemirror/''',
+  '''^node_modules/''',
+  '''^\.next/''',
+  '''^\.open-next/''',
+  '''^\.wrangler/''',
+  '''^artifacts/''',
+  '''^coverage/''',
+  '''^test-results/'''
+]
+
+[[allowlists]]
+description = "Only explicit synthetic fixture values, restricted to test/fixture files"
+condition = "AND"
+paths = ['''^(tests/|script/e2e-server\.mjs$)''']
+regexTarget = "secret"
+regexes = ['''^(?:Synthetic-Only-9!Example|Admin-8!Qx-Secure|synthetic-only-value|synthetic-value)$''']

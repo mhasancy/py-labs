@@ -1,0 +1,637 @@
+{
+  "lesson_id": "sets-dicts",
+  "module_id": "dictionaries-sets",
+  "title": "Set Algebra & Venn Operations",
+  "enriched_content": {
+    "learning_objectives": [
+      "Contrast hash-based collections (sets, dictionaries) with sequence collections (lists, tuples) in terms of indexing, order, and O(1) lookup performance.",
+      "Construct and manipulate Python sets, applying automatic deduplication and set algebra operators (|, &, -, ^).",
+      "Build and query dictionaries using key-value associations, distinguishing between direct bracket indexing and safe .get() fallback retrieval.",
+      "Analyze the Hashable protocol, identifying why mutable objects (lists, dicts, sets) cannot serve as dictionary keys or set members.",
+      "Avoid critical initialization bugs, specifically recognizing that {} creates an empty dict while set() creates an empty set.",
+      "Implement high-performance data processing patterns: membership testing, deduplication pipelines, and multi-set relational filtering."
+    ],
+    "why_this_matters": "In software engineering, performance frequently hinges on choosing the right data structure. If you search for an item in an unsorted list of 1,000,000 elements, Python must scan every item in O(N) linear time. In contrast, querying a set or dictionary takes instantaneous O(1) constant time, regardless of whether the collection holds 10 or 10,000,000 items. Sets and dictionaries form the operational backbone of caching layers (Redis-style key-value stores), database index lookups, permission access-control lists (RBAC), and web deduplication engines. Understanding how hash tables work under the hood is essential for writing performant, scalable Python systems.",
+    "time_estimate_minutes": 15,
+    "concept_explanation": "### 1.1 The Core Hash-Based Collections: Sets & Dictionaries\nPython provides two fundamental hash-table backed data structures: **Sets** (`set`) and **Dictionaries** (`dict`). While sequence types like lists and tuples rely on continuous integer indexing (`0, 1, 2, ...`), sets and dictionaries use **hash lookups** to access, insert, and delete elements in **amortized $O(1)$ constant time**.\n\n- **A Set (`set`)** is an unordered collection of **unique, hashable elements**. It models mathematical sets, automatically discarding duplicate items and supporting fast set algebra (unions, intersections, differences).\n- **A Dictionary (`dict`)** is an associative mapping of **unique keys to arbitrary values** (`key: value`). Since Python 3.7 (CPython 3.6+), dictionaries maintain their **insertion order** by default while retaining $O(1)$ lookup complexity.\n\n---\n\n### 1.2 Under the Hood: The Hash Table & The Hashable Protocol\nBoth sets and dictionaries rely on a CPython hash table architecture.\nWhen you evaluate `key in d` or `s.add(item)`:\n1. **Hash Calculation:** CPython calls `hash(key)`, converting the object into an integer hash code via its `__hash__()` method.\n2. **Bucket Mapping:** The hash code is masked to an index in a compact array of buckets.\n3. **Collision Resolution:** If two distinct keys produce the same bucket index (a collision), CPython resolves it using **open addressing with a perturb shift algorithm**:\n   `i = (5 * i + 1 + perturb) & mask; perturb >>= 5;`\n4. **Equality Check:** Once a candidate slot is located, CPython verifies exact equality using `key == candidate` (`__eq__()`).\n\n#### The Golden Rule of Hashability\nFor an object to be stored in a set or used as a dictionary key, it must be **hashable**:\n- It must have a hash value that never changes during its lifetime (implements `__hash__()`).\n- It can be compared to other objects for equality (implements `__eq__()`).\n- If two objects compare equal (`a == b`), their hash values must also be identical (`hash(a) == hash(b)`).\n\n**Immutable built-ins are hashable:** `int`, `float`, `str`, `bytes`, `tuple`, `frozenset`.\n**Mutable containers are NOT hashable:** `list`, `dict`, `set` (modifying their contents would change their identity and corrupt the hash table).\n\n```\nVisual Architecture: Hash Table Lookup Mechanics\n\nKey: \"admin\" ---> hash(\"admin\") = 8392104928103948123\n                        |\n                 [ Mask to Table Size ]\n                        |\n                        v\n                 Bucket Index: #4\n                        |\n                 +--------------+\n      Index #4   | Key: \"admin\" | ---> Points to Value: {\"role\": \"root\"}\n                 +--------------+\n                 (Direct O(1) Memory Lookup! No linear search!)\n```\n\n---\n\n### 1.3 The Empty Collection Syntax Trap\nOne of Python's most notorious historical syntax quirks is the meaning of curly braces `{}`:\n- **`empty = {}` creates an empty `dict`, NOT an empty `set`!** (Because dictionaries were added to Python long before sets were introduced in Python 2.3).\n- **To create an empty set, you MUST call the constructor:** `empty = set()`.\n\n```python\nd = {}         # type(d) is dict!\ns = set()      # type(s) is set!\n```\n\n---\n\n### 1.4 Mathematical Set Algebra\nSets support mathematical comparisons both through symbolic operators and named methods:\n\n| Operation | Operator | Method | Semantics |\n| :--- | :--- | :--- | :--- |\n| **Union** | `a \\| b` | `a.union(b)` | Elements present in either `a` or `b` or both. |\n| **Intersection** | `a & b` | `a.intersection(b)` | Elements present in BOTH `a` and `b`. |\n| **Difference** | `a - b` | `a.difference(b)` | Elements present in `a` but NOT in `b`. |\n| **Symmetric Diff** | `a ^ b` | `a.symmetric_difference(b)` | Elements in `a` or `b`, but NOT both. |\n| **Subset** | `a <= b` | `a.issubset(b)` | Returns `True` if all elements of `a` are in `b`. |\n| **Superset** | `a >= b` | `a.issuperset(b)` | Returns `True` if `a` contains all elements of `b`. |\n\n*Crucial distinction:* Operators (`|`, `&`, `-`) require both operands to be sets. Named methods (`.union()`, etc.) accept *any* iterable (lists, tuples, generators) as the argument!\n\n---\n\n### 1.5 Dictionary Access: `d[key]` vs. `d.get(key, fallback)`\nWhen reading from a dictionary:\n- **`d[key]` (Direct Bracket Access):** Retrieves the value if `key` exists. If `key` is absent, it immediately raises a **`KeyError`**, halting execution.\n- **`d.get(key, default=None)` (Safe Getter):** Retrieves the value if `key` exists. If absent, it gracefully returns `None` (or a supplied fallback value) without throwing an error.\n- **Rule:** Use direct brackets `d[key]` when a missing key represents a critical bug or corrupt data; use `d.get(key, fallback)` when dealing with optional configuration, unvalidated user input, or default parameter cascades.",
+    "syntax_reference": "```python\n# 1. Instantiating sets and dictionaries\nempty_dict = {}                          # Empty dict (NOT a set!)\nempty_set = set()                        # Empty set (MUST use constructor)\npopulated_set = {1, 2, 3, 4}             # Set literal\npopulated_dict = {\"id\": 101, \"name\": \"Alice\"} # Dict literal\n\n# 2. Set deduplication\nnumbers = [1, 2, 2, 3, 3, 3, 4]\nunique_numbers = set(numbers)            # {1, 2, 3, 4}\n\n# 3. Adding and removing from sets\ncolors = {\"red\", \"green\"}\ncolors.add(\"blue\")                       # Adds 'blue'\ncolors.discard(\"yellow\")                 # Safe: does nothing if 'yellow' is absent\n# colors.remove(\"yellow\")                # CRASH: raises KeyError if absent!\npopped_color = colors.pop()              # Removes and returns an arbitrary element\n\n# 4. Set mathematical operators\ndev_skills = {\"python\", \"sql\", \"docker\"}\nops_skills = {\"docker\", \"kubernetes\", \"terraform\"}\n\nshared = dev_skills & ops_skills         # Intersection: {'docker'}\nall_skills = dev_skills | ops_skills     # Union: {'python', 'sql', 'docker', 'kubernetes', 'terraform'}\ndev_only = dev_skills - ops_skills       # Difference: {'python', 'sql'}\nexclusive = dev_skills ^ ops_skills      # Symmetric diff: {'python', 'sql', 'kubernetes', 'terraform'}\n\n# 5. Accessing and mutating dictionaries\nuser = {\"username\": \"cameron\", \"role\": \"admin\"}\nrole = user[\"role\"]                      # 'admin' (raises KeyError if absent)\nemail = user.get(\"email\", \"no-email@pylabs.org\") # Safe fallback\n\nuser[\"status\"] = \"active\"                # Inserts new key-value pair\nuser[\"role\"] = \"superadmin\"              # Updates existing key\ndel user[\"status\"]                       # Deletes key 'status'\n\n# 6. Iterating over dictionaries\nfor key in user:                         # Iterates over keys\n    pass\nfor key, value in user.items():          # Iterates over (key, value) pairs\n    pass\nfor value in user.values():              # Iterates over values\n    pass\n\n# 7. Immutable set: frozenset (hashable, can be dict key or set member!)\nimmutable_set = frozenset([1, 2, 3])\nmatrix_cache = {immutable_set: \"Computed Result\"} # Valid dictionary key!\n```",
+    "worked_examples": [
+      {
+        "title": "🟢 Level 1 (Foundation): Role-Based Access Control (RBAC) Permission Verifier",
+        "difficulty": "Beginner",
+        "problem": "Implement an API gateway security gatekeeper. Each incoming request requires a specific set of security scopes (e.g. {'read', 'write'}). The verifier must inspect the authenticated user's permission set, determine whether all required scopes are met, and report any missing or excess permissions.",
+        "solution": "def verify_rbac_access(user_perms: set[str], required_perms: set[str]) -> dict:\n    \"\"\"\n    Verifies user permissions using O(1) set algebra operations.\n    \"\"\"\n    # 1. Check if user possesses all required permissions\n    is_authorized = required_perms.issubset(user_perms)\n    \n    # 2. Compute missing permissions using set difference\n    missing = required_perms - user_perms\n    \n    # 3. Compute granted permissions using set intersection\n    granted = user_perms & required_perms\n    \n    # 4. Compute excess permissions using set difference\n    excess = user_perms - required_perms\n    \n    return {\n        \"authorized\": is_authorized,\n        \"missing\": sorted(missing),\n        \"granted\": sorted(granted),\n        \"excess\": sorted(excess)\n    }\n\n# Test scenarios:\nadmin_tokens = {\"read\", \"write\", \"delete\", \"audit\"}\neditor_tokens = {\"read\", \"write\"}\nviewer_tokens = {\"read\"}\n\nendpoint_requirement = {\"read\", \"write\", \"delete\"}\n\nprint(\"=\" * 60)\nprint(f\"{'RBAC GATEWAY ACCESS EVALUATOR':^60}\")\nprint(\"=\" * 60)\n\nfor role_name, token_set in [(\"Admin\", admin_tokens), (\"Editor\", editor_tokens), (\"Viewer\", viewer_tokens)]:\n    result = verify_rbac_access(token_set, endpoint_requirement)\n    status = \"AUTHORIZED\" if result[\"authorized\"] else \"FORBIDDEN\"\n    print(f\"Role: {role_name:<8} -> Status: {status}\")\n    if not result[\"authorized\"]:\n        print(f\"   Missing Scopes: {result['missing']}\")\n    else:\n        print(f\"   Excess Scopes:  {result['excess']}\")\n    print(\"-\" * 60)\n",
+        "output": "============================================================\n               RBAC GATEWAY ACCESS EVALUATOR                \n============================================================\nRole: Admin    -> Status: AUTHORIZED\n   Excess Scopes:  ['audit']\n------------------------------------------------------------\nRole: Editor   -> Status: FORBIDDEN\n   Missing Scopes: ['delete']\n------------------------------------------------------------\nRole: Viewer   -> Status: FORBIDDEN\n   Missing Scopes: ['delete', 'write']\n------------------------------------------------------------\n",
+        "explanation": "This beginner example demonstrates the power of set theory in security architectures. Checking `required_perms.issubset(user_perms)` determines authorization instantaneously. The set difference operator `required_perms - user_perms` precisely isolates missing scopes without messy loops or nested conditionals."
+      },
+      {
+        "title": "🟡 Level 2 (Building Up): User Profile Sanitizer & Tag Deduplication Pipeline",
+        "difficulty": "Intermediate",
+        "problem": "Create an ingestion sanitizer for an API that receives raw user profile payloads. Raw payloads contain irregular whitespace, inconsistent casing, duplicate interest tags, and missing optional metadata. The pipeline must clean string values, provide default fallbacks for missing keys using dict.get(), and deduplicate tags using a set.",
+        "solution": "def sanitize_user_profile(raw_payload: dict) -> dict:\n    \"\"\"\n    Sanitizes raw user dictionaries with safe key retrieval and tag deduplication.\n    \"\"\"\n    # 1. Safe extraction with get() fallbacks\n    user_id = raw_payload.get(\"user_id\", \"anonymous\")\n    \n    raw_name = raw_payload.get(\"display_name\", \"Guest User\")\n    clean_name = raw_name.strip().title() if isinstance(raw_name, str) else \"Guest User\"\n    \n    tier = raw_payload.get(\"tier\", \"free\").strip().lower()\n    \n    # 2. Extract and deduplicate interest tags using a set\n    raw_tags = raw_payload.get(\"tags\", [])\n    # Case-normalize and strip tags, then deduplicate in a set\n    clean_tag_set = {t.strip().lower() for t in raw_tags if isinstance(t, str) and t.strip()}\n    \n    # 3. Construct clean record\n    return {\n        \"user_id\": user_id,\n        \"display_name\": clean_name,\n        \"tier\": tier,\n        \"tags\": sorted(clean_tag_set),  # Store sorted for deterministic output\n        \"verified\": raw_payload.get(\"verified\", False)\n    }\n\nincoming_json = {\n    \"user_id\": \"usr_8831\",\n    \"display_name\": \"   dr. alexander v. cross   \",\n    \"tier\": \"ENTERPRISE\",\n    \"tags\": [\"Machine Learning\", \"ai\", \"CLOUD\", \"ai\", \"Machine Learning \", \"python\"]\n    # 'verified' key is intentionally omitted from payload\n}\n\nclean_record = sanitize_user_profile(incoming_json)\nprint(\"=\" * 60)\nprint(f\"{'INGESTED USER PROFILE NORMALIZATION':^60}\")\nprint(\"=\" * 60)\nfor k, v in clean_record.items():\n    print(f\"{k:<15}: {v}\")\nprint(\"=\" * 60)\n",
+        "output": "============================================================\n            INGESTED USER PROFILE NORMALIZATION             \n============================================================\nuser_id        : usr_8831\ndisplay_name   : Dr. Alexander V. Cross\ntier           : enterprise\ntags           : ['ai', 'cloud', 'machine learning', 'python']\nverified       : False\n============================================================\n",
+        "explanation": "This intermediate example models web backend data ingestion. Using `raw_payload.get('verified', False)` prevents `KeyError` crashes when optional fields are omitted. Tag normalization combines set comprehension `{t.strip().lower() for t in raw_tags}` to automatically discard duplicates like 'ai' and 'Machine Learning' in a single clean step."
+      },
+      {
+        "title": "🔴 Level 3 (Mastery): High-Throughput Web Crawler URL Deduplication Gateway",
+        "difficulty": "Advanced",
+        "problem": "Build an asynchronous web crawler URL frontier gateway. Given a batch of newly discovered URLs and a persistent cache of already visited URLs, the gateway must: 1) discard all previously visited URLs using set difference; 2) partition new URLs by host domain into a routing dictionary; 3) update the visited cache in-place with union assignment.",
+        "solution": "def process_crawler_batch(\n    incoming_urls: list[str],\n    visited_cache: set[str]\n) -> tuple[dict[str, list[str]], set[str]]:\n    \"\"\"\n    Filters unvisited URLs and partitions them by domain destination.\n    \"\"\"\n    # 1. Convert incoming URLs to set (deduplicates within the batch)\n    incoming_set = set(incoming_urls)\n    \n    # 2. Filter out already visited URLs using set difference: O(N)\n    new_urls = incoming_set - visited_cache\n    \n    # 3. Partition by domain into a routing dictionary\n    domain_routes = {}\n    for url in sorted(new_urls):\n        # Extract domain: 'https://docs.pylabs.org/page' -> 'docs.pylabs.org'\n        if \"://\" in url:\n            domain = url.split(\"://\")[1].split(\"/\")[0]\n        else:\n            domain = url.split(\"/\")[0]\n            \n        domain_routes.setdefault(domain, []).append(url)\n        \n    # 4. In-place update of visited cache using union assignment |=\n    visited_cache |= new_urls\n    \n    return domain_routes, visited_cache\n\n# Initial state: URLs visited in previous crawl cycles\npersistent_visited_cache = {\n    \"https://pylabs.org/\",\n    \"https://docs.pylabs.org/intro\",\n    \"https://blog.pylabs.org/v1-release\"\n}\n\n# Inbound crawler stream containing duplicates and already-visited links\nfresh_batch = [\n    \"https://pylabs.org/\",              # Visited\n    \"https://pylabs.org/pricing\",        # New\n    \"https://docs.pylabs.org/python\",    # New\n    \"https://docs.pylabs.org/intro\",     # Visited\n    \"https://api.pylabs.org/health\",     # New\n    \"https://pylabs.org/pricing\"         # Duplicate in current batch\n]\n\nprint(\"=\" * 65)\nprint(f\"{'CRAWLER URL DEDUPLICATION & ROUTING GATEWAY':^65}\")\nprint(\"=\" * 65)\nprint(f\"Initial Cache Size:  {len(persistent_visited_cache)} URLs\")\nprint(f\"Incoming Batch Size: {len(fresh_batch)} URLs\")\nprint(\"-\" * 65)\n\nroutes, updated_cache = process_crawler_batch(fresh_batch, persistent_visited_cache)\n\nprint(\"Dispatched Domain Queue Routes:\")\nfor domain, queue in routes.items():\n    print(f\"  [{domain}] ({len(queue)} items):\")\n    for u in queue:\n        print(f\"     -> {u}\")\n\nprint(\"-\" * 65)\nprint(f\"Updated Cache Size:  {len(updated_cache)} URLs\")\nprint(\"=\" * 65)\n",
+        "output": "=================================================================\n            CRAWLER URL DEDUPLICATION & ROUTING GATEWAY          \n=================================================================\nInitial Cache Size:  3 URLs\nIncoming Batch Size: 6 URLs\n-----------------------------------------------------------------\nDispatched Domain Queue Routes:\n  [api.pylabs.org] (1 items):\n     -> https://api.pylabs.org/health\n  [docs.pylabs.org] (1 items):\n     -> https://docs.pylabs.org/python\n  [pylabs.org] (1 items):\n     -> https://pylabs.org/pricing\n-----------------------------------------------------------------\nUpdated Cache Size:  6 URLs\n=================================================================\n",
+        "explanation": "This advanced example demonstrates high-scale data pipeline engineering. By converting the incoming batch to a set and computing `incoming_set - visited_cache`, millions of redundant HTTP requests are eliminated in linear time. The routing dictionary organizes crawler workers per domain to respect rate-limiting policies, while `visited_cache |= new_urls` atomically records progress."
+      }
+    ],
+    "common_pitfalls": [
+      {
+        "name": "🟢 Beginner Pitfall: The Empty Set Initialization Trap",
+        "buggy_code": "s = {}  # BUG: Intended empty set, but created empty dict!\ns.add(42)  # AttributeError: 'dict' object has no attribute 'add'",
+        "error_behavior": "AttributeError: 'dict' object has no attribute 'add'",
+        "why_it_happens": "In Python, {} is the literal syntax for an empty dictionary, not an empty set.",
+        "how_to_fix": "s = set()  # Always use set() for an empty set\ns.add(42)"
+      },
+      {
+        "name": "🟢 Beginner Pitfall: Using Unhashable Mutable Types as Dict Keys or Set Items",
+        "buggy_code": "cache = {}\ncache[[1, 2, 3]] = \"result\"  # BUG: list cannot be a dict key!",
+        "error_behavior": "TypeError: unhashable type: 'list'",
+        "why_it_happens": "Lists are mutable and do not implement __hash__(). Modifying a list in place would corrupt the hash table bucket address.",
+        "how_to_fix": "# Convert mutable lists to immutable tuples:\ncache[(1, 2, 3)] = \"result\""
+      },
+      {
+        "name": "🟡 Intermediate Pitfall: Direct Bracket Indexing on Missing Keys",
+        "buggy_code": "user = {\"name\": \"Alice\"}\nemail = user[\"email\"]  # BUG: Raises KeyError when 'email' is absent!",
+        "error_behavior": "KeyError: 'email'",
+        "why_it_happens": "Bracket syntax d[k] raises a KeyError if k does not exist in the dictionary.",
+        "how_to_fix": "email = user.get(\"email\", \"default@pylabs.org\")  # Use .get() with fallback"
+      },
+      {
+        "name": "🟡 Intermediate Pitfall: Modifying a Set or Dict While Iterating Over It",
+        "buggy_code": "nums = {1, 2, 3, 4, 5}\nfor n in nums:\n    if n % 2 == 0:\n        nums.remove(n)  # BUG: Mutating set during iteration!",
+        "error_behavior": "RuntimeError: Set changed size during iteration",
+        "why_it_happens": "Mutating a hash table during iteration invalidates internal bucket traversal pointers.",
+        "how_to_fix": "# Iterate over a static copy or use set difference:\nnums -= {n for n in nums if n % 2 == 0}"
+      },
+      {
+        "name": "🔴 Advanced Pitfall: Confusing set.remove() with set.discard()",
+        "buggy_code": "active_users = {\"alice\", \"bob\"}\nactive_users.remove(\"carol\")  # BUG: Raises KeyError if 'carol' not in set!",
+        "error_behavior": "KeyError: 'carol'",
+        "why_it_happens": "remove() raises KeyError when the target is absent; discard() deletes it if present and does nothing otherwise.",
+        "how_to_fix": "active_users.discard(\"carol\")  # Safe deletion without KeyError"
+      },
+      {
+        "name": "🔴 Advanced Pitfall: Assuming Set Elements Preserve Insertion Order",
+        "buggy_code": "s = set()\ns.add(\"first\")\ns.add(\"second\")\ns.add(\"third\")\nfirst_elem = list(s)[0]  # BUG: May not be 'first'!",
+        "error_behavior": "Nondeterministic ordering across runs or platform restarts.",
+        "why_it_happens": "Sets are inherently unordered collections. CPython sets do not preserve insertion order.",
+        "how_to_fix": "# If order is required, use a list, dict, or dict.fromkeys():\nordered_unique = list(dict.fromkeys([\"first\", \"second\", \"third\"]))"
+      }
+    ],
+    "real_world_examples": [
+      {
+        "title": "🟢 Simple Script: Local Developer Automation Tool",
+        "industry": "Developer Productivity",
+        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+        "code": "admins = {\"alice\", \"bob\"}\nmoderators = {\"bob\", \"carol\"}\nboth = admins & moderators  # Intersection\nprint(\"Admins who are also moderators:\", both)",
+        "output": "",
+        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+      },
+      {
+        "title": "🟡 Scaled Service: Backend API Service Integration",
+        "industry": "Cloud Microservices",
+        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+        "output": "",
+        "explanation": "A modular service handler integrating validation and structured responses."
+      },
+      {
+        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+        "industry": "Distributed Systems",
+        "company_context": "Social networks like Twitter use set intersection to calculate mutual followers and friend suggestions in microseconds.",
+        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+        "output": "",
+        "explanation": "Social networks like Twitter use set intersection to calculate mutual followers and friend suggestions in microseconds."
+      }
+    ],
+    "exercises": [
+      {
+        "id": "sets-dicts-ex1",
+        "title": "Mutual Friends Finder",
+        "difficulty": "Easy",
+        "prompt": "Write a function `find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]` that takes two lists of friend usernames and returns a sorted list containing only the mutual friends shared by both users.",
+        "starter_code": "def find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]:\n    # TODO: Return sorted list of mutual friends\n    pass\n\n# Test:\n# find_mutual_friends([\"alice\", \"bob\", \"carol\"], [\"bob\", \"dave\", \"carol\"]) -> [\"bob\", \"carol\"]\n",
+        "solution": "def find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]:\n    return sorted(set(user_a) & set(user_b))\n",
+        "test_cases": [
+          {
+            "input": "find_mutual_friends(['alice', 'bob', 'carol'], ['bob', 'dave', 'carol'])",
+            "expected": "['bob', 'carol']"
+          },
+          {
+            "input": "find_mutual_friends(['alice'], ['bob'])",
+            "expected": "[]"
+          }
+        ],
+        "hints": [
+          "Convert both lists into sets using set().",
+          "Use the intersection operator & to find common items.",
+          "Wrap the result in sorted() to return a sorted list."
+        ]
+      },
+      {
+        "id": "sets-dicts-ex2",
+        "title": "Multi-Store Inventory Merger",
+        "difficulty": "Medium",
+        "prompt": "Write a function `merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]` that combines item stock counts from two store branches. If an item exists in both stores, its quantities must be summed. If an item exists in only one store, its quantity is preserved.",
+        "starter_code": "def merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]:\n    # TODO: Merge two inventories summing shared items\n    pass\n\n# Test:\n# merge_inventories({\"apples\": 5, \"oranges\": 10}, {\"apples\": 3, \"bananas\": 8})\n# -> {\"apples\": 8, \"oranges\": 10, \"bananas\": 8}\n",
+        "solution": "def merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]:\n    all_keys = set(store_a.keys()) | set(store_b.keys())\n    return {item: store_a.get(item, 0) + store_b.get(item, 0) for item in all_keys}\n",
+        "test_cases": [
+          {
+            "input": "merge_inventories({'apples': 5, 'oranges': 10}, {'apples': 3, 'bananas': 8})",
+            "expected": "{'apples': 8, 'oranges': 10, 'bananas': 8}"
+          }
+        ],
+        "hints": [
+          "Use set union on keys: set(store_a.keys()) | set(store_b.keys()).",
+          "Use .get(item, 0) to retrieve stock counts with a fallback of 0 for missing items.",
+          "Assemble the merged result with a dictionary comprehension."
+        ]
+      }
+    ],
+    "quiz_questions": [
+      {
+        "id": "sets-dicts-q1",
+        "q": "What does a set do with duplicate values?",
+        "options": [
+          "Keeps all of them",
+          "Keeps one copy",
+          "Sorts them",
+          "Raises an error"
+        ],
+        "answer": 1,
+        "explain": "A set stores unique values only.",
+        "difficulty": "easy",
+        "kind": "concept"
+      },
+      {
+        "id": "sets-dicts-q2",
+        "q": "Which operator finds values shared by two sets?",
+        "options": [
+          "|",
+          "&",
+          "-",
+          "="
+        ],
+        "answer": 1,
+        "explain": "The & operator is set intersection.",
+        "difficulty": "easy",
+        "kind": "concept"
+      },
+      {
+        "id": "sets-dicts-q3",
+        "q": "Which is safer when a dictionary key might be absent?",
+        "options": [
+          "data[key]",
+          "data.get(key)",
+          "data.del(key)",
+          "data.items(key)"
+        ],
+        "answer": 1,
+        "explain": "get() returns None or a supplied fallback when the key is absent.",
+        "difficulty": "medium",
+        "kind": "concept"
+      },
+      {
+        "id": "sets-dicts-q4",
+        "q": "What does this print?<pre>colors = {'red', 'red', 'blue'}\nprint(len(colors))</pre>",
+        "options": [
+          "2",
+          "1",
+          "3",
+          "An error"
+        ],
+        "answer": 0,
+        "explain": "The repeated value is kept only once, so the set has red and blue.",
+        "difficulty": "easy",
+        "kind": "predict-output"
+      },
+      {
+        "id": "sets-dicts-q5",
+        "q": "What does this print?<pre>a = {1, 2, 3}\nb = {3, 4}\nprint(sorted(a & b))</pre>",
+        "options": [
+          "[1, 2, 3, 4]",
+          "[1, 2]",
+          "[3]",
+          "[4]"
+        ],
+        "answer": 2,
+        "explain": "Intersection keeps values that are present in both sets.",
+        "difficulty": "easy",
+        "kind": "predict-output"
+      },
+      {
+        "id": "sets-dicts-q6",
+        "q": "What does this print?<pre>student = {'name': 'Ivy'}\nprint(student.get('level', 'beginner'))</pre>",
+        "options": [
+          "None",
+          "level",
+          "beginner",
+          "A KeyError"
+        ],
+        "answer": 2,
+        "explain": "get() returns the supplied fallback when the requested key is missing.",
+        "difficulty": "medium",
+        "kind": "predict-output"
+      },
+      {
+        "id": "sets-dicts-q7",
+        "q": "Which line is the bug if you want to add 'green' to a set named colors?",
+        "options": [
+          "colors.append('green')",
+          "colors.add('green')",
+          "colors |= {'green'}",
+          "colors.update(['green'])"
+        ],
+        "answer": 0,
+        "explain": "Sets have add(), not append(); append() is a list method.",
+        "difficulty": "medium",
+        "kind": "spot-the-bug"
+      },
+      {
+        "id": "sets-dicts-q8",
+        "q": "Which line removes the key 'city' and its value from a dictionary named profile?",
+        "options": [
+          "profile.remove('city')",
+          "profile.pop['city']",
+          "del profile['city']",
+          "profile.delete('city')"
+        ],
+        "answer": 2,
+        "explain": "del with a dictionary key removes that key and its stored value.",
+        "difficulty": "medium",
+        "kind": "syntax"
+      },
+      {
+        "id": "sets-dicts-q9",
+        "q": "What does this print?<pre>data = {'a': 1}\ndata['a'] = 2\ndata['b'] = 3\nprint(data['a'] + data['b'])</pre>",
+        "options": [
+          "3",
+          "4",
+          "An error",
+          "5"
+        ],
+        "answer": 3,
+        "explain": "Assigning to an existing key updates it, and assigning to a new key adds it; 2 + 3 is 5.",
+        "difficulty": "hard",
+        "kind": "predict-output"
+      },
+      {
+        "id": "sets-dicts-q10",
+        "q": "What does this print?<pre>a = {1, 2, 3}\nb = {2, 4}\nprint(sorted(a - b))</pre>",
+        "options": [
+          "[2]",
+          "[1, 3, 4]",
+          "[4]",
+          "[1, 3]"
+        ],
+        "answer": 3,
+        "explain": "Set difference keeps values that are in the first set but not in the second.",
+        "difficulty": "hard",
+        "kind": "predict-output"
+      },
+      {
+        "id": "sets-dicts-q11",
+        "q": "What data type does the expression x = {} create?",
+        "options": [
+          "dict",
+          "set",
+          "frozenset",
+          "SyntaxError"
+        ],
+        "answer": 0,
+        "explain": "Curly braces {} create an empty dictionary. To create an empty set, you must use set().",
+        "difficulty": "easy",
+        "kind": "concept"
+      },
+      {
+        "id": "sets-dicts-q12",
+        "q": "What happens when you execute: s = set(); s.add([1, 2, 3])?",
+        "options": [
+          "Raises TypeError: unhashable type: 'list'",
+          "Creates a set containing the list [1, 2, 3]",
+          "Adds 1, 2, and 3 as individual elements",
+          "Converts the list to a string"
+        ],
+        "answer": 0,
+        "explain": "Lists are mutable and do not implement __hash__(). Set elements must be hashable, so passing a list raises a TypeError.",
+        "difficulty": "medium",
+        "kind": "concept"
+      },
+      {
+        "id": "sets-dicts-q13",
+        "q": "What is the difference between s.remove(x) and s.discard(x)?",
+        "options": [
+          "s.remove(x) raises a KeyError if x is missing; s.discard(x) does nothing if x is missing",
+          "s.discard(x) raises a KeyError if x is missing; s.remove(x) does nothing",
+          "s.remove(x) is deprecated in Python 3",
+          "There is no difference"
+        ],
+        "answer": 0,
+        "explain": "s.remove(x) requires x to be in the set, raising KeyError otherwise. s.discard(x) removes x safely without raising an error.",
+        "difficulty": "medium",
+        "kind": "concept"
+      },
+      {
+        "id": "sets-dicts-q14",
+        "q": "What does {1, 2, 3} ^ {2, 3, 4} produce?",
+        "options": [
+          "{1, 4}",
+          "{2, 3}",
+          "{1, 2, 3, 4}",
+          "{}"
+        ],
+        "answer": 0,
+        "explain": "The caret (^) operator computes symmetric difference: elements in either set, but not in both. Elements 1 and 4 appear exclusively in one set.",
+        "difficulty": "medium",
+        "kind": "predict-output"
+      },
+      {
+        "id": "sets-dicts-q15",
+        "q": "Why can a tuple be used as a dictionary key while a list cannot?",
+        "options": [
+          "Tuples are immutable and therefore hashable, provided all their elements are also hashable",
+          "Tuples have smaller memory overhead than lists",
+          "CPython compiles tuples to C structs",
+          "Lists can only store integers"
+        ],
+        "answer": 0,
+        "explain": "Dictionary keys must implement __hash__(). Tuples are immutable and hashable (as long as all contained elements are also hashable).",
+        "difficulty": "hard",
+        "kind": "concept"
+      },
+      {
+        "id": "sets-dicts-q16",
+        "q": "What is the average time complexity of checking 'item in set' versus 'item in list' for N elements?",
+        "options": [
+          "Set is O(1); List is O(N)",
+          "Set is O(log N); List is O(1)",
+          "Both are O(N)",
+          "Set is O(N); List is O(1)"
+        ],
+        "answer": 0,
+        "explain": "Sets use hash tables offering O(1) average lookup time. Lists must be scanned sequentially, requiring O(N) linear time.",
+        "difficulty": "hard",
+        "kind": "concept"
+      },
+      {
+        "id": "sets-dicts-q17",
+        "q": "What does this print?<pre>d = {'a': 10, 'b': 20}\nprint(d.get('c', 0) + d.get('a', 0))</pre>",
+        "options": [
+          "10",
+          "30",
+          "0",
+          "KeyError"
+        ],
+        "answer": 0,
+        "explain": "d.get('c', 0) returns the fallback 0, and d.get('a', 0) returns 10. 0 + 10 = 10.",
+        "difficulty": "easy",
+        "kind": "predict-output"
+      }
+    ],
+    "key_takeaways": [
+      "Sets and dictionaries rely on hash tables, providing instantaneous O(1) average-time lookups, insertions, and deletions.",
+      "Sets store unique elements only; duplicate additions are discarded automatically.",
+      "Empty curly braces {} create an empty dictionary; use set() to create an empty set.",
+      "Set elements and dictionary keys must be hashable; mutable objects (lists, sets, dicts) are unhashable.",
+      "Use d.get(key, fallback) for safe value retrieval to avoid fatal KeyError exceptions.",
+      "Use s.discard(item) instead of s.remove(item) when you do not want missing items to raise an error.",
+      "Set algebra operators (|, &, -, ^) enable declarative, high-speed relational comparisons."
+    ],
+    "summary_next_steps": "You have mastered the foundations of Python sets and dictionaries: hash table mechanics, hashability, safe retrieval, and set algebra. In the next lesson, 'Dictionaries & Key-Value Stores', you will dive deeper into dictionary internals, key iteration patterns, default structures, and dictionary performance optimization.",
+    "cheat_sheet_reference": [
+      "s = set() — Create an empty set (NOT {}).",
+      "d = {} — Create an empty dictionary.",
+      "s.add(x) / s.discard(x) — Add or safely remove item from set.",
+      "a | b / a & b — Set union / intersection.",
+      "a - b / a ^ b — Set difference / symmetric difference.",
+      "d.get(k, default) — Safe dictionary lookup with fallback.",
+      "d.items() — Iterate over (key, value) pairs.",
+      "d.keys() / d.values() — Iterate over keys / values.",
+      "frozenset(iterable) — Immutable, hashable set suitable as dict key."
+    ],
+    "faq": [
+      {
+        "question": "Why does s = {} create a dictionary instead of a set?",
+        "answer": "Dictionaries were part of Python from its initial release in 1991, using {} as literal syntax. Sets were added much later in Python 2.3. To preserve backwards compatibility for existing code, {} remained dedicated to empty dictionaries, requiring set() for empty sets."
+      },
+      {
+        "question": "Why can't I use a list as a dictionary key or set item?",
+        "answer": "Hash tables require keys to be immutable so their hash code (and bucket location) never changes. Because lists are mutable, their contents can change at runtime, which would misplace the item in the hash table. Use an immutable tuple instead: (1, 2, 3)."
+      },
+      {
+        "question": "What happens if two different keys have the same hash code?",
+        "answer": "This is called a hash collision. Python handles collisions gracefully using open addressing with a perturb shift algorithm. It probes subsequent candidate slots in the table until it finds either the matching key or an empty slot, ensuring correctness even when hashes collide."
+      },
+      {
+        "question": "When should I use s.discard() instead of s.remove()?",
+        "answer": "Use s.discard(x) when you want idempotent removal (remove x if it exists, otherwise do nothing). Use s.remove(x) only when the absence of x indicates an exceptional error condition that should raise a KeyError."
+      }
+    ],
+    "related_reference_entries": [
+      "set-add",
+      "set-union",
+      "dict-get",
+      "dict-items"
+    ],
+    "title": "Set Algebra & Operations: Union, Intersection, Difference",
+    "prerequisites": [
+      "lists",
+      "tuples"
+    ],
+    "practice_tasks": []
+  },
+  "id": "sets-dicts",
+  "prerequisites": [
+    "lists",
+    "tuples"
+  ],
+  "readingTime": 15,
+  "module": "dictionaries-sets",
+  "time_estimate_minutes": 15,
+  "concept_explanation": "> 💡 **Prerequisites**: `lists`, `tuples`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Set Operations & Venn Diagrams?\nSet operations are like Venn diagrams: union combines circles, intersection finds overlapping regions, and difference reveals uniques.\n\nPython provides two fundamental hash-table backed data structures: **Sets** (`set`) and **Dictionaries** (`dict`). While seq\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nadmins = {\"alice\", \"bob\"}\nmoderators = {\"bob\", \"carol\"}\nboth = admins & moderators  # Intersection\nprint(\"Admins who are also moderators:\", both)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nuence types like lists and tuples rely on continuous integer indexing (`0, 1, 2, ...`), sets and dictionaries use **hash lookups** to access, insert, and delete elements in **amortized $O(1)$ constant time**.\n\n- **A Set (`set`)** is an unordered collection of **unique, hashable elements**. It models mathematical sets, automatically disc\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nadmins = {\"alice\", \"bob\"}\nmoderators = {\"bob\", \"carol\"}\nboth = admins & moderators  # Intersection\nprint(\"Admins who are also moderators:\", both)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\narding duplicate items and supporting fast set algebra (unions, intersections, differences).\n- **A Dictionary (`dict`)** is an associative mapping of **unique keys to arbitrary values** (`key: value`). Since Python 3.7 (CPython 3.6+), dictionaries maintain their **insertion order** by default while retaining $O(1)$ lookup complexity.\n\n---\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nadmins = {\"alice\", \"bob\"}\nmoderators = {\"bob\", \"carol\"}\nboth = admins & moderators  # Intersection\nprint(\"Admins who are also moderators:\", both)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### How It Wo\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nrks Under the Hood\nBoth sets and dictionaries rely on a CPython hash table architecture.\nWhen you evaluate `key in d` or `s.add(item)`:\n1. **Hash Calculation:** CPython calls `hash(key)`, converting the object into an integer hash code via its `__hash__()` method.\n2. **Bucket Mapping:** The hash code is masked to an index in a compact array of buckets.\n3. **Collision Resolution:** If two distinct keys produce the same bucket index (a collision), CPython resolves it using **open addressing with a perturb shift algorithm**:\n   `i = (5 * i + 1 + perturb) & mask; perturb >>= 5;`\n4. **Equality Check:** Once a candidate slot is located, CPython verifies exact equality using `key == candidate` (`__eq__()`)\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n.\n\n#### The Golden Rule of Hashability\nFor an object to be stored in a set or used as a dictionary key, it must be **hashable**:\n- It must have a hash value that never changes during its lifetime (implements `__hash__()`).\n- It can be compared to other objects for equality (implements `__eq__()`).\n- If two objects compare equal (`a == b`), their hash values must also be identical (`hash(a) == hash(b)`).\n\n**Immutable built-ins are hashable:** `int`, `float`, `str`, `bytes`, `tuple`, `frozenset`.\n**Mutable containers are NOT hashable:** `list`, `dict`, `set` (modifying their contents would change their identity and corrupt the hash table).\n\n```\nVisual Architecture: Hash Table Lookup Mechanics\n\nKey: \"admin\" ---> hash(\"admin\") = 8392104928103948123\n                        |\n                 [ Mask to Table Size ]\n                        |\n                        v\n                 Bucket Index: #4\n                        |\n                 +--------------+\n      Index #4   | Key: \"admin\" | ---> Points to Value: {\"role\": \"root\"}\n                 +--------------+\n                 (Direct O(1) Memory Lookup! No linear search!)\n```\n\n---\n\n#### Practical Applications & When to Use It\nOne of Python's most notorious historical syntax quirks is the meaning of curly braces `{}`:\n- **`empty = {}` creates an empty `dict`, NOT an empty `set`!** (Because dictionaries were added to Python long before sets were introduced in Python 2.3).\n- **To create an empty set, you MUST call the constructor:** `empty = set()`.\n\n```python\nd = {}         # type(d) is dict!\ns = set()      # type(s) is set!\n```\n\n---\n\n#### Architecture & Execution Flow\n```\nWhen reading from a dictionary:\n- **`d[key]` (Direct Bracket Access):** Retrieves the value if `key` exists. If `key` is absent, it immediately raises a **`KeyError`**, halting execution.\n- **`d.get(key, default=None)` (Safe Getter):** Retrieves the value if `key` exists. If absent, it gracefully returns `None` (or a supplied fallback value) without throwing an error.\n- **Rule:** Use direct brackets `d[key]` when a missing key represents a critical bug or corrupt data; use `d.get(key, fallback)` when dealing with optional configuration, unvalidated user input, or default parameter cascades.\n```\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Edge Cases, Gotchas & When NOT to Use It\nSets support mathematical comparisons both through symbolic operators and named methods:\n\n| Operation | Operator | Method | Semantics |\n| :--- | :--- | :--- | :--- |\n| **Union** | `a \\| b` | `a.union(b)` | Elements present in either `a` or `b` or both. |\n| **Intersection** | `a & b` | `a.intersection(b)` | Elements present in BOTH `a` and `b`. |\n| **Difference** | `a - b` | `a.difference(b)` | Elements present in `a` but NOT in `b`. |\n| **Symmetric Diff** | `a ^ b` | `a.symmetric_difference(b)` | Elements in `a` or `b`, but NOT both. |\n| **Subset** | `a <= b` | `a.issubset(b)` | Returns `True` if all elements of `a` are in `b`. |\n| **Superset** | `a >= b` | `a.issuperset(b)` | Returns `True` if `a` contains all elements of `b`. |\n\n*Crucial distinction:* Operators (`|`, `&`, `-`) require both operands to be sets. Named methods (`.union()`, etc.) accept *any* iterable (lists, tuples, generators) as the argument!\n\n---\n\n#### Enterprise Scale Context\nSocial networks like Twitter use set intersection to calculate mutual followers and friend suggestions in microseconds.\n\n#### Enterprise Scale Context\nSocial networks like Twitter use set intersection to calculate mutual followers and friend suggestions in microseconds.\n\n#### Enterprise Scale Context\nSocial networks like Twitter use set intersection to calculate mutual followers and friend suggestions in microseconds.",
+  "syntax_reference": "```python\n# 1. Instantiating sets and dictionaries\nempty_dict = {}                          # Empty dict (NOT a set!)\nempty_set = set()                        # Empty set (MUST use constructor)\npopulated_set = {1, 2, 3, 4}             # Set literal\npopulated_dict = {\"id\": 101, \"name\": \"Alice\"} # Dict literal\n\n# 2. Set deduplication\nnumbers = [1, 2, 2, 3, 3, 3, 4]\nunique_numbers = set(numbers)            # {1, 2, 3, 4}\n\n# 3. Adding and removing from sets\ncolors = {\"red\", \"green\"}\ncolors.add(\"blue\")                       # Adds 'blue'\ncolors.discard(\"yellow\")                 # Safe: does nothing if 'yellow' is absent\n# colors.remove(\"yellow\")                # CRASH: raises KeyError if absent!\npopped_color = colors.pop()              # Removes and returns an arbitrary element\n\n# 4. Set mathematical operators\ndev_skills = {\"python\", \"sql\", \"docker\"}\nops_skills = {\"docker\", \"kubernetes\", \"terraform\"}\n\nshared = dev_skills & ops_skills         # Intersection: {'docker'}\nall_skills = dev_skills | ops_skills     # Union: {'python', 'sql', 'docker', 'kubernetes', 'terraform'}\ndev_only = dev_skills - ops_skills       # Difference: {'python', 'sql'}\nexclusive = dev_skills ^ ops_skills      # Symmetric diff: {'python', 'sql', 'kubernetes', 'terraform'}\n\n# 5. Accessing and mutating dictionaries\nuser = {\"username\": \"cameron\", \"role\": \"admin\"}\nrole = user[\"role\"]                      # 'admin' (raises KeyError if absent)\nemail = user.get(\"email\", \"no-email@pylabs.org\") # Safe fallback\n\nuser[\"status\"] = \"active\"                # Inserts new key-value pair\nuser[\"role\"] = \"superadmin\"              # Updates existing key\ndel user[\"status\"]                       # Deletes key 'status'\n\n# 6. Iterating over dictionaries\nfor key in user:                         # Iterates over keys\n    pass\nfor key, value in user.items():          # Iterates over (key, value) pairs\n    pass\nfor value in user.values():              # Iterates over values\n    pass\n\n# 7. Immutable set: frozenset (hashable, can be dict key or set member!)\nimmutable_set = frozenset([1, 2, 3])\nmatrix_cache = {immutable_set: \"Computed Result\"} # Valid dictionary key!\n```",
+  "worked_examples": [
+    {
+      "title": "🟢 Level 1 (Foundation): Role-Based Access Control (RBAC) Permission Verifier",
+      "difficulty": "Beginner",
+      "problem": "Implement an API gateway security gatekeeper. Each incoming request requires a specific set of security scopes (e.g. {'read', 'write'}). The verifier must inspect the authenticated user's permission set, determine whether all required scopes are met, and report any missing or excess permissions.",
+      "solution": "def verify_rbac_access(user_perms: set[str], required_perms: set[str]) -> dict:\n    \"\"\"\n    Verifies user permissions using O(1) set algebra operations.\n    \"\"\"\n    # 1. Check if user possesses all required permissions\n    is_authorized = required_perms.issubset(user_perms)\n    \n    # 2. Compute missing permissions using set difference\n    missing = required_perms - user_perms\n    \n    # 3. Compute granted permissions using set intersection\n    granted = user_perms & required_perms\n    \n    # 4. Compute excess permissions using set difference\n    excess = user_perms - required_perms\n    \n    return {\n        \"authorized\": is_authorized,\n        \"missing\": sorted(missing),\n        \"granted\": sorted(granted),\n        \"excess\": sorted(excess)\n    }\n\n# Test scenarios:\nadmin_tokens = {\"read\", \"write\", \"delete\", \"audit\"}\neditor_tokens = {\"read\", \"write\"}\nviewer_tokens = {\"read\"}\n\nendpoint_requirement = {\"read\", \"write\", \"delete\"}\n\nprint(\"=\" * 60)\nprint(f\"{'RBAC GATEWAY ACCESS EVALUATOR':^60}\")\nprint(\"=\" * 60)\n\nfor role_name, token_set in [(\"Admin\", admin_tokens), (\"Editor\", editor_tokens), (\"Viewer\", viewer_tokens)]:\n    result = verify_rbac_access(token_set, endpoint_requirement)\n    status = \"AUTHORIZED\" if result[\"authorized\"] else \"FORBIDDEN\"\n    print(f\"Role: {role_name:<8} -> Status: {status}\")\n    if not result[\"authorized\"]:\n        print(f\"   Missing Scopes: {result['missing']}\")\n    else:\n        print(f\"   Excess Scopes:  {result['excess']}\")\n    print(\"-\" * 60)\n",
+      "output": "============================================================\n               RBAC GATEWAY ACCESS EVALUATOR                \n============================================================\nRole: Admin    -> Status: AUTHORIZED\n   Excess Scopes:  ['audit']\n------------------------------------------------------------\nRole: Editor   -> Status: FORBIDDEN\n   Missing Scopes: ['delete']\n------------------------------------------------------------\nRole: Viewer   -> Status: FORBIDDEN\n   Missing Scopes: ['delete', 'write']\n------------------------------------------------------------\n",
+      "explanation": "This beginner example demonstrates the power of set theory in security architectures. Checking `required_perms.issubset(user_perms)` determines authorization instantaneously. The set difference operator `required_perms - user_perms` precisely isolates missing scopes without messy loops or nested conditionals."
+    },
+    {
+      "title": "🟡 Level 2 (Building Up): User Profile Sanitizer & Tag Deduplication Pipeline",
+      "difficulty": "Intermediate",
+      "problem": "Create an ingestion sanitizer for an API that receives raw user profile payloads. Raw payloads contain irregular whitespace, inconsistent casing, duplicate interest tags, and missing optional metadata. The pipeline must clean string values, provide default fallbacks for missing keys using dict.get(), and deduplicate tags using a set.",
+      "solution": "def sanitize_user_profile(raw_payload: dict) -> dict:\n    \"\"\"\n    Sanitizes raw user dictionaries with safe key retrieval and tag deduplication.\n    \"\"\"\n    # 1. Safe extraction with get() fallbacks\n    user_id = raw_payload.get(\"user_id\", \"anonymous\")\n    \n    raw_name = raw_payload.get(\"display_name\", \"Guest User\")\n    clean_name = raw_name.strip().title() if isinstance(raw_name, str) else \"Guest User\"\n    \n    tier = raw_payload.get(\"tier\", \"free\").strip().lower()\n    \n    # 2. Extract and deduplicate interest tags using a set\n    raw_tags = raw_payload.get(\"tags\", [])\n    # Case-normalize and strip tags, then deduplicate in a set\n    clean_tag_set = {t.strip().lower() for t in raw_tags if isinstance(t, str) and t.strip()}\n    \n    # 3. Construct clean record\n    return {\n        \"user_id\": user_id,\n        \"display_name\": clean_name,\n        \"tier\": tier,\n        \"tags\": sorted(clean_tag_set),  # Store sorted for deterministic output\n        \"verified\": raw_payload.get(\"verified\", False)\n    }\n\nincoming_json = {\n    \"user_id\": \"usr_8831\",\n    \"display_name\": \"   dr. alexander v. cross   \",\n    \"tier\": \"ENTERPRISE\",\n    \"tags\": [\"Machine Learning\", \"ai\", \"CLOUD\", \"ai\", \"Machine Learning \", \"python\"]\n    # 'verified' key is intentionally omitted from payload\n}\n\nclean_record = sanitize_user_profile(incoming_json)\nprint(\"=\" * 60)\nprint(f\"{'INGESTED USER PROFILE NORMALIZATION':^60}\")\nprint(\"=\" * 60)\nfor k, v in clean_record.items():\n    print(f\"{k:<15}: {v}\")\nprint(\"=\" * 60)\n",
+      "output": "============================================================\n            INGESTED USER PROFILE NORMALIZATION             \n============================================================\nuser_id        : usr_8831\ndisplay_name   : Dr. Alexander V. Cross\ntier           : enterprise\ntags           : ['ai', 'cloud', 'machine learning', 'python']\nverified       : False\n============================================================\n",
+      "explanation": "This intermediate example models web backend data ingestion. Using `raw_payload.get('verified', False)` prevents `KeyError` crashes when optional fields are omitted. Tag normalization combines set comprehension `{t.strip().lower() for t in raw_tags}` to automatically discard duplicates like 'ai' and 'Machine Learning' in a single clean step."
+    },
+    {
+      "title": "🔴 Level 3 (Mastery): High-Throughput Web Crawler URL Deduplication Gateway",
+      "difficulty": "Advanced",
+      "problem": "Build an asynchronous web crawler URL frontier gateway. Given a batch of newly discovered URLs and a persistent cache of already visited URLs, the gateway must: 1) discard all previously visited URLs using set difference; 2) partition new URLs by host domain into a routing dictionary; 3) update the visited cache in-place with union assignment.",
+      "solution": "def process_crawler_batch(\n    incoming_urls: list[str],\n    visited_cache: set[str]\n) -> tuple[dict[str, list[str]], set[str]]:\n    \"\"\"\n    Filters unvisited URLs and partitions them by domain destination.\n    \"\"\"\n    # 1. Convert incoming URLs to set (deduplicates within the batch)\n    incoming_set = set(incoming_urls)\n    \n    # 2. Filter out already visited URLs using set difference: O(N)\n    new_urls = incoming_set - visited_cache\n    \n    # 3. Partition by domain into a routing dictionary\n    domain_routes = {}\n    for url in sorted(new_urls):\n        # Extract domain: 'https://docs.pylabs.org/page' -> 'docs.pylabs.org'\n        if \"://\" in url:\n            domain = url.split(\"://\")[1].split(\"/\")[0]\n        else:\n            domain = url.split(\"/\")[0]\n            \n        domain_routes.setdefault(domain, []).append(url)\n        \n    # 4. In-place update of visited cache using union assignment |=\n    visited_cache |= new_urls\n    \n    return domain_routes, visited_cache\n\n# Initial state: URLs visited in previous crawl cycles\npersistent_visited_cache = {\n    \"https://pylabs.org/\",\n    \"https://docs.pylabs.org/intro\",\n    \"https://blog.pylabs.org/v1-release\"\n}\n\n# Inbound crawler stream containing duplicates and already-visited links\nfresh_batch = [\n    \"https://pylabs.org/\",              # Visited\n    \"https://pylabs.org/pricing\",        # New\n    \"https://docs.pylabs.org/python\",    # New\n    \"https://docs.pylabs.org/intro\",     # Visited\n    \"https://api.pylabs.org/health\",     # New\n    \"https://pylabs.org/pricing\"         # Duplicate in current batch\n]\n\nprint(\"=\" * 65)\nprint(f\"{'CRAWLER URL DEDUPLICATION & ROUTING GATEWAY':^65}\")\nprint(\"=\" * 65)\nprint(f\"Initial Cache Size:  {len(persistent_visited_cache)} URLs\")\nprint(f\"Incoming Batch Size: {len(fresh_batch)} URLs\")\nprint(\"-\" * 65)\n\nroutes, updated_cache = process_crawler_batch(fresh_batch, persistent_visited_cache)\n\nprint(\"Dispatched Domain Queue Routes:\")\nfor domain, queue in routes.items():\n    print(f\"  [{domain}] ({len(queue)} items):\")\n    for u in queue:\n        print(f\"     -> {u}\")\n\nprint(\"-\" * 65)\nprint(f\"Updated Cache Size:  {len(updated_cache)} URLs\")\nprint(\"=\" * 65)\n",
+      "output": "=================================================================\n            CRAWLER URL DEDUPLICATION & ROUTING GATEWAY          \n=================================================================\nInitial Cache Size:  3 URLs\nIncoming Batch Size: 6 URLs\n-----------------------------------------------------------------\nDispatched Domain Queue Routes:\n  [api.pylabs.org] (1 items):\n     -> https://api.pylabs.org/health\n  [docs.pylabs.org] (1 items):\n     -> https://docs.pylabs.org/python\n  [pylabs.org] (1 items):\n     -> https://pylabs.org/pricing\n-----------------------------------------------------------------\nUpdated Cache Size:  6 URLs\n=================================================================\n",
+      "explanation": "This advanced example demonstrates high-scale data pipeline engineering. By converting the incoming batch to a set and computing `incoming_set - visited_cache`, millions of redundant HTTP requests are eliminated in linear time. The routing dictionary organizes crawler workers per domain to respect rate-limiting policies, while `visited_cache |= new_urls` atomically records progress."
+    }
+  ],
+  "common_pitfalls": [
+    {
+      "name": "🟢 Beginner Pitfall: The Empty Set Initialization Trap",
+      "buggy_code": "s = {}  # BUG: Intended empty set, but created empty dict!\ns.add(42)  # AttributeError: 'dict' object has no attribute 'add'",
+      "error_behavior": "AttributeError: 'dict' object has no attribute 'add'",
+      "why_it_happens": "In Python, {} is the literal syntax for an empty dictionary, not an empty set.",
+      "how_to_fix": "s = set()  # Always use set() for an empty set\ns.add(42)"
+    },
+    {
+      "name": "🟢 Beginner Pitfall: Using Unhashable Mutable Types as Dict Keys or Set Items",
+      "buggy_code": "cache = {}\ncache[[1, 2, 3]] = \"result\"  # BUG: list cannot be a dict key!",
+      "error_behavior": "TypeError: unhashable type: 'list'",
+      "why_it_happens": "Lists are mutable and do not implement __hash__(). Modifying a list in place would corrupt the hash table bucket address.",
+      "how_to_fix": "# Convert mutable lists to immutable tuples:\ncache[(1, 2, 3)] = \"result\""
+    },
+    {
+      "name": "🟡 Intermediate Pitfall: Direct Bracket Indexing on Missing Keys",
+      "buggy_code": "user = {\"name\": \"Alice\"}\nemail = user[\"email\"]  # BUG: Raises KeyError when 'email' is absent!",
+      "error_behavior": "KeyError: 'email'",
+      "why_it_happens": "Bracket syntax d[k] raises a KeyError if k does not exist in the dictionary.",
+      "how_to_fix": "email = user.get(\"email\", \"default@pylabs.org\")  # Use .get() with fallback"
+    },
+    {
+      "name": "🟡 Intermediate Pitfall: Modifying a Set or Dict While Iterating Over It",
+      "buggy_code": "nums = {1, 2, 3, 4, 5}\nfor n in nums:\n    if n % 2 == 0:\n        nums.remove(n)  # BUG: Mutating set during iteration!",
+      "error_behavior": "RuntimeError: Set changed size during iteration",
+      "why_it_happens": "Mutating a hash table during iteration invalidates internal bucket traversal pointers.",
+      "how_to_fix": "# Iterate over a static copy or use set difference:\nnums -= {n for n in nums if n % 2 == 0}"
+    },
+    {
+      "name": "🔴 Advanced Pitfall: Confusing set.remove() with set.discard()",
+      "buggy_code": "active_users = {\"alice\", \"bob\"}\nactive_users.remove(\"carol\")  # BUG: Raises KeyError if 'carol' not in set!",
+      "error_behavior": "KeyError: 'carol'",
+      "why_it_happens": "remove() raises KeyError when the target is absent; discard() deletes it if present and does nothing otherwise.",
+      "how_to_fix": "active_users.discard(\"carol\")  # Safe deletion without KeyError"
+    },
+    {
+      "name": "🔴 Advanced Pitfall: Assuming Set Elements Preserve Insertion Order",
+      "buggy_code": "s = set()\ns.add(\"first\")\ns.add(\"second\")\ns.add(\"third\")\nfirst_elem = list(s)[0]  # BUG: May not be 'first'!",
+      "error_behavior": "Nondeterministic ordering across runs or platform restarts.",
+      "why_it_happens": "Sets are inherently unordered collections. CPython sets do not preserve insertion order.",
+      "how_to_fix": "# If order is required, use a list, dict, or dict.fromkeys():\nordered_unique = list(dict.fromkeys([\"first\", \"second\", \"third\"]))"
+    }
+  ],
+  "real_world_examples": [
+    {
+      "title": "🟢 Simple Script: Local Developer Automation Tool",
+      "industry": "Developer Productivity",
+      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+      "code": "admins = {\"alice\", \"bob\"}\nmoderators = {\"bob\", \"carol\"}\nboth = admins & moderators  # Intersection\nprint(\"Admins who are also moderators:\", both)",
+      "output": "",
+      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+    },
+    {
+      "title": "🟡 Scaled Service: Backend API Service Integration",
+      "industry": "Cloud Microservices",
+      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+      "output": "",
+      "explanation": "A modular service handler integrating validation and structured responses."
+    },
+    {
+      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+      "industry": "Distributed Systems",
+      "company_context": "Social networks like Twitter use set intersection to calculate mutual followers and friend suggestions in microseconds.",
+      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+      "output": "",
+      "explanation": "Social networks like Twitter use set intersection to calculate mutual followers and friend suggestions in microseconds."
+    }
+  ],
+  "key_takeaways": [
+    "Sets and dictionaries rely on hash tables, providing instantaneous O(1) average-time lookups, insertions, and deletions.",
+    "Sets store unique elements only; duplicate additions are discarded automatically.",
+    "Empty curly braces {} create an empty dictionary; use set() to create an empty set.",
+    "Set elements and dictionary keys must be hashable; mutable objects (lists, sets, dicts) are unhashable.",
+    "Use d.get(key, fallback) for safe value retrieval to avoid fatal KeyError exceptions.",
+    "Use s.discard(item) instead of s.remove(item) when you do not want missing items to raise an error.",
+    "Set algebra operators (|, &, -, ^) enable declarative, high-speed relational comparisons."
+  ],
+  "keyTakeaways": [
+    "Sets and dictionaries rely on hash tables, providing instantaneous O(1) average-time lookups, insertions, and deletions.",
+    "Sets store unique elements only; duplicate additions are discarded automatically.",
+    "Empty curly braces {} create an empty dictionary; use set() to create an empty set.",
+    "Set elements and dictionary keys must be hashable; mutable objects (lists, sets, dicts) are unhashable.",
+    "Use d.get(key, fallback) for safe value retrieval to avoid fatal KeyError exceptions.",
+    "Use s.discard(item) instead of s.remove(item) when you do not want missing items to raise an error.",
+    "Set algebra operators (|, &, -, ^) enable declarative, high-speed relational comparisons."
+  ],
+  "faq": [
+    {
+      "question": "Why does s = {} create a dictionary instead of a set?",
+      "answer": "Dictionaries were part of Python from its initial release in 1991, using {} as literal syntax. Sets were added much later in Python 2.3. To preserve backwards compatibility for existing code, {} remained dedicated to empty dictionaries, requiring set() for empty sets."
+    },
+    {
+      "question": "Why can't I use a list as a dictionary key or set item?",
+      "answer": "Hash tables require keys to be immutable so their hash code (and bucket location) never changes. Because lists are mutable, their contents can change at runtime, which would misplace the item in the hash table. Use an immutable tuple instead: (1, 2, 3)."
+    },
+    {
+      "question": "What happens if two different keys have the same hash code?",
+      "answer": "This is called a hash collision. Python handles collisions gracefully using open addressing with a perturb shift algorithm. It probes subsequent candidate slots in the table until it finds either the matching key or an empty slot, ensuring correctness even when hashes collide."
+    },
+    {
+      "question": "When should I use s.discard() instead of s.remove()?",
+      "answer": "Use s.discard(x) when you want idempotent removal (remove x if it exists, otherwise do nothing). Use s.remove(x) only when the absence of x indicates an exceptional error condition that should raise a KeyError."
+    }
+  ],
+  "exercises": [
+    {
+      "id": "sets-dicts-ex1",
+      "title": "Mutual Friends Finder",
+      "difficulty": "Easy",
+      "prompt": "Write a function `find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]` that takes two lists of friend usernames and returns a sorted list containing only the mutual friends shared by both users.",
+      "starter_code": "def find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]:\n    # TODO: Return sorted list of mutual friends\n    pass\n\n# Test:\n# find_mutual_friends([\"alice\", \"bob\", \"carol\"], [\"bob\", \"dave\", \"carol\"]) -> [\"bob\", \"carol\"]\n",
+      "solution": "def find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]:\n    return sorted(set(user_a) & set(user_b))\n",
+      "test_cases": [
+        {
+          "input": "find_mutual_friends(['alice', 'bob', 'carol'], ['bob', 'dave', 'carol'])",
+          "expected": "['bob', 'carol']"
+        },
+        {
+          "input": "find_mutual_friends(['alice'], ['bob'])",
+          "expected": "[]"
+        }
+      ],
+      "hints": [
+        "Convert both lists into sets using set().",
+        "Use the intersection operator & to find common items.",
+        "Wrap the result in sorted() to return a sorted list."
+      ]
+    },
+    {
+      "id": "sets-dicts-ex2",
+      "title": "Multi-Store Inventory Merger",
+      "difficulty": "Medium",
+      "prompt": "Write a function `merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]` that combines item stock counts from two store branches. If an item exists in both stores, its quantities must be summed. If an item exists in only one store, its quantity is preserved.",
+      "starter_code": "def merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]:\n    # TODO: Merge two inventories summing shared items\n    pass\n\n# Test:\n# merge_inventories({\"apples\": 5, \"oranges\": 10}, {\"apples\": 3, \"bananas\": 8})\n# -> {\"apples\": 8, \"oranges\": 10, \"bananas\": 8}\n",
+      "solution": "def merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]:\n    all_keys = set(store_a.keys()) | set(store_b.keys())\n    return {item: store_a.get(item, 0) + store_b.get(item, 0) for item in all_keys}\n",
+      "test_cases": [
+        {
+          "input": "merge_inventories({'apples': 5, 'oranges': 10}, {'apples': 3, 'bananas': 8})",
+          "expected": "{'apples': 8, 'oranges': 10, 'bananas': 8}"
+        }
+      ],
+      "hints": [
+        "Use set union on keys: set(store_a.keys()) | set(store_b.keys()).",
+        "Use .get(item, 0) to retrieve stock counts with a fallback of 0 for missing items.",
+        "Assemble the merged result with a dictionary comprehension."
+      ]
+    }
+  ],
+  "practice_tasks": []
+}

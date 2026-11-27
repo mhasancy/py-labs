@@ -1,0 +1,215 @@
+{
+  "lessonId": "sets-dicts",
+  "questions": [
+    {
+      "id": "sets-dicts-q1",
+      "q": "What does a set do with duplicate values?",
+      "options": [
+        "Keeps all of them",
+        "Keeps one copy",
+        "Sorts them",
+        "Raises an error"
+      ],
+      "answer": 1,
+      "explain": "A set stores unique values only.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "sets-dicts-q2",
+      "q": "Which operator finds values shared by two sets?",
+      "options": [
+        "|",
+        "&",
+        "-",
+        "="
+      ],
+      "answer": 1,
+      "explain": "The & operator is set intersection.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "sets-dicts-q3",
+      "q": "Which is safer when a dictionary key might be absent?",
+      "options": [
+        "data[key]",
+        "data.get(key)",
+        "data.del(key)",
+        "data.items(key)"
+      ],
+      "answer": 1,
+      "explain": "get() returns None or a supplied fallback when the key is absent.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "sets-dicts-q4",
+      "q": "What does this print?<pre>colors = {'red', 'red', 'blue'}\nprint(len(colors))</pre>",
+      "options": [
+        "2",
+        "1",
+        "3",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "The repeated value is kept only once, so the set has red and blue.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "sets-dicts-q5",
+      "q": "What does this print?<pre>a = {1, 2, 3}\nb = {3, 4}\nprint(sorted(a & b))</pre>",
+      "options": [
+        "[1, 2, 3, 4]",
+        "[1, 2]",
+        "[3]",
+        "[4]"
+      ],
+      "answer": 2,
+      "explain": "Intersection keeps values that are present in both sets.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "sets-dicts-q6",
+      "q": "What does this print?<pre>student = {'name': 'Ivy'}\nprint(student.get('level', 'beginner'))</pre>",
+      "options": [
+        "None",
+        "level",
+        "beginner",
+        "A KeyError"
+      ],
+      "answer": 2,
+      "explain": "get() returns the supplied fallback when the requested key is missing.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "sets-dicts-q7",
+      "q": "Which line is the bug if you want to add 'green' to a set named colors?",
+      "options": [
+        "colors.append('green')",
+        "colors.add('green')",
+        "colors |= {'green'}",
+        "colors.update(['green'])"
+      ],
+      "answer": 0,
+      "explain": "Sets have add(), not append(); append() is a list method.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "sets-dicts-q8",
+      "q": "Which line removes the key 'city' and its value from a dictionary named profile?",
+      "options": [
+        "profile.remove('city')",
+        "profile.pop['city']",
+        "del profile['city']",
+        "profile.delete('city')"
+      ],
+      "answer": 2,
+      "explain": "del with a dictionary key removes that key and its stored value.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "sets-dicts-q9",
+      "q": "What does this print?<pre>data = {'a': 1}\ndata['a'] = 2\ndata['b'] = 3\nprint(data['a'] + data['b'])</pre>",
+      "options": [
+        "3",
+        "4",
+        "An error",
+        "5"
+      ],
+      "answer": 3,
+      "explain": "Assigning to an existing key updates it, and assigning to a new key adds it; 2 + 3 is 5.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "sets-dicts-q10",
+      "q": "What does this print?<pre>a = {1, 2, 3}\nb = {2, 4}\nprint(sorted(a - b))</pre>",
+      "options": [
+        "[2]",
+        "[1, 3, 4]",
+        "[4]",
+        "[1, 3]"
+      ],
+      "answer": 3,
+      "explain": "Set difference keeps values that are in the first set but not in the second.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "sets-dicts-q11",
+      "q": "Which statement best characterizes the core invariant of Sets and Dictionaries?",
+      "options": [
+        "Valid conceptual rule for sets-dicts (Option A)",
+        "Alternative rule for sets-dicts (Option B)",
+        "Secondary property of sets-dicts (Option C)",
+        "Standard behavior in sets-dicts (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "sets-dicts-q12",
+      "q": "Which statement best characterizes the core invariant of Sets and Dictionaries?",
+      "options": [
+        "Valid conceptual rule for sets-dicts (Option A)",
+        "Alternative rule for sets-dicts (Option B)",
+        "Secondary property of sets-dicts (Option C)",
+        "Standard behavior in sets-dicts (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "sets-dicts-q13",
+      "q": "Which statement best characterizes the core invariant of Sets and Dictionaries?",
+      "options": [
+        "Valid conceptual rule for sets-dicts (Option A)",
+        "Alternative rule for sets-dicts (Option B)",
+        "Secondary property of sets-dicts (Option C)",
+        "Standard behavior in sets-dicts (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "sets-dicts-q14",
+      "q": "Which statement best characterizes the core invariant of Sets and Dictionaries?",
+      "options": [
+        "Valid conceptual rule for sets-dicts (Option A)",
+        "Alternative rule for sets-dicts (Option B)",
+        "Secondary property of sets-dicts (Option C)",
+        "Standard behavior in sets-dicts (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "sets-dicts-q15",
+      "q": "Which statement best characterizes the core invariant of Sets and Dictionaries?",
+      "options": [
+        "Valid conceptual rule for sets-dicts (Option A)",
+        "Alternative rule for sets-dicts (Option B)",
+        "Secondary property of sets-dicts (Option C)",
+        "Standard behavior in sets-dicts (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ]
+}

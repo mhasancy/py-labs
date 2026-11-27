@@ -1,0 +1,215 @@
+{
+  "lessonId": "project-expense-tracker",
+  "questions": [
+    {
+      "q": "In a personal expense tracker, what data structure is best for categorizing totals (e.g. food, rent)?",
+      "options": [
+        "A dictionary mapping category name to total spent",
+        "A set",
+        "A boolean",
+        "A float"
+      ],
+      "answer": 0,
+      "explain": "A dictionary ({'food': 120, 'rent': 800}) provides direct category-to-amount lookups.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-expense-tracker-q1"
+    },
+    {
+      "q": "What does this print?<pre>expenses = [15.5, 20.0, 4.5]\nprint(sum(expenses))</pre>",
+      "options": [
+        "40.0",
+        "39.0",
+        "40",
+        "15.520.04.5"
+      ],
+      "answer": 0,
+      "explain": "15.5 + 20.0 + 4.5 = 40.0.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-expense-tracker-q2"
+    },
+    {
+      "q": "What does this print?<pre>totals = {\"food\": 50}\ntotals[\"food\"] += 25\nprint(totals[\"food\"])</pre>",
+      "options": [
+        "50",
+        "25",
+        "75",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "50 + 25 = 75.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-expense-tracker-q3"
+    },
+    {
+      "q": "How can you find the category with the highest expenditure in dictionary totals?",
+      "options": [
+        "max(totals, key=totals.get)",
+        "totals.highest()",
+        "max(totals.values())",
+        "sorted(totals)[0]"
+      ],
+      "answer": 0,
+      "explain": "max(totals, key=totals.get) returns the key that maps to the largest value.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-expense-tracker-q4"
+    },
+    {
+      "q": "What does this print?<pre>data = [(\"food\", 10), (\"tech\", 50), (\"food\", 20)]\ncat = {}\nfor c, amt in data:\n    cat[c] = cat.get(c, 0) + amt\nprint(cat[\"food\"])</pre>",
+      "options": [
+        "10",
+        "20",
+        "30",
+        "50"
+      ],
+      "answer": 2,
+      "explain": "Category 'food' accumulates 10 + 20 = 30.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-expense-tracker-q5"
+    },
+    {
+      "q": "What does this print?<pre>totals = {\"rent\": 1000, \"food\": 300}\ntop = max(totals, key=totals.get)\nprint(top)</pre>",
+      "options": [
+        "1000",
+        "rent",
+        "300",
+        "food"
+      ],
+      "answer": 1,
+      "explain": "key=totals.get selects 'rent' because 1000 is the highest amount.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-expense-tracker-q6"
+    },
+    {
+      "q": "Which line contains a bug when validating an expense amount entered as a string?",
+      "options": [
+        "try: amt = float(s)\nexcept ValueError: amt = 0.0",
+        "amt = float(s) if s.replace('.', '', 1).isdigit() else 0.0",
+        "amt = int(s)",
+        "amt = float(s) if s else 0.0"
+      ],
+      "answer": 2,
+      "explain": "amt = int(s) crashes on decimal strings like '15.50' (ValueError).",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "project-expense-tracker-q7"
+    },
+    {
+      "q": "What does this print?<pre>spent = 250\nbudget = 500\nrem = budget - spent\nprint(f\"Remaining: {rem}\")</pre>",
+      "options": [
+        "Remaining: 250",
+        "Remaining: 500",
+        "Remaining: 0",
+        "250"
+      ],
+      "answer": 0,
+      "explain": "500 - 250 = 250.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-expense-tracker-q8"
+    },
+    {
+      "q": "Which method formats currency values with 2 decimal places in an f-string?",
+      "options": [
+        "f\"{amount:.2f}\"",
+        "f\"{amount:2d}\"",
+        "f\"{amount:.2c}\"",
+        "f\"{amount.format(2)}\""
+      ],
+      "answer": 0,
+      "explain": ":.2f formats a float with exactly 2 decimal places.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "project-expense-tracker-q9"
+    },
+    {
+      "q": "What does this print?<pre>costs = [12.0, 8.0, 30.0]\nprint(f\"Total: {sum(costs):.2f}\")</pre>",
+      "options": [
+        "Total: 50.00",
+        "Total: 50",
+        "Total: 50.0",
+        "50.00"
+      ],
+      "answer": 0,
+      "explain": "12 + 8 + 30 = 50.0, formatted with .2f gives 'Total: 50.00'.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "project-expense-tracker-q10"
+    },
+    {
+      "id": "project-expense-tracker-q11",
+      "q": "Why is `collections.defaultdict(float)` or `dict.get(cat, 0.0)` advantageous when aggregating category expenditure?",
+      "options": [
+        "It eliminates explicit KeyError checks when a new, previously unseen spending category is logged for the first time",
+        "It saves memory by compressing floats into 16-bit integers",
+        "It automatically syncs category balances with Stripe",
+        "It forces category names to be sorted"
+      ],
+      "answer": 0,
+      "explain": "defaultdict and dict.get provide zero-initialized fallback values automatically, avoiding verbose 'if cat in totals' boilerplate.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-expense-tracker-q12",
+      "q": "What happens when serializing an ExpenseTracker's transaction records to JSON using `json.dump()` if records contain `datetime.date` objects?",
+      "options": [
+        "json.dump raises a TypeError: Object of type date is not JSON serializable, requiring a custom default serializer (e.g. str(d) or d.isoformat())",
+        "JSON automatically converts dates into UNIX timestamps",
+        "It silently skips the date field",
+        "It writes the date as binary bytes"
+      ],
+      "answer": 0,
+      "explain": "Python's standard json serializer only supports basic primitives (dict, list, str, int, float, bool, None); custom types like date require default=str or isoformat conversion.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-expense-tracker-q13",
+      "q": "What does this print?<pre>spent = {'Food': 120.0, 'Rent': 900.0, 'Transport': 80.0}\nbudget = 1000.0\ntotal = sum(spent.values())\nprint(f'Remaining: ${budget - total:.2f}')</pre>",
+      "options": [
+        "Remaining: $-100.00",
+        "Remaining: $100.00",
+        "Remaining: $0.00",
+        "Error"
+      ],
+      "answer": 0,
+      "explain": "Total spent is 120 + 900 + 80 = 1100.0. Budget minus total is 1000 - 1100 = -100.00 (an over-budget deficit).",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-expense-tracker-q14",
+      "q": "How can you sort category totals in descending order of expenditure while formatting as a text report?",
+      "options": [
+        "sorted(totals.items(), key=lambda x: x[1], reverse=True)",
+        "totals.sort_by_value()",
+        "sorted(totals.values())",
+        "totals.items().reverse()"
+      ],
+      "answer": 0,
+      "explain": "Sorting items() with key=lambda x: x[1] and reverse=True orders (category, amount) tuples from highest spend to lowest.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-expense-tracker-q15",
+      "q": "What is the bug in this category aggregation function?<pre>def aggregate(expenses):\n    totals = {}\n    for item in expenses:\n        totals[item['category']] = item['amount'] # BUG!\n    return totals</pre>",
+      "options": [
+        "It overwrites the previous category total on each entry instead of accumulating (needs += item['amount'])",
+        "item['amount'] is not indexable",
+        "totals must be initialized with all possible categories",
+        "Dictionaries cannot use string keys"
+      ],
+      "answer": 0,
+      "explain": "Assigning totals[item['category']] = item['amount'] overwrites previous expenses in that category rather than adding to the running sum.",
+      "difficulty": "easy",
+      "kind": "concept"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+$ redocly lint openapi.yaml
+validating openapi.yaml...
+openapi.yaml: validated in 30ms
+
+Woohoo! Your API description is valid. 🎉
+

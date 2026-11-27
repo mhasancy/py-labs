@@ -1,0 +1,320 @@
+consistency  V:\projects\py-labs\docs\design\mockups\d1-home.html
+
+1440x900  10 screens  5 FAIL  17 WARN
+  FAIL card-layout     section#lab
+       one layout (.card--open .card--row) in 3 sections: section#lab, section#quizzes, section#progress; a card layout at most twice  [1440-09-card-layout.jpg]
+       fix: a card layout at most twice on a page: build the other sections another way
+  FAIL copy-headings   h2#statement-h  "Read it, run it, change it"
+       "Read it, run it, change it" names no product, part, place or section (6 headings like it; at most one brand line per page) (and 5 more like it: "Fix a broken loop", "Predict, then run", "Seven kinds of task", "Pass the final, get the ", ...)  [1440-07-copy-headings.jpg]
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  FAIL text-contrast   div.wrap > dl.mock-facts > div:nth-of-type(3) > dd  "The three errors people make most, and h"
+       body text in #9aa39a on #0f1f10 reads 6.6:1 (needs 7:1)  [1440-08-text-contrast.jpg]
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  FAIL focus-visible   div.wrap > div.hero-text.grid > div.hero__art.span-6:nth-of-type(2) > button.ui-pause.loop-pause  "Pause animation"
+       Tab stop 11, button "Pause animation": its focus change is faint: 1.58:1 against the ground, 3:1 needed  [1440-15-focus-visible.jpg]
+       fix: keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus
+  WARN cta             section#lab  "Lab tasks for every lesson. Six to eight"
+       a section over 1.5 screens long with no link or button in it  [1440-10-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN text-contrast   div.ui.ui-panel > div.ui-code__tabs > span.ui-code__tab > i.ui-code__lang  "PY"
+       1 line of text in drawn mocks read under 4.5:1 (1 colour pair), the worst "PY" in #9aa39a on #374037 at 4.14:1  [1440-11-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN section-gaps    section#progress / footer#contact
+       285px between these sections, +49% against the median 191px of gaps at a change of ground  [1440-12-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN links           div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(2) > a  "Contact"
+       "Contact" goes to #contact, the block it already sits in  [1440-13-links.jpg]
+       fix: point every link at a real section, page or file
+  WARN links           header.nav > div.wrap.nav__bar > div.nav__actions > a.nav__link  "Sign in"
+       "Sign in" goes to d1-lab.html, which does not exist here  [1440-01-links.jpg]
+       fix: point every link at a real section, page or file
+  WARN nav-labels      header.nav > div.wrap.nav__bar > a.nav__logo  "PyLabs"
+       "PyLabs" opens a section headed "Python courses that run in your browser"  [1440-02-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__item:nth-of-type(1) > div.nav__menu > div.wrap.grid > a.menu-card.span-4:nth-of-type(1)  "print()if / elsefordef Python Foundation"
+       "print()if / elsefordef Python Foundation" opens a section headed "Three courses, taken in order. Each opens when you"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__item:nth-of-type(1) > div.nav__menu > div.wrap.grid > a.menu-card.span-4:nth-of-type(2)  "pathlibjsonclasstry Practical Python 16 "
+       "pathlibjsonclasstry Practical Python 16 " opens a section headed "Three courses, taken in order. Each opens when you"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__item:nth-of-type(1) > div.nav__menu > div.wrap.grid > a.menu-card.span-4:nth-of-type(3)  "yield@decoratorwithmatch Python in Depth"
+       "yield@decoratorwithmatch Python in Depth" opens a section headed "Three courses, taken in order. Each opens when you"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(4) > a.nav__link  "Progress"
+       "Progress" opens a section headed "XP that counts, in seasons. Quizzes and exams earn"  [1440-03-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__item:nth-of-type(1) > div.nav__menu > div.wrap.grid > a.menu-card.span-4:nth-of-type(1)  "print()if / elsefordef Python "
+       3 entries of one menu go to the same place (#courses): "print()if / elsefordef Python ", "pathlibjsonclasstry Practical ", "yield@decoratorwithmatch Pytho"
+       fix: give each menu entry its own target (its section, its tab, its page), or show fewer entries
+  WARN label-centre    header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Start lesson one"
+       its label sits 18px off-centre (25px of room at the left, 43px at the right)  [1440-04-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN nav-current     header.nav
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1440-06-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See the courses"
+       the button "See the courses" (#1f2e1f) stands only 1.19:1 off the ground around it: it reads as part of the ground, or as switched off  [1440-05-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN share-meta      head
+       the head lacks og:image: a shared link shows no picture or title of its own
+       fix: copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)
+  WARN action-repeat   header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2)  "start lesson one"
+       "start lesson one" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1440-14-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+  WARN container-edges div.mock-marquee.mo-mq > div.mo-mq__rail > ul.mo-mq__track:nth-of-type(1) > li:nth-of-type(1)  "f-strings"
+       1 text block starts on a left line at x 70, -10px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (it is in a scroll scene: told as a WARN) (SR-6)  [1440-rhythm-02-container-edges.jpg]
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL row-lines       section#quizzes > div.wrap > div.mock-marquee.mo-mq > div.mo-mq__rail  "f-stringslistsdictionariessetsfunctionsr"
+       a clipped carousel: 1 item cut at rest (SR-7)  [1440-rhythm-01-row-lines.jpg]
+       fix: show every item inside the container, or stack them: no sideways scroller, no half-cut carousel
+
+1024x768  10 screens  8 FAIL  7 WARN
+  FAIL overlap-text    section#quizzes > div.wrap > div.mock-marquee.mo-mq > button.loop-pause.mo-mq__pause
+       lies over the text "pathlib" (ul.mo-mq__track:nth-of-type(1) > li:nth-of-type(8))  [1024-12-overlap-text.jpg]
+       fix: move the box off the text (or the text off the box)
+  FAIL cut-text        pre.ui-code__pre > code > span.ui-code__ln:nth-of-type(1) > span.c  "# add up the even numbers only"
+       cut 115px at the right by the overflow of div.ly-piece.ly-piece--main > div.lab-win__main > div.ui-code > pre.ui-code__pre (and 2 more like it: "for n in numbers:", "total += n")  [1024-01-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  FAIL cut-text        div.ui-code > pre.ui-code__pre > code > span.ui-code__ln:nth-of-type(2)  "numbers = (3, 8, 5, 12, 7, 10)"
+       cut 6px at the right by the overflow of div.hero__art.span-6 > div.ly-piece.ly-piece--main > div.lab-win__main > div.ui-code  [1024-02-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  FAIL cut-text        div.ui-code > pre.ui-code__pre > code > span.ui-code__ln:nth-of-type(5)  "if n % 2 == 0:"
+       1 of 3 lines hidden by the overflow of div.ly-piece.ly-piece--main > div.lab-win__main > div.ui-code > pre.ui-code__pre  [1024-03-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  FAIL cut-text        div.mock-marquee.mo-mq > div.mo-mq__rail > ul.mo-mq__track:nth-of-type(1) > li:nth-of-type(8)  "pathlib"
+       cut 9px at the right by the overflow of section#quizzes > div.wrap > div.mock-marquee.mo-mq > div.mo-mq__rail  [1024-13-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  FAIL ui-fit          div.wrap > div.hero-text.grid > div.hero__art.span-6 > div.ly-piece.ly-piece--main  "for loop Lab Write it Complete it Fix it"
+       its "# add up the even number" runs 66px past the fragment's own edge: the fragment is narrower than its content  [1024-04-ui-fit.jpg]
+       fix: give the fragment the width it needs (its meta.json size), or use a smaller fragment
+  FAIL button-styles   (one screen)
+       3 button styles on one screen: pill, fill #c6f19d ("Start lesson one"); pill, fill #1f2e1f ("See the courses"); square, fill #d2c6b1 ("PY fix_it.py Task 3 of 7", in a mock); the odd one out: "PY fix_it.py Task 3 of 7"  [1024-05-button-styles.jpg]
+       fix: one primary and one secondary button: one shape, one height per size, one label size
+  FAIL text-contrast   div.wrap > dl.mock-facts > div:nth-of-type(3) > dd  "The three errors people make most, and h"
+       body text in #9aa39a on #0f1f10 reads 6.6:1 (needs 7:1)  [1024-09-text-contrast.jpg]
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  WARN cta             section#lab  "Lab tasks for every lesson. Six to eight"
+       a section over 1.5 screens long with no link or button in it  [1024-10-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN text-contrast   div.ui.ui-panel > div.ui-code__tabs > span.ui-code__tab > i.ui-code__lang  "PY"
+       1 line of text in drawn mocks read under 4.5:1 (1 colour pair), the worst "PY" in #9aa39a on #374037 at 4.14:1  [1024-11-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN section-gaps    section#progress / footer#contact
+       308px between these sections, +60% against the median 193px of gaps at a change of ground  [1024-14-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN label-centre    header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Start lesson one"
+       its label sits 18px off-centre (25px of room at the left, 43px at the right)  [1024-06-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN nav-current     header.nav
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1024-08-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See the courses"
+       the button "See the courses" (#1f2e1f) stands only 1.19:1 off the ground around it: it reads as part of the ground, or as switched off  [1024-07-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN action-repeat   header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2)  "start lesson one"
+       "start lesson one" shows 2 times on the first screen at 1024px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1024-15-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+
+820x1180  10 screens  4 FAIL  12 WARN
+  FAIL text-contrast   div.wrap > dl.mock-facts > div:nth-of-type(3) > dd  "The three errors people make most, and h"
+       body text in #9aa39a on #0f1f10 reads 6.6:1 (needs 7:1)  [820-05-text-contrast.jpg]
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  FAIL section-gaps    section#lab / section#quizzes
+       747px between these sections, +84% against the median 407px  [820-10-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL hole            section#lab  "Lab tasks for every lesson. Six to eight"
+       an empty hole 518x602px inside the section (51% of the screen's height), with content above and below it  [820-07-hole.jpg]
+       fix: close the empty space: move the content together, or give the space the visual it lacks
+  WARN nav             header.nav > div.wrap.nav__bar > button.nav__toggle
+       the nav is lopsided: its last item ends 13px inside the content's edge (772px), while its first starts on the other edge  [820-01-nav.jpg]
+       fix: start the nav's first item and end its last on the content's two edges
+  WARN cta             section#lab  "Lab tasks for every lesson. Six to eight"
+       a section over 1.5 screens long with no link or button in it  [820-08-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN text-contrast   div.ui.ui-panel > div.ui-code__tabs > span.ui-code__tab > i.ui-code__lang  "PY"
+       1 line of text in drawn mocks read under 4.5:1 (1 colour pair), the worst "PY" in #9aa39a on #374037 at 4.14:1  [820-06-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN section-gaps    main#top > section.hero.hero--collage / section#courses
+       181px between these sections, -56% against the median 407px  [820-04-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN label-centre    header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Start lesson one"
+       its label sits 18px off-centre (25px of room at the left, 43px at the right)  [820-02-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See the courses"
+       the button "See the courses" (#1f2e1f) stands only 1.19:1 off the ground around it: it reads as part of the ground, or as switched off  [820-03-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN empty-area      section#lab  "Lab tasks for every lesson. Six to eight"
+       50% of the section is empty: 560px of empty rows between its content, 528px under its last (div.ui.ui-panel), in its 2168px of rows (WARN over 35%, FAIL over 50%)  [820-09-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN empty-area      section#progress  "XP that counts, in seasons. Quizzes and "
+       36% of the section is empty: 352px under its last (div.panel), in its 988px of rows (WARN over 35%, FAIL over 50%)  [820-11-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN empty-area      footer#contact  "Start lesson one"
+       41% of the section is empty: 368px of empty rows between its content, 4% beside content that covers under half the container, in its 988px of rows (WARN over 35%, FAIL over 50%)  [820-12-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN section-air     section#lab  "Lab tasks for every lesson. Six to eight"
+       screen group 2 of this two-screen section fills 35.4% of a screen: 40% or more (25% WARN) (SR-3)  [820-rhythm-02-section-air.jpg]
+       fix: fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block
+  WARN section-air     section#progress  "XP that counts, in seasons. Quizzes and "
+       the content fills 52.4% of the section's height (619 of 1180px): 55% or more (40% WARN) (SR-3)  [820-rhythm-03-section-air.jpg]
+       fix: fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block
+  WARN container-edges div.mock-marquee.mo-mq > div.mo-mq__rail > ul.mo-mq__track:nth-of-type(1) > li:nth-of-type(1)  "f-strings"
+       1 text block starts on a left line at x 37, -11px from the container's left: text starts on the container's left, or on one split line (x 360, 422, 484) (it is in a scroll scene: told as a WARN) (SR-6)  [820-rhythm-04-container-edges.jpg]
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL row-lines       section#quizzes > div.wrap > div.mock-marquee.mo-mq > div.mo-mq__rail  "f-stringslistsdictionariessetsfunctionsr"
+       a clipped carousel: 1 item cut at rest (SR-7)  [820-rhythm-01-row-lines.jpg]
+       fix: show every item inside the container, or stack them: no sideways scroller, no half-cut carousel
+
+768x1024  10 screens  6 FAIL  9 WARN
+  FAIL overlap-text    section#quizzes > div.wrap > div.mock-marquee.mo-mq > button.loop-pause.mo-mq__pause
+       lies over the text "comprehensions" (ul.mo-mq__track:nth-of-type(1) > li:nth-of-type(7))  [768-12-overlap-text.jpg]
+       fix: move the box off the text (or the text off the box)
+  FAIL cut-text        div.mock-marquee.mo-mq > div.mo-mq__rail > ul.mo-mq__track:nth-of-type(1) > li:nth-of-type(7)  "comprehensions"
+       cut 21px at the right by the overflow of section#quizzes > div.wrap > div.mock-marquee.mo-mq > div.mo-mq__rail  [768-13-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  FAIL text-contrast   div.wrap > dl.mock-facts > div:nth-of-type(3) > dd  "The three errors people make most, and h"
+       body text in #9aa39a on #0f1f10 reads 6.6:1 (needs 7:1)  [768-06-text-contrast.jpg]
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  FAIL section-gaps    section#lab / section#quizzes
+       591px between these sections, +133% against the median 254px  [768-11-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL hole            section#lab  "Lab tasks for every lesson. Six to eight"
+       an empty hole 780x455px inside the section (44% of the screen's height), with content above and below it  [768-08-hole.jpg]
+       fix: close the empty space: move the content together, or give the space the visual it lacks
+  WARN nav             header.nav > div.wrap.nav__bar > button.nav__toggle
+       the nav is lopsided: its last item ends 13px inside the content's edge (720px), while its first starts on the other edge  [768-01-nav.jpg]
+       fix: start the nav's first item and end its last on the content's two edges
+  WARN cta             section#lab  "Lab tasks for every lesson. Six to eight"
+       a section over 1.5 screens long with no link or button in it  [768-09-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN text-contrast   div.ui.ui-panel > div.ui-code__tabs > span.ui-code__tab > i.ui-code__lang  "PY"
+       1 line of text in drawn mocks read under 4.5:1 (1 colour pair), the worst "PY" in #9aa39a on #374037 at 4.14:1  [768-07-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN section-gaps    main#top > section.hero.hero--collage / section#courses
+       181px between these sections, -29% against the median 254px  [768-05-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN label-centre    header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Start lesson one"
+       its label sits 18px off-centre (25px of room at the left, 43px at the right)  [768-02-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN fade-cut        div.ly-piece.ly-piece--main > div.lab-win__main > div.lab-win__out > p:nth-of-type(2)  "30"
+       a line of div.ly-piece.ly-piece--main fades out under its edge ("30"): drawn at a fraction of #2a2622 on #d2c6b1, half-erased  [768-03-fade-cut.jpg]
+       fix: fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See the courses"
+       the button "See the courses" (#1f2e1f) stands only 1.19:1 off the ground around it: it reads as part of the ground, or as switched off  [768-04-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN empty-area      section#lab  "Lab tasks for every lesson. Six to eight"
+       41% of the section is empty: 400px of empty rows between its content, 368px under its last (div.ui.ui-panel), in its 1856px of rows (WARN over 35%, FAIL over 50%)  [768-10-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN container-edges div.mock-marquee.mo-mq > div.mo-mq__rail > ul.mo-mq__track:nth-of-type(1) > li:nth-of-type(1)  "f-strings"
+       1 text block starts on a left line at x 38, -10px from the container's left: text starts on the container's left, or on one split line (x 338, 396, 454) (it is in a scroll scene: told as a WARN) (SR-6)  [768-rhythm-02-container-edges.jpg]
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL row-lines       section#quizzes > div.wrap > div.mock-marquee.mo-mq > div.mo-mq__rail  "f-stringslistsdictionariessetsfunctionsr"
+       a clipped carousel: 1 item cut at rest (SR-7)  [768-rhythm-01-row-lines.jpg]
+       fix: show every item inside the container, or stack them: no sideways scroller, no half-cut carousel
+
+390x844  11 screens  9 FAIL  5 WARN
+  FAIL text-contrast   div.wrap > dl.mock-facts > div:nth-of-type(3) > dd  "The three errors people make most, and h"
+       body text in #9aa39a on #0f1f10 reads 6.6:1 (needs 7:1)  [390-04-text-contrast.jpg]
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  FAIL section-gaps    section#quizzes / section#progress
+       495px between these sections, +228% against the median 151px  [390-07-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN nav             header.nav > div.wrap.nav__bar > button.nav__toggle
+       the nav is lopsided: its last item ends 13px inside the content's edge (366px), while its first starts on the other edge  [390-01-nav.jpg]
+       fix: start the nav's first item and end its last on the content's two edges
+  WARN cta             section#lab  "Lab tasks for every lesson. Six to eight"
+       a section over 1.5 screens long with no link or button in it  [390-06-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN text-contrast   div.ui.ui-panel > div.ui-code__tabs > span.ui-code__tab > i.ui-code__lang  "PY"
+       1 line of text in drawn mocks read under 4.5:1 (1 colour pair), the worst "PY" in #9aa39a on #374037 at 4.14:1  [390-05-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN label-centre    header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Start lesson one"
+       its label sits 18px off-centre (13px of room at the left, 31px at the right)  [390-02-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See the courses"
+       the button "See the courses" (#1f2e1f) stands only 1.19:1 off the ground around it: it reads as part of the ground, or as switched off  [390-03-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  FAIL section-height  footer#contact  "Start lesson one What is Python, with a "
+       the section is 913px tall (1.1 screens), 69px over one screen (844px): every section after the hero is one screen or two, 2px either way (SR-2)  [390-rhythm-01-section-height.jpg]
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height  section#courses  "Three courses, taken in order. Each open"
+       the section's content does not fit it: its content is 41px taller than the section (scrollHeight 885, clientHeight 844); its lowest content ends 849px below its top, past 796px (the section less 48px of bottom padding); 8 parts lie outside the section's box (SR-2)  [390-rhythm-02-section-height.jpg]
+       fix: fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups
+  FAIL section-height  section#courses > div.wrap > div.grid.grid--top > div.frame.frame--fill  "PYhello.pyBeginnername = input("Your nam"
+       "PYhello.pyBeginnername = input("" lies outside section 2 (685 to 885px from its top; the section is 844px tall) (SR-2)  [390-rhythm-03-section-height.jpg]
+       fix: fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups
+  FAIL section-height  div.wrap > div.grid.grid--top > div.frame.frame--fill > div.mock-peek__pane:nth-of-type(1)  "PYhello.pyBeginnername = input("Your nam"
+       "PYhello.pyBeginnername = input("" lies outside section 2 (718 to 864px from its top; the section is 844px tall) (and 2 more like it: "PYhello.pyBeginnername =", "Lab tasks for every less") (SR-2)  [390-rhythm-04-section-height.jpg]
+       fix: fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups
+  FAIL row-lines       article.card.card--row:nth-of-type(1) > div.panel > div.mock-trace > div.mock-trace__row.mock-trace__head  "passntotal"
+       a row of 3 items: its first item starts at 68px, the container's left line at 24px; its last item ends at 322px, the container's right line at 366px (2px either way) (SR-7)  [390-rhythm-05-row-lines.jpg]
+       fix: start the row's first item on the container's left line and end its last on the right line, every item one height
+  FAIL row-lines       article.card.card--row:nth-of-type(1) > div.panel > div.mock-trace > div.mock-trace__row:nth-of-type(2)  "130"
+       a row of 3 items: its first item starts at 68px, the container's left line at 24px; its last item ends at 322px, the container's right line at 366px (2px either way) (SR-7)  [390-rhythm-06-row-lines.jpg]
+       fix: start the row's first item on the container's left line and end its last on the right line, every item one height
+  FAIL row-lines       article.card.card--row:nth-of-type(1) > div.panel > div.mock-trace > div.mock-trace__row:nth-of-type(3)  "288"
+       a row of 3 items: its first item starts at 68px, the container's left line at 24px; its last item ends at 322px, the container's right line at 366px (2px either way) (and 2 more like it: "358", "41220") (SR-7)  [390-rhythm-07-row-lines.jpg]
+       fix: start the row's first item on the container's left line and end its last on the right line, every item one height
+
+first screen at 1280, 1152, 896  0 FAIL  0 WARN
+
+the page at 320x640, walked for what runs past the screen's edge  2 FAIL
+  FAIL collide         [320] div.grid.grid--top > ul.rows.span-6 > li:nth-of-type(3) > p  "Generators, decorators, context managers"
+       the words "Generators, decorators, context " lie over "Read it, run it, change it" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)  [narrow-320-01-collide.jpg]
+       fix: on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)
+  FAIL collide         [320] section#courses > div.wrap > div.grid.grid--top > div.frame.frame--fill  "PY hello.py Beginner name = input("Your "
+       the words "Read it, run it, change it" and the card div.grid.grid--top > div.frame.frame--fill of another section lie in one place: the card runs out of its section, which is shorter than what it holds  [narrow-320-02-collide.jpg]
+       fix: on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)
+
+checks
+  PASS assets                 PASS shader-lint            PASS gl-fallback            
+  PASS empty-visual           PASS hero-fill              PASS flush                  
+  PASS placeholder            PASS sample-label           PASS caption                
+  PASS credit-wall            WARN nav                    PASS nav-covers             
+  PASS spill                  PASS off-viewport           PASS fold-card              
+  PASS hover-spill            FAIL overlap-text           FAIL collide                
+  PASS tap-size               PASS row-gap                FAIL cut-text               
+  PASS fold-cut               PASS marquee                PASS scroll-linked          
+  PASS scroll-reveal          PASS pinned                 PASS loop-pause             
+  PASS reduced-motion         PASS hidden-content         PASS webgl                  
+  PASS no-visual              PASS text-only              PASS card-visual            
+  PASS hidden-visual          PASS card-family            FAIL card-layout            
+  PASS nesting                PASS effect-repeat          FAIL ui-fit                 
+  PASS ui-centre              PASS dark-ground            FAIL button-styles          
+  PASS button-shape           PASS same-action            PASS button-picture         
+  WARN cta                    PASS pricing-tiers          PASS copy-headline          
+  PASS copy-fact              FAIL copy-headings          PASS copy-buttons           
+  PASS copy-actions           PASS heading-scale          PASS stagger                
+  PASS top-stagger            PASS off-grid               PASS col-edge               
+  PASS right-edge             PASS centre-axis            PASS tilt                   
+  PASS contrast               FAIL text-contrast          PASS body-size              
+  PASS busy-ground            FAIL section-gaps           PASS proximity              
+  FAIL hole                   WARN links                  PASS forms                  
+  PASS photo-upscale          PASS photo-set              PASS photo-credit           
+  PASS nav-family             WARN nav-labels             PASS link-styles            
+  PASS heading-align          WARN label-centre           PASS fake-button            
+  PASS stranded-action        PASS orphan                 PASS unit-break             
+  PASS tab-wrap               PASS effects-fit            WARN fade-cut               
+  PASS photo-weight           PASS copy-length            WARN nav-current            
+  PASS progress-bar           PASS photo-repeat           WARN button-contrast        
+  PASS photo-print            PASS grounds                PASS split-align            
+  PASS fact-agree             PASS fold-action            PASS action-count           
+  PASS one-screen             PASS hover                  PASS hover-move             
+  PASS product-shown          PASS same-object            PASS font-load              
+  PASS visual-caption         PASS visual-empty           PASS effect-kind            
+  PASS hero-enter             PASS moment-none            PASS street-number          
+  PASS postcode               PASS coordinates            PASS company-number         
+  PASS phone-number           PASS hero-screen            FAIL section-height         
+  WARN section-air            PASS one-section            PASS one-heading            
+  WARN container-edges        FAIL row-lines              PASS split-pair             
+  PASS motion-layer           PASS count-text             PASS loop-cycle             
+  PASS section-tile           WARN empty-area             PASS a11y-name              
+  PASS img-alt                PASS field-label            PASS heading-order          
+  PASS tabindex               PASS focus-ring             FAIL focus-visible          
+  PASS focus-hidden           PASS skip-link              PASS menu-toggle            
+  PASS lang                   PASS page-meta              WARN share-meta             
+  WARN action-repeat          PASS map-link               PASS open-now               
+  PASS assumed                PASS run-on                 PASS form-fields            
+  PASS form-send              
+
+total  34 FAIL  50 WARN  (crops and report.json in V:\projects\py-labs\docs\design\mockups\.taste-skill\consistency-d1-home)

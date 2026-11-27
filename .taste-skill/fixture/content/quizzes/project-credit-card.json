@@ -1,0 +1,215 @@
+{
+  "lessonId": "project-credit-card",
+  "questions": [
+    {
+      "q": "What famous algorithm is used globally to validate credit card and IMEI identification numbers?",
+      "options": [
+        "Dijkstra's Algorithm",
+        "Luhn Algorithm (Mod 10)",
+        "RSA Algorithm",
+        "Binary Search"
+      ],
+      "answer": 1,
+      "explain": "The Luhn algorithm (also known as the modulus 10 algorithm) validates identification numbers.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-credit-card-q1"
+    },
+    {
+      "q": "What does this print?<pre>digits = [int(d) for d in \"12345\"]\nprint(digits[0], digits[-1])</pre>",
+      "options": [
+        "1 5",
+        "5 1",
+        "12 45",
+        "1 4"
+      ],
+      "answer": 0,
+      "explain": "First digit is 1, last is 5.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-credit-card-q2"
+    },
+    {
+      "q": "In the Luhn algorithm, which digits are doubled starting from the rightmost (check) digit?",
+      "options": [
+        "All digits",
+        "Every second digit moving right-to-left",
+        "Only prime digits",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "The Luhn algorithm doubles every second digit moving from right to left.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-credit-card-q3"
+    },
+    {
+      "q": "What does this print?<pre>n = 7\ndoubled = n * 2\nif doubled > 9: doubled -= 9\nprint(doubled)</pre>",
+      "options": [
+        "14",
+        "5",
+        "7",
+        "9"
+      ],
+      "answer": 1,
+      "explain": "7 * 2 = 14. Since 14 > 9, 14 - 9 = 5 (or 1 + 4 = 5).",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-credit-card-q4"
+    },
+    {
+      "q": "What condition proves that a number is valid according to the Luhn checksum?",
+      "options": [
+        "The total sum of processed digits is divisible by 10 (sum % 10 == 0)",
+        "The total sum is odd",
+        "The total sum equals 100",
+        "The first digit is 4"
+      ],
+      "answer": 0,
+      "explain": "If the final accumulated sum modulo 10 equals 0, the number is valid.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "project-credit-card-q5"
+    },
+    {
+      "q": "What does this print?<pre>def luhn_sum(num_str):\n    s = 0\n    for i, ch in enumerate(reversed(num_str)):\n        d = int(ch)\n        if i % 2 == 1:\n            d = d * 2\n            if d > 9: d -= 9\n        s += d\n    return s % 10 == 0\nprint(luhn_sum(\"79927398713\"))</pre>",
+      "options": [
+        "False",
+        "True",
+        "0",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "'79927398713' is a textbook valid Luhn test number; checksum mod 10 is 0.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-credit-card-q6"
+    },
+    {
+      "q": "Which line contains a bug when sanitizing a card number string with spaces/dashes?",
+      "options": [
+        "clean = ''.join(c for c in raw if c.isdigit())",
+        "clean = raw.replace(' ', '').replace('-', '')",
+        "clean = [c for c in raw if c != ' ']",
+        "clean = re.sub(r'\\D', '', raw)"
+      ],
+      "answer": 2,
+      "explain": "clean = [c for c in raw if c != ' '] returns a list of characters, not a clean string, and misses dashes.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "project-credit-card-q7"
+    },
+    {
+      "q": "What does this print?<pre>raw = \"4532-1234-5678\"\nclean = \"\".join(c for c in raw if c.isdigit())\nprint(len(clean))</pre>",
+      "options": [
+        "14",
+        "12",
+        "16",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "4+4+4 = 12 digits.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-credit-card-q8"
+    },
+    {
+      "q": "Which method on string checks that all characters are numbers?",
+      "options": [
+        "s.isdigit()",
+        "s.numeric()",
+        "s.is_number()",
+        "s.digits()"
+      ],
+      "answer": 0,
+      "explain": "s.isdigit() checks that all characters in the string are digits.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "project-credit-card-q9"
+    },
+    {
+      "q": "What does this print?<pre>digits = [2, 4, 6]\nprint(sum(d if d < 5 else d - 9 for d in digits))</pre>",
+      "options": [
+        "12",
+        "3",
+        "-3",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "2 (<5) + 4 (<5) + (6-9 = -3) = 2 + 4 - 3 = 3.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "project-credit-card-q10"
+    },
+    {
+      "id": "project-credit-card-q11",
+      "q": "Why does the Luhn algorithm double digits starting from the RIGHT (check digit) instead of the left?",
+      "options": [
+        "Credit card numbers vary in length (e.g. Amex is 15 digits, Visa is 16 digits); counting from the right guarantees the check digit is always at parity index 0",
+        "CPython processes reversed strings faster in memory",
+        "Left-to-right doubling is patented by IBM",
+        "The modulo 10 operator only works on right-aligned numbers"
+      ],
+      "answer": 0,
+      "explain": "Card numbers can have 13, 15, 16, or 19 digits. Anchoring the algorithm at the rightmost check digit ensures uniform parity alignment regardless of total length.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-credit-card-q12",
+      "q": "What types of common transcription errors does the Luhn algorithm detect with 100% certainty?",
+      "options": [
+        "Any single-digit substitution error (e.g. typing 7 instead of 1)",
+        "All adjacent transposition errors including 09 <-> 90",
+        "Intentional fraudulent card generation",
+        "Expired card dates"
+      ],
+      "answer": 0,
+      "explain": "The Luhn algorithm catches 100% of single-digit substitution errors and almost all adjacent transpositions (except 09 <-> 90 where sum change is zero).",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-credit-card-q13",
+      "q": "What does this print?<pre>digits = [4, 5, 3, 2]\nrev = list(reversed(digits))\nprint(rev[0], rev[1])</pre>",
+      "options": [
+        "4 5",
+        "2 3",
+        "3 2",
+        "5 4"
+      ],
+      "answer": 1,
+      "explain": "Reversing [4, 5, 3, 2] yields [2, 3, 5, 4]. Index 0 is 2 and index 1 is 3.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-credit-card-q14",
+      "q": "How does Major Industry Identifier (MII) prefix detection identify a Visa card?",
+      "options": [
+        "Card number starts with digit '4'",
+        "Card number starts with '51' through '55'",
+        "Card number starts with '34' or '37'",
+        "Card number starts with '6011'"
+      ],
+      "answer": 0,
+      "explain": "Under ISO/IEC 7812, banking cards starting with '4' belong to Visa, while '51'-'55' belong to Mastercard, and '34'/'37' belong to American Express.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-credit-card-q15",
+      "q": "What is the bug in this Luhn validation loop?<pre>checksum = 0\nfor i, d in enumerate(digits):\n    if i % 2 == 1:\n        d = d * 2 - 9 if d * 2 > 9 else d * 2\n    checksum += d\nreturn checksum % 10 == 0</pre>",
+      "options": [
+        "The loop iterates digits from left to right instead of reversed, failing on odd-length card numbers like Amex (15 digits)",
+        "checksum % 10 is illegal syntax",
+        "d * 2 - 9 produces a negative number",
+        "enumerate cannot take a list"
+      ],
+      "answer": 0,
+      "explain": "Failing to iterate reversed(digits) or digits[::-1] aligns parity from the left, breaking checksums for 13 or 15 digit numbers.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

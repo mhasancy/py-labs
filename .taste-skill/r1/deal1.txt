@@ -1,0 +1,19 @@
+start: the finish gate is armed in V:\projects\py-labs; run start.mjs from the project folder (the one that holds the page)
+PALETTES for a developer tool (made for the trade; take the first, the next only when the first clashes with the client's own logo or photographs; ignore a "note" about layout):
+  forest-pale-lime           Forest and lime  bg #0f1f10 surface #162a17 ink #ffffff accent #c6f19d  [dark-neutral, earth]
+      dark green ground, lime accent; made for devtool
+  stone-blueprint            Stone and blueprint  bg #dfdedb surface #d3d2ce ink #26251e accent #2456d6  [light-neutral]
+      warm stone ground, blue accent; made for devtool
+  white-link-blue            Sheet and biro  bg #ffffff surface #f4f4f4 ink #111111 accent #1a4be0  [light-neutral, mono-accent]
+      white ground, blue accent; made for devtool
+  plan line 2: "palette forest-pale-lime" and one sentence on why it fits a developer tool: what in the trade its dark green ground and lime accent answer (the room, the material, the goods; never a fact the brief does not give)
+TYPE for software (take the first; all Google Fonts; headlines 400 or 500, text 400, 500 for buttons and labels; sentence case, sizes come from system.css):
+  outfit             Outfit + DM Mono  (geometric; display 400, tracking -4% at hero size, axis wght; friendly, precise)
+      suits: apps and consumer brands: clean geometric forms
+  host               Host Grotesk + JetBrains Mono  (neo-grotesk; display 500, tracking -4% at hero size, axis wght; calm, precise)
+      suits: software, studios and agencies that want a quiet, exact page
+  familjen           Familjen Grotesk + IBM Plex Mono  (neo-grotesk; display 400, tracking -4% at hero size, axis wght; technical, calm)
+      suits: software with an editorial edge, creative tools
+  (a word or editorial hero needs a weight or width axis: deal again with --axis)
+
+then: node C:/Users/Mahadi/.claude/plugins/cache/taste-skill/taste-skill/2.5.1/skills/taste-skill/scripts/start.mjs css --page software --palette <id> --type <id> --radius soft --history .taste-skill/history.json

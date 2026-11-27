@@ -1,0 +1,215 @@
+{
+  "lessonId": "project-bank-account",
+  "questions": [
+    {
+      "q": "What OOP principle protects bank account balance from direct unauthorized alteration?",
+      "options": [
+        "Inheritance",
+        "Encapsulation",
+        "Polymorphism",
+        "Recursion"
+      ],
+      "answer": 1,
+      "explain": "Encapsulation bundles data and methods while restricting direct external access.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-bank-account-q1"
+    },
+    {
+      "q": "What does this print?<pre>class Account:\n    def __init__(self, bal=0):\n        self.balance = bal\n    def deposit(self, amt):\n        self.balance += amt\na = Account(100)\na.deposit(50)\nprint(a.balance)</pre>",
+      "options": [
+        "100",
+        "50",
+        "150",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "Initial balance 100 + 50 deposit = 150.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-bank-account-q2"
+    },
+    {
+      "q": "What should a withdraw() method do if the requested amount exceeds current balance?",
+      "options": [
+        "Dispense money anyway",
+        "Refuse withdrawal and raise an exception or return an error flag",
+        "Set balance to None",
+        "Delete account"
+      ],
+      "answer": 1,
+      "explain": "Defensive design prevents overdrafts by validating balance >= amount before deducting.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-bank-account-q3"
+    },
+    {
+      "q": "What does this print?<pre>class Acc:\n    def __init__(self, b):\n        self.b = b\n    def withdraw(self, amt):\n        if amt <= self.b:\n            self.b -= amt\n            return True\n        return False\na = Acc(100)\nprint(a.withdraw(150), a.b)</pre>",
+      "options": [
+        "True 100",
+        "False 100",
+        "False -50",
+        "True -50"
+      ],
+      "answer": 1,
+      "explain": "150 > 100, so withdrawal fails (False) and balance remains 100.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-bank-account-q4"
+    },
+    {
+      "q": "What is the best way to track transaction history in an Account class?",
+      "options": [
+        "Overwrite an integer counter",
+        "Maintain an internal list of transaction records appended on each operation",
+        "Use a global string",
+        "Read from disk on every query"
+      ],
+      "answer": 1,
+      "explain": "Appending transaction tuples or dicts to an instance list (self.transactions) maintains audit trails.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "project-bank-account-q5"
+    },
+    {
+      "q": "What does this print?<pre>class Bank:\n    def __init__(self):\n        self.history = []\n    def add_tx(self, t):\n        self.history.append(t)\nb = Bank()\nb.add_tx(\"+100\")\nb.add_tx(\"-30\")\nprint(len(b.history))</pre>",
+      "options": [
+        "1",
+        "2",
+        "70",
+        "0"
+      ],
+      "answer": 1,
+      "explain": "2 transactions were added to history.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-bank-account-q6"
+    },
+    {
+      "q": "Which line has a bug when transferring funds between account a and account b?",
+      "options": [
+        "if a.withdraw(amt): b.deposit(amt)",
+        "b.deposit(amt); a.withdraw(amt)",
+        "if a.balance >= amt: a.withdraw(amt); b.deposit(amt)",
+        "a.transfer_to(b, amt)"
+      ],
+      "answer": 1,
+      "explain": "Depositing into b before verifying that a has enough funds allows creating money out of thin air if a fails!",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "project-bank-account-q7"
+    },
+    {
+      "q": "What does this print?<pre>class Savings:\n    rate = 0.05\n    def __init__(self, bal):\n        self.bal = bal\n    def add_interest(self):\n        self.bal += self.bal * self.rate\ns = Savings(100)\ns.add_interest()\nprint(int(s.bal))</pre>",
+      "options": [
+        "100",
+        "105",
+        "5",
+        "150"
+      ],
+      "answer": 1,
+      "explain": "100 + (100 * 0.05) = 105.0. int is 105.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-bank-account-q8"
+    },
+    {
+      "q": "Which syntax correctly checks whether an object is an instance of SavingsAccount or its subclasses?",
+      "options": [
+        "isinstance(acc, SavingsAccount)",
+        "acc is SavingsAccount",
+        "type(acc) == SavingsAccount",
+        "hasinstance(acc, SavingsAccount)"
+      ],
+      "answer": 0,
+      "explain": "isinstance(obj, Class) checks both direct instances and subclasses.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "project-bank-account-q9"
+    },
+    {
+      "q": "What does this print?<pre>class Acc:\n    def __init__(self, b):\n        self._b = b\n    @property\n    def bal(self):\n        return self._b\nprint(Acc(250).bal)</pre>",
+      "options": [
+        "250",
+        "_b",
+        "None",
+        "Error"
+      ],
+      "answer": 0,
+      "explain": "Property getter returns self._b (250).",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "project-bank-account-q10"
+    },
+    {
+      "id": "project-bank-account-q11",
+      "q": "Why should financial software use `decimal.Decimal` or integer cents instead of standard Python `float` for monetary balances?",
+      "options": [
+        "IEEE 754 floating-point numbers cannot accurately represent fractional decimal values like 0.1, introducing rounding errors that violate accounting laws",
+        "Floats are capped at a maximum of $10,000",
+        "CPython raises an AccountingWarning when depositing floats",
+        "Float operations are executed asynchronously"
+      ],
+      "answer": 0,
+      "explain": "Binary floating-point arithmetic causes subtle fractional imprecision (e.g. 0.1 + 0.2 == 0.30000000000000004), which can corrupt ledger totals over millions of transactions.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-bank-account-q12",
+      "q": "How does using a read-only `@property` for `balance` protect an account's data invariants?",
+      "options": [
+        "It exposes a getter method without a setter, preventing external callers from arbitrarily reassigning `acct.balance = 999999`",
+        "It automatically encrypts the balance attribute in RAM",
+        "It connects the balance directly to the federal reserve API",
+        "It prevents Python garbage collection from deleting the instance"
+      ],
+      "answer": 0,
+      "explain": "A property without a setter raises an AttributeError if code attempts direct assignment, forcing all mutations to pass through validated deposit and withdrawal methods.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-bank-account-q13",
+      "q": "What does this print?<pre>class Account:\n    def __init__(self, balance):\n        self._balance = balance\n    @property\n    def balance(self):\n        return self._balance\n\na = Account(250)\ntry:\n    a.balance = 500\nexcept AttributeError:\n    print('Assignment blocked')</pre>",
+      "options": [
+        "Assignment blocked",
+        "500",
+        "250",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "Attempting to assign to a read-only property raises an AttributeError.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-bank-account-q14",
+      "q": "In an audit ledger, why is it critical that transaction history entries are immutable?",
+      "options": [
+        "Append-only immutable audit logs ensure financial records cannot be tampered with or retroactively erased to hide discrepancies",
+        "CPython crashes if a list element is modified",
+        "Immutable records use half the memory of mutable records",
+        "Banking regulations require all Python variables to be named tuples"
+      ],
+      "answer": 0,
+      "explain": "Double-entry bookkeeping and compliance standards (like SOX) require append-only immutability so every balance change is mathematically verifiable.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-bank-account-q15",
+      "q": "What is the security flaw in this fund transfer function?<pre>def transfer(source, target, amount):\n    source.balance -= amount\n    target.balance += amount</pre>",
+      "options": [
+        "It fails to check if amount is positive, allowing a malicious user to transfer negative funds and drain the target account",
+        "source and target must be dictionaries",
+        "-= is not supported in Python functions",
+        "Transfer functions must be asynchronous"
+      ],
+      "answer": 0,
+      "explain": "If amount is negative (e.g. -500), source.balance -= (-500) increases source balance while target.balance decreases, enabling balance theft.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

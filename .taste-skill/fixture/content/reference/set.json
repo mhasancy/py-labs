@@ -1,0 +1,401 @@
+{
+  "category": "set",
+  "label": "Set Methods",
+  "blurb": "Ways to manage unique values and compare groups of values.",
+  "entries": [
+    {
+      "id": "set-add",
+      "name": "add()",
+      "signature": "set.add(element)",
+      "summary": "Add a single element to the set.",
+      "description": "<p><code>set.add()</code> adds <code>element</code> to the set if it is not already present.</p><p>Because sets maintain uniqueness, adding an existing element has no effect and does not raise an error.</p>",
+      "params": [
+        {
+          "name": "element",
+          "desc": "The hashable object to add to the set."
+        }
+      ],
+      "returns": "<code>None</code> — the set is mutated in place.",
+      "example": "tags = {\"python\", \"coding\"}\ntags.add(\"backend\")\ntags.add(\"python\")\nprint(sorted(tags))",
+      "output": "['backend', 'coding', 'python']",
+      "notes": [
+        "<strong>Hashable items only:</strong> Set elements must be immutable/hashable (strings, numbers, tuples). Adding a list or dictionary raises <code>TypeError</code>.",
+        "<strong>Adding multiple items:</strong> Use <code>update()</code> to add multiple elements from an iterable at once."
+      ],
+      "related": [
+        "set-update",
+        "set-discard",
+        "set-remove"
+      ]
+    },
+    {
+      "id": "set-clear",
+      "name": "clear()",
+      "signature": "set.clear()",
+      "summary": "Remove all elements from the set.",
+      "description": "<p><code>set.clear()</code> removes every element from the set in place, leaving an empty set.</p>",
+      "params": [],
+      "returns": "<code>None</code> — the set is cleared in place.",
+      "example": "active_users = {\"user_1\", \"user_2\", \"user_3\"}\nactive_users.clear()\nprint(\"Contents:\", active_users)\nprint(\"Length:\", len(active_users))",
+      "output": "Contents: set()\nLength: 0",
+      "notes": [
+        "<strong>Empty set representation:</strong> An empty set is displayed as <code>set()</code> because <code>{}</code> represents an empty dictionary."
+      ],
+      "related": [
+        "set-discard",
+        "set-pop",
+        "list-clear"
+      ]
+    },
+    {
+      "id": "set-copy",
+      "name": "copy()",
+      "signature": "set.copy()",
+      "summary": "Return a shallow copy of the set.",
+      "description": "<p><code>set.copy()</code> creates a new set with a duplicate of all elements from the original set.</p><p>Adding or removing elements in the copy does not alter the original set.</p>",
+      "params": [],
+      "returns": "A new shallow copy of the set.",
+      "example": "original = {\"alpha\", \"beta\"}\nbackup = original.copy()\nbackup.add(\"gamma\")\nprint(\"Original:\", sorted(original))\nprint(\"Backup:\", sorted(backup))",
+      "output": "Original: ['alpha', 'beta']\nBackup: ['alpha', 'beta', 'gamma']",
+      "notes": [
+        "<strong>Alternative syntax:</strong> <code>set(original)</code> produces an identical shallow copy."
+      ],
+      "related": [
+        "set-add",
+        "set-union",
+        "dict-copy"
+      ]
+    },
+    {
+      "id": "set-difference",
+      "name": "difference()",
+      "signature": "set.difference(*others)",
+      "summary": "Return a new set with elements in this set that are not in others.",
+      "description": "<p><code>set.difference()</code> returns a new set containing all elements present in the calling set but absent from all provided <code>others</code> iterables.</p><p>You can also use the subtraction operator (<code>set_a - set_b</code>).</p>",
+      "params": [
+        {
+          "name": "*others",
+          "desc": "One or more sets or iterables whose elements are excluded from the result."
+        }
+      ],
+      "returns": "A new set containing the difference.",
+      "example": "all_students = {\"Alice\", \"Bob\", \"Charlie\", \"David\"}\nsubmitted = {\"Alice\", \"David\"}\nmissing = all_students.difference(submitted)\nprint(sorted(missing))",
+      "output": "['Bob', 'Charlie']",
+      "notes": [
+        "<strong>Operator vs Method:</strong> The <code>-</code> operator requires both operands to be sets, whereas the <code>difference()</code> method accepts any iterable (lists, tuples, strings)."
+      ],
+      "related": [
+        "set-difference_update",
+        "set-symmetric_difference",
+        "set-intersection"
+      ]
+    },
+    {
+      "id": "set-difference_update",
+      "name": "difference_update()",
+      "signature": "set.difference_update(*others)",
+      "summary": "Remove elements found in other sets from this set in place.",
+      "description": "<p><code>set.difference_update()</code> mutates the calling set in place by removing any element that is also present in any of the <code>others</code> iterables.</p>",
+      "params": [
+        {
+          "name": "*others",
+          "desc": "One or more sets or iterables containing elements to strip from the set."
+        }
+      ],
+      "returns": "<code>None</code> — modifies the set in place.",
+      "example": "inventory = {\"apple\", \"banana\", \"cherry\", \"date\"}\nout_of_stock = {\"banana\", \"date\"}\ninventory.difference_update(out_of_stock)\nprint(sorted(inventory))",
+      "output": "['apple', 'cherry']",
+      "notes": [
+        "<strong>In-place operator:</strong> The <code>-=</code> operator performs difference update when both operands are sets."
+      ],
+      "related": [
+        "set-difference",
+        "set-intersection_update",
+        "set-discard"
+      ]
+    },
+    {
+      "id": "set-discard",
+      "name": "discard()",
+      "signature": "set.discard(element)",
+      "summary": "Remove an element from the set if it is present without raising an error.",
+      "description": "<p><code>set.discard()</code> removes <code>element</code> from the set if found.</p><p>Unlike <code>set.remove()</code>, if <code>element</code> is not in the set, <code>discard()</code> does nothing and does not raise a <code>KeyError</code>.</p>",
+      "params": [
+        {
+          "name": "element",
+          "desc": "The element to remove."
+        }
+      ],
+      "returns": "<code>None</code> — modifies the set in place.",
+      "example": "permissions = {\"read\", \"write\"}\npermissions.discard(\"write\")\npermissions.discard(\"admin\")\nprint(sorted(permissions))",
+      "output": "['read']",
+      "notes": [
+        "<strong>Safe removal:</strong> Use <code>discard()</code> when you want idempotent element deletion without checking <code>if element in my_set:</code>."
+      ],
+      "related": [
+        "set-remove",
+        "set-pop",
+        "set-add"
+      ]
+    },
+    {
+      "id": "set-intersection",
+      "name": "intersection()",
+      "signature": "set.intersection(*others)",
+      "summary": "Return a new set with elements common to this set and all others.",
+      "description": "<p><code>set.intersection()</code> returns a new set containing only the elements that exist in the calling set and all provided <code>others</code> iterables.</p><p>Equivalent to the bitwise AND operator (<code>set_a & set_b</code>).</p>",
+      "params": [
+        {
+          "name": "*others",
+          "desc": "One or more iterables to intersect with."
+        }
+      ],
+      "returns": "A new set containing common elements.",
+      "example": "math_club = {\"Alice\", \"Bob\", \"Eve\"}\nscience_club = {\"Bob\", \"Charlie\", \"Eve\"}\nboth = math_club.intersection(science_club)\nprint(sorted(both))",
+      "output": "['Bob', 'Eve']",
+      "notes": [
+        "<strong>Multiple intersections:</strong> You can pass multiple iterables: <code>set_a.intersection(b, c, d)</code>."
+      ],
+      "related": [
+        "set-intersection_update",
+        "set-union",
+        "set-difference"
+      ]
+    },
+    {
+      "id": "set-intersection_update",
+      "name": "intersection_update()",
+      "signature": "set.intersection_update(*others)",
+      "summary": "Update the set in place, keeping only elements common to it and all others.",
+      "description": "<p><code>set.intersection_update()</code> modifies the set in place, retaining only elements that are also present in all <code>others</code> iterables.</p>",
+      "params": [
+        {
+          "name": "*others",
+          "desc": "One or more iterables to intersect with."
+        }
+      ],
+      "returns": "<code>None</code> — modifies the set in place.",
+      "example": "skills = {\"Python\", \"SQL\", \"HTML\", \"CSS\"}\nrequired = {\"Python\", \"SQL\", \"Docker\"}\nskills.intersection_update(required)\nprint(sorted(skills))",
+      "output": "['Python', 'SQL']",
+      "notes": [
+        "<strong>In-place operator:</strong> The <code>&=</code> operator performs intersection update between sets."
+      ],
+      "related": [
+        "set-intersection",
+        "set-difference_update",
+        "set-update"
+      ]
+    },
+    {
+      "id": "set-isdisjoint",
+      "name": "isdisjoint()",
+      "signature": "set.isdisjoint(other)",
+      "summary": "Return True if two sets have no elements in common.",
+      "description": "<p><code>set.isdisjoint()</code> checks whether the calling set and <code>other</code> have an empty intersection.</p><p>Returns <code>True</code> if they share zero elements, and <code>False</code> if they share at least one element.</p>",
+      "params": [
+        {
+          "name": "other",
+          "desc": "An iterable to compare against."
+        }
+      ],
+      "returns": "<code>True</code> if disjoint; otherwise <code>False</code>.",
+      "example": "evens = {2, 4, 6, 8}\nodds = {1, 3, 5, 7}\nprimes = {2, 3, 5, 7}\nprint(\"Evens & Odds disjoint:\", evens.isdisjoint(odds))\nprint(\"Evens & Primes disjoint:\", evens.isdisjoint(primes))",
+      "output": "Evens & Odds disjoint: True\nEvens & Primes disjoint: False",
+      "notes": [
+        "<strong>Short-circuiting:</strong> Returns <code>False</code> immediately upon finding the first shared item for high performance."
+      ],
+      "related": [
+        "set-issubset",
+        "set-issuperset",
+        "set-intersection"
+      ]
+    },
+    {
+      "id": "set-issubset",
+      "name": "issubset()",
+      "signature": "set.issubset(other)",
+      "summary": "Report whether another set contains this set.",
+      "description": "<p><code>set.issubset()</code> checks whether every element in the calling set is present in <code>other</code>.</p><p>Equivalent to the <code><=</code> subset operator.</p>",
+      "params": [
+        {
+          "name": "other",
+          "desc": "An iterable to test against."
+        }
+      ],
+      "returns": "<code>True</code> if this set is a subset; otherwise <code>False</code>.",
+      "example": "vowels = {\"a\", \"e\", \"i\", \"o\", \"u\"}\nalphabet = set(\"abcdefghijklmnopqrstuvwxyz\")\nprint(vowels.issubset(alphabet))",
+      "output": "True",
+      "notes": [
+        "<strong>Proper subset:</strong> The method tests subset (<code><=</code>). To test strict proper subset (must be strictly smaller), use the <code><</code> operator."
+      ],
+      "related": [
+        "set-issuperset",
+        "set-isdisjoint",
+        "set-intersection"
+      ]
+    },
+    {
+      "id": "set-issuperset",
+      "name": "issuperset()",
+      "signature": "set.issuperset(other)",
+      "summary": "Report whether this set contains another set.",
+      "description": "<p><code>set.issubset()</code> tests whether every element of <code>other</code> is contained in the calling set.</p><p>Equivalent to the <code>>=</code> superset operator.</p>",
+      "params": [
+        {
+          "name": "other",
+          "desc": "An iterable to test against."
+        }
+      ],
+      "returns": "<code>True</code> if this set is a superset; otherwise <code>False</code>.",
+      "example": "languages = {\"Python\", \"JavaScript\", \"C++\", \"Go\", \"Rust\"}\nbackend = {\"Python\", \"Go\"}\nprint(languages.issuperset(backend))",
+      "output": "True",
+      "notes": [
+        "<strong>Proper superset:</strong> To test strict superset (must have additional elements), use the <code>></code> operator."
+      ],
+      "related": [
+        "set-issubset",
+        "set-isdisjoint",
+        "set-union"
+      ]
+    },
+    {
+      "id": "set-pop",
+      "name": "pop()",
+      "signature": "set.pop()",
+      "summary": "Remove and return an arbitrary element from the set.",
+      "description": "<p><code>set.pop()</code> removes and returns a single element from the set.</p><p>Because sets are unordered, you cannot predict which element will be popped. Raises <code>KeyError</code> if the set is empty.</p>",
+      "params": [],
+      "returns": "The removed element.",
+      "example": "items = {\"alpha\", \"beta\", \"gamma\"}\nremoved = items.pop()\nprint(\"Remaining count:\", len(items))",
+      "output": "Remaining count: 2",
+      "notes": [
+        "<strong>KeyError on empty sets:</strong> Always check <code>if my_set:</code> before calling <code>pop()</code> to prevent exceptions."
+      ],
+      "related": [
+        "set-remove",
+        "set-discard",
+        "list-pop"
+      ]
+    },
+    {
+      "id": "set-remove",
+      "name": "remove()",
+      "signature": "set.remove(element)",
+      "summary": "Remove an element from the set; raises KeyError if not found.",
+      "description": "<p><code>set.remove()</code> removes <code>element</code> from the set in place.</p><p>If the element is not found, it raises a <code>KeyError</code> exception.</p>",
+      "params": [
+        {
+          "name": "element",
+          "desc": "The element to remove."
+        }
+      ],
+      "returns": "<code>None</code> — modifies the set in place.",
+      "example": "fruits = {\"apple\", \"banana\", \"cherry\"}\nfruits.remove(\"banana\")\nprint(sorted(fruits))",
+      "output": "['apple', 'cherry']",
+      "notes": [
+        "<strong>remove() vs discard():</strong> Use <code>remove()</code> when missing elements should be treated as an error; use <code>discard()</code> for silent deletion."
+      ],
+      "related": [
+        "set-discard",
+        "set-pop",
+        "list-remove"
+      ]
+    },
+    {
+      "id": "set-symmetric_difference",
+      "name": "symmetric_difference()",
+      "signature": "set.symmetric_difference(other)",
+      "summary": "Return a new set with elements in either set, but not both.",
+      "description": "<p><code>set.symmetric_difference()</code> returns a new set containing elements that exist in either the calling set or <code>other</code>, but not in both (XOR operation).</p><p>Equivalent to the <code>^</code> operator.</p>",
+      "params": [
+        {
+          "name": "other",
+          "desc": "An iterable to compare with."
+        }
+      ],
+      "returns": "A new set containing the symmetric difference.",
+      "example": "set_a = {1, 2, 3, 4}\nset_b = {3, 4, 5, 6}\nprint(sorted(set_a.symmetric_difference(set_b)))",
+      "output": "[1, 2, 5, 6]",
+      "notes": [
+        "<strong>Operator syntax:</strong> <code>set_a ^ set_b</code> computes the exact same symmetric difference between two sets."
+      ],
+      "related": [
+        "set-symmetric_difference_update",
+        "set-difference",
+        "set-union"
+      ]
+    },
+    {
+      "id": "set-symmetric_difference_update",
+      "name": "symmetric_difference_update()",
+      "signature": "set.symmetric_difference_update(other)",
+      "summary": "Update the set in place with the symmetric difference of itself and another.",
+      "description": "<p><code>set.symmetric_difference_update()</code> updates the calling set in place, keeping only elements found in either set but not in both.</p>",
+      "params": [
+        {
+          "name": "other",
+          "desc": "An iterable to compute symmetric difference against."
+        }
+      ],
+      "returns": "<code>None</code> — modifies the set in place.",
+      "example": "data = {\"a\", \"b\", \"c\"}\ndata.symmetric_difference_update({\"b\", \"c\", \"d\"})\nprint(sorted(data))",
+      "output": "['a', 'd']",
+      "notes": [
+        "<strong>In-place operator:</strong> The <code>^=</code> operator performs in-place symmetric difference update."
+      ],
+      "related": [
+        "set-symmetric_difference",
+        "set-difference_update",
+        "set-update"
+      ]
+    },
+    {
+      "id": "set-union",
+      "name": "union()",
+      "signature": "set.union(*others)",
+      "summary": "Return a new set with elements from this set and all others.",
+      "description": "<p><code>set.union()</code> returns a new set containing all distinct elements from the calling set and all provided <code>others</code> iterables.</p><p>Equivalent to the pipe operator (<code>set_a | set_b</code>).</p>",
+      "params": [
+        {
+          "name": "*others",
+          "desc": "One or more iterables to merge."
+        }
+      ],
+      "returns": "A new set containing all unique elements from all collections.",
+      "example": "frontend = {\"HTML\", \"CSS\", \"JavaScript\"}\nbackend = {\"Python\", \"SQL\", \"JavaScript\"}\nfullstack = frontend.union(backend)\nprint(sorted(fullstack))",
+      "output": "['CSS', 'HTML', 'JavaScript', 'Python', 'SQL']",
+      "notes": [
+        "<strong>Multiple iterables:</strong> <code>set.union()</code> can combine any number of sets, lists, or generators: <code>a.union(b, c, d)</code>."
+      ],
+      "related": [
+        "set-update",
+        "set-intersection",
+        "set-difference"
+      ]
+    },
+    {
+      "id": "set-update",
+      "name": "update()",
+      "signature": "set.update(*others)",
+      "summary": "Add elements from all provided iterables to the set in place.",
+      "description": "<p><code>set.update()</code> inserts all elements from one or more iterables into the calling set in place.</p><p>Duplicates are automatically ignored.</p>",
+      "params": [
+        {
+          "name": "*others",
+          "desc": "One or more iterables containing elements to insert."
+        }
+      ],
+      "returns": "<code>None</code> — modifies the set in place.",
+      "example": "tags = {\"python\"}\ntags.update([\"fastapi\", \"django\"], {\"docker\", \"python\"})\nprint(sorted(tags))",
+      "output": "['django', 'docker', 'fastapi', 'python']",
+      "notes": [
+        "<strong>In-place operator:</strong> <code>set_a |= set_b</code> is equivalent when both operands are sets."
+      ],
+      "related": [
+        "set-union",
+        "set-add",
+        "dict-update"
+      ]
+    }
+  ]
+}

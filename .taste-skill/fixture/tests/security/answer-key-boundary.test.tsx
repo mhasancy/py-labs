@@ -1,0 +1,74 @@
+import type { ReactElement } from "react";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/session", () => ({ currentUser: async () => null }));
+
+/**
+ * Server pages hand props to client components, and every such prop is
+ * serialized into the page payload. Module and final exams draw from the lesson
+ * quiz bank, so no page may ship answer keys, explanations or exercise
+ * solutions/hints to the browser — signed in or not.
+ */
+type Leak = { path: string; key: string };
+
+function findLeaks(value: unknown, path: string, leaks: Leak[], seen: Set<unknown>): void {
+  if (value === null || typeof value !== "object" || seen.has(value)) return;
+  seen.add(value);
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => findLeaks(item, `${path}[${index}]`, leaks, seen));
+    return;
+  }
+  const record = value as Record<string, unknown>;
+  if ("$$typeof" in record && "props" in record) {
+    findLeaks((record as { props: unknown }).props, `${path}.props`, leaks, seen);
+    return;
+  }
+  if ("options" in record && ("answer" in record || "explain" in record)) leaks.push({ path, key: "answer" });
+  if ("solution" in record || ("starter" in record && "hints" in record)) leaks.push({ path, key: "solution" });
+  for (const [key, child] of Object.entries(record)) {
+    if (key.startsWith("_")) continue;
+    findLeaks(child, `${path}.${key}`, leaks, seen);
+  }
+}
+
+function leaksIn(element: unknown): Leak[] {
+  const leaks: Leak[] = [];
+  findLeaks(element, "page", leaks, new Set());
+  return leaks;
+}
+
+// Cold page imports pull in the whole curriculum and exceed 5s when 100+ files run in parallel.
+describe("answer-key boundary for guest pages", { timeout: 30_000 }, () => {
+  it("ships flashcard decks without answers or explanations", async () => {
+    const { default: FlashcardsPage } = await import("@/app/flashcards/page");
+    const page = (await FlashcardsPage()) as ReactElement;
+    expect(leaksIn(page)).toEqual([]);
+  });
+
+  it(
+    "renders lesson what-is-python for a guest without answer keys or exercise solutions",
+    async () => {
+      const { default: LessonPage } = await import("@/app/lesson/[id]/page");
+      const page = (await LessonPage({ params: Promise.resolve({ id: "what-is-python" }) })) as ReactElement;
+      expect(leaksIn(page)).toEqual([]);
+    },
+  );
+
+  it("reveals one flashcard answer on request and rejects unknown cards", async () => {
+    const { LESSONS } = await import("@/content");
+    const question = LESSONS[0].quiz[0];
+    const rateLimit = await import("@/lib/rate-limit");
+    const spy = vi.spyOn(rateLimit, "enforceRateLimit").mockResolvedValue(true);
+    const { revealFlashcardAnswer } = await import("@/app/actions/learn");
+    expect(await revealFlashcardAnswer(question.id)).toEqual({
+      ok: true,
+      data: { answer: question.options[question.answer], explain: question.explain },
+    });
+    expect(await revealFlashcardAnswer("invented-question")).toEqual({ ok: false, message: "Unknown card." });
+    expect(await revealFlashcardAnswer({ id: question.id })).toEqual({ ok: false, message: "Unknown card." });
+    spy.mockResolvedValue(false);
+    expect((await revealFlashcardAnswer(question.id)).ok).toBe(false);
+    spy.mockRestore();
+  });
+});

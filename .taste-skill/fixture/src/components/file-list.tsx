@@ -1,0 +1,373 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Archive,
+  Braces,
+  Download,
+  FileCode2,
+  FileText,
+  Image as ImageIcon,
+  Pencil,
+  Play,
+  Share2,
+  Table2,
+  Trash2,
+  X,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import {
+  removeFile,
+  renameOwnFile,
+  revokeOwnFileShare,
+  shareOwnFileWithAdmin,
+  shareOwnFileWithUser,
+} from "@/app/actions/files";
+import { Button, EmptyState, Input } from "@/components/ui";
+import { ConfirmModal } from "@/components/confirm-modal";
+import { ShareModal } from "@/components/share-modal";
+import { NavTooltip } from "@/components/nav-tooltip";
+import { ClientDate } from "@/components/client-date";
+import { FileReportControl } from "@/components/file-report-control";
+import type { FileKind } from "@/lib/storage";
+
+export type FileListItem = {
+  id: number;
+  name: string;
+  kind: FileKind;
+  quarantined?: boolean;
+  size: number;
+  sizeLabel: string;
+  createdAt: number;
+  dateLabel?: string;
+  shares: Array<{
+    shareKey: string;
+    recipientUsername: string | null;
+  }>;
+};
+
+type FileListProps = {
+  files: FileListItem[];
+  emptyBody: string;
+};
+
+const KIND_ICONS = {
+  code: FileCode2,
+  text: FileText,
+  data: Table2,
+  doc: FileText,
+  image: ImageIcon,
+  archive: Archive,
+  other: Braces,
+} satisfies Record<FileKind, LucideIcon>;
+
+export function FileList({ files, emptyBody }: FileListProps) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [message, setMessage] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [draftName, setDraftName] = useState("");
+  const [sharingFileId, setSharingFileId] = useState<number | null>(null);
+  const [deletingFile, setDeletingFile] = useState<FileListItem | null>(null);
+
+  const sharingFile =
+    sharingFileId !== null
+      ? files.find((f) => f.id === sharingFileId) ?? null
+      : null;
+
+  const invoke = (work: () => Promise<{ ok: boolean; message?: string }>) =>
+    startTransition(async () => {
+      const result = await work();
+      setMessage(
+        result.ok
+          ? (result.message ?? "Saved")
+          : (result.message ?? "Could not save changes."),
+      );
+      if (result.ok) router.refresh();
+    });
+
+  const startRename = (file: FileListItem) => {
+    setMessage(null);
+    setEditingId(file.id);
+    setDraftName(file.name);
+  };
+
+  const saveRename = (fileId: number) => {
+    const name = draftName.trim();
+    if (!name) {
+      setMessage("Enter a name.");
+      return;
+    }
+    setEditingId(null);
+    invoke(() => renameOwnFile(fileId, name));
+  };
+
+  if (!files.length) {
+    return <EmptyState title="No files yet" body={emptyBody} />;
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-[var(--shadow-card)]">
+        <table className="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-border bg-bg-subtle/50 text-xs font-semibold text-muted-fg uppercase tracking-wider">
+              <th scope="col" className="py-3.5 px-4 w-12 text-center">SL</th>
+              <th scope="col" className="py-3.5 px-4">Filename</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Size</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Added</th>
+              <th scope="col" className="py-3.5 px-4">Shared with</th>
+              <th scope="col" className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/60">
+            {files.map((file, index) => {
+              const Icon = KIND_ICONS[file.kind] ?? KIND_ICONS.other;
+              const editing = editingId === file.id;
+              const isPythonOrCode = file.name.toLowerCase().endsWith(".py");
+              const normalizedStamp = file.createdAt < 1e12 ? file.createdAt * 1000 : file.createdAt;
+
+              return (
+                <tr
+                  key={file.id}
+                  className="transition-colors hover:bg-muted/30 even:bg-muted/10 group"
+                  data-testid={`file-row-${file.id}`}
+                >
+                  <td className="py-3.5 px-4 text-xs font-mono text-muted-fg text-center tabular-nums">
+                    {index + 1}
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <div className="flex items-start gap-2.5 min-w-[200px]">
+                      <Icon
+                        size={17}
+                        className="mt-0.5 shrink-0 text-primary"
+                        aria-hidden
+                      />
+                      <div className="min-w-0 flex-1">
+                        {editing ? (
+                          <div className="flex flex-col gap-2 max-w-md">
+                            <div className="flex items-center gap-2">
+                              <label className="min-w-0 flex-1">
+                                <span className="sr-only">Rename {file.name}</span>
+                                <Input
+                                  value={draftName}
+                                  onChange={(event) => setDraftName(event.target.value)}
+                                  onKeyDown={(event) => {
+                                    if (event.key === "Enter") {
+                                      event.preventDefault();
+                                      saveRename(file.id);
+                                    }
+                                    if (event.key === "Escape") setEditingId(null);
+                                  }}
+                                  autoFocus
+                                  data-testid={`input-rename-${file.id}`}
+                                  className="h-8 text-base md:text-xs"
+                                />
+                              </label>
+                              <Button
+                                type="button"
+                                size="sm"
+                                className="h-8 px-2.5 text-xs"
+                                disabled={pending}
+                                onClick={() => saveRename(file.id)}
+                                data-testid={`button-save-rename-${file.id}`}
+                              >
+                                Save
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="h-8 px-2 text-xs"
+                                onClick={() => setEditingId(null)}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                            <p className="text-2xs text-muted-fg leading-tight">
+                              Keep the same file extension, since it decides how the file is served.
+                            </p>
+                          </div>
+                        ) : (
+                          <span className="font-medium text-fg break-all">{file.name}{file.quarantined && <span className="ml-2 text-xs text-warn">Quarantined — downloads paused</span>}</span>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 text-xs text-muted-fg font-mono tabular-nums whitespace-nowrap">
+                    {file.sizeLabel}
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <ClientDate stamp={normalizedStamp} twoLine />
+                  </td>
+                  <td className="py-3.5 px-4">
+                    {file.shares.length ? (
+                      <ul className="flex flex-wrap items-center gap-1.5">
+                        {file.shares.map((share) => {
+                          const label =
+                            share.shareKey === "admin"
+                              ? "Administrators"
+                              : `@${share.recipientUsername ?? "learner"}`;
+                          return (
+                            <li
+                              key={share.shareKey}
+                              className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary/5 px-2 py-0.5 text-xs font-medium text-primary"
+                            >
+                              <span>{label}</span>
+                              <NavTooltip label={`Stop sharing with ${label}`} side="top">
+                                <button
+                                  type="button"
+                                  className="rounded-full p-0.5 text-primary/70 hover:text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+                                  disabled={pending}
+                                  onClick={() =>
+                                    invoke(() =>
+                                      revokeOwnFileShare(
+                                        file.id,
+                                        share.shareKey,
+                                      ),
+                                    )
+                                  }
+                                  aria-label={`Stop sharing with ${label}`}
+                                  data-testid={`button-revoke-share-${file.id}-${share.shareKey}`}
+                                >
+                                  <X size={11} />
+                                </button>
+                              </NavTooltip>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <span className="text-xs text-muted-fg italic">Private (only you)</span>
+                    )}
+                  </td>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center justify-end gap-1">
+                      <FileReportControl fileId={file.id} />
+                    <NavTooltip label="Download file" side="top">
+                        <a
+                          href={`/api/files/${file.id}`}
+                          aria-label="Download file"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                          data-testid={`link-download-${file.id}`}
+                        >
+                          <Download size={18} />
+                        </a>
+                      </NavTooltip>
+                      {isPythonOrCode ? (
+                        <NavTooltip label="Open in Python Playground" side="top">
+                          <Link
+                            href={`/playground?fileId=${file.id}`}
+                            aria-label="Open in Python Playground"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-primary transition-colors hover:bg-primary/10"
+                            data-testid={`link-playground-${file.id}`}
+                          >
+                            <Play size={18} />
+                          </Link>
+                        </NavTooltip>
+                      ) : null}
+                      <NavTooltip label="Share file" side="top">
+                        <button
+                          type="button"
+                          aria-label="Share file"
+                          disabled={pending}
+                          onClick={() => {
+                            setMessage(null);
+                            setSharingFileId(file.id);
+                          }}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-accent hover:text-fg cursor-pointer"
+                          data-testid={`button-share-${file.id}`}
+                        >
+                          <Share2 size={18} />
+                        </button>
+                      </NavTooltip>
+                      <NavTooltip label="Rename file" side="top">
+                        <button
+                          type="button"
+                          aria-label="Rename file"
+                          disabled={pending}
+                          onClick={() => startRename(file)}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-accent hover:text-fg cursor-pointer"
+                          data-testid={`button-rename-${file.id}`}
+                        >
+                          <Pencil size={18} />
+                        </button>
+                      </NavTooltip>
+                      <NavTooltip label="Delete file" side="top">
+                        <button
+                          type="button"
+                          aria-label="Delete file"
+                          disabled={pending}
+                          onClick={() => setDeletingFile(file)}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-bad transition-colors hover:bg-bad/10 hover:text-bad cursor-pointer"
+                          data-testid={`button-delete-${file.id}`}
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </NavTooltip>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {message ? (
+        <p
+          className="text-xs text-muted-fg"
+          role="status"
+          data-testid="text-file-status"
+        >
+          {message}
+        </p>
+      ) : null}
+
+      <ConfirmModal
+        open={Boolean(deletingFile)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingFile(null);
+        }}
+        title="Delete file?"
+        description={
+          deletingFile ? (
+            <>
+              Delete <span className="font-semibold text-fg font-mono break-all">{deletingFile.name}</span>? This cannot be undone.
+            </>
+          ) : null
+        }
+        confirmText="Delete"
+        cancelText="Cancel"
+        tone="danger"
+        pending={pending}
+        onConfirm={() => {
+          if (!deletingFile) return;
+          const targetId = deletingFile.id;
+          setDeletingFile(null);
+          invoke(() => removeFile(targetId));
+        }}
+      />
+
+      <ShareModal
+        file={sharingFile}
+        open={Boolean(sharingFile)}
+        onOpenChange={(open) => {
+          if (!open) setSharingFileId(null);
+        }}
+        onShareWithAdmin={(fileId) => {
+          invoke(() => shareOwnFileWithAdmin(fileId));
+        }}
+        onShareWithUser={(fileId, username) => {
+          invoke(() => shareOwnFileWithUser(fileId, username));
+        }}
+        onRevokeShare={(fileId, shareKey) => {
+          invoke(() => revokeOwnFileShare(fileId, shareKey));
+        }}
+        pending={pending}
+      />
+    </div>
+  );
+}

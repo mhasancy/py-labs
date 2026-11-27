@@ -1,0 +1,18 @@
+PALETTES for a developer tool (made for the trade; take the first, the next only when the first clashes with the client's own logo or photographs; ignore a "note" about layout):
+  blue-black-cornflower      Night and sky blue  bg #0a0d14 surface #131824 ink #e9edf3 accent #5ab9fc  [dark-neutral]
+      near-black ground, blue accent; made for devtool
+  soot-pale-lime             Soot and lime  bg #0f0f0f surface #1a1a1a ink #ffffff accent #dafa9c  [mono-accent, dark-neutral]
+      near-black ground, lime accent; made for devtool
+  forest-pale-lime           Forest and lime  bg #0f1f10 surface #162a17 ink #ffffff accent #c6f19d  [dark-neutral, earth]
+      dark green ground, lime accent; made for devtool
+  plan line 2: "palette blue-black-cornflower" and one sentence on why it fits a developer tool: what in the trade its near-black ground and blue accent answer (the room, the material, the goods; never a fact the brief does not give)
+TYPE for software (take the first; all Google Fonts; headlines 400 or 500, text 400, 500 for buttons and labels; sentence case, sizes come from system.css):
+  manrope            Manrope + JetBrains Mono  (geometric; display 500, tracking -4.5% at hero size, axis wght; precise, friendly)
+      suits: fintech, data and AI products: clean geometric forms, open numbers
+  epilogue           Epilogue + JetBrains Mono  (neo-grotesk; display 400, tracking -4.5% at hero size, axis wght; precise, bold)
+      suits: platforms, tools and games studios: a sharp, slightly condensed grotesk
+  reddit             Reddit Sans + JetBrains Mono  (neo-grotesk; display 500, tracking -4% at hero size, axis wght; calm, precise)
+      suits: platforms, communities and AI tools: open and even
+  (a word or editorial hero needs a weight or width axis: deal again with --axis)
+
+then: node C:/Users/Mahadi/.claude/plugins/cache/taste-skill/taste-skill/2.5.1/skills/taste-skill/scripts/start.mjs css --page software --palette <id> --type <id> --radius soft --history .taste-skill/history.json

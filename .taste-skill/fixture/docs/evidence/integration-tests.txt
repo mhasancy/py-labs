@@ -1,0 +1,10 @@
+$ vitest run tests/integration tests/assessment-security.test.ts tests/storage-accounting.integration.test.ts tests/database-atomicity.test.ts tests/database-scaling.test.ts tests/database-d1.integration.test.ts tests/auth-security.test.ts tests/database-import.integration.test.ts
+
+ RUN  v4.1.11 <repository>
+
+
+ Test Files  8 passed (8)
+      Tests  51 passed (51)
+   Start at  01:31:21
+   Duration  1.82s (transform 1.65s, setup 0ms, import 2.67s, tests 6.04s, environment 1ms)
+
