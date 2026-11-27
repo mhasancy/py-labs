@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-27: Home course path fills its row
+
+- **Agent:** Command Code, branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** The owner pointed at Home's course path: with three courses, the cards stopped at three quarters of the width and left an empty fourth column, and asked for them to fill the space evenly.
+- **Files changed:** `src/app/page.tsx` (the `ol` under `home-courses` took `md:grid-cols-2 xl:grid-cols-4`; the column count now comes from `catalog.length` through a `pathColumns` value), `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** The grid was sized for four courses while the catalog holds three, so the last column stayed empty. Deriving the columns from the catalog keeps the row full now and stays correct if a fourth course is released (back to 2 up then 4 up at `xl`). Only Home changed; `/courses` draws one course per row on a vertical rail, so a column count does not apply there.
+- **Risks:** Each card is a third of the row, so longer module pills wrap sooner between `md` and `lg`; measured at 820px and the row still reads. A one-course catalog falls back to the inherited single column.
+- **Rollback:** `git checkout -- src/app/page.tsx docs/AGENT_LOG.md docs/TESTING_EVIDENCE.md`.
+- **Evidence:** TESTING_EVIDENCE.md, "Addendum, 2026-11-27 Home course path fills its row".
+
 ## 2026-11-27: 2.0 order of work, steps 1 to 9
 
 - **Agent:** Claude Code (Claude Opus 5.5), branches `fix/red-tests` onward, the first on `2.0` at `d122f99`.

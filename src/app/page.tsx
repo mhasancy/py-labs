@@ -21,6 +21,7 @@ import { SEASON_MONTHS } from "@/lib/xp/seasons";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
+import { cn } from "@/lib/utils";
 
 /**
  * Home, R4 in the Run it direction (docs/design/directions.md). The hero is
@@ -40,6 +41,16 @@ export default async function HomePage() {
     : LESSONS[0];
   const catalog = courseCatalog(progress);
   const pct = completed > 0 ? Math.round((completed / LESSONS.length) * 100) : 0;
+  // The path is one row of equal cards: size the columns to the courses that
+  // exist, so three courses fill the width instead of leaving a fourth empty.
+  const pathColumns =
+    catalog.length <= 1
+      ? ""
+      : catalog.length === 2
+        ? "md:grid-cols-2"
+        : catalog.length === 3
+          ? "md:grid-cols-3"
+          : "md:grid-cols-2 xl:grid-cols-4";
 
   const numbers = [
     { value: STATS.lessons, label: "lessons, each with a Lab and a quiz" },
@@ -190,7 +201,7 @@ export default async function HomePage() {
             </ButtonLink>
           }
         />
-        <ol className="rail-draw grid gap-6 max-md:after:hidden md:grid-cols-2 xl:grid-cols-4" aria-label="Courses">
+        <ol className={cn("rail-draw grid gap-6 max-md:after:hidden", pathColumns)} aria-label="Courses">
           {catalog.map((summary, index) => (
             <li key={summary.course.id} className="flex flex-col gap-4">
               <span
