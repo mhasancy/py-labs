@@ -112,7 +112,7 @@ Production and staging are separate Workers, runners, D1 databases and R2 bucket
 - **Interpreter limits.** Browser JavaScript cannot enforce a memory limit per interpreter. The five-second, 120-second and 300-second watchdogs bound elapsed time and responsiveness, not CPU or memory.
 - **Practice trust.** Expected exercise output reaches the browser for local checks, so a learner who knows it can mark an exercise complete. Practice earns no XP, so this grants no credit (D-19).
 - **Uploads.** Executable-prefix rejection is not a malware scan; no antivirus runs on uploads.
-- **Browser coverage in CI.** CI does not run the Playwright suites (`test:a11y`, `test:runner`, `test:e2e`); run them locally against their configured fixtures.
+- **Browser coverage in CI.** On pull requests CI runs `test:e2e:critical` (job `e2e`) and the R7 browser checks, `test:a11y` then `test:verification` (job `browser-checks`, reports uploaded as the `browser-checks` artifact). `test:runner`, the full `test:e2e` (Python specs) and `test:visual` (machine-bound baselines) stay local.
 
 ## Contributing and verification
 
