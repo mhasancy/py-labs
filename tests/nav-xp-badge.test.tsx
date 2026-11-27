@@ -10,7 +10,9 @@ describe("NavXpBadge and XP toast broadcast", () => {
     expect(html).toContain("1,250");
     // 25 * 6 * 7 = 1,050 <= 1,250 < 1,400 = 25 * 7 * 8
     expect(html).toContain("Lv 6");
-    expect(html).toContain('aria-label="Level 6, 1,250 XP. View XP and level"');
+    // Named by its visible text plus a screen-reader suffix (label in name, WCAG 2.5.3).
+    expect(html).not.toContain("aria-label=");
+    expect(html).toContain('<span class="sr-only"> XP. View XP and level</span>');
     expect(html).toContain('data-testid="link-xp"');
   });
 

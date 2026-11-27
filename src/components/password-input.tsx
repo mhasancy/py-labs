@@ -15,12 +15,15 @@ export function PasswordInput({
   ...rest
 }: React.ComponentProps<typeof Input> & { "data-testid"?: string }) {
   const [show, setShow] = useState(false);
-  const id = useId();
+  const generated = useId();
+  // The toggle controls the input, so both share the input's id (a Field label may supply it).
+  const id = rest.id ?? generated;
 
   return (
     <div className="relative">
       <Input
         {...rest}
+        id={id}
         type={show ? "text" : "password"}
         data-testid={testId}
         className={`pr-10 ${className ?? ""}`}

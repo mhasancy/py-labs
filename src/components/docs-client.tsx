@@ -91,7 +91,7 @@ export function DocsClient() {
                 <p className="mt-1.5 text-xs text-muted-foreground">
                   Set your display name, optional school/institution, daily lesson
                   targets, and manage multiple recovery methods in your{" "}
-                  <Link href="/account" className="text-primary-text hover:underline">
+                  <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline">
                     Account Settings
                   </Link>
                   .
@@ -165,7 +165,7 @@ export function DocsClient() {
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
               The{" "}
-              <Link href="/playground" className="text-primary-text hover:underline font-medium">
+              <Link href="/playground" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
                 Python Playground
               </Link>{" "}
               is a full in-browser IDE for running Python code, testing algorithms, and saving scripts to your personal cloud drive.
@@ -541,7 +541,7 @@ export function DocsClient() {
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
               XP rewards verified learning only: server-graded quizzes and exams, plus a small step for each completed lesson. There are no penalties. See the full table on the{" "}
-              <Link href="/xp" className="text-primary-text hover:underline font-semibold">
+              <Link href="/xp" className="text-primary-text underline underline-offset-4 hover:no-underline font-semibold">
                 XP System &amp; Tracker page
               </Link>
               .
@@ -654,7 +654,7 @@ export function DocsClient() {
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
               PyLabs does not require an email at signup. To protect your access, three automated recovery methods are provided in your{" "}
-              <Link href="/account" className="text-primary-text hover:underline font-medium">
+              <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
                 Account Settings
               </Link>
               :

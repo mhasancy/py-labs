@@ -30,6 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { Children, cloneElement, isValidElement, useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 /* --------------------------------------------------------------- buttons */
@@ -205,12 +206,23 @@ export function Field({
   hint?: string;
   children: ReactNode;
 }) {
+  // Without `htmlFor`, the label names the first child control: its own id,
+  // or a generated one given to it (R7 axe "label", 2026-11-27).
+  const generated = useId();
+  let target = htmlFor;
+  const content = htmlFor
+    ? children
+    : Children.map(children, (child) => {
+        if (target !== undefined || !isValidElement<{ id?: string }>(child)) return child;
+        target = child.props.id ?? generated;
+        return child.props.id ? child : cloneElement(child, { id: target });
+      });
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={htmlFor} className="text-sm font-medium">
+      <Label htmlFor={target} className="text-sm font-medium">
         {label}
       </Label>
-      {children}
+      {content}
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );

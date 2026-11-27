@@ -25,7 +25,7 @@ export default function NotFound() {
         </div>
         <Link
           href="/"
-          className="inline-block text-sm font-medium text-primary-text hover:underline"
+          className="inline-flex min-h-6 items-center text-sm font-medium text-primary-text hover:underline"
         >
           Back to the home page
         </Link>

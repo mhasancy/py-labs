@@ -47,7 +47,7 @@ export async function Crumbs({
           {item.href ? (
             <Link
               href={item.href}
-              className="text-muted-foreground hover:text-foreground hover:underline"
+              className="inline-flex min-h-6 items-center text-muted-foreground hover:text-foreground hover:underline"
             >
               {item.label}
             </Link>

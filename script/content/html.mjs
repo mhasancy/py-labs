@@ -25,12 +25,16 @@ const SANITIZE = {
     line: ["x1", "y1", "x2", "y2", "stroke", "stroke-width", "stroke-dasharray", "stroke-opacity", "opacity", "marker-end", "marker-start"],
     path: ["d", "fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-opacity", "fill-opacity", "opacity"],
     marker: ["id", "viewBox", "markerWidth", "markerHeight", "refX", "refY", "orient"],
+    pre: ["tabindex"],
     th: ["align"],
     td: ["align"],
     linearGradient: ["id", "x1", "y1", "x2", "y2"],
     stop: ["offset", "stop-color", "stop-opacity"],
     g: ["fill", "stroke", "transform"],
   },
+  // A code block scrolls sideways when wide, so keyboard users must be able to
+  // focus it (WCAG 2.1.1; axe scrollable-region-focusable, R7 2026-11-27).
+  transformTags: { pre: (tagName, attribs) => ({ tagName, attribs: { ...attribs, tabindex: "0" } }) },
   allowedSchemes: ["http", "https", "mailto"],
   allowVulnerableTags: false,
 };

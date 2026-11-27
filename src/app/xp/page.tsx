@@ -231,7 +231,8 @@ export default async function XpPage() {
           title="How PyLabs XP works"
           lede="Only server-graded results and completed lessons earn XP. There are no penalties: XP you have earned is never taken away, and lifetime XP never resets."
         />
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        {/* Focusable so keyboard users can scroll the table on a narrow screen. */}
+        <div className="overflow-x-auto rounded-xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" tabIndex={0} role="region" aria-label="XP per action">
           <table className="w-full min-w-[560px] text-sm" data-testid="xp-rules-table">
             <caption className="sr-only">XP per action</caption>
             <thead className="bg-muted">
