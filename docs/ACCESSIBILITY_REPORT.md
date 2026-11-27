@@ -1,5 +1,24 @@
 # Accessibility implementation and acceptance record, v1.9.0
 
+## 2.0 R7 verification passes (2026-11-27, built, not yet run)
+
+REDESIGN_PLAN.md R7 verifies the Run it redesign (R2 to R6). The passes below exist as Playwright specs against the isolated seeded production server; none has been run yet (owner rule: browser suites run on the owner's machine or in CI), so this section claims no result. Results go to TESTING_EVIDENCE.md when a run happens. One route inventory, `tests/verification/routes.ts`, feeds the axe, mobile and visual passes, so a new page is added once.
+
+| Pass | Command | What it checks |
+| --- | --- | --- |
+| axe | `pnpm test:a11y` | Every public, learner and admin route in the inventory (and the first cheat sheet and reference detail pages), light and dark, desktop and Pixel 7, with the WCAG 2.2 AA axe tags (target size included), plus the existing dashboard, playground, skip-link and splitter journeys. Uncaught page errors fail a scan. |
+| Keyboard | `pnpm test:keyboard` | Skip links are the first two Tab stops, show on focus and move focus; primary navigation is in reading order; More and the profile menu open by key, move with arrows, reach every item and return focus on Escape; the narrow-window drawer returns focus to its toggle on Escape; Pause motion and the theme toggle work by key; a Tab walk on seven pages requires every stop to be visible, outlined (2px) and outside hidden content. |
+| Reduced motion | `pnpm test:motion` | Under `prefers-reduced-motion: reduce` and under Pause motion (desktop and phone): after settling, no animation runs, scroll moments and reveals are at their end state before and after scrolling the whole page, smooth scrolling is off and no text changes on its own; Pause motion survives a reload and navigation, and resuming clears it. |
+| Mobile | `pnpm test:mobile` | On Pixel 7 every inventory page fits without sideways scroll and every control meets WCAG 2.5.8 (24 by 24 CSS px, or its spacing exception; inline sentence links exempt); ten pages plus the signed-in dashboard and XP reflow at 320 CSS px (WCAG 1.4.10); three pages in landscape; the drawer fits, lists the navigation, follows a link and closes on a tap outside. |
+| Lighthouse | `pnpm test:lighthouse` | Home and `/lesson/first-program` with Lighthouse 13.6.0 mobile defaults, held to the 2026-09-18 Home baseline: Performance 88, Accessibility 100, Best practices 96, SEO 100. Reports go to the test output folder. |
+| Visual | `pnpm test:visual:update`, then `pnpm test:visual` | Full-page screenshots of the inventory, both themes, desktop and phone. The redesign changed every page, so the first step is recording new baselines and looking at each one; there is no older baseline to compare with. |
+
+Fixed while building the passes: Sign out in the desktop profile menu was a plain button inside the menu, which keeps Tab out of its content, so the keyboard could not reach it (now a menu item); Escape in the narrow-window drawer left focus on a hidden control (now returns to the toggle); the `prefers-reduced-motion` block set 0.01ms durations but kept infinite iteration counts, so spinners and skeleton pulses kept repainting (now one iteration, like Pause motion).
+
+Open finding (owner decision): in lesson code blocks and exercises (`src/components/code.tsx`), Escape moves focus to the first button in the block header, which comes before the editor, so Tab leads back into the editor and a keyboard learner cannot move forward past it. The keyboard walk records this as a `finding` annotation rather than failing.
+
+Not covered by any pass: screen readers, Firefox and Safari, real phones and touch latency, browser zoom to 400%, text spacing overrides, and hosted (Cloudflare) performance.
+
 ## v1.9.0 Device Accessibility, Gesture Safety & Viewport Centering
 
 Date: 2026-09-14. This milestone hardens physical touch targets, native mobile gesture bar clearances, short-viewport scroll preservation, and layout stability across diverse devices:
@@ -59,6 +78,7 @@ Do not add `aria-live` to a potentially 256 KiB output transcript. The region it
 pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
 pnpm test:a11y
+pnpm test:verification   # R7: keyboard, reduced motion, mobile, Lighthouse
 ```
 
 The dedicated `playwright.a11y.config.ts` reuses the isolated synthetic database and production test-server build from the E2E configuration. It runs desktop Chrome and Pixel 7 viewport emulation. Never run its server build in parallel with an OpenNext build using the same `.next` directory. Vitest excludes the exact browser test file.

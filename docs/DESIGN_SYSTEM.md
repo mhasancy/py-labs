@@ -222,7 +222,7 @@ The R3 shell, in the Run it direction (`src/components/shell/`).
 - Focus: every focusable element, including text fields, shows a 2px `--primary` outline on `:focus-visible`. The rule is unlayered at the end of `globals.css`, so `outline-none` in a component cannot remove it. Menu items and the code editor draw it inset.
 - Phone width: every route fits a 360px screen. A `grid` without `grid-cols-*` gets one shrinkable column and `pre` scrolls sideways, both from `@layer base`, so a long title or code line cannot widen the page.
 - Touch: icon-only kit buttons have a 44px minimum hit area on coarse pointers.
-- Automated checks: `pnpm test:a11y` runs axe (WCAG 2.1 AA rules) on the dashboard in both themes and on the playground. That is automated evidence only, not an assistive-technology audit.
+- Automated checks: `pnpm test:a11y` runs axe (WCAG 2.2 AA rules) on every route in `tests/verification/routes.ts` in both themes, desktop and phone, plus the dashboard and playground journeys. The R7 passes add `pnpm test:keyboard`, `pnpm test:motion`, `pnpm test:mobile` and `pnpm test:lighthouse` (ACCESSIBILITY_REPORT.md, R7). A new page goes into the route inventory so every pass sees it. That is automated evidence only, not an assistive-technology audit.
 - Phase 4 closed the earlier gaps (light-mode contrast, focus rings on custom controls, a formal type scale). Text over gradients and images is outside what axe can measure; check it by eye.
 
 ## Changing styles safely
@@ -231,7 +231,7 @@ The R3 shell, in the Run it direction (`src/components/shell/`).
 2. Run `pnpm test:visual` once more without changing anything. It must pass; if a page fails here, it has content that moves on its own and needs a mask in `tests/visual/pages.spec.ts`.
 3. Make the change, then `pnpm test:visual`. A change meant to look the same must pass with zero differing pixels. Failures leave expected/actual/diff images in `test-results/`.
 
-The spec already holds what moves still: a seeded `Math.random`, a paused clock, masked `time` elements at a fixed width, hidden canvases and a wait for streamed Suspense sections to resolve (the last two not yet verified).
+The route list is `tests/verification/routes.ts`, shared with the R7 passes. The spec already holds what moves still: a seeded `Math.random`, a paused clock, masked `time` elements at a fixed width, hidden canvases and a wait for streamed Suspense sections to resolve (the last two not yet verified).
 
 Baselines live in `.visual-baseline/` (not committed): they depend on the machine, fonts and browser build, so they are only valid on the machine that recorded them.
 

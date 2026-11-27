@@ -16,6 +16,8 @@ Scope: local only, Windows, Node 26. This session built the R7 browser passes; p
 | `feat/r7-05-lighthouse` | `pnpm add -D --save-exact lighthouse@13.6.0` (released 2026-10-27) | Installed; +70 and -8 packages in `pnpm-lock.yaml`. |
 | `feat/r7-05-lighthouse` | `pnpm audit:deps` (`--audit-level=high`) | Exit 0: 8 advisories, 2 low and 6 moderate, none high. 5 are `fast-uri` 3.1.7, which the lockfile already held before this change; the other 3 (`qs`, `glob`, `minimatch`) come through `@opennextjs/cloudflare`. |
 | `feat/r7-05-lighthouse` | `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `feat/r7-06-docs` | `pnpm docs:validate` | Valid. |
+| `feat/r7-06-docs` | Em dash and `Sparkles` scan of every line added on `feat/r7-01-a11y` to `feat/r7-06-docs` (lockfile excluded) | No em dash; the one `Sparkles` hit is the R7-01 row of this table naming the scan. |
 
 Not run (owner or CI), so R7 has no browser result yet: `pnpm test:a11y` (now with the axe scan of every inventory route, both themes, desktop and phone), `pnpm test:keyboard`, `pnpm test:motion`, `pnpm test:mobile`, `pnpm test:lighthouse` (budget: the 2026-09-18 Home baseline, Performance 88, Accessibility 100, Best practices 96, SEO 100, for Home and `/lesson/first-program`), `pnpm sbom:generate` (the SBOM in `docs/evidence/` predates the `lighthouse` devDependency).
 
