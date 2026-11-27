@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-27 leftovers and CI browser checks on branch feat/cleanup-leftovers
+
+Scope: local only, Windows, Node 26; targeted Vitest files only (owner rule).
+
+| Command | Result |
+|---|---|
+| `pnpm content` | 18 modules, 60 lessons, 720 quiz questions, 107 exercises, 420 Lab tasks; no generated file changed by the `xp_reward` removal (no 2.0 lesson authors guided exercises). |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `pnpm test tests/browser-cookie.test.ts tests/content-pipeline.test.ts tests/seo.test.ts` | 3 files, 25 passed. |
+| CI run of PR #69 (`fix/red-tests`, before the encodings-binary fix) | `test:coverage:check` 137 files passed with coverage above the gate, `test:security` 31 files passed, `test:integration` 15 files passed; `verify` failed on one `validate:lessons` problem (encodings-binary worked example 2, CRLF on Windows only), fixed in 9843518; `test:e2e:critical` 73 passed, 1 failed (the `syntax-comments` lesson removed by step 2), 2 flaky. |
+
+The new `browser-checks` job (`test:a11y`, `test:verification`) has its first results on PR #71.
+
 ## Addendum, 2026-11-27 three-course restructure and releases on branch feat/restructure-courses
 
 Scope: local only, Windows, Node 26; targeted Vitest files only (owner rule). Browser, full-suite and coverage results come from CI on the PR.
