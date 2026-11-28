@@ -1244,7 +1244,8 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                   aria-invalid={inputError ? true : undefined}
                   // Grows with the answer, one character cell at a time, like terminal text.
                   style={{ width: `${Math.min(reply.length + 1, 200)}ch` }}
-                  className="m-0 inline max-w-full rounded-none border-0 bg-transparent p-0 align-baseline font-mono text-base leading-relaxed text-primary-text caret-primary outline-none focus-visible:bg-muted sm:text-sm"
+                  className="m-0 inline max-w-full rounded-none border-0 bg-transparent p-0 align-baseline font-mono text-base leading-relaxed text-primary-text caret-primary outline-none sm:text-sm"
+                  data-terminal-input=""
                   data-testid="input-answer"
                 />
               ) : null}

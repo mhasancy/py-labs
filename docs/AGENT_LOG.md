@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-28: Playground inline input drops the focus ring box
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked why a box showed around the inline Playground input on staging.
+- **Files changed:** `src/app/globals.css` (`[data-terminal-input]:focus-visible { outline: none }` after the global focus rule), `src/components/playground-client.tsx` (input gets `data-terminal-input`, the grey focus tint is removed).
+- **Rationale:** The global focus ring is unlayered on purpose so it outranks `outline-none`; a narrow attribute rule is the only override that wins, and it touches no other control. The coloured caret and text remain the focus cue, as in a terminal.
+- **Risks:** Not seen in a browser. A keyboard user sees only the caret, no ring, on this one input.
+- **Rollback:** Revert this commit.
+- **Evidence:** None run (owner rule).
+
 ## 2026-11-28: Playground input inline on the prompt line, Turnstile follows the site theme
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
