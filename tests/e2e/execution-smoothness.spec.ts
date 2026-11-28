@@ -100,7 +100,7 @@ test("Playground batches a large transcript and keeps input ordering and the out
   await expect.poll(() => workspace.getByTestId("text-input-prompt").textContent(), { timeout: PYTHON_TIMEOUT }).toBe("Name: ");
   await expect.poll(() => output.textContent()).toBe(`${BURST_OUTPUT}Name: `);
   await workspace.getByTestId("input-answer").fill("Ada");
-  await workspace.getByTestId("button-answer").click();
+  await workspace.getByTestId("input-answer").press("Enter");
   await expect.poll(() => output.textContent(), { timeout: PYTHON_TIMEOUT }).toBe(`${BURST_OUTPUT}Name: Ada\nHello Ada\n`);
   await expect(workspace.getByTestId("button-run")).toBeEnabled();
   await finishObservation(page, testInfo);

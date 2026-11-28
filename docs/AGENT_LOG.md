@@ -23,6 +23,20 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-28: Playground input inline on the prompt line, Turnstile follows the site theme
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked for the Playground input to sit on the same line as the program's prompt, like other terminals, and for the Turnstile check to match the site theme.
+- **Task list:**
+  - [x] Theme the Turnstile widget
+  - [x] Make the terminal input inline on the prompt line
+  - [x] Update e2e specs and this entry
+- **Files changed:** `src/components/playground-client.tsx` (input moves inside the output `<pre>` right after the prompt text, joined to an empty form through `form=`; no box, no "Your input" label or Enter button; a click in the terminal refocuses it; the spacer row stays so the terminal height does not change), `src/components/auth-form.tsx` (`theme` from the `.dark` class on `<html>`), `tests/e2e/playground.spec.ts` and `tests/e2e/execution-smoothness.spec.ts` (press Enter instead of clicking the removed button).
+- **Rationale:** The runner already prints the prompt text into the output, so the input only had to follow it. Keeping a real `<form>` keeps `requestSubmit` and the duplicate-submission guard. The label and prompt description stay for screen readers. The "For testing only" Turnstile banner comes from Cloudflare's test key `1x00000000000000000000AA` in the staging vars and cannot be styled away; staging needs its own Turnstile widget and site key.
+- **Risks:** Not seen in a browser and e2e not run. Turnstile keeps the theme it had when it rendered if the learner toggles the theme on the sign-in page. Mobile users submit with the keyboard's Enter key only.
+- **Rollback:** Revert this commit.
+- **Evidence:** TESTING_EVIDENCE.md addendum "2026-11-28 staging deploy readiness" (this change: typecheck, lint and `theme-tokens` only, recorded below).
+
 ## 2026-11-28: Staging deploy readiness, stale tests updated
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`.

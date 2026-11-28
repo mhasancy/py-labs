@@ -89,6 +89,8 @@ export function AuthForm({
         sitekey: turnstileSiteKey,
         // Full form width; 65px is Cloudflare's smallest visible widget height.
         size: "flexible",
+        // Follow the site's own light/dark choice (the theme toggle sets .dark on <html>), not the OS.
+        theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
         callback: () => {
           setVerified(true);
           setCheckError(null);
