@@ -40,7 +40,7 @@ export function HomeLogoLink() {
       data-testid="link-home-logo"
     >
       <Logo size={26} />
-      <span className="hidden text-[1.1rem] font-extrabold tracking-tight text-foreground sm:inline gradient-heading">
+      <span className="text-lg font-bold tracking-tight text-foreground">
         PyLabs
       </span>
     </Link>

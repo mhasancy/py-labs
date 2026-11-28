@@ -34,9 +34,9 @@ export function CreateIdBenefitsLink() {
   return (
     <ButtonLink
       href="#why-sign-up"
-      size="lg"
-      variant="outline"
-      className="border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle"
+      size="sm"
+      variant="link"
+      className="px-0 text-primary-text"
       onClick={revealBenefits}
       aria-controls="why-sign-up"
       data-testid="button-create-id"

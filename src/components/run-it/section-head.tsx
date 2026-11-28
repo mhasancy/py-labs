@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /** The small mono label above a Run it heading ("01", "The Lab", "Season"). */
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cn("font-mono text-xs font-medium uppercase tracking-wider text-primary-text", className)}>
+    <p className={cn("manual-kicker font-medium", className)}>
       {children}
     </p>
   );

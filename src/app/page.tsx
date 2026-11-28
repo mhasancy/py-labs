@@ -1,16 +1,16 @@
-import type { CSSProperties } from "react";
-import { ArrowRight, Award, Cpu, FlaskConical, ListChecks, Terminal, Trophy } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Award, FlaskConical, ListChecks, Terminal, Trophy } from "lucide-react";
 import { ButtonLink, Progress } from "@/components/ui";
 import { SignupBenefits } from "@/components/signup-benefits";
 import { CreateIdBenefitsLink } from "@/components/create-id-benefits-link";
-import { GlyphField } from "@/components/glyph-field";
+
 import { CourseCard } from "@/components/course-card";
 import { Counter } from "@/components/motion";
-import { Eyebrow, SectionHead } from "@/components/run-it";
-import { HeroLab } from "@/components/home/hero-lab";
+import { SectionHead } from "@/components/run-it";
+import { CurveInstrument } from "@/components/home/curve-instrument";
 import { LabStory } from "@/components/home/lab-story";
 import { OrderLinesDemo } from "@/components/home/order-lines-demo";
-import { STATS, LESSONS } from "@/content";
+import { STATS, LESSONS, MODULES } from "@/content";
 import { courseCatalog } from "@/lib/course-catalog";
 import { COURSES_PATH, LAB_PATH } from "@/lib/course-url";
 import { lessonHref } from "@/lib/lesson-url";
@@ -22,14 +22,6 @@ import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
-/**
- * Home, R4 in the Run it direction (docs/design/directions.md). The hero is
- * the Lab itself; then the course in numbers, the course path, how a lesson
- * works, the Lab story, quizzes, seasons, the ID pitch (signed out only) and
- * the close. Every fact comes from the content bundle or the XP rules; every
- * moving part rests under reduced or paused motion, and the server HTML holds
- * each section's final state.
- */
 export default async function HomePage() {
   const user = await currentUser();
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
@@ -58,27 +50,15 @@ export default async function HomePage() {
   ];
 
   return (
-    <div className="space-y-24 pb-8 sm:space-y-32">
-      {/* Hero: the words on the left, the Lab solving a task on the right. */}
-      <section
-        aria-labelledby="home-title"
-        className="relative isolate overflow-hidden rounded-2xl border border-border bg-card px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-16"
-      >
-        <GlyphField className="opacity-30" />
-        <div className="relative z-10 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-          <div className="space-y-6 lg:col-span-6">
-            <p className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-background px-3 py-1 text-xs font-medium text-primary-text">
-              <Cpu size={14} aria-hidden="true" /> CPython 3.14 in the page, nothing to install
+    <div className="space-y-12 pb-8 sm:space-y-24">
+      <section aria-labelledby="home-title" className="manual-hero" data-enter="">
+          <div className="min-w-0 space-y-6">
+            <p className="manual-kicker">The Python field manual</p>
+            <h1 id="home-title" className="manual-heading">Learn Python <em>by doing.</em></h1>
+            <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
+              Write your first line, trace a loop, then build a program of your own.
+              Work through {STATS.lessons} lessons with Python running right in your browser.
             </p>
-            <h1 id="home-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
-              Python courses that run in your browser
-            </h1>
-            <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {STATS.modules} modules and {STATS.lessons} lessons take you from your first{" "}
-              <code className="font-mono text-code text-foreground">print()</code> to classes, generators and small
-              projects. Every lesson ends in a Lab you solve yourself and a quiz the server marks.
-            </p>
-
             <div className="flex flex-wrap gap-2.5">
               <ButtonLink
                 href={lessonHref(nextUp.id)}
@@ -92,7 +72,7 @@ export default async function HomePage() {
               <ButtonLink href="/playground" size="lg" variant="outline" className="press rounded-full">
                 <Terminal size={16} aria-hidden="true" /> Open playground
               </ButtonLink>
-              {user ? null : <CreateIdBenefitsLink />}
+
             </div>
 
             {user ? (
@@ -119,71 +99,20 @@ export default async function HomePage() {
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">Lessons and the playground open without an account.</p>
+              <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">No account needed to start. <CreateIdBenefitsLink /></div>
             )}
           </div>
 
-          <div className="lg:col-span-6">
-            <HeroLab />
-          </div>
-        </div>
+          <CurveInstrument />
       </section>
 
-      {/* The course in numbers, then one tile per lesson. */}
-      <section aria-labelledby="home-numbers" className="space-y-10">
-        <SectionHead id="home-numbers" eyebrow="In numbers" title="The Python course in numbers" />
-        <ul className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {numbers.map((item) => (
-            <li key={item.label} className="scroll-rise bg-background p-6">
-              <p className="font-mono text-4xl font-medium tabular-nums text-primary-text">
-                <Counter value={item.value} />
-                {item.suffix ?? ""}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.label}</p>
-            </li>
-          ))}
-        </ul>
-        <div className="space-y-3">
-          <ol
-            className="tile-settle flex flex-wrap gap-1.5"
-            aria-label={
-              user ? `${LESSONS.length} lessons, ${completed} complete` : `${LESSONS.length} lessons, one tile each`
-            }
-          >
-            {LESSONS.map((lesson, index) => {
-              const done = Boolean(progress.lessons[lesson.id]?.completed);
-              return (
-                <li
-                  key={lesson.id}
-                  title={lesson.title}
-                  style={{ "--i": index } as CSSProperties}
-                  className={
-                    done
-                      ? "size-4 rounded-sm bg-primary"
-                      : "size-4 rounded-sm border border-border bg-muted"
-                  }
-                >
-                  <span className="sr-only">
-                    {lesson.title}
-                    {done ? ", complete" : ""}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-          <p className="text-xs text-muted-foreground">
-            {user ? "Each tile is a lesson; filled tiles are the ones you completed." : "Each tile is one lesson."}
-          </p>
-        </div>
-      </section>
-
-      {/* The course path: the open course first, then the announced ones in order. */}
+      {/* Course availability comes from the catalog. */}
       <section aria-labelledby="home-courses" className="space-y-10">
         <SectionHead
           id="home-courses"
           eyebrow="Courses"
-          title="One path, one course at a time"
-          lede="Start with the open course. The new courses open in order, each after the one before it."
+          title="Choose your course"
+          lede="Each course includes lessons, practice, and a final exam."
           action={
             <ButtonLink href={COURSES_PATH} variant="outline" className="press rounded-full" data-testid="link-home-courses">
               All courses <ArrowRight size={15} aria-hidden="true" />
@@ -210,35 +139,43 @@ export default async function HomePage() {
         </ol>
       </section>
 
-      {/* How every lesson works, on the lime ground. */}
-      <section
-        aria-labelledby="home-method"
-        className="iris-open rounded-2xl bg-primary px-6 py-14 text-primary-foreground sm:px-12 sm:py-20"
-      >
-        <h2 id="home-method" className="max-w-3xl text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
-          {"Read it. Run it. Change it.".split(" ").map((word, index) => (
-            <span key={index} className="scroll-light">
-              {word}{" "}
-            </span>
-          ))}
-          <span className="block text-xl font-medium sm:text-2xl">
-            Every lesson works the same way, so you always know what comes next.
-          </span>
-        </h2>
-        <ul className="mt-12 grid gap-8 sm:grid-cols-3">
-          {[
-            { n: "1", word: "idea", body: "One concept a lesson, in plain words, before any code." },
-            { n: "2", word: "examples", body: "Worked examples you run and change in the page." },
-            { n: "3", word: "mistakes", body: "The errors people make most, and how to read them." },
-          ].map((item) => (
-            <li key={item.word} className="scroll-rise space-y-2 border-t-2 border-primary-foreground pt-4">
-              <p className="text-2xl font-bold">
-                <span className="font-mono">{item.n}</span> {item.word}
+      {/* The course in numbers, then one tile per lesson. */}
+      <section aria-labelledby="home-numbers" className="space-y-10">
+        <SectionHead id="home-numbers" eyebrow="Curriculum" title="Inside the field manual" />
+        <ul className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {numbers.map((item) => (
+            <li key={item.label} className="scroll-rise bg-background p-6">
+              <p className="font-mono text-4xl font-medium tabular-nums text-primary-text">
+                <Counter value={item.value} />
+                {item.suffix ?? ""}
               </p>
-              <p className="text-sm leading-relaxed">{item.body}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.label}</p>
             </li>
           ))}
         </ul>
+        <div className="grid gap-x-8 md:grid-cols-2">
+          {MODULES.map((module) => (
+            <details key={module.id} className="group self-start border-t border-border">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium hover:text-primary-text">
+                {module.title}
+                <span aria-hidden="true" className="font-mono text-lg text-primary-text group-open:rotate-45 transition-transform duration-(--motion-quick)">+</span>
+              </summary>
+              <ul className="divide-y divide-border-subtle pb-4">
+                {module.lessons.map(lesson => (
+                  <li key={lesson.id}>
+                    <Link href={lessonHref(lesson.id)} prefetch={false} data-lesson-index={lesson.id}
+                      className="flex min-h-11 items-center justify-between gap-2 rounded-md px-3 text-sm hover:bg-primary-subtle">
+                      {lesson.title}
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {progress.lessons[lesson.id]?.completed ? "Complete" : `${lesson.minutes} min`}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
       </section>
 
       {/* The Lab story: four steps pass while the window stays in view. */}
@@ -337,7 +274,7 @@ export default async function HomePage() {
           id="why-sign-up"
           tabIndex={-1}
           aria-labelledby="home-id"
-          className="scroll-mt-20 space-y-8 rounded-2xl border border-border bg-card p-6 sm:p-10"
+          className="manual-page-head scroll-mt-20 space-y-8 py-8"
         >
           <SectionHead
             id="home-id"
@@ -355,8 +292,8 @@ export default async function HomePage() {
       )}
 
       {/* Close. */}
-      <section aria-labelledby="home-close" className="space-y-6 text-center">
-        <Eyebrow>{user && completed > 0 ? "Up next" : "Lesson one"}</Eyebrow>
+      <section aria-labelledby="home-close" className="iris-open space-y-6 rounded-2xl bg-primary px-6 py-12 text-center text-primary-foreground">
+        <p className="font-mono text-xs uppercase tracking-wider">{user && completed > 0 ? "Up next" : "Lesson one"}</p>
         <h2 id="home-close" className="mx-auto max-w-2xl text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
           {user && completed > 0 ? nextUp.title : "Write your first program in the first minute"}
         </h2>

@@ -120,7 +120,7 @@ export function Card({ className, ...rest }: ComponentProps<typeof ShadCard>) {
         // shadcn's Card ships its own vertical rhythm (gap-6 py-6). The app
         // controls padding per surface, so both are reset here.
         "gap-0 border-border bg-card py-0 text-foreground shadow-card",
-        "p-5 glow-card hover-lift",
+        "p-5 rounded-xl",
         className,
       )}
       {...rest}

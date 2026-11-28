@@ -42,6 +42,7 @@ const STEPS: { title: string; body: ReactNode; shows: FixItStep }[] = [
 export function LabStory() {
   const paused = useMotionPaused();
   const [active, setActive] = useState<number | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -51,7 +52,10 @@ export function LabStory() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.step));
+          if (entry.isIntersecting) {
+            setActive(Number((entry.target as HTMLElement).dataset.step));
+            setPicked(null);
+          }
         }
       },
       // A band across the middle of the screen picks the current step.
@@ -64,7 +68,7 @@ export function LabStory() {
     };
   }, [paused]);
 
-  const current = paused ? null : active;
+  const current = picked ?? (paused ? null : active);
   const shown: FixItStep = current === null ? FIX_IT_DONE : STEPS[current].shows;
 
   return (
@@ -87,7 +91,17 @@ export function LabStory() {
         ))}
       </ol>
       <div className="lg:col-span-7">
-        <div className="lg:sticky lg:top-[calc(var(--nav-h)+2rem)]">
+        <div className="space-y-3 lg:sticky lg:top-[calc(var(--nav-h)+2rem)]">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a step in the example">
+            {STEPS.map((step, index) => (
+              <button key={step.title} type="button" aria-label={`Step ${index + 1}: ${step.title}`}
+                aria-pressed={current === index || (current === null && index === STEPS.length - 1)}
+                onClick={() => setPicked(index)}
+                className="press min-h-11 rounded-lg border border-border px-3 font-mono text-xs aria-pressed:border-primary-border aria-pressed:bg-primary-subtle aria-pressed:text-primary-text">
+                Step {index + 1}
+              </button>
+            ))}
+          </div>
           <FixItDemo step={shown} />
         </div>
       </div>

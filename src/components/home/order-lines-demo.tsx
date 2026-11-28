@@ -66,7 +66,7 @@ export function OrderLinesDemo() {
                 !state && "border-border",
               )}
             >
-              <code className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-code text-syn-fg">
+              <code className="min-w-0 flex-1 whitespace-pre-wrap break-words font-mono text-code text-syn-fg">
                 {highlightPython(text)}
               </code>
               {state ? (

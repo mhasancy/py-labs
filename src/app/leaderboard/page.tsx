@@ -170,7 +170,7 @@ export default async function LeaderboardPage({
 
   return (
     <div className="mx-auto max-w-6xl space-y-10">
-      <section aria-labelledby="leaderboard-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
+      <section aria-labelledby="leaderboard-title" className="manual-page-head grid gap-8 py-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-12">
         <div className="space-y-4 lg:col-span-8">
           <Eyebrow>{view.kind === "all-time" ? "All time" : view.kind === "final" ? "Final standings" : "Season board"}</Eyebrow>
           <h1 id="leaderboard-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">

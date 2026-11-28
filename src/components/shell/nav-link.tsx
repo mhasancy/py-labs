@@ -22,7 +22,7 @@ export function NavLink({ item }: { item: Pick<NavItem, "href" | "label" | "matc
       data-testid={item.testId}
       className={cn(
         "shell-link inline-flex h-9 items-center rounded-md px-2.5 text-sm font-medium transition-colors duration-(--motion-quick) ease-crisp",
-        active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+        active ? "bg-primary-subtle text-primary-text" : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
       {item.label}

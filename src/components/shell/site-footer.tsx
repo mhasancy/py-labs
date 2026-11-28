@@ -18,14 +18,14 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
     <footer className="relative z-10 border-t border-border bg-background" data-testid="site-footer">
       <div className="shell-container grid gap-x-12 gap-y-6 py-10 md:grid-cols-[minmax(0,1fr)_auto]">
         <div className="space-y-2">
-          <Link href="/" className="inline-flex items-center gap-2 font-semibold text-foreground">
-            <Logo size={20} className="text-primary-text" />
+          <Link href="/" className="manual-foot-brand inline-flex items-center gap-3 text-foreground">
+            <Logo size={36} className="text-primary-text" />
             PyLabs
           </Link>
           <p className="max-w-sm text-sm text-muted-foreground">Python courses with Labs and quizzes that run in your browser.</p>
         </div>
 
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1 md:justify-end">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3">
           {[...PRIMARY_NAV, DOCS_NAV].map((item) => (
             <Link key={item.href} href={item.href} className={FOOT_LINK} data-testid={item.href === "/docs" ? "link-footer-docs" : undefined}>
               {item.label}

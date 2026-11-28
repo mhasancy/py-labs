@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-28: Field manual redesign
+
+- **Agent:** Codex, branch `redesign-gpt-2`.
+- **Goal:** Redesign the learner experience across the existing website.
+- **Files changed:** Home and its interactive ring plot, Lab walkthrough, course picker, learning page headers, shell, authentication form, shared UI, design system and browser tests.
+- **Rationale:** The plot makes a loop visible. Shared heading and navigation changes carry the typography into the rest of the application.
+- **Risks:** Translated or large text can change line wrapping on small screens. Visual review covered representative routes.
+- **Rollback:** Revert the branch's redesign commit.
+- **Evidence:** [Redesign verification](TESTING_EVIDENCE.md#field-manual-redesign).
+
 ## 2026-11-28: Favicon matches the logo, page copy refreshed, production backup, staging deploy
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`.

@@ -97,7 +97,7 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
         ]}
       />
 
-      <section aria-labelledby="module-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:p-10">
+      <section aria-labelledby="module-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:py-12">
         <div className="space-y-5 lg:col-span-7">
           <Eyebrow>
             Module {position + 1} of {siblings.length}, {course.name}
