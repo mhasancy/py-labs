@@ -10,7 +10,12 @@ Executed locally on Windows, branch `feat/cleanup-leftovers`:
 | `pnpm lint --max-warnings=0` | Exit 0 |
 | `vitest run` theme-tokens, free-plan-cpu, scanner-paths, docs-page, link-integrity, structured-data, quiz-economy, integration/account-erasure | 9 files passed after updating one stale docs assertion in quiz-economy |
 | `wrangler d1 export mahadi-labs --remote` | 6.1 MB SQL saved to `backups/prod-2026-11-28/d1/`; Time Travel bookmark `000017c9-00000000-00005131-8d3c77e1d893f5fedd620838b8cc812d` recorded |
-| R2 `mahadi-labs` object download | See `backups/prod-2026-11-28/r2/manifest.json` (bucket reported 249 objects, 62.7 MB) |
+| R2 `mahadi-labs` object download | 249 listed, 249 downloaded, 0 failed, 0 size mismatches, 62,729,054 bytes; SHA-256 per object in `backups/prod-2026-11-28/r2/manifest.json` |
+| Staging `pnpm deploy:cf:staging` | Exit 0, version `4c178afa-38b1-403a-bfdc-b59bf19bd38b`; one `database.query_failed` on `/api/health` during the smoke run, as on the previous staging deploy |
+| Production gates (deploy.mjs list, production env) | preflight, cf:types:check, typecheck, lint, test:coverage:check, docs:validate, audit:deps, verify, build:cf, verify:bundle, analyze:bundle, test:worker all exit 0 |
+| Production migrations 0029 to 0035 | Applied 06:29:38Z to 06:29:44Z; pre-change bookmark `000017cc-00000000-00005131-47e48fdb3ccfc0f53f89e72e5826984f`; `migrations list` then reports none pending |
+| Production Worker deploy | Version `80724855-1beb-4b08-b741-4303b7ff8e67`, done 06:30:31Z |
+| Production HTTP smoke (curl) | `/`, `/api/health`, `/courses`, `/docs`, `/favicon.svg`, `/lab`, `/leaderboard`, `/playground` all 200; favicon serves the new colour |
 
 Not run: browser view of the new favicon, e2e, a11y, coverage outside the staging deploy script. The backup is local only and was not test-restored.
 
