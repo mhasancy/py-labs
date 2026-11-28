@@ -34,7 +34,7 @@ export async function Crumbs({
     />
     <nav
       aria-label="Breadcrumb"
-      className="mb-5 flex flex-wrap items-center gap-1 text-sm"
+      className="mb-4 flex flex-wrap items-center gap-1 font-mono text-xs"
     >
       {items.map((item, index) => (
         <span

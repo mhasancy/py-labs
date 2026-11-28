@@ -76,7 +76,7 @@ export default async function XpPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-12" data-testid="xp-tracker-page">
-      <section aria-labelledby="xp-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
+      <section aria-labelledby="xp-title" className="manual-page-head grid gap-8 py-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-12">
         <div className="space-y-4 lg:col-span-7">
           <Eyebrow>XP and level</Eyebrow>
           <h1 id="xp-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">

@@ -1457,6 +1457,10 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
   line-height: 1.6;
   border-radius: 0;
 }
+.cm-s-PyLabs pre.CodeMirror-line,
+.cm-s-PyLabs pre.CodeMirror-line-like {
+  color: var(--syn-fg);
+}
 .cm-s-PyLabs .CodeMirror-gutters {
   background-color: var(--muted);
   border-right: 1px solid var(--border);
@@ -1707,4 +1711,125 @@ main:has(.admin-dashboard-shell) {
   border: 2px solid var(--primary);
   border-radius: inherit;
   pointer-events: none;
+}
+
+/* The type scale and drafting surface share the application's semantic colours. */
+.manual-hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(2rem,5vw,5rem);
+  padding-block: clamp(2rem,6vh,5rem);
+  border-block: 1px solid var(--border);
+}
+
+.manual-heading {
+  font-size: clamp(3.1rem,6.8vw,6.5rem);
+  font-weight: 600;
+  letter-spacing: -.065em;
+  line-height: .96;
+  text-wrap: balance;
+}
+
+.manual-heading em {
+  display: block;
+  font-style: normal;
+  color: var(--primary-text);
+}
+
+.manual-kicker {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--primary-text);
+}
+
+.manual-kicker::before {
+  content: "";
+  width: 2rem;
+  height: 2px;
+  background: currentColor;
+}
+
+.plot-instrument {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+}
+
+.plot-plane {
+  background-color: var(--background);
+  background-image: radial-gradient(var(--border) 1px,transparent 1px);
+  background-size: 1rem 1rem;
+  color: var(--primary-text);
+}
+
+.plot-plane svg {
+  display: block;
+  width: 100%;
+  max-height: 43vh;
+  min-height: 12rem;
+}
+
+.plot-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: .875rem;
+  transition: background var(--motion-quick);
+}
+
+.plot-control:enabled:hover {
+  background: var(--primary-subtle);
+}
+
+.plot-control:disabled {
+  opacity: .45;
+}
+
+.manual-page-head {
+  border-block: 1px solid var(--border);
+}
+
+.manual-page-head h1, .manual-title {
+  font-size: clamp(2.4rem,5vw,4.75rem);
+  letter-spacing: -.055em;
+  line-height: 1.04;
+}
+
+.manual-page-head[data-compact=true] h1 {
+  font-size: clamp(1.8rem,4vw,3rem);
+}
+
+.manual-foot-brand {
+  font-weight: 600;
+  font-size: clamp(2.5rem,6vw,6rem);
+  letter-spacing: -.07em;
+  line-height: 1;
+}
+
+@media (min-width: 60rem) {
+  .manual-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: min(43rem, 78svh);
+  }
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .plot-plane circle {
+    transition: transform var(--motion-slow) var(--ease-settle);
+  }
+  html:not([data-motion="off"]) .manual-hero > * {
+    animation: page-enter var(--motion-draw) var(--ease-settle) backwards;
+  }
+  html:not([data-motion="off"]) .manual-hero > :last-child { animation-delay: var(--motion-press); }
 }

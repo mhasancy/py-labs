@@ -176,7 +176,7 @@ export function AuthForm({
     <Card className="mx-auto w-full max-w-md space-y-4 rounded-2xl border-border bg-card p-6 shadow-card sm:p-8">
       <div className="space-y-2">
         <Eyebrow>{isSignup ? "New PyLabs ID" : "Sign in"}</Eyebrow>
-        <h1 className="text-3xl font-bold leading-snug tracking-tight">
+        <h1 className="text-4xl font-semibold leading-snug tracking-tight">
           {isSignup ? "Create your ID" : "Welcome back"}
         </h1>
         {isSignup ? null : (

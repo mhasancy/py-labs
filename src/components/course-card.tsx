@@ -35,8 +35,8 @@ export function CourseCard({
   return (
     <SpotlightCard
       className={cn(
-        "flex h-full flex-col gap-5 rounded-xl border p-5 sm:p-6",
-        open ? "border-border bg-card shadow-card" : "border-dashed border-border bg-muted",
+        "flex h-full flex-col gap-5 rounded-xl border border-t-2 p-5 sm:p-6",
+        open ? "border-border border-t-primary bg-card" : "border-dashed border-border bg-muted",
       )}
       data-testid={`course-card-${course.id}`}
       aria-labelledby={`course-${course.id}-title`}

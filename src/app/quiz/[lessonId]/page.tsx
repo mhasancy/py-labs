@@ -64,7 +64,7 @@ export default async function LessonQuizPage({
           { label: lesson.title },
         ]}
       />
-      <header className="space-y-5 rounded-2xl border border-border bg-card p-6 sm:p-8">
+      <header className="manual-page-head space-y-5 py-8">
         <Eyebrow>Practice quiz</Eyebrow>
         <h1 className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">{lesson.title}</h1>
         <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">

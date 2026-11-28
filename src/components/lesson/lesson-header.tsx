@@ -12,14 +12,14 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
   const learn = lesson.learn ?? [];
   return (
-    <header className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-10 lg:grid-cols-12 lg:gap-10">
+    <header className="manual-page-head grid gap-8 py-8 lg:grid-cols-12 lg:gap-10">
       <div className={learn.length > 0 ? "space-y-5 lg:col-span-7" : "space-y-5 lg:col-span-12"}>
         {lesson.moduleNumber && lesson.lessonNumber ? (
           <Eyebrow>
             Module {pad(lesson.moduleNumber)} · Lesson {pad(lesson.lessonNumber)}
           </Eyebrow>
         ) : null}
-        <h1 className="text-3xl font-bold leading-snug tracking-tight text-foreground sm:text-4xl">{lesson.title}</h1>
+        <h1 className="manual-title font-semibold">{lesson.title}</h1>
         <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">{lesson.summary}</p>
         <ul className="flex flex-wrap gap-2 text-xs text-foreground" aria-label="About this lesson">
           <li className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">

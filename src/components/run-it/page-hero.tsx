@@ -39,10 +39,11 @@ export function PageHero({
   return (
     <section
       aria-labelledby={id}
+      data-compact={compact}
       data-testid={testId}
       className={cn(
-        "grid rounded-2xl border border-border bg-card",
-        compact ? "gap-6 p-5 sm:p-6 lg:gap-8" : "gap-8 p-6 sm:p-8 lg:gap-12 lg:p-10",
+        "manual-page-head grid",
+        compact ? "gap-4 py-4 sm:py-5" : "gap-6 py-8 lg:gap-12 lg:py-12",
         panel ? "lg:grid-cols-12 lg:items-center" : null,
         className,
       )}
@@ -146,8 +147,8 @@ export function PageHeroSkeleton({ panel = false, size = "full" }: { panel?: boo
   return (
     <div
       className={cn(
-        "grid rounded-2xl border border-border bg-card",
-        compact ? "gap-6 p-5 sm:p-6 lg:gap-8" : "gap-8 p-6 sm:p-8 lg:gap-12 lg:p-10",
+        "manual-page-head grid",
+        compact ? "gap-4 py-4 sm:py-5" : "gap-6 py-8 lg:gap-12 lg:py-12",
         panel ? "lg:grid-cols-12 lg:items-center" : null,
       )}
     >

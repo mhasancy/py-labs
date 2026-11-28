@@ -61,7 +61,7 @@ afterEach(cleanup);
 describe("Home page", () => {
   it("offers a visitor the first lesson, the playground and the ID pitch", async () => {
     const page = await html();
-    expect(page).toMatch(/<h1[^>]*>Python courses that run in your browser<\/h1>/);
+    expect(page).toContain("Learn Python <em>by doing.</em>");
     expect(page).toContain("Start module 1");
     expect(page).toContain("Open playground");
     expect(page).toContain('id="why-sign-up"');
@@ -82,12 +82,12 @@ describe("Home page", () => {
     expect(page).not.toContain('id="why-sign-up"');
   });
 
-  it("states the real numbers and one tile per lesson", async () => {
+  it("states the real numbers and a navigable index of every lesson", async () => {
     const page = await html();
     for (const value of [STATS.lessons, STATS.labTasks, STATS.questions]) {
       expect(page).toContain(value.toLocaleString("en-US"));
     }
-    expect(page.match(/class="size-4 rounded-sm/g)?.length).toBe(LESSONS.length);
+    for (const lesson of LESSONS) expect(page).toContain(`data-lesson-index="${lesson.id}"`);
   });
 
   it("server-renders the Fix it demo solved", async () => {

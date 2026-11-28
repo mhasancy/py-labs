@@ -122,7 +122,7 @@ export async function SiteHeader() {
                 <Menu size={18} aria-hidden="true" />
               </summary>
               <div
-                className="absolute right-0 z-50 mt-2 max-h-[calc(100dvh-4.5rem)] w-72 space-y-3 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover p-3 text-left shadow-card sm:w-80"
+                className="absolute right-0 z-50 mt-2 max-h-[calc(100dvh-4.5rem)] w-[min(calc(100vw-2rem),24rem)] space-y-3 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover p-3 text-left shadow-card sm:w-80"
                 data-testid="menu-panel"
               >
                 <form action="/search" role="search">

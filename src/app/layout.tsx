@@ -171,7 +171,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className="flex min-h-dvh flex-col antialiased dot-grid-bg"
+        className="flex min-h-dvh flex-col antialiased"
       >
         <Script
           id="pylabs-font-preferences"

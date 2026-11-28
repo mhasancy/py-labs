@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## Field manual redesign
+
+Local Windows checkout, 2026-11-28, branch `redesign-gpt-2`, based on `c8d91b4`.
+
+- The full suite passed 1,450 tests, the security subset passed 540 and integration passed 189. The coverage gate, both TypeScript configurations, lint with zero warnings, repository verification, OpenAPI validation and local database benchmark passed. After the final index change the targeted home, shell, lesson and theme tests passed (65 tests).
+- The production browser fixture passed six desktop/mobile checks covering plot controls, course-to-lesson navigation and keyboard step selection with reduced motion. An additional browser check opened the lesson index at 320, 390 and 1440 pixels with no horizontal page overflow.
+- The runner browser suite passed all 12 cases. Native runner assets passed. The actual input harness passed all ten checks using Node 26's built-in JSPI. The package script's older JSPI flag is rejected by that Node version.
+- OpenNext production build, bundle verification, bundle analysis and Worker smoke checks passed locally.
+- Accessibility remains open. An initial 186-case inventory reported 165 passes and 21 failures. The corrected home step names passed in both themes on the final production build. The focused production scan passed four of six cases, with axe still reporting text contrast in the dark lesson and playground editors. The full inventory was not rerun after those edits.
+- The design skill's local checker reported 62 findings against the development preview, including layout, motion and focus checks. It also interpreted generated Webpack JavaScript as GLSL. This was not a clean design-gate run.
+- The dependency audit reported six moderate and two low advisories. Both CycloneDX inventories validated, but the generation script's cleanup failed because Windows did not resolve python3. The pinned secret scanner was unavailable and its installer requires Linux x86_64.
+
 ## Addendum, 2026-11-28 favicon, page copy and production backup
 
 Executed locally on Windows, branch `feat/cleanup-leftovers`:

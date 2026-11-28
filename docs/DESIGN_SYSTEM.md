@@ -2,6 +2,10 @@
 
 How PyLabs looks, where each piece of styling lives, and how to change it without changing what learners see by accident. For the component map see [ARCHITECTURE.md § UI kit](ARCHITECTURE.md#ui-kit).
 
+## Field manual layout
+
+The home page pairs a two-line introduction with an adjustable ring projection. Ring count changes both the illustration and its example loop. The practice walkthrough supports direct step selection as well as scrolling. Shared page headings use horizontal rules, a short mono label and fluid type. Compact tool headings leave room for the editor. The footer repeats the wordmark beside a navigation index. These surfaces use the existing semantic palette and self-hosted fonts.
+
 ## Where styling lives
 
 | Layer | File | Owns |
