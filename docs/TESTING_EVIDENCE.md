@@ -1,5 +1,14 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-28 staging deploy readiness
+
+Scope: local Windows machine; branch `feat/cleanup-leftovers` at `1989684` plus the test-only fix commit.
+
+- `pnpm cf:types:check`, `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm docs:validate`, `pnpm verify`: pass (exit 0 each).
+- First `pnpm deploy:cf:staging` stopped at its `test:coverage:check` gate: 139 files, 5 tests failed (`legal-pages` x3, `shell` coming-soon card, `answer-key-boundary` guest lesson), 1445 passed. Coverage totals 82.51% statements, 77.53% branches, 91.64% functions, 85.67% lines. Nothing was deployed and no migration was applied by that run.
+- After the test updates, `pnpm test` on those 3 files: 48 passed.
+- The staging deploy rerun result is reported in the session, not here, because the deploy script requires a clean committed tree.
+
 ## Addendum, 2026-11-28 Python In Depth activities, every lesson
 
 Scope: local Windows machine, Node 26, CPython 3.14.7 for the scratch checks; branch `feat/cleanup-leftovers`, uncommitted. Owner rule: no test suites.

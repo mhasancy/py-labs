@@ -240,8 +240,8 @@ describe("course catalog", () => {
     const practical = { ...courseCatalog(EMPTY_PROGRESS)[1], availability: "coming-soon" as const, href: undefined };
     const html = renderToStaticMarkup(<CourseCard summary={practical} signedIn={false} />);
     expect(html).toContain("Coming soon");
-    expect(html).toContain("Needs Python Foundations first.");
-    expect(html).toContain("placement exam");
+    expect(html).toContain("Builds on Python Foundations.");
+    expect(html).toContain("Opens to everyone when it is released.");
     expect(html).not.toContain("<a");
   });
 

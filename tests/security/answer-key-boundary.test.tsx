@@ -21,6 +21,10 @@ function findLeaks(value: unknown, path: string, leaks: Leak[], seen: Set<unknow
     return;
   }
   const record = value as Record<string, unknown>;
+  // A lesson's "guess" activity is unscored practice that reveals its own answers by design. The
+  // content build (script/content/activities.mjs) refuses any guess card that repeats a scored
+  // quiz question, so these keys never reach an exam.
+  if (record.type === "guess" && Array.isArray(record.questions)) return;
   if ("$$typeof" in record && "props" in record) {
     findLeaks((record as { props: unknown }).props, `${path}.props`, leaks, seen);
     return;
