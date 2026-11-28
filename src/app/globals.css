@@ -1688,6 +1688,14 @@ main:has(.admin-dashboard-shell) {
   outline-offset: -2px;
 }
 /*
+ * The Playground's answer input is typed inline after the program's prompt,
+ * like a terminal. Its focus cue is the coloured caret and text, so the ring
+ * box is dropped (a box around one character cell reads as a broken layout).
+ */
+[data-terminal-input]:focus-visible {
+  outline: none;
+}
+/*
  * The editor's focus ring is an overlay above the lines, so the active-line
  * background cannot paint over its right edge.
  */
