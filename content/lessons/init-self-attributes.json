@@ -35,6 +35,376 @@
     ],
     "why_this_matters": "A badly set-up object causes bugs far from where it was made: an account created with a negative balance, a player whose score list is secretly shared with every other player, an order that prints as a cryptic memory address. Getting __init__ right means every object starts life valid and complete. A good __str__ and __repr__ make objects easy to inspect, which is half of debugging.",
     "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Setting up new objects",
+        "intro": "`__init__` runs once for each new object and gives it a good starting state.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "__init__",
+            "body": "Runs as soon as you call the class. It sets the object's attributes and returns nothing."
+          },
+          {
+            "icon": "star",
+            "title": "Defaults",
+            "body": "`def __init__(self, name, lives=3):` lets callers leave out `lives`."
+          },
+          {
+            "icon": "repeat",
+            "title": "Class attributes",
+            "body": "A name set in the class body is shared by every object. `self.x` belongs to one object."
+          },
+          {
+            "icon": "brain",
+            "title": "__str__ and __repr__",
+            "body": "Tell Python what to show when you `print()` an object or see it inside a list."
+          }
+        ],
+        "more": {
+          "title": "Good setup everywhere",
+          "intro": "Every new thing in an app starts from a sensible state.",
+          "cards": [
+            {
+              "icon": "gamepad",
+              "title": "New players",
+              "body": "Every new player starts with 3 lives and 0 points."
+            },
+            {
+              "icon": "globe",
+              "title": "Accounts",
+              "body": "A new account checks its email has an @ before it is created."
+            },
+            {
+              "icon": "heart",
+              "title": "Recipes",
+              "body": "A recipe prints as \"Pancakes (20 min)\" instead of a memory address."
+            },
+            {
+              "icon": "music",
+              "title": "Playlists",
+              "body": "Each new playlist gets its own empty song list."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-init",
+        "nav": "Inside a line",
+        "title": "The first line of __init__",
+        "intro": "This line decides what a new object needs. Tap each part to see its job.",
+        "code": "def __init__(self, name, lives=3):",
+        "parts": [
+          {
+            "text": "def ",
+            "kind": "keyword",
+            "label": "def",
+            "note": "A method is defined like any function."
+          },
+          {
+            "text": "__init__",
+            "kind": "builtin",
+            "label": "constructor",
+            "note": "The special name Python calls straight after it makes a new object."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "self",
+            "kind": "name",
+            "label": "self",
+            "note": "The brand new object, filled in by Python."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "name",
+            "kind": "name",
+            "label": "required",
+            "note": "Callers must give this one: `Player(\"Ana\")`."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "lives=3",
+            "kind": "name",
+            "label": "default",
+            "note": "Callers may leave it out. Then the object starts with 3 lives."
+          },
+          {
+            "text": "):",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Set objects up well",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Defaults",
+            "icon": "book",
+            "about": "A default fills in a value the caller left out.",
+            "code": "class Player:\n    def __init__(self, name, lives=3):\n        self.name = name\n        self.lives = lives\n        self.score = 0\n\nana = Player(\"Ana\")\nben = Player(\"Ben\", lives=5)\nprint(ana.name, ana.lives, ana.score)\nprint(ben.name, ben.lives, ben.score)",
+            "task": "Add a `level` attribute that always starts at 1."
+          },
+          {
+            "label": "Check the input",
+            "icon": "star",
+            "about": "`__init__` can refuse bad values by raising an exception, so no broken object is ever made.",
+            "code": "class Temperature:\n    def __init__(self, celsius):\n        if celsius < -273.15:\n            raise ValueError(f\"{celsius} is colder than possible\")\n        self.celsius = celsius\n\nok = Temperature(21)\nprint(ok.celsius)\ntry:\n    Temperature(-500)\nexcept ValueError as e:\n    print(\"Refused:\", e)",
+            "task": "Add a `fahrenheit()` method that returns `self.celsius * 9 / 5 + 32`."
+          },
+          {
+            "label": "Shared or own",
+            "icon": "repeat",
+            "about": "A class attribute is shared. An attribute set on `self` belongs to one object.",
+            "code": "class Ride:\n    fare = 2\n\n    def __init__(self, rider):\n        self.rider = rider\n\na = Ride(\"Ana\")\nb = Ride(\"Ben\")\nprint(a.fare, b.fare)\nRide.fare = 3\nprint(a.fare, b.fare)\nprint(a.rider, b.rider)",
+            "task": "Add `a.fare = 99` at the end and print both fares. Does b change too?"
+          },
+          {
+            "label": "Print nicely",
+            "icon": "brain",
+            "about": "`__str__` is for people, `__repr__` for programmers. A list shows the `__repr__` of its items.",
+            "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\n    def __str__(self):\n        return f\"{self.title} ({self.pages} pages)\"\n\n    def __repr__(self):\n        return f\"Book({self.title!r}, {self.pages})\"\n\nb = Book(\"Matilda\", 240)\nprint(b)\nprint([b])",
+            "task": "Delete `__repr__` and print the list again. What does it show now?"
+          },
+          {
+            "label": "Own lists",
+            "icon": "zap",
+            "about": "Make a fresh list inside `__init__`, so each object gets its own.",
+            "code": "class Playlist:\n    def __init__(self, name):\n        self.name = name\n        self.songs = []\n\n    def add(self, song):\n        self.songs.append(song)\n\nroad = Playlist(\"Road trip\")\ngym = Playlist(\"Gym\")\nroad.add(\"Highway\")\nprint(road.songs, gym.songs)",
+            "task": "Move `songs = []` up into the class body and use `self.songs` as before. What happens to `gym.songs`?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This sets up a new robot. Run it and read Python's message.",
+            "code": "class Robot:\n    def __init__(self, name):\n        self.name = name\n\nbot = Robot()\nprint(bot.name)",
+            "task": "Press Run, read the last line of the red message, then give the robot a name.",
+            "tip": "`__init__` needs a `name`, but `Robot()` passed none. Write `Robot(\"Robo\")`, or give `name` a default."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch two lamps get built",
+        "intro": "Press Step to run one line at a time. `Lamp.rooms` lives on the class; `self.on` lives on one lamp.",
+        "code": "class Lamp:\n    rooms = 0\n\n    def __init__(self, room, on=False):\n        self.room = room\n        self.on = on\n        Lamp.rooms += 1\n\nhall = Lamp(\"hall\")\ndesk = Lamp(\"desk\", on=True)\nprint(hall.on, desk.on, Lamp.rooms)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Python starts building the class."
+          },
+          {
+            "line": 2,
+            "note": "`rooms` is a class attribute: one value shared by every lamp.",
+            "vars": {
+              "Lamp.rooms": "0"
+            }
+          },
+          {
+            "line": 4,
+            "note": "`__init__` is stored as a method. It runs later.",
+            "vars": {
+              "Lamp.rooms": "0"
+            }
+          },
+          {
+            "line": 9,
+            "note": "Make the first lamp. `on` is left out, so its default, False, is used.",
+            "vars": {
+              "Lamp.rooms": "0"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Store which room this lamp is in.",
+            "vars": {
+              "Lamp.rooms": "0",
+              "self.room": "'hall'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "This lamp starts off.",
+            "vars": {
+              "Lamp.rooms": "0",
+              "self.room": "'hall'",
+              "self.on": "False"
+            }
+          },
+          {
+            "line": 7,
+            "note": "The count lives on the class, so it goes up for everyone.",
+            "vars": {
+              "Lamp.rooms": "1",
+              "self.room": "'hall'",
+              "self.on": "False"
+            }
+          },
+          {
+            "line": 10,
+            "note": "Second lamp. This time `on` is given.",
+            "vars": {
+              "Lamp.rooms": "1",
+              "hall.on": "False"
+            }
+          },
+          {
+            "line": 5,
+            "note": "A new `self`: the desk lamp.",
+            "vars": {
+              "Lamp.rooms": "1",
+              "self.room": "'desk'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "This lamp starts on.",
+            "vars": {
+              "Lamp.rooms": "1",
+              "self.room": "'desk'",
+              "self.on": "True"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Two lamps made.",
+            "vars": {
+              "Lamp.rooms": "2",
+              "self.room": "'desk'",
+              "self.on": "True"
+            }
+          },
+          {
+            "line": 11,
+            "note": "Each lamp has its own `on`; both share one `rooms`. Then the program ends.",
+            "output": "False True 2",
+            "vars": {
+              "Lamp.rooms": "2",
+              "hall.on": "False",
+              "desk.on": "True"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "When is the default used?",
+            "code": "class Order:\n    def __init__(self, item, qty=1):\n        self.item = item\n        self.qty = qty\nprint(Order(\"tea\").qty, Order(\"cake\", 3).qty)",
+            "options": [
+              "1 3",
+              "3 3",
+              "1 1"
+            ],
+            "answer": 0,
+            "explain": "The tea order leaves `qty` out, so it gets 1. The cake order gives 3."
+          },
+          {
+            "q": "An object's own value:",
+            "code": "class Hero:\n    power = 5\nh = Hero()\nh.power = 9\nprint(h.power, Hero.power)",
+            "options": [
+              "9 9",
+              "9 5",
+              "5 5"
+            ],
+            "answer": 1,
+            "explain": "`h.power = 9` gives h its own attribute. The class value stays 5."
+          },
+          {
+            "q": "An object inside an f-string:",
+            "code": "class Coin:\n    def __str__(self):\n        return \"1 coin\"\nc = Coin()\nprint(f\"You found {c}!\")",
+            "options": [
+              "You found 1 coin!",
+              "You found <Coin>!",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "An f-string turns the object into text with `__str__`, just like `print()` does."
+          },
+          {
+            "q": "Counting objects:",
+            "code": "class Ball:\n    made = 0\n    def __init__(self):\n        Ball.made += 1\nfor _ in range(3):\n    Ball()\nprint(Ball.made)",
+            "options": [
+              "0",
+              "1",
+              "3"
+            ],
+            "answer": 2,
+            "explain": "`__init__` runs once per new ball and adds to the shared class attribute."
+          },
+          {
+            "q": "A second name for an object:",
+            "code": "class Clock:\n    def __init__(self):\n        print(\"tick\")\nc = Clock()\nd = c",
+            "options": [
+              "tick",
+              "tick tick",
+              "Nothing"
+            ],
+            "answer": 0,
+            "explain": "`d = c` is a second name for the same object. Only calling `Clock()` makes, and sets up, a new one."
+          },
+          {
+            "q": "A value worked out once:",
+            "code": "class Rect:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n        self.area = w * h\nr = Rect(2, 5)\nr.w = 10\nprint(r.area)",
+            "options": [
+              "10",
+              "50",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "`area` was worked out once, in `__init__`. Changing `w` later does not update it."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common __init__ misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "`__init__` creates the object.",
+            "truth": "Python makes the empty object first. `__init__` only fills it in, which is why it receives `self`."
+          },
+          {
+            "myth": "`__str__` should print the text.",
+            "truth": "It must return a string. `print()` then shows it."
+          },
+          {
+            "myth": "A default like `lives=3` is fixed forever.",
+            "truth": "It is used only when the caller leaves the value out. `Player(\"Ben\", lives=5)` overrides it."
+          },
+          {
+            "myth": "A leading underscore makes an attribute private.",
+            "truth": "`self._secret` is a polite sign meaning \"for internal use\". Python still lets anyone read it."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## What happens when you create an object\n\nTake a small class:\n\n```python\nclass Player:\n    def __init__(self, name, level=1):\n        self.name = name\n        self.level = level\n```\n\n`Player(\"Mia\")` does three things:\n\n1. Python creates a new, empty `Player` object.\n2. It calls `__init__` with that object as `self`, `\"Mia\"` as `name`, and the default `1` as `level`.\n3. When `__init__` finishes, the new object is the result of the call.\n\n`__init__` must not return anything; its only job is to fill in `self`. People often call it the **constructor**, although strictly speaking it initialises an object that already exists.\n\n### self is just the object\n\nInside a method, `self` is a normal variable that refers to the object. `self.name = name` stores the value as an attribute **on that object**. The parameter `name` and the attribute `self.name` are different things that happen to share a name: the parameter disappears when `__init__` ends, the attribute stays with the object. Any method can later read or change it through its own `self`.\n\n### Default values and keyword arguments\n\n`__init__` takes arguments just like any function, so everything from the function arguments lesson applies: defaults, keyword arguments and so on.\n\n```python\np1 = Player(\"Mia\")                 # level 1\np2 = Player(\"Leo\", level=5)        # keyword argument\nprint(p1.level, p2.level)          # 1 5\n```\n\nPut the values every object must have first, without defaults, and optional ones afterwards with sensible defaults.\n\n### Validating in __init__\n\nBecause every object passes through `__init__`, it is the perfect place to refuse bad data. Raise an exception, as in the custom exceptions lesson, so an invalid object can never exist:\n\n```python\nclass Temperature:\n    def __init__(self, celsius):\n        if celsius < -273.15:\n            raise ValueError(f\"below absolute zero: {celsius}\")\n        self.celsius = celsius\n\nTemperature(-300)    # ValueError: below absolute zero: -300\n```\n\nYou can also tidy values on the way in, such as `self.name = name.strip().title()`, so the rest of the class can trust them.\n\n### Instance attributes and class attributes\n\nAttributes set through `self` belong to one object: these are **instance attributes**. Variables written directly in the class body belong to the class itself and are shared by every object: these are **class attributes**.\n\n```python\nclass Ticket:\n    price = 12                      # class attribute: shared\n    def __init__(self, seat):\n        self.seat = seat            # instance attribute: one per object\n\na = Ticket(\"A1\")\nb = Ticket(\"B7\")\nprint(a.price, b.price)             # 12 12\nTicket.price = 15\nprint(a.price, b.price)             # 15 15\n```\n\nWhen you read `a.price`, Python first looks on the object `a`. If it is not there, it looks on the class. That is why changing `Ticket.price` changes what every ticket sees. Class attributes suit constants and settings shared by all objects, such as a tax rate or the maximum level.\n\nBe careful when **assigning** through an object: `a.price = 20` does not change the class. It creates a new instance attribute on `a` that hides the class attribute for `a` only, while `b` still sees 15.\n\n### The shared list trap\n\nA class attribute that holds a list is shared by everyone, which is almost never what you want:\n\n```python\nclass Team:\n    members = []                    # one list for ALL teams\n    def add(self, name):\n        self.members.append(name)\n\nred, blue = Team(), Team()\nred.add(\"Ana\")\nprint(blue.members)                 # ['Ana'], blue did not want her\n```\n\nThe same thing happens with a list as a default argument, `def __init__(self, members=[])`, because the default list is created once when the function is defined and reused for every call. The fix in both cases is to create a fresh list inside `__init__`:\n\n```python\nclass Team:\n    def __init__(self, members=None):\n        self.members = [] if members is None else list(members)\n```\n\n### Making objects print nicely\n\nPrinting an object shows its **string form**. By default that is something like `<__main__.Player object at 0x7f...>`. Two special methods let you choose better text:\n\n```python\nclass Player:\n    def __init__(self, name, level=1):\n        self.name = name\n        self.level = level\n\n    def __str__(self):\n        return f\"{self.name} (level {self.level})\"\n\n    def __repr__(self):\n        return f\"Player({self.name!r}, {self.level})\"\n\nmia = Player(\"Mia\", 4)\nprint(mia)          # Mia (level 4)\nprint([mia])        # [Player('Mia', 4)]\n```\n\n`__str__` is for people: `print` and `str()` use it. `__repr__` is for programmers: the shell, debuggers and containers such as lists use it, and a good `__repr__` looks like the code that would recreate the object. If you only write one, write `__repr__`; Python falls back to it when there is no `__str__`.\n\n### Attributes for internal use\n\nA name starting with one underscore, such as `self._cache`, is a signal to other programmers: \"this is internal; use the methods instead\". Python does not enforce it, but everyone respects the convention. The Python in Depth course shows properties, which control how attributes are read and set.",
     "syntax_reference": "class Player:\n    max_level = 99                         # class attribute (shared)\n    def __init__(self, name, level=1):     # defaults like any function\n        if level < 1:\n            raise ValueError(\"level must be at least 1\")\n        self.name = name                   # instance attribute\n        self.level = level\n        self.items = []                    # fresh list per object\n    def __str__(self):                     # print(obj), str(obj)\n        return f\"{self.name} ({self.level})\"\n    def __repr__(self):                    # debugging, inside lists\n        return f\"Player({self.name!r}, {self.level})\"\n",
     "worked_examples": [

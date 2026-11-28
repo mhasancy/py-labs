@@ -1,13 +1,13 @@
 /** Server-only learning data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
 import { getDb, rawGet, rawRun, rawAll, rawBatch } from "@/db/client";
-import { notes, bookmarks, achievements } from "@/db/schema";
+import { notes, achievements } from "@/db/schema";
 import type { QuizAttempt } from "@/lib/scoring";
 import { and, eq, desc } from "drizzle-orm";
 import { assessmentReviewStats } from "@/lib/assessment";
 import { ACHIEVEMENTS, bestFinalRatio } from "@/lib/achievements";
 import type { AchievementStats } from "@/lib/achievements";
-import { MODULES, aliasesOf, survivorOf } from "@/content";
+import { MODULES } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { now } from "./shared";
 import { progressSnapshot } from "./analytics";
@@ -82,41 +82,6 @@ export async function recordQuiz(_input: unknown): Promise<QuizAttempt> {
 
 /* --------------------------------------------------------- notes & saves */
 
-/**
- * Primary read: has the learner completed every one of these lessons and
- * finalized a verified quiz for each? Gates module labs (see practice-lock).
- */
-/** Primary read: it gates a lesson quiz, so it never comes from a read replica. */
-/** Whether the lesson counts as completed, including a completion stored under a lesson merged into it. */
-export async function isLessonCompleted(userId: number, lessonId: string): Promise<boolean> {
-  const ids = [lessonId, ...aliasesOf(lessonId)];
-  const row = await rawGet<{ completed: number }>(
-    `SELECT 1 AS completed FROM lesson_progress WHERE user_id = ? AND completed = 1 AND lesson_id IN (${ids.map(() => "?").join(",")}) LIMIT 1`,
-    userId, ...ids,
-  );
-  return row?.completed === 1;
-}
-
-export async function lessonsAndQuizzesComplete(userId: number, lessonIds: readonly string[]): Promise<boolean> {
-  if (lessonIds.length === 0) return true;
-  if (lessonIds.length > 40) throw new RangeError("Too many lessons for one check");
-  const marks = lessonIds.map(() => "?").join(",");
-  // A completion stored under a merged-away id counts for its survivor.
-  const completionIds = lessonIds.flatMap((id) => [id, ...aliasesOf(id)]);
-  const [completed, quizzes] = await Promise.all([
-    rawAll<{ lesson_id: string }>(
-      `SELECT DISTINCT lesson_id FROM lesson_progress WHERE user_id = ? AND completed = 1 AND lesson_id IN (${completionIds.map(() => "?").join(",")})`,
-      userId, ...completionIds,
-    ),
-    rawGet<{ quizzes: number }>(
-      `SELECT COUNT(*) AS quizzes FROM learning_quiz_best WHERE user_id = ? AND scope = 'lesson' AND target_id IN (${marks})`,
-      userId, ...lessonIds,
-    ),
-  ]);
-  const done = new Set(completed.map((row) => survivorOf(row.lesson_id) ?? row.lesson_id));
-  return lessonIds.every((id) => done.has(id)) && quizzes?.quizzes === lessonIds.length;
-}
-
 export async function getNote(userId: number, lessonId: string): Promise<string> {
   const row = await (await getDb()).select()
     .from(notes)
@@ -148,62 +113,6 @@ export async function listNotes(userId: number) {
     .from(notes)
     .where(eq(notes.userId, userId))
     .orderBy(desc(notes.updatedAt))
-    .all();
-}
-
-export type BookmarkKind = "lesson" | "reference" | "cheatsheet";
-
-/** Returns the state after the toggle, so the caller can render immediately. */
-export async function toggleBookmark(
-  userId: number,
-  kind: BookmarkKind,
-  targetId: string,
-): Promise<boolean> {
-  const existing = await (await getDb()).select()
-    .from(bookmarks)
-    .where(
-      and(
-        eq(bookmarks.userId, userId),
-        eq(bookmarks.kind, kind),
-        eq(bookmarks.targetId, targetId),
-      ),
-    )
-    .get();
-
-  if (existing) {
-    await (await getDb()).delete(bookmarks).where(eq(bookmarks.id, existing.id)).run();
-    return false;
-  }
-  await (await getDb()).insert(bookmarks)
-    .values({ userId, kind, targetId, createdAt: now() })
-    .run();
-  return true;
-}
-
-export async function isBookmarked(
-  userId: number,
-  kind: BookmarkKind,
-  targetId: string,
-): Promise<boolean> {
-  return Boolean(
-    await (await getDb()).select({ id: bookmarks.id })
-      .from(bookmarks)
-      .where(
-        and(
-          eq(bookmarks.userId, userId),
-          eq(bookmarks.kind, kind),
-          eq(bookmarks.targetId, targetId),
-        ),
-      )
-      .get(),
-  );
-}
-
-export async function listBookmarks(userId: number) {
-  return await (await getDb()).select()
-    .from(bookmarks)
-    .where(eq(bookmarks.userId, userId))
-    .orderBy(desc(bookmarks.createdAt))
     .all();
 }
 

@@ -7,9 +7,21 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DocsClient } from "../src/components/docs-client";
 import { FAQ_ITEMS } from "../src/lib/faq";
+import { docsFacts } from "../src/lib/docs-facts";
+import { STATS } from "../src/content";
 
 describe("/docs (R6)", () => {
-  const html = renderToStaticMarkup(<DocsClient />);
+  const html = renderToStaticMarkup(<DocsClient facts={docsFacts()} faq={FAQ_ITEMS} />);
+
+  it("reads its counts and courses from the content bundle", () => {
+    const facts = docsFacts();
+    expect(facts.lessons).toBe(STATS.lessons);
+    expect(facts.courses.reduce((sum, course) => sum + course.lessons, 0)).toBe(STATS.lessons);
+    expect(html).toContain(`${STATS.labTasks} Lab Tasks`);
+    for (const course of facts.courses) expect(html).toContain(course.name);
+    expect(html).not.toContain("29 Lesson Quizzes");
+    expect(html).not.toContain("53 Coding Challenges");
+  });
 
   it("leads with one h1 in the Run it hero and a labelled search field", () => {
     expect(html.match(/<h1\b/g)).toHaveLength(1);

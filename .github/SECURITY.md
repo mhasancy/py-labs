@@ -4,7 +4,7 @@
 
 | Version | Supported |
 |---|---|
-| Current `main` branch (v1.9.x) | Yes |
+| Current `main` branch (v2.0.x) | Yes |
 | Older releases, source ZIPs and other branches | No |
 
 Fixes land on `main`. Never roll back to the audited pre-hardening release; it is known to be vulnerable.
@@ -75,7 +75,7 @@ Source controls are in place; these operator steps are not. Record each result i
 - [ ] Finish the F001 history purge: collaborators re-clone, and GitHub Support purges cached pull-request refs ([audit tracker](../docs/audit/production-readiness-audit-2026-09-24.md)).
 - [ ] Triage the 49 historical secret-scan findings recorded in [TESTING_EVIDENCE.md](../docs/TESTING_EVIDENCE.md), including confirming the production admin password is not the old seed default, then make the CI history scan blocking again (remove its `continue-on-error`).
 - [ ] Run the hosted PBKDF2 probe and record it (F009, [decision D-15](../docs/decision-log.md)).
-- [ ] Apply migrations 0026 and 0027 to production D1. 0026 irreversibly drops the `backup_*` tables; export them first only if an archive is wanted.
+- [ ] Apply migrations 0026 through 0034 to production D1, in order. 0026 irreversibly drops the `backup_*` tables; export them first only if an archive is wanted.
 - [ ] Run the read-only certificate review in the audit tracker after the release carrying the F003 fix.
 - [ ] Verify that credentials exposed in the original archive were rotated and hosted sessions revoked; follow [CREDENTIAL_ROTATION.md](../docs/CREDENTIAL_ROTATION.md) for anything missing.
 - [ ] Configure edge WAF and bot rules, external monitoring with tested alert delivery, and rehearsed rollback and D1/R2 restore ([deployment checklist](../docs/DEPLOYMENT_CHECKLIST.md)).

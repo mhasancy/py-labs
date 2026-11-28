@@ -1,5 +1,169 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-28 favicon, page copy and production backup
+
+Executed locally on Windows, branch `feat/cleanup-leftovers`:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | No errors |
+| `pnpm lint --max-warnings=0` | Exit 0 |
+| `vitest run` theme-tokens, free-plan-cpu, scanner-paths, docs-page, link-integrity, structured-data, quiz-economy, integration/account-erasure | 9 files passed after updating one stale docs assertion in quiz-economy |
+| `wrangler d1 export mahadi-labs --remote` | 6.1 MB SQL saved to `backups/prod-2026-11-28/d1/`; Time Travel bookmark `000017c9-00000000-00005131-8d3c77e1d893f5fedd620838b8cc812d` recorded |
+| R2 `mahadi-labs` object download | 249 listed, 249 downloaded, 0 failed, 0 size mismatches, 62,729,054 bytes; SHA-256 per object in `backups/prod-2026-11-28/r2/manifest.json` |
+| Staging `pnpm deploy:cf:staging` | Exit 0, version `4c178afa-38b1-403a-bfdc-b59bf19bd38b`; one `database.query_failed` on `/api/health` during the smoke run, as on the previous staging deploy |
+| Production gates (deploy.mjs list, production env) | preflight, cf:types:check, typecheck, lint, test:coverage:check, docs:validate, audit:deps, verify, build:cf, verify:bundle, analyze:bundle, test:worker all exit 0 |
+| Production migrations 0029 to 0035 | Applied 06:29:38Z to 06:29:44Z; pre-change bookmark `000017cc-00000000-00005131-47e48fdb3ccfc0f53f89e72e5826984f`; `migrations list` then reports none pending |
+| Production Worker deploy | Version `80724855-1beb-4b08-b741-4303b7ff8e67`, done 06:30:31Z |
+| Production HTTP smoke (curl) | `/`, `/api/health`, `/courses`, `/docs`, `/favicon.svg`, `/lab`, `/leaderboard`, `/playground` all 200; favicon serves the new colour |
+
+Not run: browser view of the new favicon, e2e, a11y, coverage outside the staging deploy script. The backup is local only and was not test-restored.
+
+## Addendum, 2026-11-28 staging deploy readiness
+
+Scope: local Windows machine; branch `feat/cleanup-leftovers` at `1989684` plus the test-only fix commit.
+
+- `pnpm cf:types:check`, `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm docs:validate`, `pnpm verify`: pass (exit 0 each).
+- First `pnpm deploy:cf:staging` stopped at its `test:coverage:check` gate: 139 files, 5 tests failed (`legal-pages` x3, `shell` coming-soon card, `answer-key-boundary` guest lesson), 1445 passed. Coverage totals 82.51% statements, 77.53% branches, 91.64% functions, 85.67% lines. Nothing was deployed and no migration was applied by that run.
+- After the test updates, `pnpm test` on those 3 files: 48 passed.
+- The staging deploy rerun result is reported in the session, not here, because the deploy script requires a clean committed tree.
+- Inline Playground input and Turnstile theme change: `pnpm typecheck` pass, `pnpm lint --max-warnings=0` pass, `pnpm test tests/theme-tokens.test.ts` 6 passed. Not run (owner rule): browser look, Playwright `playground` and `execution-smoothness` specs.
+
+## Addendum, 2026-11-28 Python In Depth activities, every lesson
+
+Scope: local Windows machine, Node 26, CPython 3.14.7 for the scratch checks; branch `feat/cleanup-leftovers`, uncommitted. Owner rule: no test suites.
+
+- `pnpm content` after each batch: pass (batches 1 to 4 in the earlier session, batches 5 and 6 in this one).
+- Scratch checker (same rules as Round 9, child Python run with `-I -X utf8`) rerun over all six batches after the last apply: 0 problems. 18 lessons and projects, 108 playground presets: every normal preset exits cleanly, every Fix the bug preset raises its error (18 errors). 108 guess cards: each one's code run and its printed result compared with the marked answer, all match, none reuses scored quiz text. Every anatomy line runs with its setup and its parts join to the shown code. Every tour's printed output matches a CPython run.
+- The first batch 5 check failed only on the checker itself: the child Python printed `☃` and `�` through the Windows cp1252 console. Adding `-X utf8` fixed it; no content change.
+- Tour names-box values were written by hand, not traced line by line.
+- `pnpm validate:lessons` after the last batch: pass, 60 lessons in budget, 247 examples print their stated output on CPython.
+- Not run (owner rule): browser look at any reworked lesson, typecheck, lint, Vitest, a11y/e2e/visual suites.
+
+## Addendum, 2026-11-28 Practical Python activities, every lesson
+
+Scope: local Windows machine, Node 26, CPython 3.14.7 for the scratch checks; branch `feat/cleanup-leftovers`, uncommitted. Owner rule: no test suites.
+
+- `pnpm content` after each of the six batches: pass. Two earlier runs failed on guess cards that reused scored quiz code (`math.floor(-2.5)`, `print(__name__)`); a scratch pre-check copying the build's reuse rule then caught three more before any build (`json.dumps("hi")`, `timedelta(hours=36).days`, `"to be or not to be".split()`). Each card was replaced.
+- Every playground preset in the 19 Practical Python lessons and projects run with `python -I -c` in an empty temp folder: 114 presets; every normal preset exits cleanly, every Fix the bug preset raises its error (19 errors). Every guess card's code run and its printed result compared with the marked answer: 114 cards, all match.
+- Tour outputs checked against a CPython run of each tour program. The names-box values were written by hand (two seeded `random` results and the regex match object were taken from a CPython run), not traced line by line.
+- `pnpm validate:lessons` after the last batch: first run failed (`pathlib-files: has a Level 3 tier`, from the tour's saved text "level 3"); text changed to "stage 3"; rerun pass, 60 lessons in budget, 229 examples print their stated output on CPython.
+- Not run (owner rule): browser look at any reworked lesson, typecheck, lint, Vitest, a11y/e2e/visual suites.
+
+## Addendum, 2026-11-28 progression locks removed, session devices, name rule, Playground full view
+
+Scope: local Windows machine; branch `feat/cleanup-leftovers`, uncommitted. Targeted Vitest files only (owner rule).
+
+- `pnpm typecheck`: first run failed with 1 error (`src/components/code.tsx`, a leftover `icon={Lock}` that resolved to the DOM `Lock` type); fixed to `LogIn`; rerun pass, no errors.
+- `pnpm test` on 14 files (`course-unlock`, `placement-page`, `page-smoke`, `quiz-economy`, `quiz-feedback`, `feedback-fixes`, `name-reward`, `xp-contracts-and-rules`, `device`, `theme-tokens`, `auth-security`, `critical-paths`, `db/queries/users`, `user-session-and-progress-reset`): first run 189 passed, 1 failed (`page-smoke` guest Lab sign-in link, now inside `SignInPrompt`); assertion updated; `page-smoke` rerun 79 passed.
+- `pnpm lint --max-warnings=0`: pass (exit 0).
+- Not run: full `pnpm test`, security/integration suites, coverage, e2e (including the new Playground full view test), a11y, browser look at any changed page, migration 0035 on D1.
+
+## Addendum, 2026-11-28 /docs live curriculum facts
+
+Scope: local Windows machine; branch `feat/cleanup-leftovers`, uncommitted.
+
+- `pnpm typecheck`: pass, no errors.
+- `pnpm test tests/docs-page.test.tsx tests/structured-data.test.ts tests/quiz-economy.test.ts`: 3 files, 11 passed.
+- Not run: lint, browser look at `/docs`, a11y/e2e/visual suites.
+
+## Addendum, 2026-11-28 Python Foundations activities, every lesson
+
+Scope: local Windows machine, Node 26, CPython 3.14 for the scratch checks; branch `feat/cleanup-leftovers`, uncommitted. Targeted Vitest files only (owner rule).
+
+- `pnpm content` after each of the six batches: pass. Two earlier `pnpm content` runs, and five runs of a scratch pre-check that copies the build's rule, failed on guess cards that reused scored quiz code (`print(2 + 3 * 4)`, `print(f"{0.5:.0%}")`, `print((1, 2) + (3,))`, `print("ab" * 3)`, `m[-1][-1]`, `Counter("aab")`, `f"{3:.2f}"`); each card was replaced.
+- `pnpm validate:lessons` after each batch: pass, 60 lessons in budget; final run 210 examples print their stated output on CPython.
+- Every playground preset in the 23 Foundations lessons and projects run with `python -I -c`: 137 presets; every normal preset exits cleanly, every Fix the bug preset raises its error (23 errors, all quoted in the matching tip). The `function-arguments` keyword hint ("Did you mean 'name'?") is CPython 3.13+ only, so its tip no longer promises it.
+- Tour steps were generated by tracing each program with `sys.settrace` on CPython 3.14, so every step's line order, output and names box comes from a real run, not from hand-written values. The in-browser Pyodide 3.12 tour is static text and was not re-traced on 3.12.
+- `pnpm test tests/lesson-body.test.tsx tests/theme-tokens.test.ts`: 2 files, 21 passed.
+- `pnpm test tests/content-pipeline.test.ts tests/content-split.test.ts tests/lesson-public.test.ts tests/lesson-reveal.test.ts tests/lesson-budget.test.ts tests/page-smoke.test.tsx`: 6 files, 218 passed.
+- Not run (owner rule): browser look at any reworked lesson, typecheck, lint, a11y/e2e/visual suites.
+
+## Addendum, 2026-11-28 Your First Python Program activities
+
+- `pnpm content`: pass.
+- `pnpm validate:lessons`: pass, 60 lessons in budget, 184 examples print their stated output on CPython (one earlier run failed: the anatomy line printed "Level: 3", which the "no Level 3 tier" check rejects; the text is now "Lives: 3").
+- CPython 3.14 spot check: `print("Lunch", "12:30" sep=" at ")` reports `SyntaxError: invalid syntax. Perhaps you forgot a comma?` (the Fix the bug preset's tip quotes it; the in-browser Pyodide 3.12 message was not checked).
+- `pnpm test tests/lesson-body.test.tsx tests/page-smoke.test.tsx`: 2 files, 94 passed.
+- Not run (owner rule): browser look, typecheck, lint, a11y/e2e/visual suites.
+- After the anatomy table change: `pnpm test tests/lesson-body.test.tsx tests/theme-tokens.test.ts tests/page-smoke.test.tsx`: 3 files, 100 passed.
+- After the one-column-per-part rework: same three files, 100 passed. Not looked at in a browser.
+
+## Addendum, 2026-11-27 lesson review round 6
+
+- `pnpm content`: pass (after replacing a guess card that the activity check rejected for reusing a scored question).
+- `pnpm validate:lessons`: pass, 60 lessons in budget, 182 examples print their stated output on CPython (one earlier run failed: Introduction to Python prose at 1152 words, below 1200, before the new "Spaces and blank lines" note).
+- CPython spot checks: a leading space gives `IndentationError: unexpected indent`; `print(8 / 2)` prints `4.0`.
+- `pnpm test tests/lesson-body.test.tsx tests/page-smoke.test.tsx tests/theme-tokens.test.ts tests/critical-paths.test.ts`: 4 files, 109 passed (before the new tests); `pnpm test tests/lesson-body.test.tsx` with the three new tests: 15 passed.
+- `pnpm typecheck`: pass. `pnpm lint --max-warnings=0`: pass.
+- Manual browser check (playwright-cli, local `pnpm dev`): next-step boxes 4 across at 1440 (241px each), 2 by 2 at 1100, stacked at 390; no horizontal overflow; Deep dive gone; References lists print() once; cheat sheet modal opens from the fourth box with 5 cards; no console errors. Screenshots were not reviewed by eye (a local hook blocks image reads). Light/dark comparison, keyboard and the a11y/e2e/visual suites not run (owner rule).
+
+## Addendum, 2026-11-27 lesson review round 5
+
+- `pnpm typecheck`: pass.
+- `pnpm lint --max-warnings=0`: pass.
+- `pnpm test tests/lesson-cheat-sheet.test.ts tests/lesson-body.test.tsx tests/page-smoke.test.tsx tests/theme-tokens.test.ts`: 4 files; after fixing the stale `initialSaved` smoke expectation, `tests/page-smoke.test.tsx` and `tests/lesson-body.test.tsx` 91 passed.
+- Manual browser check (playwright-cli, local `pnpm dev`, dark theme, 1280x900): `/lesson/introduction-to-python` sections first-line, try-it, robot, draw, compare, instincts, myths, foundations, syntax, examples, pitfalls, next steps rendered; cheat sheet modal opened with 5 cards; no console errors. Light theme, mobile width, keyboard and the a11y/e2e/visual suites not run (owner rule).
+
+## Addendum, 2026-11-27 interactive lessons
+
+Scope: local Windows machine, branch `feat/cleanup-leftovers`, uncommitted, against the running `pnpm dev` on port 3000. The local Python runner was not running and `NEXT_PUBLIC_PYTHON_RUNNER_URL` is unset, so pressing Run in an editor was not exercised. Long browser suites not run (owner rule).
+
+| Command | Result |
+|---|---|
+| `pnpm content` | Pass: 60 lessons built. |
+| `pnpm validate:lessons what-is-python` | Pass: budget met; 5 programs (2 worked, 1 real-world, the `watch-it-run` tour, the `first-line` anatomy) print their stated output on CPython. |
+| `pnpm test tests/lesson-body.test.tsx tests/page-smoke.test.tsx tests/theme-tokens.test.ts tests/lesson-budget.test.ts tests/content-sanitizer.test.ts tests/accessibility-tokens.test.ts` | 6 files, 213 tests passed. |
+| `pnpm typecheck` | No errors. |
+| `pnpm lint --max-warnings=0` | No findings. |
+| playwright-cli on `/lesson/introduction-to-python` (Chromium, 1280x900 and 390x800) | Jump bar shows the 10 activities, Notes, Takeaways. Robot level 1 solved with 4 `forward()`; level 2 wrong program reports the wall bump. Turtle sliders at repeat 6, turn 60 update the code and tick the hexagon challenge. Guess card and myth flip respond. Notes start folded. No horizontal overflow at 390px. A duplicate React key in guess cards was found and fixed; console then clean. |
+| axe-core 4.14.0 injected, the 10 activity sections plus `#foundations`, `.dark` on and off | First run: `aria-prohibited-attr` (tour output `pre`) and `label-content-name-mismatch` (anatomy tokens), both fixed; rerun 0 violations in both themes. Not a substitute for `pnpm test:a11y`. |
+| Follow-up: `pnpm content`, `pnpm validate:lessons what-is-python`, `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm test tests/lesson-body.test.tsx tests/page-smoke.test.tsx tests/theme-tokens.test.ts` | All pass (3 files, 96 tests). `python -I` on the new Fix-the-bug preset raises `SyntaxError: '(' was never closed`. playwright-cli: "Practice this lesson in the Lab" shown, old title absent, deep dive lists Why it matters, Learning objectives, Next steps; no console errors. |
+| Follow-up 2: `pnpm content`, `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm test tests/lesson-body.test.tsx tests/page-smoke.test.tsx tests/theme-tokens.test.ts tests/lesson-budget.test.ts tests/content-sanitizer.test.ts tests/accessibility-tokens.test.ts` | All pass (6 files, 214 tests). Lint first flagged an unstable `useMemo` dependency in `robot-game.tsx`, fixed. playwright-cli at 1280x900: 11 jump-bar pills; `#draw` 600px tall; `#pitfalls` Next shows "Pitfall 2 of 3"; robot level 1 in 4 moves reports the fewest possible; counter shows "1/9 done" with one pill ticked; no overflow at 390px; no console errors. axe-core 4.14.0 on the whole `main`, `.dark` on and off: 0 violations. |
+
+## Addendum, 2026-11-27 Home "What an ID Gets You" trimmed
+
+Scope: local Windows machine, branch `feat/cleanup-leftovers`, uncommitted. No browser looked at the page; e2e `signup-benefits.spec.ts` not run.
+
+| Command | Result |
+|---|---|
+| `pnpm test tests/benefits.test.ts tests/home-page.test.tsx` | 2 files, 16 tests passed. |
+| `pnpm lint --max-warnings=0 src/components/signup-benefits.tsx src/app/page.tsx tests/benefits.test.ts` | No findings. |
+| `pnpm exec tsc --noEmit` | No errors (worker tsconfig not run). |
+
+## Addendum, 2026-11-27 browser checks in CI and staging deploy
+
+Scope: CI (GitHub Actions, ubuntu-latest) for the browser checks; the staging deploy ran from this Windows machine.
+
+| Command | Result |
+|---|---|
+| CI `browser-checks` on PR #71, run 45961045913 (first run) | `test:a11y` and `test:verification` failed widely: axe label-content-name-mismatch on 41 pages, color-contrast, label, aria-valid-attr-value, scrollable-region-focusable, link-in-text-block; phone targets under 24 px; a running animation under reduced motion; Lighthouse Home accessibility 0.96, lesson performance 0.84. |
+| CI run 45992587630 on `13516a6` | `verify`, `e2e` (`test:e2e:critical`) and `secrets` passed. `browser-checks`: `test:a11y` 185 passed, 2 failed; `test:verification` 98 passed, 9 failed. Open: dark-theme editor contrast (4 pages, both projects), phone detail page React #418, lesson Lighthouse performance 0.76 (budget 0.88). Home Lighthouse now meets its budget. |
+| CI run 45992082625 on PR #70 | `verify`, `e2e`, `secrets` passed. |
+| CI run 45992075069 on PR #69 | `verify` passed; `e2e` failed only on the `syntax-comments` lesson test that PR #70 retargets. |
+| `node script/deploy-preflight.mjs staging` | PASS. |
+| `wrangler d1 time-travel info DB --env staging` | Bookmark `00000809-00000000-00005130-82d1b580595d2c0442bdbca85ac95e09`. |
+| `wrangler d1 export DB --remote --env staging --table user_timer_records --table user_lesson_timer_off` | 10,611 bytes, both tables present. |
+| `wrangler d1 migrations apply DB --remote --env staging` | 0029 to 0034 applied. |
+| `pnpm build:cf`, `pnpm verify:bundle` (staging env) | Built; 2,389 files, no native addon, S3 client or R2 credential path. |
+| `opennextjs-cloudflare deploy --env staging`, `pnpm runner:deploy:staging` | Worker version `90ad470c-8c50-49d9-9e82-b080d4c90310`; runner version `e26de2a4-21dc-490d-9474-c3c9da006681`. |
+| `curl` smoke on staging | 200 for `/`, `/courses`, all three course pages, `/module/basics`, `/lesson/variables-constants`, `/exam/final/python-foundations-v1`, `/api/health`, the runner page; 404 for `/course/python-from-scratch-v1`; 308 `/lesson/syntax-comments` to `/lesson/first-program`; 307 `/course` to Foundations. |
+
+Not done: the deploy script's local gates (`test:coverage:check` and the rest) were not rerun locally (owner rule); CI on the same commit is the gate. No signed-in browser journey on staging, no load, alert or rollback rehearsal.
+
+## Addendum, 2026-11-27 leftovers and CI browser checks on branch feat/cleanup-leftovers
+
+Scope: local only, Windows, Node 26; targeted Vitest files only (owner rule).
+
+| Command | Result |
+|---|---|
+| `pnpm content` | 18 modules, 60 lessons, 720 quiz questions, 107 exercises, 420 Lab tasks; no generated file changed by the `xp_reward` removal (no 2.0 lesson authors guided exercises). |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | No errors; exit 0. |
+| `pnpm test tests/browser-cookie.test.ts tests/content-pipeline.test.ts tests/seo.test.ts` | 3 files, 25 passed. |
+| CI run of PR #69 (`fix/red-tests`, before the encodings-binary fix) | `test:coverage:check` 137 files passed with coverage above the gate, `test:security` 31 files passed, `test:integration` 15 files passed; `verify` failed on one `validate:lessons` problem (encodings-binary worked example 2, CRLF on Windows only), fixed in 9843518; `test:e2e:critical` 73 passed, 1 failed (the `syntax-comments` lesson removed by step 2), 2 flaky. |
+
+The new `browser-checks` job (`test:a11y`, `test:verification`) has its first results on PR #71.
+
 ## Addendum, 2026-11-27 three-course restructure and releases on branch feat/restructure-courses
 
 Scope: local only, Windows, Node 26; targeted Vitest files only (owner rule). Browser, full-suite and coverage results come from CI on the PR.

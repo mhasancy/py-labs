@@ -1,13 +1,11 @@
-import { lessonSummary, publicQuestion } from "@/lib/assessment-contract";
+import { lessonSummary } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, FlaskConical } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { LessonClient } from "@/components/lesson-client";
 import { NoteEditor } from "@/components/note-editor";
-import { PracticeSection } from "@/components/practice";
-import { SaveButton } from "@/components/save-button";
 import { LessonBody } from "@/components/lesson/lesson-body";
 import { LessonOutro } from "@/components/lesson-outro";
 import { ButtonLink } from "@/components/ui";
@@ -22,18 +20,17 @@ import {
   getCheatSheet,
 } from "@/content";
 import { currentUser } from "@/lib/session";
-import { getNote, isBookmarked } from "@/db/queries/learning";
+import { getNote } from "@/db/queries/learning";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
-import { clientExercise } from "@/lib/exercise-projection";
 import { lessonHref, lessonSlug } from "@/lib/lesson-url";
 import { courseOfModule } from "@/lib/course-catalog";
 import { courseHref, finalExamHref } from "@/lib/course-url";
+import { lessonCheatRows } from "@/lib/lesson-cheat-sheet";
 import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
-import { labLessonHref } from "@/lib/lab-tasks";
 
 /**
- * All 29 lessons are known at build time, so they are pre-rendered as static
+ * Every lesson is known at build time, so they are pre-rendered as static
  * HTML. The per-user badges below are the only dynamic part, and they come from
  * the request's own render, which is why this page is fast but never stale.
  */
@@ -76,15 +73,10 @@ export default async function LessonPage({
   // Content-only lessons read no learner data: the quiz and the lab are separate pages.
   const contentOnly = QUIZ_COMPLETED_LESSONS.has(lesson.id);
   const user = contentOnly ? null : await currentUser();
-  const [progress, initialNote, isSaved] = user
-    ? await Promise.all([
-        progressSnapshot(user.id),
-        getNote(user.id, lesson.id),
-        isBookmarked(user.id, "lesson", lesson.id),
-      ])
-    : [EMPTY_PROGRESS, "", false];
+  const [progress, initialNote] = user
+    ? await Promise.all([progressSnapshot(user.id), getNote(user.id, lesson.id)])
+    : [EMPTY_PROGRESS, ""];
   const lessonState = progress.lessons[lesson.id];
-  const exerciseState = progress.exercises[lesson.id];
   const quizBest = progress.quizzes[`lesson:${lesson.id}`] ?? null;
 
   const prev = previousLesson(lesson.id);
@@ -93,20 +85,30 @@ export default async function LessonPage({
   const moduleNumber = MODULES.findIndex((m) => m.id === courseModule.id) + 1;
   const lessonNumber = courseModule.lessons.findIndex((l) => l.id === lesson.id) + 1;
   const summary = lessonSummary(lesson, { moduleNumber, lessonNumber });
-  const nextModule = next ? moduleForLesson(next.id) : undefined;
-  // Explore searches, references and the quiz / lab / next-lesson cards that close every lesson.
+  const labTasks = lesson.labIndex && courseOfModule(courseModule).released ? lesson.labIndex.length : 0;
+  // Where to go next (completion, quiz, Lab), then searches and references.
   const outro = (
     <LessonOutro
       lessonId={lesson.id}
       moduleId={courseModule.id}
-      courseId={courseModule.course}
       quizCount={lesson.quiz.length}
+      quizBest={quizBest ? { best: quizBest.best, total: quizBest.total } : null}
+      labTasks={labTasks}
+      hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+      cheatRows={lessonCheatRows(lesson.enriched?.syntax_reference)}
       extras={lesson.extras}
       references={lesson.practice?.references ?? []}
-      next={
-        next && nextModule
-          ? { id: next.id, title: next.title, number: nextModule.lessons.findIndex((l) => l.id === next.id) + 1 }
-          : undefined
+      completion={
+        contentOnly ? undefined : (
+          <LessonClient
+            key={lesson.id}
+            lessonId={lesson.id}
+            signedIn={Boolean(user)}
+            completed={Boolean(lessonState?.completed)}
+            moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+            initialModuleCompleted={courseModule.lessons.filter((item) => progress.lessons[item.id]?.completed).length}
+          />
+        )
       }
     />
   );
@@ -125,75 +127,11 @@ export default async function LessonPage({
           ]}
         />
 
-        {user ? (
-          <div className="mt-4 flex justify-end" data-testid="lesson-actions">
-            <SaveButton kind="lesson" targetId={lesson.id} initialSaved={isSaved} />
-          </div>
-        ) : null}
-
-        <div className="mt-6">
-          <LessonBody
-            lesson={summary}
-            enriched={lesson.enriched}
-            signedIn={Boolean(user)}
-          />
+        <div className="mt-4">
+          <LessonBody lesson={summary} enriched={lesson.enriched} signedIn={Boolean(user)} />
         </div>
 
-        {lesson.practice && !contentOnly ? (
-          <div className="mt-12">
-            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
-          </div>
-        ) : null}
-
-        {contentOnly ? null : (<>
-        <NoteEditor
-          lessonId={lesson.id}
-          initialNote={initialNote}
-          signedIn={Boolean(user)}
-        />
-
-        <LessonClient
-          key={lesson.id}
-          lessonId={lesson.id}
-          lessonTitle={lesson.title}
-          moduleId={courseModule.id}
-          signedIn={Boolean(user)}
-          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
-          exercisePassed={Boolean(exerciseState?.passed)}
-          exerciseInitialStatus={exerciseState?.status}
-          questions={lesson.quiz.map(publicQuestion)}
-          quizBest={
-            quizBest ? { best: quizBest.best, total: quizBest.total } : null
-          }
-          completed={Boolean(lessonState?.completed)}
-          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
-          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
-          initialModuleCompleted={courseModule.lessons.filter(
-            (item) => progress.lessons[item.id]?.completed,
-          ).length}
-        />
-        </>)}
-
-        {lesson.labIndex && courseOfModule(courseModule).released ? (
-          <aside
-            className="mt-12 grid gap-5 overflow-hidden rounded-2xl border border-primary-border bg-primary-subtle p-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-8"
-            aria-labelledby="lesson-lab-link"
-            data-testid="lesson-lab-link"
-          >
-            <div className="space-y-2">
-              <p className="font-mono text-xs font-medium uppercase tracking-wider text-primary-text">The Lab</p>
-              <h2 id="lesson-lab-link" className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-                <FlaskConical size={20} className="text-primary-text" aria-hidden="true" /> Practice this lesson in the Lab
-              </h2>
-              <p className="text-sm leading-relaxed text-foreground">
-                {lesson.labIndex.length} {lesson.labIndex.length === 1 ? "task" : "tasks"} on this lesson, from writing code to tracing it by hand. Practice only, no XP.
-              </p>
-            </div>
-            <ButtonLink href={labLessonHref(lesson.id)} size="lg" className="press rounded-full px-6 sm:shrink-0">
-              Open the lesson Lab <ArrowRight size={16} aria-hidden="true" />
-            </ButtonLink>
-          </aside>
-        ) : null}
+        {contentOnly ? null : <NoteEditor lessonId={lesson.id} initialNote={initialNote} signedIn={Boolean(user)} />}
 
         {outro}
 

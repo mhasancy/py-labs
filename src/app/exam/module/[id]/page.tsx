@@ -14,9 +14,7 @@ import {
   sampleQuestions,
 } from "@/content";
 import { currentUser } from "@/lib/session";
-import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
-import { labModuleHref } from "@/lib/course-url";
 
 export function generateStaticParams() {
   return MODULES.map((courseModule) => ({ id: courseModule.id }));
@@ -49,39 +47,6 @@ export default async function ModuleExamPage({
   const progress = user ? await progressSnapshot(user.id) : null;
   const best = progress ? (progress.quizzes[`module:${courseModule.id}`] ?? null) : null;
   const exerciseIds = exerciseIdsForModule(courseModule);
-
-  let locked = false;
-  let lockedReason = "";
-  let lockedActionHref = `/module/${courseModule.id}`;
-  let lockedActionLabel = "Go to module lessons";
-
-  if (!user) {
-    locked = true;
-    lockedReason = `This module exam is locked. You must sign in to take the ${courseModule.title} module exam, test your knowledge, and earn exam XP.`;
-    lockedActionHref = `/signin?next=${encodeURIComponent(`/exam/module/${courseModule.id}`)}`;
-    lockedActionLabel = "Sign in to take exam";
-  } else if (progress) {
-    const incompleteLessons = courseModule.lessons.filter((l) => !progress.lessons[l.id]?.completed);
-    const incompleteQuizzes = courseModule.lessons.filter((l) => !progress.quizzes["lesson:" + l.id]);
-    const incompleteExercises = exerciseIds.filter((exId) => !progress.exercises[exId]?.passed);
-
-    if (incompleteLessons.length > 0) {
-      locked = true;
-      lockedReason = `This module exam is locked. You must complete all ${courseModule.lessons.length} lessons in ${courseModule.title} before taking the exam (${courseModule.lessons.length - incompleteLessons.length}/${courseModule.lessons.length} completed).`;
-      lockedActionHref = lessonHref(incompleteLessons[0].id);
-      lockedActionLabel = `Go to next lesson: ${incompleteLessons[0].title}`;
-    } else if (incompleteQuizzes.length > 0) {
-      locked = true;
-      lockedReason = `This module exam is locked. You must complete all lesson quizzes in ${courseModule.title} before taking the module exam (${courseModule.lessons.length - incompleteQuizzes.length}/${courseModule.lessons.length} completed).`;
-      lockedActionHref = `/quiz/${incompleteQuizzes[0].id}`;
-      lockedActionLabel = `Take quiz for: ${incompleteQuizzes[0].title}`;
-    } else if (incompleteExercises.length > 0) {
-      locked = true;
-      lockedReason = `This module exam is locked. You must pass every ${courseModule.title} Lab task before taking the module exam (${exerciseIds.length - incompleteExercises.length}/${exerciseIds.length} passed).`;
-      lockedActionHref = labModuleHref(courseModule.id);
-      lockedActionLabel = "Open the module Lab";
-    }
-  }
 
   const questions = sampleQuestions(
     await moduleQuestions(courseModule.id),
@@ -139,10 +104,7 @@ export default async function ModuleExamPage({
         targetId={courseModule.id}
         best={best}
         signedIn={Boolean(user)}
-        locked={locked}
-        lockedReason={lockedReason}
-        lockedActionHref={lockedActionHref}
-        lockedActionLabel={lockedActionLabel}
+        signInHref={`/signin?next=${encodeURIComponent(`/exam/module/${courseModule.id}`)}`}
       />
     </div>
   );

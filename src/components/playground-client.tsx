@@ -2,7 +2,8 @@
 
 /**
  * A two-pane playground: code on the left, a terminal-style output pane on
- * the right, separated by a draggable divider, with a fullscreen toggle.
+ * the right, separated by a draggable divider, with a full view toggle (fills
+ * the browser window) and a fullscreen toggle (fills the screen).
  *
  * - The split percentage lives in state and is dragged with Pointer Events
  *   (one code path for mouse, touch and pen); arrow keys nudge it too.
@@ -18,7 +19,7 @@ import {
   AlertTriangle,
   Check,
   Copy,
-  CornerDownLeft,
+  Expand,
   FileCode,
   FilePlus2,
   FolderOpen,
@@ -33,6 +34,7 @@ import {
   RefreshCw,
   RotateCcw,
   Save,
+  Shrink,
   Square,
   TerminalSquare,
   Trash2,
@@ -114,8 +116,11 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   const [inputError, setInputError] = useState<string | null>(null);
   /** Editor pane width as a percentage of the split row (lg+ only). */
   const [split, setSplit] = useState(63);
-  /** Full-viewport mode. Drives the layout on its own, with no API needed. */
+  /** Full-viewport layout, shared by full view and fullscreen. Needs no browser API. */
   const [expanded, setExpanded] = useState(false);
+  /** Whether the expanded layout also holds the browser's Fullscreen API. */
+  const [fullscreen, setFullscreen] = useState(false);
+  const fullscreenRef = useRef(false);
   const [editorFontSize, setEditorFontSize] = useState(DEFAULT_EDITOR_FONT_SIZE);
   const [fontPreferenceLoaded, setFontPreferenceLoaded] = useState(false);
 
@@ -540,36 +545,61 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   }, [saveQueue]);
 
   useEffect(() => {
+    // Leaving browser fullscreen (Esc, the browser's own control) closes the
+    // layout too, unless the learner switched to full view on purpose.
     const onChange = () => {
-      if (!document.fullscreenElement) setExpanded(false);
+      if (!document.fullscreenElement && fullscreenRef.current) {
+        fullscreenRef.current = false;
+        setFullscreen(false);
+        setExpanded(false);
+      }
     };
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
-  const toggleFullscreen = useCallback(() => {
-    setExpanded((prev) => {
-      const next = !prev;
-      void (async () => {
-        try {
-          if (next) await workspaceRef.current?.requestFullscreen();
-          else if (document.fullscreenElement) await document.exitFullscreen();
-        } catch {
-          /* not permitted here; overlay handles layout */
-        }
-      })();
-      return next;
-    });
+  const leaveBrowserFullscreen = useCallback(() => {
+    fullscreenRef.current = false;
+    setFullscreen(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
   }, []);
+
+  /** Fills the screen with the Fullscreen API; the overlay layout still works where it is refused. */
+  const toggleFullscreen = useCallback(() => {
+    if (fullscreenRef.current) {
+      leaveBrowserFullscreen();
+      setExpanded(false);
+      return;
+    }
+    fullscreenRef.current = true;
+    setFullscreen(true);
+    setExpanded(true);
+    void (async () => {
+      try {
+        await workspaceRef.current?.requestFullscreen();
+      } catch {
+        /* not permitted here (a sandboxed frame, iPhone Safari): the overlay
+           still fills the window and the button still offers Exit */
+      }
+    })();
+  }, [leaveBrowserFullscreen]);
+
+  /** Fills the browser window only: no Fullscreen API, so it works on every browser. */
+  const toggleFullView = useCallback(() => {
+    if (fullscreenRef.current) {
+      leaveBrowserFullscreen();
+      setExpanded(true);
+      return;
+    }
+    setExpanded((prev) => !prev);
+  }, [leaveBrowserFullscreen]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      // Escape closes fullscreen
+      // Escape closes full view and fullscreen
       if (event.key === "Escape" && expanded) {
         setExpanded(false);
-        if (document.fullscreenElement) {
-          void document.exitFullscreen().catch(() => undefined);
-        }
+        leaveBrowserFullscreen();
         return;
       }
 
@@ -595,7 +625,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [expanded, toggleFullscreen]);
+  }, [expanded, leaveBrowserFullscreen, toggleFullscreen]);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -746,13 +776,35 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
 
         <Button
           size="sm"
-          variant={expanded ? "outline" : "ghost"}
+          variant={expanded && !fullscreen ? "outline" : "ghost"}
           className="ml-auto gap-1.5"
+          onClick={toggleFullView}
+          title={expanded && !fullscreen ? "Exit full view (Esc)" : "Full view: fill the browser window"}
+          aria-pressed={expanded && !fullscreen}
+          data-testid="button-full-view"
+        >
+          {expanded && !fullscreen ? (
+            <>
+              <Shrink size={14} aria-hidden="true" />
+              <span>Exit full view</span>
+            </>
+          ) : (
+            <>
+              <Expand size={14} aria-hidden="true" />
+              <span>Full view</span>
+            </>
+          )}
+        </Button>
+        <Button
+          size="sm"
+          variant={fullscreen ? "outline" : "ghost"}
+          className="gap-1.5"
           onClick={toggleFullscreen}
-          title={expanded ? "Exit fullscreen (Esc)" : "Enter fullscreen (Press F)"}
+          title={fullscreen ? "Exit fullscreen (Esc)" : "Enter fullscreen (Press F)"}
+          aria-pressed={fullscreen}
           data-testid="button-fullscreen"
         >
-          {expanded ? (
+          {fullscreen ? (
             <>
               <Minimize2 size={14} />
               <span>Exit fullscreen</span>
@@ -1142,10 +1194,15 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             </div>
           </div>
 
-          <div ref={terminalRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto [overflow-anchor:none]" data-testid="terminal-scroll"
+          <div ref={terminalRef} className={`flex min-h-0 flex-1 flex-col overflow-y-auto [overflow-anchor:none] ${prompt ? "cursor-text" : ""}`} data-testid="terminal-scroll"
             onScroll={(event) => {
               const terminal = event.currentTarget;
               followOutputRef.current = terminal.scrollHeight - terminal.scrollTop - terminal.clientHeight <= 24;
+            }}
+            onClick={() => {
+              // Like a real terminal: a click anywhere returns the caret to the
+              // waiting input, unless the learner is selecting output to copy.
+              if (prompt && !window.getSelection()?.toString()) promptRef.current?.focus({ preventScroll: true });
             }}>
             {showPreviousOutput && output ? (
               <div className="h-5 shrink-0 px-4 pt-1 text-3xs text-muted-foreground" data-testid="previous-output-label">
@@ -1161,54 +1218,54 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               <TerminalText
                 text={
                   output
-                    ? output.replace(/\n+$/, "")
+                    ? // While waiting, keep a trailing newline so the input starts on the line the program left the cursor on.
+                      prompt ? output : output.replace(/\n+$/, "")
                     : prompt || busy
                       ? ""
                       : "Nothing yet. Press Run to execute your code."
                 }
               />
+              {prompt ? (
+                // Typed straight after the program's prompt text, on the same line, as in a terminal.
+                // The input sits in the <pre> for layout and belongs to the form below through form=.
+                <input
+                  id="playground-answer"
+                  form="playground-answer-form"
+                  ref={promptRef}
+                  value={reply}
+                  onChange={(event) => setReply(event.target.value)}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="enter"
+                  maxLength={16384}
+                  aria-describedby={`playground-input-description${inputError ? " playground-input-error" : ""}`}
+                  aria-invalid={inputError ? true : undefined}
+                  // Grows with the answer, one character cell at a time, like terminal text.
+                  style={{ width: `${Math.min(reply.length + 1, 200)}ch` }}
+                  className="m-0 inline max-w-full rounded-none border-0 bg-transparent p-0 align-baseline font-mono text-base leading-relaxed text-primary-text caret-primary outline-none sm:text-sm"
+                  data-terminal-input=""
+                  data-testid="input-answer"
+                />
+              ) : null}
             </pre>
 
             {prompt ? (
               <form
-                className="flex min-h-12 shrink-0 items-center gap-2 px-4 py-2 font-mono text-sm"
+                id="playground-answer-form"
+                className="contents"
                 data-testid="form-input-prompt"
                 onSubmit={(event) => {
                   event.preventDefault();
                   answer();
                 }}
               >
-                <label
-                  htmlFor="playground-answer"
-                  className="shrink-0 whitespace-pre-wrap text-foreground"
-                >
-                  Your input
-                </label>
+                <label htmlFor="playground-answer" className="sr-only">Your input</label>
                 <span id="playground-input-description" className="sr-only" data-testid="text-input-prompt">{prompt.prompt || "Your program is asking for a value"}</span>
-                <input
-                  id="playground-answer"
-                  ref={promptRef}
-                  value={reply}
-                  onChange={(event) => setReply(event.target.value)}
-                  autoComplete="off"
-                  spellCheck={false}
-                  maxLength={16384}
-                  aria-describedby={`playground-input-description${inputError ? " playground-input-error" : ""}`}
-                  aria-invalid={inputError ? true : undefined}
-                  className="min-w-0 flex-1 border-0 border-b border-border bg-transparent py-0.5 font-mono text-base text-foreground outline-none focus:border-primary sm:text-sm"
-                  data-testid="input-answer"
-                />
-                <Button
-                  type="submit"
-                  size="sm"
-                  variant="outline"
-                  className="shrink-0 px-2 py-1 text-xs"
-                  data-testid="button-answer"
-                >
-                  <CornerDownLeft size={13} /> Enter
-                </Button>
               </form>
-            ) : <div className="min-h-12 shrink-0" aria-hidden="true" />}
+            ) : null}
+            <div className="min-h-12 shrink-0" aria-hidden="true" />
             {inputError && <p id="playground-input-error" role="alert" className="px-4 pb-3 text-xs text-danger-text">{inputError}</p>}
           </div>
 
@@ -1221,7 +1278,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
 
       {!expanded ? (
         <p className="text-xs text-muted-foreground">
-          Tip: drag the middle bar to resize panes, or press <strong>F</strong> for fullscreen (<strong>Esc</strong> to exit). Press{" "}
+          Tip: drag the middle bar to resize panes. Use <strong>Full view</strong> to fill the window, or press <strong>F</strong> for fullscreen (<strong>Esc</strong> exits either). Press{" "}
           <strong>Ctrl+Enter</strong> to run, and <strong>Ctrl+S</strong> to
           save to PyLabs Drive.
         </p>

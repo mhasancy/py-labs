@@ -23,11 +23,320 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-28: Favicon matches the logo, page copy refreshed, production backup, staging deploy
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`.
+- **Goal:** Owner asked to match the favicon to the current logo, bring pages up to date, back up production locally, and deploy to staging, holding production for confirmation.
+- **Task list:**
+  - [x] Favicon and touch icons use the Run it palette (forest ground, lime mark)
+  - [x] Update page copy (llms.txt, brand name, docs XP amounts, inline input, signed-in devices)
+  - [x] Back up production D1 and R2 to `backups/prod-2026-11-28/` (gitignored)
+  - [x] Typecheck, lint, targeted tests; staging deploy
+  - [x] Production deploy (owner confirmed): manual maintenance window, because production was at 0028 and the planner refuses the 0029 contract mixed with 0030 to 0035. Gates and production `build:cf` ran first (same list as `script/deploy.mjs`), then `wrangler d1 migrations apply DB --remote` (0029 to 0035) at 06:29:38Z and `opennextjs-cloudflare deploy --env ""` finished 06:30:31Z, about 53 s in which the old Worker ran on the new schema. The runner Worker was not redeployed: its production version (2026-09-29) already has the last runner code change.
+- **Files changed:** `public/{favicon,icon,apple-icon}.svg`, `src/app/{icon,apple-icon}.svg` (old cyan `#22d3ee` on `#0c0c16` replaced by `#c6f19d` on `#0f1f10`, the dark `--primary`/`--background`; same mark as `src/components/logo.tsx`); `public/llms.txt` (dead `/course` and `/practice` links replaced by `/courses` and `/lab`, open-access and sign-in rules); user-visible "MahadiLabs" copy to "PyLabs" in `src/app/account/page.tsx`, `src/app/actions/auth.ts` (SMS text and duplicate-number message), `src/app/admin/recovery/page.tsx`, `src/app/dashboard/page.tsx`; `src/components/docs-client.tsx` (XP amounts read `XP_RULES`, inline terminal input text, signed-in devices paragraph); `tests/quiz-economy.test.ts` (expects the `XP_RULES` form).
+- **Rationale:** Cookie names (`MahadiLabs_session`, `_theme`, `_oauth`, `_admin_recovery`) and the recovery-token hash input keep the old name on purpose: renaming them would sign every learner out and void pending recovery grants.
+- **Risks:** Browsers cache favicons, so some visitors see the old icon until their cache expires. Backup files hold learner data and private uploads; keep `backups/` off shared drives and out of release ZIPs.
+- **Rollback:** Code: `wrangler rollback d6157873-ff8d-4494-b04d-268b7c16573e` only together with a database restore, since the old Worker reads the timer tables 0029 dropped and writes XP the 0030 guard refuses. Database: `wrangler d1 time-travel restore mahadi-labs --bookmark=000017cc-00000000-00005131-47e48fdb3ccfc0f53f89e72e5826984f` (taken just before the migrations; loses writes made after it), or import `backups/prod-2026-11-28/d1/mahadi-labs-full.sql` into a new database. Prefer repairing forward (docs/DATABASE_AND_MIGRATIONS.md).
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-11-28 favicon/backup addendum.
+
+## 2026-11-28: Playground inline input drops the focus ring box
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked why a box showed around the inline Playground input on staging.
+- **Files changed:** `src/app/globals.css` (`[data-terminal-input]:focus-visible { outline: none }` after the global focus rule), `src/components/playground-client.tsx` (input gets `data-terminal-input`, the grey focus tint is removed).
+- **Rationale:** The global focus ring is unlayered on purpose so it outranks `outline-none`; a narrow attribute rule is the only override that wins, and it touches no other control. The coloured caret and text remain the focus cue, as in a terminal.
+- **Risks:** Not seen in a browser. A keyboard user sees only the caret, no ring, on this one input.
+- **Rollback:** Revert this commit.
+- **Evidence:** None run (owner rule).
+
+## 2026-11-28: Playground input inline on the prompt line, Turnstile follows the site theme
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked for the Playground input to sit on the same line as the program's prompt, like other terminals, and for the Turnstile check to match the site theme.
+- **Task list:**
+  - [x] Theme the Turnstile widget
+  - [x] Make the terminal input inline on the prompt line
+  - [x] Update e2e specs and this entry
+- **Files changed:** `src/components/playground-client.tsx` (input moves inside the output `<pre>` right after the prompt text, joined to an empty form through `form=`; no box, no "Your input" label or Enter button; a click in the terminal refocuses it; the spacer row stays so the terminal height does not change), `src/components/auth-form.tsx` (`theme` from the `.dark` class on `<html>`), `tests/e2e/playground.spec.ts` and `tests/e2e/execution-smoothness.spec.ts` (press Enter instead of clicking the removed button).
+- **Rationale:** The runner already prints the prompt text into the output, so the input only had to follow it. Keeping a real `<form>` keeps `requestSubmit` and the duplicate-submission guard. The label and prompt description stay for screen readers. The "For testing only" Turnstile banner comes from Cloudflare's test key `1x00000000000000000000AA` in the staging vars and cannot be styled away; staging needs its own Turnstile widget and site key.
+- **Risks:** Not seen in a browser and e2e not run. Turnstile keeps the theme it had when it rendered if the learner toggles the theme on the sign-in page. Mobile users submit with the keyboard's Enter key only.
+- **Rollback:** Revert this commit.
+- **Evidence:** TESTING_EVIDENCE.md addendum "2026-11-28 staging deploy readiness" (this change: typecheck, lint and `theme-tokens` only, recorded below).
+
+## 2026-11-28: Staging deploy readiness, stale tests updated
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`.
+- **Goal:** Owner asked to make the branch ready for staging with no errors, commit, push and deploy to staging.
+- **Task list:**
+  - [x] Run cheap gates (cf types, typecheck, lint, docs, verify)
+  - [x] Push the three local commits
+  - [x] Fix the five Vitest failures the staging deploy's coverage gate found
+  - [ ] Commit, push and rerun `pnpm deploy:cf:staging`
+- **Files changed:** `tests/security/answer-key-boundary.test.tsx` (the leak walker skips `guess` activities), `tests/legal-pages.test.tsx` (both pages dated November 28, 2026; terms has 9 sections), `tests/shell.test.tsx` (coming-soon card copy after open access); `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** All five failures were tests asserting copy from before commit `fe3635e` (open access, the 9th terms section, new dates) and before the lesson activities. Guess activities are unscored practice that reveal answers by design; the content build already refuses any guess card that repeats a scored quiz question (`script/content/activities.mjs`), so skipping them in the walker keeps exam keys protected. No application code changed.
+- **Risks:** A future scored activity typed `guess` would escape the leak walker; the build-time reuse rule is then the only guard.
+- **Rollback:** Revert this commit; the staging Worker can be rolled back with `wrangler rollback --env staging`.
+- **Evidence:** TESTING_EVIDENCE.md addendum "2026-11-28 staging deploy readiness".
+
+## 2026-11-28: Python In Depth lessons get the Practical Python activities
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted (two sessions).
+- **Goal:** Owner asked for every lesson of `/course/python-in-depth-v1` to match the feel of the Practical Python lessons, done in batches.
+- **Task list:** `docs/LESSON_INTERACTIVITY_TASKS.md` Round 10 (six batches by module, then the final validation).
+- **Files changed:** `enriched_content.activities` added to the 15 Python In Depth lessons and 3 projects in `content/lessons/` (`iterators-generators`, `generator-expressions`, `generators-yield`, `decorators`, `context-managers`, `itertools-tools`, `dunder-methods`, `methods-class-static`, `encapsulation-property`, `type-annotations`, `pattern-matching`, `assert-defensive`, `regex-advanced`, `encodings-binary`, `data-pipeline`, `project-log-analyzer`, `project-caesar-cipher`, `project-password-generator`); their entries in `content/lesson-extras.json` (four learn titles, two explore searches, two short doc labels; the older four-search lists were replaced); regenerated `src/content/` bundle output; `docs/LESSON_INTERACTIVITY_TASKS.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Same recipe as Round 9: toolkit cards with real-world tiles, a tap-to-inspect line, a six-preset playground ending in a Fix the bug (projects use five numbered build steps), a code tour, six guesses clear of every scored quiz, and four myths. Reading prose, quizzes, exercises and Labs were left alone. Project presets avoid the exercise answers (the cipher encrypts a different message). Password presets print random output, but tours and guesses use only fixed values so their stated output stays true.
+- **Risks:** Not seen in a browser. Tour names-box values were written by hand. File presets assume each Run starts in an empty folder. The cipher breaker preset relies on letter counts, so a learner's very short message may pick the wrong shift (its task says so).
+- **Rollback:** Revert the 18 lesson files and `content/lesson-extras.json`, then run `pnpm content`.
+- **Evidence:** TESTING_EVIDENCE.md addendum "2026-11-28 Python In Depth activities, every lesson".
+
+## 2026-11-28: Practical Python lessons get the Foundations activities
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked for every lesson of `/course/practical-python-v1` to match the feel of the Python Foundations lessons, done in batches.
+- **Task list:** `docs/LESSON_INTERACTIVITY_TASKS.md` Round 9 (six batches by module, then the final validation).
+- **Files changed:** `enriched_content.activities` added to the 16 Practical Python lessons and 3 projects in `content/lessons/` (`lambda-builtins`, `comprehensions`, `modules-packages`, `file-handling`, `pathlib-files`, `json-handling`, `csv-processing`, `errors-exceptions`, `try-except-blocks`, `custom-exceptions`, `oop-classes`, `init-self-attributes`, `inheritance`, `regex-basics`, `datetime-dates`, `random-module`, `project-word-stats`, `project-expense-tracker`, `project-bank-account`); their entries in `content/lesson-extras.json` (four learn titles, two explore searches, two short doc labels); regenerated `src/content/` bundle output; `docs/LESSON_INTERACTIVITY_TASKS.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Same recipe as the Foundations rounds: toolkit cards with real-world tiles, a tap-to-inspect line, a six-preset playground ending in a Fix the bug (projects use five numbered build steps), a code tour, six guesses clear of every scored quiz, and four myths that avoid the FAQ and the scored answers. No turtle, robot or compare blocks: none fit these topics. Reading prose, quizzes, exercises and Labs were left alone. Errors-lesson presets run cleanly and ask the learner to trigger each exception, so only Fix the bug raises.
+- **Risks:** Not seen in a browser. Tour names-box values were written by hand, so a wrong repr would show only in the box, not in output. File presets assume each Run starts with an empty folder, which matches one interpreter per run. The pathlib tour shows `PosixPath`, which is what the browser runner prints; local Windows Python would print `WindowsPath`.
+- **Rollback:** Revert the 19 lesson files and `content/lesson-extras.json`, then run `pnpm content`.
+- **Evidence:** TESTING_EVIDENCE.md addendum "2026-11-28 Practical Python activities, every lesson".
+
+## 2026-11-28: Progression locks removed, session devices, name rule dropped, Playground full view
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked to remove every progression lock so all content is open, show device name, type and OS in Active Logins & Sessions, drop the "real personal name" rule and its warning, and add a full view button to the Playground. Sign-in stays required for labs, exercises, review, quizzes and exams, shown as a plain prompt without a lock icon. The placement exam stays as an optional skill check.
+- **Task list:**
+  - [x] Remove course, lab, lesson-quiz, module-exam and final-exam locks (pages and server actions)
+  - [x] Turn sign-in lock cards into plain sign-in prompts
+  - [x] Show device and OS in Active Logins & Sessions
+  - [x] Remove the real-name rule, its blocked-word lists and warning copy
+  - [x] Add a Playground full view button
+  - [x] Update docs, tests and this entry
+- **Files changed:** Locks: `src/actions/quiz-submit.ts` and `src/app/actions/learn.ts` (no course, lesson, module or Lab prerequisite), `src/db/queries/certificates.ts` (`courseUnlocked` removed), `src/db/queries/learning.ts` (`lessonsAndQuizzesComplete`, `isLessonCompleted` removed), deleted `src/lib/practice-lock.ts`, `src/lib/courses.ts` (`COURSE_LOCKED_MESSAGE` removed); pages `course/[courseId]` ("Builds on" info card replaces the lock card), `exam/final`, `exam/module`, `exam/placement` (skill check copy), `quiz/[lessonId]`, `quizzes`, `lab`, `lab/[lessonId]`, `lab/module/[moduleId]`, `module/[id]`, `certificate`, `certificate/[courseId]`, `achievements`; components `quiz-runner.tsx` (lock props replaced by `signInHref`), new `sign-in-prompt.tsx`, `code.tsx`, `course-card.tsx`, `lesson-client.tsx`, `lab/trace-task.tsx`, `docs-client.tsx`; `src/lib/faq.ts`, `src/lib/course-catalog.ts`, `src/lib/course-url.ts`, `src/lib/xp/rules.ts`, `src/content/changelog.json`. Sessions: new `migrations/0035_session_device.sql`, new `src/lib/device.ts`, `src/db/queries/sessions.ts`, `src/lib/session.ts`, `src/components/active-sessions-card.tsx`, `src/app/privacy/page.tsx`. Name rule: `src/lib/xp/contracts.ts` (all blocklists and validators removed), `src/app/actions/auth.ts`, `src/components/profile-form.tsx`, `src/app/terms/page.tsx`. Playground: `src/components/playground-client.tsx`. Tests: `course-unlock`, `placement-page`, `page-smoke`, `quiz-economy`, `quiz-feedback`, `feedback-fixes`, `name-reward`, `xp-contracts-and-rules`, new `device.test.ts`, e2e `practice`, `learning`, `public`, `quiz-feedback`, `playground`, `helpers`. Docs: `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/CONTENT_AND_LEARNING_ENGINE.md`, `docs/THREE_COURSE_PLAN.md`, `docs/DATABASE_AND_MIGRATIONS.md`.
+- **Rationale:** Owner decision: everything is open. Sign-in stays for Labs, exercises, review, quizzes and exams because grading, saves and XP are server-owned; those gates now show a plain prompt without a lock icon. The placement exam is kept as an optional skill check rather than deleted. Device labels are derived server-side at sign-in and only coarse labels are stored (no raw User-Agent). Full view fills the browser window with the existing overlay layout and no Fullscreen API, so it works where fullscreen is refused; Fullscreen stays beside it. Left alone: certificate earning rules (all lessons plus an 80% final), achievement earned/not-earned tiers, security lockouts (recovery limits, storage pause), the admin "force name change" tool, and the feedback telemetry parser.
+- **Risks:** Only typecheck, lint and 14 targeted unit files ran; e2e, a11y and browser checks did not, so the new Playground full view and sign-in prompts are unseen in a browser. XP is unchanged by design, but learners can now take a module exam or course final before the lessons. Migration 0035 must be applied before this Worker deploys, or session creation fails on the missing columns. Sessions created before 0035 show "Unknown device". Device labels come from a header the client controls, so a forged one shows a wrong label (bounded, printable only).
+- **Rollback:** Revert the listed files. Leave migration 0035 installed (expand only; older code ignores the columns).
+- **Evidence:** TESTING_EVIDENCE.md addendum "2026-11-28 progression locks removed, session devices, name rule, Playground full view".
+
+## 2026-11-28: /docs guide reads live curriculum facts and matches current behavior
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked to bring every info page (such as `/docs`) up to the latest product. Home, `/courses`, `/lab`, `/quizzes`, `/xp`, `/leaderboard` and `/review` already read live data; `/docs` and its FAQ still described the old 6-module, 29-lesson course.
+- **Files changed:** new `src/lib/docs-facts.ts` (server-built counts, courses and modules from the content bundle, exam sizes, Lab task kinds, text size range); `src/lib/faq.ts` (counts from `STATS`, new XP/seasons and placement answers, two security questions, guest limits); `src/app/docs/page.tsx` (passes `facts` and `faq` to the client, metadata); `src/components/docs-client.tsx` (per-course module grid, lesson quiz size, 1-hour attempts, certificate verify page and print-to-PDF instead of QR/PDF download claims, Drive file types, Lab tasks with sign-in and module lock, flashcards from quiz questions and spaced review box ladder, levels/seasons/course boards/season badges, two security questions, real editor shortcuts, floating text size control and live 85% to 130% range, feedback without clipboard paste); `src/lib/achievements.ts` ("Six modules" copy, unlock rule unchanged); lesson page comment; `tests/docs-page.test.tsx`, `tests/structured-data.test.ts`, `tests/quiz-economy.test.ts`.
+- **Rationale:** Counts come from the bundle on the server so the guide follows the curriculum without shipping the 246 KB bundle to the client. XP amounts stay literal in the docs because `tests/quiz-economy.test.ts` pins them.
+- **Risks:** Not rendered in a browser; lint not run.
+- **Rollback:** Revert the listed files and delete `src/lib/docs-facts.ts`.
+- **Evidence:** TESTING_EVIDENCE.md addendum "2026-11-28 /docs live curriculum facts".
+
+## 2026-11-28: Release v2.0.0, footer credit, docs and legal pages brought up to date
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked to move v1.9 to 2.0, change the footer "Made by" to "Crafted with care by", and update docs, terms, privacy and GitHub info to the current product.
+- **Files changed:** `src/content/changelog.json` (new v2.0.0 major entry, read by `script/auto-version.mjs`), `package.json`, `openapi.yaml`, `src/lib/version.ts` (`DISPLAY_VERSION` v2.0), `tests/site-pages.test.ts`; `src/components/shell/site-footer.tsx`; `src/app/privacy/page.tsx` (achievements, spaced review, Lab results, theme and motion cookies, local activity ticks, Notes page, username changes through the operator, no unverified WAF claim); `src/app/terms/page.tsx` (new "XP, Seasons & Leaderboards" section, 300-second program limit, Lab wording, date); `CHANGELOG.md` ([2.0.0] section above the in-progress list), `README.md`, `AGENTS.md` and `CLAUDE.md` headings, `MANIFEST.md`, `.github/SECURITY.md`, `docs/INDEX.md`, `docs/DEVELOPER_GUIDE.md` (migrations 0030 to 0034), and v2.0 headings in `docs/API_CONTRACTS.md`, `API_REFERENCE.md`, `DEPLOYMENT_CHECKLIST.md`, `SYSTEM_DESIGN.md`, `WORKER_RUNTIME_SMOKE.md`, `AUTHENTICATION_AND_SECURITY.md`, `DATABASE_AND_MIGRATIONS.md`, `DATA_IMPORT.md`, `STORAGE_AND_R2.md`.
+- **Rationale:** Historical records (v1.9.0 changelog and version-log entries, TESTING_EVIDENCE addenda, release snapshots in `CHANGED_FILES.md` and `COMPLETE_UPDATED_FILES.md`, audits, evidence JSON) were left as written because they describe what was true then. The old Unreleased list stays under 2.0.0 with a note that the summary above it wins where they conflict.
+- **Risks:** Legal copy is a plain description of current behavior, not legal review. No v2.0.0 source ZIP or SBOM was regenerated.
+- **Rollback:** Revert the listed files.
+- **Evidence:** `pnpm test tests/site-pages.test.ts` only; no other suites run.
+
+## 2026-11-28: Completion panel on quiz-completed lessons; "myths" renamed to misconceptions
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner saw the "Finished this lesson?" panel missing on some lesson pages and asked to replace the word "myths" with "misconceptions".
+- **Files changed:** `src/components/lesson-outro.tsx` (new static `QuizCompletesLesson` panel shown when the page passes no `completion`, i.e. `QUIZ_COMPLETED_LESSONS` such as `first-program`: same look, says the 80% quiz pass completes the lesson and links to `/quiz/<id>`; testid `lesson-quiz-completion-panel`); `src/components/lesson/activities/play.tsx` (card labels "Misconception", "What really happens", "Tap to see why"); `content/lessons/*.json` (jump pill "Myths" to "Misconceptions", titles "X myths, busted" to "Common x misconceptions"); generated `src/content/` from `pnpm content`.
+- **Rationale:** `first-program` deliberately reads no learner data, so the panel stays static with no per-user state instead of mounting `LessonClient`. The data keys (`type: "myths"`, `myths[]`, `myth`/`truth`, section id `myths`) were left alone so the schema, validator and anchors do not change.
+- **Risks:** The longer "Misconceptions" jump pill may wrap on narrow screens.
+- **Rollback:** Revert the listed files and run `pnpm content`.
+- **Evidence:** `pnpm content` and `script/validate-lessons.mjs` only; no browser or test suites run.
+
+## 2026-11-28: Every Python Foundations lesson gets hands-on activities
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner: make every lesson of `/course/python-foundations-v1` match the feel of `/lesson/introduction-to-python`, in batches.
+- **Files changed:** `content/lessons/<id>.json` for the 18 remaining Foundations lessons and the 3 module 6 projects: a new `enriched_content.activities` block each, written one module at a time (6 batches). Every lesson has toolkit cards with a real-world tiles row, a tap-to-inspect line, a six-preset playground ending in a Fix the bug, a traced code tour, six guess cards and four myths; `variables-constants` and `for-loop` add a compare (other languages), and `for-loop` adds turtle drawing with three challenges. Projects use a "Build it" playground with one preset per build step. `content/lesson-extras.json`: those 21 lessons get learn titles that name the activities, two plain explore searches instead of the long technical lists, and short doc labels. Generated `src/content/` files from `pnpm content`. `docs/LESSON_INTERACTIVITY_TASKS.md` round 8.
+- **Rationale:** Same renderer and activity types as lessons 1 and 2, so no code changed. Robot games were left to lessons 1 and 2: the robot only teaches line order, not later topics. Bug presets avoid every lesson's own pitfalls, guess cards avoid the FAQ and every scored quiz prompt and code (the build checks the quiz part), and myths avoid FAQ answers. Tours were traced on CPython instead of hand-written so the names box cannot drift from what the code does.
+- **Risks:** Not looked at in a browser. Python error wording in the bug tips was checked on CPython 3.14, not on the in-browser Pyodide 3.12, so a suggestion line could differ. Tours that call functions show no names on the call line itself (the values appear on the next step). Some new explore searches replace the old technical ones the owner may have wanted to keep.
+- **Rollback:** `git checkout -- content/lessons content/lesson-extras.json` then `pnpm content` (also reverts the earlier uncommitted `first-program` and `what-is-python` edits).
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-11-28 Python Foundations activities, every lesson](TESTING_EVIDENCE.md).
+
+## 2026-11-28: Code anatomy table, one labelled column per part
+
+- **Agent:** Claude Code (Claude Opus 5.5) with the impeccable skill, branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner: the bordered anatomy table's colour was poor and it was still hard to follow.
+- **Files changed:** `src/components/lesson/interactive.tsx` `CodeAnatomyInspector`: unlabelled punctuation joins the column before it in `text-syn-comment` (so `print(`, `3,`, `sep=`), leaving one column per labelled part and no empty label cells (first-program: 14 columns down to 9). The grey uppercase CODE/PART header column and the muted outer box are gone; the table sits on `bg-popover` with a `bg-card` label row. The main token is semibold in its syntax colour; the selected column fills `bg-primary-subtle` with a primary label. Each button is named "label: token" for screen readers.
+- **Rationale:** Blank label cells broke the left-to-right read and every bracket competed in colour with the parts that matter. A row header and a box inside a box added chrome, not meaning.
+- **Risks:** Not looked at in a browser (owner rule). Leading punctuation before the first labelled part would join the first column.
+- **Rollback:** `git checkout -- src/components/lesson/interactive.tsx` (also reverts the earlier table entry below and other uncommitted edits in that file).
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-11-28 Your First Python Program activities](TESTING_EVIDENCE.md).
+
+## 2026-11-28: Code anatomy shown as a bordered table
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner found the tap-to-inspect line hard to follow (long line on `/lesson/first-program`) and asked for rows and columns with light borders.
+- **Files changed:** `src/components/lesson/interactive.tsx` `CodeAnatomyInspector`: the parts sit in one table with a "Code" row over a "Part" row, a column per part, `border-subtle` lines between cells and a row-header column. The selected column fills `bg-primary-subtle`; punctuation cells drop their padding spaces. Applies to every anatomy activity, including lesson 1.
+- **Rationale:** Column lines tie each label to its token, which loose floating labels did not on a 14-part line. The table keeps one row and scrolls sideways when narrow, instead of wrapping, so code and label never separate.
+- **Risks:** Not looked at in a browser; on a phone the first-program line scrolls sideways. Visual e2e baselines for lesson 1 may change.
+- **Rollback:** `git checkout -- src/components/lesson/interactive.tsx` (also reverts other uncommitted edits in that file).
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-11-28 Your First Python Program activities](TESTING_EVIDENCE.md).
+
+## 2026-11-28: Your First Python Program gets hands-on activities
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked for `/lesson/first-program` to match the feel of `/lesson/introduction-to-python`, which leads with games and activities.
+- **Files changed:** `content/lessons/first-program.json`: new `enriched_content.activities` (print toolkit cards with "Neat output is everywhere" tiles, tap-to-inspect `print("Lives", 3, sep=": ", end="!")`, six-preset playground, robot game round two with three harder levels, a ticket code tour, six guess cards, four line-rule myths). `content/lesson-extras.json`: `first-program` learn titles name the activities, two plain explore searches instead of six, short doc labels (PEP 3105 dropped). Generated `src/content/` files from `pnpm content`. `docs/LESSON_INTERACTIVITY_TASKS.md` round 7.
+- **Rationale:** Same renderer and activity types as lesson 1, so no code changed. Turtle and compare were left out: they teach lesson 1 ideas (drawing, other languages), not output layout. The bug preset is a missing comma so it does not repeat a pitfall, and the myths skip quotes because the FAQ already answers that. Guess cards avoid every scored quiz prompt and code (the build checks).
+- **Risks:** Not looked at in a browser. Robot levels were proved solvable by the existing test only. The Fix the bug tip quotes the CPython "Perhaps you forgot a comma?" hint; Pyodide 3.12 should print the same but was not checked.
+- **Rollback:** `git checkout -- content/lessons/first-program.json content/lesson-extras.json` then `pnpm content` (also reverts other uncommitted edits in `lesson-extras.json`).
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-11-28 Your First Python Program activities](TESTING_EVIDENCE.md).
+
+## 2026-11-28: Page gutter clears the floating buttons
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner approved fixing the floating back-to-top, text-size and feedback buttons covering content at the right edge on narrower screens (seen on the lesson page at 800px and 1024px).
+- **Files changed:** `src/app/globals.css`: `shell-container` side padding from 40rem up is 4rem (was 1.5rem) on both sides. The buttons sit 1rem from the edge and are 2.125rem wide, so 4rem leaves about 0.9rem clear.
+- **Rationale:** The buttons are site-wide, so the fix is in the one shared container. Both sides change to keep equal edges. Below 40rem the 1rem gutter stays, because 8rem of padding on a phone costs too much reading width; the buttons can still cover content there.
+- **Risks:** Every page using `shell-container` (header, main, footer) loses 5rem of width between 640px and about 1400px; pages near their max width may wrap differently. Not checked in a browser after the edit; visual e2e baselines may change.
+- **Rollback:** `git checkout -- src/app/globals.css` (also reverts other uncommitted changes in that file), or set the 40rem `padding-inline` back to `calc(var(--spacing) * 6)`.
+- **Evidence:** None recorded.
+
+## 2026-11-28: Lesson jump nav fades its left edge too
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked for a final UI pass on `/lesson/introduction-to-python`. At an 800px pane the scrolled pill track cut the first pill mid-word ("et Python") with a hard left edge.
+- **Files changed:** `src/components/lesson/jump-nav.tsx`: the track's `mask-image` fades both edges (1.5rem left; 2rem right with the progress badge, 1.5rem without), and the list gets matching left and right padding so the first and last pills are fully visible at either scroll end.
+- **Rationale:** A soft fade reads as "more this way"; a hard cut reads as a bug. The floating back-to-top, font-size and feedback buttons covering the right edge of content at narrow widths were noted, not changed (site-wide).
+- **Risks:** Not re-checked in a browser after the edit; when all pills fit, the extra padding slightly narrows their spread.
+- **Rollback:** `git checkout -- src/components/lesson/jump-nav.tsx` (also reverts the earlier uncommitted jump-nav entries above).
+- **Evidence:** None recorded.
+
+## 2026-11-28: Lesson page UX pass (scrollspy, notes prompt, editor last line)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked for UI/UX improvements across the whole lesson page. Reviewed `/lesson/introduction-to-python` at 1366x768 (dark theme) in the local dev server.
+- **Files changed:** `src/components/lesson/jump-nav.tsx` and `lesson-body.tsx` (new `observe` prop: the scrollspy watches every section, so reading Syntax, Examples, Pitfalls or Real world, which have no pill by design, lights no pill instead of leaving Notes lit; the short pill list is unchanged); `src/components/note-editor.tsx` (signed-out "Your notes" is a row with an outline, content-width button instead of a full-width primary button competing with the lesson's main steps); `src/components/code.tsx` (`CodeCard` trims trailing whitespace from its code, so editors no longer show an empty numbered last line; reset and the unedited-output check use the trimmed code; the Output area of a runnable `CodeCard` is always shown, with "Press Run to see what it prints." before the first run and Clear disabled until there is output, so the first Run no longer grows the card).
+- **Rationale:** Wayfinding was the main fault found; the other two remove visual noise. Adding pills for every section was rejected because the short bar is a recorded owner decision for young learners.
+- **Risks:** Not re-checked in a browser after the edits. Content whose expected output depends on trailing code whitespace would differ; none known. Before the first run, `text-output` now holds the placeholder text; e2e specs that read it before running were not run.
+- **Rollback:** `git checkout -- src/components/lesson/jump-nav.tsx src/components/lesson/lesson-body.tsx src/components/note-editor.tsx src/components/code.tsx`.
+- **Evidence:** None recorded; typecheck, lint and `tests/lesson-body.test.tsx`, `tests/page-smoke.test.tsx`, `tests/theme-tokens.test.ts`, `tests/critical-paths.test.ts` (112 passed) were run locally.
+
+## 2026-11-28: Lesson jump nav, pills no longer clip against the progress badge
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner reported the "All done!" badge overlapping the section pills.
+- **Files changed:** `src/components/lesson/jump-nav.tsx`: when the progress badge shows, the scrolling pill track fades out over its last 2rem (`mask-image`), the list gets matching end padding so the last pill is fully visible at full scroll, and the badge gains a small left margin.
+- **Rationale:** The badge is a sibling, not on top; the pill row was clipped hard against it, which read as overlap.
+- **Risks:** Not checked in a browser.
+- **Rollback:** `git checkout -- src/components/lesson/jump-nav.tsx`.
+- **Evidence:** None run.
+
+## 2026-11-28: Lesson outro cheat sheet as a bar under three steps
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner preferred three "Where to go next" cards and asked for a better place for the cheat sheet.
+- **Files changed:** `src/components/lesson-outro.tsx` (grid is always `lg:grid-cols-3` for Quiz, Lab, Review; the lesson or module cheat sheet renders as one full-width bar under them: icon, title, line, and the existing `LessonCheatSheet` modal button or a module link); `tests/lesson-body.test.tsx` (asserts the three-column grid instead of `xl:grid-cols-4`).
+- **Rationale:** The cheat sheet is a companion to all three steps, not a fourth step; a bar keeps it visible without squeezing the cards.
+- **Risks:** Not checked in a browser.
+- **Rollback:** `git checkout -- src/components/lesson-outro.tsx tests/lesson-body.test.tsx`.
+- **Evidence:** None recorded; typecheck and `tests/lesson-body.test.tsx`, `tests/theme-tokens.test.ts`, `tests/page-smoke.test.tsx` (100 passed) were run locally.
+
+## 2026-11-28: Deck activities in one frame, flush code cards
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner said Quick guesses, Beginner myths, Worked examples, Common pitfalls and In the real world "don't look good"; polish them.
+- **Files changed:** `src/components/lesson/deck.tsx` (`Stepper` gap between the counter/button row and the progress bar 8px to 16px, matching the code tour; `Deck` now draws one card frame with the stepper inside, like the turtle, robot and anatomy activities, also for a single slide; new `footer` slot); `src/components/lesson/activities/play.tsx` (guess slides and myth cards drop their own card chrome; the guess score moves into the deck footer above a hairline; a myth card is a danger tint until busted, success after, with a readable "Tap to bust it"; playground editor is `flush`); `src/components/lesson/reading.tsx` (worked example and pitfall slides drop `Card` chrome; a worked example's problem text spans the slide above the code/prediction pair so both columns start level; worked example and real-world editors drop the caption that repeated the title, so the header reads "Python"; editors in these panels are `flush`; unused `title` locals and the `parseTierHeading` import removed); `src/components/code.tsx` (`CodeCard` gains `flush`, which drops the `my-6` margin that left a gap under editors inside spaced panels; prose snippets keep it).
+  Same session: `content/lessons/what-is-python.json` "Python is all around you" cards lose their library tags (PyTorch, TensorFlow; Django, Flask; NumPy, Matplotlib; Pygame, Arcade; os, csv) at the owner's request; the "Named after comedy" card loses its "Fun fact" tag and "Data and sport" its pandas tag, so no card in the section carries a tag; `pnpm content` regenerated `src/content/`.
+- **Rationale:** One frame per activity everywhere; the dead space under editors was the prose margin, not layout.
+- **Risks:** Not checked in a browser. e2e specs that locate the guess score or deck cards by structure were not run; `data-testid`s are unchanged.
+- **Rollback:** `git checkout -- src/components/lesson/deck.tsx src/components/lesson/activities/play.tsx src/components/lesson/reading.tsx src/components/code.tsx`.
+- **Evidence:** None recorded; typecheck, lint and `tests/lesson-body.test.tsx`, `tests/page-smoke.test.tsx`, `tests/theme-tokens.test.ts` (100 passed) were run locally.
+
+## 2026-11-28: Draw with code (turtle) polish
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked for a polish pass on the "Draw with code" turtle activity.
+- **Files changed:** `src/components/lesson/activities/turtle-draw.tsx`: columns top-aligned (were centred, so the sliders panel sat lower than the canvas); drawing margin 20px to 32px so shapes no longer sit on the canvas edge; dot grid centred (10..270); turtle code syntax-coloured with the shared `highlightPython` under `cm-s-PyLabs` at `text-code`, matching the code tour; slider values use tabular numerals with a fixed minimum width so the label row does not shift while dragging. Then, to fit one 1366x768 view: the left column holds only the canvas, Draw again and the preview note; on `lg` the right column puts the sliders and the code side by side (3fr / 2fr, so the code box is wider than its content; gaps 32px after the canvas column from `md`, 24px around the code box from `lg`), with challenges full width below (stacked below `lg`).
+  Same session, polish of three more lesson activities: code tour (`interactive.tsx`) regrouped into two equal-height columns: program with Output so far under it (editor and console) on the left, What Python does and Names on the right, splitting the column height half and half (`flex-1 basis-0`), so the short program no longer leaves an empty block or hole; Output so far shows "Nothing printed yet." before any print; robot game (`robot-game.tsx`) uses `auto` / `minmax(0,1fr)` columns with the board left-aligned from `md`, so the board no longer floats in half the card; move buttons (`forward()`, `turn_left()`, `turn_right()`) drop `font-semibold`; from `md` the board and the moves panel share grid row 1 and stretch to one height (left column is `md:contents`, caption placed in row 2), and the program list is one `ol` in three rows filled top to bottom then across (columns 1-3, 4-6, 7-9, 10-12, column count from `maxSteps`) instead of three columns of four; playground presets (`play.tsx`) drop the editor caption, which repeated the stepper's example name, so the header shows the default "Python". Code anatomy left unchanged.
+- **Rationale:** Moving the code out of the canvas column removes about 200px of height; copy and behaviour kept.
+- **Risks:** Not checked in a browser (owner asked for no verification).
+- **Rollback:** `git checkout -- src/components/lesson/activities/turtle-draw.tsx`.
+- **Evidence:** None run.
+
+## 2026-11-27: Code anatomy inspector, one status row and one-line notes
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked, for "Your first line of Python": the part explanation on one line, the whole code line in a heavier face (first done as one colour by mistake, then reverted to per-kind colours and made medium weight), all code in the activity in Fira Code at matching sizes, and the counter, tap hint and explored badge on the same row as Back and Next.
+- **Files changed:** `src/components/lesson/deck.tsx` (`Stepper` gains an optional `aside` slot on the status line and a `pill` flag, on by default, that shows the counter as a capsule with the title after it, so every lesson stepper (anatomy, examples, robot levels, turtle, compare, decks) uses it; the "Watch it run" code tour counter in `interactive.tsx` uses the same capsule, and its program lines are syntax-coloured with the shared `highlightPython`, lines not yet run dimmed with `opacity-60`), `src/components/lesson/activities/robot-game.tsx` (board and program panel top-aligned); `src/app/globals.css` draws the CodeMirror focus ring as an `::after` overlay so the active-line background no longer covers its right edge, `src/components/lesson/interactive.tsx` (`CodeAnatomyInspector` passes the hint and badge as `aside` and drops the step title; the code line is `font-medium` (DM Mono ships 400 and 500 only) with per-kind colours kept; explanation is one paragraph "label: note" with no fixed minimum height, so short notes leave no gap above Prints; code line, note code and Prints output use `font-code`), `src/app/fonts.ts`, `src/app/layout.tsx`, `src/app/globals.css` (new `firaCode` local font and `--font-code` token), `src/app/fonts/fira-code-latin-wght.woff2` and `OFL-Fira-Code.txt` (Fontsource `@fontsource-variable/fira-code@5.2.6` from jsDelivr, owner-approved download), `docs/DESIGN_SYSTEM.md`.
+- **Rationale:** An `aside` slot keeps every other stepper unchanged. The step title was dropped from the counter because the explanation panel already names the part.
+- **Risks:** On narrow screens the status row wraps into several lines; checked only at desktop width in the local dev server. Fira Code is a third font download on lesson pages (about 36 KB, not preloaded); a font hash/licence manifest, if release checks require one, does not list it yet.
+- **Rollback:** `git checkout -- src/components/lesson/deck.tsx src/components/lesson/interactive.tsx src/app/fonts.ts src/app/layout.tsx src/app/globals.css docs/DESIGN_SYSTEM.md`, then delete the two Fira Code files in `src/app/fonts/`.
+- **Evidence:** None recorded; typecheck, lint and `tests/lesson-body.test.tsx`, `tests/theme-tokens.test.ts`, `tests/page-smoke.test.tsx` were run locally.
+
+## 2026-11-27: graphify hooks moved to the global Claude config
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked for graphify to work in every project, Claude desktop included, not only this one.
+- **Files changed:** `.claude/settings.json` (graphify `hook-guard` PreToolUse hooks removed; they now live in the owner's global `~/.claude/settings.json`, outside the repo). The graphify skill was installed globally with `graphify install --platform claude`.
+- **Rationale:** Keeping the hooks in both files would run them twice in this project. `hook-guard` prints nothing in folders without `graphify-out/`, so the global copy is silent elsewhere.
+- **Risks:** A clone on another machine without the global hooks gets no graphify hints; the CLAUDE.md graphify rules still apply.
+- **Rollback:** `git checkout -- .claude/settings.json`, then remove the two graphify entries from `~/.claude/settings.json`.
+- **Evidence:** None; config change only, no tests run.
+
+## 2026-11-27: Lesson review round 6 (four next-step boxes, one place per fact)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked for the lesson cheat sheet as a fourth box under "Where to go next", more detail in "Python is all around you", and no repeated content on `/lesson/introduction-to-python`. Task list: [LESSON_INTERACTIVITY_TASKS.md](LESSON_INTERACTIVITY_TASKS.md#round-6-four-next-step-boxes-richer-uses-one-place-per-fact).
+- **Files changed:** `src/components/lesson-outro.tsx` (cheat sheet as the fourth `NextStep`, which now takes an `action`; docs with a reference entry's label dropped), `src/components/lesson/cheat-sheet-dialog.tsx` (trigger label and class), `src/components/lesson/lesson-body.tsx` (`deepDiveParts` drops why-this-matters, learning-objectives and summary-next-steps on activity lessons), `src/components/lesson/activities/index.tsx` and `src/content/types.ts` (`more.intro`, tile tag line, larger tile text), `script/content/activities.mjs` (checks `more.intro`), `content/lessons/what-is-python.json` (richer use tiles; two guess cards, Try it tip and task, Fix the bug text, one FAQ and one Notes subsection replaced), `content/lesson-extras.json` (explore search), `content/CONTENT_SPEC.md`, generated `src/content/**/what-is-python.json`, `tests/lesson-body.test.tsx`.
+- **Rationale:** Each fact now has one home: the activities carry why Python, the header carries what you will learn, the Next lesson link carries what comes next, so the deep dive (all three) went. Guess cards no longer ask what an earlier card already answered. Notes lost "Why so many people choose Python" and gained "Spaces and blank lines" to stay inside the 1200 to 1800 word budget with new material. Notes still restate the activities in words by design ("Everything above, in words").
+- **Risks:** The new use-tile facts (Spotify and Netflix recommendations, NASA, EVE Online) are well known but not sourced in the repo. At 1280 to 1440 each next-step box is about 240px wide, so titles wrap to two lines. e2e or visual baselines that expect three boxes, the old guess cards or a Deep dive section will need updating.
+- **Rollback:** `git checkout --` the files above, then `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md, lesson review round 6](TESTING_EVIDENCE.md#addendum-2026-11-27-lesson-review-round-6).
+
+## 2026-11-27: Lesson review round 5 (owner review doc)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Act on the owner's annotated screenshots in `intro to python lesson improvement suggestions.docx` (15 notes on `/lesson/introduction-to-python`). Task list: [LESSON_INTERACTIVITY_TASKS.md](LESSON_INTERACTIVITY_TASKS.md#round-5-owner-review-doc-intro-to-python-lesson-improvement-suggestionsdocx).
+- **Files changed:** `src/components/lesson/deck.tsx` (new controlled `Stepper` in the "Watch it run" style: "Noun n of m: title", Back/Next, progress bar; `Deck` now uses it, dots and bottom buttons gone), `activities/play.tsx` (Try it and Compare step one example or language at a time), `activities/robot-game.tsx` (levels in the stepper, panels centred, program in three columns with dividers filled down each column), `activities/turtle-draw.tsx` (shapes in the stepper, "Draw again" moved off the drawing, panels centred), `interactive.tsx` (anatomy stepper and highlighted tap hint), `reading.tsx` (Notes Open/Close indicator, Syntax on a card, worked example code beside the prediction on wide screens), `jump-nav.tsx` and `globals.css` (scroll-linked bottom line removed), `lesson-outro.tsx`, new `src/components/lesson/cheat-sheet-dialog.tsx` and `src/lib/lesson-cheat-sheet.ts` (lesson cheat sheet cards in a modal, read from the Syntax block; Spaced review card beside Quiz and Lab), `src/app/lesson/[id]/page.tsx`, tests `tests/lesson-body.test.tsx`, new `tests/lesson-cheat-sheet.test.ts`, `tests/page-smoke.test.tsx` (stale `initialSaved` expectation left by the bookmark removal).
+- **Rationale:** One stepper component instead of per-activity tabs, so every "one card at a time" block looks and works the same, as the owner asked. The lesson cheat sheet reuses the authored Syntax block rather than new content; lessons without one keep the module cheat sheet link. The pitfall note ("Visible issue") was not specific; the stepper now sits above the card, so leftover deck height no longer pushes Back/Next down.
+- **Risks:** The pitfall note may mean something else; ask the owner. Visual baselines and e2e specs that click level, shape or example pills will need updates. Browser suites not run (owner rule).
+- **Rollback:** `git checkout --` the files above, delete `src/components/lesson/cheat-sheet-dialog.tsx`, `src/lib/lesson-cheat-sheet.ts` and `tests/lesson-cheat-sheet.test.ts`.
+- **Evidence:** [TESTING_EVIDENCE.md, lesson review round 5](TESTING_EVIDENCE.md#addendum-2026-11-27-lesson-review-round-5).
+
+## 2026-11-27: Interactive lessons (game-first activities)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner said `/lesson/introduction-to-python` is not interactive, then that the first pass was "too texty", pointing at the Robot Game in `feat/catppuccin-theme`. Foundations serves learners from about grade 6. Task list and status: [LESSON_INTERACTIVITY_TASKS.md](LESSON_INTERACTIVITY_TASKS.md).
+- **Files changed:** new `src/components/lesson/activities/` (`index.tsx` dispatcher and cards, `robot-game.tsx`, `turtle-draw.tsx`, `play.tsx` for playground presets, guess cards, compare tabs and myth cards, `icons.tsx`), new `src/components/lesson/interactive.tsx` (prediction check, takeaway ticks, anatomy ribbon, code tour), `src/components/lesson/reading.tsx` (runnable concept code, folded notes, predict-first examples, spot-the-bug pitfalls, FAQ reveals), `src/components/lesson/lesson-body.tsx` (activities first, `lessonNav`), `src/components/lesson/section.tsx` (label tones), `src/content/types.ts`, new `script/content/activities.mjs`, `script/content/lesson-body.mjs`, `script/content/build.mjs` (scored prompt and code set), `script/validate-lessons.mjs`, `content/lessons/what-is-python.json` (pilot activities), generated `src/content/**/what-is-python.json`, `content/CONTENT_SPEC.md`, `tests/lesson-body.test.tsx`, `docs/LESSON_INTERACTIVITY_TASKS.md`, `docs/TESTING_EVIDENCE.md`.
+- **Follow-up (same session):** owner asked for a duplicate check and a new practice title. The lesson practice card is now titled "Practice this lesson in the Lab" (`src/components/lesson-client.tsx`, every lesson). Lesson 1 duplicates removed: the Try-it "Fix the bug" preset now shows a missing bracket (`SyntaxError`) instead of repeating the capital-`Print` pitfall; two guess cards that repeated the missing-quotes pitfall and the `x = x + 1` tour now teach the comma space and `*` before `-`; the guess section is "Quick guesses" so it is not confused with the quiz's "Check yourself"; the deep-dive cheat sheet is skipped whenever a Syntax section exists (`deepDiveParts` in `lesson-body.tsx`, every lesson), because it repeats it.
+- **Follow-up 2 (same session):** owner asked to group repeated cards, move the bookmark, space the jump bar and fit Draw with code in one view. New `src/components/lesson/deck.tsx` shows worked examples, pitfalls (every lesson), guess cards and myths one at a time with Back/Next and "n of N" (all cards stay in the HTML, stacked, the others `invisible`, so editors keep their layout). Bookmark is a `LessonBody` `actions` prop shown at the end of the header facts row (`page.tsx`, `lesson-header.tsx`). Jump bar spreads pills (`justify-around` inside a `w-max min-w-full` list) and shows activity ticks and a counter from new `activities/progress.tsx` (localStorage). Turtle: canvas with code below, controls beside. Robot: stars from `fewestMoves`. `cards.more` merges Meet Python and Uses. The Lab card heading is now "Keep going in the Lab".
+- **Rationale:** Porting the catppuccin hand-built view would bring back one file per lesson and its hard-coded data; instead each game is a reusable activity type authored as lesson JSON, shape-checked at build and rendered by the one renderer. Guess-card answers are public, so the build refuses any guess that repeats a scored question's prompt or code. The 2.0 budget's "Lab and quiz replace in-lesson practice" rule is relaxed for these unscored activities at the owner's request; activity text is excluded from the prose budget.
+- **Risks:** The intro lesson mounts several editors (playground, concept snippets, pitfalls). Robot levels are checked for shape, not solvability. Browser e2e, keyboard, mobile, visual and full a11y suites not run; visual baselines for the intro lesson will change; e2e specs that pin the old pitfall or takeaway markup may fail.
+- **Rollback:** `git checkout -- src/components/lesson src/content content/lessons/what-is-python.json content/CONTENT_SPEC.md script tests/lesson-body.test.tsx`, delete `src/components/lesson/activities/`, `src/components/lesson/interactive.tsx`, `script/content/activities.mjs` and `docs/LESSON_INTERACTIVITY_TASKS.md`, then `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md, interactive lessons](TESTING_EVIDENCE.md#addendum-2026-11-27-interactive-lessons).
+
+## 2026-11-27: Home "What an ID Gets You" trimmed
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner said the Home "What an ID Gets You" section carries too much information. Tasks: (1) cut each benefit to one short sentence, done; (2) replace the second "username and a password" card with one line, done; (3) shorten the section lede, done; (4) move `tests/benefits.test.ts` to the shorter copy, done.
+- **Files changed:** `src/components/signup-benefits.tsx` (benefit bodies one sentence each; `SIGNUP_EASE` keeps one `body`, the old `short` text; the full variant renders a compact grid and one ease row instead of a second card), `src/app/page.tsx` (lede), `tests/benefits.test.ts`, `docs/TESTING_EVIDENCE.md`, `docs/AGENT_LOG.md`.
+- **Rationale:** The section had eight paragraph cards plus four more paragraphs. The copy also restated XP amounts (AGENTS.md: pages read the XP table) and said the certificate needs 70 per cent, which is wrong (80%). The XP table above the section already gives the amounts, so the benefit copy names none. The review-interval and content-count checks went with the sentences that held those numbers; the file-limit, badge-count, no-email and no-paid-tier checks stay.
+- **Risks:** The `/signup` aside reads the same arrays; its titles and ease lines are unchanged in wording.
+- **Rollback:** `git checkout -- src/components/signup-benefits.tsx src/app/page.tsx tests/benefits.test.ts docs/AGENT_LOG.md`.
+- **Evidence:** [TESTING_EVIDENCE.md, Home "What an ID Gets You" trimmed](TESTING_EVIDENCE.md#addendum-2026-11-27-home-what-an-id-gets-you-trimmed). The e2e `signup-benefits.spec.ts` on CI is still open.
+
+## 2026-11-27: Home course path cards fill the row
+
+- **Agent:** Claude Code (Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.
+- **Goal:** Owner asked for the cards under "One path, one course at a time" to take the full available width with even spacing. Tasks: (1) reset the uncommitted Command Code changes to stash, done; (2) make the course row fill the width, done.
+- **Files changed:** `src/app/page.tsx` (the `ol` under `home-courses` drops `md:grid-cols-2 xl:grid-cols-4` for `md:grid-flow-col md:auto-cols-fr`), `docs/AGENT_LOG.md`.
+- **Rationale:** The fixed four-column grid left an empty column with three courses. One auto-flowing row of equal `fr` columns fills the width for any course count, with the existing `gap-6` between cards; no count-based branching needed.
+- **Risks:** Every course sits in one row from `md` up, so a catalog of five or more would make narrow cards on tablets. Below `md` it stays one column.
+- **Rollback:** `git checkout -- src/app/page.tsx docs/AGENT_LOG.md`.
+- **Evidence:** None recorded; no tests run (owner rule). `pnpm typecheck`, `pnpm lint` and CI on the PR are the gates.
+
 ## 2026-11-27: 2.0 order of work, steps 1 to 9
 
 - **Agent:** Claude Code (Claude Opus 5.5), branches `fix/red-tests` onward, the first on `2.0` at `d122f99`.
 - **Goal:** Owner's order of work: fix the failing tests, restructure into three courses (old course and the 12 lessons outside the plan deleted), release the three courses, clean up leftovers, browser checks in CI, staging deploy, merge 2.0 into main.
-- **Files changed:** steps 2 to 5: `content/` (18 module files, 12 lessons and banks deleted, Labs, cheat sheets and related reading re-homed, `courses.json` without the old course and all three released), `script/content/build.mjs` (plan check, alias map), `src/content`, `src/lib/courses.ts`, `src/lib/course-url.ts`, `src/lib/course-catalog.ts`, `src/db/queries/{certificates,learning,analytics}.ts`, new `src/app/exam/final/[courseId]` and `src/app/certificate/[courseId]` routes plus a `/certificate` list, dashboard, quiz hub, Home, lesson, module, sitemap, achievements, `next.config.ts` redirects, tests and five docs. Step 1: `tests/helpers/xp.ts` (new fixture helper that pays lesson XP through the ledger), 14 test files, `content/lessons/sets.json` (a Lab hint that repeated pitfall prose word for word); `docs/BRANCH_2_0_TASKS.md` task list; this entry.
+- **Step 8:** staging only: 0029 to 0034 applied by hand after archiving the two dropped tables, Worker and runner deployed from `13516a6`; production untouched; step 9 deferred by the owner.
+- **Files changed:** step 7 fixes: `src/components/{nav-xp-badge,ui,password-input,crumbs,docs-client,admin-learners-table,quiz-answer}.tsx`, `src/app/{globals.css,xp/page.tsx,not-found.tsx}`, `script/content/html.mjs`, axe specs; `script/smoke-worker.mjs` (ledger fixture). Steps 6 and 7: `script/content/lesson-body.mjs`, `src/content/types.ts`, `src/app/layout.tsx`, `tests/browser-cookie.test.ts`, deleted `src/app/_logs/page.tsx` and `content/validate_content.py`, `.github/workflows/ci.yml` (new `browser-checks` job), README. Steps 2 to 5: `content/` (18 module files, 12 lessons and banks deleted, Labs, cheat sheets and related reading re-homed, `courses.json` without the old course and all three released), `script/content/build.mjs` (plan check, alias map), `src/content`, `src/lib/courses.ts`, `src/lib/course-url.ts`, `src/lib/course-catalog.ts`, `src/db/queries/{certificates,learning,analytics}.ts`, new `src/app/exam/final/[courseId]` and `src/app/certificate/[courseId]` routes plus a `/certificate` list, dashboard, quiz hub, Home, lesson, module, sitemap, achievements, `next.config.ts` redirects, tests and five docs. Step 1: `tests/helpers/xp.ts` (new fixture helper that pays lesson XP through the ledger), 14 test files, `content/lessons/sets.json` (a Lab hint that repeated pitfall prose word for word); `docs/BRANCH_2_0_TASKS.md` task list; this entry.
 - **Rationale:** Most red tests seeded XP by inserting `lesson_progress`, which pays nothing since 0031; fixtures now write the ledger row the app writes. Others asserted UI copy or sample content that R4 and P8 to P10 replaced.
 - **Risks:** Only the touched Vitest files ran locally; the full suite and coverage gate run in CI.
 - **Rollback:** revert the step's commit.

@@ -220,7 +220,6 @@ export type EnrichedGuidedExercise = {
   title: string;
   type?: string;
   difficulty?: string;
-  xp_reward?: number;
   starter_code?: string;
   instructions?: string;
   common_mistakes?: string[];
@@ -246,8 +245,69 @@ export type EnrichedQuizQuestion = {
 /** A build-time sanitized HTML section rendered from extra authored lesson fields. */
 export type EnrichedDeepDive = { id: string; title: string; html: string };
 
+/** One piece of an anatomy line; a part without `label` is plain text (spaces). */
+export type CodeAnatomyPart = { text: string; kind?: string; label?: string; note?: string };
+
+/** One step of a code tour: the 1-based line that runs, what it does, what it prints, the names after it. */
+export type CodeTourStep = { line: number; note: string; output?: string; vars?: Record<string, string> };
+
+/**
+ * Hands-on lesson activities (`enriched_content.activities`, optional,
+ * authored). Each renders as its own lesson section, before the reading notes.
+ * Nothing here is scored or saved; answers shown are public practice, never a
+ * scored quiz key. Shapes are checked by `script/content/activities.mjs`.
+ */
+type ActivityBase = { id: string; nav: string; title: string; intro?: string };
+
+export type ActivityCard = { title: string; body: string; icon?: string; tag?: string };
+/**
+ * `more` adds a second, compact row of tiles under its own heading and an
+ * optional lead line; a tile's `tag` shows under its text, such as the tools it names.
+ */
+export type CardsActivity = ActivityBase & {
+  type: "cards";
+  cards: ActivityCard[];
+  more?: { title: string; intro?: string; cards: ActivityCard[] };
+};
+
+export type AnatomyActivity = ActivityBase & { type: "anatomy"; code: string; output?: string; parts: CodeAnatomyPart[] };
+
+export type PlaygroundPreset = { label: string; icon?: string; about: string; code: string; task: string; tip?: string };
+export type PlaygroundActivity = ActivityBase & { type: "playground"; tip?: string; presets: PlaygroundPreset[] };
+
+/** Grid squares are `[column, row]` from the top left; the robot starts at [0, 0] facing right. */
+export type RobotLevel = { title: string; goal: [number, number]; walls?: [number, number][]; hint: string };
+export type RobotActivity = ActivityBase & { type: "robot"; size?: number; maxSteps?: number; levels: RobotLevel[] };
+
+export type TourActivity = ActivityBase & { type: "tour"; code: string; steps: CodeTourStep[] };
+
+/** `move` picks the loop body: a line then a right turn, a circle then a left turn, or a whole square then a right turn. */
+export type TurtleShape = { label: string; move: "forward" | "circle" | "square"; repeat: number; size: number; turn: number };
+export type TurtleChallenge = { text: string; move: TurtleShape["move"]; repeat: number; turn: number };
+export type TurtleActivity = ActivityBase & { type: "turtle"; shapes: TurtleShape[]; challenges?: TurtleChallenge[] };
+
+export type CompareTab = { name: string; badge: string; code: string; note: string };
+export type CompareActivity = ActivityBase & { type: "compare"; python: string; pythonNote: string; tabs: CompareTab[] };
+
+export type GuessQuestion = { q: string; code?: string; options: string[]; answer: number; explain: string };
+export type GuessActivity = ActivityBase & { type: "guess"; questions: GuessQuestion[] };
+
+export type MythActivity = ActivityBase & { type: "myths"; myths: { myth: string; truth: string }[] };
+
+export type LessonActivity =
+  | CardsActivity
+  | AnatomyActivity
+  | PlaygroundActivity
+  | RobotActivity
+  | TourActivity
+  | TurtleActivity
+  | CompareActivity
+  | GuessActivity
+  | MythActivity;
+
 export type EnrichedContent = {
   concept_html: string;
+  activities?: LessonActivity[];
   syntax_reference?: string;
   worked_examples: EnrichedWorkedExample[];
   common_pitfalls: EnrichedPitfall[];

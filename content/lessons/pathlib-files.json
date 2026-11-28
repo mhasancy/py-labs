@@ -35,6 +35,340 @@
     ],
     "why_this_matters": "As soon as a program handles more than one file, it starts juggling paths: a folder of photos, a reports folder with one file per month, a backup copy with a new extension. Gluing paths together with string concatenation breaks easily, especially when the same program runs on Windows, which writes paths with backslashes, and on macOS or Linux, which use forward slashes. The pathlib module treats a path as an object that knows its own parts, so these jobs become short and safe.",
     "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Paths as objects",
+        "intro": "`pathlib` turns a file's address into an object that knows its name, its folder and whether it exists.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Path()",
+            "body": "`Path(\"notes\") / \"today.txt\"` joins parts with `/`, on any computer."
+          },
+          {
+            "icon": "star",
+            "title": "Its parts",
+            "body": "`.name`, `.stem`, `.suffix` and `.parent` take a path apart."
+          },
+          {
+            "icon": "brain",
+            "title": "Ask first",
+            "body": "`.exists()`, `.is_file()` and `.is_dir()` answer True or False and never crash."
+          },
+          {
+            "icon": "repeat",
+            "title": "One-call files",
+            "body": "`write_text()` and `read_text()` open, work and close in one line."
+          }
+        ],
+        "more": {
+          "title": "Paths everywhere",
+          "intro": "Any program that tidies, backs up or saves files is working with paths.",
+          "cards": [
+            {
+              "icon": "palette",
+              "title": "Photo apps",
+              "body": "Change `IMG_001.jpeg` into `IMG_001.png` with `with_suffix()`."
+            },
+            {
+              "icon": "terminal",
+              "title": "Backups",
+              "body": "Find every `.txt` in a folder with `glob(\"*.txt\")` and copy it."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Game saves",
+              "body": "Make a `saves` folder the first time the game runs."
+            },
+            {
+              "icon": "globe",
+              "title": "Downloads",
+              "body": "Sort a messy Downloads folder by each file's `.suffix`."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-path",
+        "nav": "Inside a line",
+        "title": "Building a path",
+        "intro": "This line describes where a file lives. Tap each part to see its job.",
+        "code": "report = Path(\"data\") / \"2026\" / \"sales.csv\"",
+        "parts": [
+          {
+            "text": "report",
+            "kind": "name",
+            "label": "path",
+            "note": "A Path object. Nothing is created on disk yet; it is only an address."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "Path",
+            "kind": "builtin",
+            "label": "Path",
+            "note": "Imported with `from pathlib import Path`. Turns text into a path object."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"data\"",
+            "kind": "string",
+            "label": "folder",
+            "note": "The first part: a folder called data."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          },
+          {
+            "text": " / ",
+            "kind": "operator",
+            "label": "join",
+            "note": "For paths, `/` means \"inside\". It is not division, and it uses the right separator for the computer."
+          },
+          {
+            "text": "\"2026\"",
+            "kind": "string",
+            "label": "subfolder",
+            "note": "A folder inside data."
+          },
+          {
+            "text": " / ",
+            "kind": "operator"
+          },
+          {
+            "text": "\"sales.csv\"",
+            "kind": "string",
+            "label": "file",
+            "note": "The file at the end. Its `.suffix` is `.csv` and its `.stem` is `sales`."
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Work with paths",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press. Each Run starts with no files, so every example writes its own.",
+        "presets": [
+          {
+            "label": "Build a path",
+            "icon": "book",
+            "about": "`/` joins parts. `as_posix()` shows the path with forward slashes on every computer.",
+            "code": "from pathlib import Path\nfolder = Path(\"music\")\nsong = folder / \"rock\" / \"track01.mp3\"\nprint(song.as_posix())\nprint(song.name)\nprint(song.parent.as_posix())",
+            "task": "Add one more folder, `live`, between rock and the file."
+          },
+          {
+            "label": "Take it apart",
+            "icon": "star",
+            "about": "A path knows its name, its stem (the name without the ending) and its suffix.",
+            "code": "from pathlib import Path\nphoto = Path(\"holiday/beach.jpeg\")\nprint(photo.name)\nprint(photo.stem)\nprint(photo.suffix)\nprint(photo.with_suffix(\".png\").name)",
+            "task": "Print the suffix without its dot, using a slice."
+          },
+          {
+            "label": "Make and fill",
+            "icon": "repeat",
+            "about": "`mkdir(exist_ok=True)` makes a folder. `write_text()` writes a whole file in one call.",
+            "code": "from pathlib import Path\nnotes = Path(\"notes\")\nnotes.mkdir(exist_ok=True)\n(notes / \"mon.txt\").write_text(\"gym\\n\", encoding=\"utf-8\")\n(notes / \"tue.txt\").write_text(\"piano\\n\", encoding=\"utf-8\")\nprint((notes / \"mon.txt\").read_text(encoding=\"utf-8\"))",
+            "task": "Write a third note for Wednesday and read it back."
+          },
+          {
+            "label": "List a folder",
+            "icon": "brain",
+            "about": "`iterdir()` and `glob()` give paths in no fixed order, so wrap them in `sorted()`.",
+            "code": "from pathlib import Path\nbox = Path(\"box\")\nbox.mkdir(exist_ok=True)\nfor name in [\"b.txt\", \"a.txt\", \"c.csv\"]:\n    (box / name).write_text(\"x\", encoding=\"utf-8\")\nprint([p.name for p in sorted(box.iterdir())])\nprint([p.name for p in sorted(box.glob(\"*.txt\"))])",
+            "task": "Find only the `.csv` files."
+          },
+          {
+            "label": "Ask first",
+            "icon": "zap",
+            "about": "`exists()`, `is_file()` and `is_dir()` never crash. They answer True or False.",
+            "code": "from pathlib import Path\nPath(\"real.txt\").write_text(\"hi\", encoding=\"utf-8\")\nfor name in [\"real.txt\", \"ghost.txt\", \".\"]:\n    p = Path(name)\n    print(name, p.exists(), p.is_file(), p.is_dir())",
+            "task": "Make a folder called `ghost.txt` with `mkdir()` first. What do the checks say now?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This tries to join a folder and a file name. Run it and read Python's message.",
+            "code": "folder = \"reports\"\npath = folder / \"june.txt\"\nprint(path)",
+            "task": "Press Run, read the last line of the red message, then make `folder` a Path.",
+            "tip": "`/` joins paths only when one side is a `Path`. Add `from pathlib import Path` and write `folder = Path(\"reports\")`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a save file appear",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "from pathlib import Path\nbase = Path(\"game\")\nsave = base / \"slot1.txt\"\nbase.mkdir(exist_ok=True)\nsave.write_text(\"stage 3\", encoding=\"utf-8\")\nprint(save.exists(), save.suffix)\nprint(save.read_text(encoding=\"utf-8\"))",
+        "steps": [
+          {
+            "line": 1,
+            "note": "One import gives you `Path`."
+          },
+          {
+            "line": 2,
+            "note": "A path to a folder called game. Nothing is on disk yet. In the browser a path shows as `PosixPath`; on Windows it would be `WindowsPath`.",
+            "vars": {
+              "base": "PosixPath('game')"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Joined with `/`. Still nothing on disk.",
+            "vars": {
+              "base": "PosixPath('game')",
+              "save": "PosixPath('game/slot1.txt')"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Now the folder really exists. `exist_ok=True` means a second run will not crash.",
+            "vars": {
+              "base": "PosixPath('game')",
+              "save": "PosixPath('game/slot1.txt')"
+            }
+          },
+          {
+            "line": 5,
+            "note": "One call opens the file, writes the text and closes it again.",
+            "vars": {
+              "base": "PosixPath('game')",
+              "save": "PosixPath('game/slot1.txt')"
+            }
+          },
+          {
+            "line": 6,
+            "note": "The file exists now, and its suffix includes the dot.",
+            "output": "True .txt",
+            "vars": {
+              "base": "PosixPath('game')",
+              "save": "PosixPath('game/slot1.txt')"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Read back in one call. Then the program ends.",
+            "output": "stage 3",
+            "vars": {
+              "base": "PosixPath('game')",
+              "save": "PosixPath('game/slot1.txt')"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "The name without its ending:",
+            "code": "from pathlib import Path\nprint(Path(\"songs/intro.mp3\").stem)",
+            "options": [
+              "intro.mp3",
+              "intro",
+              "mp3"
+            ],
+            "answer": 1,
+            "explain": "`.stem` is the last part of the path with its suffix taken off."
+          },
+          {
+            "q": "The folder a file sits in:",
+            "code": "from pathlib import Path\nprint(Path(\"a/b/c.txt\").parent.name)",
+            "options": [
+              "a",
+              "b",
+              "a/b"
+            ],
+            "answer": 1,
+            "explain": "`.parent` is `a/b`, and the `.name` of that is its last part, b."
+          },
+          {
+            "q": "A name with two dots:",
+            "code": "from pathlib import Path\nprint(Path(\"backup.tar.gz\").suffix)",
+            "options": [
+              ".tar.gz",
+              ".gz",
+              ".tar"
+            ],
+            "answer": 1,
+            "explain": "`.suffix` is only the last ending. `.suffixes` would give both."
+          },
+          {
+            "q": "Checking a folder that is not there:",
+            "code": "from pathlib import Path\nprint(Path(\"no_such_folder\").is_dir())",
+            "options": [
+              "False",
+              "An error",
+              "None"
+            ],
+            "answer": 0,
+            "explain": "The checks answer False for anything missing instead of raising an error."
+          },
+          {
+            "q": "What does write_text() hand back?",
+            "code": "from pathlib import Path\nprint(Path(\"n.txt\").write_text(\"abc\", encoding=\"utf-8\"))",
+            "options": [
+              "None",
+              "3",
+              "abc"
+            ],
+            "answer": 1,
+            "explain": "Like `write()`, it returns the number of characters written."
+          },
+          {
+            "q": "Two ways to write the same path:",
+            "code": "from pathlib import Path\nprint(Path(\"a\") / \"b\" == Path(\"a/b\"))",
+            "options": [
+              "True",
+              "False",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "Joining with `/` and writing the slash yourself give equal paths."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common pathlib misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "`/` between paths divides something.",
+            "truth": "For paths, `/` means \"inside\". It joins the parts with the right separator for the computer."
+          },
+          {
+            "myth": "`write_text()` adds to the end of a file.",
+            "truth": "It replaces the whole file each time, like mode `\"w\"`. To add text, open the file with mode `\"a\"`."
+          },
+          {
+            "myth": "`.stem` and `.name` are the same.",
+            "truth": "`.name` is `report.txt`, the whole last part. `.stem` is `report`, the name without its suffix."
+          },
+          {
+            "myth": "A bare file name has no parent.",
+            "truth": "`Path(\"cv.txt\").parent` is `.`, which means the current folder."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## A path is an object\n\n`pathlib` is part of the standard library. Its `Path` class represents a location on disk. Creating a `Path` does not create a file; it only describes where one would be.\n\n```python\nfrom pathlib import Path\n\nreport = Path(\"reports\") / \"2024\" / \"march.txt\"\nprint(report.as_posix())    # reports/2024/march.txt\n```\n\nThe `/` operator joins parts into a longer path, using the right separator for the computer the program runs on. Printing a `Path` shows it in the local style, so on Windows you would see `reports\\2024\\march.txt`. `as_posix()` always gives forward slashes, which is handy when you want the same output everywhere. You can also pass a `Path` anywhere a file name is expected, including `open()`.\n\n### The parts of a path\n\nA path knows how to split itself up, so you never have to slice strings to find an extension:\n\n```python\np = Path(\"photos/holiday/beach.final.jpg\")\nprint(p.name)           # beach.final.jpg   (the last part)\nprint(p.stem)           # beach.final       (name without the last suffix)\nprint(p.suffix)         # .jpg              (the extension, with its dot)\nprint(p.parent.name)    # holiday           (the folder that holds it)\nprint(p.parts)          # ('photos', 'holiday', 'beach.final.jpg')\n```\n\n`with_suffix()` and `with_name()` return a **new** path with one part swapped, which is perfect for making a backup or a converted copy: `p.with_suffix(\".png\")` is `photos/holiday/beach.final.png`. Paths, like strings, are never changed in place.\n\n### Asking what exists\n\n```python\ndata = Path(\"data\")\nprint(data.exists())      # does anything live here?\nprint(data.is_dir())      # is it a folder?\nprint(data.is_file())     # is it a regular file?\n```\n\nAll three return `False` for a path that does not exist, rather than raising an error. Check before you read when a missing file is expected, for example a settings file that is only created after the first run.\n\nA common pattern is a file that may or may not be there yet. Checking first lets the program choose a sensible default instead of crashing:\n\n```python\nsettings = Path(\"settings.txt\")\nif settings.is_file():\n    theme = settings.read_text(encoding=\"utf-8\").strip()\nelse:\n    theme = \"light\"\n```\n\nThe first time the program runs there is no settings file, so it uses the light theme. Once the user saves a choice, later runs read it back. The errors lessons later in this course show a second approach: try to read the file and handle the error if it is missing.\n\n### Creating folders\n\n`mkdir()` creates a folder. Two arguments make it convenient:\n\n```python\nPath(\"backup/2024/june\").mkdir(parents=True, exist_ok=True)\n```\n\n`parents=True` also creates any missing folders along the way, and `exist_ok=True` means \"do not complain if it is already there\". Without `exist_ok`, running the program twice raises `FileExistsError`.\n\n### Reading and writing in one call\n\nFor small text files, a `Path` can do the whole open, read or write, and close in one step:\n\n```python\nnote = Path(\"note.txt\")\nnote.write_text(\"Water the plants\\n\", encoding=\"utf-8\")\nprint(note.read_text(encoding=\"utf-8\").strip())\n```\n\n`write_text` replaces the file's contents, just like opening with mode `\"w\"`. For appending, or for reading a large file line by line, use `with note.open(\"a\", encoding=\"utf-8\") as f:` as in the previous lesson; `Path.open()` takes the same modes as `open()`.\n\n### Listing a folder\n\n`iterdir()` gives every entry directly inside a folder. The order depends on the operating system and is not alphabetical, so sort the results when order matters:\n\n```python\nfor entry in sorted(Path(\"reports\").iterdir()):\n    kind = \"folder\" if entry.is_dir() else \"file\"\n    print(entry.name, kind)\n```\n\n### Finding files by pattern\n\n`glob()` finds paths that match a pattern. `*` matches any run of characters within one name, and `**` matches any number of folders:\n\n```python\ntexts = sorted(Path(\"reports\").glob(\"*.txt\"))          # this folder only\neverything = sorted(Path(\"reports\").glob(\"**/*.txt\"))  # all subfolders too\nnames = [p.name for p in texts]\n```\n\n`rglob(\"*.txt\")` is a shortcut for the second form. Like `iterdir`, these return their matches in no guaranteed order, so wrap them in `sorted()`.\n\n### Removing things\n\n`unlink()` deletes a file and `rmdir()` deletes an empty folder. Deleting is permanent, with no recycle bin, so check the path first and be especially careful inside loops.\n\n### Relative and absolute paths\n\nA relative path such as `Path(\"data/scores.txt\")` is measured from the current working directory. `Path.cwd()` tells you what that is, and `path.resolve()` turns a relative path into a full, **absolute** one. Absolute paths depend on the machine, so keep them out of your output and your tests; describe files relative to the project folder instead.\n\n### pathlib or plain strings?\n\nOlder code often uses the `os` and `os.path` modules with string paths, such as `os.path.join(\"reports\", \"march.txt\")`. You will still see it, and it works. New code generally prefers `pathlib`, because a path's parts, checks and file operations all live on one object, and `/` reads naturally. Both styles can be mixed, since `str(path)` turns a `Path` into a plain string.",
     "syntax_reference": "from pathlib import Path\np = Path(\"data\") / \"scores.txt\"      # join parts\np.name, p.stem, p.suffix, p.parent   # parts\np.with_suffix(\".bak\")                # new path, other extension\np.exists(), p.is_file(), p.is_dir()\nPath(\"a/b\").mkdir(parents=True, exist_ok=True)\np.write_text(\"hi\\n\", encoding=\"utf-8\")\np.read_text(encoding=\"utf-8\")\nsorted(Path(\"data\").iterdir())       # entries, sorted\nsorted(Path(\"data\").glob(\"*.txt\"))   # matches, sorted\n",
     "worked_examples": [

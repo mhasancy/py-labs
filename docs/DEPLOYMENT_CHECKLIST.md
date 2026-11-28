@@ -1,4 +1,4 @@
-# Deployment checklist, v1.9.0
+# Deployment checklist, v2.0.0
 
 This checklist is the operator's acceptance record for the P0/P1 security implementation, all 12 P2 engineering areas, and the v1.9.0 multi-device, legal, and operational enhancements. The repository does not provision your account, rotate live credentials, certify WCAG/legal conformance or establish 10,000-user capacity. Link each completed gate to actual evidence. Current measured results belong in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
 

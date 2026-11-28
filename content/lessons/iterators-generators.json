@@ -35,6 +35,327 @@
     ],
     "why_this_matters": "You have used for loops on lists, strings, dictionaries, ranges and files since the first course, and they all just worked. Underneath sits one small agreement, the iteration protocol, that every one of those types follows. Once you know it, puzzles like \"why is my second loop empty?\" disappear, and you can make your own objects work in for loops, in list(), in sum() and everywhere else Python expects something it can loop over. Generators, itertools and data pipelines, the next lessons in this course, are all built on it.",
     "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Behind every for loop",
+        "intro": "Every loop asks the same two questions: give me an iterator, then give me the next item.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Iterable",
+            "body": "Anything you can loop over: a list, a string, a range, an open file."
+          },
+          {
+            "icon": "star",
+            "title": "iter()",
+            "body": "`iter(things)` hands back an iterator that remembers its place."
+          },
+          {
+            "icon": "repeat",
+            "title": "next()",
+            "body": "`next(it)` gives the next item. `StopIteration` means there are no more."
+          },
+          {
+            "icon": "brain",
+            "title": "Your own",
+            "body": "A class with `__iter__` and `__next__` works in any for loop."
+          }
+        ],
+        "more": {
+          "title": "Iterators everywhere",
+          "intro": "Anything that hands out items one at a time is using this protocol.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Reading files",
+              "body": "A file gives one line per loop, so a huge log never has to fit in memory."
+            },
+            {
+              "icon": "music",
+              "title": "Playlists",
+              "body": "Next track: the player asks for one song at a time, never the whole list."
+            },
+            {
+              "icon": "heart",
+              "title": "Help desks",
+              "body": "Take the next ticket from the queue, one at a time."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Turn order",
+              "body": "Whose turn is it? An iterator over the players hands out the answer."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-next",
+        "nav": "Inside a line",
+        "title": "Asking for one more item",
+        "intro": "This line takes the next item, with a safe answer for when there is none. Tap each part to see its job.",
+        "code": "item = next(it, \"done\")",
+        "parts": [
+          {
+            "text": "item",
+            "kind": "name",
+            "label": "result",
+            "note": "Holds whatever `next()` hands back."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "next",
+            "kind": "builtin",
+            "label": "next()",
+            "note": "Asks the iterator for one more item. The iterator moves forward by one."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "it",
+            "kind": "name",
+            "label": "iterator",
+            "note": "Made earlier with `iter(...)`. It remembers which item comes next."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"done\"",
+            "kind": "string",
+            "label": "default",
+            "note": "Returned instead of raising `StopIteration` when nothing is left."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Drive an iterator by hand",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "By hand",
+            "icon": "book",
+            "about": "`iter()` makes an iterator. Each `next()` takes one item.",
+            "code": "colours = [\"red\", \"green\", \"blue\"]\nit = iter(colours)\nprint(next(it))\nprint(next(it))\nprint(next(it, \"no more\"))\nprint(next(it, \"no more\"))",
+            "task": "Add a fourth colour. Which line prints it now?"
+          },
+          {
+            "label": "A for loop, unwrapped",
+            "icon": "repeat",
+            "about": "This while loop does what every for loop does behind the scenes.",
+            "code": "it = iter([3, 1, 4])\nwhile True:\n    try:\n        n = next(it)\n    except StopIteration:\n        break\n    print(\"got\", n)\nprint(\"loop over\")",
+            "task": "Write the same thing as a two-line for loop."
+          },
+          {
+            "label": "One-shot",
+            "icon": "star",
+            "about": "A `zip` result is an iterator. The second `list()` finds it already used up.",
+            "code": "pairs = zip([\"a\", \"b\"], [1, 2])\nprint(list(pairs))\nprint(list(pairs))",
+            "task": "Wrap the `zip(...)` in `list()` on the first line. What changes?"
+          },
+          {
+            "label": "Skip a header",
+            "icon": "globe",
+            "about": "An open file is an iterator over its lines, so `next()` can skip the first one.",
+            "code": "with open(\"scores.txt\", \"w\") as f:\n    f.write(\"name,score\\nana,7\\nben,9\\n\")\n\nwith open(\"scores.txt\") as f:\n    header = next(f)\n    for line in f:\n        print(line.strip())\nprint(\"skipped:\", header.strip())",
+            "task": "Remove the `next(f)` line. What appears first now?"
+          },
+          {
+            "label": "Your own iterator",
+            "icon": "zap",
+            "about": "`__iter__` says \"I am the iterator\", `__next__` hands out each item.",
+            "code": "class Countdown:\n    def __init__(self, start):\n        self.n = start\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.n == 0:\n            raise StopIteration\n        self.n -= 1\n        return self.n + 1\n\nfor n in Countdown(3):\n    print(n)\nprint(\"lift off\")",
+            "task": "Count down from 5. Then try `print(list(Countdown(4)))`."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This class should work in a for loop. Run it and read Python's message.",
+            "code": "class Dice:\n    def __init__(self):\n        self.rolls = [4, 2, 6]\n\n    def __next__(self):\n        if not self.rolls:\n            raise StopIteration\n        return self.rolls.pop(0)\n\nfor roll in Dice():\n    print(roll)",
+            "task": "Press Run, read the last line of the red message, then add the missing method.",
+            "tip": "A for loop first calls `iter()` on the object. Add `def __iter__(self): return self` so the loop can start."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch an iterator run out",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "it = iter([\"a\", \"b\"])\nfirst = next(it)\nsecond = next(it)\nlast = next(it, \"end\")\nprint(first, second, last)\nprint(list(it))",
+        "steps": [
+          {
+            "line": 1,
+            "note": "`iter()` wraps the list in an iterator that starts before the first item.",
+            "vars": {
+              "it": "<list_iterator>"
+            }
+          },
+          {
+            "line": 2,
+            "note": "`next()` hands out 'a' and moves on by one.",
+            "vars": {
+              "it": "<list_iterator>",
+              "first": "'a'"
+            }
+          },
+          {
+            "line": 3,
+            "note": "The next item is 'b'.",
+            "vars": {
+              "it": "<list_iterator>",
+              "first": "'a'",
+              "second": "'b'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Nothing is left, so the default comes back instead of `StopIteration`.",
+            "vars": {
+              "it": "<list_iterator>",
+              "first": "'a'",
+              "second": "'b'",
+              "last": "'end'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "All three names are printed.",
+            "output": "a b end",
+            "vars": {
+              "first": "'a'",
+              "second": "'b'",
+              "last": "'end'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "The iterator is used up, so `list()` finds nothing. The original list is untouched.",
+            "output": "[]",
+            "vars": {
+              "it": "<list_iterator>"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Two iterators over one list:",
+            "code": "nums = [1, 2]\na = iter(nums)\nb = iter(nums)\nprint(next(a), next(b))",
+            "options": [
+              "1 2",
+              "1 1",
+              "2 2"
+            ],
+            "answer": 1,
+            "explain": "Each `iter()` call makes a fresh iterator with its own place in the list."
+          },
+          {
+            "q": "What does `in` leave behind?",
+            "code": "it = iter([1, 2, 3, 4])\nprint(3 in it)\nprint(next(it))",
+            "options": [
+              "True, then 1",
+              "True, then 4",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "`in` calls `next()` until it finds 3, so 1, 2 and 3 are used up. Only 4 is left."
+          },
+          {
+            "q": "Looping over a dictionary gives:",
+            "code": "scores = {\"ana\": 7, \"ben\": 9}\nprint(list(iter(scores)))",
+            "options": [
+              "[7, 9]",
+              "[('ana', 7), ('ben', 9)]",
+              "['ana', 'ben']"
+            ],
+            "answer": 2,
+            "explain": "A dictionary's iterator hands out its keys. Use `.values()` or `.items()` for the rest."
+          },
+          {
+            "q": "Unpacking uses iteration too:",
+            "code": "a, b, c = \"cat\"\nprint(b)",
+            "options": [
+              "c",
+              "a",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "Unpacking calls `next()` three times on the string's iterator: c, then a, then t."
+          },
+          {
+            "q": "What does enumerate hand out first?",
+            "code": "e = enumerate(\"ab\")\nprint(next(e))",
+            "options": [
+              "'a'",
+              "(1, 'a')",
+              "(0, 'a')"
+            ],
+            "answer": 2,
+            "explain": "`enumerate` is an iterator of pairs: the position, counting from 0, then the item."
+          },
+          {
+            "q": "Sum after one next():",
+            "code": "it = iter([5, 5, 5])\nnext(it)\nprint(sum(it))",
+            "options": [
+              "15",
+              "10",
+              "5"
+            ],
+            "answer": 1,
+            "explain": "`next()` already took the first 5, so `sum()` only sees the other two."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common iterator misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "A for loop needs a list.",
+            "truth": "It needs anything iterable: strings, files, ranges, dictionaries, generators and your own classes."
+          },
+          {
+            "myth": "StopIteration means something went wrong.",
+            "truth": "It is the normal \"I am finished\" signal. for loops, `list()` and `sum()` catch it for you."
+          },
+          {
+            "myth": "You can rewind an iterator.",
+            "truth": "Iterators only move forward. Call `iter()` on the original iterable to start again, or keep a list."
+          },
+          {
+            "myth": "`len()` works on any iterator.",
+            "truth": "An iterator does not know how many items are left. Turn it into a list first if you need a count."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Two roles: iterable and iterator\n\nAn **iterable** is anything you can loop over: a list, a string, a tuple, a dictionary, a set, a range, an open file. An **iterator** is the object that actually does the looping. It remembers where it has got to and hands out one item at a time.\n\nYou turn an iterable into an iterator with the built-in `iter()`, and you ask an iterator for its next item with `next()`:\n\n```python\ncolours = [\"red\", \"green\", \"blue\"]\nit = iter(colours)\nprint(next(it))   # red\nprint(next(it))   # green\nprint(next(it))   # blue\nprint(next(it))   # raises StopIteration\n```\n\nWhen an iterator has nothing left, `next()` raises the exception `StopIteration`. That is not an error in the usual sense; it is the signal \"I am finished\".\n\n### What a for loop really does\n\nA `for` loop is a polite wrapper around those two calls. This loop:\n\n```python\nfor colour in colours:\n    print(colour)\n```\n\nbehaves like this longer code:\n\n```python\nit = iter(colours)\nwhile True:\n    try:\n        colour = next(it)\n    except StopIteration:\n        break\n    print(colour)\n```\n\nThe loop calls `iter()` once at the start, then `next()` again and again, and stops quietly when it sees `StopIteration`. Every tool that consumes items works the same way: `list()`, `sum()`, `max()`, `sorted()`, `\"\".join()`, unpacking such as `a, b = pair`, and the `in` operator.\n\n### Iterators are one-shot\n\nAn iterator only moves forward. Once it has handed out its last item it is **exhausted**, and asking again gives nothing:\n\n```python\nit = iter([1, 2, 3])\nprint(list(it))   # [1, 2, 3]\nprint(list(it))   # []\n```\n\nA list is different: it is an iterable, not an iterator, and each `for` loop calls `iter()` on it to get a brand new iterator starting at the front. That is why you can loop over the same list as often as you like.\n\nSeveral built-ins hand you an iterator directly, so they are one-shot too: `map()`, `filter()`, `zip()`, `enumerate()`, `reversed()` and an open file. This is the cause of a classic surprise:\n\n```python\npairs = zip([\"a\", \"b\"], [1, 2])\nprint(list(pairs))   # [('a', 1), ('b', 2)]\nprint(list(pairs))   # []  (already used up)\n```\n\nIf you need the items more than once, store them in a list first: `pairs = list(zip(...))`. If you only need them once, keeping the iterator is better, because it never builds the whole collection in memory.\n\n### next() with a default\n\n`next(it, default)` returns `default` instead of raising `StopIteration` when the iterator is exhausted. It is the tidy way to take \"the first item, if there is one\":\n\n```python\nfirst_big = next((n for n in [3, 8, 12] if n > 10), None)\nprint(first_big)   # 12\n```\n\nThe thing inside the brackets is a generator expression, which you will meet properly in the next lesson.\n\n### Writing your own iterator\n\nPython decides what counts as an iterator by two special methods, the ones with double underscores (often called \"dunder\" methods):\n\n- `__next__(self)` returns the next item, or raises `StopIteration` when there are none left. `next(obj)` calls it.\n- `__iter__(self)` returns an iterator. `iter(obj)` calls it. For an iterator itself it simply returns `self`.\n\nHere is a countdown that works in any for loop:\n\n```python\nclass Countdown:\n    def __init__(self, start):\n        self.current = start\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current <= 0:\n            raise StopIteration\n        value = self.current\n        self.current -= 1\n        return value\n\nfor n in Countdown(3):\n    print(n)          # 3, 2, 1\n```\n\nThe object keeps its own position in `self.current`, which is exactly the \"where have I got to\" memory every iterator needs.\n\n### Reusable iterables\n\n`Countdown` is one-shot, like `zip`: loop over the same object twice and the second loop is empty, because `self.current` is already 0. To make something reusable like a list, split the two roles. The iterable's `__iter__` creates a **fresh** iterator each time it is called:\n\n```python\nclass Playlist:\n    def __init__(self, songs):\n        self.songs = songs\n\n    def __iter__(self):\n        return iter(self.songs)   # a new iterator every time\n```\n\nNow every `for song in playlist:` starts at the first song. Returning `iter(...)` of a list you already hold is the simplest way to do this.\n\n### A shortcut you will use far more: yield\n\nWriting `__next__` by hand means managing state and remembering to raise `StopIteration`. Python has a much shorter way to produce an iterator, the **generator function**, which uses `yield` instead of `return`:\n\n```python\ndef count_up(limit):\n    n = 1\n    while n <= limit:\n        yield n\n        n += 1\n\nfor n in count_up(3):\n    print(n)          # 1, 2, 3\n```\n\nCalling `count_up(3)` does not run the body. It returns a generator, which is an iterator: each `next()` runs the body until the next `yield`, hands that value out, and pauses there. When the body ends, Python raises `StopIteration` for you. The generators lessons later in this course show what else this can do. For now, the important idea is that generators, lists, files and your own classes all meet the same protocol: `iter()` to start, `next()` until `StopIteration`.",
     "syntax_reference": "it = iter(iterable)          # get an iterator\nitem = next(it)              # next item, StopIteration at the end\nitem = next(it, default)     # default instead of StopIteration\n\nclass MyIterator:\n    def __iter__(self):\n        return self          # an iterator is its own iterator\n    def __next__(self):\n        if finished:\n            raise StopIteration\n        return value\n\nclass MyIterable:\n    def __iter__(self):\n        return iter(self.items)   # fresh iterator each loop\n\ndef gen():                   # generator function: a quick iterator\n    yield 1\n    yield 2",
     "worked_examples": [

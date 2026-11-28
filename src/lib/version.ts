@@ -14,11 +14,11 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = changelogData as ChangelogEntry[];
 
-/** Current active application version string (e.g. 'v1.9.0') */
-export const APP_VERSION = CHANGELOG[0]?.version ?? "v1.9.0";
+/** Current active application version string (e.g. 'v2.0.0') */
+export const APP_VERSION = CHANGELOG[0]?.version ?? "v2.0.0";
 
 /** Publicly displayed active version in footer */
-export const DISPLAY_VERSION = "v1.9";
+export const DISPLAY_VERSION = "v2.0";
 
 /** Gets the full release details for a specific version */
 export function getVersionDetails(version: string): ChangelogEntry | undefined {

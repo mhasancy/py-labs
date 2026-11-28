@@ -75,7 +75,7 @@ export default async function CertificatePage({ params }: Params) {
           lede={
             issuance?.revoked
               ? "This certificate was revoked. Contact support for review."
-              : "Complete the requirements below to unlock your printable certificate."
+              : "Complete the requirements below to earn your printable certificate."
           }
           panel={
             <Window label="certificate checks" status={<Award size={14} className="text-highlight-text" aria-hidden="true" />} testId="certificate-checks">

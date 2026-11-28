@@ -21,9 +21,12 @@ import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/fon
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import { MotionProvider } from "@/components/motion/motion-provider";
-import { outfit, dmMono } from "./fonts";
+import { outfit, dmMono, firaCode } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
+import { STATS } from "@/content/stats";
 import "./globals.css";
+
+const COURSE_COUNTS = `${STATS.lessons} lessons across ${STATS.modules} modules, ${STATS.questions} quiz questions, ${STATS.exercises} graded coding exercises`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://pylabs.mahadi.net"),
@@ -32,7 +35,7 @@ export const metadata: Metadata = {
     template: "%s · PyLabs",
   },
   description:
-    "A complete beginner-to-advanced Python course: 72 lessons across 12 modules, 1080 interactive quiz questions, 120 graded coding exercises and a full method reference, running real CPython in your browser.",
+    `Three Python courses from beginner to advanced: ${COURSE_COUNTS} and a full method reference, running real CPython in your browser.`,
   applicationName: "PyLabs",
   keywords: [
     "Python",
@@ -64,13 +67,13 @@ export const metadata: Metadata = {
     siteName: "PyLabs",
     title: "PyLabs | Learn Python by Writing It",
     description:
-      "Interactive in-browser Python course with 72 lessons across 12 modules, 1080 quizzes, 120 graded coding exercises, and instant execution.",
+      `Interactive in-browser Python courses with ${COURSE_COUNTS}, and instant execution.`,
   },
   twitter: {
     card: "summary_large_image",
     title: "PyLabs | Learn Python by Writing It",
     description:
-      "Interactive in-browser Python course with 72 lessons across 12 modules, 1080 quizzes, 120 graded coding exercises, and instant execution.",
+      `Interactive in-browser Python courses with ${COURSE_COUNTS}, and instant execution.`,
     creator: "@MahadiHasan",
   },
   robots: {
@@ -103,7 +106,7 @@ const jsonLd = {
       "url": "https://pylabs.mahadi.net",
       "name": "PyLabs",
       "description":
-        "Learn Python by Writing It, 72 interactive lessons, 1080 quizzes, and instant in-browser code execution.",
+        `Learn Python by Writing It, ${STATS.lessons} interactive lessons, ${STATS.questions} quiz questions, and instant in-browser code execution.`,
       "publisher": {
         "@type": "Person",
         "name": "Mahadi Hasan",
@@ -152,7 +155,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${dmMono.variable}${theme === "dark" ? " dark" : ""}`}
+      className={`${outfit.variable} ${dmMono.variable} ${firaCode.variable}${theme === "dark" ? " dark" : ""}`}
       style={{
         "--font-scale": String(initialScale),
         fontSize: `${Math.round(initialScale * 100)}%`,

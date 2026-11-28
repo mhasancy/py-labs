@@ -60,7 +60,7 @@ export default function PrivacyPolicyPage() {
         id="privacy-title"
         eyebrow="Legal & Privacy"
         title="Privacy Policy"
-        updated="November 27, 2026"
+        updated="November 28, 2026"
         lede="A clear, transparent breakdown of how your learning data is handled, protected, and removed."
         sections={SECTIONS}
       />
@@ -92,8 +92,9 @@ export default function PrivacyPolicyPage() {
           </LegalBox>
           <LegalBox icon={ClipboardList} iconTone="success" title="Learning Progress & Records">
             <LegalList>
-              <li>Completed lessons and streak counters.</li>
-              <li>Quiz answers and server-scored exam submissions.</li>
+              <li>Completed lessons, streak counters, and achievements.</li>
+              <li>Quiz answers and server-scored exam submissions, plus a spaced review schedule for questions you missed.</li>
+              <li>Lab practice results you save (self-reported, they earn no XP).</li>
               <li>An XP history: one record per award (lesson, quiz or exam), with the season and course it counted toward.</li>
               <li>Season leaderboard standings: your season XP and, once a season closes, your final rank on each board.</li>
               <li>Cryptographically verified graduation certificates issued to your name.</li>
@@ -154,7 +155,7 @@ export default function PrivacyPolicyPage() {
             <p>Private, S3-compatible encrypted object storage for Cloud Drive scripts and files. Downloads require authenticated authorization checks.</p>
           </LegalBox>
           <LegalBox icon={Server} title="Encrypted in Transit">
-            <p>All production traffic requires HTTPS with modern TLS cipher suites. Client-forwarded IP headers are untrusted; edge WAF protects against abuse.</p>
+            <p>All production traffic requires HTTPS with modern TLS cipher suites. Client-forwarded IP headers are not trusted; Cloudflare supplies the connecting IP used for rate limits.</p>
           </LegalBox>
         </div>
       </LegalSection>
@@ -168,9 +169,12 @@ export default function PrivacyPolicyPage() {
           <LegalBox icon={Cookie} tone="success" title="What We Use (Essential & Accessibility Only)">
             <LegalList>
               <li><strong>Session Cookie:</strong> Host-only, <LegalCode>Secure</LegalCode>, <LegalCode>HttpOnly</LegalCode>, <LegalCode>SameSite=Lax</LegalCode> token for authenticated access.</li>
-              <li><strong>Theme Preference:</strong> Stores your chosen theme (<LegalCode>light</LegalCode> or <LegalCode>dark</LegalCode>) locally.</li>
-              <li><strong>Accessibility &amp; Font Size:</strong> Stores your text zoom scaling factor in <LegalCode>localStorage</LegalCode> and syncs to your account so pages render at your preferred comfortable reading size.</li>
+              <li><strong>Theme Preference:</strong> A cookie that stores your chosen theme (<LegalCode>light</LegalCode> or <LegalCode>dark</LegalCode>).</li>
+              <li><strong>Pause Motion:</strong> A cookie that remembers when you pause page animations.</li>
+              <li><strong>Accessibility &amp; Font Size:</strong> Stores your text zoom scaling factor in a cookie and <LegalCode>localStorage</LegalCode> and syncs it to your account so pages render at your preferred reading size.</li>
+              <li><strong>Lesson Activity Ticks:</strong> Which lesson activities you finished, kept only in this browser&apos;s <LegalCode>localStorage</LegalCode>; never sent to our servers.</li>
               <li><strong>Sign-Out Invalidation:</strong> Signing out revokes tokens immediately; &quot;Sign out all devices&quot; revokes all bearer sessions.</li>
+              <li><strong>Device Labels:</strong> Each sign-in stores a short device name, device type, operating system and browser (for example &quot;iPhone, Mobile, iOS 17.4, Safari&quot;) so you can recognise it under Active Logins &amp; Sessions. The full browser identification string is not stored, and the labels are deleted with the session.</li>
             </LegalList>
           </LegalBox>
           <LegalBox icon={AlertTriangle} iconTone="warning" title="What We NEVER Use">
@@ -191,10 +195,10 @@ export default function PrivacyPolicyPage() {
       >
         <div className="grid gap-3 sm:grid-cols-3">
           <LegalBox icon={HardDrive} title="Export Anytime">
-            <p>Download all your Python scripts, notes, and datasets from PyLabs Drive whenever you need offline backups.</p>
+            <p>Download your saved scripts and files from PyLabs Drive at any time, and read every lesson note on your Notes page.</p>
           </LegalBox>
           <LegalBox icon={UserCheck} title="Manage Identity">
-            <p>Update your display name, username, security questions, or linked OAuth identity at any time in Account Settings.</p>
+            <p>Update your display name, security questions, or linked Google sign-in at any time in Account Settings. To change your username, contact the operator.</p>
           </LegalBox>
           <LegalBox icon={UserX} tone="danger" title="Self-Service Deletion">
             <p>Delete your account in Account Settings with recent authentication. Permanently erases your profile, progress, XP history, season standings, certs, and queues files for R2 purge.</p>

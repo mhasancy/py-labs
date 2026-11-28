@@ -36,6 +36,404 @@
     ],
     "why_this_matters": "Knowing where your money goes is the first step to managing it, and a tracker you wrote yourself does exactly what you need. More importantly, this project has the shape of countless business programs: records come in, each is checked, they are stored, and summaries come out. Building it end to end combines classes, exceptions, dates, dictionaries and CSV files into one program you will recognise again and again.",
     "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "plan",
+        "nav": "Plan",
+        "title": "The tracker in four parts",
+        "intro": "One class owns the list of expenses and the rules for adding to it. The rest of the program asks the class.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "The data",
+            "body": "Each expense is a date, a category and an amount."
+          },
+          {
+            "icon": "star",
+            "title": "One door in",
+            "body": "Every expense goes through `add()`, which checks it and raises a custom exception if it is wrong."
+          },
+          {
+            "icon": "repeat",
+            "title": "Summaries",
+            "body": "A dictionary adds up the spending per category or per month."
+          },
+          {
+            "icon": "brain",
+            "title": "Save and load",
+            "body": "Write the records to CSV, and turn the text back into dates and floats when loading."
+          }
+        ],
+        "more": {
+          "title": "Trackers everywhere",
+          "intro": "The same idea, records plus rules plus summaries, is behind many money apps.",
+          "cards": [
+            {
+              "icon": "heart",
+              "title": "Budget apps",
+              "body": "Show how much went on food this month."
+            },
+            {
+              "icon": "globe",
+              "title": "Travel",
+              "body": "Add up a trip's costs and split them between friends."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Pocket money",
+              "body": "Track what you save and spend each week."
+            },
+            {
+              "icon": "terminal",
+              "title": "Business tools",
+              "body": "Expense reports group spending by month and by category."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-save",
+        "nav": "Inside a line",
+        "title": "Saving one expense",
+        "intro": "This line writes one expense into the CSV file. Tap each part to see its job.",
+        "code": "writer.writerow([e.spent_on.isoformat(), e.category, e.amount])",
+        "parts": [
+          {
+            "text": "writer",
+            "kind": "name",
+            "label": "CSV writer",
+            "note": "Made with `csv.writer(f)` on a file opened with `newline=\"\"`."
+          },
+          {
+            "text": ".",
+            "kind": "punctuation"
+          },
+          {
+            "text": "writerow",
+            "kind": "builtin",
+            "label": "writerow",
+            "note": "Writes one row, adding the commas and the line ending."
+          },
+          {
+            "text": "([",
+            "kind": "punctuation"
+          },
+          {
+            "text": "e",
+            "kind": "name",
+            "label": "expense",
+            "note": "One expense record from the tracker."
+          },
+          {
+            "text": ".",
+            "kind": "punctuation"
+          },
+          {
+            "text": "spent_on",
+            "kind": "name",
+            "label": "date",
+            "note": "A real `date` object, so it can be compared and grouped by month."
+          },
+          {
+            "text": ".",
+            "kind": "punctuation"
+          },
+          {
+            "text": "isoformat",
+            "kind": "builtin",
+            "label": "date as text",
+            "note": "Turns the date into text like 2026-03-14, which `date.fromisoformat()` can read back."
+          },
+          {
+            "text": "()",
+            "kind": "punctuation"
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "e.category",
+            "kind": "name",
+            "label": "category",
+            "note": "Text such as \"food\". It goes in as it is."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "e.amount",
+            "kind": "name",
+            "label": "amount",
+            "note": "A number, written into the file as text like every CSV value."
+          },
+          {
+            "text": "])",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "build",
+        "nav": "Build it",
+        "title": "Build the tracker in five steps",
+        "intro": "Build the project one step at a time. Each example runs on its own: change it, then press Run.",
+        "presets": [
+          {
+            "label": "1. The data",
+            "icon": "book",
+            "about": "Each expense is a small dictionary with a real date, a category and an amount.",
+            "code": "from datetime import date\nexpenses = [\n    {\"on\": date(2026, 3, 2), \"cat\": \"food\", \"amount\": 12.5},\n    {\"on\": date(2026, 3, 9), \"cat\": \"bus\", \"amount\": 3.2},\n    {\"on\": date(2026, 4, 1), \"cat\": \"food\", \"amount\": 7.25},\n]\nfor e in expenses:\n    print(e[\"on\"], e[\"cat\"], e[\"amount\"])",
+            "task": "Add a cinema ticket for 9.0 on 12 April 2026."
+          },
+          {
+            "label": "2. One door in",
+            "icon": "star",
+            "about": "A class owns the list. `add()` checks every expense and refuses bad ones.",
+            "code": "from datetime import date\n\nclass BadExpense(Exception):\n    pass\n\nclass Tracker:\n    def __init__(self):\n        self.expenses = []\n\n    def add(self, on, cat, amount):\n        if amount <= 0:\n            raise BadExpense(f\"amount must be more than 0, got {amount}\")\n        self.expenses.append({\"on\": on, \"cat\": cat.strip().lower(), \"amount\": amount})\n\nt = Tracker()\nt.add(date(2026, 3, 2), \" Food \", 12.5)\ntry:\n    t.add(date(2026, 3, 3), \"fun\", -4)\nexcept BadExpense as e:\n    print(\"Refused:\", e)\nprint(t.expenses)",
+            "task": "Also refuse a category that is empty after stripping."
+          },
+          {
+            "label": "3. Summaries",
+            "icon": "repeat",
+            "about": "A dictionary adds up the spending for each category and for each month.",
+            "code": "from datetime import date\nexpenses = [\n    {\"on\": date(2026, 3, 2), \"cat\": \"food\", \"amount\": 12.5},\n    {\"on\": date(2026, 3, 9), \"cat\": \"bus\", \"amount\": 3.2},\n    {\"on\": date(2026, 4, 1), \"cat\": \"food\", \"amount\": 7.25},\n]\nby_cat = {}\nby_month = {}\nfor e in expenses:\n    by_cat[e[\"cat\"]] = by_cat.get(e[\"cat\"], 0) + e[\"amount\"]\n    month = e[\"on\"].strftime(\"%Y-%m\")\n    by_month[month] = by_month.get(month, 0) + e[\"amount\"]\nprint(by_cat)\nprint(by_month)",
+            "task": "Print the category with the biggest total."
+          },
+          {
+            "label": "4. Save and load",
+            "icon": "brain",
+            "about": "CSV stores text. Loading turns each value back into a date and a float.",
+            "code": "import csv\nfrom datetime import date\nexpenses = [{\"on\": date(2026, 3, 2), \"cat\": \"food\", \"amount\": 12.5}]\nwith open(\"spending.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    writer = csv.writer(f)\n    writer.writerow([\"on\", \"cat\", \"amount\"])\n    for e in expenses:\n        writer.writerow([e[\"on\"].isoformat(), e[\"cat\"], e[\"amount\"]])\nloaded = []\nwith open(\"spending.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.DictReader(f):\n        loaded.append({\"on\": date.fromisoformat(row[\"on\"]), \"cat\": row[\"cat\"], \"amount\": float(row[\"amount\"])})\nprint(loaded)\nprint(loaded == expenses)",
+            "task": "Remove the `float()` and run again. Is `loaded == expenses` still True?"
+          },
+          {
+            "label": "5. The report",
+            "icon": "zap",
+            "about": "Format money with two decimals and line the columns up.",
+            "code": "totals = {\"food\": 19.75, \"bus\": 3.2, \"fun\": 15.0}\ngrand = sum(totals.values())\nfor cat, amount in sorted(totals.items(), key=lambda p: -p[1]):\n    print(f\"{cat:<6} ${amount:>6.2f}\")\nprint(f\"{'total':<6} ${grand:>6.2f}\")",
+            "task": "Add a percentage column with `amount / grand * 100`."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This loads dates saved by two different programs. Run it and read Python's message.",
+            "code": "from datetime import date\nrows = [{\"on\": \"2026-03-02\", \"amount\": \"12.5\"}, {\"on\": \"14/03/2026\", \"amount\": \"4\"}]\nfor row in rows:\n    print(date.fromisoformat(row[\"on\"]), float(row[\"amount\"]))",
+            "task": "Press Run, read the last line of the red message, then fix the second date.",
+            "tip": "`fromisoformat()` reads only the YYYY-MM-DD form. Save dates with `.isoformat()`, or read this one with `datetime.strptime(text, \"%d/%m/%Y\")`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch the totals add up",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "totals = {}\nrecords = [(\"food\", 4.5), (\"bus\", 2.0), (\"food\", 3.0)]\nfor cat, amount in records:\n    totals[cat] = totals.get(cat, 0) + amount\nbiggest = max(totals, key=totals.get)\nprint(totals)\nprint(\"Most on\", biggest)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "No spending counted yet.",
+            "vars": {
+              "totals": "{}"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Three expenses: a category and an amount each.",
+            "vars": {
+              "totals": "{}",
+              "records": "[('food', 4.5), ('bus', 2.0), ('food', 3.0)]"
+            }
+          },
+          {
+            "line": 3,
+            "note": "The first record is unpacked into two names.",
+            "vars": {
+              "totals": "{}",
+              "cat": "'food'",
+              "amount": "4.5"
+            }
+          },
+          {
+            "line": 4,
+            "note": "food is new, so `get` gives 0, plus 4.5.",
+            "vars": {
+              "totals": "{'food': 4.5}",
+              "cat": "'food'",
+              "amount": "4.5"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Next record.",
+            "vars": {
+              "totals": "{'food': 4.5}",
+              "cat": "'bus'",
+              "amount": "2.0"
+            }
+          },
+          {
+            "line": 4,
+            "note": "A second category.",
+            "vars": {
+              "totals": "{'food': 4.5, 'bus': 2.0}",
+              "cat": "'bus'",
+              "amount": "2.0"
+            }
+          },
+          {
+            "line": 3,
+            "note": "food again.",
+            "vars": {
+              "totals": "{'food': 4.5, 'bus': 2.0}",
+              "cat": "'food'",
+              "amount": "3.0"
+            }
+          },
+          {
+            "line": 4,
+            "note": "food already has 4.5, so 3.0 is added to it.",
+            "vars": {
+              "totals": "{'food': 7.5, 'bus': 2.0}",
+              "cat": "'food'",
+              "amount": "3.0"
+            }
+          },
+          {
+            "line": 5,
+            "note": "`max` compares the totals and hands back the category.",
+            "vars": {
+              "totals": "{'food': 7.5, 'bus': 2.0}",
+              "biggest": "'food'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "Every category's total.",
+            "output": "{'food': 7.5, 'bus': 2.0}",
+            "vars": {
+              "totals": "{'food': 7.5, 'bus': 2.0}",
+              "biggest": "'food'"
+            }
+          },
+          {
+            "line": 7,
+            "note": "The biggest one. Then the program ends.",
+            "output": "Most on food",
+            "vars": {
+              "totals": "{'food': 7.5, 'bus': 2.0}",
+              "biggest": "'food'"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Money with two decimals:",
+            "code": "print(f\"${3.5:.2f}\")",
+            "options": [
+              "$3.5",
+              "$3.50",
+              "$3.500"
+            ],
+            "answer": 1,
+            "explain": "`.2f` always shows exactly two digits after the point."
+          },
+          {
+            "q": "The same month?",
+            "code": "from datetime import date\na = date(2026, 3, 2)\nb = date(2026, 3, 30)\nprint((a.year, a.month) == (b.year, b.month))",
+            "options": [
+              "True",
+              "False",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "Both dates are in March 2026, so their year and month match."
+          },
+          {
+            "q": "Adding tenths:",
+            "code": "print(0.1 + 0.2 == 0.3)",
+            "options": [
+              "True",
+              "False",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "Floats are stored in binary and 0.1 cannot be exact. Round money for display, or count whole cents."
+          },
+          {
+            "q": "The cheapest expense:",
+            "code": "spent = [(\"tea\", 3), (\"rent\", 500), (\"bus\", 2)]\nprint(sorted(spent, key=lambda e: e[1])[0][0])",
+            "options": [
+              "tea",
+              "bus",
+              "rent"
+            ],
+            "answer": 1,
+            "explain": "Sorting by the amount puts bus, at 2, first. `[0][0]` is the name in that first pair."
+          },
+          {
+            "q": "Tidying a category:",
+            "code": "print(\" Food \".strip().lower())",
+            "options": [
+              " food ",
+              "food",
+              "Food"
+            ],
+            "answer": 1,
+            "explain": "`strip()` removes the spaces and `lower()` the capital, so \" Food \" and \"food\" land in one group."
+          },
+          {
+            "q": "Adding up the values:",
+            "code": "print(sum({\"a\": 2.5, \"b\": 1.5}.values()))",
+            "options": [
+              "4",
+              "4.0",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "`.values()` gives the amounts, and adding floats gives a float."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common tracker misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "A CSV file remembers which values were dates.",
+            "truth": "It stores only text. Loading has to turn \"2026-03-02\" back into a date with `date.fromisoformat()`."
+          },
+          {
+            "myth": "A class is too much for a small tracker.",
+            "truth": "The class keeps the list and its rules together, so a summary or a save never sees a bad record."
+          },
+          {
+            "myth": "Testing waits until the program is finished.",
+            "truth": "Add one expense and print the summary after each step. Small checks find mistakes while they are easy to fix."
+          },
+          {
+            "myth": "One big function is simpler.",
+            "truth": "Separate `add`, `summary` and `save` methods can each be tested and changed without breaking the others."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Building the tracker\n\n### The brief\n\nThe tracker keeps a list of expenses. Each expense has a date, a category from a fixed list (food, transport, home, fun), an amount and an optional note. The program must reject bad entries with a clear message: a negative amount, an unknown category or a date that does not exist. It must report the total, the total per category and the total per month, and it must save everything to a CSV file and load it again later.\n\n### Choosing the data\n\nEach expense is a small record. A dictionary with four keys would work, but this project uses a tiny class, so every expense has exactly the same attributes and prints clearly:\n\n```python\nfrom datetime import date\n\nclass Expense:\n    def __init__(self, day, category, amount, note=\"\"):\n        self.day = day\n        self.category = category\n        self.amount = amount\n        self.note = note\n\n    def __repr__(self):\n        return f\"Expense({self.day.isoformat()}, {self.category}, {self.amount:.2f})\"\n```\n\nThe date is stored as a `date` object, not as text, so it can be compared, sorted and grouped by month without any string slicing. Amounts are floats rounded to two places when shown. Real accounting software uses whole numbers of cents, or the `decimal` module, to avoid tiny float rounding errors; for a personal tracker, rounding on display is enough.\n\n### One class owns the rules\n\nA second class, `Tracker`, holds the list and every rule about it. Other code never appends to the list directly; it calls `add`, so validation can never be skipped:\n\n```python\nCATEGORIES = {\"food\", \"transport\", \"home\", \"fun\"}\n\nclass ExpenseError(Exception):\n    pass\n\nclass Tracker:\n    def __init__(self):\n        self.expenses = []\n\n    def add(self, day_text, category, amount, note=\"\"):\n        try:\n            day = date.fromisoformat(day_text)\n        except ValueError:\n            raise ExpenseError(f\"bad date {day_text!r}\") from None\n        if category not in CATEGORIES:\n            raise ExpenseError(f\"unknown category {category!r}\")\n        if amount <= 0:\n            raise ExpenseError(f\"amount must be positive, got {amount}\")\n        self.expenses.append(Expense(day, category, round(amount, 2), note))\n```\n\nEach problem raises the same `ExpenseError` with a precise message, so the caller needs only one `except`. `raise ... from None` hides the original `ValueError` from the traceback, because the new message already says everything a user needs.\n\n### Summaries\n\nEvery summary walks the list once and adds amounts into a dictionary keyed by what you are grouping on:\n\n```python\n    def total(self):\n        return round(sum(e.amount for e in self.expenses), 2)\n\n    def by_category(self):\n        totals = {}\n        for e in self.expenses:\n            totals[e.category] = round(totals.get(e.category, 0) + e.amount, 2)\n        return totals\n\n    def by_month(self):\n        totals = {}\n        for e in self.expenses:\n            key = e.day.strftime(\"%Y-%m\")\n            totals[key] = round(totals.get(key, 0) + e.amount, 2)\n        return dict(sorted(totals.items()))\n```\n\nFormatting the date as `2024-03` gives a key that sorts in time order, because ISO-style text sorts the same way as the dates it describes.\n\n### Saving and loading\n\nCSV suits this data: one row per expense, and the file opens in any spreadsheet. Saving writes the date in ISO form; loading converts each field back to its proper type and sends it through `add`, so a file edited by hand is validated too:\n\n```python\nimport csv\n\n    def save(self, path):\n        with open(path, \"w\", newline=\"\", encoding=\"utf-8\") as f:\n            writer = csv.writer(f)\n            writer.writerow([\"date\", \"category\", \"amount\", \"note\"])\n            for e in self.expenses:\n                writer.writerow([e.day.isoformat(), e.category, f\"{e.amount:.2f}\", e.note])\n\n    def load(self, path):\n        with open(path, newline=\"\", encoding=\"utf-8\") as f:\n            for row in csv.DictReader(f):\n                self.add(row[\"date\"], row[\"category\"], float(row[\"amount\"]), row[\"note\"])\n```\n\nA round trip, saving and then loading into a fresh tracker, should give the same totals. That makes a perfect test.\n\n### Showing a report\n\nThe summaries return dictionaries, which keeps them easy to test. Turning them into something pleasant to read is a separate job for a `report` method that builds lines of text. Format-string widths line the columns up: `f\"{category:<10}{amount:>8.2f}\"` pads the category to ten characters on the left and right-aligns the amount in eight, with two decimals. Sorting categories by amount, largest first, puts the biggest spending at the top, which is usually what people want to see first. Keeping the report separate from the calculations also means the same numbers can later be shown in a web page or a chart without touching the maths.\n\n### Testing as you build\n\nBuild in this order and check each step before moving on: `Expense` and its repr; `add` with one good entry and each kind of bad entry; `total`; the two summaries with three or four expenses across two months; `save`, looking at the file; and finally `load` into a new tracker and compare totals. The Lab tasks below follow the same path.\n\n### Ideas to extend it\n\nAdd a monthly budget per category and warn when spending passes it, export the summaries to JSON for a chart, or add a `remove` method that deletes an expense by its position in a sorted list.",
     "syntax_reference": "date.fromisoformat(\"2024-03-15\")            # text -> date\ne.day.strftime(\"%Y-%m\")                      # month key\ntotals[k] = totals.get(k, 0) + amount        # group and add\nraise ExpenseError(\"message\") from None      # clear error\ncsv.writer(f).writerow([...])                # save a row\nfor row in csv.DictReader(f): float(row[\"amount\"])   # load and convert\n",
     "worked_examples": [

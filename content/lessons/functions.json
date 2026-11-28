@@ -34,6 +34,335 @@
     ],
     "why_this_matters": "As programs grow, the same steps appear again and again: work out a price with tax, format a date, check a password. Copying those lines means fixing every copy when something changes. A function gives the steps a name, so you write them once and use them anywhere. Functions are also how you break a big problem into small pieces you can understand and test one at a time.",
     "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Name a piece of work",
+        "intro": "A function is a set of lines with a name. Write it once, then run it whenever you like by calling its name.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "def",
+            "body": "`def greet(name):` creates a function. The indented lines under it are its body."
+          },
+          {
+            "icon": "star",
+            "title": "Parameters",
+            "body": "Names in the brackets are the inputs. `greet(\"Ana\")` gives `name` the value `\"Ana\"`."
+          },
+          {
+            "icon": "rocket",
+            "title": "return",
+            "body": "`return` sends an answer back to the line that called the function, and ends it."
+          },
+          {
+            "icon": "zap",
+            "title": "Call it",
+            "body": "Brackets run it: `greet(\"Bo\")`. Without brackets, nothing happens."
+          }
+        ],
+        "more": {
+          "title": "Functions everywhere",
+          "intro": "You have used functions since your first line of Python.",
+          "cards": [
+            {
+              "icon": "terminal",
+              "title": "Built in",
+              "body": "`print()`, `len()` and `round()` are functions someone else wrote for you."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Game moves",
+              "body": "`jump()`, `shoot()` and `collect_coin()` each run when a key is pressed."
+            },
+            {
+              "icon": "cpu",
+              "title": "Calculators",
+              "body": "Each button calls one small function that does one sum."
+            },
+            {
+              "icon": "globe",
+              "title": "Websites",
+              "body": "Pressing Send calls a function that checks your message and posts it."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-def",
+        "nav": "Inside a def",
+        "title": "The first line of a function",
+        "intro": "Every function starts with a line like this. Tap each part to see its job.",
+        "code": "def add(a, b):",
+        "parts": [
+          {
+            "text": "def ",
+            "kind": "keyword",
+            "label": "define",
+            "note": "`def` means \"define a function\". It stores the lines below; it does not run them yet."
+          },
+          {
+            "text": "add",
+            "kind": "name",
+            "label": "name",
+            "note": "The name you call it by, like `add(2, 3)`. Pick a verb that says what it does."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "a",
+            "kind": "name",
+            "label": "input 1",
+            "note": "A parameter: a name that gets the first value passed in."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "b",
+            "kind": "name",
+            "label": "input 2",
+            "note": "Another parameter, for the second value."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          },
+          {
+            "text": ":",
+            "kind": "punctuation",
+            "label": "colon",
+            "note": "The body comes next, indented. It usually ends with `return`."
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Write and call functions",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "First function",
+            "icon": "book",
+            "about": "Define once, call as often as you like.",
+            "code": "def greet(name):\n    print(f\"Hi {name}!\")\n\ngreet(\"Ana\")\ngreet(\"Bo\")\ngreet(\"Cy\")",
+            "task": "Add a second parameter, `mood`, and print it in the greeting."
+          },
+          {
+            "label": "Return",
+            "icon": "rocket",
+            "about": "`return` hands a value back, so the caller can use it in more maths.",
+            "code": "def double(n):\n    return n * 2\n\nprint(double(5))\nprint(double(5) + 1)\nprint(double(double(3)))",
+            "task": "Write `triple(n)` and use it to print triple of 7."
+          },
+          {
+            "label": "Two answers",
+            "icon": "zap",
+            "about": "Return two values with a comma, then unpack them.",
+            "code": "def low_high(numbers):\n    return min(numbers), max(numbers)\n\nlow, high = low_high([7, 3, 9, 4])\nprint(\"Lowest\", low, \"highest\", high)",
+            "task": "Return the average as a third value."
+          },
+          {
+            "label": "Reuse",
+            "icon": "repeat",
+            "about": "One function, used inside a loop.",
+            "code": "def area(width, height):\n    return width * height\n\nrooms = [(4, 3), (5, 5), (2, 6)]\nfor w, h in rooms:\n    print(w, \"by\", h, \"is\", area(w, h))",
+            "task": "Add up the total area of all rooms."
+          },
+          {
+            "label": "Local names",
+            "icon": "brain",
+            "about": "A name made inside a function lives only inside it.",
+            "code": "x = \"outside\"\n\ndef show():\n    x = \"inside\"\n    print(\"In the function:\", x)\n\nshow()\nprint(\"After the call:\", x)",
+            "task": "Predict both lines, then rename the inner `x` to `y` and run again."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "The call comes before the function exists. Run it and read Python's message.",
+            "code": "say_hi()\n\ndef say_hi():\n    print(\"Hi\")",
+            "task": "Press Run, read the last line of the red message, then move the call so it works.",
+            "tip": "Python runs top to bottom. A function can only be called after its `def` line has run."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch Python jump into a function",
+        "intro": "Press Step to run one line at a time. Watch Python jump into the function and back out again.",
+        "code": "def area(width, height):\n    result = width * height\n    return result\n\nroom = area(4, 3)\ngarden = area(5, 2)\nprint(room + garden)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Python stores the function under the name `area`. Its body does not run yet."
+          },
+          {
+            "line": 5,
+            "note": "A call! Python jumps into `area` with `width` 4 and `height` 3."
+          },
+          {
+            "line": 2,
+            "note": "Inside the function. `result` is a local name, only for this call.",
+            "vars": {
+              "width": "4",
+              "height": "3",
+              "result": "12"
+            }
+          },
+          {
+            "line": 3,
+            "note": "`return` hands 12 back to line 5, which stores it in `room`. The local names are gone.",
+            "vars": {
+              "room": "12"
+            }
+          },
+          {
+            "line": 6,
+            "note": "A second call, with new values: 5 and 2.",
+            "vars": {
+              "room": "12"
+            }
+          },
+          {
+            "line": 2,
+            "note": "A fresh `result`, nothing left over from the first call.",
+            "vars": {
+              "room": "12",
+              "width": "5",
+              "height": "2",
+              "result": "10"
+            }
+          },
+          {
+            "line": 3,
+            "note": "10 goes back into `garden`.",
+            "vars": {
+              "room": "12",
+              "garden": "10"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Both answers added. Then the program ends.",
+            "output": "22",
+            "vars": {
+              "room": "12",
+              "garden": "10"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Does the hi appear?",
+            "code": "def f():\n    return 3\n    print(\"hi\")\n\nprint(f())",
+            "options": [
+              "Only 3",
+              "3, then hi",
+              "hi, then 3"
+            ],
+            "answer": 0,
+            "explain": "`return` ends the function at once. The line after it never runs."
+          },
+          {
+            "q": "What does this print?",
+            "code": "def shout(word):\n    return word.upper() + \"!\"\n\nprint(shout(\"go\"))",
+            "options": [
+              "go!",
+              "GO!",
+              "GO"
+            ],
+            "answer": 1,
+            "explain": "The function hands back the upper case word with `!` joined on."
+          },
+          {
+            "q": "No return: what prints?",
+            "code": "def nothing():\n    x = 1\n\nprint(nothing())",
+            "options": [
+              "1",
+              "None",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "A function without `return` hands back the special value `None`."
+          },
+          {
+            "q": "Text in, text out: what prints?",
+            "code": "def add(a, b):\n    return a + b\n\nprint(add(\"4\", \"2\"))",
+            "options": [
+              "6",
+              "42",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "The function works with any values. Two strings are joined, not added."
+          },
+          {
+            "q": "A call inside a call: what prints?",
+            "code": "def twice(n):\n    return n * 2\n\nprint(twice(twice(3)))",
+            "options": [
+              "6",
+              "12",
+              "9"
+            ],
+            "answer": 1,
+            "explain": "The inner call runs first and gives 6, then the outer call doubles that."
+          },
+          {
+            "q": "Two values back: what prints?",
+            "code": "def pair():\n    return 1, 2\n\na, b = pair()\nprint(b)",
+            "options": [
+              "1",
+              "2",
+              "(1, 2)"
+            ],
+            "answer": 1,
+            "explain": "The function returns a tuple, and unpacking gives `b` the second value."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common function misconceptions",
+        "intro": "Each card is something beginners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Writing a `def` runs the function.",
+            "truth": "`def` only stores it. Nothing inside runs until you call the name with brackets."
+          },
+          {
+            "myth": "A function can only be used once.",
+            "truth": "Call it as many times as you like, with new values each time. That is the point."
+          },
+          {
+            "myth": "Argument names must match the parameter names.",
+            "truth": "Pass any value or name: `area(w, h)` works for `def area(width, height)`."
+          },
+          {
+            "myth": "Every function needs parameters.",
+            "truth": "Empty brackets are fine: `def menu():` can still print or return something."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Naming a piece of work\n\nA **function** is a named block of code that runs when you **call** it. You have been calling built-in functions since the first lesson: `print()`, `len()`, `int()`. Now you will write your own.\n\n```python\ndef greet():\n    print(\"Hello!\")\n    print(\"Welcome to PyLabs.\")\n\ngreet()\ngreet()\n```\n\n`def` starts a **function definition**, followed by the name, parentheses and a colon. The indented block is the function's **body**. Defining a function does not run it; it only teaches Python the name. The body runs each time you call the function by writing its name with parentheses, so this program prints the two lines twice. A function must be defined before the line that calls it runs.\n\n### Parameters and arguments\n\nMost functions need some input. Names listed inside the parentheses of the definition are **parameters**. The values you pass in a call are **arguments**. When the function runs, each parameter refers to the matching argument.\n\n```python\ndef greet(name):\n    print(f\"Hello, {name}!\")\n\ngreet(\"Mina\")      # name is \"Mina\" during this call\ngreet(\"Kofi\")      # name is \"Kofi\" during this call\n```\n\nWith several parameters, arguments are matched in order: the first argument to the first parameter, and so on. Passing the wrong number of arguments raises `TypeError`, with a message saying how many were expected.\n\n### return sends a result back\n\n`print()` shows something on the screen, but the rest of the program cannot use what was printed. `return` hands a value **back to the caller**, so it can be stored, used in a calculation or passed to another function. This difference is the single most important idea in this lesson.\n\n```python\ndef add(left, right):\n    return left + right\n\ntotal = add(2, 5)\nprint(total)               # 7\nprint(add(total, 10))      # 17\n```\n\n`return` also ends the function immediately; any lines after it in the same path do not run. A function can have several `return` statements, for example one in each branch of an if.\n\nA function with no `return`, or a bare `return`, gives back the special value `None`. That is why this is a common bug:\n\n```python\ndef shout(word):\n    print(word.upper())\n\nresult = shout(\"hi\")       # prints HI\nprint(result)              # None\n```\n\n`shout` printed its answer instead of returning it, so `result` is `None`. As a rule, functions that **work something out** should return it and let the caller decide whether to print it. Functions whose whole job is to display something, like `greet`, can print.\n\n### Returning several values\n\n`return a, b` packs two values into a tuple, and the caller can unpack them straight away. This is a tidy way to return related results together.\n\n```python\ndef min_max(numbers):\n    return min(numbers), max(numbers)\n\nlow, high = min_max([7, 2, 9, 4])\nprint(low, high)           # 2 9\n```\n\n### Local variables\n\nVariables created inside a function, including its parameters, are **local**: they exist only while that call runs and are invisible outside it. Two functions can both use a variable called `total` without interfering. After the call ends, its local variables are gone; only the returned value survives. The recursion lesson looks at scope in more detail.\n\n### Following a call\n\nWhen Python meets a call such as `add(2, 5)`, it pauses the current line, jumps into the function, sets `left` to 2 and `right` to 5, and runs the body. When it reaches `return`, it jumps back to the paused line, and the call is replaced by the returned value, as if you had written 7 there. Reading code this way, pausing at each call and asking what value will come back, makes even long programs manageable. It is also exactly what the debugger in an editor shows when you step into a function.\n\n### Docstrings\n\nA string on the first line of a function body is its **docstring**. It explains what the function does, what it expects and what it returns. Python stores it, and `help(function_name)` shows it.\n\n```python\ndef price_with_tax(price, rate):\n    \"\"\"Return price plus tax at the given rate, such as 0.2 for 20%.\"\"\"\n    return price * (1 + rate)\n```\n\n### Designing good functions\n\nGive each function **one job**, and name it with a verb that says what the job is: `calculate_total`, `is_valid_email`, `format_date`. Functions that answer yes or no often start with `is_` or `has_` and return a bool. Keep functions short enough to read at a glance; if one grows long, part of it probably deserves its own function. Functions can call other functions, which is how small, simple pieces build up into a whole program.\n\n```python\ndef is_even(n):\n    return n % 2 == 0\n\ndef count_even(numbers):\n    count = 0\n    for n in numbers:\n        if is_even(n):\n            count += 1\n    return count\n\nprint(count_even([3, 8, 10, 7]))   # 2\n```\n\nReading the last line needs no explanation of how evenness is checked. That is the real power of functions: once a name is trusted, you can stop thinking about the details behind it.",
     "syntax_reference": "def name(param1, param2):\n    \"\"\"What the function does.\"\"\"\n    result = param1 + param2\n    return result          # hand the value back; ends the function\n\nvalue = name(3, 4)         # call with arguments\ndef nothing(): pass        # no return gives None\nreturn a, b                # several values as a tuple\n",
     "worked_examples": [

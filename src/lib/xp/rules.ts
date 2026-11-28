@@ -75,7 +75,7 @@ export function assessmentXpRule(scope: AssessmentScope, placement = false): str
   if (scope === "module") {
     return `Pass with 80% or more for ${XP_RULES.moduleExamPass} XP, plus ${XP_RULES.moduleExamPerfectBonus} XP for a perfect score. Each is paid once per module.`;
   }
-  if (placement) return "A placement exam earns no XP; passing it unlocks the next course.";
+  if (placement) return "A placement exam earns no XP; it is a skill check before the next course.";
   return `Pass with 80% or more for ${XP_RULES.courseFinalPass} XP, once per course, and your certificate.`;
 }
 
@@ -87,7 +87,7 @@ export const XP_TABLE: readonly { action: string; xp: string; rule: string }[] =
   { action: "Module exam pass (80% or more)", xp: `${XP_RULES.moduleExamPass}`, rule: "Once per module." },
   { action: "Perfect module exam", xp: `+${XP_RULES.moduleExamPerfectBonus}`, rule: "Once per module." },
   { action: "Course final pass (80% or more)", xp: `${XP_RULES.courseFinalPass}`, rule: "Once per course; your certificate is issued." },
-  { action: "Placement exam", xp: "0", rule: "Unlocks the next course only." },
+  { action: "Placement exam", xp: "0", rule: "Skill check only." },
   { action: "Lab tasks and coding practice", xp: "0", rule: "Counts toward Lab progress, badges and streaks." },
   { action: "Daily streaks and achievements", xp: "0", rule: "Shown as streaks and badges." },
 ];

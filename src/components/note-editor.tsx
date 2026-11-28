@@ -55,12 +55,13 @@ export function NoteEditor({
 
   if (!signedIn) {
     return (
-      <Card className="my-8 border-primary-border bg-primary-subtle">
-        <h2 className="text-lg font-semibold">Your notes</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Sign in to keep private notes alongside this lesson.
-        </p>
-        <ButtonLink href="/signin" size="sm" className="mt-4">
+      // A quiet row, not a full-width call to action: notes are optional and sit beside the lesson's main steps.
+      <Card className="my-8 flex flex-col gap-4 border-primary-border bg-primary-subtle sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-semibold">Your notes</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Sign in to keep private notes alongside this lesson.</p>
+        </div>
+        <ButtonLink href="/signin" size="sm" variant="outline" className="w-fit shrink-0">
           Sign in to take notes
         </ButtonLink>
       </Card>

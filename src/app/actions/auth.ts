@@ -103,7 +103,6 @@ import {
   securityQuestionPrompt,
   validSecurityAnswer,
 } from "@/lib/security-questions";
-import { validateNameMeaningfulness } from "@/lib/xp/contracts";
 
 const firstIssue = (error: { issues: { message: string }[] }) =>
   error.issues[0]?.message ?? "Please check the form and try again.";
@@ -159,14 +158,6 @@ export async function signUp(
     if (!parsed.success) return { ok: false, message: firstIssue(parsed.error) };
 
     const { username, name, password } = parsed.data;
-
-    const nameValidation = validateNameMeaningfulness(name);
-    if (!nameValidation.valid && nameValidation.isForbidden) {
-      return {
-        ok: false,
-        message: nameValidation.reason ?? "Please provide your real first and last name.",
-      };
-    }
 
     if (await getUserByUsername(username)) {
       return {
@@ -347,7 +338,7 @@ export async function startPhoneVerification(
     return {
       ok: false,
       stage: "error",
-      message: "That verified number already belongs to another MahadiLabs ID.",
+      message: "That verified number already belongs to another PyLabs ID.",
     };
   }
 
@@ -356,7 +347,7 @@ export async function startPhoneVerification(
   try {
     await sendSms(
       phone,
-      `MahadiLabs code: ${code}. Verify this number within 10 minutes.`,
+      `PyLabs code: ${code}. Verify this number within 10 minutes.`,
     );
   } catch {
     await invalidateSmsProof(me.id, hashCode(code), "verification");
@@ -413,7 +404,7 @@ export async function confirmPhoneVerification(
     await burnPhoneVerificationCode(record.id);
     return {
       ok: false,
-      message: "That verified number already belongs to another MahadiLabs ID.",
+      message: "That verified number already belongs to another PyLabs ID.",
     };
   }
   if (!await verifyPhoneWithOtp(me.id, hashCode(code))) {
@@ -466,15 +457,7 @@ export async function updateMyProfile(
     return { ok: false, message: "School names can be up to 60 characters." };
   }
 
-  // Forbidden names (dictionary words, keyboard patterns, numbers) are
-  // refused. A name change never moves XP (XP_SEASONS_PLAN.md: no penalties).
-  const nameCheck = validateNameMeaningfulness(name);
-  if (!nameCheck.valid && nameCheck.isForbidden) {
-    return {
-      ok: false,
-      message: nameCheck.reason ?? "Names cannot contain dictionary words, keyboard patterns, or numbers.",
-    };
-  }
+  // A name change never moves XP (XP_SEASONS_PLAN.md: no penalties).
 
   await setUserProfile(me.id, { name, school: school || null });
   await setForceNameChange(me.id, false);
@@ -664,7 +647,7 @@ export async function sendRecoveryPhoneCode(
   const code = generateOtp();
   await createRecoveryCode(user.id, hashCode(code), OTP_TTL_MS);
   try {
-    await sendSms(user.phone, `MahadiLabs code: ${code}. It expires in 10 minutes.`);
+    await sendSms(user.phone, `PyLabs code: ${code}. It expires in 10 minutes.`);
   } catch {
     await invalidateSmsProof(user.id, hashCode(code), "recovery");
     return {

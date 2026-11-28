@@ -15,14 +15,10 @@ describe("learning domain authority and learner-owned state", () => {
     await expect(learning.gradeReview(1, true)).rejects.toThrow();
     expect(await analytics.getUserTotalXP(1)).toBe(0);
   });
-  it("keeps notes and bookmarks scoped to the learner and deletes an empty note", async () => {
+  it("keeps notes scoped to the learner and deletes an empty note", async () => {
     await learning.saveNote(1, "what-is-python", "One private note");
     expect(await learning.getNote(2, "what-is-python")).toBe("");
     expect(await learning.listNotes(1)).toHaveLength(1);
-    expect(await learning.toggleBookmark(1, "lesson", "what-is-python")).toBe(true);
-    expect(await learning.isBookmarked(2, "lesson", "what-is-python")).toBe(false);
-    expect(await learning.listBookmarks(1)).toHaveLength(1);
-    expect(await learning.toggleBookmark(1, "lesson", "what-is-python")).toBe(false);
     await learning.saveNote(1, "what-is-python", "");
     expect(await learning.listNotes(1)).toEqual([]);
   });

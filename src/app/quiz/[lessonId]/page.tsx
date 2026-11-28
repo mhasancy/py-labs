@@ -1,4 +1,3 @@
-import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
 import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -46,8 +45,6 @@ export default async function LessonQuizPage({
   const user = await currentUser();
   const snapshot = user ? await progressSnapshot(user.id) : null;
   const best = snapshot?.quizzes[`lesson:${lesson.id}`] ?? null;
-  // Quiz-completed lessons have no complete button: the quiz itself completes them.
-  const lessonCompleted = QUIZ_COMPLETED_LESSONS.has(lesson.id) || Boolean(snapshot?.lessons[lesson.id]?.completed);
 
   const prev = previousLesson(lesson.id);
   const next = nextLesson(lesson.id);
@@ -95,7 +92,6 @@ export default async function LessonQuizPage({
         targetId={lesson.id}
         best={best}
         signedIn={Boolean(user)}
-        lessonCompleted={lessonCompleted}
         lessonUrl={lessonHref(lesson.id)}
       />
       <nav aria-label="Quiz navigation" className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2">

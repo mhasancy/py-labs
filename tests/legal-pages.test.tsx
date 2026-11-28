@@ -9,11 +9,11 @@ import PrivacyPolicyPage from "../src/app/privacy/page";
 import TermsPage from "../src/app/terms/page";
 
 const pages = [
-  { name: "/privacy", Page: PrivacyPolicyPage, title: "Privacy Policy", heroId: "privacy-title", updated: "November 27, 2026" },
-  { name: "/terms", Page: TermsPage, title: "Terms and Conditions", heroId: "terms-title", updated: "September 14, 2026" },
+  { name: "/privacy", Page: PrivacyPolicyPage, title: "Privacy Policy", heroId: "privacy-title", updated: "November 28, 2026", sections: 8 },
+  { name: "/terms", Page: TermsPage, title: "Terms and Conditions", heroId: "terms-title", updated: "November 28, 2026", sections: 9 },
 ];
 
-describe.each(pages)("$name (R6)", ({ Page, title, heroId, updated }) => {
+describe.each(pages)("$name (R6)", ({ Page, title, heroId, updated, sections }) => {
   const html = renderToStaticMarkup(<Page />);
 
   it("leads with one h1 in the Run it hero and the last updated date", () => {
@@ -28,14 +28,14 @@ describe.each(pages)("$name (R6)", ({ Page, title, heroId, updated }) => {
     expect(html).toContain("on this page");
     expect(html).toContain(`aria-label="${title} sections"`);
     const links = [...html.matchAll(/href="#([a-z-]+)"/g)].map((match) => match[1]);
-    expect(links).toHaveLength(8);
+    expect(links).toHaveLength(sections);
     for (const id of links) {
       expect(html).toContain(`id="${id}"`);
       expect(html).toContain(`aria-labelledby="${id}-title"`);
       expect(html).toContain(`id="${id}-title"`);
     }
     expect(html).toContain("Section 01");
-    expect(html).toContain("Section 08");
+    expect(html).toContain(`Section ${String(sections).padStart(2, "0")}`);
   });
 
   it("keeps the support channel and drops the kit header's prompt and cursor", () => {

@@ -36,6 +36,360 @@
     ],
     "why_this_matters": "In a small script you can remember that price is a number and names is a list. In a project with hundreds of functions, written by several people over years, nobody can. Annotations write that knowledge into the code itself. Editors use them to offer better completions and to flag a string passed where a number is expected, before you even run the program. Type checkers such as mypy and pyright scan a whole codebase for such mistakes, and tools such as dataclasses read annotations to generate code. Most modern Python libraries are annotated, so reading them is a daily skill.",
     "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Say what types you mean",
+        "intro": "Annotations describe what a function expects and returns. Python stores them; tools check them.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Parameters",
+            "body": "`def greet(name: str) -> str:` says a string goes in and a string comes out."
+          },
+          {
+            "icon": "star",
+            "title": "Collections",
+            "body": "`list[int]`, `dict[str, float]` and `tuple[int, str]` describe what is inside."
+          },
+          {
+            "icon": "repeat",
+            "title": "Maybe missing",
+            "body": "`str | None` warns everyone that the answer might be None."
+          },
+          {
+            "icon": "brain",
+            "title": "Hints, not rules",
+            "body": "Python does not check them while running. A type checker such as mypy does."
+          }
+        ],
+        "more": {
+          "title": "Annotations everywhere",
+          "intro": "Big code bases lean on annotations to stay readable.",
+          "cards": [
+            {
+              "icon": "terminal",
+              "title": "Editors",
+              "body": "Your editor uses them to suggest methods and spot mistakes as you type."
+            },
+            {
+              "icon": "globe",
+              "title": "Web APIs",
+              "body": "Some frameworks read annotations to check and convert incoming data."
+            },
+            {
+              "icon": "cpu",
+              "title": "Dataclasses",
+              "body": "`@dataclass` builds `__init__` from the annotated fields of a class."
+            },
+            {
+              "icon": "heart",
+              "title": "Team work",
+              "body": "A typed signature tells a teammate how to call your function without reading it."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-signature",
+        "nav": "Inside a line",
+        "title": "Reading an annotated signature",
+        "intro": "This first line of a function says what goes in and what comes out. Tap each part to see its job.",
+        "code": "def price(qty: int, each: float = 1.5) -> float:",
+        "parts": [
+          {
+            "text": "def",
+            "kind": "keyword"
+          },
+          {
+            "text": " ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "price",
+            "kind": "name"
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "qty",
+            "kind": "name"
+          },
+          {
+            "text": ": ",
+            "kind": "punctuation",
+            "label": "colon",
+            "note": "Separates a parameter's name from its type."
+          },
+          {
+            "text": "int",
+            "kind": "builtin",
+            "label": "parameter type",
+            "note": "`qty` is meant to be a whole number."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "each",
+            "kind": "name"
+          },
+          {
+            "text": ": ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "float",
+            "kind": "builtin",
+            "label": "type and default",
+            "note": "The type comes first, then the default after `=`."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "1.5",
+            "kind": "number"
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          },
+          {
+            "text": " -> ",
+            "kind": "operator",
+            "label": "arrow",
+            "note": "What follows is the type of the value the function returns."
+          },
+          {
+            "text": "float",
+            "kind": "builtin",
+            "label": "return type",
+            "note": "The function promises to give back a float."
+          },
+          {
+            "text": ":",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Describe your types",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Annotate a function",
+            "icon": "book",
+            "about": "Annotations sit in the first line. The body is ordinary Python.",
+            "code": "def welcome(name: str, visits: int = 1) -> str:\n    return f\"Welcome back, {name}! Visit number {visits}.\"\n\nprint(welcome(\"Ana\"))\nprint(welcome(\"Ben\", 5))\nprint(welcome(\"Cai\", visits=2))",
+            "task": "Add a third parameter `vip: bool = False` and use it in the message."
+          },
+          {
+            "label": "Hints, not checks",
+            "icon": "star",
+            "about": "Python runs every call, even the ones that break the annotation.",
+            "code": "def double(n: int) -> int:\n    return n * 2\n\nprint(double(4))\nprint(double(\"ha\"))\nprint(double([1]))",
+            "task": "Python ran all three. Which calls would a type checker complain about?"
+          },
+          {
+            "label": "Collections",
+            "icon": "repeat",
+            "about": "Square brackets say what a list or dictionary holds.",
+            "code": "def average(scores: list[float]) -> float:\n    return sum(scores) / len(scores)\n\ndef by_name(rows: list[tuple[str, int]]) -> dict[str, int]:\n    return {name: age for name, age in rows}\n\nprint(average([7.5, 9.0, 6.0]))\nprint(by_name([(\"ana\", 31), (\"ben\", 27)]))",
+            "task": "Add a function `longest(words: list[str]) -> str`."
+          },
+          {
+            "label": "Maybe None",
+            "icon": "brain",
+            "about": "`int | None` warns the caller to check before using the answer.",
+            "code": "def first_even(nums: list[int]) -> int | None:\n    for n in nums:\n        if n % 2 == 0:\n            return n\n    return None\n\nfor data in [[3, 8, 5], [1, 7]]:\n    found = first_even(data)\n    if found is None:\n        print(data, \"has no even number\")\n    else:\n        print(data, \"first even:\", found * 10)",
+            "task": "Remove the `is None` check. What happens for `[1, 7]`?"
+          },
+          {
+            "label": "Name a type",
+            "icon": "zap",
+            "about": "Give a long type a short name, then use it like any other type.",
+            "code": "Point = tuple[float, float]\n\ndef distance(a: Point, b: Point) -> float:\n    return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5\n\ndef midpoint(a: Point, b: Point) -> Point:\n    return ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)\n\nprint(distance((0, 0), (3, 4)))\nprint(midpoint((0, 0), (3, 4)))",
+            "task": "Add `Route = list[Point]` and a function that adds up the length of a route."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should start an empty list of scores. Run it and read Python's message.",
+            "code": "scores: list[int]\nscores.append(5)\nprint(scores)",
+            "task": "Press Run, read the last line of the red message, then give `scores` a value.",
+            "tip": "An annotation on its own only describes the name; it creates nothing. Write `scores: list[int] = []`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch annotated code run",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "def total(prices: list[float], tax: float = 0.2) -> float:\n    subtotal = sum(prices)\n    return round(subtotal * (1 + tax), 2)\n\nbill = total([4.0, 6.0])\nprint(bill)\nprint(total([10.0], tax=0))",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Python stores the function with its annotations. Nothing is checked.",
+            "vars": {
+              "total": "<function total>"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Called with a list of floats, as the annotation describes. `tax` takes its default.",
+            "vars": {
+              "prices": "[4.0, 6.0]",
+              "tax": "0.2"
+            }
+          },
+          {
+            "line": 2,
+            "note": "An ordinary line: the annotations play no part in running it.",
+            "vars": {
+              "prices": "[4.0, 6.0]",
+              "tax": "0.2",
+              "subtotal": "10.0"
+            }
+          },
+          {
+            "line": 3,
+            "note": "10.0 times 1.2, rounded to two places, is 12.0.",
+            "vars": {
+              "subtotal": "10.0"
+            }
+          },
+          {
+            "line": 6,
+            "note": "The returned float.",
+            "output": "12.0",
+            "vars": {
+              "bill": "12.0"
+            }
+          },
+          {
+            "line": 7,
+            "note": "`tax=0` means no tax at all.",
+            "output": "10.0",
+            "vars": {
+              "bill": "12.0"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "The annotation says int:",
+            "code": "def half(n: int) -> int:\n    return n / 2\nprint(half(5))",
+            "options": [
+              "2",
+              "2.5",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "The annotation promises an int, but Python runs the code as written. `/` gives a float; a type checker would flag it."
+          },
+          {
+            "q": "A mismatched variable:",
+            "code": "count: int = \"zero\"\nprint(count)",
+            "options": [
+              "zero",
+              "0",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "Python stores the string anyway. Only a type checker would point out the mismatch."
+          },
+          {
+            "q": "Passing True as an int:",
+            "code": "def f(n: int) -> int:\n    return n + 1\nprint(f(True))",
+            "options": [
+              "2",
+              "True",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "`bool` is a kind of int, so even a checker accepts it, and True counts as 1."
+          },
+          {
+            "q": "An optional answer:",
+            "code": "def pick(d: dict[str, int], k: str) -> int | None:\n    return d.get(k)\nprint(pick({\"a\": 1}, \"b\"))",
+            "options": [
+              "0",
+              "None",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "`.get()` returns None for a missing key, which is exactly what `int | None` warns about."
+          },
+          {
+            "q": "A union in isinstance:",
+            "code": "print(isinstance(3.5, int | float))",
+            "options": [
+              "True",
+              "False",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "`int | float` works in `isinstance` too: 3.5 is a float, so the answer is True."
+          },
+          {
+            "q": "A tuple of any length:",
+            "code": "def total(nums: tuple[int, ...]) -> int:\n    return sum(nums)\nprint(total((1, 2, 3, 4)))",
+            "options": [
+              "An error",
+              "10",
+              "1"
+            ],
+            "answer": 1,
+            "explain": "`tuple[int, ...]` means a tuple of ints of any length. The four numbers add up to 10."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common annotation misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Annotations are only for big companies.",
+            "truth": "Even a small script gains: your editor can suggest methods and catch typos as you type."
+          },
+          {
+            "myth": "`list[int]` makes an empty list.",
+            "truth": "It only describes a list of ints. You still need `= []` to create one."
+          },
+          {
+            "myth": "`-> None` means the function is broken.",
+            "truth": "It means the function does its work and gives back nothing useful, like `print()`."
+          },
+          {
+            "myth": "Annotate one thing and you must annotate everything.",
+            "truth": "Add them where they help most, starting with function signatures. Python is happy with a mix."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Annotations are hints\n\nAn **annotation** is a note about the type a value is expected to have. You write it after a colon for parameters and variables, and after an arrow for a function's return value:\n\n```python\ndef format_price(cents: int, currency: str = \"$\") -> str:\n    return f\"{currency}{cents / 100:.2f}\"\n\ndiscount: float = 0.15\n```\n\nRead the first line as \"format_price takes an int called cents and an optional str called currency, and returns a str\". The default value goes after the annotation.\n\nThe single most important fact about annotations: **Python does not check them when the program runs.** They are stored and can be read, but nothing stops you passing the wrong type:\n\n```python\ndef double(n: int) -> int:\n    return n * 2\n\nprint(double(\"ab\"))      # abab, no error\n```\n\nTheir job is to inform people and tools. Editors and **type checkers**, programs like mypy and pyright that read your code without running it, compare each call with the annotations and report mismatches such as `double(\"ab\")` before the code ever runs. That is how annotations catch bugs: early, and across the whole project.\n\n### Basic types\n\nAny class can be an annotation: `int`, `float`, `str`, `bool`, `bytes`, and your own classes, such as `def pay(account: Account) -> None:`. A function that returns nothing useful is annotated `-> None`. As a convenience, checkers accept an `int` wherever a `float` is expected.\n\n### Collections\n\nFor containers, put the type of the items in square brackets:\n\n```python\nnames: list[str] = [\"ana\", \"ben\"]\nstock: dict[str, int] = {\"mug\": 4}\npoint: tuple[float, float] = (2.5, -1.0)      # exactly two floats\nreadings: tuple[float, ...] = (1.0, 2.5, 3.0)  # any length\ntags: set[str] = {\"new\", \"sale\"}\n```\n\nA `dict` takes two types, the keys' and the values'. A tuple lists the type of each position, or one type followed by `...` for \"any number of these\". Collections can nest: `dict[str, list[int]]` maps names to lists of numbers.\n\n### Unions and missing values\n\nWhen a value can be one of several types, join them with `|`:\n\n```python\ndef to_cents(amount: int | float | str) -> int:\n    return round(float(amount) * 100)\n```\n\nThe most common union is \"a value or nothing\". `str | None` means \"a string, or None\":\n\n```python\ndef find_email(name: str, book: dict[str, str]) -> str | None:\n    return book.get(name)\n```\n\nThis annotation is a warning to callers: the result might be None, so check before using it. Type checkers enforce exactly that: calling `.lower()` on the result without an `if email is not None:` check is reported as an error. In older code you will see the same idea written as `Optional[str]`, imported from `typing`.\n\n### Functions as values: Callable\n\nHigher-order functions take other functions. `Callable` from `collections.abc` describes them by their parameter types and return type:\n\n```python\nfrom collections.abc import Callable\n\ndef apply(values: list[float], rule: Callable[[float], float]) -> list[float]:\n    return [rule(v) for v in values]\n```\n\n`Callable[[float], float]` means \"something you can call with one float that returns a float\". In the same module, `Iterable[str]` accepts any iterable of strings (a list, a set, a generator) and `Iterator[int]` describes what a generator function returns.\n\n### Generic functions\n\nSome functions work for any type but keep it consistent, like \"return the first item of a list, whatever the items are\". A **type parameter** in square brackets after the name expresses that:\n\n```python\ndef first[T](items: list[T]) -> T:\n    return items[0]\n```\n\nFor a checker, `first([\"a\", \"b\"])` is a `str` and `first([1, 2])` is an `int`. This bracket syntax arrived in Python 3.12; older code uses `T = TypeVar(\"T\")` from `typing` for the same thing.\n\n### Naming complex types\n\nLong types can be given a name, a **type alias**, so they are written once:\n\n```python\ntype Scores = dict[str, list[int]]\n\ndef best(scores: Scores) -> str: ...\n```\n\nThe `type` statement is new in 3.12; a plain assignment `Scores = dict[str, list[int]]` also works.\n\n### Annotations at runtime\n\nAnnotations are stored in a function's `__annotations__` dictionary, and some tools read them. The best-known example is `dataclasses`, which uses the annotated class attributes to write `__init__`, `__repr__` and `__eq__`:\n\n```python\nfrom dataclasses import dataclass\n\n@dataclass\nclass Product:\n    name: str\n    price: float = 0.0\n\nprint(Product(\"pen\", 1.5))   # Product(name='pen', price=1.5)\n```\n\nEven here the types are not enforced: `Product(3, \"x\")` is accepted. When data arrives from outside your program (user input, files, network requests) you still need real checks, with `isinstance` or `int(...)` conversions, at the point where it enters.\n\n### How much to annotate\n\nAnnotate the boundaries first: the parameters and return types of functions that other code calls. Local variables rarely need annotations, because checkers work out their types from the assigned values. An annotation that lies is worse than none, so keep them accurate when the code changes, and let a checker in your editor or test run tell you when they drift.",
     "syntax_reference": "def f(x: int, name: str = \"a\") -> bool: ...   # parameters and return\ncount: int = 0                                 # variable\ndef log(msg: str) -> None: ...                 # returns nothing\n\nlist[str]   dict[str, int]   set[int]          # collections\ntuple[int, str]   tuple[float, ...]            # fixed / any length\nint | str          str | None                  # unions, optional\n\nfrom collections.abc import Callable, Iterable, Iterator\nCallable[[int, int], int]                      # takes two ints, returns int\n\ndef first[T](xs: list[T]) -> T: ...            # generic (3.12+)\ntype Scores = dict[str, list[int]]             # alias (3.12+)\n\nf.__annotations__                              # stored, not enforced",
     "worked_examples": [

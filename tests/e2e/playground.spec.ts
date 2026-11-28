@@ -177,7 +177,7 @@ test.describe("playground", () => {
     await expect(page.getByTestId("text-output")).toHaveText("ONE START\nName: ");
     await expect(page.getByTestId("button-stop")).toBeEnabled();
     await page.getByTestId("input-answer").fill("Ada");
-    await page.getByTestId("button-answer").click();
+    await page.getByTestId("input-answer").press("Enter");
     await expect(page.getByTestId("text-output")).toHaveText("ONE START\nName: Ada\nHello Ada\n", { timeout: RUN_TIMEOUT });
     await expect(page.getByTestId("text-run-state")).toHaveText("Finished");
     await expect.poll(() => accountingPosts).toBe(1);
@@ -221,7 +221,7 @@ test.describe("playground", () => {
     }
     expect(waiting.scrollY).toBe(before.scrollY);
     await page.getByTestId("input-answer").fill("Grace");
-    await page.getByTestId("button-answer").click();
+    await page.getByTestId("input-answer").press("Enter");
     const lines = Array.from({ length: 30 }, (_, index) => `Output ${index}\n`).join("");
     await expect(page.getByTestId("text-output")).toHaveText(`${lines}Name: Grace\nHello Grace\n`, { timeout: RUN_TIMEOUT });
     const continuity = await page.evaluate(() => {
@@ -456,7 +456,7 @@ test.describe("playground", () => {
     expect((await output.textContent())?.startsWith(beforeAnswer ?? "")).toBe(true);
     expect((await runEvents(page)).filter((event) => event.kind === "started")).toHaveLength(1);
     await page.getByTestId("input-answer").fill("7");
-    await page.getByTestId("button-answer").click();
+    await page.getByTestId("input-answer").press("Enter");
     await expect(output).toHaveText("BEFORE INPUT\nName: Ada\nAFTER FIRST Ada\nAge: 7\nAda is 7\n", { timeout: RUN_TIMEOUT });
     await expect(page.getByTestId("form-input-prompt")).toHaveCount(0);
     await expect(page.getByTestId("text-run-state")).toHaveText("Finished");
@@ -506,7 +506,7 @@ test.describe("playground", () => {
     await expect(page.getByTestId("text-input-prompt")).toHaveText("Name: ", { timeout: RUN_TIMEOUT });
     await expect(page.getByTestId("input-answer")).toHaveValue("");
     await page.getByTestId("input-answer").fill("Grace");
-    await page.getByTestId("button-answer").click();
+    await page.getByTestId("input-answer").press("Enter");
     await expect(page.getByTestId("text-output")).toHaveText("Name: Grace\nHello Grace\n", { timeout: RUN_TIMEOUT });
     const starts = (await runEvents(page)).filter((event) => event.kind === "started");
     expect(starts).toHaveLength(2);
@@ -559,6 +559,22 @@ test.describe("playground", () => {
     expect(after.codemirror).toBeGreaterThan(after.editor * 0.75);
     // Nothing behind the overlay may scroll.
     expect(after.bodyOverflow).toBe("hidden");
+  });
+
+  test("full view fills the window without the Fullscreen API", async ({ page }) => {
+    await page.goto("/playground");
+    await page.waitForFunction(() => Boolean(document.querySelector(".CodeMirror")));
+
+    await page.getByTestId("button-full-view").click();
+    await expect(page.getByTestId("button-full-view")).toContainText("Exit full view");
+    const after = await paneHeights(page);
+    expect(after.workspace).toBeGreaterThanOrEqual(after.viewport - 2);
+    expect(after.bodyOverflow).toBe("hidden");
+    expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("button-full-view")).toContainText("Full view");
+    await expect(page.getByTestId("button-full-view")).not.toContainText("Exit");
   });
 
   test("Escape leaves fullscreen and keeps the code", async ({ page }) => {

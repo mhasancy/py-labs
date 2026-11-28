@@ -16,8 +16,8 @@ export function courseHref(courseId: string): string {
 }
 
 /**
- * The placement exam that tests out of `courseId` and, when passed, unlocks the
- * course that requires it. Only released courses that another course requires resolve.
+ * The placement exam for `courseId`: an optional skill check before the course
+ * that builds on it. Only released courses that another course builds on resolve.
  */
 export function placementHref(courseId: string): string {
   return `/exam/placement/${courseId}`;

@@ -5,8 +5,7 @@ import type { ProgressSnapshot } from "@/lib/scoring";
 
 /**
  * Display summaries of the courses for the picker, the course page and Home.
- * Display only: whether a learner may take a course's assessments is decided
- * on primary by the server actions (see `courseUnlocked`), never from this.
+ * Every released course is open; a prerequisite is a recommendation only.
  */
 
 /** "open": released and listed. "coming-soon": announced, nothing is served yet. */
@@ -15,7 +14,7 @@ export type CourseAvailability = "open" | "coming-soon";
 export type CourseSummary = {
   course: Course;
   availability: CourseAvailability;
-  /** The course this one requires, if any. */
+  /** The course this one builds on, if any (a recommendation, not a gate). */
   prerequisite: Course | undefined;
   modules: Module[];
   lessons: number;

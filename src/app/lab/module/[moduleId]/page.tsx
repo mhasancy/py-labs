@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpen, FlaskConical, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, FlaskConical } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { ExerciseCollection, ModuleLabs, type ExerciseCollectionItem } from "@/components/module-labs";
 import { FurtherReading } from "@/components/practice";
@@ -9,12 +9,11 @@ import { ButtonLink, Progress } from "@/components/ui";
 import { Eyebrow } from "@/components/run-it";
 import { exerciseIdsForModule, getModule, loadLesson, MODULES, practiceLabProgressId } from "@/content";
 import { currentUser } from "@/lib/session";
-import { lessonHref } from "@/lib/lesson-url";
 import { LAB_PATH, labModuleHref } from "@/lib/course-url";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientExercise, clientLab } from "@/lib/exercise-projection";
-import { modulePracticeLock } from "@/lib/practice-lock";
+import { SignInPrompt } from "@/components/sign-in-prompt";
 
 export function generateStaticParams() {
   return MODULES.map((courseModule) => ({ moduleId: courseModule.id }));
@@ -43,9 +42,6 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
   const taskIds = exerciseIdsForModule(courseModule);
   const passed = taskIds.filter((id) => progress.exercises[id]?.passed).length;
   const here = labModuleHref(courseModule.id);
-
-  const { incompleteLessons, incompleteQuizzes, locked } = modulePracticeLock(courseModule, progress);
-  const isLabLocked = Boolean(user) && locked;
 
   // Only lessons that have an exercise load their body.
   const lessonItems: ExerciseCollectionItem[] = (
@@ -97,47 +93,12 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
       </section>
 
       {!user ? (
-        <section className="space-y-4 rounded-2xl border border-warning-border bg-warning-subtle p-6 text-center sm:p-10" data-testid="lab-locked">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-warning-border bg-background text-warning-text">
-            <Lock className="h-7 w-7" aria-hidden="true" />
-          </div>
-          <div className="mx-auto max-w-lg space-y-1.5">
-            <h2 className="text-xl font-semibold text-foreground">Sign in to use this Lab</h2>
-            <p className="text-sm leading-relaxed text-foreground">
-              Sign in to write and check the <strong className="text-foreground">{courseModule.title}</strong> drills and capstone tasks. The Lab saves your passes as practice; it does not award XP.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-            <ButtonLink href={`/signin?next=${encodeURIComponent(here)}`} variant="primary" className="press rounded-full">
-              Sign in
-            </ButtonLink>
-            <ButtonLink href={`/signup?next=${encodeURIComponent(here)}`} variant="outline" className="press rounded-full">
-              Create a free ID
-            </ButtonLink>
-          </div>
-        </section>
-      ) : isLabLocked ? (
-        <section className="space-y-4 rounded-2xl border border-warning-border bg-warning-subtle p-6 text-center sm:p-10" data-testid="lab-locked">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-warning-border bg-background text-warning-text">
-            <Lock className="h-7 w-7" aria-hidden="true" />
-          </div>
-          <div className="mx-auto max-w-lg space-y-1.5">
-            <h2 className="text-xl font-semibold text-foreground">This Lab is locked</h2>
-            <p className="text-sm leading-relaxed text-foreground">
-              The <strong className="text-foreground">{courseModule.title}</strong> Lab opens once every lesson in the module is complete and every lesson quiz has a marked attempt ({courseModule.lessons.length - incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - incompleteQuizzes.length}/{courseModule.lessons.length} quizzes taken).
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-            {incompleteLessons.length > 0 ? (
-              <ButtonLink href={lessonHref(incompleteLessons[0].id)} className="press rounded-full">Next lesson: {incompleteLessons[0].title}</ButtonLink>
-            ) : incompleteQuizzes.length > 0 ? (
-              <ButtonLink href={`/quiz/${incompleteQuizzes[0].id}`} className="press rounded-full">Next quiz: {incompleteQuizzes[0].title}</ButtonLink>
-            ) : null}
-            <ButtonLink href={`/module/${courseModule.id}`} variant="outline" className="press rounded-full">
-              Open the module
-            </ButtonLink>
-          </div>
-        </section>
+        <SignInPrompt
+          title="Sign in to use this Lab"
+          body={<>Sign in to write and check the <strong className="text-foreground">{courseModule.title}</strong> drills and capstone tasks. The Lab saves your passes as practice; it does not award XP.</>}
+          next={here}
+          testId="lab-signin"
+        />
       ) : (
         <>
           <ExerciseCollection

@@ -37,6 +37,408 @@
     ],
     "why_this_matters": "Counting words sounds simple, yet it is the first step of a surprising number of real tools: search engines, spam filters, readability checkers, plagiarism detectors and the word cloud on a conference poster. This project ties together files, string methods, regular expressions, dictionaries, comprehensions and sorting with keys, in a program small enough to finish in one sitting and useful enough to run on your own writing.",
     "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "plan",
+        "nav": "Plan",
+        "title": "The analyser in four parts",
+        "intro": "Text goes in, a report comes out. Each step is one small function you can test on its own.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Clean",
+            "body": "`text.lower()` and a pattern such as `[a-z']+` turn text into a tidy list of words."
+          },
+          {
+            "icon": "star",
+            "title": "Count",
+            "body": "A dictionary, or a `Counter`, keeps how many times each word appears."
+          },
+          {
+            "icon": "repeat",
+            "title": "Rank",
+            "body": "Sort the counts so the most common words come first, with ties in A to Z order."
+          },
+          {
+            "icon": "brain",
+            "title": "Report",
+            "body": "Total words, unique words, the average length and the longest word."
+          }
+        ],
+        "more": {
+          "title": "Word counts everywhere",
+          "intro": "Counting words is the first step of many real text tools.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Search engines",
+              "body": "Words that appear often on a page hint at what the page is about."
+            },
+            {
+              "icon": "palette",
+              "title": "Word clouds",
+              "body": "The most common words are drawn the biggest."
+            },
+            {
+              "icon": "terminal",
+              "title": "Essay tools",
+              "body": "Word counters and reading-time estimates count words just like this."
+            },
+            {
+              "icon": "music",
+              "title": "Lyrics stats",
+              "body": "Find the word a songwriter uses most."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-count",
+        "nav": "Inside a line",
+        "title": "Counting one word",
+        "intro": "This line is the heart of the counter. Tap each part to see its job.",
+        "code": "counts[word] = counts.get(word, 0) + 1",
+        "parts": [
+          {
+            "text": "counts",
+            "kind": "name",
+            "label": "dictionary",
+            "note": "Maps each word to how many times it has been seen so far."
+          },
+          {
+            "text": "[",
+            "kind": "punctuation"
+          },
+          {
+            "text": "word",
+            "kind": "name",
+            "label": "key",
+            "note": "The current word, already lower-case and cleaned."
+          },
+          {
+            "text": "]",
+            "kind": "punctuation"
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "counts",
+            "kind": "name"
+          },
+          {
+            "text": ".",
+            "kind": "punctuation"
+          },
+          {
+            "text": "get",
+            "kind": "builtin",
+            "label": "get",
+            "note": "Reads the count so far without any risk of a KeyError."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "word",
+            "kind": "name"
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "0",
+            "kind": "number",
+            "label": "default",
+            "note": "A word seen for the first time starts from 0."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          },
+          {
+            "text": " + ",
+            "kind": "operator"
+          },
+          {
+            "text": "1",
+            "kind": "number",
+            "label": "plus one",
+            "note": "This sighting adds one to the count."
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "build",
+        "nav": "Build it",
+        "title": "Build the analyser in five steps",
+        "intro": "Build the project one step at a time. Each example runs on its own: change it, then press Run.",
+        "presets": [
+          {
+            "label": "1. Clean",
+            "icon": "book",
+            "about": "Lower-case first, then let a pattern pick out the words.",
+            "code": "import re\ntext = \"The cat sat. The CAT ran! It's the cat's mat.\"\nwords = re.findall(r\"[a-z']+\", text.lower())\nprint(words)\nprint(len(words), \"words\")",
+            "task": "Remove `.lower()` and run. What happens to \"The\" and \"CAT\"?"
+          },
+          {
+            "label": "2. Count",
+            "icon": "star",
+            "about": "A dictionary keeps a running count for each word.",
+            "code": "words = [\"the\", \"cat\", \"sat\", \"the\", \"cat\", \"the\"]\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)",
+            "task": "Count the letters of `\"banana\"` the same way."
+          },
+          {
+            "label": "3. Rank",
+            "icon": "repeat",
+            "about": "Sort the pairs by count, highest first. The word itself breaks ties.",
+            "code": "counts = {\"the\": 3, \"cat\": 2, \"sat\": 1, \"mat\": 2}\nranked = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))\nfor word, n in ranked[:3]:\n    print(word, n)",
+            "task": "Show only the top 2, then every word."
+          },
+          {
+            "label": "4. Statistics",
+            "icon": "brain",
+            "about": "A few built-in functions give the rest of the report.",
+            "code": "words = [\"a\", \"quick\", \"brown\", \"fox\", \"jumps\", \"over\", \"a\", \"dog\"]\nprint(\"Total:\", len(words))\nprint(\"Unique:\", len(set(words)))\nprint(\"Average length:\", round(sum([len(w) for w in words]) / len(words), 2))\nprint(\"Longest:\", max(words, key=len))",
+            "task": "Also print the shortest word with `min()`."
+          },
+          {
+            "label": "5. From a file",
+            "icon": "zap",
+            "about": "Read the text from a file, and say so calmly if the file is missing.",
+            "code": "from collections import Counter\n\nwith open(\"story.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"one fish two fish red fish blue fish\")\n\ndef load(name):\n    try:\n        with open(name, encoding=\"utf-8\") as f:\n            return f.read()\n    except FileNotFoundError:\n        print(\"No file called\", name)\n        return \"\"\n\ntext = load(\"story.txt\")\nprint(Counter(text.split()).most_common(2))",
+            "task": "Load `\"missing.txt\"` instead. Does the program crash?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should print the most common word. Run it and read Python's message.",
+            "code": "counts = {\"sun\": 2, \"moon\": 5}\ntop = max(counts.items(), key=lambda pair: pair[2])\nprint(top)",
+            "task": "Press Run, read the last line of the red message, then use the right index.",
+            "tip": "Each pair is `(word, count)`, so the count is at index 1, not 2."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch words get counted",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "text = \"Go go GO stop\"\nwords = text.lower().split()\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nbest = max(counts, key=counts.get)\nprint(best, counts[best])",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Some text with the same word in three spellings.",
+            "vars": {
+              "text": "'Go go GO stop'"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Lower-case first, so Go, go and GO become one word.",
+            "vars": {
+              "words": "['go', 'go', 'go', 'stop']"
+            }
+          },
+          {
+            "line": 3,
+            "note": "An empty dictionary for the counts.",
+            "vars": {
+              "words": "['go', 'go', 'go', 'stop']",
+              "counts": "{}"
+            }
+          },
+          {
+            "line": 4,
+            "note": "First word.",
+            "vars": {
+              "counts": "{}",
+              "w": "'go'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "New word: `get` gives 0, plus 1.",
+            "vars": {
+              "counts": "{'go': 1}",
+              "w": "'go'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Same word again.",
+            "vars": {
+              "counts": "{'go': 1}",
+              "w": "'go'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "1 + 1.",
+            "vars": {
+              "counts": "{'go': 2}",
+              "w": "'go'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "And again.",
+            "vars": {
+              "counts": "{'go': 2}",
+              "w": "'go'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Three sightings.",
+            "vars": {
+              "counts": "{'go': 3}",
+              "w": "'go'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Last word.",
+            "vars": {
+              "counts": "{'go': 3}",
+              "w": "'stop'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "A new word starts at 1.",
+            "vars": {
+              "counts": "{'go': 3, 'stop': 1}",
+              "w": "'stop'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "`key=counts.get` makes `max` compare the counts and hand back the word.",
+            "vars": {
+              "counts": "{'go': 3, 'stop': 1}",
+              "best": "'go'"
+            }
+          },
+          {
+            "line": 7,
+            "note": "The winner and its count. Then the program ends.",
+            "output": "go 3",
+            "vars": {
+              "counts": "{'go': 3, 'stop': 1}",
+              "best": "'go'"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Counting words with split():",
+            "code": "line = \"rain  rain go away\"\nprint(len(line.split()))",
+            "options": [
+              "4",
+              "5",
+              "3"
+            ],
+            "answer": 0,
+            "explain": "`split()` with no argument treats any run of spaces as one gap, so the double space makes no empty word."
+          },
+          {
+            "q": "What does split() keep?",
+            "code": "print(\"Hi, hi!\".lower().split())",
+            "options": [
+              "['hi', 'hi']",
+              "['hi,', 'hi!']",
+              "['Hi,', 'hi!']"
+            ],
+            "answer": 1,
+            "explain": "`split()` only cuts at spaces, so the comma and the ! stay on the words. That is why the analyser cleans with a pattern."
+          },
+          {
+            "q": "Counter's favourite:",
+            "code": "from collections import Counter\nprint(Counter(\"abracadabra\").most_common(1))",
+            "options": [
+              "[('a', 5)]",
+              "('a', 5)",
+              "a"
+            ],
+            "answer": 0,
+            "explain": "`most_common(1)` returns a list holding the top (item, count) pair."
+          },
+          {
+            "q": "Longest, with a tie:",
+            "code": "print(max([\"pear\", \"plum\", \"fig\"], key=len))",
+            "options": [
+              "pear",
+              "plum",
+              "fig"
+            ],
+            "answer": 0,
+            "explain": "pear and plum are both 4 letters. `max()` keeps the first one it found."
+          },
+          {
+            "q": "Most common first:",
+            "code": "counts = {\"x\": 1, \"y\": 3}\nprint(sorted(counts, key=counts.get, reverse=True))",
+            "options": [
+              "['y', 'x']",
+              "['x', 'y']",
+              "[3, 1]"
+            ],
+            "answer": 0,
+            "explain": "Sorting a dictionary sorts its keys. `key=counts.get` orders them by their counts."
+          },
+          {
+            "q": "Average word length:",
+            "code": "words = [\"ab\", \"abcd\"]\nprint(sum([len(w) for w in words]) / len(words))",
+            "options": [
+              "3",
+              "3.0",
+              "6"
+            ],
+            "answer": 1,
+            "explain": "2 + 4 is 6, divided by 2 words. `/` always gives a float."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common analyser misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "`split()` gives clean words.",
+            "truth": "It only cuts at spaces. \"end.\" and \"end\" stay different words until you clean the text."
+          },
+          {
+            "myth": "A program like this is written in one go.",
+            "truth": "Write `clean()`, test it with a print, then `count()`, and so on. Small working steps are faster in the end."
+          },
+          {
+            "myth": "The most common words are the most interesting.",
+            "truth": "They are usually the, a and and. Real tools skip these \"stop words\" to find what a text is about."
+          },
+          {
+            "myth": "A missing file has to crash the program.",
+            "truth": "Catching `FileNotFoundError` lets you print a friendly message and carry on with an empty text."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Building the analyser\n\n### The brief\n\nThe program reads a text file and prints a report: the number of words, how many different words there are, the average word length, the longest word, the number of sentences, and the five most common words with their counts. Words should be counted the same way regardless of capital letters and punctuation, so `The`, `the` and `the,` are one word. If the file does not exist, the program says so instead of crashing.\n\n### Plan the steps\n\nBefore writing code, list the steps as plain sentences. Each one will become a function:\n\n1. Read the text from a file.\n2. Split the text into clean, lower-case words.\n3. Count how often each word appears.\n4. Pick the most common words.\n5. Work out the other statistics.\n6. Print the report.\n\nSmall functions with clear names can each be tested on their own with a short string, long before the whole program exists. The final program then reads almost like the list above.\n\n### Cleaning and splitting\n\n`text.split()` breaks text on whitespace, but leaves punctuation attached: `\"end.\"` and `\"end\"` would count as different words. A regular expression can pick out just the words instead:\n\n```python\nimport re\n\ndef words_in(text):\n    return re.findall(r\"[a-z']+\", text.lower())\n\nprint(words_in(\"It's the END. The end, really!\"))\n# [\"it's\", 'the', 'end', 'the', 'end', 'really']\n```\n\nLower-casing first means the pattern only needs lower-case letters. Including the apostrophe keeps words like `it's` and `don't` in one piece. This is a design decision: a different program might choose to split them, or to keep digits. Write such decisions down in a comment so readers know they were deliberate.\n\n### Counting\n\nThe counting pattern from the dictionaries lesson works perfectly:\n\n```python\ndef count_words(words):\n    counts = {}\n    for word in words:\n        counts[word] = counts.get(word, 0) + 1\n    return counts\n```\n\n`collections.Counter(words)` does the same job in one call and adds a `most_common` method. Either is fine; writing the loop once yourself shows exactly what Counter does for you.\n\n### Ranking with a key\n\nTo find the most common words, sort the `(word, count)` pairs by count, highest first. Ties are common in short texts, so break them alphabetically to make the result stable:\n\n```python\ndef top_words(counts, n=5):\n    ranked = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))\n    return ranked[:n]\n```\n\nThe key returns a tuple. Tuples compare item by item, so the negative count sorts the highest counts first, and the word decides between equal counts. Negating is a neat trick that works for numbers; for text you would use a second sort instead.\n\n### The other statistics\n\nEach statistic is one short expression over the list of words:\n\n```python\ntotal = len(words)\nunique = len(set(words))\naverage = sum(len(w) for w in words) / total\nlongest = max(words, key=len)\n```\n\nSentences are harder to define. A simple rule, good enough for ordinary prose, counts runs of `.`, `!` or `?` with `len(re.findall(r\"[.!?]+\", text))`. Abbreviations such as \"Dr.\" will fool it, which is worth mentioning in the report's notes.\n\nWatch out for the empty case: a file with no words would make `average` divide by zero and `max` fail on an empty list. Check `if not words:` first and report an empty document.\n\n### Reading the file\n\nReading is the only step that touches the outside world, so it goes in its own function, which raises or returns cleanly:\n\n```python\nfrom pathlib import Path\n\ndef load(path):\n    try:\n        return Path(path).read_text(encoding=\"utf-8\")\n    except FileNotFoundError:\n        return None\n```\n\nKeeping file access separate means every other function can be tested with plain strings, with no files at all.\n\n### Putting it together\n\nThe `report` function calls the others and builds the output. Returning the report as one string, rather than printing inside each helper, makes it easy to print, save to a file or check in a test. At the bottom, a `__main__` guard runs the program on a sample file, so the module can also be imported by another program that wants to reuse `words_in` or `top_words`.\n\n### Ideas to extend it\n\nOnce the report works, try ignoring very common words such as \"the\" and \"and\" (often called stop words) with a set, comparing two texts to see which words they share, or writing the counts to a CSV file so they can be charted in a spreadsheet.",
     "syntax_reference": "re.findall(r\"[a-z']+\", text.lower())     # clean words\ncounts[w] = counts.get(w, 0) + 1          # count\nsorted(counts.items(), key=lambda p: (-p[1], p[0]))[:5]   # top 5, ties by word\nlen(set(words))                           # unique words\nmax(words, key=len)                       # longest\nPath(p).read_text(encoding=\"utf-8\")       # read the file\n",
     "worked_examples": [

@@ -32,6 +32,338 @@
     ],
     "why_this_matters": "Every value in Python has a type, and the type decides what you can do with it. You can add two numbers, but adding a number to text is an error. Data from a keyboard, a file or a web form always arrives as text, so converting it to the right type is one of the first things almost every real program does.",
     "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "kinds",
+        "nav": "Kinds",
+        "title": "Four kinds of values",
+        "intro": "Every value in Python has a kind, called its type. The type decides what you can do with it.",
+        "cards": [
+          {
+            "icon": "cpu",
+            "title": "int",
+            "body": "Whole numbers like `7`, `0` and `-3`. Good for counting things."
+          },
+          {
+            "icon": "zap",
+            "title": "float",
+            "body": "Numbers with a decimal point like `2.5` or `9.0`. Good for prices and measurements."
+          },
+          {
+            "icon": "book",
+            "title": "str",
+            "body": "Text inside quotes, like `\"hello\"` or even `\"42\"`. The quotes make it text."
+          },
+          {
+            "icon": "lightbulb",
+            "title": "bool",
+            "body": "Just two values, `True` and `False`. Good for yes-or-no answers."
+          }
+        ],
+        "more": {
+          "title": "Types hide in every app",
+          "intro": "Apps change values from one type to another all the time.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Sign-up forms",
+              "body": "The age you type arrives as text. The app turns it into an `int` before it checks you are old enough."
+            },
+            {
+              "icon": "heart",
+              "title": "Shop prices",
+              "body": "A price like 4.99 is a `float`. The app turns it back into text to show it with a currency sign."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Game settings",
+              "body": "Sound on or off is a `bool`: `True` or `False`, nothing in between."
+            },
+            {
+              "icon": "music",
+              "title": "Song titles",
+              "body": "A title is a `str`, even one like 1999 that looks like a number."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-convert",
+        "nav": "Inside a line",
+        "title": "Text in, number out",
+        "intro": "This line turns text into a number, then does maths with it. Tap each part to see its job.",
+        "code": "print(int(\"12\") + 3)",
+        "output": "15",
+        "parts": [
+          {
+            "text": "print",
+            "kind": "builtin",
+            "label": "show",
+            "note": "Shows the final answer on the screen. It runs last, after everything inside its brackets."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "int",
+            "kind": "builtin",
+            "label": "convert",
+            "note": "`int()` makes a whole number out of the value you give it."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"12\"",
+            "kind": "string",
+            "label": "text",
+            "note": "This is text, because of the quotes. On its own, `\"12\" + 3` would be an error."
+          },
+          {
+            "text": ") ",
+            "kind": "punctuation",
+            "label": "done",
+            "note": "Closes `int()`. Here the text has become the number 12."
+          },
+          {
+            "text": "+ ",
+            "kind": "operator",
+            "label": "add",
+            "note": "Now both sides are numbers, so `+` adds them: 12 + 3."
+          },
+          {
+            "text": "3",
+            "kind": "number",
+            "label": "number",
+            "note": "A plain whole number, an `int`."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Check and change types",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "What type?",
+            "icon": "brain",
+            "about": "`type()` tells you the kind of any value.",
+            "code": "print(type(7))\nprint(type(7.5))\nprint(type(\"7\"))\nprint(type(True))",
+            "task": "Add a line that checks the type of `-2` and one for `\"\"` (empty quotes)."
+          },
+          {
+            "label": "Text to number",
+            "icon": "zap",
+            "about": "Text that looks like a number still needs `int()` or `float()` before you can do maths.",
+            "code": "age_text = \"11\"\nage = int(age_text)\nprint(\"Next year:\", age + 1)\nheight = float(\"1.45\")\nprint(\"Taller by 5 cm:\", height + 0.05)",
+            "task": "Change `age_text` to your own age and check the next-year line."
+          },
+          {
+            "label": "Number to text",
+            "icon": "book",
+            "about": "`str()` turns a number into text, so `+` can join it to other text.",
+            "code": "score = 50\nmessage = \"Score: \" + str(score)\nprint(message)\nprint(str(3) + str(4))",
+            "task": "Make a message like `Level 2 of 5` by joining text with `str()`."
+          },
+          {
+            "label": "Divide",
+            "icon": "cpu",
+            "about": "`/` always gives a `float`. `//` gives a whole number and drops what is left over.",
+            "code": "print(7 / 2)\nprint(8 / 2)\nprint(7 // 2)\nprint(0.1 + 0.2)",
+            "task": "Use `round()` to show `0.1 + 0.2` with only 2 decimal places."
+          },
+          {
+            "label": "True or False",
+            "icon": "lightbulb",
+            "about": "`bool()` says `False` for empty or zero values and `True` for almost everything else.",
+            "code": "print(bool(0))\nprint(bool(5))\nprint(bool(\"\"))\nprint(bool(\"hi\"))",
+            "task": "Predict `bool(0.0)` and `bool(\" \")` (one space), then add them and check."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "These two prices arrived as text. Run it and read Python's message.",
+            "code": "price = \"5\"\nquantity = \"2\"\nprint(price * quantity)",
+            "task": "Press Run, read the last line of the red message, then convert both values so it prints 10.",
+            "tip": "Python can repeat text a whole number of times, but it cannot multiply text by text. Wrap each one in `int()`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a price change type",
+        "intro": "Press Step to run one line at a time. Watch the quotes appear and disappear in the names box.",
+        "code": "price_text = \"4\"\nprice = int(price_text)\ntotal = price * 5\nlabel = \"Cost: \" + str(total)\nprint(label)\nprint(type(total))",
+        "steps": [
+          {
+            "line": 1,
+            "note": "`price_text` holds text. The quotes in the names box show it is a `str`.",
+            "vars": {
+              "price_text": "'4'"
+            }
+          },
+          {
+            "line": 2,
+            "note": "`int()` makes the whole number 4 from the text. No quotes now.",
+            "vars": {
+              "price_text": "'4'",
+              "price": "4"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Real maths: 4 times 5 is 20, an `int`.",
+            "vars": {
+              "price_text": "'4'",
+              "price": "4",
+              "total": "20"
+            }
+          },
+          {
+            "line": 4,
+            "note": "`str(total)` turns 20 into the text `\"20\"`, so `+` can join it to `\"Cost: \"`.",
+            "vars": {
+              "price_text": "'4'",
+              "price": "4",
+              "total": "20",
+              "label": "'Cost: 20'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Shows the joined text.",
+            "output": "Cost: 20",
+            "vars": {
+              "price_text": "'4'",
+              "price": "4",
+              "total": "20",
+              "label": "'Cost: 20'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "`type()` confirms `total` is still a number. Converting it made a new value and left `total` alone.",
+            "output": "<class 'int'>",
+            "vars": {
+              "price_text": "'4'",
+              "price": "4",
+              "total": "20",
+              "label": "'Cost: 20'"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Text times a number?",
+            "code": "print(\"3\" * 3)",
+            "options": [
+              "9",
+              "333",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "`\"3\"` is text, and `*` repeats text. A number 3 times 3 would give 9."
+          },
+          {
+            "q": "What does this print?",
+            "code": "print(float(\"2\"))",
+            "options": [
+              "2",
+              "2.0",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "`float()` always gives a number with a decimal point, even from a whole number."
+          },
+          {
+            "q": "Which type comes out?",
+            "code": "print(type(10 / 5))",
+            "options": [
+              "<class 'int'>",
+              "<class 'float'>"
+            ],
+            "answer": 1,
+            "explain": "`/` always makes a `float`, so the answer is 2.0, not 2."
+          },
+          {
+            "q": "What does this print?",
+            "code": "print(bool(\" \"))",
+            "options": [
+              "True",
+              "False"
+            ],
+            "answer": 0,
+            "explain": "A space is still a character, so the text is not empty, and `bool()` says `True`."
+          },
+          {
+            "q": "What does this print?",
+            "code": "print(str(7) + str(3))",
+            "options": [
+              "10",
+              "73",
+              "7 3"
+            ],
+            "answer": 1,
+            "explain": "Both are text now, and `+` joins text end to end."
+          },
+          {
+            "q": "Can you add True and True?",
+            "code": "print(True + True)",
+            "options": [
+              "2",
+              "TrueTrue",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "In maths, `True` counts as 1 and `False` as 0, so the sum is 2."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common type misconceptions",
+        "intro": "Each card is something beginners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Quotes around a number do not matter.",
+            "truth": "`\"5\"` is text and `5` is a number. They look alike but behave differently with `+` and `*`."
+          },
+          {
+            "myth": "`int()` rounds to the nearest whole number.",
+            "truth": "It just chops off the decimals. Use `round()` when you want the nearest whole number."
+          },
+          {
+            "myth": "Python works out what I meant when I mix text and numbers.",
+            "truth": "It refuses to guess and shows a `TypeError`. You convert one side so both match."
+          },
+          {
+            "myth": "Decimals in a computer are always exact.",
+            "truth": "A `float` is stored as a close approximation, so `0.1 + 0.2` shows 0.30000000000000004. Round when you show it."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Kinds of values and how to change them\n\nA value's **type** tells Python what kind of thing it is and which operations make sense. Four types cover most beginner programs.\n\n- `int`: whole numbers such as `7`, `0` and `-12`. Python integers can be as large as you like.\n- `float`: numbers with a decimal point, such as `3.5`, `0.25` and `2.0`.\n- `str`: text, written in quotes, such as `\"hello\"` or `\"42\"`.\n- `bool`: one of two values, `True` or `False`, used for yes or no questions.\n\nNotice that `42` and `\"42\"` are different values. The first is a number you can do maths with. The second is two characters of text that happen to be digits.\n\n### Asking for a type\n\nThe built-in function `type()` tells you the type of any value. It is a good way to check what a variable holds when a program surprises you.\n\n```python\nprint(type(42))\nprint(type(3.5))\nprint(type(\"42\"))\nprint(type(True))\n```\n\nThis prints `<class 'int'>`, `<class 'float'>`, `<class 'str'>` and `<class 'bool'>`. The word class is Python's name for a type.\n\n### Types decide what operations do\n\nThe same symbol can mean different things for different types. `+` adds numbers but joins strings. `*` multiplies numbers but repeats a string.\n\n```python\nprint(2 + 3)\nprint(\"2\" + \"3\")\nprint(\"ab\" * 3)\n```\n\nThe output is `5`, then `23`, then `ababab`. When an operation does not make sense for the types involved, Python refuses instead of guessing. `\"2\" + 3` is a `TypeError`, because Python does not know whether you meant the number 5 or the text `23`.\n\nMixing `int` and `float` is fine: the result is a float. `4 + 0.5` is `4.5`. Division with `/` always gives a float, even when the answer is whole: `10 / 2` is `5.0`.\n\n### Converting with int(), float(), str() and bool()\n\nEach type has a function with the same name that makes a new value of that type from another value. This is called **conversion**, or casting.\n\n```python\nage_text = \"12\"\nage = int(age_text)\nprint(age + 1)\nprice = float(\"4.75\")\nprint(price * 2)\nlabel = \"Total: \" + str(30)\nprint(label)\n```\n\nThis prints `13`, `9.5` and `Total: 30`. The original values are not changed; conversion always makes a new value, which is why the result is stored in a new variable.\n\nConversion only works when the value makes sense as the new type. `int(\"12\")` works, but `int(\"twelve\")` and `int(\"2.5\")` raise `ValueError`, because neither text is written as a whole number. To turn `\"2.5\"` into a whole number, convert to a float first: `int(float(\"2.5\"))`.\n\n`int()` applied to a float does not round; it cuts off the decimal part. `int(3.9)` is `3`. When you want the nearest whole number, use `round(3.9)`, which gives `4`. `round()` also takes a number of decimal places: `round(2.6789, 2)` is `2.68`.\n\n### True, False and bool()\n\n`bool()` converts a value to `True` or `False`. The rule is short: zero and empty values become `False`; everything else becomes `True`. So `bool(0)` and `bool(\"\")` are `False`, while `bool(7)` and `bool(\"hi\")` are `True`. One surprise follows: `bool(\"False\")` is `True`, because it is a non-empty piece of text. Python looks at whether the string is empty, not at what the words say. You will use this rule a lot with `if` statements.\n\n### Why 0.1 + 0.2 is not quite 0.3\n\nComputers store floats in binary, and many simple decimals, such as 0.1, cannot be stored exactly in binary, just as one third cannot be written exactly in decimal. So `print(0.1 + 0.2)` shows `0.30000000000000004`. The error is tiny and harmless for most work, but it means you should round floats before showing them to people, and you should not expect two float calculations to be exactly equal. For money, many programs count in whole cents with `int` to avoid the issue completely.\n\n### Where text comes from\n\nIn the next lessons you will read what a user types with `input()`. Whatever they type, `input()` returns a `str`. Converting that text with `int()` or `float()` before doing maths is the habit that prevents the most common beginner bug: getting `23` when you expected `5`.",
     "syntax_reference": "type(value)           # <class 'int'>, <class 'str'> ...\nint(\"12\")   int(3.9)  # 12, 3 (cuts off the decimals)\nfloat(\"4.5\")          # 4.5\nstr(30)               # \"30\"\nbool(0)   bool(\"\")    # False, False; most other values are True\nround(2.678, 2)       # 2.68\n",
     "worked_examples": [

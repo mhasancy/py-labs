@@ -35,6 +35,340 @@
     ],
     "why_this_matters": "Generator expressions are perfect for one transform or one filter. Real data rarely stays that simple: you need to skip a header, remember the previous value, group lines into records or walk a tree of folders. A generator function gives you a whole function body for that logic while keeping every benefit of laziness. It is how Python's own tools read files, walk directories and stream results, and it is often the cleanest way to turn a messy loop into a reusable piece.",
     "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Functions that pause",
+        "intro": "Put `yield` in a function and it hands out values one at a time, pausing between them.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "yield",
+            "body": "`yield value` hands out one value and pauses the function right there."
+          },
+          {
+            "icon": "star",
+            "title": "Pause and resume",
+            "body": "Each `next()` carries on from the last `yield` until it reaches the next one."
+          },
+          {
+            "icon": "repeat",
+            "title": "State stays",
+            "body": "Local names keep their values between items, so a running total just works."
+          },
+          {
+            "icon": "brain",
+            "title": "yield from",
+            "body": "`yield from other` hands out every item of another iterable in turn."
+          }
+        ],
+        "more": {
+          "title": "Generators everywhere",
+          "intro": "Anything that produces a stream of values can be a generator.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Paging",
+              "body": "Fetch search results page by page and hand out each one as it arrives."
+            },
+            {
+              "icon": "palette",
+              "title": "Chart colours",
+              "body": "An endless generator gives the next colour for each new chart line."
+            },
+            {
+              "icon": "terminal",
+              "title": "Folder walks",
+              "body": "Yield every file in a folder tree, however deep it goes."
+            },
+            {
+              "icon": "zap",
+              "title": "Sensors",
+              "body": "Yield a reading each time one comes in, for as long as the device runs."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-call",
+        "nav": "Inside a line",
+        "title": "Calling a generator function",
+        "intro": "This line looks like an ordinary call, but nothing in the function runs yet. Tap each part to see its job.",
+        "code": "gen = running_total([5, 10, 3])",
+        "parts": [
+          {
+            "text": "gen",
+            "kind": "name",
+            "label": "generator object",
+            "note": "What the call gives back: an iterator, ready to run the body a bit at a time."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "running_total",
+            "kind": "name",
+            "label": "generator function",
+            "note": "Its body contains `yield`, so calling it builds a generator instead of running the body."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "[5, 10, 3]",
+            "kind": "number",
+            "label": "argument",
+            "note": "Stored with the generator. It is read only when items are asked for."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Write functions that yield",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Pause and resume",
+            "icon": "book",
+            "about": "Each `next()` runs the body only as far as the next `yield`.",
+            "code": "def kettle():\n    print(\"  filling\")\n    yield \"full\"\n    print(\"  heating\")\n    yield \"hot\"\n\nk = kettle()\nprint(\"kettle ready\")\nprint(next(k))\nprint(next(k))",
+            "task": "Add a third step that yields \"poured\", then ask for it."
+          },
+          {
+            "label": "Running total",
+            "icon": "star",
+            "about": "`total` stays alive between items, so each balance builds on the last.",
+            "code": "def running_total(amounts):\n    total = 0\n    for a in amounts:\n        total += a\n        yield total\n\nfor t in running_total([20, 5, 15]):\n    print(\"balance\", t)",
+            "task": "Start `total` at 100 instead, like an opening balance."
+          },
+          {
+            "label": "Endless, but safe",
+            "icon": "repeat",
+            "about": "`while True` is fine here: the loop only moves when an item is asked for.",
+            "code": "def ticket_numbers(start):\n    n = start\n    while True:\n        yield f\"T{n}\"\n        n += 1\n\ntickets = ticket_numbers(100)\nfor _ in range(3):\n    print(next(tickets))",
+            "task": "Hand out two more tickets. They carry on from T103."
+          },
+          {
+            "label": "yield from",
+            "icon": "brain",
+            "about": "`yield from` hands out every item of each box in turn.",
+            "code": "def all_items(*boxes):\n    for box in boxes:\n        yield from box\n\nprint(list(all_items([\"pen\", \"ink\"], [\"cup\"], [\"map\", \"key\"])))",
+            "task": "Rewrite the inner line as a for loop with a plain `yield`. Same result?"
+          },
+          {
+            "label": "A pipeline",
+            "icon": "zap",
+            "about": "Two small generators, one feeding the other. Each item flows through both.",
+            "code": "def cleaned(lines):\n    for line in lines:\n        yield line.strip()\n\ndef numbers(items):\n    for item in items:\n        if item.isdigit():\n            yield int(item)\n\nraw = [\" 4\", \"x\", \"10 \", \"\", \"7\"]\nprint(sum(numbers(cleaned(raw))))",
+            "task": "Add a third step that doubles each number before the sum."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This asks for one colour too many. Run it and read Python's message.",
+            "code": "def two_colours():\n    yield \"red\"\n    yield \"blue\"\n\nc = two_colours()\nprint(next(c))\nprint(next(c))\nprint(next(c))",
+            "task": "Press Run, read the last line of the red message, then make the last line print \"none left\".",
+            "tip": "The generator has only two yields. Give `next()` a default: `next(c, \"none left\")`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a countdown pause and resume",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\ngen = countdown(2)\nprint(next(gen))\nprint(next(gen))\nprint(next(gen, \"lift off\"))",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Python stores the function. Because of `yield`, it is a generator function."
+          },
+          {
+            "line": 6,
+            "note": "Calling it builds a generator. The body has not started.",
+            "vars": {
+              "gen": "<generator object>"
+            }
+          },
+          {
+            "line": 2,
+            "note": "The first `next()` starts the body. n is 2, so the loop runs.",
+            "vars": {
+              "gen": "<generator object>",
+              "n": "2"
+            }
+          },
+          {
+            "line": 3,
+            "note": "`yield` hands out 2 and pauses right here.",
+            "vars": {
+              "gen": "<generator object>",
+              "n": "2"
+            }
+          },
+          {
+            "line": 7,
+            "note": "`next()` returns the 2.",
+            "output": "2",
+            "vars": {
+              "gen": "<generator object>"
+            }
+          },
+          {
+            "line": 4,
+            "note": "The second `next()` resumes just after the yield. n becomes 1.",
+            "vars": {
+              "gen": "<generator object>",
+              "n": "1"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Back round the loop to `yield`: it hands out 1 and pauses.",
+            "vars": {
+              "gen": "<generator object>",
+              "n": "1"
+            }
+          },
+          {
+            "line": 8,
+            "note": "`next()` returns the 1.",
+            "output": "1",
+            "vars": {
+              "gen": "<generator object>"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Resumed again: n becomes 0, and 0 > 0 is False, so the loop and the body end.",
+            "vars": {
+              "gen": "<generator object>",
+              "n": "0"
+            }
+          },
+          {
+            "line": 9,
+            "note": "No more yields, so `next()` returns the default.",
+            "output": "lift off",
+            "vars": {
+              "gen": "<generator object>"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "What type does the call give?",
+            "code": "def g():\n    yield 1\nprint(type(g()).__name__)",
+            "options": [
+              "int",
+              "generator",
+              "function"
+            ],
+            "answer": 1,
+            "explain": "Calling a generator function builds a generator object. The 1 has not been handed out yet."
+          },
+          {
+            "q": "Two separate generators:",
+            "code": "def g():\n    yield \"a\"\n    yield \"b\"\nx, y = g(), g()\nprint(next(x), next(x), next(y))",
+            "options": [
+              "a b b",
+              "a b a",
+              "a a a"
+            ],
+            "answer": 1,
+            "explain": "Each call makes its own generator with its own place. `y` has not started, so it gives \"a\"."
+          },
+          {
+            "q": "return inside a generator:",
+            "code": "def first_two(items):\n    for i, item in enumerate(items):\n        if i == 2:\n            return\n        yield item\nprint(list(first_two(\"wxyz\")))",
+            "options": [
+              "['w', 'x', 'y']",
+              "None",
+              "['w', 'x']"
+            ],
+            "answer": 2,
+            "explain": "`return` ends the generator early, so only the first two letters were handed out."
+          },
+          {
+            "q": "What does sum() see?",
+            "code": "def odds():\n    yield 1\n    yield 3\n    yield 5\nprint(sum(odds()))",
+            "options": [
+              "9",
+              "135",
+              "[1, 3, 5]"
+            ],
+            "answer": 0,
+            "explain": "`sum()` asks for each value in turn: 1 + 3 + 5 is 9."
+          },
+          {
+            "q": "yield from a string:",
+            "code": "def letters():\n    yield from \"hi\"\n    yield \"!\"\nprint(list(letters()))",
+            "options": [
+              "['hi', '!']",
+              "['h', 'i', '!']",
+              "['hi!']"
+            ],
+            "answer": 1,
+            "explain": "`yield from` hands out each item of the string, one letter at a time."
+          },
+          {
+            "q": "State kept between items:",
+            "code": "def counter():\n    n = 0\n    while True:\n        n += 1\n        yield n\nc = counter()\nnext(c)\nnext(c)\nprint(next(c))",
+            "options": [
+              "1",
+              "0",
+              "3"
+            ],
+            "answer": 2,
+            "explain": "`n` stays alive while the generator is paused, so it reaches 3 on the third item."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common generator misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "yield and return do the same job.",
+            "truth": "`return` ends the function for good. `yield` hands out a value and pauses, ready to carry on."
+          },
+          {
+            "myth": "`while True` in a generator freezes the program.",
+            "truth": "The loop only moves when an item is asked for. Take as many as you need and stop."
+          },
+          {
+            "myth": "Generators are only for huge data.",
+            "truth": "They are also the shortest way to write any custom sequence: a countdown, ticket numbers, the lines of a report."
+          },
+          {
+            "myth": "A generator's names reset after each item.",
+            "truth": "They stay alive while it is paused. That is how a running total keeps growing."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## yield instead of return\n\nA function that contains `yield` anywhere in its body is a **generator function**. Calling it does not run the body. It returns a **generator object**, an iterator that runs the body a bit at a time:\n\n```python\ndef three_steps():\n    print(\"step one\")\n    yield 1\n    print(\"step two\")\n    yield 2\n    print(\"step three\")\n\ngen = three_steps()      # nothing printed yet\nprint(next(gen))         # step one, then 1\nprint(next(gen))         # step two, then 2\nnext(gen)                # step three, then StopIteration\n```\n\nEach `next()` runs the body from where it last stopped until it reaches the next `yield`. The value after `yield` is what `next()` returns, and the function **pauses** right there. When the body reaches its end (or a `return`), the generator raises `StopIteration`, so for loops and `list()` stop cleanly.\n\n### State is kept between items\n\nWhile a generator is paused, all its local variables stay alive. That is what makes it more powerful than a generator expression:\n\n```python\ndef running_total(numbers):\n    total = 0\n    for n in numbers:\n        total += n\n        yield total\n\nprint(list(running_total([5, 10, 3])))   # [5, 15, 18]\n```\n\n`total` survives from one item to the next. Writing the same thing as an iterator class would need `__init__`, `__iter__`, `__next__` and manual `StopIteration`; the generator needs five lines.\n\nCompare it with a function that builds a list:\n\n```python\ndef running_total_list(numbers):\n    result = []\n    total = 0\n    for n in numbers:\n        total += n\n        result.append(total)\n    return result\n```\n\nBoth give the same items, but the list version finishes all the work and holds every result before the caller sees the first. The generator hands out each result as soon as it is ready and holds none of them.\n\n### Endless generators\n\nBecause a generator only works when asked, it can describe a sequence that never ends:\n\n```python\ndef ids(prefix):\n    n = 1\n    while True:\n        yield f\"{prefix}-{n:03}\"\n        n += 1\n\nmake_id = ids(\"ORD\")\nprint(next(make_id))     # ORD-001\nprint(next(make_id))     # ORD-002\n```\n\n`while True` is safe here, since the loop only advances when someone calls `next()`. What is not safe is asking for everything: `list(ids(\"ORD\"))` never finishes. Consume endless generators with `next()`, with a for loop that has a `break`, or with `itertools.islice(gen, 10)`, which takes the first ten items; the itertools lesson covers it.\n\n### return in a generator\n\nA bare `return` inside a generator simply ends it early. A value after `return` is not handed to the loop; it is attached to the `StopIteration` and ignored by ordinary loops. So `return results` at the end of a generator does **not** give the caller a list; use `yield` for every value the caller should see.\n\n### yield from\n\n`yield from iterable` hands out every item of another iterable, one by one, as if you had written a for loop with a `yield` inside:\n\n```python\ndef all_tasks(lists):\n    for tasks in lists:\n        yield from tasks\n\nprint(list(all_tasks([[\"wash\"], [\"shop\", \"cook\"]])))\n# ['wash', 'shop', 'cook']\n```\n\nIt is especially neat for recursive structures, where a generator calls itself:\n\n```python\ndef walk(folder, path=\"\"):\n    for name, content in folder.items():\n        if isinstance(content, dict):\n            yield from walk(content, path + name + \"/\")\n        else:\n            yield path + name\n```\n\nEach level of the folder tree yields its files and passes through whatever the deeper levels yield.\n\n### Pipelines of generator functions\n\nA powerful pattern is to give each step of a task its own small generator function, each taking an iterable and yielding results:\n\n```python\ndef read_lines(text):\n    for line in text.splitlines():\n        yield line.strip()\n\ndef skip_comments(lines):\n    for line in lines:\n        if line and not line.startswith(\"#\"):\n            yield line\n\ndef parse(lines):\n    for line in lines:\n        name, qty = line.split(\"=\")\n        yield name, int(qty)\n\nconfig = \"# stock\\napples=4\\n\\npears=7\"\nfor item in parse(skip_comments(read_lines(config))):\n    print(item)\n```\n\nEach function is short, easy to test on its own and reusable in other pipelines. Nothing runs until the final for loop pulls the first item through all three stages. Swap `read_lines` for a function that reads a real file and the rest does not change.\n\n### Generators are still one-shot\n\nA generator object is an iterator, so it is used up after one pass, exactly like the generator expressions in the previous lesson. The generator **function**, however, can be called again to get a fresh generator: `running_total(data)` a second time starts from zero. That is why it is common to pass around the function or the original data and create the generator where it is consumed.",
     "syntax_reference": "def gen(items):            # any yield makes it a generator function\n    for x in items:\n        yield x * 2           # hand out a value and pause\n\ng = gen([1, 2])               # nothing runs yet\nnext(g)                       # runs to the first yield: 2\nlist(g)                       # the rest: [4]\n\ndef forever():\n    n = 0\n    while True:               # safe: runs only when asked\n        yield n\n        n += 1\n\ndef flatten(groups):\n    for group in groups:\n        yield from group      # every item of group\n\nreturn                        # inside a generator: stop early",
     "worked_examples": [

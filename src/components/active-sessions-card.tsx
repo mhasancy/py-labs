@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Laptop, Smartphone, Shield, LogOut, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
+import { Laptop, Monitor, Smartphone, Tablet, Shield, LogOut, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
 import { Button, Badge, Card } from "@/components/ui";
 import { signOutAllDevices, signOutOtherDevices } from "@/app/actions/auth";
 import type { UserSessionInfo } from "@/db/queries/sessions";
@@ -16,6 +16,14 @@ function formatTimeAgo(stamp: number): string {
   if (diffHours < 24) return `${diffHours}h ago`;
   const diffDays = Math.floor(diffHours / 24);
   return `${diffDays}d ago`;
+}
+
+/** Icon for a stored device type; sessions from before migration 0035 have none. */
+function DeviceIcon({ type }: { type: string | null }) {
+  if (type === "Mobile") return <Smartphone size={16} aria-hidden="true" />;
+  if (type === "Tablet") return <Tablet size={16} aria-hidden="true" />;
+  if (type === "Desktop") return <Monitor size={16} aria-hidden="true" />;
+  return <Laptop size={16} aria-hidden="true" />;
 }
 
 export function ActiveSessionsCard({
@@ -98,19 +106,31 @@ export function ActiveSessionsCard({
                   session.isCurrent ? "bg-primary-subtle text-primary-text" : "bg-muted text-muted-foreground"
                 }`}
               >
-                {session.isCurrent ? <Laptop size={16} /> : <Smartphone size={16} />}
+                <DeviceIcon type={session.deviceType} />
               </div>
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-foreground">
-                    {session.isCurrent ? "This Device (Current Session)" : `Active Session #${idx + 1}`}
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-foreground" data-testid="session-device-name">
+                    {session.deviceName ?? "Unknown device"}
                   </span>
                   {session.isCurrent && (
                     <Badge tone="good" className="text-3xs py-0 px-1.5">
-                      Current
+                      This device
                     </Badge>
                   )}
                 </div>
+                <ul className="flex flex-wrap items-center gap-1.5" aria-label="Device details" data-testid="session-device-details">
+                  {[
+                    { label: "Type", value: session.deviceType },
+                    { label: "System", value: session.deviceOs },
+                    { label: "Browser", value: session.deviceBrowser },
+                  ].map((detail) => (
+                    <li key={detail.label} className="rounded-full border border-border bg-background px-2 py-0.5 text-2xs text-muted-foreground">
+                      <span className="sr-only">{detail.label}: </span>
+                      {detail.value ?? "Unknown"}
+                    </li>
+                  ))}
+                </ul>
                 <p className="text-2xs text-muted-foreground">
                   Signed in <ClientDate stamp={session.createdAt} /> · Active{" "}
                   <time dateTime={new Date(session.lastSeenAt).toISOString()} suppressHydrationWarning>{formatTimeAgo(session.lastSeenAt)}</time>

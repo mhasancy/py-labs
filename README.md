@@ -1,8 +1,8 @@
-# PyLabs, v1.9.0
+# PyLabs, v2.0.0
 
-PyLabs is a self-paced Python course with server-scored quizzes and exams, browser-run coding practice, a Python playground, private file storage and an administrator console. The app uses Next.js/OpenNext on Cloudflare Workers with native D1/R2 bindings. Learner Python executes in disposable browser workers on an independent origin.
+PyLabs is a set of three self-paced Python courses with server-scored quizzes and exams, a sign-in Lab for browser-run coding practice, XP seasons with leaderboards, a Python playground, private file storage and an administrator console. The app uses Next.js/OpenNext on Cloudflare Workers with native D1/R2 bindings. Learner Python executes in disposable browser workers on an independent origin.
 
-This source carries the P0/P1 security fixes, the P2 operations and performance work, the v1.9.0 accessibility and multi-device changes, and the remediation of the [2026-09-24 audit](docs/audit/production-readiness-audit-2026-09-24.md). Migrations extend through **0027_xp_ledger_completeness.sql**; apply all outstanding migrations before starting the app. Start with the [developer guide](docs/DEVELOPER_GUIDE.md).
+This source carries the P0/P1 security fixes, the P2 operations and performance work, the v1.9.0 accessibility and multi-device changes, the remediation of the [2026-09-24 audit](docs/audit/production-readiness-audit-2026-09-24.md), and the v2.0.0 courses, Lab, lesson activities and XP ledger with seasons. Migrations extend through **0034_season_badge_indexes.sql**; apply all outstanding migrations before starting the app. Start with the [developer guide](docs/DEVELOPER_GUIDE.md).
 
 [![Coverage gate thresholds: 70 percent statements, lines and functions; 60 percent branches; password 95 percent](docs/coverage-policy.svg)](docs/COVERAGE_POLICY.md)
 
@@ -14,8 +14,8 @@ The badge states the configured thresholds. Actual measured results are in [test
 - **Certificates.** A verified final exam at 80% or better issues that course's certificate, with a public verification page (`/certificate`, `/certificate/[courseId]`, `/certificate/verify/[id]`).
 - **Lab.** Lesson exercises, module Labs (`/lab/module/[moduleId]`) and the Lab hub (`/lab`) require sign-in; the old `/practice` addresses redirect there. A module's labs unlock once every lesson in it is complete and every lesson quiz has a verified attempt. Exercise checks run in the browser, so a pass is saved as self-reported practice and earns no XP ([decision D-19](docs/decision-log.md)).
 - **Playground.** `/playground` is open to guests. Programs run in a fresh interpreter per Run, with live `input()` where the browser supports it and a Stop control. Previous output stays visible until new output arrives.
-- **Study tools.** Spaced review (`/review`), flashcards, a reference library, cheat sheets, notes, bookmarks, search and a user guide (`/docs`).
-- **Progress.** Dashboard, XP history (`/xp`), achievements, leaderboard, notifications, and global or per-page text size saved to the account.
+- **Study tools.** Spaced review (`/review`), flashcards, a reference library, cheat sheets, notes, search and a user guide (`/docs`).
+- **Progress.** Dashboard, XP history (`/xp`), levels, achievements, season and all-time leaderboards with season badges, notifications, and global or per-page text size saved to the account.
 - **Drive.** `/files` keeps private files in R2: 10 MiB per file, 100 MiB per learner, the 56 extensions listed in `src/lib/storage.ts`. Downloads are always attachments. A shared Python file opens read-only, and Save creates the recipient's own copy.
 - **Accounts.** Username and password sign-in, optional Google sign-in and SMS recovery, administrator-assisted recovery, per-device session management and self-service account erasure (`/account`).
 - **Feedback.** A message with an optional JPEG screenshot, kept for 30 days. The stored fields are listed in the [developer guide](docs/DEVELOPER_GUIDE.md).
@@ -112,7 +112,7 @@ Production and staging are separate Workers, runners, D1 databases and R2 bucket
 - **Interpreter limits.** Browser JavaScript cannot enforce a memory limit per interpreter. The five-second, 120-second and 300-second watchdogs bound elapsed time and responsiveness, not CPU or memory.
 - **Practice trust.** Expected exercise output reaches the browser for local checks, so a learner who knows it can mark an exercise complete. Practice earns no XP, so this grants no credit (D-19).
 - **Uploads.** Executable-prefix rejection is not a malware scan; no antivirus runs on uploads.
-- **Browser coverage in CI.** CI does not run the Playwright suites (`test:a11y`, `test:runner`, `test:e2e`); run them locally against their configured fixtures.
+- **Browser coverage in CI.** On pull requests CI runs `test:e2e:critical` (job `e2e`) and the R7 browser checks, `test:a11y` then `test:verification` (job `browser-checks`, reports uploaded as the `browser-checks` artifact). `test:runner`, the full `test:e2e` (Python specs) and `test:visual` (machine-bound baselines) stay local.
 
 ## Contributing and verification
 

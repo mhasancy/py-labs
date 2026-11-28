@@ -8,7 +8,7 @@ This block is written and re-added by `next dev`, verify at `node_modules/next/d
 
 <!-- END:nextjs-agent-rules -->
 
-# PyLabs, v1.9 security and operations invariants
+# PyLabs, v2.0 security and operations invariants
 
 This is the operating manual for the hardened source release. The implementation record is docs/SECURITY_AUDIT_SUMMARY.md; deployment acceptance is docs/DEPLOYMENT_CHECKLIST.md. The original 42/100 audit remains a historical baseline, not a passing launch certificate.
 
@@ -57,7 +57,7 @@ This is the operating manual for the hardened source release. The implementation
 - Absent learner emails use reserved .invalid addresses. Google does not silently link to a password account by matching email; explicit logged-in account linking is required.
 - Only choices belonging to a server-issued, unexpired, owned assessment can be finalized. Score, correctness, target, question revision and awards are server-owned. Atomic one-time finalization and bounded XP are mandatory.
 - Since migration 0031 every XP award is an `xp_ledger` row written by src/lib/xp/ledger.ts in the request that earns it (lesson completion, lesson quizzes, module exams, course finals; XP_SEASONS_PLAN.md section 3); no SQL trigger pays XP. Quiz awards and the verified attempt commit in one batch guarded by the open issued attempt, and the attempt's receipt is the sum of its ledger keys (`xp_in_ledger = 1`). Pre-0031 attempts keep their immutable xp_earned; historical NULL means unknown, never reconstruct an award from final score. Retakes pay only the improvement over credit (frozen `xp_award_baseline` plus ledger rows). Read award results by RETURNING or key, never by D1 change counts. Selected answers need visible and semantic state; signed-in answer keys stay hidden until finalization.
-- Browser code/output never proves mastery. Exercise completion is self-reported practice, with no verified exercise XP. Coding practice (lesson exercises, module labs and the practice hub) requires sign-in: guests see prompts behind a sign-in lock, while lessons, worked examples, the playground and guest lesson-quiz checks stay open and earn nothing. A module's labs also stay locked until every lesson in it is complete and every lesson quiz has a verified attempt; submitExercise enforces that on primary, not only the pages. Certificates use the shared80% verified final policy and immutable random issuance/name/date/hash records; public lookup returns minimal fields.
+- Browser code/output never proves mastery. Exercise completion is self-reported practice, with no verified exercise XP. There are no progression locks: every released course, module, Lab, lesson quiz, module exam and course final is open from the start, and no server action refuses work because of course progress (owner decision 2026-11-28). Labs, exercises, review, quizzes and exams still require sign-in because grading, saves and XP are server-owned; guests see a plain sign-in prompt (no lock icon), while lessons, worked examples and the playground stay open and earn nothing. A placement exam is an optional skill check and unlocks nothing. Certificates use the shared80% verified final policy and immutable random issuance/name/date/hash records; public lookup returns minimal fields.
 - Review choices require stable question identities, revision, due time and a conditional schedule update. Replays cannot advance a card.
 
 ## XP ledger, seasons and leaderboards

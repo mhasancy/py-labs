@@ -56,17 +56,18 @@
   /* Text on any solid family fill. */
   --on-solid: #ffffff;
 
-  /* Code text: Catppuccin Latte. Backgrounds stay the site's own. */
+  /* Code text: Catppuccin Latte hues, darkened (R7 axe, 2026-11-27) to at
+     least 4.6:1 on every light code ground, the darkest included. */
   --syn-fg: #4c4f69;
-  --syn-keyword: #8839ef;
-  --syn-string: #40a02b;
-  --syn-number: #fe640b;
-  --syn-comment: #7c7f93;
-  --syn-operator: #04a5e5;
-  --syn-def: #1e66f5;
-  --syn-builtin: #d20f39;
-  --syn-meta: #df8e1d;
-  --syn-line-number: #8c8fa1;
+  --syn-keyword: #8136e3;
+  --syn-string: #2d721f;
+  --syn-number: #aa4307;
+  --syn-comment: #616373;
+  --syn-operator: #036b95;
+  --syn-def: #1b5bda;
+  --syn-builtin: #c70e36;
+  --syn-meta: #8c5912;
+  --syn-line-number: #626471;
   --syn-cursor: #dc8a78;
 
   /* Shadows and scrims are ink; sheen is the lightest tone of the theme. */
@@ -321,8 +322,11 @@ html[data-motion="off"] *::after {
   max-width: var(--container-7xl);
   margin-inline: auto;
   padding-inline: calc(var(--spacing) * 4);
+  /* From tablet width the gutter clears the floating back-to-top, text-size and
+     feedback buttons (1rem from the edge, 2.125rem wide), so they never sit on
+     content. Both sides match to keep equal edges. Phones keep the narrow gutter. */
   @media (width >= 40rem) {
-    padding-inline: calc(var(--spacing) * 6);
+    padding-inline: calc(var(--spacing) * 16);
   }
 }
 
@@ -457,6 +461,8 @@ html[data-motion="off"] *::after {
   /* Outfit and DM Mono, self-hosted by next/font in app/layout.tsx (src/app/fonts, OFL). */
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: var(--font-dm-mono), Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
+  /* Fira Code, used only by the code-anatomy activity (font-code). */
+  --font-code: var(--font-fira-code), var(--font-mono);
 
   --radius-card: 0.75rem;
   --shadow-card: var(--shadow-card);
@@ -1306,15 +1312,18 @@ body {
 /* Scroll moments on Home and the course pages. They exist only where the
    browser has scroll-driven animation and motion is not reduced or paused;
    everywhere else the content simply stands in its end state. */
+/* Rises without fading: text below the fold keeps full contrast before it
+   scrolls in (R7 Lighthouse, 2026-11-27). */
 @keyframes scroll-rise {
   from {
-    opacity: 0.15;
     translate: 0 calc(var(--motion-rise) * 3);
   }
 }
+/* Starts at 0.75, not dimmer: the words stay at 4.5:1 or more on the lime
+   ground in both themes while they light up (R7 Lighthouse, 2026-11-27). */
 @keyframes scroll-light {
   from {
-    opacity: 0.3;
+    opacity: 0.75;
   }
 }
 @keyframes iris-open {
@@ -1359,33 +1368,6 @@ body {
 body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
   top: 0;
 }
-/* Reading progress: a line along the bottom of the lesson bar that fills as
-   the page scrolls. Scroll-linked, so it shows only where the browser has
-   scroll timelines; it carries no information the pills do not. */
-.reading-progress {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--primary);
-  transform-origin: left center;
-  scale: 0 1;
-  pointer-events: none;
-  display: none;
-}
-@keyframes reading-progress {
-  to {
-    scale: 1 1;
-  }
-}
-@supports (animation-timeline: scroll()) {
-  .reading-progress {
-    display: block;
-    animation: reading-progress linear both;
-    animation-timeline: scroll(root);
-  }
-}
-
 /* The vertical rail (the course picker): down the left of the list. */
 @keyframes rail-draw-y {
   from {
@@ -1489,8 +1471,11 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
 .cm-s-PyLabs .CodeMirror-focused .CodeMirror-selected {
   background: color-mix(in srgb, var(--syn-comment) 25%, transparent) !important;
 }
+/* A solid neutral, not a color-mix with transparent: contrast checkers
+   (axe, Lighthouse) misread the mixed colour and report the code on the
+   active line as unreadable (R7, 2026-11-27). */
 .cm-s-PyLabs .CodeMirror-activeline-background {
-  background: color-mix(in srgb, var(--syn-fg) 5%, transparent);
+  background: var(--card);
 }
 .cm-s-PyLabs .CodeMirror-matchingbracket {
   color: var(--syn-fg) !important;
@@ -1522,7 +1507,8 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
 .cm-s-PyLabs .cm-def {
   color: var(--syn-def);
 }
-/* Stored variables (pygments .nv) */
+/* Plain and stored variables (pygments .n, .nv) */
+.cm-s-PyLabs .cm-variable,
 .cm-s-PyLabs .cm-variable-2 {
   color: var(--syn-fg);
 }
@@ -1697,8 +1683,28 @@ main:has(.admin-dashboard-shell) {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-:where([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):focus-visible,
-.CodeMirror.CodeMirror-focused {
+:where([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
+}
+/*
+ * The Playground's answer input is typed inline after the program's prompt,
+ * like a terminal. Its focus cue is the coloured caret and text, so the ring
+ * box is dropped (a box around one character cell reads as a broken layout).
+ */
+[data-terminal-input]:focus-visible {
+  outline: none;
+}
+/*
+ * The editor's focus ring is an overlay above the lines, so the active-line
+ * background cannot paint over its right edge.
+ */
+.CodeMirror.CodeMirror-focused::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border: 2px solid var(--primary);
+  border-radius: inherit;
+  pointer-events: none;
 }

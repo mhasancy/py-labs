@@ -32,6 +32,329 @@
     ],
     "why_this_matters": "Knowing where a variable lives explains many puzzling bugs, such as a function that cannot see a change you made, or one that changes something it should not. Recursion is a different way of thinking: solve a big problem by solving a slightly smaller version of the same problem. It is the natural fit for nested data such as folders inside folders, and it appears in many classic algorithms you will meet later.",
     "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Functions that call themselves",
+        "intro": "First, where names live. Then a powerful trick: a function that solves a big problem by calling itself on a smaller one.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Local names",
+            "body": "A name made inside a function exists only during that call. Outside names can be read inside."
+          },
+          {
+            "icon": "repeat",
+            "title": "Recursion",
+            "body": "A function that calls itself, each time on a smaller piece of the problem."
+          },
+          {
+            "icon": "lightbulb",
+            "title": "Base case",
+            "body": "The simple case that answers without calling again, such as `if n == 1: return 1`. Without it, it never stops."
+          },
+          {
+            "icon": "cpu",
+            "title": "Call stack",
+            "body": "Each call waits for the one it made. The answers come back in reverse order."
+          }
+        ],
+        "more": {
+          "title": "Things that contain smaller copies of themselves",
+          "intro": "Recursion fits anything built from smaller versions of the same shape.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Folders",
+              "body": "A folder holds files and more folders, which hold more folders. Counting files is recursive."
+            },
+            {
+              "icon": "heart",
+              "title": "Nesting dolls",
+              "body": "Open a doll and find a smaller doll, until the tiniest one, the base case."
+            },
+            {
+              "icon": "palette",
+              "title": "Fractal art",
+              "body": "A tree drawn as a trunk with two smaller trees on top, again and again."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Puzzle solvers",
+              "body": "Try a move, then solve the smaller puzzle that is left."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-recursion",
+        "nav": "Inside a line",
+        "title": "The recursive line",
+        "intro": "This line is the heart of a factorial function. Tap each part to see its job.",
+        "code": "return n * factorial(n - 1)",
+        "parts": [
+          {
+            "text": "return ",
+            "kind": "keyword",
+            "label": "send back",
+            "note": "The answer goes back to whichever call is waiting for it."
+          },
+          {
+            "text": "n ",
+            "kind": "name",
+            "label": "this step",
+            "note": "This call's own `n`. Every call has its own copy."
+          },
+          {
+            "text": "* ",
+            "kind": "operator",
+            "label": "wait",
+            "note": "Python cannot multiply until the call on the right has finished and returned."
+          },
+          {
+            "text": "factorial",
+            "kind": "name",
+            "label": "itself",
+            "note": "The function calls itself. That is recursion."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "n - 1",
+            "kind": "number",
+            "label": "smaller",
+            "note": "Each call gets a smaller number, so it moves towards the base case."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Smaller and smaller",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Count down",
+            "icon": "rocket",
+            "about": "Each call prints one number, then calls itself with a smaller one.",
+            "code": "def countdown(n):\n    if n == 0:\n        print(\"Lift off!\")\n        return\n    print(n)\n    countdown(n - 1)\n\ncountdown(5)",
+            "task": "Move `print(n)` below the recursive call. Predict the new order first."
+          },
+          {
+            "label": "Factorial",
+            "icon": "cpu",
+            "about": "5 factorial is 5 * 4 * 3 * 2 * 1. Each call does one multiplication.",
+            "code": "def factorial(n):\n    if n == 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))\nprint(factorial(10))",
+            "task": "Write `total(n)` that adds 1 + 2 + ... + n the same way."
+          },
+          {
+            "label": "Sum a list",
+            "icon": "zap",
+            "about": "The first item plus the sum of the rest. An empty list is the base case.",
+            "code": "def add_all(nums):\n    if not nums:\n        return 0\n    return nums[0] + add_all(nums[1:])\n\nprint(add_all([4, 8, 15, 16]))",
+            "task": "Change it to count the items instead of adding them."
+          },
+          {
+            "label": "Reverse text",
+            "icon": "book",
+            "about": "Reverse the rest, then put the first letter on the end.",
+            "code": "def backwards(text):\n    if text == \"\":\n        return \"\"\n    return backwards(text[1:]) + text[0]\n\nprint(backwards(\"recursion\"))",
+            "task": "Use it to check whether `\"level\"` reads the same both ways."
+          },
+          {
+            "label": "Where names live",
+            "icon": "brain",
+            "about": "A function can read an outside name. A name it makes inside stays inside.",
+            "code": "bonus = 10\n\ndef score(points):\n    total = points + bonus\n    return total\n\nprint(score(5))\nprint(bonus)",
+            "task": "Add `print(total)` at the very end. What does Python say, and why?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "The function calls itself by the wrong name. Run it and read Python's message.",
+            "code": "def countdown(n):\n    if n == 0:\n        print(\"Go!\")\n        return\n    print(n)\n    count_down(n - 1)\n\ncountdown(3)",
+            "task": "Press Run, read the last line of the red message, then fix the recursive call.",
+            "tip": "The first call works and prints 3, then the call inside uses a name that does not exist. Python suggests `countdown`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch calls stack up",
+        "intro": "Press Step to run one line at a time. Each call waits for the smaller one inside it.",
+        "code": "def factorial(n):\n    if n == 1:\n        return 1\n    return n * factorial(n - 1)\n\nanswer = factorial(3)\nprint(answer)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Python stores the function. Nothing runs yet."
+          },
+          {
+            "line": 6,
+            "note": "The first call: `factorial(3)`."
+          },
+          {
+            "line": 2,
+            "note": "`n` is 3. Is it 1? No.",
+            "vars": {
+              "n": "3"
+            }
+          },
+          {
+            "line": 4,
+            "note": "3 * factorial(2): this call has to wait for `factorial(2)`.",
+            "vars": {
+              "n": "3"
+            }
+          },
+          {
+            "line": 2,
+            "note": "A new call with its own `n`, now 2. Still not 1.",
+            "vars": {
+              "n": "2"
+            }
+          },
+          {
+            "line": 4,
+            "note": "2 * factorial(1): this call waits too. Two calls are now waiting.",
+            "vars": {
+              "n": "2"
+            }
+          },
+          {
+            "line": 2,
+            "note": "`n` is 1: the base case.",
+            "vars": {
+              "n": "1"
+            }
+          },
+          {
+            "line": 3,
+            "note": "`factorial(1)` returns 1. The waiting calls finish in reverse: 2 * 1 is 2, then 3 * 2 is 6, which goes into `answer`.",
+            "vars": {
+              "answer": "6"
+            }
+          },
+          {
+            "line": 7,
+            "note": "3 factorial is 6. Then the program ends.",
+            "output": "6",
+            "vars": {
+              "answer": "6"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Adding down to 0: what prints?",
+            "code": "def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\n\nprint(f(4))",
+            "options": [
+              "4",
+              "10",
+              "24"
+            ],
+            "answer": 1,
+            "explain": "4 + 3 + 2 + 1 + 0 is 10."
+          },
+          {
+            "q": "What does this print?",
+            "code": "def r(s):\n    if s == \"\":\n        return \"\"\n    return r(s[1:]) + s[0]\n\nprint(r(\"abc\"))",
+            "options": [
+              "abc",
+              "cba",
+              "bca"
+            ],
+            "answer": 1,
+            "explain": "Each call puts its first letter after the reversed rest, so the text comes out backwards."
+          },
+          {
+            "q": "Print after the call: which order?",
+            "code": "def show(n):\n    if n > 0:\n        show(n - 1)\n        print(n)\n\nshow(3)",
+            "options": [
+              "3 2 1",
+              "1 2 3",
+              "Nothing"
+            ],
+            "answer": 1,
+            "explain": "Each call prints only after the smaller call has finished, so the smallest number prints first."
+          },
+          {
+            "q": "A name made inside: what happens?",
+            "code": "def f():\n    y = 5\n\nf()\nprint(y)",
+            "options": [
+              "It prints 5",
+              "NameError: y is not defined"
+            ],
+            "answer": 1,
+            "explain": "`y` was local to the call, and it vanished when the call ended."
+          },
+          {
+            "q": "Reading an outside name: what prints?",
+            "code": "x = 1\n\ndef g():\n    return x + 1\n\nprint(g())",
+            "options": [
+              "2",
+              "1",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "A function may read a name from outside. Only changing it needs extra care."
+          },
+          {
+            "q": "What stops a recursive function from calling itself forever?",
+            "options": [
+              "A base case",
+              "The return keyword alone",
+              "Python stops it after one call"
+            ],
+            "answer": 0,
+            "explain": "The base case is the simple answer that needs no further call. Every call must move towards it."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common recursion misconceptions",
+        "intro": "Each card is something beginners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "A recursive function needs no stopping point.",
+            "truth": "It needs a base case. Without one, Python stops it with a `RecursionError`."
+          },
+          {
+            "myth": "`global` is the best way to share a value.",
+            "truth": "Passing values in and returning them back keeps each function clear and easy to test."
+          },
+          {
+            "myth": "Names made inside a function live on afterwards.",
+            "truth": "They vanish when the call ends. Return the value if the caller needs it."
+          },
+          {
+            "myth": "Recursion is only for maths puzzles.",
+            "truth": "Folders, family trees, menus inside menus: anything nested fits it naturally."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Scope and functions that call themselves\n\n### Local and global scope\n\nThe **scope** of a variable is the part of the program where its name can be used. A variable created at the top level of a program, outside every function, is **global**: it can be read anywhere in the file. A variable created inside a function, including each parameter, is **local** to that call. It appears when the call starts and disappears when the call returns.\n\n```python\ngreeting = \"Hello\"          # global\n\ndef welcome(name):\n    message = f\"{greeting}, {name}\"   # message and name are local\n    return message\n\nprint(welcome(\"Ana\"))\nprint(greeting)             # fine\n# print(message)            # NameError: message only existed inside the call\n```\n\nWhen Python looks up a name inside a function, it checks the function's local names first, then the global names, then the built-in names such as `print` and `len`. The first match wins. This means a local variable with the same name as a global one **hides** the global inside that function, without changing it.\n\n```python\ncount = 10\n\ndef reset():\n    count = 0               # a new local count; the global is untouched\n    return count\n\nprint(reset(), count)       # 0 10\n```\n\n### The global keyword, and why to avoid it\n\nAssigning to a name inside a function always makes it local, unless you declare `global name` first. Reading a global and then assigning to the same name in one function raises `UnboundLocalError`, because Python decides the name is local for the whole function.\n\n```python\nscore = 0\n\ndef add_point():\n    global score\n    score += 1\n\nadd_point()\nprint(score)                # 1\n```\n\nThis works, but functions that change globals are hard to reason about: to understand any line, you need to know every function that might have changed the value. The better habit is to pass values in as arguments and return the new value: `score = add_point(score)`. Use globals for constants, such as `TAX_RATE`, and keep everything that changes inside function arguments and return values.\n\n### Recursion\n\nA **recursive** function is one that calls itself. That sounds circular, but it works as long as every call is a smaller version of the problem and some version is small enough to answer directly. Every recursive function has two parts:\n\n- a **base case**, a simple input answered without another call, which stops the recursion;\n- a **recursive case**, which calls the function on a smaller input and uses the result.\n\n```python\ndef countdown(n):\n    if n == 0:              # base case\n        print(\"Liftoff!\")\n        return\n    print(n)\n    countdown(n - 1)        # recursive case: smaller n\n\ncountdown(3)\n```\n\nThis prints 3, 2, 1 and `Liftoff!`. Each call handles one number and hands the rest of the job to a call with `n - 1`, until `n` reaches 0.\n\n### Recursion that returns a value\n\nFactorial is the classic example. The factorial of 4, written 4!, is 4 x 3 x 2 x 1 = 24. Notice that 4! is 4 x 3!, and 3! is 3 x 2!, and so on, down to 1! which is simply 1.\n\n```python\ndef factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(4))         # 24\n```\n\n### The call stack\n\nEach call gets its own set of local variables, kept in a **frame**. Python keeps the active frames on the **call stack**. When `factorial(4)` calls `factorial(3)`, the first call pauses, waiting for an answer, and a new frame with its own `n` goes on top of the stack. The stack grows until the base case is reached:\n\n`factorial(4)` waits for `factorial(3)`, which waits for `factorial(2)`, which waits for `factorial(1)`, which returns 1. Then the stack **unwinds**: `factorial(2)` returns 2 x 1 = 2, `factorial(3)` returns 3 x 2 = 6, and `factorial(4)` returns 4 x 6 = 24. Four separate variables called `n` existed at once, one in each frame, which is exactly why local scope matters for recursion.\n\n### When recursion goes wrong\n\nIf the base case is missing, or the recursive case does not move towards it, the function keeps calling itself and the stack keeps growing. Python stops it after about 1,000 levels with `RecursionError: maximum recursion depth exceeded`. When you see that error, check two things: is there a base case, and does every recursive call get closer to it? A call like `factorial(n)` instead of `factorial(n - 1)` never gets closer.\n\nThe limit also means recursion is not suitable for very deep problems, such as counting down from a million. A loop handles that easily.\n\n### Recursion on lists and strings\n\nRecursion fits any problem that can be split into a first piece and the rest. Slicing gives the rest.\n\n```python\ndef total(items):\n    if not items:           # empty list: base case\n        return 0\n    return items[0] + total(items[1:])\n\ndef reverse(text):\n    if len(text) <= 1:\n        return text\n    return reverse(text[1:]) + text[0]\n\nprint(total([4, 5, 6]), reverse(\"abc\"))   # 15 cba\n```\n\n### Recursion or a loop?\n\nAnything recursion can do, a loop can also do, and for simple counting or summing a loop is usually clearer and has no depth limit. Recursion shines when the data is itself nested: a folder holds files and other folders, a family tree holds people who have children, a menu holds items and sub-menus. For those, a function that handles one level and calls itself for the level below is often much shorter than the loop version. When you write one, always write the base case first.",
     "syntax_reference": "x = 1                    # global\ndef f():\n    y = 2                # local to each call\n    global x             # only if you must assign to a global\ndef rec(n):\n    if n == 0:           # base case first\n        return 0\n    return n + rec(n - 1)  # smaller input each time\n# RecursionError: no base case, or no progress towards it\n",
     "worked_examples": [

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Clock3, FileText, FlaskConical, GraduationCap, ListChecks, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Clock3, FileText, FlaskConical, GraduationCap, ListChecks } from "lucide-react";
 import { Badge, ButtonLink, Progress } from "@/components/ui";
 import { Eyebrow } from "@/components/run-it";
 import { ModuleLabs } from "@/components/module-labs";
@@ -21,7 +21,6 @@ import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientLab } from "@/lib/exercise-projection";
-import { LAB_LOCKED_MESSAGE, modulePracticeLock } from "@/lib/practice-lock";
 import { courseOfModule } from "@/lib/course-catalog";
 import { COURSES_PATH, courseHref, finalExamHref, labModuleHref } from "@/lib/course-url";
 import { passesAt80 } from "@/lib/xp/rules";
@@ -41,8 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 /**
  * A module (R4, Run it): a hero with the module's actions and a checklist
  * that reads like Lab tests (lessons, quizzes, Labs, exam), the module in
- * numbers, its lessons down the drawn rail, the Labs (or why they are
- * locked), further reading and the neighbouring modules.
+ * numbers, its lessons down the drawn rail, the Labs, further reading and
+ * the neighbouring modules.
  */
 export default async function ModulePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -67,7 +66,6 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
   const next = siblings[position + 1];
   const exerciseIds = exerciseIdsForModule(courseModule);
   const passedExercises = exerciseIds.filter((exerciseId) => progress.exercises[exerciseId]?.passed).length;
-  const practiceLock = modulePracticeLock(courseModule, progress);
   const labs = courseModule.practice?.labs ?? [];
   const passedLabs = Object.fromEntries(
     labs.map((lab) => [lab.id, Boolean(progress.exercises[practiceLabProgressId(lab.id)]?.passed)]),
@@ -233,25 +231,7 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
         </ol>
       </section>
 
-      {labs.length && user && practiceLock.locked ? (
-        <section
-          id="coding-practice"
-          aria-labelledby="module-labs-locked"
-          className="space-y-3 rounded-xl border border-warning-border bg-warning-subtle p-5 sm:p-6"
-          data-testid="labs-locked"
-        >
-          <h2 id="module-labs-locked" className="flex items-center gap-2 text-xl font-semibold tracking-tight text-warning-text">
-            <Lock size={18} aria-hidden="true" /> Lab locked
-          </h2>
-          <p className="text-sm text-foreground">
-            {LAB_LOCKED_MESSAGE} ({lessonCount - practiceLock.incompleteLessons.length}/{lessonCount} lessons complete,{" "}
-            {lessonCount - practiceLock.incompleteQuizzes.length}/{lessonCount} quizzes complete)
-          </p>
-          <ButtonLink href={labModuleHref(courseModule.id)} variant="outline" size="sm" className="press rounded-full">
-            See what is left <ArrowRight size={15} aria-hidden="true" />
-          </ButtonLink>
-        </section>
-      ) : labs.length ? (
+      {labs.length ? (
         <ModuleLabs
           key={courseModule.id}
           moduleId={courseModule.id}

@@ -40,7 +40,7 @@ export function NavXpBadge({ initialXp }: { initialXp: number }) {
       <Link
         href="/xp"
         className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-primary-border bg-primary-subtle py-1 pr-2.5 pl-1 text-xs font-semibold text-primary-text transition-colors duration-(--motion-quick) ease-crisp sm:flex"
-        aria-label={`Level ${level}, ${xp} XP. View XP and level`}
+        // Named by its own text (WCAG 2.5.3, label in name): "Lv 6 1,250 XP. View XP and level".
         data-testid="link-xp"
       >
         <span className="rounded-full bg-primary px-1.5 py-px font-mono text-3xs text-primary-foreground" data-testid="nav-level">
@@ -51,6 +51,7 @@ export function NavXpBadge({ initialXp }: { initialXp: number }) {
         <span key={earned} className={earned > 0 ? "pop-in tabular-nums" : "tabular-nums"} data-testid="nav-xp">
           {xp}
         </span>
+        <span className="sr-only"> XP. View XP and level</span>
       </Link>
     </NavTooltip>
   );

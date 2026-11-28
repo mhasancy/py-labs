@@ -1,6 +1,6 @@
 /**
  * Creates four synthetic learners in a NEW disposable local database only.
- * Populates viewed lessons, study notes and bookmarks. Verified grades,
+ * Populates viewed lessons and study notes. Verified grades,
  * certificates, achievements and storage objects must use the real app flows.
  * Never updates an existing user, administrator, database or object bucket.
  * See docs/SYNTHETIC_SEEDING.md for explicit environment setup.
@@ -72,7 +72,6 @@ export async function seedSyntheticLearners(env: SeedEnvironment = process.env):
     const insertUser = db.prepare("INSERT INTO users (email, username, name, password_hash, role, active, created_at, last_seen_at, daily_goal) VALUES (?, ?, ?, ?, 'learner', 1, ?, ?, 2)");
     const insertView = db.prepare("INSERT INTO lesson_progress (user_id, lesson_id, module_id, viewed_at, completed, completed_at) VALUES (?, ?, ?, ?, 0, NULL)");
     const insertNote = db.prepare("INSERT INTO notes (user_id, lesson_id, body, updated_at) VALUES (?, ?, ?, ?)");
-    const insertBookmark = db.prepare("INSERT INTO bookmarks (user_id, kind, target_id, created_at) VALUES (?, 'lesson', ?, ?)");
     const updateStats = db.prepare(`
       UPDATE user_learning_stats SET
         lessons_completed = ?,
@@ -99,7 +98,6 @@ export async function seedSyntheticLearners(env: SeedEnvironment = process.env):
         }
         if (viewed[0]) {
           insertNote.run(userId, viewed[0].id, "Synthetic study note: complete this lesson and take its server-scored quiz in the app.", stamp);
-          insertBookmark.run(userId, viewed[0].id, stamp);
         }
       }
 

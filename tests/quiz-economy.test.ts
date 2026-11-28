@@ -22,7 +22,9 @@ describe("quiz economy copy matches the atomic finalization rules", () => {
     expect(docs).toContain("Per correct (best score)");
     expect(docs).toContain("Perfect bonus, once");
     expect(docs).toContain("Retakes count:");
-    expect(docs).toContain("+150 XP Award");
+    // Docs read amounts from XP_RULES instead of restating numbers.
+    expect(docs).toContain("+{XP_RULES.courseFinalPass} XP Award");
+    expect(docs).not.toMatch(/>\+\d+ XP/);
     expect(docs).not.toContain("5 to 20 XP");
     expect(docs).not.toContain("Hint Penalty");
   });
@@ -32,12 +34,13 @@ describe("quiz economy copy matches the atomic finalization rules", () => {
     expect(runner).not.toContain("active-timer-bar");
     expect(docs).toContain("No countdown");
     expect(docs).toContain("Submit within one hour of starting.");
-    expect(docs).toContain("30 Qs");
+    expect(docs).toContain("{facts.finalExamSize} Qs · 1 hour");
+    expect(docs).not.toContain("15 Min");
     expect(docs).not.toContain("15 sec / question");
     expect(docs).not.toContain("50 Qs");
   });
-  it("explains locked lesson quizzes as a prerequisite, not breakage", () => {
-    expect(runner).toContain("locked until the lesson is complete");
-    expect(runner).toContain("Mark lesson complete");
+  it("has no progression lock: a lesson quiz opens before the lesson is complete", () => {
+    expect(runner).not.toContain("locked until the lesson is complete");
+    expect(runner).not.toContain("lessonCompleted");
   });
 });

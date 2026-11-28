@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Award, CheckCircle2, Clock3, FileText, FlaskConical, GraduationCap, ListChecks, Lock } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, Clock3, FileText, FlaskConical, GraduationCap, Info, ListChecks } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { Eyebrow } from "@/components/run-it";
 import { Badge, ButtonLink, Progress } from "@/components/ui";
@@ -14,7 +14,7 @@ import { lessonHref } from "@/lib/lesson-url";
 import { currentUser } from "@/lib/session";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { progressSnapshot } from "@/db/queries/analytics";
-import { certificateForUser, courseUnlocked } from "@/db/queries/certificates";
+import { certificateForUser } from "@/db/queries/certificates";
 import { cn } from "@/lib/utils";
 
 /** Only released courses have a page; any other id is a 404 at routing. */
@@ -46,9 +46,8 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
   const summary = summarizeCourse(course, progress);
   const certificate = user ? await certificateForUser(user.id, course.id) : undefined;
-  // Display only: the server actions re-check the unlock on primary before serving or grading anything.
+  // Every course is open. A course that builds on another points to it and its placement check.
   const prerequisite = summary.prerequisite;
-  const locked = prerequisite !== undefined && !(user && (await courseUnlocked(user.id, course.id)));
   const finalBest = progress.quizzes[`final:${finalTargetId(course)}`];
   const finalScore = finalBest && finalBest.total > 0 ? Math.round((finalBest.best / finalBest.total) * 100) : undefined;
   const finalHref = finalExamHref(course.id);
@@ -136,22 +135,20 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
         </div>
       </section>
 
-      {locked && prerequisite ? (
+      {prerequisite ? (
         <section
-          aria-labelledby="course-locked-title"
-          className="flex flex-col gap-4 rounded-xl border border-warning-border bg-warning-subtle p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
-          data-testid="course-locked"
+          aria-labelledby="course-builds-on-title"
+          className="flex flex-col gap-4 rounded-xl border border-info-border bg-info-subtle p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          data-testid="course-builds-on"
         >
           <div className="flex items-start gap-3">
-            <Lock size={18} className="mt-0.5 shrink-0 text-warning-text" aria-hidden="true" />
+            <Info size={18} className="mt-0.5 shrink-0 text-info-text" aria-hidden="true" />
             <div className="space-y-1">
-              <h2 id="course-locked-title" className="font-semibold text-warning-text">
-                This course is locked
+              <h2 id="course-builds-on-title" className="font-semibold text-info-text">
+                Builds on {prerequisite.name}
               </h2>
               <p className="max-w-xl text-sm leading-relaxed text-foreground">
-                {user
-                  ? `Earn the ${prerequisite.name} certificate, or pass its placement exam, to take this course's Labs, quizzes and exams.`
-                  : `Sign in, then earn the ${prerequisite.name} certificate or pass its placement exam, to take this course's Labs, quizzes and exams.`}
+                Everything here is open. If {prerequisite.name} is new to you, start there, or take its placement exam to check what you already know.
               </p>
             </div>
           </div>

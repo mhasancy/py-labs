@@ -23,7 +23,7 @@ export function SignInAside() {
         {[
           { icon: ListChecks, text: "Lessons, Lab passes and quiz marks" },
           { icon: Trophy, text: "XP, level and your season standing" },
-          { icon: FileText, text: "Notes, bookmarks and Drive files" },
+          { icon: FileText, text: "Notes and Drive files" },
         ].map(({ icon: Icon, text }) => (
           <li key={text} className="flex items-center gap-3">
             <Icon size={16} className="shrink-0 text-primary-text" aria-hidden="true" />

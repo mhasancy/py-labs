@@ -6,9 +6,6 @@ import { PageHero, SectionHead, Window } from "@/components/run-it";
 import { PythonCode } from "@/components/python-code";
 import { getCheatSheet, getModule, CHEATSHEETS } from "@/content";
 import { Crumbs } from "@/components/crumbs";
-import { SaveButton } from "@/components/save-button";
-import { currentUser } from "@/lib/session";
-import { isBookmarked } from "@/db/queries/learning";
 
 export function generateStaticParams() {
   return CHEATSHEETS.map((sheet) => ({ id: sheet.moduleId }));
@@ -38,11 +35,6 @@ export default async function CheatSheetPage({
   const courseModule = getModule(id);
   if (!sheet) notFound();
 
-  const user = await currentUser();
-  const isSaved = user
-    ? await isBookmarked(user.id, "cheatsheet", sheet.moduleId)
-    : false;
-
   return (
     <div className="mx-auto max-w-5xl space-y-10">
       <Crumbs
@@ -57,24 +49,11 @@ export default async function CheatSheetPage({
         title={sheet.title}
         lede={sheet.intro}
         actions={
-          <>
-            {courseModule ? (
-              <ButtonLink
-                href={`/module/${courseModule.id}`}
-                variant="outline"
-                className="press rounded-full"
-              >
-                <BookOpen size={16} aria-hidden="true" /> Open module
-              </ButtonLink>
-            ) : null}
-            {user ? (
-              <SaveButton
-                kind="cheatsheet"
-                targetId={sheet.moduleId}
-                initialSaved={isSaved}
-              />
-            ) : null}
-          </>
+          courseModule ? (
+            <ButtonLink href={`/module/${courseModule.id}`} variant="outline" className="press rounded-full">
+              <BookOpen size={16} aria-hidden="true" /> Open module
+            </ButtonLink>
+          ) : null
         }
         panel={
           <Window label="on this sheet" bodyClassName="p-0">
