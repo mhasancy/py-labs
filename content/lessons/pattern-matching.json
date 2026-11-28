@@ -36,6 +36,339 @@
     ],
     "why_this_matters": "Programs constantly receive data whose shape decides what to do: a command typed by a user, a JSON event from a payment provider, a message from another service, a node in a tree. Handling it with if and elif means checking types, lengths and keys by hand and then pulling values out in a separate step. Pattern matching, added in Python 3.10, does both at once: each case describes a shape, and when the data fits, its parts are already in variables. The result is code that reads like a list of the situations it handles.",
     "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Match data by its shape",
+        "intro": "match compares a value with patterns, top to bottom, and runs the first case that fits.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Literals",
+            "body": "`case \"quit\":` matches one exact value. `|` between values means or."
+          },
+          {
+            "icon": "star",
+            "title": "Capture",
+            "body": "`case [\"go\", where]:` matches a two-item list and names the second item."
+          },
+          {
+            "icon": "repeat",
+            "title": "Shapes",
+            "body": "Patterns can be lists, dictionaries or objects, nested inside each other."
+          },
+          {
+            "icon": "brain",
+            "title": "Guards",
+            "body": "`case int(n) if n > 0:` adds a test after the shape matches."
+          }
+        ],
+        "more": {
+          "title": "match everywhere",
+          "intro": "Any time data comes in different shapes, match keeps the code tidy.",
+          "cards": [
+            {
+              "icon": "gamepad",
+              "title": "Game commands",
+              "body": "Turn \"go north\" or \"take lamp\" into actions."
+            },
+            {
+              "icon": "globe",
+              "title": "Web replies",
+              "body": "React to a status of 200, 404 or 500 in different ways."
+            },
+            {
+              "icon": "terminal",
+              "title": "Command lines",
+              "body": "Pick apart `[\"add\", name]` or `[\"remove\", name, \"--force\"]`."
+            },
+            {
+              "icon": "cpu",
+              "title": "Events",
+              "body": "Handle `{\"type\": \"click\", \"x\": x, \"y\": y}` and other event shapes."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-case",
+        "nav": "Inside a line",
+        "title": "Reading a case line",
+        "intro": "This case matches a two-word command, but only when the direction is a real exit. Tap each part to see its job.",
+        "code": "case [\"go\", direction] if direction in exits:",
+        "parts": [
+          {
+            "text": "case",
+            "kind": "keyword",
+            "label": "case",
+            "note": "One pattern to try. The first case that fits wins."
+          },
+          {
+            "text": " ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "[",
+            "kind": "punctuation",
+            "label": "sequence",
+            "note": "Matches a list or tuple of exactly two items."
+          },
+          {
+            "text": "\"go\"",
+            "kind": "string",
+            "label": "literal",
+            "note": "The first item must equal \"go\"."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "direction",
+            "kind": "name",
+            "label": "capture",
+            "note": "Any second item fits, and it is stored in `direction`."
+          },
+          {
+            "text": "]",
+            "kind": "punctuation"
+          },
+          {
+            "text": " if ",
+            "kind": "keyword",
+            "label": "guard",
+            "note": "Checked only after the shape fits. False means: try the next case."
+          },
+          {
+            "text": "direction in exits",
+            "kind": "name"
+          },
+          {
+            "text": ":",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Pick data apart with match",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Literals and or",
+            "icon": "book",
+            "about": "Each case compares with exact values. `_` catches everything else.",
+            "code": "def reply(status):\n    match status:\n        case 200:\n            return \"OK\"\n        case 301 | 302:\n            return \"Moved\"\n        case 404:\n            return \"Not found\"\n        case _:\n            return \"Something else\"\n\nfor code in [200, 302, 404, 500]:\n    print(code, reply(code))",
+            "task": "Add a case for 500 that returns \"Server error\"."
+          },
+          {
+            "label": "Capture parts",
+            "icon": "star",
+            "about": "Names inside a pattern capture whatever sits in that position.",
+            "code": "def calc(tokens):\n    match tokens:\n        case [a, \"+\", b]:\n            return int(a) + int(b)\n        case [a, \"*\", b]:\n            return int(a) * int(b)\n        case [\"neg\", a]:\n            return -int(a)\n        case _:\n            return \"?\"\n\nfor text in [\"3 + 4\", \"6 * 7\", \"neg 5\", \"1 2 3 4\"]:\n    print(text, \"=\", calc(text.split()))",
+            "task": "Add a case for subtraction."
+          },
+          {
+            "label": "Dictionaries",
+            "icon": "repeat",
+            "about": "A mapping pattern checks the keys it names and captures their values.",
+            "code": "events = [\n    {\"type\": \"click\", \"x\": 10, \"y\": 20},\n    {\"type\": \"key\", \"key\": \"Enter\"},\n    {\"type\": \"scroll\"},\n]\nfor event in events:\n    match event:\n        case {\"type\": \"click\", \"x\": x, \"y\": y}:\n            print(\"click at\", x, y)\n        case {\"type\": \"key\", \"key\": k}:\n            print(\"pressed\", k)\n        case {\"type\": other}:\n            print(\"ignored\", other)",
+            "task": "Give the scroll event `\"amount\": 3` and add a case that prints it."
+          },
+          {
+            "label": "Objects",
+            "icon": "brain",
+            "about": "A class pattern checks the type, then the attributes you name.",
+            "code": "from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: int\n    y: int\n\ndef where(p):\n    match p:\n        case Point(x=0, y=0):\n            return \"the origin\"\n        case Point(x=0, y=y):\n            return f\"on the y axis at {y}\"\n        case Point(x=x, y=0):\n            return f\"on the x axis at {x}\"\n        case Point():\n            return \"somewhere else\"\n\nfor p in [Point(0, 0), Point(0, 5), Point(3, 0), Point(2, 2)]:\n    print(p, where(p))",
+            "task": "Add a case for points where x equals y: `case Point(x=x, y=y) if x == y:`."
+          },
+          {
+            "label": "Guards",
+            "icon": "zap",
+            "about": "The shape `int(n)` fits any int. The guard then decides which grade.",
+            "code": "def grade(score):\n    match score:\n        case int(n) if n >= 90:\n            return \"A\"\n        case int(n) if n >= 70:\n            return \"B\"\n        case int(n) if n >= 0:\n            return \"C\"\n        case _:\n            return \"not a score\"\n\nfor s in [95, 72, 40, -3, \"ten\"]:\n    print(s, grade(s))",
+            "task": "Move the `n >= 0` case to the top. What grades do you get now?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should accept \"add\" or \"plus\". Run it and read Python's message.",
+            "code": "def parse(cmd):\n    match cmd:\n        case [\"add\", n] | [\"plus\", m]:\n            return int(n) + 1\n        case _:\n            return 0\n\nprint(parse([\"plus\", \"4\"]))",
+            "task": "Press Run, read the red message, then make both sides of the `|` bind the same name.",
+            "tip": "Each side of an or-pattern must capture the same names, so the case body always has them. Use `n` on both sides."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch cases get tried in order",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "def locate(point):\n    match point:\n        case (0, 0):\n            return \"origin\"\n        case (0, y):\n            return f\"up {y}\"\n        case (x, y) if x == y:\n            return f\"diagonal {x}\"\n        case (x, y):\n            return f\"at {x},{y}\"\n\nprint(locate((0, 3)))\nprint(locate((2, 2)))\nprint(locate((4, 1)))",
+        "steps": [
+          {
+            "line": 12,
+            "note": "First call: point is (0, 3).",
+            "vars": {
+              "point": "(0, 3)"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Is it (0, 0)? The second number is 3, so no.",
+            "vars": {
+              "point": "(0, 3)"
+            }
+          },
+          {
+            "line": 5,
+            "note": "(0, y) fits: the 0 matches and `y` captures 3.",
+            "vars": {
+              "point": "(0, 3)",
+              "y": "3"
+            }
+          },
+          {
+            "line": 12,
+            "note": "The first case that fitted gave the answer.",
+            "output": "up 3"
+          },
+          {
+            "line": 7,
+            "note": "Second call with (2, 2): the first two cases fail. This shape fits, and the guard 2 == 2 is True.",
+            "vars": {
+              "point": "(2, 2)",
+              "x": "2",
+              "y": "2"
+            }
+          },
+          {
+            "line": 13,
+            "note": "The diagonal case wins.",
+            "output": "diagonal 2"
+          },
+          {
+            "line": 9,
+            "note": "Third call with (4, 1): the guard 4 == 1 is False, so the last case catches it.",
+            "vars": {
+              "point": "(4, 1)",
+              "x": "4",
+              "y": "1"
+            }
+          },
+          {
+            "line": 14,
+            "note": "The catch-all case.",
+            "output": "at 4,1"
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Which case wins?",
+            "code": "match 5:\n    case int():\n        print(\"int\")\n    case 5:\n        print(\"five\")",
+            "options": [
+              "five",
+              "int",
+              "both"
+            ],
+            "answer": 1,
+            "explain": "`int()` fits any int, and only the first case that fits runs."
+          },
+          {
+            "q": "A string and a list pattern:",
+            "code": "match \"hi\":\n    case [a, b]:\n        print(\"two items\")\n    case _:\n        print(\"no match\")",
+            "options": [
+              "two items",
+              "no match",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "Sequence patterns skip strings on purpose, so \"hi\" is not treated as two letters."
+          },
+          {
+            "q": "Naming the whole match:",
+            "code": "match [3, 4]:\n    case [int(), int()] as pair:\n        print(sum(pair))",
+            "options": [
+              "7",
+              "[3, 4]",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "`as pair` names the whole matched list, so `sum(pair)` is 7."
+          },
+          {
+            "q": "Several words for one action:",
+            "code": "cmd = \"q\"\nmatch cmd:\n    case \"quit\" | \"q\" | \"exit\":\n        print(\"bye\")\n    case _:\n        print(\"?\")",
+            "options": [
+              "bye",
+              "?"
+            ],
+            "answer": 0,
+            "explain": "`|` tries each value in turn, and \"q\" is one of them."
+          },
+          {
+            "q": "A pattern inside a pattern:",
+            "code": "match {\"user\": {\"name\": \"ana\"}}:\n    case {\"user\": {\"name\": name}}:\n        print(name.upper())",
+            "options": [
+              "ANA",
+              "ana",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "Patterns nest: the inner dictionary pattern captures \"ana\", then `.upper()` runs."
+          },
+          {
+            "q": "A star in the middle:",
+            "code": "match [1, 2, 3, 4, 5]:\n    case [first, *middle, last]:\n        print(middle)",
+            "options": [
+              "[1, 5]",
+              "[2, 3, 4]",
+              "2"
+            ],
+            "answer": 1,
+            "explain": "`first` and `last` take the ends, and `*middle` collects everything between them."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common match misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "match only compares values.",
+            "truth": "It also checks shapes: list length, dictionary keys and object types, and it names the pieces it finds."
+          },
+          {
+            "myth": "Patterns only work with lists.",
+            "truth": "They work with numbers, strings, tuples, dictionaries, dataclasses and your own classes."
+          },
+          {
+            "myth": "A guard can change which shape matches.",
+            "truth": "The shape is checked first. The guard is a yes or no test that runs afterwards, with the names just captured."
+          },
+          {
+            "myth": "Every if/elif chain should become a match.",
+            "truth": "For one simple comparison, if and elif are clearer. match shines when data comes in several shapes."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## match and case\n\nA `match` statement compares one value, the **subject**, against a list of **patterns**, top to bottom. The first case whose pattern fits runs, and the rest are skipped:\n\n```python\ndef describe(status):\n    match status:\n        case 200:\n            return \"OK\"\n        case 404:\n            return \"Not found\"\n        case 500 | 502 | 503:\n            return \"Server error\"\n        case _:\n            return \"Something else\"\n```\n\n- A **literal pattern** such as `200` or `\"quit\"` matches an equal value.\n- `|` makes an **or-pattern**: any of the alternatives may match.\n- `_` is the **wildcard**: it matches anything and is the usual last case, like a final `else`.\n\nIf no case matches and there is no wildcard, nothing happens: the match statement simply does nothing, which can hide a missing case. Adding `case _:` that handles or reports the unexpected is a good habit.\n\nSo far this is just a neater `if`/`elif`. The real power is in the next patterns.\n\n### Capturing values\n\nA plain name in a pattern is a **capture pattern**. It matches anything and stores the value in that name:\n\n```python\nmatch command.split():\n    case [\"go\", direction]:\n        print(\"You walk\", direction)\n    case [\"take\", item]:\n        print(\"You pick up\", item)\n    case [\"quit\"]:\n        print(\"Bye\")\n```\n\n`[\"go\", direction]` is a **sequence pattern**: it matches a list or tuple of exactly two items whose first item is `\"go\"`, and binds the second to `direction`. In one line it checks the type, the length and the first word, and extracts the argument.\n\nTo match sequences of different lengths, use a star:\n\n```python\nmatch words:\n    case []:\n        print(\"empty\")\n    case [first]:\n        print(\"one word:\", first)\n    case [first, *rest]:\n        print(first, \"and\", len(rest), \"more\")\n```\n\n`*rest` collects any remaining items into a list, possibly empty. Strings are deliberately **not** treated as sequences by these patterns, so `case [a, b]:` never matches the text `\"hi\"`.\n\n### Mapping patterns\n\nA dictionary pattern matches dictionaries that have the listed keys:\n\n```python\nmatch event:\n    case {\"type\": \"click\", \"x\": x, \"y\": y}:\n        print(f\"click at {x},{y}\")\n    case {\"type\": \"key\", \"key\": key}:\n        print(\"pressed\", key)\n```\n\nExtra keys in the subject are allowed and ignored, which suits JSON data that may gain fields over time. Literals check values (`\"type\": \"click\"`), and names capture them (`\"x\": x`). Use `**rest` to collect the other keys if you need them.\n\n### Class patterns\n\nA class pattern checks the type of an object and, optionally, its attributes:\n\n```python\nfrom dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: float\n    y: float\n\nmatch p:\n    case Point(x=0, y=0):\n        print(\"origin\")\n    case Point(x=0, y=y):\n        print(\"on the y axis at\", y)\n    case Point():\n        print(\"somewhere else\")\n```\n\n`Point(x=0, y=y)` means \"a Point whose x equals 0; capture its y\". For built-in types, `int(n)` or `str(s)` matches by type and binds the whole value. Dataclasses also allow positional patterns such as `Point(0, y)`.\n\n### Guards and as\n\nA **guard** adds an `if` condition to a case. The case only matches if the pattern fits **and** the condition is true:\n\n```python\nmatch order:\n    case {\"total\": total} if total >= 100:\n        print(\"free delivery\")\n    case {\"total\": total}:\n        print(\"delivery costs 4.99\")\n```\n\n`as` binds the part matched by a sub-pattern to a name, which is handy with or-patterns: `case (\"rock\" | \"paper\" | \"scissors\") as move:`.\n\n### Trap: a bare name never compares\n\nBecause a plain name **captures**, it cannot be used to compare against a variable:\n\n```python\nQUIT = \"q\"\nmatch key:\n    case QUIT:          # captures anything into QUIT!\n        ...\n```\n\nThis case matches every value and overwrites `QUIT`. Python even refuses to run code where such a case is followed by others, with the error \"name capture makes remaining patterns unreachable\". To compare against a constant, use a literal (`case \"q\":`) or a **dotted name**, such as `Keys.QUIT` from a class or an enum: dotted names are treated as values, not captures.\n\n### Trap: order matters\n\nCases are tried in order, so put specific shapes before general ones. If `case [first, *rest]:` came before `case [first]:`, a one-word list would match the first case (with an empty `rest`) and the one-word case would never run.\n\n### When to use match\n\nUse it when you branch on the **structure** of data: commands, messages, parsed JSON, tokens, trees. For a simple choice between values, a dictionary lookup or `if`/`elif` is often just as clear. Pattern matching shines when each branch would otherwise start with checks like `isinstance(x, list) and len(x) == 2 and x[0] == \"go\"`.",
     "syntax_reference": "match subject:\n    case 1 | 2 | 3:              # literals, or-pattern\n        ...\n    case [x, y]:                 # sequence of exactly two, captured\n        ...\n    case [first, *rest]:         # one or more\n        ...\n    case {\"type\": \"a\", \"id\": n}: # mapping: keys required, extras ignored\n        ...\n    case Point(x=0, y=y):        # class and attributes\n        ...\n    case int(n) if n > 0:        # type pattern with a guard\n        ...\n    case (\"a\" | \"b\") as letter:  # name the matched part\n        ...\n    case Colour.RED:             # dotted name: compares, does not capture\n        ...\n    case _:                      # wildcard: anything else\n        ...",
     "worked_examples": [

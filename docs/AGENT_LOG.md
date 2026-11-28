@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-28: Python In Depth lessons get the Practical Python activities
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted (two sessions).
+- **Goal:** Owner asked for every lesson of `/course/python-in-depth-v1` to match the feel of the Practical Python lessons, done in batches.
+- **Task list:** `docs/LESSON_INTERACTIVITY_TASKS.md` Round 10 (six batches by module, then the final validation).
+- **Files changed:** `enriched_content.activities` added to the 15 Python In Depth lessons and 3 projects in `content/lessons/` (`iterators-generators`, `generator-expressions`, `generators-yield`, `decorators`, `context-managers`, `itertools-tools`, `dunder-methods`, `methods-class-static`, `encapsulation-property`, `type-annotations`, `pattern-matching`, `assert-defensive`, `regex-advanced`, `encodings-binary`, `data-pipeline`, `project-log-analyzer`, `project-caesar-cipher`, `project-password-generator`); their entries in `content/lesson-extras.json` (four learn titles, two explore searches, two short doc labels; the older four-search lists were replaced); regenerated `src/content/` bundle output; `docs/LESSON_INTERACTIVITY_TASKS.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Same recipe as Round 9: toolkit cards with real-world tiles, a tap-to-inspect line, a six-preset playground ending in a Fix the bug (projects use five numbered build steps), a code tour, six guesses clear of every scored quiz, and four myths. Reading prose, quizzes, exercises and Labs were left alone. Project presets avoid the exercise answers (the cipher encrypts a different message). Password presets print random output, but tours and guesses use only fixed values so their stated output stays true.
+- **Risks:** Not seen in a browser. Tour names-box values were written by hand. File presets assume each Run starts in an empty folder. The cipher breaker preset relies on letter counts, so a learner's very short message may pick the wrong shift (its task says so).
+- **Rollback:** Revert the 18 lesson files and `content/lesson-extras.json`, then run `pnpm content`.
+- **Evidence:** TESTING_EVIDENCE.md addendum "2026-11-28 Python In Depth activities, every lesson".
+
 ## 2026-11-28: Practical Python lessons get the Foundations activities
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted.

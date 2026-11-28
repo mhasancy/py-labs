@@ -101,6 +101,19 @@ Owner: "in all lessons of /course/practical-python-v1, update them as per the vi
 - [x] Content build and lesson validation after the last batch
 - [ ] Browser look at the reworked lessons (not run, owner rule)
 
+## Round 10: every Python In Depth lesson gets the Practical Python treatment (2026-11-28)
+
+Owner: "in all lessons of /course/python-in-depth-v1, update them as per the vibe of /course/practical-python-v1, do them in batch wise". Same recipe as Round 9: an `activities` block per lesson (toolkit cards with real-world tiles, tap-to-inspect line, six-preset playground ending in a fix-the-bug, projects five numbered build steps then a fix-the-bug, a code tour, six guesses clear of the scored quiz, four myths) and plain extras (four learn titles that name the activities, two plain explore searches, two short doc labels). Reading prose, quizzes and exercises stay as they are. One batch per module, content build after each.
+
+- [x] Batch 1 (iteration): `iterators-generators`, `generator-expressions`, `generators-yield`
+- [x] Batch 2 (function tools): `decorators`, `context-managers`, `itertools-tools`
+- [x] Batch 3 (classes): `dunder-methods`, `methods-class-static`, `encapsulation-property`
+- [x] Batch 4 (safer code): `type-annotations`, `pattern-matching`, `assert-defensive`
+- [x] Batch 5 (text and data): `regex-advanced`, `encodings-binary`, `data-pipeline`
+- [x] Batch 6 (projects): `project-log-analyzer`, `project-caesar-cipher`, `project-password-generator`
+- [x] Content build and lesson validation after the last batch
+- [ ] Browser look at the reworked lessons (not run, owner rule)
+
 ## Found while working
 
 - [ ] Local Run is broken: no `.env.local` sets `NEXT_PUBLIC_PYTHON_RUNNER_URL`, and `pnpm runner:dev` (port 8788) is not running. Owner action.

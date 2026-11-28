@@ -36,6 +36,336 @@
     ],
     "why_this_matters": "Built-in types feel natural: you print a list, compare two dates with <, add numbers with +, ask len() of a string. Your own classes can feel just as natural. Without special methods, a Money class needs calls like a.add(b) and prints as an unreadable <Money object at 0x7f3a>. With a handful of short methods it prints clearly, works with +, ==, sorted() and sum(), and slots into every tool that already understands Python's protocols. This is how libraries for dates, fractions, decimals and data frames achieve their friendly syntax.",
     "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Teach your class Python's moves",
+        "intro": "Methods with double underscores let your objects work with print, ==, +, len and for loops.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Printing",
+            "body": "`__repr__` for the shell and debugging, `__str__` for `print()`."
+          },
+          {
+            "icon": "star",
+            "title": "Comparing",
+            "body": "`__eq__` runs for `==`, `__lt__` for `<` and for `sorted()`."
+          },
+          {
+            "icon": "repeat",
+            "title": "Arithmetic",
+            "body": "`__add__` runs for `+`, `__mul__` for `*`, and so on."
+          },
+          {
+            "icon": "brain",
+            "title": "Containers",
+            "body": "`__len__`, `__getitem__`, `__contains__` and `__iter__` make it act like a list."
+          }
+        ],
+        "more": {
+          "title": "Dunders everywhere",
+          "intro": "Every built-in type is built from these same methods.",
+          "cards": [
+            {
+              "icon": "heart",
+              "title": "Money",
+              "body": "A Money class can add amounts with `+` and refuse to add pounds to euros."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Game movement",
+              "body": "`pos + velocity` moves a sprite when the Vector class has `__add__`."
+            },
+            {
+              "icon": "music",
+              "title": "Playlists",
+              "body": "`len(playlist)` and `for song in playlist` need just two small methods."
+            },
+            {
+              "icon": "cpu",
+              "title": "Dates",
+              "body": "`date2 - date1` gives a time gap, because dates define `__sub__`."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-dunders",
+        "nav": "Inside a line",
+        "title": "Three calls in disguise",
+        "intro": "This line looks like plain Python, but each part calls one of the box's own methods. Tap each part to see which.",
+        "code": "print(len(box), box[0], \"x\" in box)",
+        "parts": [
+          {
+            "text": "print",
+            "kind": "builtin"
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "len(box)",
+            "kind": "builtin",
+            "label": "__len__",
+            "note": "`len(box)` calls `box.__len__()`."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "box[0]",
+            "kind": "name",
+            "label": "__getitem__",
+            "note": "Square brackets call `box.__getitem__(0)`."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"x\" in box",
+            "kind": "keyword",
+            "label": "__contains__",
+            "note": "`in` calls `box.__contains__(\"x\")`."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Make objects act built in",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "repr and str",
+            "icon": "book",
+            "about": "`print()` and f-strings use `__str__`. A list of objects uses `__repr__`.",
+            "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\n    def __repr__(self):\n        return f\"Book({self.title!r}, {self.pages})\"\n\n    def __str__(self):\n        return f\"{self.title}, {self.pages} pages\"\n\nb = Book(\"Dune\", 412)\nprint(b)\nprint([b])\nprint(f\"Reading {b}\")",
+            "task": "Delete `__str__`. Which of the three lines change?"
+          },
+          {
+            "label": "Equal or the same?",
+            "icon": "star",
+            "about": "`__eq__` decides what equal means. `is` still asks whether it is the very same object.",
+            "code": "class Point:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n\n    def __eq__(self, other):\n        if not isinstance(other, Point):\n            return NotImplemented\n        return (self.x, self.y) == (other.x, other.y)\n\np, q = Point(1, 2), Point(1, 2)\nprint(p == q)\nprint(p is q)\nprint(p == \"nope\")",
+            "task": "Make `q` a `Point(1, 3)`. Which lines change?"
+          },
+          {
+            "label": "Sort your objects",
+            "icon": "repeat",
+            "about": "With `__lt__`, `sorted()`, `min()` and `max()` know how to compare players.",
+            "code": "class Player:\n    def __init__(self, name, score):\n        self.name, self.score = name, score\n\n    def __lt__(self, other):\n        return self.score < other.score\n\n    def __repr__(self):\n        return f\"{self.name}:{self.score}\"\n\nteam = [Player(\"ana\", 7), Player(\"ben\", 3), Player(\"cai\", 9)]\nprint(sorted(team))\nprint(max(team))",
+            "task": "Make `sorted()` put the highest score first."
+          },
+          {
+            "label": "Add with +",
+            "icon": "brain",
+            "about": "`pos + step` becomes `pos.__add__(step)`, which builds a new Vector.",
+            "code": "class Vector:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n\n    def __repr__(self):\n        return f\"Vector({self.x}, {self.y})\"\n\npos = Vector(2, 3)\nstep = Vector(1, -1)\nprint(pos + step)\nprint(pos + step + step)",
+            "task": "Add `__mul__` so `pos * 2` doubles both numbers."
+          },
+          {
+            "label": "Act like a list",
+            "icon": "zap",
+            "about": "Two methods are enough for `len()`, indexing, for loops and `in`.",
+            "code": "class Queue:\n    def __init__(self, *people):\n        self.people = list(people)\n\n    def __len__(self):\n        return len(self.people)\n\n    def __getitem__(self, index):\n        return self.people[index]\n\nq = Queue(\"ana\", \"ben\", \"cai\")\nprint(len(q))\nprint(q[0], q[-1])\nfor person in q:\n    print(\"-\", person)\nprint(\"ben\" in q)",
+            "task": "Try `print(q[1:])`. Why does slicing work too?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should add two amounts. Run it and read Python's message.",
+            "code": "class Money:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __repr__(self):\n        return f\"Money({self.amount})\"\n\nprint(Money(5) + Money(3))",
+            "task": "Press Run, read the last line of the red message, then teach Money to add.",
+            "tip": "`+` calls `__add__`. Add `def __add__(self, other): return Money(self.amount + other.amount)`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch + become a method call",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "class Coins:\n    def __init__(self, n):\n        self.n = n\n    def __add__(self, other):\n        return Coins(self.n + other.n)\n    def __repr__(self):\n        return f\"Coins({self.n})\"\n\na = Coins(3)\nb = Coins(4)\ntotal = a + b\nprint(total)\nprint(a)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Python stores the class and its three methods.",
+            "vars": {
+              "Coins": "<class Coins>"
+            }
+          },
+          {
+            "line": 9,
+            "note": "`__init__` stores 3 on the new object.",
+            "vars": {
+              "a": "Coins(3)"
+            }
+          },
+          {
+            "line": 10,
+            "note": "A second object, holding 4.",
+            "vars": {
+              "a": "Coins(3)",
+              "b": "Coins(4)"
+            }
+          },
+          {
+            "line": 11,
+            "note": "`a + b` is really `a.__add__(b)`.",
+            "vars": {
+              "a": "Coins(3)",
+              "b": "Coins(4)"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Inside `__add__`, self is `a` and other is `b`. 3 + 4 makes a new Coins(7).",
+            "vars": {
+              "self": "Coins(3)",
+              "other": "Coins(4)"
+            }
+          },
+          {
+            "line": 11,
+            "note": "The new object gets the name `total`.",
+            "vars": {
+              "a": "Coins(3)",
+              "b": "Coins(4)",
+              "total": "Coins(7)"
+            }
+          },
+          {
+            "line": 12,
+            "note": "There is no `__str__`, so `print()` uses `__repr__`.",
+            "output": "Coins(7)",
+            "vars": {
+              "total": "Coins(7)"
+            }
+          },
+          {
+            "line": 13,
+            "note": "`a` is unchanged: `+` built a new object.",
+            "output": "Coins(3)",
+            "vars": {
+              "a": "Coins(3)"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Which one does an f-string use?",
+            "code": "class T:\n    def __repr__(self):\n        return \"R\"\n    def __str__(self):\n        return \"S\"\nx = T()\nprint(f\"{x}\", repr(x))",
+            "options": [
+              "R R",
+              "S R",
+              "S S"
+            ],
+            "answer": 1,
+            "explain": "An f-string uses `__str__`, like `print()`. `repr()` always uses `__repr__`."
+          },
+          {
+            "q": "Is an empty bag true?",
+            "code": "class Bag:\n    def __len__(self):\n        return 0\nprint(bool(Bag()))",
+            "options": [
+              "True",
+              "False",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "With no `__bool__`, Python asks `__len__`, and a length of 0 counts as False."
+          },
+          {
+            "q": "`in` with only __iter__:",
+            "code": "class Three:\n    def __iter__(self):\n        yield from [1, 2, 3]\nprint(2 in Three())",
+            "options": [
+              "False",
+              "True",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "Without `__contains__`, `in` loops with `__iter__` until it finds a match."
+          },
+          {
+            "q": "`>` with only __lt__:",
+            "code": "class P:\n    def __init__(self, v):\n        self.v = v\n    def __lt__(self, other):\n        return self.v < other.v\nprint(P(5) > P(3))",
+            "options": [
+              "True",
+              "An error",
+              "False"
+            ],
+            "answer": 0,
+            "explain": "With no `__gt__`, Python swaps the sides and asks `P(3) < P(5)` instead."
+          },
+          {
+            "q": "Calling an object:",
+            "code": "class Greeter:\n    def __call__(self, name):\n        return \"hi \" + name\ng = Greeter()\nprint(g(\"ana\"))",
+            "options": [
+              "<Greeter object>",
+              "An error",
+              "hi ana"
+            ],
+            "answer": 2,
+            "explain": "`__call__` lets an object be called like a function."
+          },
+          {
+            "q": "Multiplying dots:",
+            "code": "class Dots:\n    def __init__(self, n):\n        self.n = n\n    def __mul__(self, k):\n        return \".\" * (self.n * k)\nprint(Dots(2) * 3)",
+            "options": [
+              "......",
+              "..",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "`Dots(2) * 3` calls `__mul__` with k set to 3, which returns 6 dots."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common dunder misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "You call dunder methods yourself.",
+            "truth": "You almost never do. Write `len(box)` or `a + b`, and Python calls `__len__` or `__add__` for you."
+          },
+          {
+            "myth": "__str__ and __repr__ are the same thing.",
+            "truth": "`__str__` is the friendly text for `print()`. `__repr__` is the precise one for debugging, and the fallback when there is no `__str__`."
+          },
+          {
+            "myth": "Dunders are only for operators.",
+            "truth": "They also drive `len()`, `in`, for loops, `with`, indexing and calling an object like a function."
+          },
+          {
+            "myth": "Every class should define them all.",
+            "truth": "Add only the ones that make sense. A Money class should add; a User class probably should not."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Operators are method calls\n\nSpecial methods have names that start and end with two underscores, so Python programmers call them **dunder** (\"double underscore\") methods. You have already written one: `__init__`. You almost never call them yourself. Python calls them when you use an operator or a built-in function:\n\n| You write | Python calls |\n|---|---|\n| `repr(x)`, the shell | `x.__repr__()` |\n| `str(x)`, `print(x)`, f-strings | `x.__str__()` |\n| `x == y` | `x.__eq__(y)` |\n| `x < y` | `x.__lt__(y)` |\n| `x + y` | `x.__add__(y)` |\n| `len(x)` | `x.__len__()` |\n| `x[i]` | `x.__getitem__(i)` |\n| `item in x` | `x.__contains__(item)` |\n| `for v in x` | `x.__iter__()` |\n| `if x:` | `x.__bool__()` |\n\nSo `3 + 4` is really `(3).__add__(4)`. Defining these methods in your class gives your objects the same abilities.\n\n### Printing: __repr__ and __str__\n\n```python\nclass Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __repr__(self):\n        return f\"Point({self.x}, {self.y})\"\n\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"\n\np = Point(2, 5)\nprint(p)          # (2, 5)        uses __str__\nprint([p])        # [Point(2, 5)] containers use __repr__\nprint(repr(p))    # Point(2, 5)\n```\n\n- `__repr__` is for developers. It should be unambiguous, ideally looking like the code that would recreate the object. Lists, dictionaries, the interactive shell and debuggers show it.\n- `__str__` is for users: a friendly, readable form used by `print` and f-strings.\n\nIf you only write one, write `__repr__`: when `__str__` is missing, Python falls back to `__repr__`. Both must **return** a string; printing inside them is a mistake.\n\n### Equality and hashing\n\nBy default, `==` between two of your objects is True only if they are the very same object. Define `__eq__` to compare by value:\n\n```python\n    def __eq__(self, other):\n        if not isinstance(other, Point):\n            return NotImplemented\n        return (self.x, self.y) == (other.x, other.y)\n```\n\nReturning the special value `NotImplemented` (not raising it) tells Python \"I do not know how to compare with that type\", so Python can try the other object's method and finally fall back to False.\n\nDefining `__eq__` has a side effect: Python sets `__hash__` to None, so the objects can no longer be put in a set or used as dictionary keys. That is deliberate, because equal objects must have equal hashes. If your objects never change after creation, add `__hash__` returning `hash((self.x, self.y))`, hashing exactly the fields `__eq__` compares.\n\n### Ordering\n\n`<`, `<=`, `>` and `>=` call `__lt__`, `__le__`, `__gt__` and `__ge__`. Defining `__lt__` alone is enough for `sorted()`, `min()` and `max()`. To get all four comparisons from two methods, decorate the class with `functools.total_ordering` and define `__eq__` plus `__lt__`:\n\n```python\nfrom functools import total_ordering\n\n@total_ordering\nclass Version:\n    def __init__(self, text):\n        self.parts = tuple(int(p) for p in text.split(\".\"))\n    def __eq__(self, other):\n        return self.parts == other.parts\n    def __lt__(self, other):\n        return self.parts < other.parts\n```\n\nComparing tuples of numbers means `Version(\"1.10\") > Version(\"1.9\")`, which comparing the strings would get wrong.\n\n### Arithmetic\n\n`+`, `-`, `*` and `/` call `__add__`, `__sub__`, `__mul__` and `__truediv__`. They should return a **new** object and leave both operands unchanged:\n\n```python\n    def __add__(self, other):\n        if not isinstance(other, Point):\n            return NotImplemented\n        return Point(self.x + other.x, self.y + other.y)\n```\n\nWhen the left operand does not know how to handle the right one, Python tries the right operand's **reflected** method, such as `__radd__` or `__rmul__`. That matters for `sum()`, which starts from the integer 0: `0 + money` fails unless `Money` defines `__radd__` to accept 0. Reflected methods also allow `3 * vector` as well as `vector * 3`.\n\n### Container behaviour\n\nA class that holds items can act like a list:\n\n```python\nclass Playlist:\n    def __init__(self, songs):\n        self.songs = list(songs)\n    def __len__(self):\n        return len(self.songs)\n    def __getitem__(self, index):\n        return self.songs[index]\n    def __contains__(self, song):\n        return song in self.songs\n    def __iter__(self):\n        return iter(self.songs)\n```\n\nNow `len(p)`, `p[0]`, `p[-1]`, `p[1:3]` (the slice object is passed straight to the list), `\"intro\" in p` and `for song in p` all work. If `__bool__` is missing, Python uses `__len__` for truth: an empty playlist is falsy, just like an empty list.\n\n### Use them with restraint\n\nSpecial methods should do what a reader expects. `+` on money should add amounts, not send an email. If an operation has no obvious meaning for your class, give it an ordinary, well-named method instead. A small, predictable set of dunder methods, usually `__repr__`, `__eq__` and whatever protocol the class genuinely supports, makes a class pleasant to use. The dataclasses module, which can write `__init__`, `__repr__` and `__eq__` for you, builds on exactly these methods.",
     "syntax_reference": "class Thing:\n    def __repr__(self): return \"Thing(...)\"   # repr(), lists, shell\n    def __str__(self):  return \"friendly\"     # print(), str(), f-strings\n    def __eq__(self, other):                  # ==\n        if not isinstance(other, Thing):\n            return NotImplemented\n        return self.key == other.key\n    def __hash__(self): return hash(self.key) # needed with __eq__ for sets\n    def __lt__(self, other): ...              # <, sorted(), min(), max()\n    def __add__(self, other): ...             # self + other\n    def __radd__(self, other): ...            # other + self, sum()\n    def __mul__(self, n): ...                 # self * n\n    def __len__(self): ...                    # len()\n    def __getitem__(self, i): ...             # self[i], slices\n    def __contains__(self, item): ...         # item in self\n    def __iter__(self): ...                   # for x in self\n    def __bool__(self): ...                   # if self:\n\n@functools.total_ordering   # __eq__ + __lt__ give <= > >=",
     "worked_examples": [

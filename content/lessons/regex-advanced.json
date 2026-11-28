@@ -34,6 +34,383 @@
     ],
     "why_this_matters": "The regex basics let you find simple shapes: a phone number, a hashtag, a date. Real text is messier. Log lines have six fields to pull apart, HTML has tags that greedy patterns swallow whole, a password rule needs several conditions at once, and a replacement may need to compute something rather than insert fixed text. These advanced features turn long chains of string code into one clear, commented pattern, and knowing their limits tells you when to stop and use a proper parser instead.",
     "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Patterns with more power",
+        "intro": "Advanced regex tools name the pieces they find, stop early, and look around without taking.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Named groups",
+            "body": "`(?P<year>\\d{4})` lets you read `m[\"year\"]` instead of counting groups."
+          },
+          {
+            "icon": "star",
+            "title": "Lazy",
+            "body": "`.*?` takes as little as it can, so `<.*?>` stops at the first `>`."
+          },
+          {
+            "icon": "repeat",
+            "title": "finditer",
+            "body": "Hands out each match with its position: `m.start()` and `m.end()`."
+          },
+          {
+            "icon": "brain",
+            "title": "Lookarounds",
+            "body": "`(?<=\\$)\\d+` finds numbers after a $ sign, without taking the $."
+          }
+        ],
+        "more": {
+          "title": "Regex everywhere",
+          "intro": "Wherever text has a pattern, regex can pull it apart.",
+          "cards": [
+            {
+              "icon": "terminal",
+              "title": "Log files",
+              "body": "Pull the time, level and message out of every log line."
+            },
+            {
+              "icon": "globe",
+              "title": "Web links",
+              "body": "Find every link in a page of text."
+            },
+            {
+              "icon": "heart",
+              "title": "Privacy",
+              "body": "Hide all but the last four digits of a card number in a report."
+            },
+            {
+              "icon": "palette",
+              "title": "Editors",
+              "body": "Find and replace across many files, reusing parts of each match."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-pattern",
+        "nav": "Inside a line",
+        "title": "Reading a pattern with named groups",
+        "intro": "This line finds an email address and names both halves. Tap each part to see its job.",
+        "code": "m = re.search(r\"(?P<user>\\w+)@(?P<site>[\\w.]+)\", text)",
+        "parts": [
+          {
+            "text": "m",
+            "kind": "name",
+            "label": "match",
+            "note": "A match object, or None when nothing fits."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "re.search",
+            "kind": "name",
+            "label": "search",
+            "note": "Finds the first place in the text where the pattern fits."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "r\"",
+            "kind": "string",
+            "label": "raw string",
+            "note": "The r keeps backslashes as they are, so `\\w` reaches the regex engine."
+          },
+          {
+            "text": "(?P<user>",
+            "kind": "punctuation",
+            "label": "named group",
+            "note": "Starts a group called user. Read it later with `m[\"user\"]`."
+          },
+          {
+            "text": "\\w+",
+            "kind": "operator",
+            "label": "word characters",
+            "note": "One or more letters, digits or underscores."
+          },
+          {
+            "text": ")@",
+            "kind": "punctuation"
+          },
+          {
+            "text": "(?P<site>",
+            "kind": "punctuation",
+            "label": "second group",
+            "note": "A group called site, for the part after the @."
+          },
+          {
+            "text": "[\\w.]+",
+            "kind": "operator",
+            "label": "character set",
+            "note": "Word characters or dots, one or more."
+          },
+          {
+            "text": ")\"",
+            "kind": "string"
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "text",
+            "kind": "name"
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Sharper patterns",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Named groups",
+            "icon": "book",
+            "about": "Each group has a name, so the code says what it reads.",
+            "code": "import re\n\nline = \"2026-11-28 ERROR disk full\"\nm = re.search(r\"(?P<date>[\\d-]+) (?P<level>[A-Z]+) (?P<msg>.*)\", line)\nprint(m[\"level\"])\nprint(m[\"msg\"])\nprint(m[\"date\"])",
+            "task": "Add a group for the year alone: `(?P<year>\\d{4})`."
+          },
+          {
+            "label": "Greedy or lazy",
+            "icon": "star",
+            "about": "`.*` grabs as much as it can. `.*?` stops as soon as it can.",
+            "code": "import re\n\nhtml = \"<b>bold</b> and <i>italic</i>\"\nprint(re.findall(r\"<.*>\", html))\nprint(re.findall(r\"<.*?>\", html))",
+            "task": "Find only the text between the tags with `>(.*?)<`."
+          },
+          {
+            "label": "finditer and positions",
+            "icon": "repeat",
+            "about": "Each match object knows where in the text it was found.",
+            "code": "import re\n\ntext = \"Call 555-1234 or 555-9876 today\"\nfor m in re.finditer(r\"\\d{3}-\\d{4}\", text):\n    print(m.group(), \"at\", m.start(), \"to\", m.end())",
+            "task": "Add a third number to the text and run again."
+          },
+          {
+            "label": "Lookarounds",
+            "icon": "brain",
+            "about": "A lookaround checks what is next to the match, without taking it.",
+            "code": "import re\n\nprices = \"Tea $3, cake $12, jam 5 pounds\"\nprint(re.findall(r\"(?<=\\$)\\d+\", prices))\ncard = \"4111222233334444\"\nprint(re.sub(r\"\\d(?=\\d{4})\", \"*\", card))",
+            "task": "Change the mask so it keeps only the last two digits."
+          },
+          {
+            "label": "Replace with a function",
+            "icon": "zap",
+            "about": "`re.sub` can call a function for each match and use what it returns.",
+            "code": "import re\n\ndef double(m):\n    return str(int(m.group()) * 2)\n\nrecipe = \"2 eggs, 3 cups flour, 1 lemon\"\nprint(re.sub(r\"\\d+\", double, recipe))",
+            "task": "Make it triple the amounts instead."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should print the hour. Run it and read Python's message.",
+            "code": "import re\n\nm = re.search(r\"(?P<hour>\\d+):(?P<minute>\\d+)\", \"meet at 9:45\")\nprint(m[\"hours\"])",
+            "task": "Press Run, read the last line of the red message, then use the group's real name.",
+            "tip": "A named group is read with exactly the name in the pattern: `m[\"hour\"]`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch finditer collect pairs",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "import re\n\nrx = re.compile(r\"(\\w+)=(\\d+)\")\ntext = \"a=1, b=22, c=x\"\npairs = {}\nfor m in rx.finditer(text):\n    pairs[m[1]] = int(m[2])\nprint(pairs)\nprint(len(rx.findall(text)))",
+        "steps": [
+          {
+            "line": 3,
+            "note": "`compile` turns the pattern into an object you can reuse.",
+            "vars": {
+              "rx": "<compiled pattern>"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Three name=value pairs, but the last value is not a number.",
+            "vars": {
+              "rx": "<compiled pattern>",
+              "text": "'a=1, b=22, c=x'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "An empty dictionary to fill.",
+            "vars": {
+              "text": "'a=1, b=22, c=x'",
+              "pairs": "{}"
+            }
+          },
+          {
+            "line": 6,
+            "note": "First match: 'a=1'. Group 1 is 'a', group 2 is '1'.",
+            "vars": {
+              "m": "<match 'a=1'>",
+              "pairs": "{}"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Store it, with the value turned into a number.",
+            "vars": {
+              "m": "<match 'a=1'>",
+              "pairs": "{'a': 1}"
+            }
+          },
+          {
+            "line": 6,
+            "note": "Next match: 'b=22'.",
+            "vars": {
+              "m": "<match 'b=22'>",
+              "pairs": "{'a': 1}"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Stored as well.",
+            "vars": {
+              "m": "<match 'b=22'>",
+              "pairs": "{'a': 1, 'b': 22}"
+            }
+          },
+          {
+            "line": 6,
+            "note": "'c=x' does not fit, because x is not a digit. The loop ends.",
+            "vars": {
+              "pairs": "{'a': 1, 'b': 22}"
+            }
+          },
+          {
+            "line": 8,
+            "note": "The two pairs found.",
+            "output": "{'a': 1, 'b': 22}",
+            "vars": {
+              "pairs": "{'a': 1, 'b': 22}"
+            }
+          },
+          {
+            "line": 9,
+            "note": "`findall` finds the same two matches, as tuples.",
+            "output": "2",
+            "vars": {
+              "pairs": "{'a': 1, 'b': 22}"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "A lazy plus:",
+            "code": "import re\nprint(re.search(r\"a+?\", \"aaa\").group())",
+            "options": [
+              "aaa",
+              "a",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "`+?` still needs one `a`, but stops there because it is lazy."
+          },
+          {
+            "q": "A group that does not capture:",
+            "code": "import re\nprint(re.findall(r\"(?:ab)+\", \"ababx ab\"))",
+            "options": [
+              "['ab', 'ab']",
+              "['abab', 'ab']",
+              "['ab']"
+            ],
+            "answer": 1,
+            "explain": "`(?:...)` groups without capturing, so `findall` returns each whole match."
+          },
+          {
+            "q": "Ignoring case:",
+            "code": "import re\nprint(re.findall(r\"cat\", \"Cat CAT cat\", re.I))",
+            "options": [
+              "['cat']",
+              "['Cat', 'CAT', 'cat']",
+              "3"
+            ],
+            "answer": 1,
+            "explain": "`re.I` ignores case, and each match keeps the spelling it had in the text."
+          },
+          {
+            "q": "A doubled word:",
+            "code": "import re\nprint(re.search(r\"\\b(\\w+) \\1\\b\", \"it is is fine\").group())",
+            "options": [
+              "is is",
+              "is",
+              "it is"
+            ],
+            "answer": 0,
+            "explain": "`\\1` must repeat exactly what group 1 matched, so only \"is is\" fits."
+          },
+          {
+            "q": "Splitting on a pattern:",
+            "code": "import re\nprint(re.split(r\"[,;]\\s*\", \"a, b;c ;d\"))",
+            "options": [
+              "['a', 'b', 'c ', 'd']",
+              "['a', 'b', 'c', 'd']",
+              "['a, b;c ;d']"
+            ],
+            "answer": 0,
+            "explain": "The pattern takes a comma or semicolon and the spaces after it, but not the space before the `;`."
+          },
+          {
+            "q": "Where was it found?",
+            "code": "import re\nm = re.search(r\"\\d+\", \"abc 42\")\nprint(m.span())",
+            "options": [
+              "(4, 6)",
+              "(4, 5)",
+              "(3, 5)"
+            ],
+            "answer": 0,
+            "explain": "The 4 is at position 4. The end is one past the last digit, so 6."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common regex misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "One long pattern is always best.",
+            "truth": "A short pattern plus a little Python is often clearer. When a pattern must be long, write it with `re.VERBOSE`."
+          },
+          {
+            "myth": "Named groups are slower.",
+            "truth": "The cost is too small to notice, and `m[\"year\"]` is far easier to read than `m[3]`."
+          },
+          {
+            "myth": "You must compile every pattern.",
+            "truth": "`re` keeps recent patterns ready for you. Compile when you reuse one many times, or to give it a clear name."
+          },
+          {
+            "myth": "Regex is the same in every language.",
+            "truth": "The basics are shared, but details differ. Python spells named groups `(?P<name>...)`, for example."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Named groups\n\nNumbered groups get hard to follow once a pattern has several. A **named group**, written `(?P<name>...)`, captures the same way but lets you read the result by name:\n\n```python\nimport re\n\nm = re.search(r\"(?P<user>\\w+)@(?P<domain>[\\w.]+)\", \"Contact: ana@shop.io\")\nprint(m.group(\"user\"))     # ana\nprint(m.groupdict())       # {'user': 'ana', 'domain': 'shop.io'}\n```\n\n`groupdict()` returns every named group at once, ready to become a record. In a replacement you refer to a named group as `\\g<name>`.\n\n### Grouping without capturing\n\nBrackets do two jobs: they capture, and they group things for `|` or repetition. When you only need the grouping, write `(?:...)`. It keeps `findall` results and group numbers clean:\n\n```python\nprint(re.findall(r\"(?:ab)+\", \"ababx abx\"))           # ['abab', 'ab']\nprint(re.findall(r\"\\d+(?:\\.\\d+)?\", \"3 and 4.25\"))    # ['3', '4.25']\n```\n\nWith plain brackets, `findall` would return only the captured parts instead of the whole matches.\n\n### Greedy and lazy repetition\n\n`*`, `+`, `?` and `{m,n}` are **greedy**: they take as much text as they can while the rest of the pattern still matches. Adding `?` after them makes them **lazy**: they take as little as possible.\n\n```python\nhtml = \"<b>bold</b> and <b>more</b>\"\nprint(re.findall(r\"<b>(.*)</b>\", html))    # ['bold</b> and <b>more']\nprint(re.findall(r\"<b>(.*?)</b>\", html))   # ['bold', 'more']\n```\n\nThe greedy `.*` ran to the **last** `</b>`. The lazy `.*?` stops at the first one that lets the pattern finish. An alternative is a negated class, such as `<b>([^<]*)</b>`, which cannot cross a `<` at all and is often faster.\n\n### finditer and positions\n\n`findall` gives strings. `re.finditer` gives one **match object** per match, lazily, so you can use groups and positions:\n\n```python\nfor m in re.finditer(r\"\\d+\", \"a1 bb22 ccc333\"):\n    print(m.group(), m.start(), m.end(), m.span())\n```\n\n`start()` and `end()` are indexes into the text, useful for highlighting matches or reporting where an error is.\n\n### Compiling and VERBOSE patterns\n\n`re.compile(pattern, flags)` turns a pattern into a reusable object with the same methods: `.search`, `.fullmatch`, `.findall`, `.finditer`, `.sub`. It also gives the pattern a name in your code. Combined with the **VERBOSE** flag, a long pattern can be spread over lines with comments, because whitespace and `#` comments in the pattern are ignored:\n\n```python\nDATE = re.compile(r\"\"\"\n    (?P<day>\\d{2})   /    # day\n    (?P<month>\\d{2}) /    # month\n    (?P<year>\\d{4})       # year\n\"\"\", re.VERBOSE)\n\nprint(DATE.search(\"due 03/11/2025\").groupdict())\n```\n\nIn verbose mode, a real space must be written as `\\ ` or `[ ]`, or matched with `\\s`.\n\n### More flags\n\nFlags combine with `|`:\n\n- `re.IGNORECASE` (`re.I`): letters match either case.\n- `re.MULTILINE` (`re.M`): `^` and `$` match at the start and end of **each line**, not only the whole text.\n- `re.DOTALL` (`re.S`): `.` also matches a newline.\n\n```python\nlog = \"ERROR disk\\ninfo ok\\nerror net\"\nprint(re.findall(r\"^error \\w+\", log, re.I | re.M))   # ['ERROR disk', 'error net']\n```\n\n### Backreferences\n\nInside a pattern, `\\1` (or `(?P=name)` for a named group) means \"the same text that group 1 matched\". That finds repeated words:\n\n```python\nprint(re.findall(r\"\\b(\\w+) \\1\\b\", \"this is is a test test\"))   # ['is', 'test']\n```\n\n### Lookarounds\n\nA **lookaround** checks what comes before or after a position without including it in the match:\n\n| Pattern | Meaning |\n|---|---|\n| `X(?=Y)` | X, only if followed by Y |\n| `X(?!Y)` | X, only if not followed by Y |\n| `(?<=Y)X` | X, only if preceded by Y |\n| `(?<!Y)X` | X, only if not preceded by Y |\n\n```python\nprint(re.findall(r\"\\d+(?=kg)\", \"5kg, 7lb, 12kg\"))      # ['5', '12']\nprint(re.findall(r\"(?<=\\$)\\d+\", \"cost $40, tax 8\"))    # ['40']\n```\n\nLookaheads at the start of a pattern can check several conditions at once: `^(?=.*\\d)(?=.*[A-Z]).{8,}$` means \"at least 8 characters, containing a digit and a capital letter\".\n\n### Replacement functions\n\nThe replacement in `re.sub` can be a **function**. It receives each match object and returns the replacement text, so replacements can be computed:\n\n```python\ndef double(m):\n    return str(int(m.group()) * 2)\n\nprint(re.sub(r\"\\d+\", double, \"3 apples, 10 pears\"))   # 6 apples, 20 pears\n```\n\n### Escaping user text\n\nWhen part of a pattern comes from a user or a variable, characters like `.`, `+` or `(` would be treated as regex syntax. `re.escape(text)` adds backslashes so the text matches literally: `re.search(re.escape(\"1+1\"), \"is 1+1 two?\")`.\n\n### Knowing when to stop\n\nRegular expressions describe flat patterns well. They are the wrong tool for nested structures such as HTML, JSON or arithmetic with brackets; use a parser (`html.parser`, `json`) for those. Keep patterns short or verbose and commented, test them on bad input as well as good, and beware of nested repetition such as `(a+)+`, which can take exponentially long on some non-matching text.",
     "syntax_reference": "(?P<name>...)      m.group(\"name\")  m.groupdict()   named group\n(?:...)            group without capturing\n*?  +?  ??  {m,n}? lazy repetition\nre.finditer(p, s)  match objects: .group() .start() .end() .span()\nrx = re.compile(p, re.VERBOSE)   whitespace and # comments ignored\nre.I  re.M  re.S   ignore case, ^ $ per line, . matches newline\n\\1   (?P=name)     backreference to an earlier group\nX(?=Y) X(?!Y)      lookahead, negative lookahead\n(?<=Y)X (?<!Y)X    lookbehind, negative lookbehind\nre.sub(p, func, s) func(match) returns the replacement\nre.sub(p, r\"\\g<name>\", s)   named group in a replacement\nre.escape(text)    match text literally",
     "worked_examples": [
