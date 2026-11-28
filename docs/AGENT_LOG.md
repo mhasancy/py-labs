@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-28: Staging deploy readiness, stale tests updated
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`.
+- **Goal:** Owner asked to make the branch ready for staging with no errors, commit, push and deploy to staging.
+- **Task list:**
+  - [x] Run cheap gates (cf types, typecheck, lint, docs, verify)
+  - [x] Push the three local commits
+  - [x] Fix the five Vitest failures the staging deploy's coverage gate found
+  - [ ] Commit, push and rerun `pnpm deploy:cf:staging`
+- **Files changed:** `tests/security/answer-key-boundary.test.tsx` (the leak walker skips `guess` activities), `tests/legal-pages.test.tsx` (both pages dated November 28, 2026; terms has 9 sections), `tests/shell.test.tsx` (coming-soon card copy after open access); `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** All five failures were tests asserting copy from before commit `fe3635e` (open access, the 9th terms section, new dates) and before the lesson activities. Guess activities are unscored practice that reveal answers by design; the content build already refuses any guess card that repeats a scored quiz question (`script/content/activities.mjs`), so skipping them in the walker keeps exam keys protected. No application code changed.
+- **Risks:** A future scored activity typed `guess` would escape the leak walker; the build-time reuse rule is then the only guard.
+- **Rollback:** Revert this commit; the staging Worker can be rolled back with `wrangler rollback --env staging`.
+- **Evidence:** TESTING_EVIDENCE.md addendum "2026-11-28 staging deploy readiness".
+
 ## 2026-11-28: Python In Depth lessons get the Practical Python activities
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `feat/cleanup-leftovers`, uncommitted (two sessions).
