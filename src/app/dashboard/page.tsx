@@ -39,7 +39,7 @@ import { ActiveSessionsCard } from "@/components/active-sessions-card";
 
 export const metadata: Metadata = {
   title: "Dashboard",
-  description: "Your MahadiLabs learning progress.",
+  description: "Your PyLabs learning progress.",
 };
 
 const percent = (part: number, total: number) =>

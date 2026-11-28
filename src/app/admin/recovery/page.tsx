@@ -11,7 +11,7 @@ import { requireAdmin, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Recovery requests",
-  description: "Review supervised MahadiLabs password-reset requests.",
+  description: "Review supervised PyLabs password-reset requests.",
 };
 
 import { formatDateTime } from "@/lib/date";
@@ -56,7 +56,7 @@ export default async function AdminRecoveryPage() {
         size="compact"
         eyebrow="Account safety"
         title="Recovery requests"
-        lede="Approve a supervised reset only after confirming the learner’s identity outside MahadiLabs. Approval unlocks a one-time reset in the requesting browser for 24 hours; no code needs to be shared."
+        lede="Approve a supervised reset only after confirming the learner’s identity outside PyLabs. Approval unlocks a one-time reset in the requesting browser for 24 hours; no code needs to be shared."
         actions={
           <ButtonLink href="/admin" variant="outline" className="press rounded-full">
             <ArrowLeft size={16} /> Admin console

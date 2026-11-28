@@ -338,7 +338,7 @@ export async function startPhoneVerification(
     return {
       ok: false,
       stage: "error",
-      message: "That verified number already belongs to another MahadiLabs ID.",
+      message: "That verified number already belongs to another PyLabs ID.",
     };
   }
 
@@ -347,7 +347,7 @@ export async function startPhoneVerification(
   try {
     await sendSms(
       phone,
-      `MahadiLabs code: ${code}. Verify this number within 10 minutes.`,
+      `PyLabs code: ${code}. Verify this number within 10 minutes.`,
     );
   } catch {
     await invalidateSmsProof(me.id, hashCode(code), "verification");
@@ -404,7 +404,7 @@ export async function confirmPhoneVerification(
     await burnPhoneVerificationCode(record.id);
     return {
       ok: false,
-      message: "That verified number already belongs to another MahadiLabs ID.",
+      message: "That verified number already belongs to another PyLabs ID.",
     };
   }
   if (!await verifyPhoneWithOtp(me.id, hashCode(code))) {
@@ -647,7 +647,7 @@ export async function sendRecoveryPhoneCode(
   const code = generateOtp();
   await createRecoveryCode(user.id, hashCode(code), OTP_TTL_MS);
   try {
-    await sendSms(user.phone, `MahadiLabs code: ${code}. It expires in 10 minutes.`);
+    await sendSms(user.phone, `PyLabs code: ${code}. It expires in 10 minutes.`);
   } catch {
     await invalidateSmsProof(user.id, hashCode(code), "recovery");
     return {

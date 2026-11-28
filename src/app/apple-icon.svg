@@ -1,16 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180" fill="none">
-  <defs>
-    <linearGradient id="applePylabsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#22d3ee" />
-      <stop offset="100%" stop-color="#0891b2" />
-    </linearGradient>
-    <linearGradient id="appleBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0e1017" />
-      <stop offset="100%" stop-color="#05050a" />
-    </linearGradient>
-  </defs>
-  <rect width="180" height="180" rx="40" fill="url(#appleBgGrad)" />
-  <rect x="15" y="15" width="150" height="150" rx="32" stroke="url(#applePylabsGrad)" stroke-width="8" />
-  <path d="M56 58 88 90 56 122" stroke="#22d3ee" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M102 122h24" stroke="#22d3ee" stroke-width="14" stroke-linecap="round" />
+  <rect width="180" height="180" rx="40" fill="#0f1f10" />
+  <rect x="15" y="15" width="150" height="150" rx="32" stroke="#c6f19d" stroke-width="8" />
+  <path d="M56 58 88 90 56 122" stroke="#c6f19d" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M102 122h24" stroke="#c6f19d" stroke-width="14" stroke-linecap="round" />
 </svg>

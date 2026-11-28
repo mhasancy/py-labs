@@ -22,7 +22,9 @@ describe("quiz economy copy matches the atomic finalization rules", () => {
     expect(docs).toContain("Per correct (best score)");
     expect(docs).toContain("Perfect bonus, once");
     expect(docs).toContain("Retakes count:");
-    expect(docs).toContain("+150 XP Award");
+    // Docs read amounts from XP_RULES instead of restating numbers.
+    expect(docs).toContain("+{XP_RULES.courseFinalPass} XP Award");
+    expect(docs).not.toMatch(/>\+\d+ XP/);
     expect(docs).not.toContain("5 to 20 XP");
     expect(docs).not.toContain("Hint Penalty");
   });
