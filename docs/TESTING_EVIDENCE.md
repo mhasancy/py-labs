@@ -1,5 +1,16 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-28 Python In Depth activities, every lesson
+
+Scope: local Windows machine, Node 26, CPython 3.14.7 for the scratch checks; branch `feat/cleanup-leftovers`, uncommitted. Owner rule: no test suites.
+
+- `pnpm content` after each batch: pass (batches 1 to 4 in the earlier session, batches 5 and 6 in this one).
+- Scratch checker (same rules as Round 9, child Python run with `-I -X utf8`) rerun over all six batches after the last apply: 0 problems. 18 lessons and projects, 108 playground presets: every normal preset exits cleanly, every Fix the bug preset raises its error (18 errors). 108 guess cards: each one's code run and its printed result compared with the marked answer, all match, none reuses scored quiz text. Every anatomy line runs with its setup and its parts join to the shown code. Every tour's printed output matches a CPython run.
+- The first batch 5 check failed only on the checker itself: the child Python printed `☃` and `�` through the Windows cp1252 console. Adding `-X utf8` fixed it; no content change.
+- Tour names-box values were written by hand, not traced line by line.
+- `pnpm validate:lessons` after the last batch: pass, 60 lessons in budget, 247 examples print their stated output on CPython.
+- Not run (owner rule): browser look at any reworked lesson, typecheck, lint, Vitest, a11y/e2e/visual suites.
+
 ## Addendum, 2026-11-28 Practical Python activities, every lesson
 
 Scope: local Windows machine, Node 26, CPython 3.14.7 for the scratch checks; branch `feat/cleanup-leftovers`, uncommitted. Owner rule: no test suites.

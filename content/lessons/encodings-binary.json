@@ -36,6 +36,333 @@
     ],
     "why_this_matters": "Every time text leaves your program, to a file, a network, a database or another program, it has to become bytes, and when it comes back it has to be turned into text again. If the two sides disagree about how, names turn into gibberish like MÃ¼ller, a file refuses to open with UnicodeDecodeError, or a message is cut in the middle of a character. These bugs are common, confusing and often appear only for some users with accented names or emoji. Understanding encodings, and handling raw bytes confidently, makes them easy to avoid and quick to fix.",
     "time_estimate_minutes": 10,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Text is not bytes",
+        "intro": "Python text is made of characters; files and networks carry bytes. Encoding turns one into the other.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Code points",
+            "body": "Every character has a number: `ord(\"A\")` is 65."
+          },
+          {
+            "icon": "star",
+            "title": "UTF-8",
+            "body": "The usual encoding for files and the web. It can store every character."
+          },
+          {
+            "icon": "repeat",
+            "title": "encode, decode",
+            "body": "`text.encode(\"utf-8\")` gives bytes. `data.decode(\"utf-8\")` gives text back."
+          },
+          {
+            "icon": "brain",
+            "title": "bytes",
+            "body": "`b\"hi\"` is a sequence of numbers from 0 to 255, not of characters."
+          }
+        ],
+        "more": {
+          "title": "Bytes everywhere",
+          "intro": "Under every file, picture and message are bytes.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Web pages",
+              "body": "A page arrives as bytes, and the browser decodes it as UTF-8."
+            },
+            {
+              "icon": "palette",
+              "title": "Images",
+              "body": "Every PNG file starts with the same eight bytes, so programs can recognise it."
+            },
+            {
+              "icon": "music",
+              "title": "Sound files",
+              "body": "Audio is stored as numbers packed into bytes, thousands every second."
+            },
+            {
+              "icon": "heart",
+              "title": "Emoji",
+              "body": "One emoji can be several code points, and four or more bytes."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-decode",
+        "nav": "Inside a line",
+        "title": "Turning bytes back into text",
+        "intro": "This line decodes bytes from a file, safely. Tap each part to see its job.",
+        "code": "name = raw.decode(\"utf-8\", errors=\"replace\")",
+        "parts": [
+          {
+            "text": "name",
+            "kind": "name",
+            "label": "text",
+            "note": "A str again: characters, ready to print or compare."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "raw",
+            "kind": "name",
+            "label": "bytes",
+            "note": "What came from a file or the network: numbers from 0 to 255."
+          },
+          {
+            "text": ".",
+            "kind": "punctuation"
+          },
+          {
+            "text": "decode",
+            "kind": "name",
+            "label": "decode",
+            "note": "Turns bytes into text, using an encoding."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"utf-8\"",
+            "kind": "string",
+            "label": "encoding",
+            "note": "Must be the same encoding the bytes were written with."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "errors=\"replace\"",
+            "kind": "string",
+            "label": "error handling",
+            "note": "Bytes that do not fit become a replacement symbol instead of raising an error."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Cross between text and bytes",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Characters and numbers",
+            "icon": "book",
+            "about": "`ord()` gives a character's number, `chr()` goes the other way.",
+            "code": "for ch in \"Aé€\":\n    print(ch, ord(ch), hex(ord(ch)))\nprint(chr(65), chr(9731))",
+            "task": "Print the code point of the first letter of your name."
+          },
+          {
+            "label": "encode and decode",
+            "icon": "star",
+            "about": "The text has 10 characters, but some of them need more than one byte.",
+            "code": "text = \"naïve café\"\ndata = text.encode(\"utf-8\")\nprint(len(text), \"characters\")\nprint(len(data), \"bytes\")\nprint(data)\nprint(data.decode(\"utf-8\"))",
+            "task": "Add an emoji to the text. How many bytes does it add?"
+          },
+          {
+            "label": "Bad bytes",
+            "icon": "repeat",
+            "about": "The last byte is not valid UTF-8. The `errors=` setting decides what happens.",
+            "code": "raw = \"Zoë\".encode(\"utf-8\") + b\"\\xff\"\nprint(raw)\nprint(raw.decode(\"utf-8\", errors=\"replace\"))\nprint(raw.decode(\"utf-8\", errors=\"ignore\"))",
+            "task": "Try `errors=\"strict\"`. What happens?"
+          },
+          {
+            "label": "Working with bytes",
+            "icon": "brain",
+            "about": "bytes cannot change. A bytearray can.",
+            "code": "data = bytes([72, 105, 33])\nprint(data)\nprint(list(data))\nprint(data.hex(\" \"))\nbuf = bytearray(b\"cat\")\nbuf[0] = ord(\"b\")\nprint(buf)",
+            "task": "Change `buf` so it spells \"bit\"."
+          },
+          {
+            "label": "Pack a record",
+            "icon": "zap",
+            "about": "`struct` packs numbers into a fixed layout of bytes, and unpacks them again.",
+            "code": "import struct\n\nrecord = struct.pack(\">HHf\", 7, 2026, 98.5)\nprint(len(record), record.hex(\" \"))\nplayer, year, score = struct.unpack(\">HHf\", record)\nprint(player, year, score)",
+            "task": "Change the score to 12.25 and unpack it again."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should turn the bytes back into text. Run it and read Python's message.",
+            "code": "data = \"hello\".encode(\"utf-8\")\nagain = data.encode(\"utf-8\")\nprint(again)",
+            "task": "Press Run, read the last line of the red message, then turn the bytes back into text.",
+            "tip": "Bytes are already encoded. Going back to text is `decode`: `data.decode(\"utf-8\")`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch text become bytes",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "word = \"été\"\ndata = word.encode(\"utf-8\")\nfirst = data[0]\nback = data.decode(\"utf-8\")\nprint(len(word), len(data))\nprint(first, back == word)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Three characters.",
+            "vars": {
+              "word": "'été'"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Each é takes two bytes in UTF-8; the t takes one.",
+            "vars": {
+              "word": "'été'",
+              "data": "b'\\xc3\\xa9t\\xc3\\xa9'"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Indexing bytes gives a number, not a character.",
+            "vars": {
+              "data": "b'\\xc3\\xa9t\\xc3\\xa9'",
+              "first": "195"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Decoding with the same encoding gives the text back.",
+            "vars": {
+              "first": "195",
+              "back": "'été'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "3 characters, 5 bytes.",
+            "output": "3 5",
+            "vars": {
+              "word": "'été'",
+              "data": "b'\\xc3\\xa9t\\xc3\\xa9'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "The round trip lost nothing.",
+            "output": "195 True",
+            "vars": {
+              "first": "195",
+              "back": "'été'"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "One code point further:",
+            "code": "print(chr(ord(\"a\") + 1))",
+            "options": [
+              "98",
+              "b",
+              "a1"
+            ],
+            "answer": 1,
+            "explain": "`ord(\"a\")` is 97. Adding 1 gives 98, and `chr(98)` is b."
+          },
+          {
+            "q": "Bytes for the euro sign:",
+            "code": "print(len(\"€\".encode(\"utf-8\")))",
+            "options": [
+              "1",
+              "2",
+              "3"
+            ],
+            "answer": 2,
+            "explain": "The euro sign is code point 8364, which takes three bytes in UTF-8."
+          },
+          {
+            "q": "Plain letters in UTF-8:",
+            "code": "print(\"hi\".encode(\"utf-8\") == b\"hi\")",
+            "options": [
+              "True",
+              "False"
+            ],
+            "answer": 0,
+            "explain": "Plain English letters have the same single byte in UTF-8 as in old ASCII."
+          },
+          {
+            "q": "Looping over bytes:",
+            "code": "for b in b\"AB\":\n    print(b)",
+            "options": [
+              "A then B",
+              "65 then 66",
+              "b'A' then b'B'"
+            ],
+            "answer": 1,
+            "explain": "Each item of a bytes object is a number. A is 65 and B is 66."
+          },
+          {
+            "q": "Bytes from hex:",
+            "code": "print(bytes.fromhex(\"48 69\"))",
+            "options": [
+              "'48 69'",
+              "b'Hi'",
+              "b'4869'"
+            ],
+            "answer": 1,
+            "explain": "Hex 48 is 72, the code for H, and hex 69 is 105, the code for i."
+          },
+          {
+            "q": "Upper case on bytes:",
+            "code": "print(b\"abc\".upper())",
+            "options": [
+              "b'ABC'",
+              "'ABC'",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "bytes have many string-like methods, but the result is still bytes."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common encoding misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Text and bytes are the same thing.",
+            "truth": "Text is characters; bytes are numbers from 0 to 255. You cross between them only with encode and decode."
+          },
+          {
+            "myth": "Garbled text means the file is broken.",
+            "truth": "Usually the bytes are fine but were decoded with the wrong encoding. Decode with the right one and the text comes back."
+          },
+          {
+            "myth": "Unicode is an encoding.",
+            "truth": "Unicode is the list of characters and their numbers. UTF-8 and UTF-16 are ways to store those numbers as bytes."
+          },
+          {
+            "myth": "You can change a bytes object in place.",
+            "truth": "Like a string, bytes cannot change. Use a bytearray when you need to edit."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Characters, code points and bytes\n\nA Python `str` is a sequence of **characters**. Each character has a number, its **code point**, given by the Unicode standard, which covers every writing system in use. `ord` gives a character's code point and `chr` goes back:\n\n```python\nprint(ord(\"A\"), ord(\"é\"), ord(\"€\"))   # 65 233 8364\nprint(chr(8364))                      # €\n```\n\nComputers store and send **bytes**: numbers from 0 to 255. An **encoding** is a rule for turning code points into bytes and back. Text inside your program is just characters; bytes only appear at the edges, where data goes to files, networks or other programs.\n\n### UTF-8\n\nThe encoding you should use almost everywhere is **UTF-8**. It uses one byte for the 128 ASCII characters (English letters, digits, common punctuation) and two, three or four bytes for everything else:\n\n```python\nfor ch in [\"A\", \"é\", \"€\", \"𝄞\"]:\n    print(ch, len(ch.encode(\"utf-8\")))   # 1, 2, 3, 4 bytes\n```\n\nSo the length of a string in characters and its length in bytes can differ: `len(\"café\")` is 4 but `len(\"café\".encode(\"utf-8\"))` is 5. Limits such as \"a database column holds 255 bytes\" or \"an SMS holds 140 bytes\" count bytes, not characters.\n\n### encode and decode\n\n```python\ndata = \"Café\".encode(\"utf-8\")\nprint(data)                  # b'Caf\\xc3\\xa9'\nprint(data.decode(\"utf-8\"))  # Café\n```\n\n`str.encode(encoding)` gives `bytes`; `bytes.decode(encoding)` gives `str`. A bytes value is printed with a `b` prefix; bytes that are not printable ASCII are shown as `\\x` and two hex digits. Here `é` became the two bytes `c3 a9`. UTF-8 is the default when you leave the encoding out, but writing it makes your intent clear.\n\n### When decoding goes wrong\n\nNot every sequence of bytes is valid UTF-8. Decoding invalid data raises `UnicodeDecodeError`:\n\n```python\nold = \"café\".encode(\"latin-1\")    # b'caf\\xe9': one byte for é\nold.decode(\"utf-8\")               # UnicodeDecodeError\n```\n\nThe `errors` argument chooses what to do instead:\n\n- `errors=\"strict\"` (the default): raise the error.\n- `errors=\"replace\"`: put the replacement character `�` where bytes were bad, so you can see that something was lost.\n- `errors=\"ignore\"`: drop the bad bytes silently. Use with care.\n\nThe nastier problem is decoding with the **wrong** encoding that happens not to fail. Every byte is valid Latin-1, so decoding UTF-8 bytes as Latin-1 never raises; it produces **mojibake**, garbled text such as `MÃ¼ller`. The fix is never to guess: know which encoding the data uses, ideally UTF-8 everywhere, and state it explicitly.\n\n### Working with bytes\n\n`bytes` looks like a string but behaves like a sequence of small integers:\n\n```python\ndata = b\"Hi!\"\nprint(data[0])          # 72: indexing gives an int\nprint(data[:2])         # b'Hi': slicing gives bytes\nprint(list(data))       # [72, 105, 33]\nprint(data.hex(\" \"))    # 48 69 21\nprint(bytes.fromhex(\"48 69\"))   # b'Hi'\n```\n\n`bytes` is immutable, like `str`. `bytearray` is its mutable twin: you can change items, append and extend, which suits building binary data piece by piece. You cannot mix the two worlds: `b\"id:\" + \"42\"` raises TypeError. Encode the text first, or decode the bytes.\n\nIntegers convert to and from fixed-size bytes with `int.to_bytes` and `int.from_bytes`, giving the length and the **byte order**: `\"big\"` puts the most significant byte first, `\"little\"` the least significant.\n\n### Files: text mode and binary mode\n\n`open` has two modes. In **text mode** (the default) Python encodes and decodes for you, so always say which encoding:\n\n```python\nwith open(\"names.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Zoë\\n\")\n```\n\nWithout `encoding=`, Python uses a platform default that differs between computers, the classic cause of a file that works on one machine and fails on another.\n\nIn **binary mode**, `\"rb\"` or `\"wb\"`, there is no encoding at all: you read and write `bytes` exactly as stored. Use it for images, audio, archives, and any format that is not text. Many binary formats start with a fixed **signature**: PNG files begin with the bytes `89 50 4E 47`, and checking those bytes is how programs recognise a file type regardless of its name.\n\n### Binary records with struct\n\nDevices and file formats often store numbers in fixed-size binary records. The `struct` module packs Python values into bytes and unpacks them again, following a **format string**:\n\n```python\nimport struct\nrecord = struct.pack(\"<Hh\", 7, -215)       # unsigned 2-byte, signed 2-byte\nprint(record.hex(\" \"), struct.unpack(\"<Hh\", record))\n```\n\n`<` means little-endian; `H` is an unsigned 16-bit integer, `h` a signed one, `B` a single unsigned byte and `f` a 4-byte float. `struct.calcsize(format)` tells you how many bytes a record takes.\n\n### Base64: bytes as safe text\n\nSome channels, such as JSON or email, only carry text. `base64.b64encode(data)` turns any bytes into ASCII letters and digits, about a third larger, and `b64decode` turns them back. It is an encoding for transport, not encryption: anyone can decode it.",
     "syntax_reference": "ord(\"é\")  chr(233)                  # code points\ndata = text.encode(\"utf-8\")          # str -> bytes\ntext = data.decode(\"utf-8\")          # bytes -> str\ndata.decode(\"utf-8\", errors=\"replace\")   # or \"ignore\", \"strict\"\nb\"abc\"[0]   b\"abc\"[:2]   list(b\"ab\") # int, bytes, ints\ndata.hex(\" \")   bytes.fromhex(\"ff 00\")\nbuf = bytearray(); buf += b\"x\"       # mutable bytes\n(258).to_bytes(2, \"big\")   int.from_bytes(b\"\u0001\u0002\", \"big\")\nopen(path, \"w\", encoding=\"utf-8\")    # text: always give encoding\nopen(path, \"rb\")                     # binary: bytes in, bytes out\nstruct.pack(\"<Hhf\", 1, -2, 3.5)      # H u16, h i16, B u8, f float\nstruct.unpack(\"<Hhf\", data)\nbase64.b64encode(data)               # bytes -> ASCII-safe bytes",
     "worked_examples": [

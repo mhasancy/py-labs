@@ -654,9 +654,9 @@
   "decorators": {
     "learn": [
       "Functions as values",
-      "The @ syntax",
-      "functools.wraps",
-      "Decorators with arguments"
+      "Write a first decorator",
+      "Wrappers for any arguments",
+      "Watch a decorator wrap a function"
     ],
     "explore": [
       {
@@ -665,57 +665,45 @@
       },
       {
         "query": "python functools wraps why",
-        "desc": "Learn why decorated functions lose their name without it."
-      },
-      {
-        "query": "python decorator with arguments",
-        "desc": "See the extra layer a configurable decorator needs."
-      },
-      {
-        "query": "python common decorators examples",
-        "desc": "Timing, logging, and caching decorators you can reuse."
+        "desc": "Why decorated functions lose their name without it."
       }
     ],
     "docs": [
       {
-        "label": "Python glossary: decorator",
+        "label": "decorator",
         "url": "https://docs.python.org/3/glossary.html#term-decorator"
       },
       {
-        "label": "Python library: functools.wraps",
+        "label": "functools.wraps",
         "url": "https://docs.python.org/3/library/functools.html#functools.wraps"
       }
     ]
   },
   "generator-expressions": {
     "learn": [
-      "Lazy values",
-      "Generator expression syntax",
-      "Saving memory",
-      "Using sum() and any()"
+      "List or generator: spot the brackets",
+      "Watch laziness step by step",
+      "Totals with sum, any and all",
+      "Chain generators into a pipeline"
     ],
     "explore": [
       {
         "query": "python generator expression vs list comprehension",
-        "desc": "See how round brackets change what you get."
+        "desc": "When the round brackets save memory."
       },
       {
-        "query": "python lazy evaluation explained",
-        "desc": "Learn what it means to make values only when asked."
-      },
-      {
-        "query": "python generator exhausted",
-        "desc": "Understand why a generator works only once."
-      },
-      {
-        "query": "python sum generator expression",
-        "desc": "Add up values without building a list."
+        "query": "python any all short circuit",
+        "desc": "See them stop as soon as they know."
       }
     ],
     "docs": [
       {
-        "label": "Python tutorial: Generator expressions",
+        "label": "Generator expressions",
         "url": "https://docs.python.org/3/tutorial/classes.html#generator-expressions"
+      },
+      {
+        "label": "any()",
+        "url": "https://docs.python.org/3/library/functions.html#any"
       }
     ]
   },
@@ -833,89 +821,57 @@
   },
   "encodings-binary": {
     "learn": [
-      "str vs bytes",
-      "encode() / decode()",
-      "bytes vs bytearray",
-      "Magic Bytes"
+      "Characters and code points",
+      "encode and decode",
+      "Bad bytes and error handling",
+      "Watch text become bytes"
     ],
     "explore": [
       {
-        "query": "Python UnicodeDecodeError invalid start byte fix",
-        "desc": "See the most common real-world cause of this error and how to diagnose the source encoding."
+        "query": "python unicode utf-8 explained",
+        "desc": "Why text and bytes are different things."
       },
       {
-        "query": "Python bytes vs bytearray vs memoryview performance",
-        "desc": "Compare the three binary container types and when zero-copy slicing actually matters."
-      },
-      {
-        "query": "Python surrogateescape error handler file paths",
-        "desc": "Understand how Python losslessly round-trips OS file paths containing invalid UTF-8."
-      },
-      {
-        "query": "file magic bytes signatures list python-magic library",
-        "desc": "Explore a broader signature database and the python-magic library for format detection."
-      },
-      {
-        "query": "UTF-8 vs UTF-16 vs Latin-1 encoding differences",
-        "desc": "Learn why UTF-8 became the universal web/OS standard over older fixed-width encodings."
-      },
-      {
-        "query": "Python struct module pack unpack binary protocols",
-        "desc": "See how the struct module complements bytes/bytearray for binary protocol parsing."
+        "query": "python bytes vs str",
+        "desc": "When each one appears and how to convert."
       }
     ],
     "docs": [
       {
-        "label": "Python Documentation, Binary Sequence Types",
-        "url": "https://docs.python.org/3/library/stdtypes.html#binary-sequence-types-bytes-bytearray-memoryview"
+        "label": "Unicode HOWTO",
+        "url": "https://docs.python.org/3/howto/unicode.html"
       },
       {
-        "label": "Python HOWTO, Unicode",
-        "url": "https://docs.python.org/3/howto/unicode.html"
+        "label": "bytes and bytearray",
+        "url": "https://docs.python.org/3/library/stdtypes.html#binary-sequence-types-bytes-bytearray-memoryview"
       }
     ]
   },
   "data-pipeline": {
     "learn": [
-      "5-Stage ETL",
-      "Dead-Letter Queue",
-      "Group & Rank",
-      "Idempotence"
+      "Extract rows without trusting them",
+      "Validate and keep rejects",
+      "Transform with generator stages",
+      "Watch records flow through stages"
     ],
     "explore": [
       {
-        "query": "Python dead letter queue pattern data pipeline",
-        "desc": "See production patterns for quarantining and later reprocessing malformed records."
+        "query": "python etl pipeline tutorial",
+        "desc": "Extract, transform and load with plain Python."
       },
       {
-        "query": "Python itertools batched generator streaming",
-        "desc": "Explore itertools.batched and other streaming tools for chunking huge iterables."
-      },
-      {
-        "query": "sorted() key lambda multiple criteria python",
-        "desc": "Learn to sort by multiple attributes at once using tuple keys in sorted()."
-      },
-      {
-        "query": "idempotent data pipeline design atomic writes",
-        "desc": "Understand os.replace() atomic rename patterns for safe, retry-proof pipeline output."
-      },
-      {
-        "query": "Python dict setdefault vs get for grouping",
-        "desc": "Compare setdefault() and get() for building grouped dictionaries during aggregation."
-      },
-      {
-        "query": "Apache Airflow vs Python script ETL orchestration",
-        "desc": "See how larger orchestration frameworks build on the same ETL stage concepts."
+        "query": "python csv dictreader validation",
+        "desc": "Read rows and check every field."
       }
     ],
     "docs": [
       {
-        "label": "Python Documentation, sorted()",
-        "url": "https://docs.python.org/3/library/functions.html#sorted"
+        "label": "csv",
+        "url": "https://docs.python.org/3/library/csv.html"
       },
       {
-        "label": "Python Documentation, itertools",
-        "url": "https://docs.python.org/3/library/itertools.html"
+        "label": "json",
+        "url": "https://docs.python.org/3/library/json.html"
       }
     ]
   },
@@ -1005,88 +961,56 @@
   },
   "assert-defensive": {
     "learn": [
-      "assert Mechanics",
-      "-O Bypass Risk",
-      "Tuple Trap",
-      "Design by Contract"
+      "assert your assumptions",
+      "Validate input with real exceptions",
+      "Guard clauses first",
+      "Watch the guards at work"
     ],
     "explore": [
       {
-        "query": "Python assert statement __debug__ bytecode explained",
-        "desc": "See exactly how CPython compiles assert with __debug__."
+        "query": "python assert vs raise exception",
+        "desc": "When to use each one."
       },
       {
-        "query": "Python -O -OO flag disables assert security risk",
-        "desc": "Understand why assert must never gate a security decision."
-      },
-      {
-        "query": "Python assert tuple always true bug pitfall",
-        "desc": "Learn how assert (condition, message) silently never fails."
-      },
-      {
-        "query": "Design by Contract precondition postcondition invariant",
-        "desc": "Study the classic Design by Contract methodology in depth."
-      },
-      {
-        "query": "Python unittest assertRaises vs bare assert",
-        "desc": "Compare test-framework assertions to the assert statement."
-      },
-      {
-        "query": "NASA JPL Python coding standards assertions safety-critical",
-        "desc": "See how safety-critical software uses assertions for invariants."
+        "query": "python guard clause early return",
+        "desc": "Flatten nested ifs by handling bad cases first."
       }
     ],
     "docs": [
       {
-        "label": "Python Language Reference, The assert statement",
+        "label": "The assert statement",
         "url": "https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement"
       },
       {
-        "label": "Python Docs, Command line -O / -OO options",
+        "label": "The -O option",
         "url": "https://docs.python.org/3/using/cmdline.html#cmdoption-O"
       }
     ]
   },
   "pattern-matching": {
     "learn": [
-      "match / case",
-      "Sequence & Mapping",
-      "Class Patterns",
-      "Guard Clauses"
+      "Match literals and or-patterns",
+      "Capture parts of a list",
+      "Match dictionaries and objects",
+      "Watch cases get tried in order"
     ],
     "explore": [
       {
-        "query": "Python structural pattern matching match case PEP 634",
-        "desc": "Read the specification that introduced match-case to Python."
+        "query": "python match case tutorial",
+        "desc": "Patterns from simple values to whole objects."
       },
       {
-        "query": "Python match case sequence pattern mapping pattern examples",
-        "desc": "See more examples of destructuring lists and dicts in case blocks."
-      },
-      {
-        "query": "Python __match_args__ class pattern positional matching",
-        "desc": "Learn exactly how classes opt into positional pattern matching."
-      },
-      {
-        "query": "Python match case guard clause if condition",
-        "desc": "Understand when a guard clause runs relative to pattern matching."
-      },
-      {
-        "query": "Python match case vs if elif chain readability",
-        "desc": "Compare match-case readability against traditional branching."
-      },
-      {
-        "query": "AST compiler pattern matching Python real world use",
-        "desc": "See how compilers and parsers apply structural matching."
+        "query": "python structural pattern matching examples",
+        "desc": "Real uses, from commands to JSON data."
       }
     ],
     "docs": [
       {
-        "label": "Python Language Reference, The match statement",
+        "label": "The match statement",
         "url": "https://docs.python.org/3/reference/compound_stmts.html#the-match-statement"
       },
       {
-        "label": "PEP 636, Structural Pattern Matching Tutorial",
+        "label": "PEP 636 tutorial",
         "url": "https://peps.python.org/pep-0636/"
       }
     ]
@@ -1149,44 +1073,28 @@
   },
   "methods-class-static": {
     "learn": [
-      "Three Method Flavors",
-      "Classmethod Factories",
-      "Staticmethod Helpers",
-      "Descriptor Protocol"
+      "Shared class attributes",
+      "Another way in with a class method",
+      "Static helpers",
+      "Watch a class count its objects"
     ],
     "explore": [
       {
-        "query": "Python classmethod vs staticmethod vs instance method",
-        "desc": "See the exact difference between all three in one place."
+        "query": "python classmethod vs staticmethod",
+        "desc": "Which one to choose, with short examples."
       },
       {
-        "query": "Python classmethod alternative constructor factory pattern",
-        "desc": "Learn the classic cls() factory-constructor idiom."
-      },
-      {
-        "query": "Python descriptor protocol __get__ bound methods",
-        "desc": "Understand how functions become bound methods under the hood."
-      },
-      {
-        "query": "Python mutable default argument bug explained",
-        "desc": "See the classic accumulating-default-list bug and its fix."
-      },
-      {
-        "query": "SQLAlchemy Django ORM classmethod query pattern",
-        "desc": "See classmethod factories used in real ORMs."
-      },
-      {
-        "query": "Python staticmethod when to use namespace helper",
-        "desc": "Learn when a staticmethod is the right tool."
+        "query": "python alternative constructor classmethod",
+        "desc": "Build objects from text or other shapes."
       }
     ],
     "docs": [
       {
-        "label": "Python Docs, classmethod()",
+        "label": "classmethod()",
         "url": "https://docs.python.org/3/library/functions.html#classmethod"
       },
       {
-        "label": "Python Docs, staticmethod()",
+        "label": "staticmethod()",
         "url": "https://docs.python.org/3/library/functions.html#staticmethod"
       }
     ]
@@ -1221,308 +1129,196 @@
   },
   "encapsulation-property": {
     "learn": [
-      "Convention, Not Enforcement",
-      "Name Mangling",
-      "@property",
-      "Backing Variables"
+      "Underscore by agreement",
+      "Read like an attribute",
+      "A setter that checks",
+      "Watch a setter tidy a name"
     ],
     "explore": [
       {
-        "query": "Python single vs double underscore attribute convention",
-        "desc": "See exactly what each underscore prefix means."
+        "query": "python property decorator explained",
+        "desc": "Getters and setters without changing the calling code."
       },
       {
-        "query": "Python name mangling __attr explained",
-        "desc": "Understand why double-underscore attributes get rewritten."
-      },
-      {
-        "query": "Python property decorator getter setter tutorial",
-        "desc": "Learn how @property exposes validated attribute access."
-      },
-      {
-        "query": "Python functools cached_property explained",
-        "desc": "See how to memoize an expensive read-only computed attribute."
-      },
-      {
-        "query": "Python property infinite recursion backing variable bug",
-        "desc": "Learn the classic mistake and its one-line fix."
-      },
-      {
-        "query": "Python encapsulation convention vs enforced access",
-        "desc": "Compare Python's approach against languages with private keywords."
+        "query": "python single vs double underscore",
+        "desc": "What each convention really does."
       }
     ],
     "docs": [
       {
-        "label": "Python Docs, property()",
+        "label": "property()",
         "url": "https://docs.python.org/3/library/functions.html#property"
       },
       {
-        "label": "Python Docs, functools.cached_property",
+        "label": "cached_property",
         "url": "https://docs.python.org/3/library/functools.html#functools.cached_property"
       }
     ]
   },
   "dunder-methods": {
     "learn": [
-      "__repr__ vs __str__",
-      "__len__ Contract",
-      "Operator Overloading",
-      "NotImplemented"
+      "Print with repr and str",
+      "Compare and sort your objects",
+      "Add objects with +",
+      "Watch + become a method call"
     ],
     "explore": [
       {
-        "query": "Python __repr__ vs __str__ difference explained",
-        "desc": "See exactly when each string protocol is invoked."
+        "query": "python dunder methods explained",
+        "desc": "How operators turn into method calls."
       },
       {
-        "query": "Python __len__ truthiness fallback bool",
-        "desc": "Understand how len() interacts with truth value testing."
-      },
-      {
-        "query": "Python operator overloading __add__ __eq__ tutorial",
-        "desc": "Learn to implement arithmetic and comparison protocols."
-      },
-      {
-        "query": "Python NotImplemented vs raise TypeError",
-        "desc": "See why returning NotImplemented is the correct pattern."
-      },
-      {
-        "query": "Python __getitem__ __setitem__ __contains__ container protocol",
-        "desc": "Learn to emulate sequences and mappings."
-      },
-      {
-        "query": "Python dataclass auto generated __init__ __repr__ __eq__",
-        "desc": "Compare hand-written dunders against @dataclass."
+        "query": "python __repr__ vs __str__",
+        "desc": "Which one print and the shell use."
       }
     ],
     "docs": [
       {
-        "label": "Python Docs, Data Model: Special Method Names",
+        "label": "Special method names",
         "url": "https://docs.python.org/3/reference/datamodel.html#special-method-names"
       },
       {
-        "label": "Python Docs, repr()",
+        "label": "repr()",
         "url": "https://docs.python.org/3/library/functions.html#repr"
       }
     ]
   },
   "iterators-generators": {
     "learn": [
-      "Iterable vs Iterator",
-      "StopIteration",
-      "Safe next() Defaults",
-      "Sentinel & enumerate()"
+      "iter() and next() by hand",
+      "What a for loop really does",
+      "Write your own iterator",
+      "Watch an iterator run out"
     ],
     "explore": [
       {
-        "query": "Python iterator protocol __iter__ __next__ explained",
-        "desc": "See the exact contract every custom iterator must implement."
+        "query": "python iterator vs iterable explained",
+        "desc": "Plain examples of the two roles."
       },
       {
-        "query": "Python next() default argument StopIteration",
-        "desc": "Learn the safe consumption pattern for exhausted iterators."
-      },
-      {
-        "query": "Python iter() two argument sentinel form",
-        "desc": "Understand callable-based sentinel iteration."
-      },
-      {
-        "query": "Python enumerate start parameter tutorial",
-        "desc": "See how to customize index numbering in loops."
-      },
-      {
-        "query": "Python iterable vs iterator difference",
-        "desc": "Clarify the distinction that trips up most beginners."
-      },
-      {
-        "query": "Python lazy iteration memory efficiency",
-        "desc": "Understand why iterators scale to huge datasets."
+        "query": "python iter next stopiteration",
+        "desc": "See how a for loop uses them behind the scenes."
       }
     ],
     "docs": [
       {
-        "label": "Python Docs, iter()",
+        "label": "iter()",
         "url": "https://docs.python.org/3/library/functions.html#iter"
       },
       {
-        "label": "Python Docs, enumerate()",
-        "url": "https://docs.python.org/3/library/functions.html#enumerate"
+        "label": "Iterator types",
+        "url": "https://docs.python.org/3/library/stdtypes.html#iterator-types"
       }
     ]
   },
   "generators-yield": {
     "learn": [
-      "Frame Suspension",
-      "Bi-Directional .send()",
-      "yield from Delegation",
-      "Lifecycle Control"
+      "Pause and resume with yield",
+      "Keep a running total",
+      "Endless generators, safely",
+      "Watch a countdown run"
     ],
     "explore": [
       {
-        "query": "Python generator functions yield explained",
-        "desc": "See the exact mechanics of frame suspension and resumption."
+        "query": "python yield explained for beginners",
+        "desc": "Watch a function pause and carry on."
       },
       {
-        "query": "Python generator send method coroutine",
-        "desc": "Learn how bi-directional generators receive input values."
-      },
-      {
-        "query": "Python yield from delegation return value",
-        "desc": "Understand subgenerator delegation and return-value capture."
-      },
-      {
-        "query": "Python generator close GeneratorExit cleanup",
-        "desc": "See how generators guarantee resource cleanup on early exit."
-      },
-      {
-        "query": "Python generator vs list memory efficiency",
-        "desc": "Understand why generators scale to unbounded streams."
-      },
-      {
-        "query": "Python generator expressions vs list comprehensions",
-        "desc": "Compare lazy generator expressions to eager comprehensions."
+        "query": "python yield from example",
+        "desc": "Hand out every item of another iterable."
       }
     ],
     "docs": [
       {
-        "label": "Python Docs, yield expressions",
-        "url": "https://docs.python.org/3/reference/expressions.html#yield-expressions"
+        "label": "Generators",
+        "url": "https://docs.python.org/3/tutorial/classes.html#generators"
       },
       {
-        "label": "Python Docs, next()",
-        "url": "https://docs.python.org/3/library/functions.html#next"
+        "label": "yield expressions",
+        "url": "https://docs.python.org/3/reference/expressions.html#yield-expressions"
       }
     ]
   },
   "context-managers": {
     "learn": [
-      "__enter__ / __exit__",
-      "Exception Suppression",
-      "@contextmanager",
-      "ExitStack"
+      "with and a file",
+      "Enter and exit, step by step",
+      "Write one with contextmanager",
+      "Watch the clean-up run"
     ],
     "explore": [
       {
-        "query": "Python context managers __enter__ __exit__ explained",
-        "desc": "See the exact protocol every custom context manager implements."
+        "query": "python with statement explained",
+        "desc": "What happens at the start and end of the block."
       },
       {
-        "query": "Python contextlib contextmanager decorator tutorial",
-        "desc": "Learn how to build context managers from generator functions."
-      },
-      {
-        "query": "Python ExitStack dynamic context managers",
-        "desc": "Understand managing a variable number of resources safely."
-      },
-      {
-        "query": "Python with statement exception suppression __exit__",
-        "desc": "Clarify when returning True actually swallows an exception."
-      },
-      {
-        "query": "Python contextlib suppress nullcontext",
-        "desc": "See other handy built-in context manager helpers."
-      },
-      {
-        "query": "Python resource management best practices with statement",
-        "desc": "Understand why with is preferred over manual try/finally."
+        "query": "python contextlib contextmanager example",
+        "desc": "Turn a generator into a context manager."
       }
     ],
     "docs": [
       {
-        "label": "Python Docs, contextlib",
-        "url": "https://docs.python.org/3/library/contextlib.html"
+        "label": "The with statement",
+        "url": "https://docs.python.org/3/reference/compound_stmts.html#the-with-statement"
       },
       {
-        "label": "Python Docs, Context Managers",
-        "url": "https://docs.python.org/3/reference/datamodel.html#context-managers"
+        "label": "contextlib",
+        "url": "https://docs.python.org/3/library/contextlib.html"
       }
     ]
   },
   "itertools-tools": {
     "learn": [
-      "Infinite Iterators",
-      "islice / chain",
-      "groupby",
-      "Combinatorics"
+      "Endless iterators, safely",
+      "Join and pair streams",
+      "Running totals with accumulate",
+      "Watch steps become totals"
     ],
     "explore": [
       {
-        "query": "Python itertools module tutorial",
-        "desc": "Overview of every function in the itertools module."
+        "query": "python itertools tutorial for beginners",
+        "desc": "The most useful tools with small examples."
       },
       {
-        "query": "Python itertools islice memory efficient slicing",
-        "desc": "See how islice avoids copying large or infinite sequences."
-      },
-      {
-        "query": "Python itertools chain from_iterable flatten nested lists",
-        "desc": "Learn to flatten nested batch streams lazily."
-      },
-      {
-        "query": "Python itertools groupby sorted requirement",
-        "desc": "Understand why groupby needs pre-sorted input."
-      },
-      {
-        "query": "Python itertools product permutations combinations difference",
-        "desc": "Clarify when to use each combinatoric generator."
-      },
-      {
-        "query": "Python itertools performance vs for loop benchmark",
-        "desc": "See real benchmarks comparing itertools to manual loops."
+        "query": "python itertools groupby explained",
+        "desc": "Why the data must be sorted first."
       }
     ],
     "docs": [
       {
-        "label": "Python Docs, itertools",
+        "label": "itertools",
         "url": "https://docs.python.org/3/library/itertools.html"
       },
       {
-        "label": "Python Docs, Itertools Recipes",
+        "label": "itertools recipes",
         "url": "https://docs.python.org/3/library/itertools.html#itertools-recipes"
       }
     ]
   },
   "type-annotations": {
     "learn": [
-      "Gradual Typing",
-      "list[T] / T | None",
-      "__annotations__",
-      "typing.Protocol"
+      "Annotate a function",
+      "Hints, not checks",
+      "Values that may be None",
+      "Watch annotated code run"
     ],
     "explore": [
       {
-        "query": "Python type hints PEP 484 tutorial",
-        "desc": "The foundational proposal that introduced type hints to Python."
+        "query": "python type hints for beginners",
+        "desc": "The most common annotations with small examples."
       },
       {
-        "query": "Python PEP 604 union types tutorial",
-        "desc": "See the pipe union operator syntax introduced in Python 3.10."
-      },
-      {
-        "query": "Python typing Protocol runtime_checkable tutorial",
-        "desc": "Learn structural subtyping and when to use @runtime_checkable."
-      },
-      {
-        "query": "Python mypy static type checker getting started",
-        "desc": "Set up mypy to catch type errors before they reach production."
-      },
-      {
-        "query": "Python typing Literal TypedDict Final explained",
-        "desc": "Understand precise value and dictionary-shape constraints."
-      },
-      {
-        "query": "Python __annotations__ inspect.get_annotations",
-        "desc": "See how libraries read annotations for runtime validation."
+        "query": "python mypy tutorial",
+        "desc": "Run a type checker on your own code."
       }
     ],
     "docs": [
       {
-        "label": "Python Docs, typing",
+        "label": "typing",
         "url": "https://docs.python.org/3/library/typing.html"
       },
       {
-        "label": "PEP 484, Type Hints",
+        "label": "PEP 484",
         "url": "https://peps.python.org/pep-0484/"
       }
     ]
@@ -1557,44 +1353,28 @@
   },
   "regex-advanced": {
     "learn": [
-      "Named Groups",
-      "groupdict()",
-      "re.finditer()",
-      "re.sub() Callables"
+      "Named groups",
+      "Greedy or lazy",
+      "Lookarounds and masks",
+      "Watch finditer collect pairs"
     ],
     "explore": [
       {
-        "query": "Python re named capture groups tutorial",
-        "desc": "Learn the (?P<name>...) syntax and groupdict() extraction."
+        "query": "python regex named groups tutorial",
+        "desc": "Read matches by name instead of number."
       },
       {
-        "query": "Python re.finditer vs re.findall memory",
-        "desc": "See why finditer scales better on large text streams."
-      },
-      {
-        "query": "Python re.sub callable replacement function",
-        "desc": "Learn how to pass a function as the repl argument to re.sub."
-      },
-      {
-        "query": "Python regex non-capturing groups explained",
-        "desc": "Understand (?:...) and when to use it over capturing groups."
-      },
-      {
-        "query": "Python re.VERBOSE readable regex tutorial",
-        "desc": "Format complex patterns with whitespace and inline comments."
-      },
-      {
-        "query": "regex101 interactive regex tester",
-        "desc": "Test and visualize named groups and substitutions live."
+        "query": "regex lookahead lookbehind explained",
+        "desc": "Match text by what is around it."
       }
     ],
     "docs": [
       {
-        "label": "Python Docs, re",
+        "label": "re",
         "url": "https://docs.python.org/3/library/re.html"
       },
       {
-        "label": "Regular Expression HOWTO",
+        "label": "Regex HOWTO",
         "url": "https://docs.python.org/3/howto/regex.html"
       }
     ]
@@ -1769,37 +1549,29 @@
   },
   "project-caesar-cipher": {
     "learn": [
-      "Letters as numbers",
-      "Shifting with modulo",
-      "Keeping case and punctuation",
-      "Decrypting"
+      "Position, shift, wrap, break",
+      "One shift, part by part",
+      "Build the cipher in five steps",
+      "Watch a word get shifted"
     ],
     "explore": [
       {
-        "query": "caesar cipher explained",
-        "desc": "The history and the idea behind the cipher."
+        "query": "caesar cipher frequency analysis python",
+        "desc": "Break a cipher by counting letters."
       },
       {
-        "query": "python ord and chr",
-        "desc": "Turn letters into numbers and back."
-      },
-      {
-        "query": "python modulo wrap around alphabet",
-        "desc": "Learn how % brings z back round to a."
-      },
-      {
-        "query": "how to break a caesar cipher",
-        "desc": "See why this cipher is easy to crack."
+        "query": "ROT13 explained",
+        "desc": "The shift of 13 that undoes itself."
       }
     ],
     "docs": [
       {
-        "label": "Python library: ord()",
+        "label": "ord and chr",
         "url": "https://docs.python.org/3/library/functions.html#ord"
       },
       {
-        "label": "Python library: str.translate",
-        "url": "https://docs.python.org/3/library/stdtypes.html#str.translate"
+        "label": "String methods",
+        "url": "https://docs.python.org/3/library/stdtypes.html#string-methods"
       }
     ]
   },
@@ -1833,73 +1605,57 @@
   },
   "project-log-analyzer": {
     "learn": [
-      "Reading log lines",
-      "Matching with regex",
-      "Counting status codes",
-      "Finding top visitors"
+      "Parse, stream, count, report",
+      "Read a field by name",
+      "Build the analyzer in five steps",
+      "Watch lines become a report"
     ],
     "explore": [
       {
-        "query": "python parse log file regex",
-        "desc": "Pull the parts out of each log line."
+        "query": "python access log parser regex named groups",
+        "desc": "Compare your parser with other versions."
       },
       {
-        "query": "apache common log format",
-        "desc": "Learn what each field in an access log means."
-      },
-      {
-        "query": "python re named groups",
-        "desc": "Give each part of a match a name."
-      },
-      {
-        "query": "python Counter most_common",
-        "desc": "Rank the busiest visitors quickly."
+        "query": "HTTP status codes list",
+        "desc": "What each status code family means."
       }
     ],
     "docs": [
       {
-        "label": "Python library: re",
+        "label": "re module",
         "url": "https://docs.python.org/3/library/re.html"
       },
       {
-        "label": "Python library: collections.Counter",
+        "label": "Counter",
         "url": "https://docs.python.org/3/library/collections.html#collections.Counter"
       }
     ]
   },
   "project-password-generator": {
     "learn": [
-      "Character pools",
-      "Secure random choices",
-      "Setting the length",
-      "Scoring strength"
+      "Pools, picks, guarantee, measure",
+      "Strength in one line",
+      "Build the generator in five steps",
+      "Watch a password get checked"
     ],
     "explore": [
       {
-        "query": "python secrets module password",
-        "desc": "Use the random tool made for security."
+        "query": "python secrets module token examples",
+        "desc": "Secure tokens for links and keys."
       },
       {
-        "query": "python random vs secrets",
-        "desc": "Learn why random is not safe for passwords."
-      },
-      {
-        "query": "password entropy explained",
-        "desc": "See how length and variety make a password strong."
-      },
-      {
-        "query": "python string ascii_letters digits punctuation",
-        "desc": "Ready-made sets of characters to pick from."
+        "query": "diceware passphrase explained",
+        "desc": "Why random words make strong passwords."
       }
     ],
     "docs": [
       {
-        "label": "Python library: secrets",
+        "label": "secrets",
         "url": "https://docs.python.org/3/library/secrets.html"
       },
       {
-        "label": "Python library: string",
-        "url": "https://docs.python.org/3/library/string.html"
+        "label": "string constants",
+        "url": "https://docs.python.org/3/library/string.html#string-constants"
       }
     ]
   },

@@ -35,6 +35,323 @@
     ],
     "why_this_matters": "So far every method you wrote worked on one object through self. Real classes also need behaviour that belongs to the class as a whole: building an object from a line of text or a dictionary, counting how many objects exist, keeping a shared registry, or a small helper that checks input. Python's datetime has date.today() and date.fromisoformat(); dict has dict.fromkeys(). These are class methods, and knowing when to write one, and when a static method or plain function is better, keeps your classes tidy and easy to extend.",
     "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Three kinds of method",
+        "intro": "A method can work on one object, on the whole class, or on neither.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Instance method",
+            "body": "Gets `self`, the one object it was called on."
+          },
+          {
+            "icon": "star",
+            "title": "Class method",
+            "body": "`@classmethod` gets `cls`, the class itself. Ideal for other ways to build an object."
+          },
+          {
+            "icon": "repeat",
+            "title": "Static method",
+            "body": "`@staticmethod` gets nothing extra: a helper that lives in the class."
+          },
+          {
+            "icon": "brain",
+            "title": "Class attributes",
+            "body": "Set in the class body and shared by every object."
+          }
+        ],
+        "more": {
+          "title": "Class methods everywhere",
+          "intro": "The standard library uses class methods as friendly constructors.",
+          "cards": [
+            {
+              "icon": "cpu",
+              "title": "Dates",
+              "body": "`date.fromisoformat(\"2026-11-28\")` builds a date from text."
+            },
+            {
+              "icon": "globe",
+              "title": "Dictionaries",
+              "body": "`dict.fromkeys([\"a\", \"b\"], 0)` builds a dictionary of zeros."
+            },
+            {
+              "icon": "heart",
+              "title": "Fractions",
+              "body": "`Fraction.from_float(0.5)` turns a decimal into a fraction."
+            },
+            {
+              "icon": "terminal",
+              "title": "Counters",
+              "body": "A class attribute can count how many objects have been made."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-classmethod",
+        "nav": "Inside a line",
+        "title": "Building an object another way",
+        "intro": "This line builds a Rect from text instead of two numbers. Tap each part to see its job.",
+        "code": "box = Rect.from_text(\"4x6\")",
+        "parts": [
+          {
+            "text": "box",
+            "kind": "name",
+            "label": "new object",
+            "note": "A normal Rect, built by the class method."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "Rect",
+            "kind": "name",
+            "label": "class",
+            "note": "Called on the class itself. No object exists yet."
+          },
+          {
+            "text": ".",
+            "kind": "punctuation"
+          },
+          {
+            "text": "from_text",
+            "kind": "name",
+            "label": "class method",
+            "note": "Marked `@classmethod`, so it receives the class as `cls` and returns `cls(...)`."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"4x6\"",
+            "kind": "string",
+            "label": "input",
+            "note": "Text in another shape. The method splits it and calls the normal constructor."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Choose the right kind of method",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Shared attribute",
+            "icon": "book",
+            "about": "`sound` lives on the class, so every cat can read it. `name` belongs to each cat.",
+            "code": "class Cat:\n    sound = \"meow\"\n\n    def __init__(self, name):\n        self.name = name\n\na, b = Cat(\"Tom\"), Cat(\"Kit\")\nprint(a.name, a.sound)\nprint(b.name, b.sound)\nprint(Cat.sound)",
+            "task": "Add a second class attribute, `legs = 4`, and print it from both cats."
+          },
+          {
+            "label": "Count every object",
+            "icon": "star",
+            "about": "`__init__` adds one to a count that lives on the class.",
+            "code": "class Ticket:\n    issued = 0\n\n    def __init__(self):\n        Ticket.issued += 1\n        self.number = Ticket.issued\n\nt1, t2, t3 = Ticket(), Ticket(), Ticket()\nprint(t1.number, t3.number)\nprint(\"issued:\", Ticket.issued)",
+            "task": "Make one more ticket and print its number."
+          },
+          {
+            "label": "Another way in",
+            "icon": "repeat",
+            "about": "Each class method is a different way to build a Rect. All of them end with `cls(...)`.",
+            "code": "class Rect:\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n\n    @classmethod\n    def square(cls, side):\n        return cls(side, side)\n\n    @classmethod\n    def from_text(cls, text):\n        w, h = text.split(\"x\")\n        return cls(int(w), int(h))\n\n    def __repr__(self):\n        return f\"Rect({self.w}, {self.h})\"\n\nprint(Rect(2, 5))\nprint(Rect.square(3))\nprint(Rect.from_text(\"4x6\"))",
+            "task": "Add `Rect.from_pair((7, 8))` that takes a tuple."
+          },
+          {
+            "label": "Static helper",
+            "icon": "brain",
+            "about": "A static method is a plain function kept in the class. It gets no `self`.",
+            "code": "class Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius\n\n    @staticmethod\n    def to_f(c):\n        return c * 9 / 5 + 32\n\n    def describe(self):\n        return f\"{self.celsius} C is {self.to_f(self.celsius)} F\"\n\nprint(Temperature.to_f(100))\nprint(Temperature(20).describe())",
+            "task": "Add a static method `to_c(f)` that converts the other way."
+          },
+          {
+            "label": "All three side by side",
+            "icon": "zap",
+            "about": "Each kind of method receives something different.",
+            "code": "class Demo:\n    def normal(self):\n        return f\"normal gets a {type(self).__name__} object\"\n\n    @classmethod\n    def by_class(cls):\n        return f\"class method gets the class {cls.__name__}\"\n\n    @staticmethod\n    def plain():\n        return \"static method gets nothing\"\n\nd = Demo()\nprint(d.normal())\nprint(Demo.by_class())\nprint(d.by_class())\nprint(Demo.plain())",
+            "task": "Call `Demo.normal()` with no object. What does the error say?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should describe the shop. Run it and read Python's message.",
+            "code": "class Shop:\n    def __init__(self, name):\n        self.name = name\n\n    @classmethod\n    def describe(cls):\n        return \"Shop called \" + cls.name\n\nprint(Shop(\"Corner\").describe())",
+            "task": "Press Run, read the last line of the red message, then make `describe` an ordinary method.",
+            "tip": "A class method gets only the class, not the object, so it cannot see `self.name`. Remove `@classmethod` and use `self`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a class count its objects",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "class Counter:\n    made = 0\n\n    def __init__(self, label):\n        Counter.made += 1\n        self.label = label\n\n    @classmethod\n    def total(cls):\n        return cls.made\n\na = Counter(\"a\")\nb = Counter(\"b\")\nprint(Counter.total())\nprint(a.made, b.label)",
+        "steps": [
+          {
+            "line": 2,
+            "note": "A class attribute: one value, stored on the class.",
+            "vars": {
+              "Counter.made": "0"
+            }
+          },
+          {
+            "line": 12,
+            "note": "`__init__` runs: the shared count goes up to 1, and `a` gets its own label.",
+            "vars": {
+              "Counter.made": "1",
+              "a.label": "'a'"
+            }
+          },
+          {
+            "line": 13,
+            "note": "A second object: the count is now 2.",
+            "vars": {
+              "Counter.made": "2",
+              "a.label": "'a'",
+              "b.label": "'b'"
+            }
+          },
+          {
+            "line": 10,
+            "note": "`total` is called on the class, so `cls` is Counter. It returns the shared count.",
+            "vars": {
+              "cls.made": "2"
+            }
+          },
+          {
+            "line": 14,
+            "note": "The count of objects made so far.",
+            "output": "2",
+            "vars": {
+              "Counter.made": "2"
+            }
+          },
+          {
+            "line": 15,
+            "note": "`a.made` finds no attribute on `a` itself, so it reads the class's.",
+            "output": "2 b",
+            "vars": {
+              "Counter.made": "2",
+              "b.label": "'b'"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "A class method called on an object:",
+            "code": "class A:\n    @classmethod\n    def who(cls):\n        return cls.__name__\nprint(A().who())",
+            "options": [
+              "A",
+              "An error",
+              "None"
+            ],
+            "answer": 0,
+            "explain": "An object can call a class method too. It still receives the class, not the object."
+          },
+          {
+            "q": "A static method called on an object:",
+            "code": "class M:\n    @staticmethod\n    def add(a, b):\n        return a + b\nprint(M().add(2, 3))",
+            "options": [
+              "An error",
+              "5",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "The object is not passed in, so `add` gets exactly the 2 and the 3."
+          },
+          {
+            "q": "The long way to call a method:",
+            "code": "class Q:\n    def hi(self):\n        return \"hi\"\nprint(Q.hi(Q()))",
+            "options": [
+              "An error",
+              "hi",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "`Q.hi(Q())` is the long form of `Q().hi()`: the object is passed in as `self`."
+          },
+          {
+            "q": "A class attribute inside a static method:",
+            "code": "class P:\n    x = 3\n    @staticmethod\n    def show():\n        return x\nprint(P.show())",
+            "options": [
+              "3",
+              "An error",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "Class attributes are not plain names inside methods. A static method has no `cls`, so it would need `P.x`."
+          },
+          {
+            "q": "A class method on a built-in:",
+            "code": "print(dict.fromkeys(\"ab\", 0))",
+            "options": [
+              "{'a': 0, 'b': 0}",
+              "{'ab': 0}",
+              "[('a', 0), ('b', 0)]"
+            ],
+            "answer": 0,
+            "explain": "`fromkeys` is a class method of `dict`: it builds a dictionary with each letter as a key."
+          },
+          {
+            "q": "Another built-in constructor:",
+            "code": "from datetime import date\nd = date.fromisoformat(\"2026-11-28\")\nprint(d.year)",
+            "options": [
+              "2026",
+              "'2026-11-28'",
+              "28"
+            ],
+            "answer": 0,
+            "explain": "`fromisoformat` is a class method that builds a real date, so `.year` is the number 2026."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common method misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Class methods are a rare, advanced trick.",
+            "truth": "They are the standard way to offer a second constructor, like `date.fromisoformat()`."
+          },
+          {
+            "myth": "`cls` is just another name for `self`.",
+            "truth": "`self` is one object, `cls` is the class. A class method can build new objects with `cls(...)`."
+          },
+          {
+            "myth": "Only the class can call a class method.",
+            "truth": "An object can call it too. It still receives the class, not the object."
+          },
+          {
+            "myth": "Every method needs `self`.",
+            "truth": "Only instance methods. `@classmethod` gets `cls` and `@staticmethod` gets nothing extra."
+          }
+        ]
+      }
+    ],
     "concept_explanation": "## Class attributes and instance attributes\n\nAttributes set on `self` belong to one object. Attributes written directly in the class body belong to the **class** and are shared by every object:\n\n```python\nclass Ticket:\n    price = 12            # class attribute, shared\n\n    def __init__(self, seat):\n        self.seat = seat  # instance attribute, one per object\n\na = Ticket(\"A1\")\nb = Ticket(\"B7\")\nprint(a.price, b.price)   # 12 12\nTicket.price = 15\nprint(a.price, b.price)   # 15 15\n```\n\nWhen you read `a.price`, Python looks on the object first and then on its class. That lookup rule explains a common surprise: **assigning** through an object creates a new instance attribute that hides the class one, just for that object:\n\n```python\na.price = 10              # only a has its own price now\nprint(a.price, b.price)   # 10 15\n```\n\nUse class attributes for constants and genuinely shared data, and change shared values through the class name, not through `self`.\n\n## Three kinds of method\n\n### Instance methods\n\nThe ordinary methods you already write. Python passes the object as the first argument, called `self`, so the method can read and change that object.\n\n### Class methods\n\nPut `@classmethod` above a method and Python passes the **class** as the first argument instead, by convention named `cls`:\n\n```python\nclass Ticket:\n    issued = 0\n\n    def __init__(self, seat):\n        self.seat = seat\n        Ticket.issued += 1\n\n    @classmethod\n    def how_many(cls):\n        return cls.issued\n```\n\nYou can call it on the class, `Ticket.how_many()`, or on any object, and either way it receives the class. Class methods are for behaviour that concerns the class rather than one object.\n\n### Alternative constructors\n\nThe most common use of a class method is an extra way to build objects. `__init__` can only have one signature, but you can add as many named constructors as you like:\n\n```python\nclass Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius\n\n    @classmethod\n    def from_fahrenheit(cls, f):\n        return cls((f - 32) * 5 / 9)\n\n    @classmethod\n    def from_text(cls, text):           # \"21.5C\" or \"70F\"\n        value, unit = float(text[:-1]), text[-1].upper()\n        return cls(value) if unit == \"C\" else cls.from_fahrenheit(value)\n\nboiling = Temperature.from_fahrenheit(212)\nprint(boiling.celsius)                  # 100.0\n```\n\nNames like `from_fahrenheit`, `from_text` or `from_dict` say exactly how the object is being made, which is clearer than an `__init__` full of optional arguments and `if` branches.\n\n### Why cls and not the class name\n\nInside a class method, create objects with `cls(...)` rather than writing `Temperature(...)`. When a subclass inherits the method, `cls` is the subclass, so the constructor builds the right type:\n\n```python\nclass Reading(Temperature):\n    pass\n\nr = Reading.from_fahrenheit(50)\nprint(type(r).__name__)                 # Reading\n```\n\nHad the method written `Temperature(...)`, `Reading.from_fahrenheit` would quietly return a plain Temperature. The same goes for class-wide data: `cls.issued` follows the class it was called on.\n\n### Static methods\n\nA method marked `@staticmethod` receives **no** automatic first argument, neither the object nor the class. It is an ordinary function that lives inside the class because it belongs with it:\n\n```python\nclass Password:\n    def __init__(self, text):\n        if not Password.is_strong(text):\n            raise ValueError(\"password too weak\")\n        self.text = text\n\n    @staticmethod\n    def is_strong(text):\n        return len(text) >= 10 and any(c.isdigit() for c in text)\n\nprint(Password.is_strong(\"hunter2\"))    # False\n```\n\nStatic methods suit small helpers such as validation, parsing or unit conversion that are clearly part of the class's job but need no state. Callers can use them before any object exists, as above.\n\n### Choosing\n\nAsk what the method needs:\n\n- It reads or changes **one object's data**: an instance method with `self`.\n- It needs the **class**, to build objects or reach class-wide data, and should work for subclasses: a class method with `cls`.\n- It needs **neither**, but belongs with the class: a static method.\n- It needs neither and is useful **on its own**, not just for this class: a plain function in the module. Python does not force everything into classes, and a module-level function is often the simplest choice.\n\n### Mutable class attributes\n\nOne trap deserves its own warning. A list or dictionary written in the class body is a **single object shared by all instances**:\n\n```python\nclass Basket:\n    items = []                 # shared by every basket!\n    def add(self, item):\n        self.items.append(item)\n```\n\nAdding to one basket adds to all of them, because `self.items.append` finds the class list and changes it in place (no assignment, so no new instance attribute is created). Create per-object lists in `__init__` with `self.items = []`. Keep mutable class attributes only when sharing is the point, such as a registry of every object created, and then access them through `cls` or the class name so the intent is clear.",
     "syntax_reference": "class Thing:\n    shared = 0                      # class attribute\n\n    def __init__(self, x):\n        self.x = x                  # instance attribute\n\n    def method(self):               # instance method: gets the object\n        return self.x\n\n    @classmethod\n    def from_text(cls, text):       # class method: gets the class\n        return cls(int(text))       # cls(...) works for subclasses\n\n    @staticmethod\n    def helper(value):              # static method: gets nothing extra\n        return value > 0\n\nThing.from_text(\"5\")                # call on the class\nThing.helper(3)                     # or on an instance\nobj.shared = 1                      # creates an instance attribute!\nThing.shared = 1                    # changes the shared one",
     "worked_examples": [
