@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-28: Favicon matches the logo, page copy refreshed, production backup, staging deploy
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`.
+- **Goal:** Owner asked to match the favicon to the current logo, bring pages up to date, back up production locally, and deploy to staging, holding production for confirmation.
+- **Task list:**
+  - [x] Favicon and touch icons use the Run it palette (forest ground, lime mark)
+  - [x] Update page copy (llms.txt, brand name, docs XP amounts, inline input, signed-in devices)
+  - [x] Back up production D1 and R2 to `backups/prod-2026-11-28/` (gitignored)
+  - [x] Typecheck, lint, targeted tests; staging deploy
+  - [ ] Production deploy, waiting for owner confirmation
+- **Files changed:** `public/{favicon,icon,apple-icon}.svg`, `src/app/{icon,apple-icon}.svg` (old cyan `#22d3ee` on `#0c0c16` replaced by `#c6f19d` on `#0f1f10`, the dark `--primary`/`--background`; same mark as `src/components/logo.tsx`); `public/llms.txt` (dead `/course` and `/practice` links replaced by `/courses` and `/lab`, open-access and sign-in rules); user-visible "MahadiLabs" copy to "PyLabs" in `src/app/account/page.tsx`, `src/app/actions/auth.ts` (SMS text and duplicate-number message), `src/app/admin/recovery/page.tsx`, `src/app/dashboard/page.tsx`; `src/components/docs-client.tsx` (XP amounts read `XP_RULES`, inline terminal input text, signed-in devices paragraph); `tests/quiz-economy.test.ts` (expects the `XP_RULES` form).
+- **Rationale:** Cookie names (`MahadiLabs_session`, `_theme`, `_oauth`, `_admin_recovery`) and the recovery-token hash input keep the old name on purpose: renaming them would sign every learner out and void pending recovery grants.
+- **Risks:** Browsers cache favicons, so some visitors see the old icon until their cache expires. Backup files hold learner data and private uploads; keep `backups/` off shared drives and out of release ZIPs.
+- **Rollback:** Revert this commit. Restore production D1 with `wrangler d1 time-travel restore mahadi-labs --bookmark=<bookmark in backups/prod-2026-11-28/d1/time-travel-bookmark.txt>` or import the SQL export into a new database.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-11-28 favicon/backup addendum.
+
 ## 2026-11-28: Playground inline input drops the focus ring box
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`, uncommitted.

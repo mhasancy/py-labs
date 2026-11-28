@@ -32,6 +32,7 @@ import { PageHero, SectionHead, Window } from "@/components/run-it";
 import { cn } from "@/lib/utils";
 import type { FaqItem } from "@/lib/faq";
 import type { DocsFacts } from "@/lib/docs-facts";
+import { XP_RULES } from "@/lib/xp/rules";
 
 type DocSection = {
   id: string;
@@ -224,7 +225,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                   <Badge tone="neutral" className="text-3xs">Live I/O</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  When your code calls <code>input(&quot;prompt&quot;)</code>, the terminal pauses execution and opens a responsive input prompt to accept user keystrokes in real time.
+                  When your code calls <code>input(&quot;prompt&quot;)</code>, the program pauses and a text field appears right after the prompt on the same terminal line. Type your answer and press Enter to continue the same run.
                 </p>
               </div>
 
@@ -300,11 +301,11 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                   <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider block">Scoring Breakdown</span>
                   <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
                     <div className="rounded-lg border border-success-border bg-success-subtle p-2">
-                      <span className="block font-bold text-success-text">+2 XP</span>
+                      <span className="block font-bold text-success-text">+{XP_RULES.quizPerCorrect} XP</span>
                       <span className="text-3xs text-muted-foreground">Per correct (best score)</span>
                     </div>
                     <div className="rounded-lg border border-primary-border bg-primary-subtle p-2">
-                      <span className="block font-bold text-primary-text">+6 XP</span>
+                      <span className="block font-bold text-primary-text">+{XP_RULES.quizPerfectBonus} XP</span>
                       <span className="text-3xs text-muted-foreground">Perfect bonus, once</span>
                     </div>
                     <div className="rounded-lg border border-border-subtle bg-muted p-2">
@@ -344,7 +345,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                   </div>
                   <div className="rounded-lg border border-border-subtle bg-muted p-2.5">
                     <span className="text-3xs uppercase font-bold tracking-wider text-muted-foreground block">Completion Award</span>
-                    <span className="font-bold text-success-text">+150 XP Award</span>
+                    <span className="font-bold text-success-text">+{XP_RULES.courseFinalPass} XP Award</span>
                   </div>
                 </div>
 
@@ -597,7 +598,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                 <div className="space-y-1.5 text-muted-foreground">
                   <div className="flex justify-between items-center">
                     <span>Lesson completed:</span>
-                    <span className="font-semibold text-success-text tabular-nums">+5 XP, once</span>
+                    <span className="font-semibold text-success-text tabular-nums">+{XP_RULES.lessonComplete} XP, once</span>
                   </div>
                 </div>
               </div>
@@ -612,19 +613,19 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                 <div className="space-y-1.5 text-muted-foreground">
                   <div className="flex justify-between items-center">
                     <span>Lesson quiz, per correct (best score):</span>
-                    <span className="font-semibold text-success-text tabular-nums">+2 XP</span>
+                    <span className="font-semibold text-success-text tabular-nums">+{XP_RULES.quizPerCorrect} XP</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span>Perfect lesson quiz:</span>
-                    <span className="font-semibold text-success-text tabular-nums">+6 XP, once</span>
+                    <span className="font-semibold text-success-text tabular-nums">+{XP_RULES.quizPerfectBonus} XP, once</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span>Module exam pass (80%+) / perfect:</span>
-                    <span className="font-semibold text-success-text tabular-nums">+40 / +20 XP, once</span>
+                    <span className="font-semibold text-success-text tabular-nums">+{XP_RULES.moduleExamPass} / +{XP_RULES.moduleExamPerfectBonus} XP, once</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span>Course final pass (80%+):</span>
-                    <span className="font-semibold text-success-text tabular-nums">+150 XP, once</span>
+                    <span className="font-semibold text-success-text tabular-nums">+{XP_RULES.courseFinalPass} XP, once</span>
                   </div>
                 </div>
               </div>
@@ -779,6 +780,12 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                 </p>
               </div>
             </div>
+            <p>
+              <strong className="font-semibold text-foreground">Signed-in devices:</strong> Account Settings lists
+              every active session with its device type, system and browser. Use <strong>Log out other
+              sessions</strong> to keep only the device in front of you, or <strong>Log out of all
+              sessions</strong> to sign out everywhere.
+            </p>
           </div>
         ),
       },

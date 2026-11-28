@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-28 favicon, page copy and production backup
+
+Executed locally on Windows, branch `feat/cleanup-leftovers`:
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | No errors |
+| `pnpm lint --max-warnings=0` | Exit 0 |
+| `vitest run` theme-tokens, free-plan-cpu, scanner-paths, docs-page, link-integrity, structured-data, quiz-economy, integration/account-erasure | 9 files passed after updating one stale docs assertion in quiz-economy |
+| `wrangler d1 export mahadi-labs --remote` | 6.1 MB SQL saved to `backups/prod-2026-11-28/d1/`; Time Travel bookmark `000017c9-00000000-00005131-8d3c77e1d893f5fedd620838b8cc812d` recorded |
+| R2 `mahadi-labs` object download | See `backups/prod-2026-11-28/r2/manifest.json` (bucket reported 249 objects, 62.7 MB) |
+
+Not run: browser view of the new favicon, e2e, a11y, coverage outside the staging deploy script. The backup is local only and was not test-restored.
+
 ## Addendum, 2026-11-28 staging deploy readiness
 
 Scope: local Windows machine; branch `feat/cleanup-leftovers` at `1989684` plus the test-only fix commit.

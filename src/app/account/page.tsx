@@ -334,7 +334,7 @@ export default async function AccountPage({
                 className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-1.5 text-xs font-medium text-danger-text"
                 data-testid="text-link-conflict"
               >
-                Another MahadiLabs ID already uses that Google email address.
+                Another PyLabs ID already uses that Google email address.
               </p>
             ) : null}
 
