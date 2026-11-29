@@ -34,7 +34,7 @@ describe("NotificationsPageClient (R5)", () => {
     );
     expect(html).toContain("All Notifications");
     expect(html).toContain('aria-labelledby="notifications-title"');
-    expect(html).toContain("inbox");
+    expect(html).toContain("unread of");
     expect(html).toContain('data-testid="button-mark-all-read-page"');
     expect(html).toContain('data-testid="button-clear-all-page"');
     expect(html).toContain('data-testid="tab-filter-all"');

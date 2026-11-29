@@ -91,7 +91,13 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
               questions, about {formatStudyTime(summary.minutes)} of study. Each module has a Lab, a cheat sheet and an exam.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              {nextLesson ? (
+              {allLessonsDone && finalHref ? (
+                // Nothing is left to read: the final is the next line, and the lessons stay below.
+                <ButtonLink href={finalHref} size="lg" variant="inverse" data-testid="button-course-next">
+                  <Pointer />
+                  {finalBest ? "Retake the final exam" : "Take the final exam"}
+                </ButtonLink>
+              ) : nextLesson ? (
                 <ButtonLink href={lessonHref(nextLesson.id)} size="lg" variant="inverse" className="max-w-full" data-testid="button-course-next">
                   <Pointer />
                   <span className="truncate">
@@ -99,7 +105,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                   </span>
                 </ButtonLink>
               ) : null}
-              {finalHref ? (
+              {finalHref && !allLessonsDone ? (
                 <ButtonLink href={finalHref} size="lg" variant="inverse-outline">
                   Final exam
                 </ButtonLink>

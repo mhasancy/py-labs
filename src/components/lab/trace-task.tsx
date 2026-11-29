@@ -104,9 +104,9 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
   };
 
   return (
-    <section className="my-8 rounded-lg border border-border bg-card p-4 sm:p-5" id={`exercise-${task.progressId.replace(/[^a-z0-9_-]/gi, "-")}`} data-exercise-id={task.progressId}>
+    <section className="my-4 rounded-lg border border-border p-4 sm:p-6" id={`exercise-${task.progressId.replace(/[^a-z0-9_-]/gi, "-")}`} data-exercise-id={task.progressId}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="m-0 text-xl font-semibold">{task.title}</h2>
+        <h2 className="m-0 text-xl font-bold tracking-tight">{task.title}</h2>
         {badge}
         {solved ? (
           <Badge tone="good" className="gap-1">
@@ -120,11 +120,11 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
           <Badge tone="neutral">Sign-in required</Badge>
         )}
       </div>
-      <div className="prose-lesson text-md" dangerouslySetInnerHTML={{ __html: task.prompt }} />
+      <div className="prose-lesson text-base" dangerouslySetInnerHTML={{ __html: task.prompt }} />
       <CodeCard code={task.starter} caption="The program to trace" runnable={false} />
 
       {!signedIn ? (
-        <p className="rounded-lg border border-primary-border bg-primary-subtle px-3 py-2 text-sm text-muted-foreground">
+        <p className="scope py-1 text-base text-muted-foreground">
           <Link href="/signin" className="font-medium text-primary-text underline">Sign in</Link> or{" "}
           <Link href="/signup" className="font-medium text-primary-text underline">create a free ID</Link> to fill in and check this table.
         </p>
@@ -159,7 +159,7 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
                             autoComplete="off"
                             aria-label={`Step ${r + 1}, ${columns[c]}`}
                             aria-invalid={isWrong || undefined}
-                            className={`w-full min-w-16 rounded-md border px-2 py-1 font-mono text-code text-foreground ${isWrong ? "border-danger-border bg-danger-subtle" : "border-border bg-background"}`}
+                            className={`h-10 w-full min-w-16 rounded-sm border px-2 font-mono text-base text-foreground sm:text-code ${isWrong ? "border-danger-border bg-danger-subtle" : "border-border bg-background"}`}
                             data-testid={`trace-cell-${r}-${c}`}
                           />
                         </td>

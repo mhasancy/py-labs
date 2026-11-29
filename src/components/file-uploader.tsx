@@ -7,7 +7,7 @@ import {
   Loader2,
   UploadCloud,
 } from "lucide-react";
-import { Button, Card } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { useRouter } from "next/navigation";
 
 type FileUploaderProps = {
@@ -98,7 +98,7 @@ export function FileUploader({
   const status = showStatus ? (
     failed ? (
       <p
-        className="mt-3 flex items-start gap-2 rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-xs font-medium text-danger-text"
+        className="mt-3 flex items-start gap-2 rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
         role="alert"
         data-testid="text-upload-status"
       >
@@ -107,7 +107,7 @@ export function FileUploader({
       </p>
     ) : (
       <p
-        className="mt-3 flex items-start gap-2 rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-xs font-medium text-success-text"
+        className="mt-3 flex items-start gap-2 rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
         role="status"
         data-testid="text-upload-status"
       >
@@ -117,7 +117,7 @@ export function FileUploader({
     )
   ) : isPending ? (
     <p
-      className="mt-3 flex items-center gap-2 rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-xs font-medium text-warning-text"
+      className="mt-3 flex items-center gap-2 rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm font-medium text-warning-text"
       role="status"
       data-testid="text-upload-status"
     >
@@ -127,22 +127,10 @@ export function FileUploader({
   ) : null;
 
   return (
-    <Card className="space-y-4 p-6 border-border h-full flex flex-col justify-between">
-      <div className="flex items-start gap-3">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-subtle text-primary-text shrink-0 mt-0.5">
-          <UploadCloud size={18} />
-        </div>
-        <div>
-          <h2 className="text-lg font-bold text-foreground">Upload a file</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Drag a file onto the box, or choose one from your computer.
-          </p>
-        </div>
-      </div>
-
+    <div className="space-y-4">
       {isGlobalLimitReached ? (
         <div
-          className="flex items-start gap-2.5 rounded-xl border border-danger-border bg-danger-subtle p-3.5 text-xs text-danger-text"
+          className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-subtle p-3.5 text-sm text-danger-text"
           role="alert"
           data-testid="alert-storage-paused"
         >
@@ -180,7 +168,7 @@ export function FileUploader({
             finally{setPending(false);}
           })();
         }}
-        className="flex-1 flex flex-col justify-between"
+        className="space-y-3"
       >
         <div className="space-y-3">
           <label
@@ -201,10 +189,10 @@ export function FileUploader({
             }}
             className={
               isGlobalLimitReached
-                ? "block cursor-not-allowed rounded-xl border border-dashed border-border-subtle bg-muted py-3 px-4 text-center opacity-60"
+                ? "block cursor-not-allowed rounded-lg border-2 border-dashed border-border-subtle px-4 py-8 text-center opacity-60"
                 : dragging
-                  ? "block cursor-pointer rounded-xl border border-dashed border-primary bg-accent py-3 px-4 text-center transition-colors"
-                  : "block cursor-pointer rounded-xl border border-dashed border-border bg-muted py-3 px-4 text-center transition-colors hover:border-primary-border"
+                  ? "block cursor-pointer rounded-lg border-2 border-dashed border-primary bg-primary-subtle px-4 py-8 text-center transition-colors"
+                  : "block cursor-pointer rounded-lg border-2 border-dashed border-border px-4 py-8 text-center transition-colors focus-within:border-primary hover:border-muted-foreground"
             }
             data-testid="dropzone"
           >
@@ -212,8 +200,8 @@ export function FileUploader({
             <div
               className={
                 isGlobalLimitReached
-                  ? "mt-1.5 block cursor-not-allowed text-xs sm:text-sm font-medium text-muted-foreground"
-                  : "mt-1.5 block text-xs sm:text-sm font-semibold"
+                  ? "mt-2 block cursor-not-allowed text-base font-medium text-muted-foreground"
+                  : "mt-2 block text-base font-semibold"
               }
             >
               <span className={isGlobalLimitReached ? "" : "text-primary-text underline decoration-primary-border underline-offset-4 hover:decoration-primary"}>
@@ -221,9 +209,9 @@ export function FileUploader({
               </span>
               {!isGlobalLimitReached ? <span className="text-muted-foreground font-normal"> or drop it here</span> : null}
             </div>
-            <p className="mt-1 text-2xs break-words text-muted-foreground">
+            <p className="mt-1 text-sm break-words text-muted-foreground">
               {isGlobalLimitReached
-                ? "Storage capacity or operation limit reached · Uploads paused"
+                ? "Storage capacity or operation limit reached. Uploads paused."
                 : chosen
                   ? `${chosen.name} (${formatSize(chosen.size)})`
                   : `Up to ${maxFileLabel} per file`}
@@ -243,14 +231,14 @@ export function FileUploader({
             <Button
               type="submit"
               size="md"
-              className="h-10 px-6 text-sm font-semibold w-full flex-1"
+              className="w-full flex-1"
               disabled={isPending || Boolean(localError) || isGlobalLimitReached}
               data-testid="button-upload"
             >
               {isPending ? "Uploading…" : "Upload"}
             </Button>
             {chosen && !isGlobalLimitReached ? (
-              <Button type="button" size="md" variant="ghost" className="h-10 px-4 shrink-0" onClick={clear}>
+              <Button type="button" size="md" variant="ghost" className="shrink-0" onClick={clear}>
                 Clear
               </Button>
             ) : null}
@@ -258,6 +246,6 @@ export function FileUploader({
         </div>
         {status}
       </form>
-    </Card>
+    </div>
   );
 }

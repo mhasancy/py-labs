@@ -11,16 +11,16 @@ export function LevelMeter({ xp, className }: { xp: number; className?: string }
   return (
     <div className={cn("space-y-2", className)} data-testid="level-meter">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="font-mono text-sm font-medium text-primary-text">Level {progress.level}</p>
-        <p className="text-xs text-muted-foreground">
-          <span className="font-mono tabular-nums text-foreground">{progress.toNext.toLocaleString()}</span> XP to level {progress.level + 1}
+        <p className="text-lg font-bold tracking-tight">Level {progress.level}</p>
+        <p className="text-sm text-muted-foreground">
+          <span className="font-semibold tabular-nums text-foreground">{progress.toNext.toLocaleString()}</span> XP to level {progress.level + 1}
         </p>
       </div>
       <Progress
         value={progress.percent}
         label={`Level ${progress.level}, ${progress.percent}% of the way to level ${progress.level + 1}`}
       />
-      <p className="flex justify-between font-mono text-2xs tabular-nums text-muted-foreground">
+      <p className="flex justify-between text-xs tabular-nums text-muted-foreground">
         <span>{progress.floor.toLocaleString()} XP</span>
         <span>{progress.next.toLocaleString()} XP</span>
       </p>

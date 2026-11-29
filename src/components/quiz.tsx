@@ -16,7 +16,7 @@ export type QuizAnswer = GradedAnswer;
 export function QuizReview({ questions, answers }: { questions: QuizQuestion[]; answers: QuizAnswer[] }) {
   const answersById = new Map(answers.map((answer) => [answer.questionId, answer]));
   return (
-    <ol className="mt-5 space-y-4">
+    <ol className="space-y-4">
       {questions.map((item, position) => {
         const answer = answersById.get(item.id);
         const correct = answer?.correct === true;
@@ -25,7 +25,7 @@ export function QuizReview({ questions, answers }: { questions: QuizQuestion[]; 
             key={item.id}
             data-testid={`review-${item.id}`}
             data-answer-state={correct ? "correct" : "incorrect"}
-            className={`rounded-md border-l-4 border p-3 ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}
+            className={`border-l-4 px-4 py-4 ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}
           >
             <div className={`mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold ${correct ? "text-success-text" : "text-danger-text"}`}>
               {correct ? <CircleCheck aria-hidden="true" className="h-5 w-5 shrink-0" /> : <CircleX aria-hidden="true" className="h-5 w-5 shrink-0" />}
@@ -35,9 +35,9 @@ export function QuizReview({ questions, answers }: { questions: QuizQuestion[]; 
                 {QUIZ_KIND_INFO[item.kind].label}
               </Badge>
             </div>
-            <div className="quiz-prompt mb-2 min-w-0 text-sm font-medium" dangerouslySetInnerHTML={{ __html: `${position + 1}. ${item.q}` }} />
+            <div className="quiz-prompt mb-2 min-w-0 text-base font-semibold" dangerouslySetInnerHTML={{ __html: `${position + 1}. ${item.q}` }} />
             <AnswerReview question={item} answer={answer} />
-            <p className="mt-2 mb-0 text-sm text-muted-foreground">{item.explain}</p>
+            <p className="mt-2 mb-0 max-w-3xl text-base leading-relaxed text-foreground">{item.explain}</p>
           </li>
         );
       })}
@@ -49,10 +49,10 @@ export function QuizReview({ questions, answers }: { questions: QuizQuestion[]; 
 export function QuizXpAward({ earnedXp, guest = false }: { earnedXp: number | null; guest?: boolean }) {
   return (
     <div className="mt-1 flex flex-wrap items-center gap-2" data-testid="quiz-xp">
-      <Badge tone={earnedXp !== null && earnedXp > 0 ? "good" : "neutral"} className="text-xs font-semibold">
+      <Badge tone={earnedXp !== null && earnedXp > 0 ? "good" : "neutral"} className="text-sm font-semibold">
         {earnedXp === null ? "XP award unavailable" : earnedXp > 0 ? `+${earnedXp} XP earned` : "+0 XP earned"}
       </Badge>
-      <span className="text-xs text-muted-foreground">
+      <span className="text-base text-muted-foreground">
         {guest
           ? "Guest practice awards no XP. Sign in and complete an assessment to earn XP."
           : earnedXp === null

@@ -112,6 +112,7 @@ export function ForgotForm() {
   if (start.stage === "unknown") {
     return (
       <Shell>
+        <h1 className="text-title">Recover your ID</h1>
         <Notice tone="bad" icon="warn" testid="text-recovery-unknown">
           {start.message}
         </Notice>

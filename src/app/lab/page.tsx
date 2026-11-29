@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FlaskConical, LogIn, Terminal } from "lucide-react";
-import { ButtonLink, EmptyState, Progress } from "@/components/ui";
-import { Eyebrow } from "@/components/run-it";
+import { Check } from "lucide-react";
+import { ButtonLink, EmptyState } from "@/components/ui";
+import { Pointer } from "@/components/run-it";
 import { exerciseIdsForModule, MODULES, STATS, type LessonMeta } from "@/content";
 import { courseCatalog } from "@/lib/course-catalog";
 import { LAB_PATH, labModuleHref } from "@/lib/course-url";
@@ -40,91 +40,70 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
   const total = STATS.labTasks + capstoneIds.length;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12">
-      <section aria-labelledby="lab-title" className="grid gap-8 rounded-lg border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
-        <div className="space-y-5 lg:col-span-7">
-          <Eyebrow>Lab</Eyebrow>
-          <h1 id="lab-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
+    <div className="space-y-10">
+      <section aria-labelledby="lab-title" className="grid gap-x-16 gap-y-6 lg:grid-cols-12 lg:items-end">
+        <div className="space-y-3 lg:col-span-8">
+          <h1 id="lab-title" className="text-headline">
             Learn Python by writing Python
           </h1>
-          <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
-            Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in drills and a
-            capstone. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP.
+          <p className="max-w-2xl text-lede text-muted-foreground">
+            Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in drills and a capstone.
+            Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP.
           </p>
-          <div className="flex flex-wrap gap-2.5">
-            <ButtonLink href="/playground" size="lg" variant="outline">
-              <Terminal size={16} aria-hidden="true" /> Open the playground
-            </ButtonLink>
-          </div>
         </div>
-        <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border lg:col-span-5" aria-label="Lab statistics">
-          <div className="bg-background p-4">
-            <dt className="text-xs text-muted-foreground">Lesson Lab tasks</dt>
-            <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-primary-text">{STATS.labTasks}</dd>
-          </div>
-          <div className="bg-background p-4">
-            <dt className="text-xs text-muted-foreground">Drills and capstone tasks</dt>
-            <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-primary-text">{STATS.exercises}</dd>
-          </div>
-          <div className="bg-background p-4">
-            <dt className="text-xs text-muted-foreground">{user ? "You have done" : "Your progress"}</dt>
-            <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-primary-text">
-              {user ? `${donePasses}/${total}` : "Sign in"}
-            </dd>
-          </div>
+        <dl className="border-b border-border-subtle lg:col-span-4" aria-label="Lab statistics">
+          {[
+            { label: "Lesson Lab tasks", value: STATS.labTasks },
+            { label: "Drills and capstone tasks", value: STATS.exercises },
+            { label: user ? "You have done" : "Your progress", value: user ? `${donePasses}/${total}` : "Sign in" },
+          ].map((row) => (
+            <div key={row.label} className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-2 text-base">
+              <dt className="text-muted-foreground">{row.label}</dt>
+              <dd className="font-bold tabular-nums">{row.value}</dd>
+            </div>
+          ))}
         </dl>
       </section>
 
       {!user ? (
         <section
           aria-labelledby="lab-sign-in"
-          className="flex flex-col gap-4 rounded-xl border border-primary-border bg-primary-subtle p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          className="field flex flex-col gap-4 rounded-lg p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
         >
           <div>
-            <h2 id="lab-sign-in" className="flex items-center gap-2 font-semibold">
-              <LogIn size={16} className="text-primary-text" aria-hidden="true" /> Sign in to use the Lab
+            <h2 id="lab-sign-in" className="text-xl font-bold tracking-tight">
+              Sign in to use the Lab
             </h2>
-            <p className="mt-1 text-sm text-foreground">
-              Lab tasks need a free ID, which keeps your progress on every device. Lessons, worked examples and the
-              playground stay open without one.
+            <p className="mt-1 max-w-2xl text-base">
+              Lab tasks need a free ID, which keeps your progress on every device. Lessons, worked examples and the playground stay
+              open without one.
             </p>
           </div>
-          <ButtonLink href={`/signup?next=${LAB_PATH}`} className="press sm:shrink-0">
-            Create a free ID <ArrowRight size={16} aria-hidden="true" />
+          <ButtonLink href={`/signup?next=${LAB_PATH}`} variant="inverse" className="sm:shrink-0">
+            <Pointer /> Create a free ID
           </ButtonLink>
         </section>
       ) : null}
 
-      <div className="space-y-3">
-        <nav aria-label="Filter by task type" data-testid="lab-kind-filter" className="overflow-x-auto rounded-full border border-border bg-popover p-1">
-          <ul className="flex w-max items-center gap-1">
-            {[undefined, ...LAB_TASK_KINDS].map((value) => {
-              const active = value === kind;
-              return (
-                <li key={value ?? "all"}>
-                  <Link
-                    href={kindHref(value)}
-                    aria-current={active ? "page" : undefined}
-                    className={
-                      active
-                        ? "press block whitespace-nowrap rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground"
-                        : "press block whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted hover:text-foreground"
-                    }
-                  >
-                    {value ? LAB_KIND_INFO[value].label : "All tasks"}
-                  </Link>
-                </li>
-              );
-            })}
+      <div>
+        <nav aria-label="Filter by task type" data-testid="lab-kind-filter">
+          <ul className="tabs">
+            {[undefined, ...LAB_TASK_KINDS].map((value) => (
+              <li key={value ?? "all"}>
+                <Link href={kindHref(value)} aria-current={value === kind ? "page" : undefined} className="tab">
+                  {value ? LAB_KIND_INFO[value].label : "All tasks"}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
-        {kind ? <p className="px-2 text-sm text-muted-foreground">{LAB_KIND_INFO[kind].instruction}</p> : null}
+        {kind ? <p className="pt-3 text-base text-muted-foreground">{LAB_KIND_INFO[kind].instruction}</p> : null}
       </div>
 
       {courses.length === 0 ? (
         <EmptyState title="No Lab modules yet" body="Lab tasks appear here as course modules are added." />
       ) : (
-        courses.map(({ course, modules }) => {
+        courses.map(({ course, modules }, courseIndex) => {
           const shown = modules
             .map((courseModule) => ({
               courseModule,
@@ -136,11 +115,11 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
             .filter((item) => !kind || item.lessons.length > 0);
           if (shown.length === 0) return null;
           return (
-            <section key={course.id} aria-labelledby={`lab-course-${course.id}`} className="space-y-5">
-              <h2 id={`lab-course-${course.id}`} className="text-2xl font-bold tracking-tight">
+            <section key={course.id} aria-labelledby={`lab-course-${course.id}`} data-course-tone={courseIndex + 1}>
+              <h2 id={`lab-course-${course.id}`} className="border-t-4 border-(--mm-ink) pt-4 text-title">
                 {course.name}
               </h2>
-              <ol className="grid gap-5 md:grid-cols-2">
+              <ol>
                 {shown.map(({ courseModule, lessons }, index) => {
                   const capstone = exerciseIdsForModule(courseModule);
                   const capstonePassed = capstone.filter((id) => progress.exercises[id]?.passed).length;
@@ -149,81 +128,63 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                   return (
                     <li key={courseModule.id}>
                       <article
-                        className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-popover"
+                        className="grid gap-x-16 gap-y-4 border-t border-border py-8 first:border-t-0 lg:grid-cols-12"
                         data-testid={`lab-module-${courseModule.id}`}
                         aria-labelledby={`lab-module-${courseModule.id}-title`}
                       >
-                        <header className="flex items-center justify-between gap-3 border-b border-border-subtle px-5 py-3">
-                          <span className="font-mono text-xs text-muted-foreground">
-                            module {String(index + 1).padStart(2, "0")}
-                          </span>
-                          <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                            {user ? `${moduleDone}/${moduleTotal} passed` : `${moduleTotal} ${moduleTotal === 1 ? "task" : "tasks"}`}
-                          </span>
-                        </header>
-                        <div className="flex-1 space-y-4 p-5">
-                          <div>
-                            <h3 id={`lab-module-${courseModule.id}-title`} className="text-lg font-semibold leading-snug">
-                              {courseModule.title}
-                            </h3>
-                            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
-                          </div>
-                          {lessons.length ? (
-                            <ul className="divide-y divide-border-subtle text-sm" aria-label={`${courseModule.title} lesson Labs`}>
-                              {lessons.map(({ lesson, tasks, done }) => (
-                                <li key={lesson.id} className="flex items-center gap-3 py-2">
-                                  <Link
-                                    href={labLessonHref(lesson.id)}
-                                    className="flex min-w-0 flex-1 items-center gap-2 hover:text-primary-text"
-                                  >
-                                    {user && done === tasks.length ? (
-                                      <CheckCircle2 size={15} className="shrink-0 text-success-text" aria-label="All done" />
-                                    ) : (
-                                      <FlaskConical size={15} className="shrink-0 text-primary-text" aria-hidden="true" />
-                                    )}
-                                    <span className="truncate">{lesson.title}</span>
-                                  </Link>
-                                  <span className="hidden shrink-0 gap-0.5 sm:flex" aria-hidden="true">
-                                    {tasks.map((task) => (
-                                      <span
-                                        key={task.id}
-                                        className={
-                                          progress.exercises[labTaskProgressId(lesson.id, task.id)]?.passed
-                                            ? "size-2 rounded-sm bg-success"
-                                            : "size-2 rounded-sm border border-border"
-                                        }
-                                      />
-                                    ))}
-                                  </span>
-                                  <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-                                    {user ? `${done}/${tasks.length}` : `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`}
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p className="text-sm text-muted-foreground">No lesson Labs in this module yet.</p>
-                          )}
-                          {user && moduleTotal > 0 ? (
-                            <Progress value={(moduleDone / moduleTotal) * 100} label={`${courseModule.title} lesson Lab progress`} />
-                          ) : null}
-                        </div>
-                        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle bg-muted px-5 py-3">
-                          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <span className="font-mono tabular-nums">
-                              {user ? `Capstone ${capstonePassed}/${capstone.length}` : `Capstone, ${capstone.length} tasks`}
-                            </span>
-                          </span>
+                        <header className="space-y-2 lg:col-span-4">
+                          <h3 id={`lab-module-${courseModule.id}-title`} className="text-xl font-bold tracking-tight">
+                            <span className="sr-only">Module {index + 1}: </span>
+                            {courseModule.title}
+                          </h3>
+                          <p className="text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
+                          <p className="text-sm tabular-nums text-muted-foreground">
+                            {user ? `${moduleDone}/${moduleTotal} passed` : `${moduleTotal} ${moduleTotal === 1 ? "task" : "tasks"}`},{" "}
+                            {user ? `capstone ${capstonePassed}/${capstone.length}` : `capstone of ${capstone.length} tasks`}
+                          </p>
                           <ButtonLink
                             href={labModuleHref(courseModule.id)}
                             variant="outline"
                             size="sm"
-                           
                             data-testid={`button-lab-${courseModule.id}`}
                           >
-                            Drills and capstone <ArrowRight size={15} aria-hidden="true" />
+                            Drills and capstone
                           </ButtonLink>
-                        </footer>
+                        </header>
+                        {lessons.length ? (
+                          <ul className="content-start border-b border-border-subtle lg:col-span-8" aria-label={`${courseModule.title} lesson Labs`}>
+                            {lessons.map(({ lesson, tasks, done }) => {
+                              const all = user && done === tasks.length;
+                              return (
+                                <li key={lesson.id} className="line border-t border-border-subtle">
+                                  <Link href={labLessonHref(lesson.id)} className="line-hit flex min-h-14 items-center gap-4 py-2.5">
+                                    <span className="min-w-0 flex-1 text-lg leading-snug font-medium">
+                                      {lesson.title}
+                                      {all ? <Check size={17} className="ml-2 inline text-success-text" aria-label="All done" /> : null}
+                                    </span>
+                                    <span className="hidden shrink-0 gap-0.5 sm:flex" aria-hidden="true">
+                                      {tasks.map((task) => (
+                                        <span
+                                          key={task.id}
+                                          className={
+                                            progress.exercises[labTaskProgressId(lesson.id, task.id)]?.passed
+                                              ? "h-4 w-2 rounded-[1px] bg-(--mm-ink)"
+                                              : "h-4 w-2 rounded-[1px] bg-border"
+                                          }
+                                        />
+                                      ))}
+                                    </span>
+                                    <span className="w-16 shrink-0 text-right text-sm tabular-nums text-muted-foreground">
+                                      {user ? `${done}/${tasks.length}` : `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`}
+                                    </span>
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : (
+                          <p className="text-base text-muted-foreground lg:col-span-8">No lesson Labs in this module yet.</p>
+                        )}
                       </article>
                     </li>
                   );

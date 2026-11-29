@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { Files, HardDrive, Upload, Users } from "lucide-react";
 import { Progress } from "@/components/ui";
-import { PageHero, SectionHead, Window } from "@/components/run-it";
+import { PageHero, SectionHead } from "@/components/run-it";
 import { FileList } from "@/components/file-list";
 import { FileUploader } from "@/components/file-uploader";
 import { SharedFileList } from "@/components/shared-file-list";
@@ -68,96 +67,66 @@ export default async function FilesPage() {
 
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10">
+    <div className="space-y-12">
       <DriveRefresh />
       <PageHero
         id="files-title"
-        eyebrow="Cloud Storage"
+        size="compact"
         title="PyLabs Drive"
         lede="Your uploads are private by default. Download them again anytime, or explicitly share one with administrators or another learner ID."
         panel={
-          <Window
-            label="storage quota"
-            tone="primary"
-            status={<HardDrive size={14} className="text-primary-text" aria-hidden="true" />}
-            testId="storage-meter"
-          >
-            <p className="font-mono text-sm font-medium tabular-nums text-foreground">
-              {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
+          <div data-testid="storage-meter">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-4 text-base">
+              <span className="font-bold tabular-nums">
+                {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
+              </span>
+              <span className="text-muted-foreground tabular-nums">
+                {files.length} {files.length === 1 ? "file" : "files"}, {formatBytes(remaining)} left,
+                up to {formatBytes(MAX_FILE_BYTES)} each
+              </span>
             </p>
-            <Progress value={usedPercent} label="Storage used" className=" mt-3" />
-            <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-border-subtle pt-3 text-sm">
-              <div>
-                <dt className="text-xs text-muted-foreground">Files</dt>
-                <dd className="mt-1 font-mono font-medium tabular-nums">{files.length}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Space left</dt>
-                <dd className="mt-1 font-mono font-medium tabular-nums">{formatBytes(remaining)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Per file</dt>
-                <dd className="mt-1 font-mono font-medium tabular-nums">{formatBytes(MAX_FILE_BYTES)}</dd>
-              </div>
-            </dl>
-          </Window>
+            <Progress value={usedPercent} label="Storage used" className="mt-2" />
+          </div>
         }
       />
 
-      <section aria-labelledby="files-upload" className="space-y-5">
-        <SectionHead
-          id="files-upload"
-          eyebrow={
-            <span className="inline-flex items-center gap-1.5">
-              <Upload size={13} aria-hidden="true" /> Upload
-            </span>
-          }
-          title="Add a file"
-          size="md"
-        />
-        <FileUploader
-          maxFileBytes={MAX_FILE_BYTES}
-          maxFileLabel={formatBytes(MAX_FILE_BYTES)}
-          extensions={ALLOWED_EXTENSIONS}
-          isGlobalLimitReached={globalStatus.isExceeded}
-          globalResetDate={globalStatus.resetDateFormatted}
-        />
-        <p className="break-words text-2xs leading-relaxed text-muted-foreground">
-          Accepted file types: <span className="font-mono">{ALLOWED_EXTENSIONS.join(" ")}</span>
-        </p>
-      </section>
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 space-y-12">
+          <section aria-labelledby="files-yours" className="space-y-4">
+            <SectionHead id="files-yours" title="Your files" />
+            <FileList
+              files={files}
+              emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${formatBytes(MAX_FILE_BYTES)} per file and ${formatBytes(MAX_TOTAL_BYTES)} in total.`}
+            />
+          </section>
 
-      <section aria-labelledby="files-yours" className="space-y-5">
-        <SectionHead
-          id="files-yours"
-          eyebrow={
-            <span className="inline-flex items-center gap-1.5">
-              <Files size={13} aria-hidden="true" /> Private
-            </span>
-          }
-          title="Your files"
-          size="md"
-        />
-        <FileList
-          files={files}
-          emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${formatBytes(MAX_FILE_BYTES)} per file and ${formatBytes(MAX_TOTAL_BYTES)} in total, for these types: ${ALLOWED_EXTENSIONS.join(" ")}`}
-        />
-      </section>
+          <section aria-labelledby="files-shared" className="space-y-4" data-testid="shared-with-me">
+            <SectionHead
+              id="files-shared"
+              title="Shared with you"
+              lede="Files other learners have deliberately made available to your ID."
+            />
+            <SharedFileList files={sharedWithMe} />
+          </section>
+        </div>
 
-      <section aria-labelledby="files-shared" className="space-y-5" data-testid="shared-with-me">
-        <SectionHead
-          id="files-shared"
-          eyebrow={
-            <span className="inline-flex items-center gap-1.5">
-              <Users size={13} aria-hidden="true" /> Shared
-            </span>
-          }
-          title="Shared with you"
-          lede="Files other learners have deliberately made available to your ID."
-          size="md"
-        />
-        <SharedFileList files={sharedWithMe} />
-      </section>
+        <section aria-labelledby="files-upload" className="space-y-4 max-lg:order-first">
+          <h2 id="files-upload" className="text-title">
+            Add a file
+          </h2>
+          <FileUploader
+            maxFileBytes={MAX_FILE_BYTES}
+            maxFileLabel={formatBytes(MAX_FILE_BYTES)}
+            extensions={ALLOWED_EXTENSIONS}
+            isGlobalLimitReached={globalStatus.isExceeded}
+            globalResetDate={globalStatus.resetDateFormatted}
+          />
+          <details className="text-sm text-muted-foreground">
+            <summary className="inline-flex min-h-8 items-center font-semibold">Accepted file types</summary>
+            <p className="pt-1 font-mono text-xs leading-relaxed break-words">{ALLOWED_EXTENSIONS.join(" ")}</p>
+          </details>
+        </section>
+      </div>
     </div>
   );
 }

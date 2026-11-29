@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { MessageSquare, Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { Send, CheckCircle2, AlertCircle } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -58,65 +58,50 @@ export function AdminFeedbackSolutionModal({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button
-          type="button"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-primary-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text transition-all hover:bg-primary-subtle hover:border-primary-border"
-          title="Send solution notification to learner"
-          data-testid={`btn-reply-feedback-${userId}`}
-        >
-          <Send size={12} />
-          <span>Send Solution</span>
-        </button>
+        <Button type="button" variant="outline" size="sm" title="Reply to this learner" data-testid={`btn-reply-feedback-${userId}`}>
+          <Send aria-hidden="true" />
+          <span>Reply</span>
+        </Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
-        <DialogHeader className="space-y-1">
-          <div className="flex items-center gap-2 text-primary-text">
-            <MessageSquare size={18} />
-            <DialogTitle className="text-base font-semibold">
-              Send Solution to Learner
-            </DialogTitle>
-          </div>
-          <DialogDescription className="text-xs text-muted-foreground">
-            Dispatch an in-app notification directly to this learner with your resolution or instructions.
-          </DialogDescription>
+        <DialogHeader>
+          <DialogTitle>Reply to {userName ?? "this learner"}</DialogTitle>
+          <DialogDescription>They receive it as a notification inside PyLabs.</DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-lg bg-muted border border-border p-3 text-xs space-y-1">
-          <p className="font-semibold text-foreground">
-            Recipient: {userName ?? "Learner"} (@ {userUsername ?? `user${userId}`})
-          </p>
-          <p className="text-muted-foreground line-clamp-2">
-            <strong>Feedback:</strong> {feedbackMessage}
-          </p>
+        <div className="scope space-y-1 py-1 text-sm">
+          <p className="font-semibold">@{userUsername ?? `user${userId}`} wrote</p>
+          <p className="line-clamp-3 text-muted-foreground">{feedbackMessage}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
-              Solution Message (sent as in-app notification)
+            <label htmlFor="admin-feedback-reply" className="text-sm font-medium">
+              Your reply
             </label>
             <textarea
+              id="admin-feedback-reply"
               name="solutionMessage"
-              rows={3}
+              rows={6}
               required
               placeholder="Explain the fix, resolution, or instructions for this learner..."
               defaultValue={`Hi ${userName?.split(" ")[0] ?? "there"},\n\nWe have resolved the issue you reported. Please try again, and feel free to let us know if you need any more help!`}
-              className="w-full rounded-lg border border-border bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-md border border-border bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary md:text-sm"
             />
           </div>
 
           {error && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-danger-border bg-danger-subtle p-2.5 text-xs text-danger-text">
+            <div role="alert" className="flex items-center gap-2 rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text">
               <AlertCircle size={14} />
               <span>{error}</span>
             </div>
           )}
 
           {success && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-success-border bg-success-subtle p-2.5 text-xs text-success-text">
+            <div role="status" className="flex items-center gap-2 rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm text-success-text">
               <CheckCircle2 size={14} />
-              <span>Solution notification sent to learner!</span>
+              <span>Reply sent.</span>
             </div>
           )}
 
@@ -124,18 +109,16 @@ export function AdminFeedbackSolutionModal({
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => setOpen(false)}
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              size="sm"
               disabled={isPending || success}
             >
               <Send size={13} />
-              {isPending ? "Sending..." : "Send Notification"}
+              {isPending ? "Sending" : "Send reply"}
             </Button>
           </DialogFooter>
         </form>

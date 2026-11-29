@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { EmptyState, Input } from "@/components/ui";
+import { ButtonLink, EmptyState, Input } from "@/components/ui";
 
 type NoteListItem = {
   id: number;
@@ -35,7 +35,8 @@ export function NotesList({ notes }: NotesListProps) {
     return (
       <EmptyState
         title="No notes yet"
-        body="Notes you add while studying will appear here."
+        body="Open any lesson and write in the box under it. What you write appears here."
+        action={<ButtonLink href="/courses">Choose a lesson</ButtonLink>}
       />
     );
   }
@@ -53,26 +54,21 @@ export function NotesList({ notes }: NotesListProps) {
         />
       </label>
       {filteredNotes.length ? (
-        <ul className="space-y-3" role="list">
+        <ul className="border-b border-border-subtle" role="list">
           {filteredNotes.map((note) => (
-            <li key={note.id}>
+            <li key={note.id} className="border-t border-border-subtle">
               <Link
                 href={lessonHref(note.lessonId)}
-                className="block rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary-border hover:bg-muted sm:p-5"
+                className="grid gap-x-10 gap-y-1 py-5 hover:bg-muted lg:grid-cols-[18rem_minmax(0,1fr)]"
                 data-testid={`link-note-${note.id}`}
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h2 className="font-semibold">{note.title}</h2>
-                  <time
-                    dateTime={new Date(note.updatedAt).toISOString()}
-                    className="text-xs text-muted-foreground"
-                  >
+                <div>
+                  <h2 className="text-lg leading-snug font-bold tracking-tight">{note.title}</h2>
+                  <time dateTime={new Date(note.updatedAt).toISOString()} className="text-sm text-muted-foreground">
                     Updated {formatDate(note.updatedAt)}
                   </time>
                 </div>
-                <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                  {note.body}
-                </p>
+                <p className="measure line-clamp-4 text-base leading-relaxed whitespace-pre-wrap">{note.body}</p>
               </Link>
             </li>
           ))}

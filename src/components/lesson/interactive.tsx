@@ -241,7 +241,8 @@ export function CodeAnatomyInspector({
                 key={index}
                 type="button"
                 aria-pressed={active}
-                aria-label={`${piece.label}: ${piece.text.trim()}`}
+                // In the order the button shows it: the whole run of code, then its job.
+                aria-label={`${pieces.map((bit) => bit.text).join("").trim()} ${piece.label}`}
                 onClick={() => choose(index)}
                 className={`press group flex flex-col transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-border ${
                   active ? "bg-primary-subtle" : "hover:bg-muted"

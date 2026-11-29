@@ -51,10 +51,10 @@ export function AdminLeaderboardToggle({
       title={statusTooltip}
       disabled={isPending}
       onClick={handleToggle}
-      className={`group relative inline-flex items-center gap-1.5 rounded-full border font-medium transition-all duration-150 select-none cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+      className={`group relative press inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md border font-medium select-none disabled:cursor-not-allowed ${
         size === "sm"
-          ? "px-2.5 py-0.5 text-xs"
-          : "px-3 py-1 text-xs sm:text-sm"
+          ? "px-2 text-sm"
+          : "px-3 text-sm"
       } ${
         included
           ? isVisibleOnBoard
@@ -80,19 +80,8 @@ export function AdminLeaderboardToggle({
       )}
 
       <span className="font-semibold tracking-tight">
-        {included ? (isVisibleOnBoard ? "Shown" : "0 XP (Off)") : "Hidden"}
+        {included ? (isVisibleOnBoard ? "Shown" : "0 XP (off)") : "Hidden"}
       </span>
-
-      {/* Visual toggle switch dot */}
-      <span
-        className={`ml-0.5 size-1.5 rounded-full transition-colors ${
-          included
-            ? isVisibleOnBoard
-              ? "bg-success"
-              : "bg-warning"
-            : "bg-muted-foreground"
-        }`}
-      />
     </button>
   );
 }

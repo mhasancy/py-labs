@@ -4,10 +4,8 @@ import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
 import { QuizRunner } from "@/components/quiz-runner";
 import { LESSONS, getLesson, loadLesson, moduleForLesson, nextLesson, previousLesson } from "@/content";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui";
-import { Eyebrow } from "@/components/run-it";
 import { QUIZ_KIND_INFO, type QuizKind } from "@/lib/quiz-kinds";
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
@@ -53,7 +51,7 @@ export default async function LessonQuizPage({
   const count = lesson.quiz.length;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="mx-auto w-full max-w-4xl space-y-8">
       <Crumbs
         items={[
           { label: "Quizzes", href: "/quizzes" },
@@ -64,25 +62,19 @@ export default async function LessonQuizPage({
           { label: lesson.title },
         ]}
       />
-      <header className="space-y-5 rounded-lg border border-border bg-card p-6 sm:p-8">
-        <Eyebrow>Practice quiz</Eyebrow>
-        <h1 className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">{lesson.title}</h1>
-        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
-          {count} questions with explanations after submission, so you can correct course as you go. The server marks
-          every answer; keys stay hidden until you finish.
+      <header className="border-b border-border pb-6">
+        <h1 className="text-title">{lesson.title}</h1>
+        <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          {count} questions. The server marks every answer, and the keys and explanations stay hidden until you finish.
         </p>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          {kinds.map((kind) => (
-            <span key={kind} className="rounded-full border border-border bg-background px-2.5 py-0.5">
-              {QUIZ_KIND_INFO[kind]?.label ?? kind}
-            </span>
-          ))}
+        <p className="mt-2 text-sm text-muted-foreground">
+          {kinds.map((kind) => QUIZ_KIND_INFO[kind]?.label ?? kind).join(", ")}
           {best ? (
-            <span className="rounded-full border border-success-border bg-success-subtle px-2.5 py-0.5 font-mono tabular-nums text-success-text">
-              Best {best.best}/{best.total}
+            <span className="font-semibold text-success-text">
+              . Best {best.best}/{best.total}
             </span>
           ) : null}
-        </div>
+        </p>
       </header>
       <QuizRunner
         questions={lesson.quiz.map(publicQuestion)}
@@ -94,44 +86,34 @@ export default async function LessonQuizPage({
         signedIn={Boolean(user)}
         lessonUrl={lessonHref(lesson.id)}
       />
-      <nav aria-label="Quiz navigation" className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
-        {prev ? (
-          <Link
-            href={`/quiz/${prev.id}`}
-            className="flex items-center gap-3 rounded-xl border border-border p-4 transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border"
-            data-testid="button-prev-quiz"
-          >
-            <ArrowLeft size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className="min-w-0">
-              <span className="block text-xs text-muted-foreground">Previous quiz</span>
-              <span className="block truncate font-medium">{prev.title}</span>
-            </span>
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <Link
-            href={`/quiz/${next.id}`}
-            className="flex items-center justify-end gap-3 rounded-xl border border-primary-border bg-primary-subtle p-4 text-right transition-colors duration-(--motion-quick) ease-crisp hover:border-primary"
-            data-testid="button-next-quiz"
-          >
-            <span className="min-w-0">
-              <span className="block text-xs text-primary-text">Next quiz</span>
-              <span className="block truncate font-medium">{next.title}</span>
-            </span>
-            <ArrowRight size={18} className="shrink-0 text-primary-text" aria-hidden="true" />
-          </Link>
-        ) : (
-          <span />
-        )}
-        <div className="flex flex-wrap justify-center gap-2 sm:col-span-2">
-          <ButtonLink href={lessonHref(lesson.id)} variant="outline" data-testid="button-back-to-lesson">
+      <nav aria-label="Quiz navigation" className="space-y-4">
+        <div className="grid border-y border-border sm:grid-cols-2">
+          {prev ? (
+            <Link href={`/quiz/${prev.id}`} className="flex min-h-16 flex-col justify-center py-3 hover:bg-muted sm:pl-3" data-testid="button-prev-quiz">
+              <span className="text-sm text-muted-foreground">Previous quiz</span>
+              <span className="text-base font-bold">{prev.title}</span>
+            </Link>
+          ) : (
+            <span className="max-sm:hidden" />
+          )}
+          {next ? (
+            <Link
+              href={`/quiz/${next.id}`}
+              className="flex min-h-16 flex-col justify-center border-border py-3 hover:bg-muted max-sm:border-t sm:border-l sm:pr-3 sm:text-right"
+              data-testid="button-next-quiz"
+            >
+              <span className="text-sm text-muted-foreground">Next quiz</span>
+              <span className="text-base font-bold">{next.title}</span>
+            </Link>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href={lessonHref(lesson.id)} variant="ghost" size="sm" data-testid="button-back-to-lesson">
             Back to lesson
           </ButtonLink>
           {next ? (
-            <ButtonLink href={lessonHref(next.id)} variant="outline" data-testid="button-next-lesson">
-              Next lesson: {next.title}
+            <ButtonLink href={lessonHref(next.id)} variant="ghost" size="sm" className="max-w-full" data-testid="button-next-lesson">
+              <span className="truncate">Next lesson: {next.title}</span>
             </ButtonLink>
           ) : null}
         </div>

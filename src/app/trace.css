@@ -132,6 +132,128 @@
   }
 }
 
+/* ---- Bench ----------------------------------------------------------------
+   Tool pages: the work starts right under the header and takes the width it
+   can use. `bench-wide` runs to the gutters (playground). */
+.page-enter > .bench-wide {
+  grid-column: full;
+  padding-inline: var(--gutter);
+}
+.page-enter:has(> .bench-wide) {
+  padding-top: 0.75rem;
+}
+/* The playground panes fill the screen below the header and their own bar. */
+.playground-row {
+  height: max(27rem, calc(100dvh - var(--nav-h) - 6rem));
+}
+@media (width >= 64rem) {
+  .playground-row {
+    height: max(28rem, calc(100dvh - var(--nav-h) - 8.5rem));
+  }
+}
+
+/* ---- Console --------------------------------------------------------------
+   Admin: the sidebar holds the left edge and the work takes everything else.
+   Figures and rows sit on the page between rules, at table density. */
+.page-enter > .admin-dashboard-shell {
+  grid-column: full;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-inline: var(--gutter);
+}
+.page-enter:has(> .admin-dashboard-shell) {
+  padding-top: 1.25rem;
+}
+@media (width >= 64rem) {
+  .page-enter > .admin-dashboard-shell {
+    flex-direction: row;
+    gap: 2.5rem;
+    padding-inline: 0 2.5rem;
+    min-height: calc(100dvh - var(--nav-h) - 4rem);
+  }
+}
+@layer components {
+  .data-table {
+    /* Holds the screen-reader text of its cells, so the scroller can clip it. */
+    position: relative;
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: var(--text-sm);
+  }
+  .data-table :is(th, td) {
+    padding: 0.625rem 1.25rem 0.625rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+  .data-table th {
+    font-weight: 500;
+    color: var(--muted-foreground);
+    border-bottom-color: var(--border);
+    white-space: nowrap;
+  }
+  .data-table[data-dense] :is(th, td) {
+    padding-inline-end: 0.625rem;
+  }
+  .data-table :is(th, td):last-child {
+    padding-inline-end: 0;
+  }
+  .data-table tbody tr:hover > td {
+    background: var(--muted);
+  }
+  /* The column that names the row stays in view while the rest scrolls. */
+  .data-table :is(th, td).row-head {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--background);
+  }
+  .data-table tbody tr:hover > td.row-head {
+    background: var(--muted);
+  }
+  .segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.1875rem;
+    gap: 0.125rem;
+  }
+  .segmented > button {
+    min-height: 2rem;
+    padding-inline: 0.625rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .segmented > button:hover {
+    color: var(--foreground);
+  }
+  .segmented > button[aria-pressed="true"] {
+    background: var(--muted);
+    color: var(--foreground);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+}
+@media (pointer: coarse) {
+  .segmented > button {
+    min-height: 2.75rem;
+  }
+}
+/* A slider is dragged: give the thumb a row it can be caught on. */
+input[type="range"] {
+  min-height: 1.5rem;
+}
+@media (pointer: coarse) {
+  input[type="range"] {
+    min-height: 2.75rem;
+  }
+}
+
 /* ---- Field ----------------------------------------------------------------
    The brand ground: lime in dark, forest in light. Everything on it is
    primary-foreground, including the focus ring. */
@@ -199,6 +321,9 @@
 .lines > .line:last-child {
   border-bottom: 1px solid var(--border-subtle);
 }
+.line {
+  position: relative;
+}
 .line-no {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -233,11 +358,6 @@
   content: "";
   position: absolute;
   inset: 0;
-}
-.line > .line-over,
-.line .line-over {
-  position: relative;
-  z-index: 1;
 }
 
 /* ---- Minimap --------------------------------------------------------------
@@ -525,15 +645,6 @@
 /* ---- Scroll moments (public pages) ----------------------------------------
    Only with scroll-driven animation and unpaused motion; otherwise the end
    state. Nothing is hidden before it scrolls in. */
-@keyframes trace-advance {
-  from {
-    scale: 1 0;
-  }
-}
-/* The execution line down the side of the Home walkthrough. */
-.trace-rail {
-  transform-origin: center top;
-}
 @keyframes field-lift {
   to {
     translate: 0 -12%;
@@ -547,11 +658,6 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html:not([data-motion="off"]) .trace-rail {
-      animation: trace-advance linear both;
-      animation-timeline: view();
-      animation-range: cover 20% cover 80%;
-    }
     html:not([data-motion="off"]) .mm-draw .mm-bar,
     html:not([data-motion="off"]) .mm-draw .mm-head {
       transform-origin: left center;

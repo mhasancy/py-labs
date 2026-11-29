@@ -136,7 +136,7 @@ test.describe("embedding", () => {
 
     const frame = page.frameLocator("#frame");
     await expect(
-      frame.getByRole("heading", { name: /Python from scratch/i, level: 1 }),
+      frame.getByRole("heading", { name: /Python Foundations/i, level: 1 }),
     ).toBeVisible({ timeout: 30_000 });
 
     // Route prefetching is blocked from an opaque origin, so this exercises the

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { ArrowRight, Flame, Trophy, Zap } from "lucide-react";
-import { Badge, ButtonLink } from "@/components/ui";
-import { Eyebrow, SectionHead } from "@/components/run-it";
+import { Trophy } from "lucide-react";
+import { ButtonLink } from "@/components/ui";
+import { Pointer, SectionHead } from "@/components/run-it";
 import { Counter } from "@/components/motion";
 import { ClientDate } from "@/components/client-date";
 import { LevelMeter } from "@/components/xp/level-meter";
@@ -75,47 +75,40 @@ export default async function XpPage() {
     : null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12" data-testid="xp-tracker-page">
-      <section aria-labelledby="xp-title" className="grid gap-8 rounded-lg border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
-        <div className="space-y-4 lg:col-span-7">
-          <Eyebrow>XP and level</Eyebrow>
-          <h1 id="xp-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
+    <div className="space-y-14" data-testid="xp-tracker-page">
+      <section aria-labelledby="xp-title" className="grid gap-x-16 gap-y-8 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-7">
+          <h1 id="xp-title" className={data ? "text-display" : "text-headline"}>
             {data ? `Level ${levelForXp(data.xp)}` : "XP and level"}
           </h1>
-          <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-2xl text-lede text-muted-foreground">
             XP rewards verified learning: server-marked quizzes and exams, plus a small step for each lesson you complete. Lifetime XP and your level never go down; season boards start again every four months.
           </p>
           {data ? null : (
-            <div className="flex flex-wrap gap-3">
-              <ButtonLink href="/signin?next=%2Fxp">
-                Sign in to track XP <ArrowRight size={16} aria-hidden="true" />
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <ButtonLink href="/signin?next=%2Fxp" size="lg">
+                <Pointer /> Sign in to track XP
               </ButtonLink>
-              <ButtonLink href="/signup?next=%2Fxp" variant="outline">
+              <ButtonLink href="/signup?next=%2Fxp" size="lg" variant="outline">
                 Create an ID
               </ButtonLink>
             </div>
           )}
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-primary-border bg-popover lg:col-span-5" data-testid="xp-level-panel">
-          <p className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-2.5 text-xs">
-            <span className="font-mono text-muted-foreground">{data ? "your level" : "how levels work"}</span>
-            <Zap size={14} className="text-primary-text" aria-hidden="true" />
-          </p>
-          <div className="space-y-4 p-5">
-            {data ? (
-              <>
-                <p className="font-mono text-4xl font-medium tabular-nums text-foreground">
-                  <Counter value={data.xp} /> <span className="text-base text-primary-text">XP</span>
-                </p>
-                <LevelMeter xp={data.xp} />
-              </>
-            ) : (
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Sign in to earn XP for verified results. Your level comes from lifetime XP: level 1 at 50 XP, level 5 at 750 and level 10 at 2,750.
+        <div className="lg:col-span-5" data-testid="xp-level-panel">
+          {data ? (
+            <>
+              <p className="text-headline tabular-nums">
+                <Counter value={data.xp} /> <span className="text-xl font-bold text-muted-foreground">XP</span>
               </p>
-            )}
-          </div>
+              <LevelMeter xp={data.xp} className="mt-3" />
+            </>
+          ) : (
+            <p className="scope py-1 text-base leading-relaxed text-muted-foreground">
+              Sign in to earn XP for verified results. Your level comes from lifetime XP: level 1 at 50 XP, level 5 at 750 and level 10 at 2,750.
+            </p>
+          )}
         </div>
       </section>
 
@@ -125,7 +118,7 @@ export default async function XpPage() {
             <h2 id="xp-standing" className="sr-only">
               Your standing
             </h2>
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6" data-testid="xp-stats">
+            <dl className="grid grid-cols-2 overflow-hidden border-y border-border sm:grid-cols-3 lg:grid-cols-6" data-testid="xp-stats">
               {[
                 { label: "Lifetime XP", value: data.xp.toLocaleString() },
                 { label: "Level", value: String(levelForXp(data.xp)) },
@@ -134,90 +127,92 @@ export default async function XpPage() {
                 { label: "All-time rank", value: data.rank ? `#${data.rank.toLocaleString()}` : "-" },
                 { label: "Streak", value: `${data.streak} ${data.streak === 1 ? "day" : "days"}`, hint: "Badges only, no XP" },
               ].map((stat) => (
-                <div key={stat.label} className="bg-background p-4">
-                  <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-                  <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-foreground">{stat.value}</dd>
-                  {stat.hint ? <dd className="mt-1 text-2xs text-muted-foreground">{stat.hint}</dd> : null}
+                <div key={stat.label} className="-mb-px -ml-px border-b border-l border-border px-4 py-4">
+                  <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+                  <dd className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">{stat.value}</dd>
+                  {stat.hint ? <dd className="mt-0.5 text-xs text-muted-foreground">{stat.hint}</dd> : null}
                 </div>
               ))}
             </dl>
-            <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-              <Flame size={15} className="text-warning-text" aria-hidden="true" />
-              Streaks and Lab tasks count toward badges, never XP.
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
+              <p>Streaks and Lab tasks count toward badges, never XP.</p>
               <ButtonLink href="/leaderboard" variant="ghost" size="sm">
-                <Trophy size={15} aria-hidden="true" /> Season leaderboard
+                <Trophy aria-hidden="true" /> Season leaderboard
               </ButtonLink>
-            </p>
+            </div>
           </section>
 
-          <section aria-labelledby="xp-badges" className="space-y-6">
+          <section aria-labelledby="xp-badges" className="grid gap-x-16 gap-y-5 lg:grid-cols-12">
             <SectionHead
               id="xp-badges"
-              eyebrow="Season badges"
-              title="Final standings you earned"
+              title="Season badges"
               lede="When a season closes, the top 3, the top 10 and the top 10% of each course board earn a badge. Badges carry no XP."
+              className="lg:col-span-4"
             />
-            <SeasonBadges badges={data.badges} />
+            <div className="lg:col-span-8">
+              <SeasonBadges badges={data.badges} />
+            </div>
           </section>
 
-          <section aria-labelledby="xp-categories" className="space-y-6">
-            <SectionHead id="xp-categories" eyebrow="Where it came from" title="XP by category" />
-            <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {CATEGORIES.map((category) => (
-                <div key={category.label} className="rounded-xl border border-border bg-card p-4">
-                  <dt className="text-xs text-muted-foreground">{category.label}</dt>
-                  <dd className="mt-1 font-mono text-xl font-medium tabular-nums text-foreground">
-                    {category.sources.reduce((sum, source) => sum + (data.breakdown[source] ?? 0), 0).toLocaleString()} XP
-                  </dd>
-                </div>
-              ))}
+          <section aria-labelledby="xp-categories" className="grid gap-x-16 gap-y-5 lg:grid-cols-12">
+            <SectionHead id="xp-categories" title="XP by category" className="lg:col-span-4" />
+            <dl className="border-b border-border-subtle lg:col-span-8">
+              {CATEGORIES.map((category) => {
+                const amount = category.sources.reduce((sum, source) => sum + (data.breakdown[source] ?? 0), 0);
+                return (
+                  <div key={category.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 border-t border-border-subtle py-3">
+                    <dt className="text-base">{category.label}</dt>
+                    <dd className="text-lg font-bold tabular-nums">{amount.toLocaleString()} XP</dd>
+                    <span
+                      className="col-span-2 mt-1.5 block h-1.5 rounded-[1px] bg-primary"
+                      style={{ width: `${data.xp > 0 ? Math.max(amount > 0 ? 1 : 0, (amount / data.xp) * 100) : 0}%` }}
+                      aria-hidden="true"
+                    />
+                  </div>
+                );
+              })}
             </dl>
           </section>
 
-          <section aria-labelledby="xp-history" className="space-y-6">
+          <section aria-labelledby="xp-history" className="space-y-5">
             <SectionHead
               id="xp-history"
-              eyebrow="Ledger"
               title="XP history"
               lede={`Every award is one ledger row, written once by the request that earned it. Your latest ${HISTORY_SIZE} are below.`}
             />
             {data.events.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+              <p className="scope py-1 text-base text-muted-foreground">
                 No XP awards yet. Complete a lesson or pass a quiz to see your history.
               </p>
             ) : (
-              <div className="overflow-hidden rounded-xl border border-border bg-popover">
-                <div className="max-h-[28rem] overflow-auto">
-                  <table className="w-full min-w-[640px] border-collapse text-left text-sm" data-testid="xp-history">
-                    <caption className="sr-only">Your latest XP awards, newest first</caption>
-                    <thead className="sticky top-0 bg-muted text-xs text-muted-foreground">
-                      <tr className="border-b border-border">
-                        <th scope="col" className="px-4 py-3 font-semibold">When</th>
-                        <th scope="col" className="px-4 py-3 font-semibold">Award</th>
-                        <th scope="col" className="px-4 py-3 font-semibold">Course</th>
-                        <th scope="col" className="px-4 py-3 font-semibold">Season</th>
-                        <th scope="col" className="px-4 py-3 text-right font-semibold">XP</th>
+              <div className="max-h-[28rem] overflow-auto border-b border-border" tabIndex={0} role="region" aria-label="XP history">
+                <table className="w-full min-w-[640px] border-collapse text-left text-base" data-testid="xp-history">
+                  <caption className="sr-only">Your latest XP awards, newest first</caption>
+                  <thead className="sticky top-0 bg-background text-sm text-muted-foreground">
+                    <tr>
+                      <th scope="col" className="py-2 pr-6 font-medium">When</th>
+                      <th scope="col" className="py-2 pr-6 font-medium">Award</th>
+                      <th scope="col" className="py-2 pr-6 font-medium">Course</th>
+                      <th scope="col" className="py-2 pr-6 font-medium">Season</th>
+                      <th scope="col" className="py-2 text-right font-medium">XP</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.events.map((event) => (
+                      <tr key={event.id} className="border-t border-border-subtle">
+                        <td className="py-2.5 pr-6 text-sm whitespace-nowrap text-muted-foreground">
+                          <ClientDate stamp={event.createdAt} />
+                        </td>
+                        <td className="py-2.5 pr-6 font-medium">{SOURCE_LABELS[event.source] ?? "XP award"}</td>
+                        <td className="py-2.5 pr-6 text-muted-foreground">
+                          {event.courseId ? (getCourse(event.courseId)?.name ?? event.courseId) : "-"}
+                        </td>
+                        <td className="py-2.5 pr-6 text-sm whitespace-nowrap text-muted-foreground">{shortSeason(event.seasonId)}</td>
+                        <td className="py-2.5 text-right font-bold whitespace-nowrap tabular-nums">+{event.amount.toLocaleString()}</td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {data.events.map((event) => (
-                        <tr key={event.id} className="border-t border-border-subtle">
-                          <td className="whitespace-nowrap px-4 py-2.5 text-xs text-muted-foreground">
-                            <ClientDate stamp={event.createdAt} />
-                          </td>
-                          <td className="px-4 py-2.5 font-medium text-foreground">{SOURCE_LABELS[event.source] ?? "XP award"}</td>
-                          <td className="px-4 py-2.5 text-muted-foreground">
-                            {event.courseId ? (getCourse(event.courseId)?.name ?? event.courseId) : "-"}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-muted-foreground">{shortSeason(event.seasonId)}</td>
-                          <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono font-medium tabular-nums text-primary-text">
-                            +{event.amount.toLocaleString()}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </section>
@@ -227,57 +222,54 @@ export default async function XpPage() {
       <section aria-labelledby="xp-rules" className="space-y-6">
         <SectionHead
           id="xp-rules"
-          eyebrow="The rules"
           title="How PyLabs XP works"
           lede="Only server-graded results and completed lessons earn XP. There are no penalties: XP you have earned is never taken away, and lifetime XP never resets."
         />
         {/* Focusable so keyboard users can scroll the table on a narrow screen. */}
-        <div className="overflow-x-auto rounded-xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" tabIndex={0} role="region" aria-label="XP per action">
-          <table className="w-full min-w-[560px] text-sm" data-testid="xp-rules-table">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="XP per action">
+          <table className="w-full min-w-[560px] border-b border-border-subtle text-base" data-testid="xp-rules-table">
             <caption className="sr-only">XP per action</caption>
-            <thead className="bg-muted">
-              <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                <th scope="col" className="px-4 py-3 font-semibold">Action</th>
-                <th scope="col" className="px-4 py-3 font-semibold">XP</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Rule</th>
+            <thead className="text-left text-sm text-muted-foreground">
+              <tr>
+                <th scope="col" className="py-2 pr-6 font-medium">Action</th>
+                <th scope="col" className="py-2 pr-6 font-medium">XP</th>
+                <th scope="col" className="py-2 font-medium">Rule</th>
               </tr>
             </thead>
             <tbody>
               {XP_TABLE.map((row) => (
-                <tr key={row.action} className="border-b border-border-subtle last:border-0">
-                  <th scope="row" className="px-4 py-3 text-left font-medium text-foreground">{row.action}</th>
-                  <td className="px-4 py-3 tabular-nums">
-                    <Badge tone={row.xp === "0" ? "neutral" : "good"} className="font-mono font-semibold">{row.xp} XP</Badge>
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">{row.rule}</td>
+                <tr key={row.action} className="border-t border-border-subtle align-baseline">
+                  <th scope="row" className="py-3 pr-6 text-left font-semibold">{row.action}</th>
+                  <td className={`py-3 pr-6 font-bold whitespace-nowrap tabular-nums ${row.xp === "0" ? "text-muted-foreground" : ""}`}>{row.xp} XP</td>
+                  <td className="py-3 text-muted-foreground">{row.rule}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="space-y-3 rounded-xl border border-border bg-card p-5">
-            <h3 className="font-semibold">Levels</h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-2">
+          <div className="space-y-3 border-t-2 border-foreground pt-4">
+            <h3 className="text-lg font-bold tracking-tight">Levels</h3>
+            <p className="text-base leading-relaxed text-muted-foreground">
               Level <span className="font-mono">n</span> needs <span className="font-mono">25 × n × (n + 1)</span> lifetime XP. Your level is worked out from lifetime XP each time, so it always matches your awards.
             </p>
-            <ol className="grid grid-cols-4 gap-2 font-mono text-xs tabular-nums" data-testid="xp-level-steps">
+            <ol className="grid grid-cols-4 gap-x-6" data-testid="xp-level-steps">
               {LEVEL_STEPS.map((level) => (
-                <li key={level} className="rounded-lg border border-border-subtle bg-muted px-2 py-1.5">
-                  <span className="block text-muted-foreground">Lv {level}</span>
-                  <span className="text-foreground">{xpForLevel(level).toLocaleString()}</span>
+                <li key={level} className="border-t border-border-subtle py-2 tabular-nums">
+                  <span className="block text-sm text-muted-foreground">Lv {level}</span>
+                  <span className="text-base font-bold">{xpForLevel(level).toLocaleString()}</span>
                 </li>
               ))}
             </ol>
           </div>
-          <div className="space-y-3 rounded-xl border border-border bg-card p-5">
-            <h3 className="font-semibold">Seasons</h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+          <div className="space-y-3 border-t-2 border-foreground pt-4">
+            <h3 className="text-lg font-bold tracking-tight">Seasons</h3>
+            <p className="text-base leading-relaxed text-muted-foreground">
               Three seasons a year, in UTC: January to April, May to August and September to December. Each award counts on its course board and the all-courses board for the season it was earned in. When a season ends its final standings are kept, and lifetime XP carries on.
             </p>
-            <p className="text-sm text-foreground">
-              Now: <span className="font-medium">{seasonLabel(season)}</span>
+            <p className="text-base">
+              Now: <span className="font-bold">{seasonLabel(season)}</span>
             </p>
           </div>
         </div>

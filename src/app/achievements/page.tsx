@@ -2,7 +2,6 @@ import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  ArrowRight,
   Award,
   BookOpen,
   CalendarCheck,
@@ -25,8 +24,8 @@ import {
   Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Badge, ButtonLink, Progress } from "@/components/ui";
-import { PageHero, SectionHead, StatStrip, Window } from "@/components/run-it";
+import { ButtonLink, Progress } from "@/components/ui";
+import { PageHero, Pointer, SectionHead } from "@/components/run-it";
 import { MODULES } from "@/content";
 import { ACHIEVEMENTS, bestFinalRatio } from "@/lib/achievements";
 import type { Achievement, AchievementStats } from "@/lib/achievements";
@@ -124,113 +123,78 @@ function AchievementCard({
   const earned = earnedAt !== undefined;
 
   return (
-    <article
-      className={cn(
-        "flex h-full min-w-0 flex-col rounded-xl border bg-card p-4",
-        earned ? " border-primary-border" : "border-border",
-      )}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div
-          className={cn(
-            "rounded-lg p-2",
-            earned ? "bg-primary-subtle text-primary-text" : "bg-muted text-muted-foreground",
-          )}
-        >
-          <Icon size={18} aria-hidden="true" />
-        </div>
-        {earned ? (
-          <Badge tone="good">Earned {formatDate(earnedAt)}</Badge>
-        ) : stats ? (
-          <Badge tone="neutral">In progress</Badge>
-        ) : (
-          <Badge tone="neutral">Sign in</Badge>
+    <article className="grid h-full min-w-0 grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-t border-border py-5">
+      <span
+        className={cn(
+          "flex size-10 items-center justify-center rounded-md",
+          earned ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground",
         )}
-      </div>
-      <h3 className="mt-3 text-sm font-semibold">{achievement.title}</h3>
-      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{achievement.body}</p>
-      {stats ? (
-        <div className="mt-auto space-y-1.5 pt-3">
-          {progress ? (
-            <>
-              <div className="flex justify-between gap-3 text-2xs text-muted-foreground">
-                <span>Progress</span>
-                <span className="font-mono font-medium tabular-nums">
-                  {progress.value.toLocaleString()}/
-                  {progress.target.toLocaleString()}
-                </span>
-              </div>
-              <Progress
-                value={percentage(progress.value, progress.target)}
-                label={`${achievement.title} progress`}
-              />
-            </>
-          ) : achievement.code === "final-exam" &&
-            stats.finalExamScore !== undefined ? (
-            // The final-exam badge is intentionally binary, so instead of a
-            // count it reports the best score against the pass mark.
-            <>
-              <div className="flex justify-between gap-3 text-2xs text-muted-foreground">
-                <span>Progress</span>
-                <span className="font-mono font-medium tabular-nums">
-                  {stats.finalExamScore}/{Math.round(FINAL_PASS_RATIO * 100)}
-                </span>
-              </div>
-              <Progress
-                value={stats.finalExamScore}
-                label={`${achievement.title} progress`}
-              />
-            </>
-          ) : (
-            <Progress
-              value={earned ? 100 : 0}
-              label={`${achievement.title} progress`}
-            />
-          )}
-        </div>
-      ) : null}
-      {achievement.code === "final-exam" && earned ? (
-        <div className="mt-4 border-t border-border-subtle pt-2">
-          <ButtonLink
-            href="/certificate"
-            size="sm"
-            variant="outline"
-            className="press w-full rounded-full text-xs"
-            data-testid="link-badge-certificate"
-          >
-            <Award size={13} className="text-highlight-text" aria-hidden="true" />
-            <span>View Certificate</span>
+      >
+        <Icon size={19} aria-hidden="true" />
+      </span>
+      <div className="flex min-w-0 flex-col">
+        <h3 className="text-lg leading-snug font-bold tracking-tight">{achievement.title}</h3>
+        <p className="mt-0.5 text-base leading-relaxed text-muted-foreground">{achievement.body}</p>
+        {earned ? <p className="mt-1 text-sm font-semibold text-success-text">Earned {formatDate(earnedAt)}</p> : null}
+        {stats ? (
+          <div className="mt-auto space-y-1.5 pt-3">
+            {progress ? (
+              <>
+                <div className="flex justify-between gap-3 text-sm text-muted-foreground">
+                  <span>In progress</span>
+                  <span className="font-semibold tabular-nums">
+                    {progress.value.toLocaleString()}/{progress.target.toLocaleString()}
+                  </span>
+                </div>
+                <Progress value={percentage(progress.value, progress.target)} label={`${achievement.title} progress`} />
+              </>
+            ) : achievement.code === "final-exam" && stats.finalExamScore !== undefined ? (
+              // The final-exam badge is intentionally binary, so instead of a
+              // count it reports the best score against the pass mark.
+              <>
+                <div className="flex justify-between gap-3 text-sm text-muted-foreground">
+                  <span>In progress</span>
+                  <span className="font-semibold tabular-nums">
+                    {stats.finalExamScore}/{Math.round(FINAL_PASS_RATIO * 100)}
+                  </span>
+                </div>
+                <Progress value={stats.finalExamScore} label={`${achievement.title} progress`} />
+              </>
+            ) : (
+              <Progress value={earned ? 100 : 0} label={`${achievement.title} progress`} />
+            )}
+          </div>
+        ) : null}
+        {achievement.code === "final-exam" && earned ? (
+          <ButtonLink href="/certificate" size="sm" variant="outline" className="mt-3 w-fit" data-testid="link-badge-certificate">
+            <Award aria-hidden="true" /> View Certificate
           </ButtonLink>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </article>
   );
 }
 
-/** One tier of badges: a Run it section head over a three-column list. */
+/** One tier of badges: its heading beside a two-column list. */
 function AchievementTier({
   id,
-  eyebrow,
   title,
   lede,
   achievements,
   render,
 }: {
   id: string;
-  eyebrow: string;
   title: string;
   lede?: string;
   achievements: Achievement[];
   render: (achievement: Achievement) => ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="space-y-5">
-      <SectionHead id={id} eyebrow={`${eyebrow} · ${achievements.length}`} title={title} lede={lede} />
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {achievements.map((achievement, i) => (
-          <li key={achievement.code} className={`-${(i % 9) + 1}`}>
-            {render(achievement)}
-          </li>
+    <section aria-labelledby={id} className="grid gap-x-16 gap-y-4 lg:grid-cols-12">
+      <SectionHead id={id} title={title} lede={lede ?? `${achievements.length} ${achievements.length === 1 ? "badge" : "badges"}`} className="content-start lg:col-span-3" />
+      <ul className="grid gap-x-12 border-b border-border lg:col-span-9 md:grid-cols-2">
+        {achievements.map((achievement) => (
+          <li key={achievement.code}>{render(achievement)}</li>
         ))}
       </ul>
     </section>
@@ -245,39 +209,28 @@ export default async function AchievementsPage() {
   if (!user) {
     const all = ACHIEVEMENTS;
     return (
-      <div className="mx-auto max-w-6xl space-y-12">
+      <div className="space-y-12">
         <PageHero
           id="achievements-title"
-          eyebrow="Achievement catalogue"
+          size="compact"
           title="Milestones worth keeping"
-          lede={`Browse every course badge, then sign in to track your own progress. ${NO_XP_NOTE}`}
+          lede={`${all.length} badges. Browse every course badge, then sign in to track your own progress. ${NO_XP_NOTE}`}
           actions={
             <>
               <ButtonLink href="/signin?next=/achievements">
-                Sign in to track progress <ArrowRight size={16} aria-hidden="true" />
+                <Pointer /> Sign in to track progress
               </ButtonLink>
               <ButtonLink href="/certificate" variant="outline">
-                <Award size={15} aria-hidden="true" /> Certificate
+                <Award aria-hidden="true" /> Certificate
               </ButtonLink>
             </>
           }
-          panel={
-            <Window label="catalogue" status={<Trophy size={14} className="text-primary-text" aria-hidden="true" />}>
-              <p className="font-mono text-4xl font-medium tabular-nums text-foreground">
-                {all.length} <span className="text-base text-primary-text">badges</span>
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                You are viewing the full catalogue. Sign in to see earned dates and
-                progress toward each milestone.
-              </p>
-            </Window>
-          }
         />
-        <section aria-labelledby="achievements-catalogue" className="space-y-5">
-          <SectionHead id="achievements-catalogue" eyebrow={`Every badge · ${all.length}`} title="The catalogue" />
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {all.map((achievement, i) => (
-              <li key={achievement.code} className={`-${(i % 9) + 1}`}>
+        <section aria-labelledby="achievements-catalogue" className="space-y-4">
+          <SectionHead id="achievements-catalogue" title="Every badge" />
+          <ul className="grid gap-x-12 border-b border-border sm:grid-cols-2 lg:grid-cols-3">
+            {all.map((achievement) => (
+              <li key={achievement.code}>
                 <AchievementCard achievement={achievement} />
               </li>
             ))}
@@ -328,46 +281,37 @@ export default async function AchievementsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12">
+    <div className="space-y-14">
       <PageHero
         id="achievements-title"
-        eyebrow="Your milestones"
+        size="compact"
         title="Achievements"
-        lede={`Each badge reflects a piece of the learning work you have put in. ${NO_XP_NOTE}`}
+        lede={`Each badge marks a piece of the learning you have done. ${NO_XP_NOTE}`}
         actions={
-          <ButtonLink href="/certificate" variant="outline">
-            <Award size={15} aria-hidden="true" /> Course Certificate
+          <ButtonLink href="/certificate" variant="outline" size="sm">
+            <Award aria-hidden="true" /> Course Certificate
           </ButtonLink>
         }
         panel={
-          <Window
-            label="badges earned"
-            status={<Trophy size={14} className="text-primary-text" aria-hidden="true" />}
-            tone="primary"
-            testId="achievements-panel"
-          >
-            <p className="font-mono text-4xl font-medium tabular-nums text-foreground">
-              {earnedCount}
-              <span className="text-base text-muted-foreground">/{all.length}</span>
+          <div data-testid="achievements-panel">
+            <p className="flex items-baseline justify-between gap-4">
+              <span className="text-headline tabular-nums">
+                {earnedCount}
+                <span className="text-muted-foreground">/{all.length}</span>
+              </span>
+              <span className="text-base text-muted-foreground">
+                {inProgressList.length} in progress, {lockedList.length} still ahead
+              </span>
             </p>
-            <Progress value={percentage(earnedCount, all.length)} label="Achievements earned" className="mt-4" />
-          </Window>
+            <Progress value={percentage(earnedCount, all.length)} label="Achievements earned" className="mt-3" />
+          </div>
         }
-      />
-      <StatStrip
-        label="Achievement summary"
-        stats={[
-          { label: "Earned", value: `${earnedCount}/${all.length}`, hint: "Milestones unlocked" },
-          { label: "In progress", value: inProgressList.length, hint: "Badges you have started" },
-          { label: "Still ahead", value: lockedList.length, hint: "Keep practising to unlock more" },
-        ]}
       />
 
       {/* 1. Unlocked Milestones (Top tier) */}
       {earnedList.length > 0 && (
         <AchievementTier
           id="achievements-earned"
-          eyebrow="Earned"
           title="Unlocked milestones"
           achievements={earnedList}
           render={(achievement) => (
@@ -380,7 +324,6 @@ export default async function AchievementsPage() {
       {inProgressList.length > 0 && (
         <AchievementTier
           id="achievements-progress"
-          eyebrow="Started"
           title="In progress"
           lede="Closest to done first."
           achievements={inProgressList}
@@ -392,7 +335,6 @@ export default async function AchievementsPage() {
       {lockedList.length > 0 && (
         <AchievementTier
           id="achievements-ahead"
-          eyebrow="Not earned yet"
           title="Still ahead"
           achievements={lockedList}
           render={(achievement) => <AchievementCard achievement={achievement} stats={stats} />}

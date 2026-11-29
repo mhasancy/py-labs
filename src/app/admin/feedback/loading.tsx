@@ -1,43 +1,22 @@
-import { PageHeroSkeleton } from "@/components/run-it";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeroSkeleton } from "@/components/run-it";
 
 export default function AdminFeedbackLoading() {
   return (
-    <div
-      className="space-y-8"
-      role="status"
-      aria-label="Loading feedback"
-      aria-live="polite"
-    >
-      {/* Crumbs */}
-      <div className="flex items-center gap-2">
-        <Skeleton className="h-4 w-24" />
-        <span className="text-muted-foreground">/</span>
-        <Skeleton className="h-4 w-20" />
-      </div>
-
+    <div className="space-y-8" role="status" aria-label="Loading feedback" aria-live="polite">
       <PageHeroSkeleton size="compact" />
-
-      {/* Feedback list */}
-      <div className="space-y-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="rounded-xl border border-border bg-card p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Skeleton className="h-8 w-8 rounded-full" />
-                <div className="space-y-1">
-                  <Skeleton className="h-4 w-32" />
-                  <Skeleton className="h-3 w-24" />
-                </div>
-              </div>
-              <Skeleton className="h-5 w-20 rounded-full" />
-            </div>
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-3/4" />
+      {Array.from({ length: 3 }, (_, i) => (
+        <div key={i} className="grid gap-x-10 gap-y-4 border-b border-border-subtle pb-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-36" />
+            <Skeleton className="h-4 w-28" />
           </div>
-        ))}
-      </div>
-
+          <div className="space-y-2">
+            <Skeleton className="h-5 w-full max-w-3xl" />
+            <Skeleton className="h-5 w-2/3 max-w-2xl" />
+          </div>
+        </div>
+      ))}
       <span className="sr-only">Loading feedback…</span>
     </div>
   );

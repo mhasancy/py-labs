@@ -71,7 +71,7 @@ export default async function ModuleExamPage({
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="space-y-8">
       <Crumbs
         items={[
           { label: "Quizzes", href: "/quizzes" },

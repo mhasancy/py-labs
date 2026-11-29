@@ -1,16 +1,7 @@
 import type { Metadata } from "next";
-import {
-  Award,
-  BookOpen,
-  ClipboardCheck,
-  GraduationCap,
-  ListChecks,
-  LogIn,
-  Play,
-} from "lucide-react";
 import Link from "next/link";
 import { ButtonLink, Badge, EmptyState } from "@/components/ui";
-import { Eyebrow } from "@/components/run-it";
+import { Pointer } from "@/components/run-it";
 import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS, type LessonMeta } from "@/content";
 import { courseCatalog } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
@@ -62,222 +53,194 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
     .filter((item) => item.modules.length > 0);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12">
-      <section aria-labelledby="quizzes-title" className="grid gap-8 rounded-lg border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
-        <div className="space-y-5 lg:col-span-7">
-          <Eyebrow>Knowledge checks</Eyebrow>
-          <h1 id="quizzes-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
+    <div className="space-y-14">
+      <section aria-labelledby="quizzes-title" className="grid gap-x-16 gap-y-6 lg:grid-cols-12 lg:items-end">
+        <div className="space-y-3 lg:col-span-8">
+          <h1 id="quizzes-title" className="text-headline">
             Quizzes &amp; Examinations
           </h1>
-          <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
-            {`${STATS.questions} questions across ${STATS.lessons} lesson quizzes, ${STATS.modules} module exams, and one final exam per course. Lesson quizzes show explanations as you go; exams wait until you finish.`}
+          <p className="max-w-2xl text-lede text-muted-foreground">
+            {`${STATS.questions} questions across ${STATS.lessons} lesson quizzes, ${STATS.modules} module exams, and one final exam per course. The server marks every answer, and keys stay hidden until you finish.`}
           </p>
-          <ul className="flex flex-wrap gap-1.5" aria-label="Question kinds">
-            {QUIZ_KINDS.map((value) => (
-              <li key={value} className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs">
-                {QUIZ_KIND_INFO[value].label}
-              </li>
-            ))}
-          </ul>
         </div>
-        <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border lg:col-span-5" aria-label="Quiz progress">
-          <div className="bg-background p-4">
-            <dt className="text-xs text-muted-foreground">Lesson quizzes taken</dt>
-            <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-primary-text">{`${lessonQuizzesTaken}/${STATS.lessons}`}</dd>
-          </div>
-          <div className="bg-background p-4">
-            <dt className="text-xs text-muted-foreground">Questions in the bank</dt>
-            <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-primary-text">{STATS.questions}</dd>
-          </div>
-          <div className="bg-background p-4">
-            <dt className="text-xs text-muted-foreground">Best final exam</dt>
-            <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-primary-text">
-              {finalBest ? `${finalBest.best}/${finalBest.total}` : "-"}
-            </dd>
-          </div>
+        <dl className="border-b border-border-subtle lg:col-span-4" aria-label="Quiz progress">
+          {[
+            { label: "Lesson quizzes taken", value: `${lessonQuizzesTaken}/${STATS.lessons}` },
+            { label: "Questions in the bank", value: STATS.questions },
+            { label: "Best final exam", value: finalBest ? `${finalBest.best}/${finalBest.total}` : "-" },
+          ].map((row) => (
+            <div key={row.label} className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-2 text-base">
+              <dt className="text-muted-foreground">{row.label}</dt>
+              <dd className="font-bold tabular-nums">{row.value}</dd>
+            </div>
+          ))}
         </dl>
       </section>
 
-      {finals.map(({ course, best }) => (
-        <section key={course.id} aria-labelledby={`final-exam-title-${course.id}`} className="flex flex-col gap-5 rounded-lg bg-primary p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8" data-testid={`final-exam-${course.id}`}>
-          <div className="space-y-2">
-            <p className="flex items-center gap-2 font-mono text-sm font-semibold">
-              <GraduationCap size={16} aria-hidden="true" /> {course.name}
-            </p>
-            <h2 id={`final-exam-title-${course.id}`} className="text-2xl font-bold tracking-tight">
-              Final exam
-            </h2>
-            <p className="max-w-2xl text-sm leading-relaxed">
-              {FINAL_EXAM_SIZE} questions drawn from every module of {course.name}. Answers stay hidden until the end.
-              {!user ? " Sign-in required." : ""}
-              {best ? ` Best ${best.best}/${best.total}.` : ""}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
-            <ButtonLink href={certificateHref(course.id)} variant="outline" className="press border-primary-foreground bg-primary text-primary-foreground hover:bg-primary" data-testid="button-view-certificate">
-              <Award size={15} aria-hidden="true" /> Certificate
-            </ButtonLink>
-            <ButtonLink
-              href={!user ? `/signin?next=${encodeURIComponent(finalExamHref(course.id))}` : finalExamHref(course.id)}
-              data-testid="button-final-exam"
-              className="press bg-background text-foreground hover:bg-background"
-            >
-              {!user ? <LogIn size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-              {!user ? "Sign in to take exam" : "Start final exam"}
-            </ButtonLink>
-          </div>
-        </section>
-      ))}
+      <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
+        {finals.map(({ course, best }, index) => (
+          <section
+            key={course.id}
+            aria-labelledby={`final-exam-title-${course.id}`}
+            className="field flex flex-col justify-between gap-6 rounded-lg p-6"
+            data-course-tone={index + 1}
+            data-testid={`final-exam-${course.id}`}
+          >
+            <div>
+              <p className="text-base font-semibold">{course.name}</p>
+              <h2 id={`final-exam-title-${course.id}`} className="text-title">
+                Final exam
+              </h2>
+              <p className="mt-2 text-base leading-relaxed">
+                {FINAL_EXAM_SIZE} questions drawn from every module of {course.name}. Answers stay hidden until the end.
+                {!user ? " Sign-in required." : ""}
+                {best ? ` Best ${best.best}/${best.total}.` : ""}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <ButtonLink
+                href={!user ? `/signin?next=${encodeURIComponent(finalExamHref(course.id))}` : finalExamHref(course.id)}
+                data-testid="button-final-exam"
+                variant="inverse"
+              >
+                <Pointer />
+                {!user ? "Sign in to take exam" : "Start final exam"}
+              </ButtonLink>
+              <ButtonLink href={certificateHref(course.id)} variant="inverse-outline" data-testid="button-view-certificate">
+                Certificate
+              </ButtonLink>
+            </div>
+          </section>
+        ))}
+      </div>
 
-      <section aria-labelledby="module-exams-title" className="space-y-5">
-        <div className="space-y-1">
-          <h2 id="module-exams-title" className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <ClipboardCheck size={20} className="text-primary-text" aria-hidden="true" /> Module exams
-          </h2>
-          <p className="text-sm text-muted-foreground">A shuffled exam for each module, with answers revealed only when you submit.</p>
-        </div>
-        <ol className="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border bg-popover">
-          {MODULES.map((courseModule, index) => {
-            const questionCount = courseModule.lessons.reduce((sum, lesson) => sum + lesson.quizCount, 0);
-            const best = progress.quizzes[`module:${courseModule.id}`];
-            return (
-              <li key={courseModule.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
-                <span className="font-mono text-xs text-muted-foreground" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-medium">{courseModule.title}</h3>
-                  <p className="text-xs text-muted-foreground">
-                    {Math.min(MODULE_EXAM_SIZE, questionCount)} of {questionCount} questions, shuffled
-                  </p>
-                </div>
-                {best ? (
-                  <Badge tone="primary" className="tabular-nums">
-                    Best {best.best}/{best.total}
-                  </Badge>
-                ) : !user ? (
-                  <span className="text-xs text-muted-foreground">Sign-in required</span>
-                ) : (
-                  <span className="text-xs text-muted-foreground">Not attempted</span>
-                )}
-                <ButtonLink
-                  href={!user ? `/signin?next=${encodeURIComponent(`/exam/module/${courseModule.id}`)}` : `/exam/module/${courseModule.id}`}
-                  size="sm"
-                  variant="outline"
-                  className="press shrink-0 rounded-full"
-                >
-                  {!user ? <LogIn size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
-                  {!user ? "Sign in" : "Take exam"}
-                </ButtonLink>
+      <section className="scroll-mt-16" id="lesson-quizzes" aria-labelledby="lesson-quizzes-heading">
+        <h2 id="lesson-quizzes-heading" className="text-title">
+          Lesson quizzes
+        </h2>
+        <p className="mt-1 max-w-2xl text-base text-muted-foreground">
+          One quiz per lesson, grouped by course and module. Filter by question kind to find the lessons that practise it.
+        </p>
+        <nav aria-label="Filter by question kind" data-testid="quiz-kind-filter" className="mt-4">
+          <ul className="tabs">
+            {[undefined, ...QUIZ_KINDS].map((value) => (
+              <li key={value ?? "all"}>
+                <Link href={kindHref(value)} aria-current={value === kind ? "page" : undefined} className="tab">
+                  {value ? QUIZ_KIND_INFO[value].label : "All kinds"}
+                </Link>
               </li>
-            );
-          })}
-        </ol>
-      </section>
-
-      <section className="scroll-mt-28 space-y-5" id="lesson-quizzes" aria-labelledby="lesson-quizzes-heading">
-        <div className="space-y-1">
-          <h2 id="lesson-quizzes-heading" className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <ListChecks size={20} className="text-primary-text" aria-hidden="true" /> Lesson quizzes
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            One quiz per lesson, grouped by course and module. Filter by question kind to find the lessons that practise it.
-          </p>
-        </div>
-        <nav aria-label="Filter by question kind" data-testid="quiz-kind-filter" className="overflow-x-auto rounded-full border border-border bg-popover p-1">
-          <ul className="flex w-max items-center gap-1">
-            {[undefined, ...QUIZ_KINDS].map((value) => {
-              const active = value === kind;
-              return (
-                <li key={value ?? "all"}>
-                  <Link
-                    href={kindHref(value)}
-                    aria-current={active ? "page" : undefined}
-                    className={
-                      active
-                        ? "press block whitespace-nowrap rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground"
-                        : "press block whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted hover:text-foreground"
-                    }
-                  >
-                    {value ? QUIZ_KIND_INFO[value].label : "All kinds"}
-                  </Link>
-                </li>
-              );
-            })}
+            ))}
           </ul>
         </nav>
-        {kind ? <p className="px-2 text-sm text-muted-foreground">{QUIZ_KIND_INFO[kind].instruction}</p> : null}
+        {kind ? <p className="pt-3 text-base text-muted-foreground">{QUIZ_KIND_INFO[kind].instruction}</p> : null}
         {shown.length === 0 ? (
           <EmptyState
             title={kind ? `No ${QUIZ_KIND_INFO[kind].label.toLowerCase()} questions yet` : "No lesson quizzes yet"}
             body="Lesson quizzes gain every question kind as course content is added."
           />
         ) : (
-          shown.map(({ course, modules }) => (
-            <section key={course.id} aria-labelledby={`quiz-course-${course.id}`} className="space-y-6">
-              <h3 id={`quiz-course-${course.id}`} className="text-lg font-semibold tracking-tight">
+          shown.map(({ course, modules }, courseIndex) => (
+            <section key={course.id} aria-labelledby={`quiz-course-${course.id}`} className="pt-10" data-course-tone={courseIndex + 1}>
+              <h3 id={`quiz-course-${course.id}`} className="border-t-4 border-(--mm-ink) pt-3 pb-4 text-xl font-bold tracking-tight">
                 {course.name}
               </h3>
-              <div className="grid gap-5 lg:grid-cols-2">
-                {modules.map(({ courseModule, lessons }) => (
-                  <section
-                    key={courseModule.id}
-                    aria-labelledby={`module-${courseModule.id}-quizzes`}
-                    className="overflow-hidden rounded-xl border border-border bg-card"
-                  >
-                    <h4
-                      id={`module-${courseModule.id}-quizzes`}
-                      className="flex items-center gap-2 border-b border-border-subtle px-4 py-3 text-md font-semibold"
-                    >
-                      <BookOpen size={15} className="text-primary-text" aria-hidden="true" />
-                      {courseModule.title}
-                    </h4>
-                    <ul className="divide-y divide-border-subtle">
-                      {lessons.map((lesson) => {
-                        const best = progress.quizzes[`lesson:${lesson.id}`];
-                        const kinds = Object.keys(lesson.quizKinds).length;
-                        return (
-                          <li key={lesson.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium">{lesson.title}</p>
-                              <p className="text-xs text-muted-foreground">
-                                {kind
-                                  ? `${kindCount(lesson, kind)} of ${lesson.quizCount} questions: ${QUIZ_KIND_INFO[kind].label.toLowerCase()}`
-                                  : `${lesson.quizCount}-question practice quiz, ${kinds} ${kinds === 1 ? "kind" : "kinds"}`}
-                              </p>
-                            </div>
-                            {best ? (
-                              <Badge className="tabular-nums" tone="good">
-                                Completed ({best.best}/{best.total})
-                              </Badge>
-                            ) : !user ? (
-                              <span className="text-xs text-muted-foreground">Sign-in required</span>
-                            ) : null}
-                            {!user ? (
-                              <ButtonLink
-                                href={`/signin?next=${encodeURIComponent(`/quiz/${lesson.id}`)}`}
-                                size="sm"
-                                variant="outline"
-                                className="press shrink-0 rounded-full"
-                                title="Sign in to take this quiz"
-                              >
-                                Sign in
-                              </ButtonLink>
-                            ) : (
-                              <ButtonLink href={`/quiz/${lesson.id}`} size="sm" variant="outline" className="press shrink-0 rounded-full">
-                                {best ? "Review / Retake" : <><Play size={13} aria-hidden="true" /> Start</>}
-                              </ButtonLink>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                ))}
-              </div>
+              {modules.map(({ courseModule, lessons }) => (
+                <section
+                  key={courseModule.id}
+                  aria-labelledby={`module-${courseModule.id}-quizzes`}
+                  className="grid gap-x-16 gap-y-2 border-t border-border py-6 first-of-type:border-t-0 lg:grid-cols-12"
+                >
+                  <h4 id={`module-${courseModule.id}-quizzes`} className="text-lg font-bold tracking-tight lg:col-span-4">
+                    {courseModule.title}
+                  </h4>
+                  <ul className="border-b border-border-subtle lg:col-span-8">
+                    {lessons.map((lesson) => {
+                      const best = progress.quizzes[`lesson:${lesson.id}`];
+                      const kinds = Object.keys(lesson.quizKinds).length;
+                      return (
+                        <li key={lesson.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border-subtle py-2.5">
+                          <div className="min-w-0 flex-1 basis-56">
+                            <p className="text-base leading-snug font-medium">{lesson.title}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {kind
+                                ? `${kindCount(lesson, kind)} of ${lesson.quizCount} questions: ${QUIZ_KIND_INFO[kind].label.toLowerCase()}`
+                                : `${lesson.quizCount}-question practice quiz, ${kinds} ${kinds === 1 ? "kind" : "kinds"}`}
+                            </p>
+                          </div>
+                          {best ? (
+                            <Badge className="tabular-nums" tone="good">
+                              Completed ({best.best}/{best.total})
+                            </Badge>
+                          ) : null}
+                          {!user ? (
+                            <ButtonLink
+                              href={`/signin?next=${encodeURIComponent(`/quiz/${lesson.id}`)}`}
+                              size="sm"
+                              variant="outline"
+                              className="shrink-0"
+                              title="Sign in to take this quiz"
+                            >
+                              Sign in
+                            </ButtonLink>
+                          ) : (
+                            <ButtonLink href={`/quiz/${lesson.id}`} size="sm" variant="outline" className="shrink-0">
+                              {best ? "Review / Retake" : "Start"}
+                            </ButtonLink>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
             </section>
           ))
         )}
+      </section>
+
+      <section aria-labelledby="module-exams-title" className="grid gap-x-16 gap-y-4 border-t border-border pt-10 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h2 id="module-exams-title" className="text-title">
+            Module exams
+          </h2>
+          <p className="mt-1 text-base text-muted-foreground">A shuffled exam for each module, with answers revealed only when you submit.</p>
+        </div>
+        <ol className="lines lg:col-span-8">
+          {MODULES.map((courseModule, index) => {
+            const questionCount = courseModule.lessons.reduce((sum, lesson) => sum + lesson.quizCount, 0);
+            const best = progress.quizzes[`module:${courseModule.id}`];
+            return (
+              <li key={courseModule.id} className="line">
+                <span className="line-no" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
+                  <div className="min-w-0 flex-1 basis-56">
+                    <h3 className="text-base leading-snug font-medium">{courseModule.title}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {Math.min(MODULE_EXAM_SIZE, questionCount)} of {questionCount} questions, shuffled
+                    </p>
+                  </div>
+                  {best ? (
+                    <Badge tone="primary" className="tabular-nums">
+                      Best {best.best}/{best.total}
+                    </Badge>
+                  ) : user ? (
+                    <span className="text-sm text-muted-foreground">Not attempted</span>
+                  ) : null}
+                  <ButtonLink
+                    href={!user ? `/signin?next=${encodeURIComponent(`/exam/module/${courseModule.id}`)}` : `/exam/module/${courseModule.id}`}
+                    size="sm"
+                    variant="outline"
+                    className="shrink-0"
+                  >
+                    {!user ? "Sign in" : "Take exam"}
+                  </ButtonLink>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </section>
     </div>
   );

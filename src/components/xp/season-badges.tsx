@@ -15,7 +15,7 @@ const iconFor = (tier: SeasonBadgeTier) => (tier === "top3" ? Trophy : tier === 
 export function SeasonBadges({ badges }: { badges: readonly SeasonBadgeView[] }) {
   if (!badges.length) {
     return (
-      <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground" data-testid="season-badges-empty">
+      <p className="scope max-w-2xl py-2 text-base text-muted-foreground" data-testid="season-badges-empty">
         No season badges yet. Finish a season in the top 3, the top 10 or the top 10% of a course board to earn one.
       </p>
     );
@@ -29,16 +29,16 @@ export function SeasonBadges({ badges }: { badges: readonly SeasonBadgeView[] })
         return (
           <li
             key={`${badge.seasonId}|${badge.courseId}`}
-            className={`flex items-start gap-3 rounded-xl border p-4 ${
+            className={`flex items-start gap-4 border-l-4 py-3 pl-4 ${
               badge.tier === "top3"
-                ? "border-highlight-border bg-highlight-subtle"
+                ? "border-highlight"
                 : badge.tier === "top10"
-                  ? "border-primary-border bg-primary-subtle"
-                  : "border-info-border bg-info-subtle"
+                  ? "border-primary"
+                  : "border-info"
             }`}
           >
             <span
-              className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
+              className={`flex size-10 shrink-0 items-center justify-center rounded-md ${
                 badge.tier === "top3"
                   ? "bg-highlight text-highlight-foreground"
                   : badge.tier === "top10"
@@ -50,14 +50,14 @@ export function SeasonBadges({ badges }: { badges: readonly SeasonBadgeView[] })
               <Icon size={18} />
             </span>
             <div className="min-w-0 space-y-0.5">
-              <p className="font-semibold text-foreground">
+              <p className="text-lg font-bold tracking-tight text-foreground">
                 {SEASON_BADGE_LABELS[badge.tier]}
-                <span className="ml-2 font-mono text-xs font-medium tabular-nums text-muted-foreground">
+                <span className="ml-2 text-sm font-normal tabular-nums text-muted-foreground">
                   #{badge.rank} of {badge.entrants.toLocaleString()}
                 </span>
               </p>
-              <p className="truncate text-sm text-foreground">{course}</p>
-              <p className="text-xs text-muted-foreground">{season ? seasonLabel(season) : badge.seasonId}, final standings</p>
+              <p className="text-base text-foreground">{course}</p>
+              <p className="text-sm text-muted-foreground">{season ? seasonLabel(season) : badge.seasonId}, final standings</p>
             </div>
           </li>
         );

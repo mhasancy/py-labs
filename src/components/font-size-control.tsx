@@ -170,7 +170,7 @@ export function FontSizeControl({
           }}
         >
           <PopoverTrigger asChild>
-            <button type="button" aria-label="Adjust font size" className="dock-button relative">
+            <button type="button" aria-label="Text size" className="dock-button relative">
               <Type size={16} aria-hidden="true" />
               <span className="dock-label" aria-hidden="true">
                 Text size

@@ -1,5 +1,3 @@
-import { Activity } from "lucide-react";
-import { Card } from "@/components/ui";
 import { activityHeatmap } from "@/db/queries/analytics";
 
 /** Five days per column keeps the block short while filling the card width. */
@@ -24,12 +22,9 @@ export async function ActivityHeatmap({
   const heatmap = await activityHeatmap(userId, HEATMAP_DAYS, startMs);
   const columns = Math.ceil(heatmap.length / HEATMAP_ROWS);
   return (
-        <Card className="p-5 sm:p-6" data-testid="heatmap">
-          <div className="flex items-center gap-2">
-            <Activity size={18} className="text-primary-text" />
-            <h2 className="text-xl font-semibold">Learning activity</h2>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
+        <section data-testid="heatmap" aria-labelledby="heatmap-title">
+          <h2 id="heatmap-title" className="text-title">Learning activity</h2>
+          <p className="mt-1 max-w-2xl text-base text-muted-foreground">
             Completed lessons, saved coding practice, and finished quizzes over
             your first 120 days, starting the day you joined.
           </p>
@@ -51,10 +46,8 @@ export async function ActivityHeatmap({
                   : day.count === 1
                     ? "bg-primary-subtle"
                     : day.count === 2
-                      ? "bg-primary"
-                      : day.count === 3
-                        ? "bg-primary"
-                        : "bg-primary";
+                      ? "bg-primary-border"
+                      : "bg-primary";
               const activityLabel = `${day.day}: ${day.count} ${
                 day.count === 1 ? "activity" : "activities"
               }`;
@@ -62,7 +55,7 @@ export async function ActivityHeatmap({
                 <div
                   key={day.day}
                   role="listitem"
-                  className={`aspect-square rounded-sm heatmap-pop ${intensity}`}
+                  className={`aspect-square rounded-[2px] heatmap-pop ${intensity}`}
                   title={activityLabel}
                   aria-label={activityLabel}
                   data-testid={`heatmap-cell-${day.day}`}
@@ -73,13 +66,12 @@ export async function ActivityHeatmap({
           </div>
           <div className="mt-3 flex items-center justify-end gap-1 text-xs text-muted-foreground">
             <span>Less</span>
-            <span className="h-3 w-3 rounded-sm bg-muted" />
-            <span className="h-3 w-3 rounded-sm bg-primary-subtle" />
-            <span className="h-3 w-3 rounded-sm bg-primary" />
-            <span className="h-3 w-3 rounded-sm bg-primary" />
-            <span className="h-3 w-3 rounded-sm bg-primary" />
+            <span className="size-3 rounded-[2px] bg-muted" />
+            <span className="size-3 rounded-[2px] bg-primary-subtle" />
+            <span className="size-3 rounded-[2px] bg-primary-border" />
+            <span className="size-3 rounded-[2px] bg-primary" />
             <span>More</span>
           </div>
-        </Card>
+        </section>
   );
 }

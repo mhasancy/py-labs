@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Award, Crown, Medal } from "lucide-react";
 import { Badge, EmptyState } from "@/components/ui";
-import { Eyebrow } from "@/components/run-it";
+import { Pointer } from "@/components/run-it";
 import { SeasonPicker } from "@/components/leaderboard/season-picker";
 import { COURSES } from "@/content";
 import {
@@ -25,8 +24,6 @@ export const metadata: Metadata = {
   title: "Leaderboard",
   description: "Season leaderboards for every PyLabs course, past seasons' final standings and the all-time board.",
 };
-
-const iconFor = (position: number) => (position === 1 ? Crown : position === 2 ? Medal : Award);
 
 /** "1 lesson" reads better than "1 lessons" on the podium cards. */
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -73,7 +70,7 @@ async function loadBoard(view: LeaderboardView, userId: number | null, now: numb
         name: row.name,
         xp: row.xp,
         position: index + 1,
-        detail: `${plural(row.lessonsCompleted, "lesson")} · ${plural(row.exercisesPassed, "exercise")}`,
+        detail: `${plural(row.lessonsCompleted, "lesson")}, ${plural(row.exercisesPassed, "exercise")}`,
         allTime: {
           lessons: row.lessonsCompleted,
           exercises: row.exercisesPassed,
@@ -164,76 +161,66 @@ export default async function LeaderboardPage({
     href: leaderboardHref({ season: option.value, courseId: view.courseId }, now),
   }));
 
-  // Podium order on wide screens: second, first, third, so the winner stands in the middle.
   const podium = board.rows.slice(0, 3);
-  const podiumOrder = ["sm:order-2", "sm:order-1", "sm:order-3"];
+  const topXp = Math.max(1, board.rows[0]?.xp ?? 1);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10">
-      <section aria-labelledby="leaderboard-title" className="grid gap-8 rounded-lg border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
-        <div className="space-y-4 lg:col-span-8">
-          <Eyebrow>{view.kind === "all-time" ? "All time" : view.kind === "final" ? "Final standings" : "Season board"}</Eyebrow>
-          <h1 id="leaderboard-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
+    <div className="space-y-10">
+      <section aria-labelledby="leaderboard-title" className="grid gap-x-16 gap-y-6 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-8">
+          <p className="text-base text-muted-foreground">
+            {view.kind === "all-time" ? "All time" : view.kind === "final" ? "Final standings" : "Season board"}
+          </p>
+          <h1 id="leaderboard-title" className="text-headline">
             Leaderboard
           </h1>
-          <p className="max-w-xl text-base leading-relaxed text-muted-foreground">{lede}</p>
+          <p className="mt-3 max-w-2xl text-lede text-muted-foreground">{lede}</p>
         </div>
         {user ? (
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:col-span-4" data-testid="leaderboard-you">
-            <div className="bg-background p-4">
-              <dt className="text-xs text-muted-foreground">Your rank</dt>
-              <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-primary-text">
-                {board.yourRank ? `#${board.yourRank.toLocaleString()}` : "-"}
-              </dd>
+          <dl className="border-b border-border-subtle lg:col-span-4" data-testid="leaderboard-you">
+            <div className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-2">
+              <dt className="text-base text-muted-foreground">Your rank</dt>
+              <dd className="text-2xl font-bold tabular-nums">{board.yourRank ? `#${board.yourRank.toLocaleString()}` : "-"}</dd>
             </div>
-            <div className="bg-background p-4">
-              <dt className="text-xs text-muted-foreground">
+            <div className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-2">
+              <dt className="text-base text-muted-foreground">
                 {view.kind === "all-time" ? "Your lifetime XP" : view.kind === "final" ? "Your final XP" : "Your season XP"}
               </dt>
-              <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-primary-text">
-                {board.yourXp ? board.yourXp.toLocaleString() : "-"}
-              </dd>
+              <dd className="text-2xl font-bold tabular-nums">{board.yourXp ? board.yourXp.toLocaleString() : "-"}</dd>
             </div>
           </dl>
         ) : null}
       </section>
 
-      <section aria-label="Choose a board" className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <section aria-label="Choose a board" className="grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end">
+        {view.kind === "all-time" ? (
+          <p className="text-base text-muted-foreground" data-testid="leaderboard-courses-note">
+            All time is one board across every course. Pick a season to see a course board.
+          </p>
+        ) : (
+          <nav aria-label="Course boards" data-testid="leaderboard-courses" className="max-lg:order-2">
+            <ul className="tabs">
+              {[{ id: null, name: "All courses" }, ...courses].map((course) => (
+                <li key={course.id ?? "all"}>
+                  <Link
+                    href={leaderboardHref({ season: pickedValue, courseId: course.id }, now)}
+                    aria-current={course.id === view.courseId ? "page" : undefined}
+                    scroll={false}
+                    className="tab"
+                  >
+                    {course.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <div className="space-y-1.5">
           <label htmlFor="leaderboard-season" className="text-sm font-medium">
             Season
           </label>
           <SeasonPicker options={pickerOptions} value={pickedValue} />
         </div>
-        {view.kind === "all-time" ? (
-          <p className="text-sm text-muted-foreground" data-testid="leaderboard-courses-note">
-            All time is one board across every course. Pick a season to see a course board.
-          </p>
-        ) : (
-          <nav aria-label="Course boards" data-testid="leaderboard-courses">
-            <ul className="flex flex-wrap gap-2">
-              {[{ id: null, name: "All courses" }, ...courses].map((course) => {
-                const current = course.id === view.courseId;
-                return (
-                  <li key={course.id ?? "all"}>
-                    <Link
-                      href={leaderboardHref({ season: pickedValue, courseId: course.id }, now)}
-                      aria-current={current ? "page" : undefined}
-                      scroll={false}
-                      className={`press inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors duration-(--motion-quick) ease-crisp ${
-                        current
-                          ? "border-primary-border bg-primary-subtle text-primary-text"
-                          : "border-border bg-background text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {course.name}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        )}
       </section>
 
       {!board.rows.length ? (
@@ -249,62 +236,49 @@ export default async function LeaderboardPage({
         />
       ) : (
         <>
-          <p className="text-sm text-muted-foreground" data-testid="leaderboard-refresh-note">
-            {board.note}
-          </p>
-
-          <section className="grid items-end gap-4 sm:grid-cols-3" aria-label="Top learners">
-            {podium.map((row, index) => {
-              const Icon = iconFor(row.position);
+          {/* The first three, each with a line as long as their XP. */}
+          <section aria-label="Top learners">
+            {podium.map((row) => {
               const first = row.position === 1;
               return (
-                <article
-                  key={row.userId}
-                  className={`relative overflow-hidden rounded-xl border p-5 sm:p-6 ${podiumOrder[index]} ${
-                    first ? "border-highlight-border bg-highlight-subtle sm:pb-12" : "border-border bg-card sm:pb-8"
-                  } ${row.isYou ? "ring-2 ring-primary" : ""}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${
-                        first ? "border-highlight-border bg-background text-highlight-text" : "border-border bg-background text-foreground"
-                      }`}
-                    >
-                      #{row.position} {first ? "Champion" : row.position === 2 ? "Runner-up" : "Third"}
+                <article key={row.userId} className="border-t border-border py-5 last:border-b">
+                  <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-baseline gap-x-4">
+                    <span className="text-title tabular-nums text-muted-foreground">
+                      <span className="sr-only">Rank </span>
+                      {row.position}
                     </span>
-                    <span
-                      className={`flex size-10 items-center justify-center rounded-full ${
-                        first ? "bg-highlight text-highlight-foreground" : "border border-border bg-background text-muted-foreground"
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <Icon size={18} />
-                    </span>
+                    <div className="min-w-0">
+                      <p className={first ? "truncate text-headline" : "truncate text-title"}>{row.name}</p>
+                      <p className="mt-1 text-base text-muted-foreground">
+                        {first ? "Champion" : row.position === 2 ? "Runner-up" : "Third"}, {row.detail}
+                        {row.isYou ? (
+                          <Badge tone="primary" className="ml-2">
+                            You
+                          </Badge>
+                        ) : null}
+                      </p>
+                    </div>
+                    <p className={`${first ? "text-headline" : "text-title"} whitespace-nowrap tabular-nums`}>
+                      {row.xp.toLocaleString()} <span className="text-base font-semibold text-muted-foreground">XP</span>
+                    </p>
                   </div>
-                  <p className="mt-5 truncate text-lg font-bold text-foreground">
-                    {row.name}
-                    {row.isYou ? (
-                      <Badge tone="primary" className="ml-2">
-                        You
-                      </Badge>
-                    ) : null}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">{row.detail}</p>
-                  <p className="mt-4 font-mono text-3xl font-medium tabular-nums text-foreground">
-                    {row.xp.toLocaleString()} <span className="text-sm text-primary-text">XP</span>
-                  </p>
+                  <span
+                    className={`mt-3 block h-2 rounded-[1px] ${first ? "bg-highlight" : "bg-primary"}`}
+                    style={{ width: `${Math.max(1, (row.xp / topXp) * 100)}%` }}
+                    aria-hidden="true"
+                  />
                 </article>
               );
             })}
           </section>
 
-          <div className="overflow-hidden rounded-xl border border-border bg-popover">
-            <p className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-2.5 text-xs">
-              <span className="font-mono text-muted-foreground">top {LEADERBOARD_TOP}</span>
-              {user ? <span className="text-muted-foreground">Your row is lit</span> : null}
+          <div>
+            <p className="pb-3 text-sm text-muted-foreground" data-testid="leaderboard-refresh-note">
+              {board.note}
+              {user ? " Your row is lit." : ""}
             </p>
             <div className="overflow-x-auto">
-              <table className={`w-full border-collapse text-left text-sm ${view.kind === "all-time" ? "min-w-[860px]" : "min-w-[480px]"}`}>
+              <table className={`w-full border-collapse border-b border-border-subtle text-left text-base ${view.kind === "all-time" ? "min-w-[860px]" : "min-w-[320px]"}`}>
                 <caption className="sr-only">
                   {boardTitle}: top {LEADERBOARD_TOP} learners by {xpLabel}
                 </caption>
@@ -317,7 +291,10 @@ export default async function LeaderboardPage({
                       aria-current={row.isYou ? "true" : undefined}
                       className={`row-sweep border-t border-border-subtle ${row.isYou ? "bg-primary-subtle" : ""}`}
                     >
-                      <td className="px-4 py-3 font-mono tabular-nums text-muted-foreground">#{row.position}</td>
+                      <td className="relative w-14 py-3 pl-5 tabular-nums text-muted-foreground">
+                        {row.isYou ? <Pointer className="absolute top-1/2 left-1 -translate-y-1/2 text-primary-text" /> : null}
+                        {row.position}
+                      </td>
                       <td className="px-4 py-3 font-medium">
                         {row.name}
                         {row.isYou ? (
@@ -326,13 +303,13 @@ export default async function LeaderboardPage({
                           </Badge>
                         ) : null}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-medium tabular-nums text-primary-text">
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums">
                         {row.xp.toLocaleString()}
-                        <span className="ml-0.5 text-3xs font-semibold">XP</span>
+                        <span className="ml-1 text-xs font-normal text-muted-foreground">XP</span>
                       </td>
                       {row.allTime ? <AllTimeCells activity={row.allTime} /> : null}
                       {row.seasonLessons !== undefined ? (
-                        <td className="px-4 py-3 text-right font-mono tabular-nums">
+                        <td className="px-4 py-3 text-right tabular-nums max-sm:hidden">
                           {row.seasonLessons > 0 ? row.seasonLessons : <span className="text-muted-foreground">-</span>}
                         </td>
                       ) : null}
@@ -350,12 +327,12 @@ export default async function LeaderboardPage({
 
 function SeasonHead({ xpLabel, live }: { xpLabel: string; live: boolean }) {
   return (
-    <thead className="bg-muted text-xs text-muted-foreground">
-      <tr className="border-b border-border">
-        <th scope="col" className="px-4 py-3 font-semibold">Rank</th>
-        <th scope="col" className="px-4 py-3 font-semibold">Name</th>
-        <th scope="col" className="px-4 py-3 text-right font-semibold">{xpLabel}</th>
-        {live ? <th scope="col" className="px-4 py-3 text-right font-semibold">Lessons this season</th> : null}
+    <thead className="text-sm text-muted-foreground">
+      <tr>
+        <th scope="col" className="py-2 pl-5 font-medium">Rank</th>
+        <th scope="col" className="px-4 py-2 font-medium">Name</th>
+        <th scope="col" className="px-4 py-2 text-right font-medium">{xpLabel}</th>
+        {live ? <th scope="col" className="px-4 py-2 text-right font-medium max-sm:hidden">Lessons this season</th> : null}
       </tr>
     </thead>
   );
@@ -363,20 +340,20 @@ function SeasonHead({ xpLabel, live }: { xpLabel: string; live: boolean }) {
 
 function AllTimeHead() {
   return (
-    <thead className="bg-muted text-xs text-muted-foreground">
-      <tr className="border-b border-border-subtle">
-        <th scope="col" className="px-4 pt-3 pb-0 font-semibold" rowSpan={2}>Rank</th>
-        <th scope="col" className="px-4 pt-3 pb-0 font-semibold" rowSpan={2}>Name</th>
-        <th scope="col" className="px-4 pt-3 pb-0 text-right font-semibold tabular-nums" rowSpan={2}>Lifetime XP</th>
+    <thead className="text-sm text-muted-foreground">
+      <tr>
+        <th scope="col" className="pt-3 pb-0 pl-5 font-medium" rowSpan={2}>Rank</th>
+        <th scope="col" className="px-4 pt-3 pb-0 font-medium" rowSpan={2}>Name</th>
+        <th scope="col" className="px-4 pt-3 pb-0 text-right font-medium tabular-nums" rowSpan={2}>Lifetime XP</th>
         <th
           scope="colgroup"
           colSpan={3}
-          className="border-b border-border-subtle px-4 pt-2 pb-0 text-center text-sm font-semibold text-muted-foreground"
+          className="border-b border-border-subtle px-4 pt-2 pb-0 text-center font-medium"
         >
           Activity
         </th>
-        <th scope="col" className="px-3 pt-3 pb-0 text-center font-semibold" rowSpan={2}>Accuracy</th>
-        <th scope="col" className="px-4 pt-3 pb-0 text-right font-semibold" rowSpan={2}>Platform XP</th>
+        <th scope="col" className="px-3 pt-3 pb-0 text-center font-medium" rowSpan={2}>Accuracy</th>
+        <th scope="col" className="px-4 pt-3 pb-0 text-right font-medium" rowSpan={2}>Platform XP</th>
       </tr>
       <tr className="border-b border-border">
         <th scope="col" className="whitespace-nowrap px-3 py-1.5 text-center font-medium">Lessons</th>
@@ -391,14 +368,14 @@ function AllTimeCells({ activity }: { activity: NonNullable<BoardRow["allTime"]>
   return (
     <>
       {[activity.lessons, activity.exercises, activity.quizzes].map((value, index) => (
-        <td key={index} className="px-3 py-3 text-center font-mono tabular-nums">
+        <td key={index} className="px-3 py-3 text-center tabular-nums">
           {value > 0 ? value : <span className="text-muted-foreground">-</span>}
         </td>
       ))}
       <td className="px-3 py-3 text-center tabular-nums">
         {activity.quizzes > 0 ? (
           <span
-            className={`inline-flex items-center rounded-full px-2 py-0.5 font-mono text-xs font-medium tabular-nums ${
+            className={`inline-flex items-center rounded-sm px-1.5 py-0.5 text-sm font-medium tabular-nums ${
               activity.accuracy >= 80
                 ? "bg-success-subtle text-success-text"
                 : activity.accuracy >= 50
@@ -412,7 +389,7 @@ function AllTimeCells({ activity }: { activity: NonNullable<BoardRow["allTime"]>
           <span className="text-muted-foreground">-</span>
         )}
       </td>
-      <td className="px-4 py-3 text-right font-mono tabular-nums">
+      <td className="px-4 py-3 text-right tabular-nums">
         {activity.otherXp > 0 ? (
           <span className="text-xs text-muted-foreground">
             {activity.otherXp.toLocaleString()}

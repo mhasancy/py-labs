@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { ExamBrief } from "@/components/run-it";
 import { QuizRunner } from "@/components/quiz-runner";
@@ -57,7 +56,7 @@ export default async function PlacementExamPage({ params }: Params) {
   const questions = sampleQuestions(await courseQuestions(course.id), FINAL_EXAM_SIZE);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="space-y-8">
       <Crumbs
         items={[
           { label: "Courses", href: COURSES_PATH },
@@ -67,7 +66,7 @@ export default async function PlacementExamPage({ params }: Params) {
       />
       <ExamBrief
         id="placement-exam-title"
-        eyebrow={`${course.name} · Placement`}
+        eyebrow={`${course.name}`}
         title="Placement exam"
         lede={`${questions.length} questions drawn from across ${course.name}. Score ${passPercent}% or more to show you are ready for ${unlocks.name}. Every course is open either way. You can take it once every 24 hours. It earns no XP and no certificate.`}
         facts={[
@@ -80,10 +79,10 @@ export default async function PlacementExamPage({ params }: Params) {
       />
 
       {unlocks.released ? (
-        <section className="flex flex-col gap-3 rounded-xl border border-info-border bg-info-subtle p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="placement-next-course">
-          <p className="text-sm text-info-text">{unlocks.name} is already open. This exam is only a skill check.</p>
-          <ButtonLink href={courseHref(unlocks.id)} variant="outline" size="sm" className="press sm:shrink-0">
-            Open {unlocks.name} <ArrowRight size={14} aria-hidden="true" />
+        <section className="scope flex flex-col gap-3 py-1 sm:flex-row sm:items-center sm:justify-between" data-testid="placement-next-course">
+          <p className="text-base">{unlocks.name} is already open. This exam is only a skill check.</p>
+          <ButtonLink href={courseHref(unlocks.id)} variant="outline" size="sm" className="sm:shrink-0">
+            Open {unlocks.name}
           </ButtonLink>
         </section>
       ) : null}

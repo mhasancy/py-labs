@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { TrendingUp, X, Zap } from "lucide-react";
+import { TrendingUp, X } from "lucide-react";
 import { levelProgress } from "@/lib/xp/levels";
 
 /**
@@ -121,13 +121,10 @@ export function XpToastContainer() {
         <div
           key={toast.id}
           data-testid="xp-toast"
-          className="pop-in pointer-events-auto flex items-center gap-2.5 rounded-xl border border-primary-border bg-popover px-3.5 py-2.5 text-sm font-medium text-foreground shadow-card"
+          className="pop-in field pointer-events-auto flex items-center gap-2.5 rounded-md px-4 py-3 text-base font-medium shadow-card"
         >
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary-text" aria-hidden="true">
-            <Zap size={13} />
-          </span>
-          <span className="font-mono font-semibold tabular-nums text-primary-text">+{toast.amount} XP</span>
-          <span className="text-muted-foreground">{toast.reason}</span>
+          <span className="font-bold tabular-nums">+{toast.amount} XP</span>
+          <span>{toast.reason}</span>
         </div>
       ))}
     </div>
@@ -139,23 +136,23 @@ function LevelUpCard({ event, onClose }: { event: LevelUpEvent; onClose: () => v
   return (
     <div
       data-testid="level-up"
-      className="pop-in pointer-events-auto w-72 max-w-full overflow-hidden rounded-xl border border-highlight-border bg-popover shadow-card"
+      className="pop-in pointer-events-auto w-72 max-w-full overflow-hidden rounded-lg border border-highlight-border bg-popover shadow-card"
     >
       <div className="flex items-center gap-3 border-b border-border-subtle bg-highlight-subtle px-4 py-3">
         <span
-          className="pulse-ring flex size-11 shrink-0 items-center justify-center rounded-full bg-highlight font-mono text-lg font-semibold tabular-nums text-highlight-foreground"
+          className="flex size-12 shrink-0 items-center justify-center rounded-md bg-highlight text-2xl font-bold tabular-nums text-highlight-foreground"
           aria-hidden="true"
         >
           {event.level}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-sm font-semibold text-highlight-text">Level up</p>
-          <p className="font-semibold text-foreground">Level {event.level} reached</p>
+          <p className="font-note text-highlight-text">Level up</p>
+          <p className="text-lg font-bold tracking-tight text-foreground">Level {event.level} reached</p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="press -mr-1 flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted hover:text-foreground"
+          className="press -mr-1 flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted hover:text-foreground"
           aria-label="Dismiss level up"
         >
           <X size={15} aria-hidden="true" />

@@ -36,13 +36,13 @@ test("a visitor is offered an account rather than a dashboard", async ({
   await expect(page.getByTestId("button-logout")).toHaveCount(0);
 });
 
-test("the course picker shows the live course and the locked new courses", async ({ page }) => {
+test("the course picker shows every course open, and what each one builds on", async ({ page }) => {
   await page.goto("/courses");
   await expect(page.getByRole("heading", { name: "Choose a course", level: 1 })).toBeVisible();
   for (const id of ["python-foundations-v1", "practical-python-v1", "python-in-depth-v1"]) {
     await expect(page.getByTestId(`course-card-${id}`)).not.toContainText("Coming soon");
   }
-  await expect(page.getByTestId("course-card-practical-python-v1")).toContainText("Needs Python Foundations first.");
+  await expect(page.getByTestId("course-card-practical-python-v1")).toContainText("Builds on Python Foundations.");
   await page.getByTestId("button-open-course-python-foundations-v1").click();
   await expect(page).toHaveURL(/\/course\/python-foundations-v1$/);
 });

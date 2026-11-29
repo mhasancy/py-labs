@@ -34,7 +34,7 @@ export function PasswordInput({
         aria-label={show ? "Hide password" : "Show password"}
         aria-pressed={show}
         aria-controls={id}
-        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
+        className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
         data-testid={testId ? `${testId}-toggle` : undefined}
       >
         {show ? <EyeOff size={16} /> : <Eye size={16} />}

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/run-it";
 import { PlaygroundClient } from "@/components/playground-client";
 import { currentUser } from "@/lib/session";
 import { loadPlaygroundFile } from "@/app/actions/playground";
@@ -34,20 +33,25 @@ export default async function PlaygroundPage({
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4">
-      <PageHero
-        id="playground-title"
-        size="compact"
-        eyebrow="Playground"
-        title="A blank file and a Run button"
-        lede="Code on the left, output on the right. If your program calls input(), it asks you for the value in the output pane. Drag the divider to resize, or press F for fullscreen."
-      >
-        <ul className="flex flex-wrap gap-2 pt-1" aria-label="Keyboard shortcuts" data-testid="playground-keys">
+    <div className="bench-wide">
+      <h1 id="playground-title" className="sr-only">
+        Python playground
+      </h1>
+      <PlaygroundClient
+        user={user ? { id: user.id, name: user.name, email: user.email } : null}
+        initialFile={initialFile}
+      />
+      <div className="mt-4 grid gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+        <p className="measure text-base leading-relaxed text-muted-foreground">
+          <strong className="font-semibold text-foreground">A blank file and a Run button.</strong> If your program calls input(), it
+          asks you for the value in the output pane, on the same line. Drag the divider to resize the panes.
+        </p>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 max-lg:hidden" aria-label="Keyboard shortcuts" data-testid="playground-keys">
           {KEYS.map((item) => (
-            <li key={item.does} className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs">
+            <li key={item.does} className="flex items-center gap-2 text-sm">
               <span className="flex items-center gap-1">
                 {item.keys.map((key) => (
-                  <kbd key={key} className="rounded-md border border-border-subtle bg-muted px-1.5 py-0.5 font-mono text-2xs text-foreground">
+                  <kbd key={key} className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-xs text-foreground">
                     {key}
                   </kbd>
                 ))}
@@ -56,11 +60,7 @@ export default async function PlaygroundPage({
             </li>
           ))}
         </ul>
-      </PageHero>
-      <PlaygroundClient
-        user={user ? { id: user.id, name: user.name, email: user.email } : null}
-        initialFile={initialFile}
-      />
+      </div>
     </div>
   );
 }

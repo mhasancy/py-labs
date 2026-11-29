@@ -4,8 +4,9 @@
  * session and progress stubbed, then the two client demos are driven in jsdom.
  * What is checked: the e2e contracts (calls to action, the ID pitch for
  * signed-out visitors only, Up next), the facts come from the bundle, the
- * server HTML holds each demo's final state, and the order-lines sample checks
- * and moves lines with buttons only.
+ * server HTML holds each demo's resting state, the trace steps by hand and never
+ * speaks on its own, and the order-lines sample checks and moves lines with
+ * buttons only.
  */
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
@@ -33,8 +34,9 @@ vi.mock("next/link", () => ({
 
 import HomePage from "../src/app/page";
 import { FixItDemo } from "../src/components/home/fix-it-demo";
+import { TraceDemo, traceSteps } from "../src/components/home/trace-demo";
 import { OrderLinesDemo } from "../src/components/home/order-lines-demo";
-import { LESSONS, STATS } from "../src/content";
+import { COURSES, LESSONS, STATS, courseModules } from "../src/content";
 import { lessonHref } from "../src/lib/lesson-url";
 
 function media(reduce: boolean) {
@@ -61,7 +63,7 @@ afterEach(cleanup);
 describe("Home page", () => {
   it("offers a visitor the first lesson, the playground and the ID pitch", async () => {
     const page = await html();
-    expect(page).toMatch(/<h1[^>]*>Python courses that run in your browser<\/h1>/);
+    expect(page).toMatch(/<h1[^>]*>Python, one <br[^>]*>line at a time<\/h1>/);
     expect(page).toContain("Start module 1");
     expect(page).toContain("Open playground");
     expect(page).toContain('id="why-sign-up"');
@@ -82,12 +84,14 @@ describe("Home page", () => {
     expect(page).not.toContain('id="why-sign-up"');
   });
 
-  it("states the real numbers and one tile per lesson", async () => {
+  it("states the real numbers and draws one line per lesson", async () => {
     const page = await html();
     for (const value of [STATS.lessons, STATS.labTasks, STATS.questions]) {
       expect(page).toContain(value.toLocaleString("en-US"));
     }
-    expect(page.match(/class="size-4 rounded-sm/g)?.length).toBe(LESSONS.length);
+    // One line per lesson in the course map, and the first course again as the certificate's seal.
+    const firstCourse = courseModules(COURSES[0].id).flatMap((unit) => unit.lessons).length;
+    expect(page.match(/class="mm-bar/g)?.length).toBe(LESSONS.length + firstCourse);
   });
 
   it("server-renders the Fix it demo solved", async () => {
@@ -113,6 +117,45 @@ describe("Fix it demo", () => {
     expect(container.querySelector("[data-mark]")).toBeNull();
     expect(screen.getByText("30")).toBeTruthy();
     expect(screen.getAllByText(/, passed/)).toHaveLength(3);
+  });
+});
+
+describe("trace demo", () => {
+  it("works out every line from the program, for both remainders", () => {
+    const even = traceSteps(0);
+    expect(even.at(-1)).toMatchObject({ line: 6, output: "20" });
+    expect(even.at(-1)?.rows.map((row) => row.total)).toEqual([0, 8, 8, 20]);
+    const odd = traceSteps(1);
+    expect(odd.at(-1)?.output).toBe("8");
+    // Skipped lines are never visited: line 5 runs once per number that passes the test.
+    expect(even.filter((step) => step.line === 5)).toHaveLength(2);
+  });
+
+  it("rests on the finished trace when motion is reduced, and says nothing until it is driven", () => {
+    render(<TraceDemo />);
+    expect(screen.getByText(`step ${traceSteps(0).length} of ${traceSteps(0).length}`)).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  it("starts again, steps, goes back and announces the line", () => {
+    const { container } = render(<TraceDemo />);
+    fireEvent.click(screen.getByTestId("button-trace-step"));
+    expect(screen.getByRole("status").textContent).toContain("Line 1: four numbers");
+    expect((screen.getByTestId("button-trace-back") as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByTestId("button-trace-step"));
+    expect(container.querySelector('[data-mark="now"]')?.textContent).toContain("total = 0");
+    fireEvent.click(screen.getByTestId("button-trace-back"));
+    expect(container.querySelector('[data-mark="now"]')?.textContent).toContain("numbers =");
+    fireEvent.click(screen.getByTestId("button-trace-end"));
+    expect(screen.getByRole("status").textContent).toContain("Output 20.");
+  });
+
+  it("changing the number on line 4 starts a new trace with the other result", () => {
+    render(<TraceDemo />);
+    fireEvent.click(screen.getByRole("button", { name: "Change 0 to 1 on line 4" }));
+    expect(screen.getByText(/^step 1 of/)).toBeTruthy();
+    fireEvent.click(screen.getByTestId("button-trace-end"));
+    expect(screen.getByRole("status").textContent).toContain("Output 8.");
   });
 });
 

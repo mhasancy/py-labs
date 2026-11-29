@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Award, CheckCircle2, Circle } from "lucide-react";
-import { PageHero } from "@/components/run-it";
+import { Minimap, PageHero } from "@/components/run-it";
 import { Badge } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { COURSES } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { summarizeCourse } from "@/lib/course-catalog";
@@ -47,47 +47,56 @@ export default async function CertificatesPage() {
   );
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="space-y-8">
       <PageHero
         id="certificates-title"
-        eyebrow="Certificates"
+        size="compact"
         title="One certificate per course"
         lede={`Complete every lesson of a course, then score ${passPercent}% or more on its final exam. Each certificate has its own verification code.`}
       />
       {rows.length === 0 ? (
-        <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">No course is open yet.</p>
+        <p className="scope py-1 text-base text-muted-foreground">No course is open yet.</p>
       ) : (
-        <ul className="grid gap-4" data-testid="certificate-list">
-          {rows.map(({ course, summary, state, final, earned }) => (
-            <li key={course.id}>
+        <ul className="grid gap-6 md:grid-cols-3" data-testid="certificate-list">
+          {rows.map(({ course, summary, state, final, earned }, index) => (
+            <li key={course.id} data-course-tone={index + 1}>
               <Link
                 href={certificateHref(course.id)}
-                className="group flex flex-col gap-4 rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary-border focus-visible:outline-2 focus-visible:outline-offset-2 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+                className={cn(
+                  "flex h-full min-h-72 flex-col justify-between gap-6 rounded-lg border p-6",
+                  earned ? "border-highlight-border bg-highlight-subtle" : "border-border hover:border-muted-foreground",
+                )}
                 data-testid={`certificate-course-${course.id}`}
               >
-                <div className="flex items-start gap-4">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-highlight-subtle text-highlight-text" aria-hidden="true">
-                    {earned ? <Award size={22} /> : <Circle size={20} />}
-                  </span>
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-semibold tracking-tight">{course.name}</h2>
-                      <Badge tone={state.tone}>{state.label}</Badge>
-                    </div>
-                    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                      <span className="inline-flex items-center gap-1.5">
-                        <CheckCircle2 size={14} aria-hidden="true" />
-                        <span className="font-mono tabular-nums">{summary.completed}/{summary.lessons}</span> lessons
-                      </span>
-                      <span>
-                        Best final: <span className="font-mono tabular-nums">{final && final.total > 0 ? `${Math.round((final.best / final.total) * 100)}%` : "-"}</span>
-                      </span>
-                    </p>
-                  </div>
+                <div>
+                  <Badge tone={state.tone}>{state.label}</Badge>
+                  <h2 className="mt-3 text-title">{course.name}</h2>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-text">
-                  {earned ? "View certificate" : "See the checks"} <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                </span>
+                <Minimap
+                  modules={summary.modules.map((unit) => ({
+                    id: unit.id,
+                    title: unit.title,
+                    lessons: unit.lessons.map((lesson) => ({
+                      id: lesson.id,
+                      title: lesson.title,
+                      done: Boolean(progress.lessons[lesson.id]?.completed),
+                    })),
+                  }))}
+                  className="max-w-40 [--mm-gap:0.125rem] [--mm-h:0.1875rem]"
+                />
+                <div className="space-y-1 text-base">
+                  <p className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Lessons</span>
+                    <span className="font-bold tabular-nums">
+                      {summary.completed}/{summary.lessons}
+                    </span>
+                  </p>
+                  <p className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Best final</span>
+                    <span className="font-bold tabular-nums">{final && final.total > 0 ? `${Math.round((final.best / final.total) * 100)}%` : "-"}</span>
+                  </p>
+                  <p className="pt-3 font-semibold underline underline-offset-4">{earned ? "View certificate" : "See the checks"}</p>
+                </div>
               </Link>
             </li>
           ))}

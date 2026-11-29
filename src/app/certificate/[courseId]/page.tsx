@@ -4,13 +4,15 @@ import { lessonHref } from "@/lib/lesson-url";
 import { releasedCourse } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
 import { certificateHref, courseHref, finalExamHref } from "@/lib/course-url";
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight, Award, BookOpen, CheckCircle2, Circle, GraduationCap, ShieldCheck } from "lucide-react";
+import { Check } from "lucide-react";
+import { Crumbs } from "@/components/crumbs";
 import { Logo } from "@/components/logo";
 import { PrintCertificateButton } from "@/components/print-certificate-button";
 import { ButtonLink, Progress } from "@/components/ui";
-import { PageHero, Window } from "@/components/run-it";
+import { Minimap, PageHero, Pointer } from "@/components/run-it";
 import { courseModules } from "@/content";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { formatDateTime } from "@/lib/date";
@@ -67,94 +69,76 @@ export default async function CertificatePage({ params }: Params) {
       { label: "Score 80% on the final exam", pass: finalPassed, value: `${finalScore}%` },
     ];
     return (
-      <div className="mx-auto max-w-5xl space-y-8">
-        <PageHero
-          id="certificate-title"
-          eyebrow={`${course.name} certificate`}
-          title="Keep going"
-          lede={
-            issuance?.revoked
-              ? "This certificate was revoked. Contact support for review."
-              : "Complete the requirements below to earn your printable certificate."
-          }
-          panel={
-            <Window label="certificate checks" status={<Award size={14} className="text-highlight-text" aria-hidden="true" />} testId="certificate-checks">
-              <ul className="-m-5 divide-y divide-border-subtle">
-                {checks.map((check) => (
-                  <li key={check.label} className="flex items-center gap-3 px-4 py-3 text-sm">
-                    {check.pass ? (
-                      <CheckCircle2 size={18} className="shrink-0 text-success-text" aria-hidden="true" />
-                    ) : (
-                      <Circle size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-                    )}
-                    <span className="min-w-0 flex-1">{check.label}</span>
-                    <span className="font-mono text-xs tabular-nums text-muted-foreground">{check.value}</span>
-                    <span className="sr-only">{check.pass ? ", done" : ", not done"}</span>
-                  </li>
-                ))}
-              </ul>
-            </Window>
-          }
-        />
-        <div className="grid gap-4 md:grid-cols-2">
-          {!courseComplete ? (
-            <section aria-labelledby="certificate-lessons" className="flex flex-col rounded-xl border border-border bg-card p-5 sm:p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <div>
-                  <h2 id="certificate-lessons" className="flex items-center gap-2 text-lg font-semibold">
-                    <BookOpen size={18} className="text-primary-text" aria-hidden="true" /> Complete every lesson
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {lessonsLeft} lesson{lessonsLeft === 1 ? " remains" : "s remain"}.
-                  </p>
-                </div>
-                <p className="font-mono text-sm font-medium tabular-nums">
-                  {lessonsCompleted}/{LESSONS.length}
-                </p>
+      <div className="space-y-10">
+        <div>
+          <Crumbs items={[{ label: "Certificates", href: "/certificate" }, { label: course.name }]} />
+          <PageHero
+            id="certificate-title"
+            size="compact"
+            title="Keep going"
+            lede={
+              issuance?.revoked
+                ? "This certificate was revoked. Contact support for review."
+                : `Two checks stand between you and the ${course.name} certificate.`
+            }
+          />
+        </div>
+        <ol className="lines" data-testid="certificate-checks">
+          {checks.map((check, index) => (
+            <li key={check.label} className="line" data-state={check.pass ? "done" : index === checks.findIndex((item) => !item.pass) ? "now" : undefined}>
+              <span className="line-no pl-3">{index + 1}</span>
+              <div className="flex items-center gap-4 py-4 pr-3">
+                <span className="min-w-0 flex-1 text-lg font-bold tracking-tight">{check.label}</span>
+                <span className="text-lg font-bold tabular-nums">{check.value}</span>
+                <span className="flex size-5 items-center justify-center" aria-hidden="true">
+                  {check.pass ? <Check size={20} className="text-success-text" /> : null}
+                </span>
+                <span className="sr-only">{check.pass ? ", done" : ", not done"}</span>
               </div>
-              <Progress
-                value={(lessonsCompleted / LESSONS.length) * 100}
-                label="Lessons completed"
-                className="mt-4"
-              />
-              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-4">
+            </li>
+          ))}
+        </ol>
+        <div className="grid gap-x-16 gap-y-8 md:grid-cols-2">
+          {!courseComplete ? (
+            <section aria-labelledby="certificate-lessons" className="border-t-2 border-foreground pt-4">
+              <h2 id="certificate-lessons" className="text-xl font-bold tracking-tight">
+                Complete every lesson
+              </h2>
+              <p className="mt-1 text-base text-muted-foreground">
+                {lessonsLeft} lesson{lessonsLeft === 1 ? " remains" : "s remain"}.
+              </p>
+              <Progress value={(lessonsCompleted / LESSONS.length) * 100} label="Lessons completed" className="mt-4" />
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <ButtonLink
                   href={nextIncompleteLesson ? lessonHref(nextIncompleteLesson.id) : courseHref(course.id)}
-                  size="sm"
-                 
+                  className="max-w-full"
                   data-testid="button-resume-lesson"
                 >
-                  {nextIncompleteLesson ? `Resume: ${nextIncompleteLesson.title}` : "Go to lessons"}
-                  <ArrowRight size={14} aria-hidden="true" />
+                  <Pointer />
+                  <span className="truncate">{nextIncompleteLesson ? `Resume: ${nextIncompleteLesson.title}` : "Go to lessons"}</span>
                 </ButtonLink>
-                <ButtonLink href={courseHref(course.id)} variant="outline" size="sm">
+                <ButtonLink href={courseHref(course.id)} variant="outline">
                   View the course
                 </ButtonLink>
               </div>
             </section>
           ) : null}
           {!finalPassed ? (
-            <section aria-labelledby="certificate-final" className="flex flex-col rounded-xl border border-border bg-card p-5 sm:p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <div>
-                  <h2 id="certificate-final" className="flex items-center gap-2 text-lg font-semibold">
-                    <GraduationCap size={18} className="text-primary-text" aria-hidden="true" /> Score 80% on the final exam
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {finalExam
-                      ? `Your best score is ${finalExam.best}/${finalExam.total} (${finalScore}%). You need 80% to pass.`
-                      : `Take the final exam covering all ${modules.length} modules of ${course.name} to certify your skills.`}
-                  </p>
-                </div>
-                <p className="font-mono text-sm font-medium tabular-nums">{finalScore}%</p>
-              </div>
+            <section aria-labelledby="certificate-final" className="border-t-2 border-foreground pt-4">
+              <h2 id="certificate-final" className="text-xl font-bold tracking-tight">
+                Score 80% on the final exam
+              </h2>
+              <p className="mt-1 text-base text-muted-foreground">
+                {finalExam
+                  ? `Your best score is ${finalExam.best}/${finalExam.total} (${finalScore}%). You need 80% to pass.`
+                  : `Take the final exam covering all ${modules.length} modules of ${course.name} to certify your skills.`}
+              </p>
               <Progress value={finalScore} label="Final exam score" className="mt-4" />
-              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-4">
-                <ButtonLink href={finalExamHref(course.id)} size="sm" data-testid="button-take-final-exam">
-                  {finalExam ? "Retake final exam" : "Take final exam"}
-                  <ArrowRight size={14} aria-hidden="true" />
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <ButtonLink href={finalExamHref(course.id)} data-testid="button-take-final-exam">
+                  <Pointer /> {finalExam ? "Retake final exam" : "Take final exam"}
                 </ButtonLink>
-                <ButtonLink href="/quizzes" variant="outline" size="sm">
+                <ButtonLink href="/quizzes" variant="outline">
                   Practice quiz bank
                 </ButtonLink>
               </div>
@@ -166,10 +150,10 @@ export default async function CertificatePage({ params }: Params) {
   }
 
   return (
-    <div className="certificate-page mx-auto max-w-5xl space-y-8">
+    <div className="certificate-page space-y-8">
       <PageHero
         id="certificate-title"
-        eyebrow={`${course.name} certificate`}
+        size="compact"
         title="Your certificate is ready"
         lede="Print it now or save it as a PDF for your records."
         actions={<PrintCertificateButton />}
@@ -178,52 +162,58 @@ export default async function CertificatePage({ params }: Params) {
         id="certificate"
         data-testid="certificate"
         aria-label="Certificate of completion"
-        className="certificate rounded-lg border-2 border-highlight-border bg-card p-6 sm:p-12"
+        className="certificate mx-auto flex w-full max-w-5xl flex-col justify-between gap-10 rounded-lg border border-highlight-border bg-highlight-subtle p-6 sm:p-12 lg:min-h-[44rem]"
       >
-        <div className="flex items-start justify-between gap-5 text-primary-text">
-          <Logo size={54} />
-          <Award size={36} className="text-highlight-text" aria-hidden="true" />
+        <div className="flex items-start justify-between gap-6">
+          <p className="flex items-center gap-4 text-xl font-bold tracking-tight">
+            <Logo size={44} className="text-primary" /> PyLabs
+          </p>
+          <p className="text-right text-base text-muted-foreground">Certificate of completion</p>
         </div>
-        <div className="mt-12 border-y border-border py-8 text-center sm:py-12">
-          <p className="font-mono text-sm font-semibold text-highlight-text">
-            Certificate of completion
+        <div>
+          <p className="text-lede text-muted-foreground">This certifies that</p>
+          <h2 className="text-headline">{issuance.recipient_name}</h2>
+          <p className="mt-4 text-lede">
+            has completed <span className="font-bold">{course.name}</span>
           </p>
-          <p className="mt-6 text-sm text-muted-foreground">This certifies that</p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            {issuance.recipient_name}
-          </h2>
-          <p className="mt-8 text-sm text-muted-foreground">has completed</p>
-          <p className="mt-2 text-xl font-semibold">
-            {course.name}
-          </p>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            The course lessons were completed and the server-scored final exam
-            was passed with a score of at least 80%.
+          <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
+            The course lessons were completed and the server-scored final exam was passed with a score of at least 80%.
           </p>
         </div>
-        <dl className="mt-8 grid gap-5 text-sm sm:grid-cols-3">
-          <div>
-            <dt className="font-mono text-sm font-semibold text-muted-foreground">Issue date</dt>
-            <dd className="mt-1 font-medium">{formatDate(completionAt)}</dd>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <dl className="grid flex-1 gap-x-10 gap-y-4 text-base sm:grid-cols-[auto_auto_minmax(0,1fr)]">
+              <div>
+                <dt className="text-sm text-muted-foreground">Issue date</dt>
+                <dd className="font-semibold">{formatDate(completionAt)}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted-foreground">Assessment standard</dt>
+                <dd className="font-semibold tabular-nums">80% final exam</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted-foreground">Verification ID</dt>
+                <dd className="font-mono text-sm font-semibold break-all">{verificationId}</dd>
+              </div>
+            </dl>
+            {/* Every line of the course, run. */}
+            <Minimap
+              style={{ "--mm-ink": "var(--highlight)", "--mm-h": "0.1875rem", "--mm-gap": "0.125rem" } as CSSProperties}
+              className="w-20 shrink-0"
+              modules={modules.map((unit) => ({
+                id: unit.id,
+                title: unit.title,
+                lessons: unit.lessons.map((lesson) => ({ id: lesson.id, title: lesson.title, done: true })),
+              }))}
+            />
           </div>
-          <div>
-            <dt className="font-mono text-sm font-semibold text-muted-foreground">Assessment standard</dt>
-            <dd className="mt-1 font-medium tabular-nums">80% final exam</dd>
-          </div>
-          <div>
-            <dt className="font-mono text-sm font-semibold text-muted-foreground">Verification ID</dt>
-            <dd className="mt-1 break-all font-mono text-xs font-medium">{verificationId}</dd>
-          </div>
-        </dl>
-        <p className="mt-5 text-sm">
-          <a className="font-medium text-primary-text underline underline-offset-4" href={`/certificate/verify/${verificationId}`}>
-            Verify this certificate
-          </a>
-          . Completion is based on lesson participation and a server-scored, unproctored final exam.
-        </p>
-        <p className="mt-8 flex items-center gap-2 border-t border-border pt-5 text-sm text-success-text">
-          <ShieldCheck size={17} aria-hidden="true" /> Server-scored course completion
-        </p>
+          <p className="border-t border-highlight-border pt-3 text-sm">
+            <a className="font-semibold underline underline-offset-4" href={`/certificate/verify/${verificationId}`}>
+              Verify this certificate
+            </a>
+            . Completion is based on lesson participation and a server-scored, unproctored final exam.
+          </p>
+        </div>
       </section>
     </div>
   );
