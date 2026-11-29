@@ -5,7 +5,6 @@
  * written, checked, reset, hinted and completed rather than merely revealed.
  */
 import Link from "next/link";
-import { BookOpen, Lightbulb } from "lucide-react";
 import type { LessonReference, PracticeSet } from "@/content";
 import { CodeCard } from "@/components/code";
 
@@ -39,29 +38,18 @@ export function FurtherReading({
   if (!references.length) return null;
 
   return (
-    <section
-      className="rounded-xl border border-border bg-muted p-4 sm:p-5"
-      data-testid="further-reading"
-    >
-      <h2 className="flex items-center gap-2 text-base font-semibold">
-        <BookOpen size={16} className="text-primary-text" />
-        References &amp; Further Reading
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Related entries from PyLabs&apos;s own reference library.
-      </p>
-      <ul className="mt-3 space-y-2 text-sm">
+    <section className="grid gap-x-12 gap-y-3 lg:grid-cols-[14rem_minmax(0,1fr)]" data-testid="further-reading">
+      <h2 className="text-lg font-bold tracking-tight">Look it up</h2>
+      <ul className="border-t border-border-subtle">
         {references.map((reference) => (
-          <li key={reference.url}>
+          <li key={reference.url} className="border-b border-border-subtle">
             <Link
               href={reference.url}
-              className="font-medium text-primary-text hover:underline"
+              className="flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted"
             >
-              {reference.label}
+              <span className="font-semibold underline decoration-border underline-offset-4">{reference.label}</span>
+              {reference.note ? <span className="text-muted-foreground">{reference.note}</span> : null}
             </Link>
-            {reference.note ? (
-              <span className="text-muted-foreground"> ({reference.note})</span>
-            ) : null}
           </li>
         ))}
       </ul>
@@ -77,14 +65,11 @@ function WorkedExampleCard({
   if (!example) return null;
   return (
     <div
-      className="rounded-xl border border-primary-border bg-primary-subtle p-4 sm:p-5"
+      className="scope"
       data-testid="worked-example"
     >
-      <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-        <Lightbulb size={18} className="text-primary-text" />
-        Worked example
-      </h2>
-      <p className="mt-2 text-md w-full max-w-none">{example.scenario}</p>
+      <h2 className="text-title">Worked example</h2>
+      <p className="measure mt-2 text-base leading-relaxed">{example.scenario}</p>
       <div className="mt-4">
         <CodeCard
           code={example.code}
@@ -94,10 +79,8 @@ function WorkedExampleCard({
       </div>
       {example.steps?.length ? (
         <div className="mt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            How it works, step by step
-          </p>
-          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm">
+          <p className="text-base font-semibold">How it works, step by step</p>
+          <ol className="measure mt-2 list-decimal space-y-1.5 pl-5 text-base leading-relaxed">
             {example.steps.map((step, index) => (
               <li key={index}>{step}</li>
             ))}

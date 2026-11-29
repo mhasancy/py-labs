@@ -91,7 +91,7 @@ export default async function AdminLearnersPage({
         title="Learners"
         lede="Search learners, update account access, adjust administrator privileges, and review learner activity."
         actions={
-          <ButtonLink href="/admin" variant="outline" className="press rounded-full" data-testid="link-admin">
+          <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
             <ArrowLeft size={16} /> Admin console
           </ButtonLink>
         }

@@ -16,7 +16,7 @@ const pages = [
 describe.each(pages)("$name (R6)", ({ Page, title, heroId, updated, sections }) => {
   const html = renderToStaticMarkup(<Page />);
 
-  it("leads with one h1 in the Run it hero and the last updated date", () => {
+  it("leads with one h1 and the last updated date", () => {
     expect(html.match(/<h1\b/g)).toHaveLength(1);
     expect(html).toContain(`id="${heroId}"`);
     expect(html).toContain(`aria-labelledby="${heroId}"`);
@@ -24,8 +24,7 @@ describe.each(pages)("$name (R6)", ({ Page, title, heroId, updated, sections }) 
     expect(html).toContain(`Last updated: ${updated}.`);
   });
 
-  it("links every section from the contents window to a heading that exists", () => {
-    expect(html).toContain("on this page");
+  it("links every section from the contents to a heading that exists", () => {
     expect(html).toContain(`aria-label="${title} sections"`);
     const links = [...html.matchAll(/href="#([a-z-]+)"/g)].map((match) => match[1]);
     expect(links).toHaveLength(sections);
@@ -34,8 +33,9 @@ describe.each(pages)("$name (R6)", ({ Page, title, heroId, updated, sections }) 
       expect(html).toContain(`aria-labelledby="${id}-title"`);
       expect(html).toContain(`id="${id}-title"`);
     }
-    expect(html).toContain("Section 01");
-    expect(html).toContain(`Section ${String(sections).padStart(2, "0")}`);
+    // Clauses are numbered in order, in the heading.
+    const numbers = [...html.matchAll(/<h2[^>]*class="text-title"[^>]*><span[^>]*>(\d+)/g)].map((match) => Number(match[1]));
+    expect(numbers).toEqual(Array.from({ length: sections }, (_, index) => index + 1));
   });
 
   it("keeps the support channel and drops the kit header's prompt and cursor", () => {

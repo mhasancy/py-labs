@@ -63,7 +63,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto max-w-6xl space-y-12">
-      <section aria-labelledby="quizzes-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
+      <section aria-labelledby="quizzes-title" className="grid gap-8 rounded-lg border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
         <div className="space-y-5 lg:col-span-7">
           <Eyebrow>Knowledge checks</Eyebrow>
           <h1 id="quizzes-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
@@ -99,9 +99,9 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
       </section>
 
       {finals.map(({ course, best }) => (
-        <section key={course.id} aria-labelledby={`final-exam-title-${course.id}`} className="flex flex-col gap-5 rounded-2xl bg-primary p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8" data-testid={`final-exam-${course.id}`}>
+        <section key={course.id} aria-labelledby={`final-exam-title-${course.id}`} className="flex flex-col gap-5 rounded-lg bg-primary p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8" data-testid={`final-exam-${course.id}`}>
           <div className="space-y-2">
-            <p className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-wider">
+            <p className="flex items-center gap-2 font-mono text-sm font-semibold">
               <GraduationCap size={16} aria-hidden="true" /> {course.name}
             </p>
             <h2 id={`final-exam-title-${course.id}`} className="text-2xl font-bold tracking-tight">
@@ -114,13 +114,13 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
-            <ButtonLink href={certificateHref(course.id)} variant="outline" className="press rounded-full border-primary-foreground bg-primary text-primary-foreground hover:bg-primary" data-testid="button-view-certificate">
+            <ButtonLink href={certificateHref(course.id)} variant="outline" className="press border-primary-foreground bg-primary text-primary-foreground hover:bg-primary" data-testid="button-view-certificate">
               <Award size={15} aria-hidden="true" /> Certificate
             </ButtonLink>
             <ButtonLink
               href={!user ? `/signin?next=${encodeURIComponent(finalExamHref(course.id))}` : finalExamHref(course.id)}
               data-testid="button-final-exam"
-              className="press rounded-full bg-background text-foreground hover:bg-background"
+              className="press bg-background text-foreground hover:bg-background"
             >
               {!user ? <LogIn size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
               {!user ? "Sign in to take exam" : "Start final exam"}
@@ -136,7 +136,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
           </h2>
           <p className="text-sm text-muted-foreground">A shuffled exam for each module, with answers revealed only when you submit.</p>
         </div>
-        <ol className="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border bg-popover shadow-card">
+        <ol className="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border bg-popover">
           {MODULES.map((courseModule, index) => {
             const questionCount = courseModule.lessons.reduce((sum, lesson) => sum + lesson.quizCount, 0);
             const best = progress.quizzes[`module:${courseModule.id}`];
@@ -184,7 +184,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
             One quiz per lesson, grouped by course and module. Filter by question kind to find the lessons that practise it.
           </p>
         </div>
-        <nav aria-label="Filter by question kind" data-testid="quiz-kind-filter" className="overflow-x-auto rounded-full border border-border bg-popover p-1 shadow-card">
+        <nav aria-label="Filter by question kind" data-testid="quiz-kind-filter" className="overflow-x-auto rounded-full border border-border bg-popover p-1">
           <ul className="flex w-max items-center gap-1">
             {[undefined, ...QUIZ_KINDS].map((value) => {
               const active = value === kind;

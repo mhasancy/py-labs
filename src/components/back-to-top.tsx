@@ -68,13 +68,12 @@ export function BackToTop() {
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
       data-testid="button-back-to-top"
-      style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
-      className={`fixed right-[max(1rem,env(safe-area-inset-right,1rem))] bottom-[max(6.2rem,calc(env(safe-area-inset-bottom,1rem)+5.2rem))] z-50 flex size-8.5 items-center justify-center rounded-full border border-border bg-card shadow-lg hover:scale-105 active:scale-95 transition-all duration-300 hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary ${visible ? "translate-y-0 opacity-60 hover:opacity-80" : "pointer-events-none translate-y-2 opacity-0"}`}
+      className={`dock-button relative transition-all duration-300 ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
       <svg
         viewBox="0 0 44 44"
         aria-hidden="true"
-        className="absolute inset-0 size-full -rotate-90"
+        className="size-5 -rotate-90 xl:absolute xl:inset-0 xl:size-full xl:p-1"
       >
         <circle
           cx="22"
@@ -100,7 +99,10 @@ export function BackToTop() {
           data-testid="back-to-top-progress"
         />
       </svg>
-      <ArrowUp size={15} className="text-muted-foreground" />
+      <ArrowUp size={15} aria-hidden="true" className="hidden xl:block" />
+      <span className="dock-label" aria-hidden="true">
+        Top
+      </span>
     </button>
   );
 }

@@ -1,25 +1,34 @@
 import localFont from "next/font/local";
 
 /**
- * Run it type: Outfit for text and display, DM Mono for code. Self-hosted latin
- * subsets from Fontsource 5.3.0 (SIL OFL 1.1, licences beside the files), so the
- * build needs no network and the CSP keeps `font-src 'self'`.
+ * Trace type: Recursive (SIL OFL 1.1, OFL-Recursive.txt), a family drawn for
+ * code with a proportional and a monospaced cut of one design. Self-hosted
+ * latin subsets instanced from @fontsource-variable/recursive 5.3.0 (MONO, CASL,
+ * CRSV and slnt pinned, weight kept variable), so the build needs no network
+ * and the CSP keeps `font-src 'self'`.
  */
-export const outfit = localFont({
-  src: "./fonts/outfit-latin-wght.woff2",
-  weight: "100 900",
+export const recursiveSans = localFont({
+  src: "./fonts/recursive-sans-latin.woff2",
+  weight: "400 800",
   display: "swap",
-  variable: "--font-outfit",
+  variable: "--font-recursive-sans",
 });
 
-export const dmMono = localFont({
-  src: [
-    { path: "./fonts/dm-mono-latin-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/dm-mono-latin-500.woff2", weight: "500", style: "normal" },
-  ],
+export const recursiveMono = localFont({
+  src: "./fonts/recursive-mono-latin.woff2",
+  weight: "400 700",
   display: "swap",
-  variable: "--font-dm-mono",
+  variable: "--font-recursive-mono",
   // Code is never the largest paint; load it after the text font.
+  preload: false,
+});
+
+/** The casual cut, for margin notes only (`font-note`): hints and short remarks. */
+export const recursiveCasual = localFont({
+  src: "./fonts/recursive-casual-latin.woff2",
+  weight: "600",
+  display: "swap",
+  variable: "--font-recursive-casual",
   preload: false,
 });
 

@@ -80,7 +80,7 @@ export default async function AdminFilesPage() {
         title="Stored files & Storage Quota"
         lede="Monitor instance storage, Cloudflare R2 monthly bandwidth safety limits, and files shared with administrators."
         actions={
-          <ButtonLink href="/admin" variant="outline" className="press rounded-full" data-testid="link-admin">
+          <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
             <ArrowLeft size={16} />
             Admin console
           </ButtonLink>

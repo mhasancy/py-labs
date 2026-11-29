@@ -2,12 +2,12 @@ import { lessonSummary } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { LessonClient } from "@/components/lesson-client";
 import { NoteEditor } from "@/components/note-editor";
 import { LessonBody } from "@/components/lesson/lesson-body";
 import { LessonOutro } from "@/components/lesson-outro";
+import { Pointer } from "@/components/run-it";
 import { ButtonLink } from "@/components/ui";
 import {
   LESSONS,
@@ -115,7 +115,7 @@ export default async function LessonPage({
 
   if (lesson.enriched) {
     return (
-      <article className="mx-auto max-w-5xl">
+      <article>
         <Crumbs
           items={[
             { label: courseOfModule(courseModule).name, href: courseHref(courseModule.course) },
@@ -127,48 +127,47 @@ export default async function LessonPage({
           ]}
         />
 
-        <div className="mt-4">
-          <LessonBody lesson={summary} enriched={lesson.enriched} signedIn={Boolean(user)} />
+        <LessonBody lesson={summary} enriched={lesson.enriched} signedIn={Boolean(user)} />
+
+        <div className="lesson-after">
+          {contentOnly ? null : <NoteEditor lessonId={lesson.id} initialNote={initialNote} signedIn={Boolean(user)} />}
+
+          {outro}
+
+          <nav className="mt-16 grid border-y border-border sm:grid-cols-2" aria-label="Lesson navigation">
+            {prev ? (
+              <Link
+                href={lessonHref(prev.id)}
+                className="flex min-h-20 flex-col justify-center py-4 pr-6 hover:bg-muted sm:pl-3"
+                data-testid="button-prev-lesson"
+              >
+                <span className="text-sm text-muted-foreground">Previous lesson</span>
+                <span className="text-lg leading-snug font-bold tracking-tight">{prev.title}</span>
+              </Link>
+            ) : (
+              <span className="max-sm:hidden" />
+            )}
+            {next ? (
+              <Link
+                href={lessonHref(next.id)}
+                className="group flex min-h-20 items-center justify-between gap-4 bg-primary py-4 pr-4 pl-4 text-primary-foreground hover:bg-foreground hover:text-background sm:pl-6"
+                data-testid="button-next-lesson"
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm">Next lesson</span>
+                  <span className="block text-lg leading-snug font-bold tracking-tight">{next.title}</span>
+                </span>
+                <Pointer className="text-xl" />
+              </Link>
+            ) : (
+              <div className="flex min-h-20 items-center py-4 sm:justify-end sm:pr-3">
+                <ButtonLink href={finalExamHref(courseModule.course)} size="lg">
+                  <Pointer /> Take the final exam
+                </ButtonLink>
+              </div>
+            )}
+          </nav>
         </div>
-
-        {contentOnly ? null : <NoteEditor lessonId={lesson.id} initialNote={initialNote} signedIn={Boolean(user)} />}
-
-        {outro}
-
-        <nav className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2" aria-label="Lesson navigation">
-          {prev ? (
-            <Link
-              href={lessonHref(prev.id)}
-              className="group flex items-center gap-3 rounded-xl border border-border p-4 transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border"
-              data-testid="button-prev-lesson"
-            >
-              <ArrowLeft size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block text-xs text-muted-foreground">Previous lesson</span>
-                <span className="block truncate font-medium">{prev.title}</span>
-              </span>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <Link
-              href={lessonHref(next.id)}
-              className="group flex items-center justify-end gap-3 rounded-xl border border-primary-border bg-primary-subtle p-4 text-right transition-colors duration-(--motion-quick) ease-crisp hover:border-primary"
-              data-testid="button-next-lesson"
-            >
-              <span className="min-w-0">
-                <span className="block text-xs text-primary-text">Next lesson</span>
-                <span className="block truncate font-medium">{next.title}</span>
-              </span>
-              <ArrowRight size={18} className="shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-hover:translate-x-1" aria-hidden="true" />
-            </Link>
-          ) : (
-            <ButtonLink href={finalExamHref(courseModule.course)} size="lg" className="press justify-self-end rounded-full">
-              Take the final exam <ArrowRight size={16} aria-hidden="true" />
-            </ButtonLink>
-          )}
-        </nav>
       </article>
     );
   }

@@ -22,9 +22,9 @@ export default function AccountLoading() {
       </div>
 
       {/* Hero Profile Banner Card */}
-      <div className="rounded-2xl border border-primary-border bg-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+      <div className="rounded-lg border border-primary-border bg-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
         <div className="flex items-center gap-4">
-          <Skeleton className="h-14 w-14 rounded-2xl shrink-0" />
+          <Skeleton className="h-14 w-14 rounded-lg shrink-0" />
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <Skeleton className="h-6 w-36" />

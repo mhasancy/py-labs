@@ -12,11 +12,10 @@
  */
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Loader2, LogIn } from "lucide-react";
-import { Button, buttonClass, Card, Field, Input } from "@/components/ui";
+import { Loader2 } from "lucide-react";
+import { Button, buttonClass, Field, Input } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
 import { GoogleMark } from "@/components/google-mark";
-import { Eyebrow } from "@/components/run-it/section-head";
 import {
   PasswordChecklist,
 } from "@/components/password-rules";
@@ -173,31 +172,25 @@ export function AuthForm({
   }, [state]);
 
   return (
-    <Card className="mx-auto w-full max-w-md space-y-4 rounded-2xl border-border bg-card p-6 shadow-card sm:p-8">
+    <div className="space-y-5">
       <div className="space-y-2">
-        <Eyebrow>{isSignup ? "New PyLabs ID" : "Sign in"}</Eyebrow>
-        <h1 className="text-3xl font-bold leading-snug tracking-tight">
-          {isSignup ? "Create your ID" : "Welcome back"}
-        </h1>
-        {isSignup ? null : (
-          <p className="text-sm text-muted-foreground">
-            Sign in with your username or linked email to pick up where you left
-            off.
-          </p>
-        )}
+        <h1 className="text-title">{isSignup ? "Create your ID" : "Welcome back"}</h1>
+        <p className="text-base text-muted-foreground">
+          {isSignup ? "A username, your name and a password. That is all." : "Sign in with your username or linked email."}
+        </p>
       </div>
 
       {error && ERRORS[error] ? (
         <p
           role="alert"
-          className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
+          className="rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
           data-testid="text-oauth-error"
         >
           {ERRORS[error]}
         </p>
       ) : null}
 
-      <form action={submit} className="space-y-3">
+      <form action={submit} className="space-y-4">
         {next ? <input type="hidden" name="next" value={next} /> : null}
 
         {isSignup ? (
@@ -214,13 +207,8 @@ export function AuthForm({
                 onChange={(event) => setUsername(event.target.value)}
                 data-testid="input-username"
               />
-              <p className="text-xs text-muted-foreground">
-                Starts with a letter; 4–15 characters: a–z, 0–9, dot, hyphen,
-                underscore.
-              </p>
-              <p className="flex items-center gap-1.5 rounded-md bg-primary-subtle px-2 py-0.5 text-xs font-medium text-primary-text">
-                <LogIn size={12} className="shrink-0" aria-hidden="true" />
-                This is your login name, used every time you sign in.
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                You sign in with this. 4 to 15 characters, starting with a letter: a-z, 0-9, dot, hyphen, underscore.
               </p>
             </Field>
             <Field
@@ -266,7 +254,7 @@ export function AuthForm({
           </Field>
         )}
 
-        <div className={isSignup ? "grid gap-4 sm:grid-cols-2" : ""}>
+        <div className={isSignup ? "grid gap-4 sm:grid-cols-2 sm:gap-3" : ""}>
           <Field label="Password">
             <PasswordInput
               name="password"
@@ -310,7 +298,7 @@ export function AuthForm({
         {state && !state.ok ? (
           <p
             role="alert"
-            className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
+            className="rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
             data-testid="text-auth-error"
           >
             {state.message}
@@ -321,7 +309,7 @@ export function AuthForm({
           <p
             role="status"
             aria-live="polite"
-            className="rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-sm text-success-text"
+            className="rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm text-success-text"
             data-testid="text-auth-success"
           >
             {isSignup
@@ -334,7 +322,7 @@ export function AuthForm({
         {turnstileSiteKey && checkError && !verified ? (
           <div
             role="alert"
-            className="space-y-2 rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-sm"
+            className="space-y-2 rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm"
             data-testid="turnstile-error"
           >
             <p>
@@ -358,7 +346,7 @@ export function AuthForm({
         <Button
           type="submit"
           size="lg"
-          className="press w-full rounded-full"
+          className="w-full"
           disabled={pending || navigating || !verified}
           data-testid="button-submit-auth"
         >
@@ -377,16 +365,16 @@ export function AuthForm({
 
       {googleEnabled ? (
         <>
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <span className="h-px flex-1 bg-border" />
-            or continue with
+            or
             <span className="h-px flex-1 bg-border" />
           </div>
 
           <a
             href={`/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`}
             className={
-              buttonClass({ variant: "outline", size: "lg" }) + " press w-full rounded-full"
+              buttonClass({ variant: "outline", size: "lg" }) + " w-full"
             }
             data-testid="button-google"
           >
@@ -396,29 +384,30 @@ export function AuthForm({
         </>
       ) : null}
 
-      {!isSignup ? (
-        <p className="text-center text-sm text-muted-foreground">
-          Forgot your password?{" "}
+      <div className="space-y-1 border-t border-border-subtle pt-4 text-sm text-muted-foreground">
+        {!isSignup ? (
+          <p>
+            Forgot your password?{" "}
+            <Link
+              href="/forgot"
+              className="inline-flex min-h-8 items-center font-semibold text-foreground underline underline-offset-4"
+              data-testid="link-forgot"
+            >
+              Recover your ID
+            </Link>
+          </p>
+        ) : null}
+        <p>
+          {isSignup ? "Already have an ID? " : "New here? "}
           <Link
-            href="/forgot"
-            className="font-medium text-primary-text hover:underline"
-            data-testid="link-forgot"
+            href={isSignup ? "/signin" : "/signup"}
+            className="inline-flex min-h-8 items-center font-semibold text-foreground underline underline-offset-4"
           >
-            Recover your ID
+            {isSignup ? "Sign in" : "Create one free"}
           </Link>
         </p>
-      ) : null}
-
-      <p className="text-center text-sm text-muted-foreground">
-        {isSignup ? "Already have an ID? " : "New here? "}
-        <Link
-          href={isSignup ? "/signin" : "/signup"}
-          className="font-medium text-primary-text hover:underline"
-        >
-          {isSignup ? "Sign in" : "Create one free"}
-        </Link>
-      </p>
-    </Card>
+      </div>
+    </div>
   );
 }
 

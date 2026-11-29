@@ -68,7 +68,7 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
     <div className="mx-auto max-w-6xl space-y-10">
       <Crumbs items={[{ label: "Lab", href: LAB_PATH }, { label: courseModule.title }]} />
 
-      <section aria-labelledby="module-lab-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+      <section aria-labelledby="module-lab-title" className="grid gap-8 rounded-lg border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div className="space-y-4 lg:col-span-8">
           <Eyebrow>Lab, module {moduleIndex + 1}</Eyebrow>
           <h1 id="module-lab-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
@@ -77,7 +77,7 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
           <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
             Start with the lesson drills, then combine the ideas in the capstone tasks. Every task has automatic checks, hints one at a time, reset and a solution.
           </p>
-          <ButtonLink href={`/module/${courseModule.id}`} variant="outline" className="press rounded-full">
+          <ButtonLink href={`/module/${courseModule.id}`} variant="outline">
             <BookOpen size={16} aria-hidden="true" /> Open the module lessons
           </ButtonLink>
         </div>

@@ -1,35 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { inputClass } from "./ui";
 
-const SEARCH_SUGGESTIONS = [
-  "list comprehension",
-  "dictionaries",
-  "for loops & range",
-  "def functions",
-  "try / except",
-  "classes & objects",
-  "string methods",
-  "lambda functions",
-  "lessons & methods",
-];
-
+/**
+ * The header search field. A plain form, so it works before hydration; the
+ * island only adds the "/" and Ctrl K shortcuts. The placeholder stays still:
+ * it names what can be searched and never types at the reader.
+ */
 export function SearchTypewriter() {
-  const [suggestionIndex, setSuggestionIndex] = useState(0);
-  const [displayedText, setDisplayedText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (
-        (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) &&
-        !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)
+        (event.key === "/" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k")) &&
+        !["INPUT", "TEXTAREA"].includes((event.target as HTMLElement)?.tagName)
       ) {
-        e.preventDefault();
+        event.preventDefault();
         inputRef.current?.focus();
       }
     };
@@ -37,41 +27,10 @@ export function SearchTypewriter() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  useEffect(() => {
-    const currentSuggestion = SEARCH_SUGGESTIONS[suggestionIndex];
-    let timeout: NodeJS.Timeout;
-
-    if (!isDeleting && displayedText === currentSuggestion) {
-      // Pause realistically after completing the phrase so the user can read it
-      timeout = setTimeout(() => setIsDeleting(true), 2600);
-    } else if (isDeleting && displayedText === "") {
-      // Pause briefly before starting the next phrase
-      timeout = setTimeout(() => {
-        setIsDeleting(false);
-        setSuggestionIndex((prev) => (prev + 1) % SEARCH_SUGGESTIONS.length);
-      }, 450);
-    } else {
-      // Slow and realistic typing speed with natural human jitter
-      const speed = isDeleting ? 35 : 95 + Math.random() * 45;
-      timeout = setTimeout(() => {
-        setDisplayedText((prev) =>
-          isDeleting
-            ? currentSuggestion.substring(0, prev.length - 1)
-            : currentSuggestion.substring(0, prev.length + 1),
-        );
-      }, speed);
-    }
-
-    return () => clearTimeout(timeout);
-  }, [displayedText, isDeleting, suggestionIndex]);
-
   return (
     <form action="/search" className="relative hidden md:block">
       <div className="relative flex items-center">
-        <Search
-          size={14}
-          className="pointer-events-none absolute left-2.5 text-muted-foreground transition-colors"
-        />
+        <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 text-muted-foreground" />
         <input
           ref={inputRef}
           name="q"
@@ -79,21 +38,13 @@ export function SearchTypewriter() {
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          value={undefined}
-          defaultValue={undefined}
-          placeholder={displayedText}
+          placeholder="Search lessons"
           aria-label="Search the course"
-          className={cn(
-            inputClass,
-            "h-8.5 w-36 pl-8 pr-8 text-base md:text-xs rounded-xl lg:w-40 xl:w-48 2xl:w-56",
-            "bg-muted border-border placeholder:text-muted-foreground",
-            "",
-            "focus:bg-card focus:border-primary focus:ring-2 focus:ring-primary-border transition-all shadow-xs",
-          )}
+          className={cn(inputClass, "h-9 w-48 bg-transparent pr-9 pl-9 2xl:w-60")}
           data-testid="input-search"
         />
         <kbd
-          className="pointer-events-none absolute right-2.5 hidden xl:inline-flex items-center px-1.5 py-0.5 text-3xs font-mono font-medium text-muted-foreground bg-muted rounded border border-border"
+          className="pointer-events-none absolute right-2.5 inline-flex size-5 items-center justify-center rounded-sm border border-border font-mono text-2xs text-muted-foreground"
           aria-hidden="true"
         >
           /

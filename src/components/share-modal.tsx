@@ -50,7 +50,7 @@ export function ShareModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-md border border-border bg-card backdrop-blur-xl shadow-2xl p-6"
+        className="sm:max-w-md border border-border bg-card shadow-2xl p-6"
         data-testid={`share-panel-${file.id}`}
       >
         <DialogHeader className="gap-1 text-left">
@@ -116,7 +116,7 @@ export function ShareModal({
           </form>
 
           <div className="border-t border-border-subtle pt-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-sm font-semibold text-muted-foreground">
               Who can access it
             </p>
             {file.shares.length ? (

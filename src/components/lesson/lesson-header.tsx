@@ -1,51 +1,36 @@
-import { Check, Clock3, GraduationCap, ListChecks } from "lucide-react";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import { Eyebrow } from "@/components/run-it";
-
-const pad = (n: number) => String(n).padStart(2, "0");
+import { Pointer } from "@/components/run-it";
 
 /**
- * The lesson hero (R4, Run it): where the lesson sits, its title and summary,
- * three facts, and what you will be able to do, set like a passing test list.
- * Server component; the jump navigation below it is the client part.
+ * The head of a lesson: where it sits, its title and summary, three facts in
+ * one line, and what you will be able to do, as a list of lines to get through.
+ * Server component; the section rail below it is the client part.
  */
 export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
   const learn = lesson.learn ?? [];
   return (
-    <header className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-10 lg:grid-cols-12 lg:gap-10">
-      <div className={learn.length > 0 ? "space-y-5 lg:col-span-7" : "space-y-5 lg:col-span-12"}>
+    <header className="grid gap-x-16 gap-y-8 border-b border-border pb-10 lg:grid-cols-12 lg:items-end">
+      <div className={learn.length > 0 ? "lg:col-span-8" : "lg:col-span-12"}>
         {lesson.moduleNumber && lesson.lessonNumber ? (
-          <Eyebrow>
-            Module {pad(lesson.moduleNumber)} · Lesson {pad(lesson.lessonNumber)}
-          </Eyebrow>
+          <p className="text-base text-muted-foreground">
+            Module {lesson.moduleNumber}, lesson {lesson.lessonNumber}
+          </p>
         ) : null}
-        <h1 className="text-3xl font-bold leading-snug tracking-tight text-foreground sm:text-4xl">{lesson.title}</h1>
-        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">{lesson.summary}</p>
-        <ul className="flex flex-wrap gap-2 text-xs text-foreground" aria-label="About this lesson">
-          <li className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
-            <Clock3 size={13} className="text-primary-text" aria-hidden="true" /> About {lesson.minutes} minutes
-          </li>
-          <li className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
-            <GraduationCap size={13} className="text-primary-text" aria-hidden="true" />
-            {(lesson.moduleNumber ?? 1) <= 3 ? "Beginner friendly" : "Builds on earlier lessons"}
-          </li>
-          <li className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
-            <ListChecks size={13} className="text-primary-text" aria-hidden="true" /> {lesson.quizCount}-question quiz at
-            the end
-          </li>
+        <h1 className="mt-1 text-headline text-foreground">{lesson.title}</h1>
+        <p className="mt-4 max-w-2xl text-lede text-muted-foreground">{lesson.summary}</p>
+        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-foreground" aria-label="About this lesson">
+          <li>About {lesson.minutes} minutes</li>
+          <li>{(lesson.moduleNumber ?? 1) <= 3 ? "Beginner friendly" : "Builds on earlier lessons"}</li>
+          <li>{lesson.quizCount}-question quiz at the end</li>
         </ul>
       </div>
       {learn.length > 0 ? (
-        <div className="overflow-hidden rounded-xl border border-border bg-popover lg:col-span-5">
-          <h2 className="border-b border-border-subtle px-4 py-2.5 font-mono text-xs font-medium text-muted-foreground">
-            What you will learn
-          </h2>
-          <ul className="divide-y divide-border-subtle">
+        <div className="lg:col-span-4">
+          <h2 className="pb-2 text-base font-bold">What you will learn</h2>
+          <ul className="border-t border-border-subtle">
             {learn.map((title) => (
-              <li key={title} className="flex items-start gap-3 px-4 py-2.5 text-sm">
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-success-border bg-success-subtle text-success-text">
-                  <Check size={12} aria-hidden="true" />
-                </span>
+              <li key={title} className="flex items-baseline gap-3 border-b border-border-subtle py-2 text-base">
+                <Pointer className="translate-y-px text-primary-text" />
                 <span>{title}</span>
               </li>
             ))}

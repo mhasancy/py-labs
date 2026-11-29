@@ -261,7 +261,7 @@ export function AdminSidebar({
       <aside
         id="mobile-admin-navigation"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-popover border-r border-border p-4 shadow-card transition-transform duration-300 ease-in-out lg:hidden",
+          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-popover border-r border-border p-4 transition-transform duration-300 ease-in-out lg:hidden",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
         aria-label="Mobile admin navigation"
@@ -291,7 +291,7 @@ export function AdminSidebar({
         <nav className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain" aria-label="Mobile admin links">
           {sections.map((section) => (
             <div key={section} className="space-y-1">
-              <span className="px-2 text-3xs font-semibold tracking-wider text-muted-foreground uppercase">
+              <span className="px-2 text-3xs font-semibold  text-muted-foreground uppercase">
                 {section}
               </span>
               {navItems
@@ -320,7 +320,7 @@ export function AdminSidebar({
                       {item.badge !== undefined && (
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-3xs font-bold tabular-nums shadow-xs",
+                            "rounded-full px-2 py-0.5 text-3xs font-bold tabular-nums",
                             item.badgeTone === "bad"
                               ? "bg-danger text-danger-foreground"
                               : item.badgeTone === "warn"
@@ -361,7 +361,7 @@ export function AdminSidebar({
       {/* Desktop Sidebar (Collapsible, Full-Height Top to Bottom) */}
       <aside
         className={cn(
-          "admin-dashboard-sidebar hidden lg:flex flex-col fixed top-(--nav-h) bottom-0 left-0 z-40 h-[calc(100dvh-var(--nav-h))] border-r border-border bg-card shadow-xs transition-all duration-300 ease-in-out select-none overflow-x-hidden",
+          "admin-dashboard-sidebar hidden lg:flex flex-col fixed top-(--nav-h) bottom-0 left-0 z-40 h-[calc(100dvh-var(--nav-h))] border-r border-border bg-card transition-all duration-300 ease-in-out select-none overflow-x-hidden",
           collapsed ? "w-18 p-2.5" : "w-64 p-4",
         )}
         aria-label="Admin sidebar"
@@ -424,7 +424,7 @@ export function AdminSidebar({
           {sections.map((section) => (
             <div key={section} className="space-y-1">
               {!collapsed ? (
-                <span className="px-2 text-3xs font-semibold tracking-wider text-muted-foreground uppercase">
+                <span className="px-2 text-3xs font-semibold  text-muted-foreground uppercase">
                   {section}
                 </span>
               ) : (
@@ -453,13 +453,13 @@ export function AdminSidebar({
                             className={cn(
                               "flex size-10 items-center justify-center rounded-xl transition-colors relative",
                               active
-                                ? "bg-primary text-primary-foreground shadow-xs"
+                                ? "bg-primary text-primary-foreground"
                                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
                             )}
                           >
                             <Icon size={18} />
                             {item.badge !== undefined && (
-                              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-3xs font-bold text-danger-foreground shadow-card ring-2 ring-card">
+                              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-3xs font-bold text-danger-foreground ring-2 ring-card">
                                 {typeof item.badge === "number" && item.badge > 99 ? "99+" : item.badge}
                               </span>
                             )}
@@ -489,7 +489,7 @@ export function AdminSidebar({
                       {item.badge !== undefined && (
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-3xs font-bold tabular-nums shadow-xs",
+                            "rounded-full px-2 py-0.5 text-3xs font-bold tabular-nums",
                             item.badgeTone === "bad"
                               ? "bg-danger text-danger-foreground"
                               : item.badgeTone === "warn"

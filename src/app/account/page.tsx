@@ -106,7 +106,7 @@ export default async function AccountPage({
             <ButtonLink
               href="/certificate"
               variant="outline"
-              className="press rounded-full"
+             
               data-testid="link-account-certificate"
             >
               <Award size={15} className="text-highlight-text" aria-hidden="true" />
@@ -116,7 +116,7 @@ export default async function AccountPage({
               <Button
                 variant="danger-outline"
                 type="submit"
-                className="press rounded-full"
+               
                 data-testid="button-account-signout"
               >
                 <LogOut size={15} aria-hidden="true" />
@@ -143,7 +143,7 @@ export default async function AccountPage({
           >
             <div className="flex items-center gap-4">
               <div
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-primary-border bg-primary-subtle font-mono text-lg font-bold tracking-wider text-primary-text"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-primary-border bg-primary-subtle font-mono text-lg font-bold  text-primary-text"
                 aria-hidden="true"
               >
                 {initials}
@@ -231,11 +231,11 @@ export default async function AccountPage({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <ButtonLink href="/admin" size="sm" variant="primary" className="press rounded-full">
+            <ButtonLink href="/admin" size="sm" variant="primary">
               <Shield size={13} aria-hidden="true" />
               Admin Console
             </ButtonLink>
-            <ButtonLink href="/admin/files" size="sm" variant="outline" className="press rounded-full">
+            <ButtonLink href="/admin/files" size="sm" variant="outline">
               <HardDrive size={13} aria-hidden="true" />
               Storage & Quota
             </ButtonLink>
@@ -393,7 +393,7 @@ export default async function AccountPage({
               {googleEnabled() && !googleLinked ? (
                 <a
                   href="/api/auth/google?mode=link&next=/account"
-                  className={cn(buttonClass({ variant: "outline", size: "sm" }), "press rounded-full")}
+                  className={cn(buttonClass({ variant: "outline", size: "sm" }), "press")}
                   data-testid="button-link-google"
                 >
                   <GoogleMark size={13} />

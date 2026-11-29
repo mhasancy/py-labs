@@ -1,6 +1,8 @@
 @import "tailwindcss" source("../");
 /* Enter/exit utilities (animate-in, fade-in-0, zoom-in-95, slide-in-from-*) used by the shadcn primitives. */
 @import "tw-animate-css";
+/* The Trace layout system: page grid, field, pointer, lines, minimap, reader. */
+@import "./trace.css";
 
 /* Tailwind v4 scans application sources only; tests and vendored runtimes do not
  * add accidental utility candidates to the production CSS. Paths are relative
@@ -158,7 +160,7 @@
   --destructive-foreground: var(--danger-foreground);
   --input: var(--border);
   --ring: var(--primary-border);
-  --radius: 0.75rem;
+  --radius: 0.5rem;
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -316,42 +318,41 @@ html[data-motion="off"] *::after {
 /* ---- R3 shell (docs/DESIGN_SYSTEM.md, Shell) ---------------------------- */
 
 /* The one content edge: header, main and footer share it, so every page's
-   left and right edges line up with the navigation. */
+   left and right edges line up with the navigation (trace.css owns the page
+   grid that main uses). */
 @utility shell-container {
   width: 100%;
-  max-width: var(--container-7xl);
+  max-width: var(--shell-max);
   margin-inline: auto;
-  padding-inline: calc(var(--spacing) * 4);
-  /* From tablet width the gutter clears the floating back-to-top, text-size and
-     feedback buttons (1rem from the edge, 2.125rem wide), so they never sit on
-     content. Both sides match to keep equal edges. Phones keep the narrow gutter. */
-  @media (width >= 40rem) {
-    padding-inline: calc(var(--spacing) * 16);
-  }
+  padding-inline: var(--gutter);
 }
 
-/* Header links: an underline that draws in from the left on hover and stays
-   under the current section. Lands at once when motion rests. */
+/* Header links: the pointer slides in from the left on hover and stays in
+   front of the current section. Its room is reserved, so nothing shifts. Lands
+   at once when motion rests. */
 @utility shell-link {
   position: relative;
+  padding-inline: 0.875rem 0.375rem;
   &::after {
     content: "";
     position: absolute;
-    left: calc(var(--spacing) * 2.5);
-    right: calc(var(--spacing) * 2.5);
-    bottom: calc(var(--spacing) * 1);
-    height: 2px;
-    border-radius: 9999px;
-    background: var(--primary);
-    transform: scaleX(0);
-    transform-origin: 100% 50%;
-    transition: transform var(--motion-base) var(--ease-settle);
+    inset-inline-start: 0.125rem;
+    inset-block-start: 50%;
+    width: 0.4rem;
+    height: 0.55rem;
+    background: var(--primary-text);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    translate: -0.3rem -50%;
+    opacity: 0;
+    transition:
+      translate var(--motion-quick) var(--ease-crisp),
+      opacity var(--motion-quick) var(--ease-crisp);
   }
   &:hover::after,
   &[aria-current="page"]::after,
   &[data-active="true"]::after {
-    transform: scaleX(1);
-    transform-origin: 0 50%;
+    translate: 0 -50%;
+    opacity: 1;
   }
 }
 
@@ -456,15 +457,17 @@ html[data-motion="off"] *::after {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --radius-3xl: calc(var(--radius) + 6px);
 
-  /* Outfit and DM Mono, self-hosted by next/font in app/layout.tsx (src/app/fonts, OFL). */
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: var(--font-dm-mono), Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
+  /* Recursive, self-hosted by next/font in app/layout.tsx (src/app/fonts, OFL). */
+  --font-sans: var(--font-recursive-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-recursive-mono), Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
   /* Fira Code, used only by the code-anatomy activity (font-code). */
   --font-code: var(--font-fira-code), var(--font-mono);
 
-  --radius-card: 0.75rem;
+  --radius-card: 0.5rem;
   --shadow-card: var(--shadow-card);
 }
 
@@ -504,13 +507,14 @@ html[data-motion="off"] *::after {
     --text-xl: calc(1.25rem / var(--font-scale, 1));
     --text-2xl: calc(1.5rem / var(--font-scale, 1));
     --container-7xl: calc(80rem / var(--font-scale, 1));
+    --shell-max: calc(86rem / var(--font-scale, 1));
+    --gutter: clamp(calc(1rem / var(--font-scale, 1)), 4vw, calc(3rem / var(--font-scale, 1)));
     font-size: calc(1rem / var(--font-scale, 1));
   }
   body {
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
     overflow-x: clip;
   }
@@ -527,7 +531,7 @@ html[data-motion="off"] *::after {
   h2,
   h3,
   h4 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.022em;
     text-wrap: balance;
   }
   p {
@@ -583,10 +587,12 @@ html[data-motion="off"] *::after {
     overflow-wrap: break-word;
   }
   .prose-lesson p {
-    margin-block: 0.85rem;
-    line-height: 1.75;
-    max-width: 100%;
-    width: 100%;
+    margin-block: 0.9rem;
+    line-height: 1.7;
+    max-width: 70ch;
+  }
+  .prose-lesson > :is(ul, ol, blockquote) {
+    max-width: 70ch;
   }
   .prose-lesson code {
     background: var(--muted);
@@ -658,11 +664,6 @@ html[data-motion="off"] *::after {
    Tech-Savvy Visual Effects System
    ========================================================================= */
 
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
 @keyframes float-up {
   0% { opacity: 0; }
   100% { opacity: 1; }
@@ -686,11 +687,6 @@ html[data-motion="off"] *::after {
 
 .animate-dropdown-item {
   animation: dropdown-item-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes spin-slow {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
 }
 
 /* ---- Smooth Radix Dialog & Modal Animations (Slow Open & Reverse Close) -- */
@@ -779,94 +775,6 @@ html[data-motion="off"] *::after {
   animation: dropdown-menu-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-/* ---- Background atmospheric mesh (Light & Dark specific) ------------------ */
-
-.dot-grid-bg {
-  background:
-    radial-gradient(ellipse 80% 50% at 20% -10%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 85% 15%, color-mix(in srgb, var(--highlight) 5%, transparent), transparent 65%),
-    radial-gradient(circle, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px),
-    var(--background);
-  background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
-  background-position: center top, center top, center center, center center;
-}
-
-.dark .dot-grid-bg {
-  background:
-    radial-gradient(ellipse 80% 50% at 20% -10%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 85% 15%, color-mix(in srgb, var(--highlight) 10%, transparent), transparent 65%),
-    radial-gradient(ellipse 50% 35% at 50% 100%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 60%),
-    radial-gradient(circle, color-mix(in srgb, var(--foreground) 4%, transparent) 1px, transparent 1px),
-    var(--background);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 100% 100%;
-  background-position: center top, center top, center bottom, center center, center center;
-}
-
-/* ---- Gradient text ------------------------------------- */
-
-.gradient-heading {
-  background: linear-gradient(135deg, var(--foreground) 0%, var(--muted-foreground) 45%, var(--primary) 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* ---- Card Top Glow Line ------------------------------------------------ */
-
-.card-glow-top {
-  position: relative;
-  overflow: hidden;
-}
-
-.card-glow-top::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--primary), transparent);
-  opacity: 0.45;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.dark .card-glow-top::before {
-  opacity: 0.75;
-}
-
-/* ---- Glow card --------------------------------------------------------- */
-
-.glow-card {
-  position: relative;
-  transition: box-shadow 0.3s ease, border-color 0.3s ease;
-}
-
-.glow-card:hover {
-  box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 15%, transparent);
-  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
-}
-
-.dark .glow-card:hover {
-  box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 25%, transparent);
-  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
-}
-
-/* ---- Glass card (glassmorphism) ---------------------------------------- */
-
-.glass-card {
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 20px -4px color-mix(in srgb, var(--shadow-ink) 5%, transparent);
-}
-
-.dark .glass-card {
-  background: var(--card);
-  box-shadow: 0 4px 20px -4px color-mix(in srgb, var(--shadow-ink) 50%, transparent);
-}
-
 /* ---- Flashcard surface & face transition ------------------------------- */
 
 /* Dotted "index card" paper texture behind the flashcard face. */
@@ -923,45 +831,11 @@ html[data-motion="off"] *::after {
 .float-up-8 { animation-delay: 0.4s; }
 .float-up-9 { animation-delay: 0.45s; }
 
-/* ---- Progress bar shimmer ---------------------------------------------- */
+/* ---- Header ground ------------------------------------------------------ */
 
-.progress-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-
-.progress-shimmer > div::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--sheen) 25%, transparent) 50%,
-    transparent 100%
-  );
-  animation: shimmer 2.5s ease-in-out infinite;
-}
-
-/* ---- Nav enhancements -------------------------------------------------- */
-
+/* The bar is the page ground, not glass: nothing shows through while reading. */
 .nav-glass {
-  /* Frosted glass: a moderately translucent base lets the blurred backdrop
-     show through, so the blur (not opacity) creates the effect. The blur value
-     lives in a custom property so both prefixed and standard properties emit. */
-  --nav-frost: blur(30px) saturate(1.8);
-  background: color-mix(in srgb, var(--background) 55%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--border) 50%, transparent);
-  -webkit-backdrop-filter: var(--nav-frost);
-  backdrop-filter: var(--nav-frost);
-}
-
-/* Without blur support a translucent bar shows content through sharply, so
-   fall back to an opaque panel instead of a see-through navbar. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .nav-glass {
-    background: color-mix(in srgb, var(--background) 96%, transparent);
-  }
+  background: var(--background);
 }
 
 /* ---- Nav hide on scroll -------------------------------------------------
@@ -994,29 +868,6 @@ html[data-motion="off"] .nav-scroll-hide,
 html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
   transition: none;
   transform: none;
-}
-
-/* ---- Logo hover glow --------------------------------------------------- */
-
-.logo-glow {
-  transition: filter 0.3s ease;
-}
-
-.logo-glow:hover {
-  filter: drop-shadow(0 0 8px oklch(from var(--primary) l c h / 50%));
-}
-
-/* ---- Earned badge glow ------------------------------------------------- */
-
-.earned-badge-glow {
-  box-shadow: 0 0 10px oklch(from var(--success) l c h / 20%);
-  border-color: oklch(from var(--success) l c h / 30%);
-}
-
-/* ---- Slow spin (404 compass) ------------------------------------------- */
-
-.spin-slow {
-  animation: spin-slow 8s linear infinite;
 }
 
 /* =========================================================================
@@ -1062,15 +913,6 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
   }
 }
 
-@keyframes border-rotate {
-  0% {
-    --border-angle: 0deg;
-  }
-  100% {
-    --border-angle: 360deg;
-  }
-}
-
 @keyframes heatmap-cell-pop {
   0% {
     opacity: 0;
@@ -1082,15 +924,6 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
   100% {
     opacity: 1;
     transform: scale(1);
-  }
-}
-
-@keyframes row-sweep-kf {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
   }
 }
 
@@ -1118,98 +951,20 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
   animation: pulse-ring-kf 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* ---- Hover lift (interactive cards) ------------------------------------ */
-
-.hover-lift {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.28s ease;
-}
-
-.hover-lift:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 8px 25px -5px oklch(from var(--primary) l c h / 10%),
-    0 4px 10px -3px color-mix(in srgb, var(--shadow-ink) 8%, transparent);
-  border-color: oklch(from var(--primary) l c h / 35%);
-}
-
 /* ---- Row sweep highlight (table rows on hover) ------------------------- */
 
 .row-sweep {
-  background-size: 200% 100%;
-  background-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    oklch(from var(--primary) l c h / 5%) 50%,
-    transparent 100%
-  );
-  background-position: -200% 0;
-  transition: background-color 0.2s ease;
+  transition: background-color var(--motion-quick) var(--ease-crisp);
 }
 
 .row-sweep:hover {
-  animation: row-sweep-kf 0.8s ease forwards;
-  background-color: oklch(from var(--primary) l c h / 3%);
+  background-color: var(--muted);
 }
-
-/* ---- Stagger grid (auto nth-child delays) ------------------------------ */
-
-.stagger-grid > * {
-  animation: slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.stagger-grid > *:nth-child(1)  { animation-delay: 0.03s; }
-.stagger-grid > *:nth-child(2)  { animation-delay: 0.06s; }
-.stagger-grid > *:nth-child(3)  { animation-delay: 0.09s; }
-.stagger-grid > *:nth-child(4)  { animation-delay: 0.12s; }
-.stagger-grid > *:nth-child(5)  { animation-delay: 0.15s; }
-.stagger-grid > *:nth-child(6)  { animation-delay: 0.18s; }
-.stagger-grid > *:nth-child(7)  { animation-delay: 0.21s; }
-.stagger-grid > *:nth-child(8)  { animation-delay: 0.24s; }
-.stagger-grid > *:nth-child(9)  { animation-delay: 0.27s; }
-.stagger-grid > *:nth-child(10) { animation-delay: 0.30s; }
-.stagger-grid > *:nth-child(11) { animation-delay: 0.33s; }
-.stagger-grid > *:nth-child(12) { animation-delay: 0.36s; }
 
 /* ---- Heatmap cell pop -------------------------------------------------- */
 
 .heatmap-pop {
   animation: heatmap-cell-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-/* ---- Gradient border spin (hero, CTA) ---------------------------------- */
-
-@property --border-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-.gradient-border-spin {
-  position: relative;
-  border-color: transparent;
-}
-
-.gradient-border-spin::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--border-angle, 0deg),
-    oklch(from var(--primary) l c h / 15%),
-    oklch(from var(--primary) l c h / 50%),
-    oklch(from var(--primary) l c calc(h + 40) / 40%),
-    oklch(from var(--primary) l c h / 15%)
-  );
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  pointer-events: none;
-  z-index: 1;
-  animation: border-rotate 4s linear infinite;
 }
 
 /* ---- Quiz prompt code & whitespace visibility -------------------------- */
@@ -1246,17 +1001,7 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
 /* ---- Smooth theme toggle transition ------------------------------------ */
 
 body {
-  transition: background-color 0.35s ease, color 0.35s ease;
-}
-
-/* ---- Badge micro-scale on hover ---------------------------------------- */
-
-[data-slot="badge"] {
-  transition: transform 0.2s ease;
-}
-
-[data-slot="badge"]:hover {
-  transform: scale(1.06);
+  transition: background-color var(--motion-base) ease, color var(--motion-base) ease;
 }
 
 /* ---- R4 Run it pages (docs/DESIGN_SYSTEM.md, Effects catalog) ----------- */
@@ -1267,30 +1012,48 @@ body {
   counter-reset: code-line;
 }
 .code-window .code-line {
+  position: relative;
   display: block;
   min-height: 1lh;
-  padding-inline: 0.5rem 1rem;
+  padding-inline: 0 1rem;
   counter-increment: code-line;
-  transition:
-    background-color var(--motion-quick) var(--ease-crisp),
-    box-shadow var(--motion-quick) var(--ease-crisp);
+  transition: background-color var(--motion-quick) var(--ease-crisp);
 }
 .code-window .code-line::before {
   content: counter(code-line);
   display: inline-block;
-  width: 1.5rem;
-  margin-right: 0.75rem;
+  width: 2.75rem;
+  margin-right: 0.5rem;
+  padding-right: 0.75rem;
   text-align: right;
   color: var(--muted-foreground);
   user-select: none;
 }
+/* The pointer in the gutter: `now` on a plain line, and on a marked one. */
+.code-window .code-line[data-mark]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(0.5lh - 0.3rem);
+  inset-inline-start: 0.625rem;
+  width: 0.5rem;
+  height: 0.6rem;
+  background: var(--primary-text);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.code-window .code-line[data-mark="now"] {
+  background: var(--primary-subtle);
+}
 .code-window .code-line[data-mark="bug"] {
   background: var(--danger-subtle);
-  box-shadow: inset 2px 0 0 var(--danger);
+}
+.code-window .code-line[data-mark="bug"]::after {
+  background: var(--danger-text);
 }
 .code-window .code-line[data-mark="focus"] {
-  background: var(--primary-subtle);
-  box-shadow: inset 2px 0 0 var(--primary);
+  background: var(--highlight-subtle);
+}
+.code-window .code-line[data-mark="focus"]::after {
+  background: var(--highlight-text);
 }
 
 /* Digit roll: one character rolls up to the next (the Fix it demo's 1 to 0).
@@ -1367,6 +1130,14 @@ body {
 }
 body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
   top: 0;
+}
+@media (width >= 80rem) {
+  .lesson-jump {
+    top: calc(var(--nav-h) + 1.5rem);
+  }
+  body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
+    top: 1.5rem;
+  }
 }
 /* The vertical rail (the course picker): down the left of the list. */
 @keyframes rail-draw-y {
@@ -1595,30 +1366,21 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
   }
 }
 
-/* ---- Centered layout for sparse/focused pages (sign-in, sign-up, forgot, errors, not-found, verify) ---- */
+/* ---- Sparse pages (errors, not found, certificate check) ---------------- */
 main:has(.page-center) {
   display: flex;
   flex-direction: column;
+}
+main:has(.page-center) > .page-enter {
   flex: 1;
-  padding-top: 1rem;
-  padding-bottom: 1.5rem;
+  align-content: center;
 }
 
 .page-center {
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  flex: 1;
   width: 100%;
-  min-height: 100%;
-  margin-top: auto;
-  margin-bottom: auto;
-}
-
-.page-center > * {
-  margin-top: auto;
-  margin-bottom: auto;
 }
 
 /* ---- Admin Dashboard Layout Expansion ----------------------------------- */
@@ -1670,6 +1432,10 @@ main:has(.admin-dashboard-shell) {
     min-width: 2.75rem;
     min-height: 2.75rem;
   }
+  [data-slot="button"][data-size="default"],
+  [data-slot="button"][data-size="sm"] {
+    min-height: 2.75rem;
+  }
 }
 
 /*
@@ -1686,6 +1452,10 @@ main:has(.admin-dashboard-shell) {
 :where([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
+}
+.field :focus-visible,
+.field:focus-visible {
+  outline-color: var(--primary-foreground);
 }
 /*
  * The Playground's answer input is typed inline after the program's prompt,

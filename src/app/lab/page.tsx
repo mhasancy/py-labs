@@ -41,7 +41,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="mx-auto max-w-6xl space-y-12">
-      <section aria-labelledby="lab-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
+      <section aria-labelledby="lab-title" className="grid gap-8 rounded-lg border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
         <div className="space-y-5 lg:col-span-7">
           <Eyebrow>Lab</Eyebrow>
           <h1 id="lab-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
@@ -52,7 +52,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
             capstone. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP.
           </p>
           <div className="flex flex-wrap gap-2.5">
-            <ButtonLink href="/playground" size="lg" variant="outline" className="press rounded-full">
+            <ButtonLink href="/playground" size="lg" variant="outline">
               <Terminal size={16} aria-hidden="true" /> Open the playground
             </ButtonLink>
           </div>
@@ -89,14 +89,14 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
               playground stay open without one.
             </p>
           </div>
-          <ButtonLink href={`/signup?next=${LAB_PATH}`} className="press rounded-full sm:shrink-0">
+          <ButtonLink href={`/signup?next=${LAB_PATH}`} className="press sm:shrink-0">
             Create a free ID <ArrowRight size={16} aria-hidden="true" />
           </ButtonLink>
         </section>
       ) : null}
 
       <div className="space-y-3">
-        <nav aria-label="Filter by task type" data-testid="lab-kind-filter" className="overflow-x-auto rounded-full border border-border bg-popover p-1 shadow-card">
+        <nav aria-label="Filter by task type" data-testid="lab-kind-filter" className="overflow-x-auto rounded-full border border-border bg-popover p-1">
           <ul className="flex w-max items-center gap-1">
             {[undefined, ...LAB_TASK_KINDS].map((value) => {
               const active = value === kind;
@@ -149,7 +149,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                   return (
                     <li key={courseModule.id}>
                       <article
-                        className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-card"
+                        className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-popover"
                         data-testid={`lab-module-${courseModule.id}`}
                         aria-labelledby={`lab-module-${courseModule.id}-title`}
                       >
@@ -218,7 +218,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                             href={labModuleHref(courseModule.id)}
                             variant="outline"
                             size="sm"
-                            className="press rounded-full"
+                           
                             data-testid={`button-lab-${courseModule.id}`}
                           >
                             Drills and capstone <ArrowRight size={15} aria-hidden="true" />

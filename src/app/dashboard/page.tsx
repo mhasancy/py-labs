@@ -117,7 +117,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-10">
-      <section aria-labelledby="dashboard-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
+      <section aria-labelledby="dashboard-title" className="grid gap-8 rounded-lg border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
         <div className="space-y-4 lg:col-span-6">
           <Eyebrow>Your learning space</Eyebrow>
           <h1 id="dashboard-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
@@ -129,17 +129,17 @@ export default async function DashboardPage() {
             <LevelMeter xp={progress.xp} />
           </Link>
           <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/certificate" variant="outline" className="press rounded-full" data-testid="link-header-certificate">
+            <ButtonLink href="/certificate" variant="outline" data-testid="link-header-certificate">
               <Award size={15} className="text-highlight-text" aria-hidden="true" />
               {certificateReady ? "View Certificate" : "Certificate"}
             </ButtonLink>
-            <ButtonLink href="/leaderboard" variant="ghost" className="press rounded-full" data-testid="link-header-leaderboard">
+            <ButtonLink href="/leaderboard" variant="ghost" data-testid="link-header-leaderboard">
               <Trophy size={15} aria-hidden="true" /> Season board
             </ButtonLink>
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-primary-border bg-popover shadow-card lg:col-span-6" data-testid="dashboard-next">
+        <div className="overflow-hidden rounded-xl border border-primary-border bg-popover lg:col-span-6" data-testid="dashboard-next">
           <p className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-2.5 text-xs">
             <span className="font-mono text-muted-foreground">up next</span>
             {nextLesson ? <span className="font-mono text-muted-foreground">{nextLesson.minutes} min</span> : null}
@@ -150,7 +150,7 @@ export default async function DashboardPage() {
                 <Badge tone="primary">Continue learning</Badge>
                 <h2 className="text-xl font-semibold leading-snug">{nextLesson.title}</h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">{nextLesson.summary}</p>
-                <ButtonLink href={lessonHref(nextLesson.id)} className="press rounded-full">
+                <ButtonLink href={lessonHref(nextLesson.id)}>
                   Continue lesson <ArrowRight size={16} aria-hidden="true" />
                 </ButtonLink>
               </>
@@ -161,7 +161,7 @@ export default async function DashboardPage() {
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   Congratulations! You completed all {courseLessons.length} lessons of {course.name} and passed its final exam. Your certificate is ready.
                 </p>
-                <ButtonLink href={certificateHref(course.id)} className="press rounded-full" data-testid="button-dashboard-certificate">
+                <ButtonLink href={certificateHref(course.id)} data-testid="button-dashboard-certificate">
                   View Certificate <Award size={16} aria-hidden="true" />
                 </ButtonLink>
               </>
@@ -172,7 +172,7 @@ export default async function DashboardPage() {
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   You have completed every lesson of {course.name}. Take its final exam with 80%+ to earn the course certificate.
                 </p>
-                <ButtonLink href={finalExamHref(course.id)} className="press rounded-full">
+                <ButtonLink href={finalExamHref(course.id)}>
                   Take final exam <Trophy size={16} aria-hidden="true" />
                 </ButtonLink>
               </>

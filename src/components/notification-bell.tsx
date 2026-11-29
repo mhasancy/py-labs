@@ -195,7 +195,7 @@ export function NotificationBell({
         sideOffset={8}
         aria-label="Notifications"
         data-testid="popover-notifications"
-        className="z-50 w-[320px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-border bg-card p-0 shadow-xl backdrop-blur-xl sm:w-[350px]"
+        className="z-50 w-[320px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-border bg-card p-0 shadow-xl sm:w-[350px]"
       >
         {/* Popover Header, icon-only actions keep one row at any width */}
         <div className="flex items-center justify-between gap-2 border-b border-border bg-muted px-3 py-2">
@@ -369,7 +369,7 @@ export function NotificationBell({
         >
           <DialogContent
             showCloseButton={false}
-            className="sm:max-w-lg border border-border bg-card backdrop-blur-xl p-6 shadow-2xl"
+            className="sm:max-w-lg border border-border bg-card p-6 shadow-2xl"
           >
             <DialogHeader className="space-y-2 border-b border-border pb-4">
               <div className="flex flex-wrap items-center gap-2">

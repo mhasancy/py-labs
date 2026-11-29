@@ -103,7 +103,7 @@ export default async function AdminFeedbackPage() {
         title="Learner feedback"
         lede="Feedback is retained for 30 days. Screenshots may contain personal information; use only to investigate the reported issue."
         actions={
-          <ButtonLink href="/admin" variant="outline" className="press rounded-full">
+          <ButtonLink href="/admin" variant="outline">
             <ArrowLeft size={16} /> Admin console
           </ButtonLink>
         }

@@ -42,7 +42,7 @@ export function renderQuizOptionText(text: string) {
               char === " " ? (
                 <span
                   key={i}
-                  className="inline-flex items-center justify-center rounded px-1 py-0.5 mx-[1.5px] bg-primary-subtle text-primary-text text-2xs font-mono leading-none border border-primary-border select-none shadow-sm"
+                  className="inline-flex items-center justify-center rounded px-1 py-0.5 mx-[1.5px] bg-primary-subtle text-primary-text text-2xs font-mono leading-none border border-primary-border select-none"
                   title="Space character"
                   aria-label="space"
                 >

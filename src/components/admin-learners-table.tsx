@@ -289,7 +289,7 @@ export function AdminLearnersTable({
               type="button"
               onClick={() => setRoleFilter("all")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                roleFilter === "all" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+                roleFilter === "all" ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               All Roles
@@ -298,7 +298,7 @@ export function AdminLearnersTable({
               type="button"
               onClick={() => setRoleFilter("learner")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                roleFilter === "learner" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+                roleFilter === "learner" ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Learners
@@ -307,7 +307,7 @@ export function AdminLearnersTable({
               type="button"
               onClick={() => setRoleFilter("admin")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                roleFilter === "admin" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+                roleFilter === "admin" ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Admins
@@ -320,7 +320,7 @@ export function AdminLearnersTable({
               type="button"
               onClick={() => setStatusFilter("all")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                statusFilter === "all" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+                statusFilter === "all" ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               All Status
@@ -329,7 +329,7 @@ export function AdminLearnersTable({
               type="button"
               onClick={() => setStatusFilter("active")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                statusFilter === "active" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+                statusFilter === "active" ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Active
@@ -338,7 +338,7 @@ export function AdminLearnersTable({
               type="button"
               onClick={() => setStatusFilter("banned")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                statusFilter === "banned" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+                statusFilter === "banned" ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Banned
@@ -352,7 +352,7 @@ export function AdminLearnersTable({
               onClick={() => setLeaderboardFilter("all")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "all"
-                  ? "bg-card text-foreground shadow-xs"
+                  ? "bg-card text-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -363,7 +363,7 @@ export function AdminLearnersTable({
               onClick={() => setLeaderboardFilter("shown")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "shown"
-                  ? "bg-card text-success-text shadow-xs font-semibold"
+                  ? "bg-card text-success-text font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -374,7 +374,7 @@ export function AdminLearnersTable({
               onClick={() => setLeaderboardFilter("off")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "off"
-                  ? "bg-card text-warning-text shadow-xs font-semibold"
+                  ? "bg-card text-warning-text font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -385,7 +385,7 @@ export function AdminLearnersTable({
               onClick={() => setLeaderboardFilter("hidden")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "hidden"
-                  ? "bg-card text-foreground shadow-xs font-semibold"
+                  ? "bg-card text-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >

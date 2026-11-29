@@ -1,35 +1,38 @@
 import Link from "next/link";
-import { Compass, Library } from "lucide-react";
-import { ButtonLink, Card } from "@/components/ui";
+import { Library } from "lucide-react";
+import { ButtonLink } from "@/components/ui";
+import { Pointer } from "@/components/run-it";
 
+/**
+ * Not found, told as a traceback: the last line says what went wrong, which is
+ * the first thing a learner is taught to read.
+ */
 export default function NotFound() {
   return (
-    <div className="page-center pop-in">
-      <Card className="w-full max-w-xl space-y-5 p-7 text-center sm:p-10 glass-card border border-primary-border gradient-border-spin">
-        <Compass size={30} className="mx-auto text-primary-text spin-slow" />
-        <div className="space-y-2">
-          <p className="font-mono text-sm font-semibold tracking-[0.16em] uppercase text-primary-text">
-            [ 404: Not Found ]
-          </p>
-          <h1 className="text-3xl font-semibold">That page is not here</h1>
-          <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
-            The address may be outdated, or the page may have moved. You can
-            pick a course or browse the reference library.
-          </p>
-        </div>
-        <div className="flex flex-col justify-center gap-2 sm:flex-row">
-          <ButtonLink href="/courses">Browse courses</ButtonLink>
-          <ButtonLink href="/reference" variant="outline">
-            <Library size={16} /> Reference library
+    <div className="page-center">
+      <div className="max-w-4xl">
+        <pre className="font-mono text-code leading-relaxed whitespace-pre-wrap text-muted-foreground" aria-hidden="true">
+          {"Traceback (most recent call last):\n"}
+          {'  File "browser", line 1, in <module>\n'}
+          {"    open(this_address)\n"}
+          <span className="text-danger-text">PageNotFoundError</span>: 404
+        </pre>
+        <h1 className="mt-6 text-display">That page is not here</h1>
+        <p className="mt-5 max-w-xl text-lede text-muted-foreground">
+          The address may be outdated, or the page may have moved. You can pick a course or look something up instead.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-2.5">
+          <ButtonLink href="/courses" size="lg">
+            <Pointer /> Browse courses
+          </ButtonLink>
+          <ButtonLink href="/reference" size="lg" variant="outline">
+            <Library aria-hidden="true" /> Reference library
           </ButtonLink>
         </div>
-        <Link
-          href="/"
-          className="inline-flex min-h-6 items-center text-sm font-medium text-primary-text hover:underline"
-        >
+        <Link href="/" className="mt-6 inline-flex min-h-8 items-center text-base font-semibold underline underline-offset-4">
           Back to the home page
         </Link>
-      </Card>
+      </div>
     </div>
   );
 }

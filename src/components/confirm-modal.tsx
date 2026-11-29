@@ -57,7 +57,7 @@ export function ConfirmModal({
 
   return (
     <Dialog open={open} onOpenChange={pending ? undefined : onOpenChange}>
-      <DialogContent className="sm:max-w-md border border-border bg-card backdrop-blur-xl shadow-2xl p-6">
+      <DialogContent className="sm:max-w-md border border-border bg-card shadow-2xl p-6">
         <DialogHeader className="gap-3 sm:gap-3 text-left">
           <div className="flex items-center gap-3">
             <div

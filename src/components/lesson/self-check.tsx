@@ -55,7 +55,7 @@ function Question({
   return (
     <Card className="space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Question {number}</p>
+        <p className="text-sm font-semibold text-muted-foreground">Question {number}</p>
         {question.difficulty ? <Badge className="capitalize">{question.difficulty}</Badge> : null}
       </div>
       <div id={promptId} className="space-y-3 text-base font-semibold leading-snug text-foreground">
@@ -71,7 +71,7 @@ function Question({
                 aria-pressed={chosen === index}
                 disabled={answered || busy}
                 onClick={() => onChoose(index)}
-                className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left text-sm leading-relaxed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border disabled:cursor-default ${optionClass(state)}`}
+                className={`flex w-full items-center gap-3 rounded-md border p-3.5 text-left text-sm leading-relaxed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border disabled:cursor-default ${optionClass(state)}`}
               >
                 <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border bg-card font-mono text-xs text-muted-foreground">
                   {LETTERS[index] ?? index + 1}
@@ -87,7 +87,7 @@ function Question({
       <RevealNotice message={secrets.noticeFor(entryOf(question.answerPath))} />
       <div role="status" aria-live="polite">
         {answered ? (
-          <div className={`space-y-1.5 rounded-xl border p-4 ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}>
+          <div className={`space-y-1.5 rounded-md border p-4 ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}>
             <p className={`text-sm font-bold ${correct ? "text-success-text" : "text-danger-text"}`}>
               {correct ? "Correct." : `Not quite. The answer is ${LETTERS[answer ?? -1] ?? "marked above"}.`}
             </p>

@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Code2, FlaskConical } from "lucide-react";
+import { Code2, FlaskConical } from "lucide-react";
 import { submitExercise } from "@/app/actions/learn";
 import { ExerciseCard } from "@/components/code";
 import { ButtonLink } from "@/components/ui";
@@ -69,7 +69,7 @@ export function ExerciseCollection({
   if (!items.length) {
     return (
       <section
-        className="rounded-xl border border-dashed border-border p-5 text-sm text-muted-foreground"
+        className="scope py-3 text-base text-muted-foreground"
         id={sectionId}
       >
         No coding exercises are available in this section yet.
@@ -83,13 +83,10 @@ export function ExerciseCollection({
       id={sectionId}
       data-testid="exercise-collection"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <Icon size={18} className="text-primary-text" />
-            {title}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h2 className="text-title">{title}</h2>
+          <p className="mt-1 max-w-2xl text-base text-muted-foreground">
             {description}{" "}
             <span className="tabular-nums">
               ({signedIn ? `${passedCount}/${items.length} passed` : `${items.length} exercises`})
@@ -98,13 +95,13 @@ export function ExerciseCollection({
         </div>
         {allHref ? (
           <ButtonLink href={allHref} variant="outline" size="sm">
-            {allLabel} <ArrowRight size={15} />
+            <Icon aria-hidden="true" /> {allLabel}
           </ButtonLink>
         ) : null}
       </div>
 
       {!signedIn ? (
-        <p className="rounded-lg border border-primary-border bg-primary-subtle px-3 py-2 text-sm text-muted-foreground">
+        <p className="scope py-1 text-base text-muted-foreground">
           The Lab needs an account.{" "}
           <Link href="/signin" className="font-medium text-primary-text underline">
             Sign in
@@ -116,7 +113,7 @@ export function ExerciseCollection({
           to run these exercises.
         </p>
       ) : note ? (
-        <p className="rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-sm">
+        <p className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm">
           {note}
         </p>
       ) : null}

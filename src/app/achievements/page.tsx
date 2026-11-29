@@ -127,7 +127,7 @@ function AchievementCard({
     <article
       className={cn(
         "flex h-full min-w-0 flex-col rounded-xl border bg-card p-4",
-        earned ? "earned-badge-glow border-primary-border" : "border-border",
+        earned ? " border-primary-border" : "border-border",
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -228,7 +228,7 @@ function AchievementTier({
       <SectionHead id={id} eyebrow={`${eyebrow} · ${achievements.length}`} title={title} lede={lede} />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {achievements.map((achievement, i) => (
-          <li key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
+          <li key={achievement.code} className={`-${(i % 9) + 1}`}>
             {render(achievement)}
           </li>
         ))}
@@ -253,10 +253,10 @@ export default async function AchievementsPage() {
           lede={`Browse every course badge, then sign in to track your own progress. ${NO_XP_NOTE}`}
           actions={
             <>
-              <ButtonLink href="/signin?next=/achievements" className="press rounded-full">
+              <ButtonLink href="/signin?next=/achievements">
                 Sign in to track progress <ArrowRight size={16} aria-hidden="true" />
               </ButtonLink>
-              <ButtonLink href="/certificate" variant="outline" className="press rounded-full">
+              <ButtonLink href="/certificate" variant="outline">
                 <Award size={15} aria-hidden="true" /> Certificate
               </ButtonLink>
             </>
@@ -277,7 +277,7 @@ export default async function AchievementsPage() {
           <SectionHead id="achievements-catalogue" eyebrow={`Every badge · ${all.length}`} title="The catalogue" />
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {all.map((achievement, i) => (
-              <li key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
+              <li key={achievement.code} className={`-${(i % 9) + 1}`}>
                 <AchievementCard achievement={achievement} />
               </li>
             ))}
@@ -335,7 +335,7 @@ export default async function AchievementsPage() {
         title="Achievements"
         lede={`Each badge reflects a piece of the learning work you have put in. ${NO_XP_NOTE}`}
         actions={
-          <ButtonLink href="/certificate" variant="outline" className="press rounded-full">
+          <ButtonLink href="/certificate" variant="outline">
             <Award size={15} aria-hidden="true" /> Course Certificate
           </ButtonLink>
         }

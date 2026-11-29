@@ -1,6 +1,6 @@
 /**
  * R6 docs page (Run it): `DocsClient` rendered to static markup. Proves the
- * hero, the labelled search, the numbered sections and the contents links,
+ * head, the labelled search, the sections and the contents links,
  * not browser behaviour (filtering and the FAQ toggles need a browser).
  */
 import { renderToStaticMarkup } from "react-dom/server";
@@ -23,19 +23,17 @@ describe("/docs (R6)", () => {
     expect(html).not.toContain("53 Coding Challenges");
   });
 
-  it("leads with one h1 in the Run it hero and a labelled search field", () => {
+  it("leads with one h1 and a labelled search field", () => {
     expect(html.match(/<h1\b/g)).toHaveLength(1);
     expect(html).toContain('aria-labelledby="docs-title"');
-    expect(html).toContain("Learn Everything You Can Do on");
-    expect(html).toContain("search the guide");
+    expect(html).toContain("How PyLabs works");
+    expect(html).toContain("Search the guide");
     expect(html).toContain('for="docs-search"');
     expect(html).toContain('id="docs-search"');
   });
 
-  it("numbers every section once and links each from the contents", () => {
+  it("names every section once and links each from the contents", () => {
     expect(html).toContain('aria-label="Documentation sections"');
-    expect(html).toContain("Section 01");
-    expect(html).toContain("Section 12");
     expect(html).not.toMatch(/>\d+\. [A-Z]/);
     const ids = [
       "getting-started",

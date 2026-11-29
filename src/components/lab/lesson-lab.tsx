@@ -184,7 +184,7 @@ function TaskRail({
 
   return (
     <nav aria-label="Lab tasks" className="lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:self-start" data-testid="lab-task-rail">
-      <div className="overflow-hidden rounded-xl border border-border bg-popover shadow-card">
+      <div className="overflow-hidden rounded-xl border border-border bg-popover">
         <p className="border-b border-border-subtle px-4 py-2.5 font-mono text-xs text-muted-foreground">tasks</p>
         <ol className="divide-y divide-border-subtle">
           {tasks.map((task, index) => {

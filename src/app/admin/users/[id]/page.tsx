@@ -151,7 +151,7 @@ export default async function AdminLearnerPage({
         }
         actions={
           <>
-            <ButtonLink href="/admin" variant="outline" className="press rounded-full" data-testid="link-admin">
+            <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
               <ArrowLeft size={16} />
               Admin console
             </ButtonLink>
@@ -191,7 +191,7 @@ export default async function AdminLearnerPage({
 
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="rounded-xl border border-border bg-muted p-3.5">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="text-sm font-semibold text-muted-foreground">
               Sign-in methods
             </p>
             <p className="mt-1 font-semibold text-foreground">
@@ -199,7 +199,7 @@ export default async function AdminLearnerPage({
             </p>
           </div>
           <div className="rounded-xl border border-border bg-muted p-3.5">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="text-sm font-semibold text-muted-foreground">
               Notes written
             </p>
             <p className="mt-1 font-semibold tabular-nums text-foreground">
@@ -692,7 +692,7 @@ export default async function AdminLearnerPage({
         {/* 1. All sessions in two columns */}
         <div className="mt-6 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-sm font-semibold text-muted-foreground">
               Active Device Sessions
             </span>
             <span className="text-xs text-muted-foreground tabular-nums">
@@ -741,7 +741,7 @@ export default async function AdminLearnerPage({
         {/* 2. Moderation actions at the bottom in one column with relevant information */}
         <div className="mt-6 rounded-xl border border-border bg-muted p-5 space-y-4">
           <div className="space-y-1 border-b border-border-subtle pb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-sm font-semibold text-muted-foreground">
               Account Moderation &amp; Controls
             </span>
             <p className="text-xs text-muted-foreground leading-relaxed">

@@ -20,7 +20,7 @@ export function ForceNameChangeBanner({
   return (
     <div
       role="alert"
-      className="fixed bottom-16 right-4 sm:right-6 z-40 max-w-sm rounded-2xl border border-warning-border bg-card p-3 text-xs text-foreground shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-4 transition-all"
+      className="fixed bottom-16 right-4 sm:right-6 z-40 max-w-sm rounded-lg border border-warning-border bg-card p-3 text-xs text-foreground shadow-2xl animate-in slide-in-from-bottom-4 transition-all"
       data-testid="force-name-change-banner"
     >
       <div className="flex items-start gap-2.5">
@@ -33,7 +33,7 @@ export function ForceNameChangeBanner({
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-warning-text uppercase tracking-wider text-3xs">
+            <span className="font-semibold text-warning-text  text-3xs">
               Action Required
             </span>
             <button

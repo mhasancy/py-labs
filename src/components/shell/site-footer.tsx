@@ -1,56 +1,82 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { DISPLAY_VERSION } from "@/lib/version";
-import { DOCS_NAV, PRIMARY_NAV } from "./nav-items";
+import { DOCS_NAV, MORE_NAV, PRIMARY_NAV, type NavItem } from "./nav-items";
 import { PauseMotionButton } from "./pause-motion";
 import { WhatsAppMark } from "./whatsapp-mark";
 
 const FOOT_LINK =
-  "inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:text-foreground";
+  "inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:text-foreground sm:min-h-9";
+
+function Column({ title, items, children }: { title: string; items: readonly NavItem[]; children?: React.ReactNode }) {
+  return (
+    <div>
+      <p className="pb-1 text-sm font-semibold text-foreground">{title}</p>
+      <ul>
+        {items.map((item) => (
+          <li key={item.href}>
+            <Link href={item.href} className={FOOT_LINK} data-testid={item.href === "/docs" ? "link-footer-docs" : undefined}>
+              {item.label}
+            </Link>
+          </li>
+        ))}
+        {children}
+      </ul>
+    </div>
+  );
+}
 
 /**
- * Site footer, Run it "footer-dark": the wordmark and one line on the left,
- * the sections on the right, and a legal row with the version and the
- * "Pause motion" control. Server component; only the control is a client island.
+ * Site footer: the mark and one line on the left, three short columns of
+ * places on the right, and a row with the version, the "Pause motion" control
+ * and the maker link. Server component; only the control is a client island.
  */
 export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
   return (
-    <footer className="relative z-10 border-t border-border bg-background" data-testid="site-footer">
-      <div className="shell-container grid gap-x-12 gap-y-6 py-10 md:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="space-y-2">
-          <Link href="/" className="inline-flex items-center gap-2 font-semibold text-foreground">
-            <Logo size={20} className="text-primary-text" />
+    <footer className="relative border-t border-border bg-background" data-testid="site-footer">
+      <div className="shell-container grid gap-x-12 gap-y-10 pt-10 pb-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="space-y-3">
+          <Link href="/" className="inline-flex min-h-11 items-center gap-3 text-xl font-bold tracking-tight text-foreground">
+            <Logo size={28} className="text-primary" />
             PyLabs
           </Link>
-          <p className="max-w-sm text-sm text-muted-foreground">Python courses with Labs and quizzes that run in your browser.</p>
+          <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+            Python courses you learn by writing the code, running it, and fixing what breaks. It all happens in your browser.
+          </p>
         </div>
 
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1 md:justify-end">
-          {[...PRIMARY_NAV, DOCS_NAV].map((item) => (
-            <Link key={item.href} href={item.href} className={FOOT_LINK} data-testid={item.href === "/docs" ? "link-footer-docs" : undefined}>
-              {item.label}
-            </Link>
-          ))}
-          <Link href="/certificate/verify" className={FOOT_LINK} data-testid="link-footer-verify">
-            Verify a certificate
-          </Link>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+          <Column title="Learn" items={PRIMARY_NAV} />
+          <Column title="Look up" items={MORE_NAV} />
+          <Column title="About" items={[DOCS_NAV]}>
+            <li>
+              <Link href="/certificate/verify" className={FOOT_LINK} data-testid="link-footer-verify">
+                Verify a certificate
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacy" className={FOOT_LINK} data-testid="link-footer-privacy">
+                Privacy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className={FOOT_LINK} data-testid="link-footer-terms">
+                Terms
+              </Link>
+            </li>
+          </Column>
         </nav>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border-subtle pt-4 text-sm text-muted-foreground md:col-span-2">
-          <span>&copy; {new Date().getFullYear()} PyLabs</span>
-          <Link href="/privacy" className={FOOT_LINK} data-testid="link-footer-privacy">
-            Privacy
-          </Link>
-          <Link href="/terms" className={FOOT_LINK} data-testid="link-footer-terms">
-            Terms
-          </Link>
-          <span className="font-mono text-xs text-foreground">{DISPLAY_VERSION}</span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border-subtle pt-3 text-sm text-muted-foreground lg:col-span-2">
+          <span>
+            &copy; {new Date().getFullYear()} PyLabs <span className="font-mono text-xs">{DISPLAY_VERSION}</span>
+          </span>
           <PauseMotionButton initialPaused={motionPaused} />
           <a
             href="https://wa.me/+8801621737078"
             target="_blank"
             rel="noopener noreferrer"
-            className="group ml-auto inline-flex min-h-11 items-center gap-1.5 text-sm"
+            className="group inline-flex min-h-11 items-center gap-1.5 text-sm sm:ml-auto"
           >
             Crafted with care by
             <WhatsAppMark className="shrink-0" />

@@ -21,7 +21,7 @@ import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/fon
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import { MotionProvider } from "@/components/motion/motion-provider";
-import { outfit, dmMono, firaCode } from "./fonts";
+import { recursiveSans, recursiveMono, recursiveCasual, firaCode } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
 import { STATS } from "@/content/stats";
 import "./globals.css";
@@ -155,7 +155,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${dmMono.variable} ${firaCode.variable}${theme === "dark" ? " dark" : ""}`}
+      className={`${recursiveSans.variable} ${recursiveMono.variable} ${recursiveCasual.variable} ${firaCode.variable}${theme === "dark" ? " dark" : ""}`}
       style={{
         "--font-scale": String(initialScale),
         fontSize: `${Math.round(initialScale * 100)}%`,
@@ -171,7 +171,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className="flex min-h-dvh flex-col antialiased dot-grid-bg"
+        className="flex min-h-dvh flex-col antialiased"
       >
         <Script
           id="pylabs-font-preferences"
@@ -199,13 +199,13 @@ export default async function RootLayout({
         >
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-3 focus:font-semibold focus:text-background"
           >
             Skip to content
           </a>
           <a
             href="#navigation"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-3 focus:font-semibold focus:text-background"
           >
             Skip to navigation
           </a>
@@ -216,14 +216,17 @@ export default async function RootLayout({
           <main
             id="main"
             tabIndex={-1}
-            className="shell-container flex-1 py-8 sm:py-10"
+            className="flex-1"
           >
             {children}
           </main>
           <SiteFooter motionPaused={motionPaused} />
-          <FeedbackButton />
-          <BackToTop />
-          <FontSizeControl variant="floating" />
+          {/* In the footer's flow on small screens, in the right margin from desktop width. */}
+          <div className="tool-dock">
+            <FontSizeControl variant="floating" />
+            <FeedbackButton />
+            <BackToTop />
+          </div>
           <XpToastContainer />
           <Toaster />
           <ForcePasswordChangeModal />

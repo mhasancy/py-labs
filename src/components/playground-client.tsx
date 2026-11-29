@@ -1289,7 +1289,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         open={duplicateModalOpen}
         onOpenChange={setDuplicateModalOpen}
       >
-        <DialogContent className="sm:max-w-md bg-card text-card-foreground border border-border shadow-2xl">
+        <DialogContent className="sm:max-w-md bg-card text-card-foreground border border-border">
           <DialogHeader>
             <div className="flex items-center gap-2 text-warning-text">
               <AlertTriangle size={20} className="shrink-0" />
@@ -1393,7 +1393,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
 
       {/* ---------------------------------------- Open from Drive Modal */}
       <Dialog open={driveModalOpen} onOpenChange={setDriveModalOpen}>
-        <DialogContent className="sm:max-w-lg max-h-[85vh] flex flex-col bg-card text-card-foreground border border-border shadow-2xl">
+        <DialogContent className="sm:max-w-lg max-h-[85vh] flex flex-col bg-card text-card-foreground border border-border">
           <DialogHeader>
             <div className="flex items-center gap-2 text-primary-text font-semibold">
               <HardDrive size={18} />

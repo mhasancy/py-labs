@@ -16,19 +16,19 @@ export function LessonSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 space-y-5">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 space-y-5 xl:scroll-mt-20">
       <div className="space-y-2">
-        <h2 id={`${id}-title`} className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        <h2 id={`${id}-title`} className="text-title">
           {title}
         </h2>
-        {intro ? <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{intro}</p> : null}
+        {intro ? <p className="measure text-base leading-relaxed text-muted-foreground">{intro}</p> : null}
       </div>
       {children}
     </section>
   );
 }
 
-/** Small uppercase label above a block inside a card. */
+/** A short label above a block inside an activity. */
 export function BlockLabel({
   children,
   tone = "muted",
@@ -44,5 +44,5 @@ export function BlockLabel({
     highlight: "text-highlight-text",
     warning: "text-warning-text",
   }[tone];
-  return <p className={`text-xs font-bold uppercase tracking-wider ${colour}`}>{children}</p>;
+  return <p className={`text-sm font-semibold ${colour}`}>{children}</p>;
 }

@@ -110,10 +110,10 @@ export function FileList({ files, emptyBody }: FileListProps) {
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-[var(--shadow-card)]">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
         <table className="w-full text-left border-collapse text-sm">
           <thead>
-            <tr className="border-b border-border bg-muted text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <tr className="border-b border-border bg-muted text-xs font-semibold text-muted-foreground ">
               <th scope="col" className="py-3.5 px-4 w-12 text-center">SL</th>
               <th scope="col" className="py-3.5 px-4">Filename</th>
               <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Size</th>

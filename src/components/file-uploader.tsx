@@ -127,7 +127,7 @@ export function FileUploader({
   ) : null;
 
   return (
-    <Card className="space-y-4 hover-lift p-6 border-border h-full flex flex-col justify-between">
+    <Card className="space-y-4 p-6 border-border h-full flex flex-col justify-between">
       <div className="flex items-start gap-3">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-subtle text-primary-text shrink-0 mt-0.5">
           <UploadCloud size={18} />
@@ -243,7 +243,7 @@ export function FileUploader({
             <Button
               type="submit"
               size="md"
-              className="h-10 px-6 text-sm font-semibold shadow-sm w-full flex-1"
+              className="h-10 px-6 text-sm font-semibold w-full flex-1"
               disabled={isPending || Boolean(localError) || isGlobalLimitReached}
               data-testid="button-upload"
             >

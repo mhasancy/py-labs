@@ -4,7 +4,6 @@
 import { useActionState, useEffect, useState } from "react";
 import {
   AlertTriangle,
-  HelpCircle,
   Info,
   KeyRound,
   Loader2,
@@ -22,7 +21,7 @@ import {
   type RecoveryCodeStart,
   type RecoveryStart,
 } from "@/app/actions/auth";
-import { Button, ButtonLink, Card, Field, Input } from "@/components/ui";
+import { Button, ButtonLink, Field, Input } from "@/components/ui";
 import { UserHandle } from "@/components/user-handle";
 import { PasswordInput } from "@/components/password-input";
 import { PASSWORD_HINT } from "@/components/password-rules";
@@ -67,12 +66,11 @@ export function ForgotForm() {
 
   if (!start) {
     return (
-      <Card className="mx-auto w-full max-w-md space-y-5 rounded-2xl border-border bg-card p-6 shadow-card sm:p-8">
+      <div className="space-y-5">
         <header className="space-y-1.5">
-          <h1 className="text-3xl font-bold leading-snug tracking-tight">Recover your ID</h1>
-          <p className="text-sm text-muted-foreground">
-            Enter your username first. You will choose from the recovery methods
-            that are ready on that ID.
+          <h1 className="text-title">Recover your ID</h1>
+          <p className="text-base text-muted-foreground">
+            Enter your username first. Then pick one of the recovery methods that are ready on that ID.
           </p>
         </header>
         <form action={startSubmit} className="space-y-4">
@@ -101,13 +99,13 @@ export function ForgotForm() {
             Find recovery methods
           </Button>
         </form>
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="border-t border-border-subtle pt-4 text-sm text-muted-foreground">
           Remembered it?{" "}
-          <Link href="/signin" className="font-medium text-primary-text hover:underline">
+          <Link href="/signin" className="inline-flex min-h-8 items-center font-semibold text-foreground underline underline-offset-4">
             Sign in
           </Link>
         </p>
-      </Card>
+      </div>
     );
   }
 
@@ -119,7 +117,7 @@ export function ForgotForm() {
         </Notice>
         <a
           href="/forgot"
-          className="block text-center text-sm font-medium text-primary-text hover:underline"
+          className="inline-flex min-h-8 items-center text-sm font-semibold underline underline-offset-4"
         >
           Try another ID
         </a>
@@ -142,14 +140,14 @@ export function ForgotForm() {
         }
       >
         <div
-          className="rounded-lg border border-border bg-muted p-3 text-sm"
+          className="rounded-md bg-muted p-4 text-sm"
           data-testid="sample-sms"
         >
           <p className="flex items-center gap-1.5 font-medium">
             <MessageSquareText size={14} className="text-primary-text" /> The message
             looks like:
           </p>
-          <p className="mt-1 rounded bg-card px-2.5 py-1.5 font-mono text-xs">
+          <p className="mt-2 font-mono text-xs">
             PyLabs code: 123456. It expires in 10 minutes.
           </p>
           <p className="mt-1.5 flex items-center gap-1 text-xs text-warning-text">
@@ -275,7 +273,7 @@ export function ForgotForm() {
   return (
     <Shell>
       <header className="space-y-1.5">
-        <h1 className="text-3xl font-bold leading-snug tracking-tight">Choose how to recover</h1>
+        <h1 className="text-title">Choose how to recover</h1>
         <p className="text-sm text-muted-foreground inline-flex items-center gap-1.5">
           <span>Recovery methods ready for</span>
           <UserHandle username={start.username} size="sm" />
@@ -289,7 +287,7 @@ export function ForgotForm() {
         </Notice>
       ) : null}
 
-      <div className="space-y-3" role="list" aria-label="Recovery methods">
+      <div className="border-b border-border" role="list" aria-label="Recovery methods">
         {start.google ? (
           <MethodCard
             title="Continue with linked Google"
@@ -368,9 +366,8 @@ export function ForgotForm() {
         ) : null}
       </div>
 
-      <div className="border-t border-border pt-5">
-        <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <HelpCircle size={16} className="text-primary-text" />
+      <div className="pt-1">
+        <h2 className="text-base font-bold">
           Don’t remember or cannot use these methods?
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -463,7 +460,7 @@ export function ForgotForm() {
 
       <a
         href="/forgot"
-        className="block text-center text-sm font-medium text-primary-text hover:underline"
+        className="inline-flex min-h-8 items-center text-sm font-semibold underline underline-offset-4"
       >
         Start over with another ID
       </a>
@@ -582,7 +579,7 @@ function ActionError({ state }: { state: ActionResult | null }) {
   return state && !state.ok ? (
     <p
       role="alert"
-      className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
+      className="rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
       data-testid="text-recovery-error"
     >
       {state.message}
@@ -616,7 +613,7 @@ function MethodCard({
 }) {
   return (
     <div
-      className="rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary-border hover:bg-primary-subtle"
+      className="border-t border-border py-4"
       role="listitem"
     >
       <h2 className="font-semibold">{title}</h2>
@@ -636,21 +633,21 @@ function ResetShell({
   children: React.ReactNode;
 }) {
   return (
-    <Card className="mx-auto w-full max-w-md space-y-5 rounded-2xl border-border bg-card p-6 shadow-card sm:p-8">
+    <div className="space-y-5">
       <header className="space-y-1.5">
-        <h1 className="text-3xl font-bold leading-snug tracking-tight">{title}</h1>
+        <h1 className="text-title">{title}</h1>
         <p className="text-sm text-muted-foreground">{lead}</p>
       </header>
       {children}
-    </Card>
+    </div>
   );
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <Card className="mx-auto w-full max-w-lg space-y-5 rounded-2xl border-border bg-card p-6 shadow-card sm:p-8">
+    <div className="space-y-5">
       {children}
-    </Card>
+    </div>
   );
 }
 
@@ -673,7 +670,7 @@ function Notice({
   const Icon = icon === "warn" ? AlertTriangle : Info;
   return (
     <div
-      className={`flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm ${styles}`}
+      className={`flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-sm ${styles}`}
       data-testid={testid}
     >
       <Icon size={16} className="mt-0.5 shrink-0" />

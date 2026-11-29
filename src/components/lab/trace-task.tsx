@@ -209,7 +209,7 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
       {answer ? (
         <div className="mt-4 overflow-x-auto rounded-md border border-border">
           <table className="w-full border-collapse text-sm">
-            <caption className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">The answer</caption>
+            <caption className="px-3 py-2 text-left text-sm font-semibold text-muted-foreground">The answer</caption>
             <thead className="bg-muted">
               <tr>
                 <th scope="col" className="px-3 py-2 text-left font-medium text-muted-foreground">Step</th>

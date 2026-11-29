@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Lightbulb } from "lucide-react";
-import { ButtonLink } from "@/components/ui";
 import { CodeCard } from "@/components/code";
-import { CodeWindow, PageHero, SectionHead } from "@/components/run-it";
+import { CodeWindow, SectionHead } from "@/components/run-it";
 import { getReferenceEntry, REFERENCE } from "@/content";
 import { Crumbs } from "@/components/crumbs";
 
@@ -45,101 +43,96 @@ export default async function ReferenceEntryPage({
   const next = group.entries[position + 1];
 
   return (
-    <article className="mx-auto max-w-5xl space-y-10">
-      <Crumbs
-        items={[
-          { label: "Reference", href: "/reference" },
-          { label: group.label, href: `/reference/${group.category}` },
-          { label: entry.name },
-        ]}
-      />
-      <PageHero
-        id="reference-entry-title"
-        eyebrow={group.label}
-        title={<span className="font-mono">{entry.name}</span>}
-        lede={entry.summary}
-        panel={<CodeWindow file="signature" lines={[entry.signature]} label={`${entry.name} signature`} />}
-      />
-
-      <div className="mx-auto max-w-3xl space-y-10">
-        <div
-          className="prose-lesson"
-          dangerouslySetInnerHTML={{ __html: entry.description }}
+    <article className="grid gap-x-16 xl:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="xl:col-span-2">
+        <Crumbs
+          items={[
+            { label: "Reference", href: "/reference" },
+            { label: group.label, href: `/reference/${group.category}` },
+            { label: entry.name },
+          ]}
         />
+      </div>
+
+      {/* Every entry of the group, so looking up the next method is one press. */}
+      <nav aria-label={`${group.label} entries`} className="max-xl:hidden">
+        <ul className="reader-rail">
+          {group.entries.map((item) => (
+            <li key={item.id}>
+              <Link
+                href={`/reference/${group.category}/${item.id}`}
+                aria-current={item.id === entry.id ? "page" : undefined}
+                className="rail-link font-mono"
+              >
+                {item.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="min-w-0 space-y-12">
+        <header className="space-y-5 border-b border-border pb-8">
+          <h1 id="reference-entry-title" className="font-mono text-headline">
+            {entry.name}
+          </h1>
+          <p className="max-w-2xl text-lede text-muted-foreground">{entry.summary}</p>
+          <CodeWindow file="signature" lines={[entry.signature]} label={`${entry.name} signature`} />
+        </header>
+
+        <div className="prose-lesson text-base" dangerouslySetInnerHTML={{ __html: entry.description }} />
 
         {entry.params?.length ? (
-          <section aria-labelledby="reference-params" className="space-y-4">
-            <SectionHead id="reference-params" eyebrow="Arguments" title="Parameters" size="md" />
-            <div className="overflow-x-auto rounded-xl border border-border bg-card">
-              <table className="min-w-full text-sm">
-                <thead className="bg-muted text-left text-xs text-muted-foreground">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 font-semibold">Name</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Description</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {entry.params.map((param) => (
-                    <tr key={param.name} className="border-t border-border-subtle">
-                      <td className="whitespace-nowrap px-4 py-3 align-top font-mono text-syn-def">
-                        {param.name}
-                      </td>
-                      <td
-                        className="px-4 py-3 align-top leading-relaxed"
-                        dangerouslySetInnerHTML={{ __html: param.desc }}
-                      />
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <section aria-labelledby="reference-params" className="space-y-3">
+            <SectionHead id="reference-params" title="Parameters" />
+            <dl className="border-b border-border-subtle">
+              {entry.params.map((param) => (
+                <div key={param.name} className="grid gap-x-8 gap-y-1 border-t border-border-subtle py-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                  <dt className="font-mono text-base font-semibold text-syn-def">{param.name}</dt>
+                  <dd className="prose-lesson text-base leading-relaxed" dangerouslySetInnerHTML={{ __html: param.desc }} />
+                </div>
+              ))}
+            </dl>
           </section>
         ) : null}
 
         <section aria-labelledby="reference-returns" className="space-y-3">
-          <SectionHead id="reference-returns" eyebrow="Result" title="Returns" size="md" />
-          <p
-            className="prose-lesson leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: entry.returns }}
-          />
+          <SectionHead id="reference-returns" title="Returns" />
+          <div className="prose-lesson text-base leading-relaxed" dangerouslySetInnerHTML={{ __html: entry.returns }} />
         </section>
 
         <section aria-labelledby="reference-try" className="space-y-4">
-          <SectionHead id="reference-try" eyebrow="Run it" title="Try it" size="md" />
-          <CodeCard
-            code={entry.example}
-            caption="Run it and change it"
-            runnable
-          />
-          {entry.example2 ? (
-            <CodeCard code={entry.example2} caption="Another example" runnable />
-          ) : null}
+          <SectionHead id="reference-try" title="Try it" />
+          <CodeCard code={entry.example} caption="Run it and change it" runnable flush />
+          {entry.example2 ? <CodeCard code={entry.example2} caption="Another example" runnable flush /> : null}
         </section>
 
         {entry.notes?.length ? (
-          <section aria-labelledby="reference-notes" className="rounded-xl border border-warning-border bg-warning-subtle p-5">
-            <h2 id="reference-notes" className="flex items-center gap-2 text-lg font-semibold">
-              <Lightbulb size={17} className="text-warning-text" aria-hidden="true" /> Worth knowing
+          <section aria-labelledby="reference-notes" className="scope space-y-2">
+            <h2 id="reference-notes" className="text-xl font-bold tracking-tight">
+              Worth knowing
             </h2>
-            <ul className="mt-3 space-y-2 text-sm leading-relaxed">
+            <ul className="prose-lesson space-y-2 text-base leading-relaxed">
               {entry.notes.map((note) => (
-                <li key={note} dangerouslySetInnerHTML={{ __html: note }} />
+                <li key={note} className="list-none" dangerouslySetInnerHTML={{ __html: note }} />
               ))}
             </ul>
           </section>
         ) : null}
 
         {entry.related?.length ? (
-          <section aria-labelledby="reference-related" className="space-y-3">
-            <h2 id="reference-related" className="text-lg font-semibold">Related entries</h2>
-            <ul className="flex flex-wrap gap-2">
+          <section aria-labelledby="reference-related" className="space-y-2">
+            <h2 id="reference-related" className="text-xl font-bold tracking-tight">
+              Related entries
+            </h2>
+            <ul className="flex flex-wrap gap-x-6">
               {entry.related.map((relatedId) => {
                 const target = getReferenceEntry(relatedId);
                 return target ? (
                   <li key={relatedId}>
                     <Link
                       href={`/reference/${target.group.category}/${relatedId}`}
-                      className="press inline-flex rounded-full border border-primary-border bg-primary-subtle px-3 py-1 font-mono text-xs font-medium text-primary-text hover:border-primary"
+                      className="inline-flex min-h-10 items-center font-mono text-base font-semibold underline decoration-border underline-offset-4 hover:decoration-current"
                     >
                       {target.entry.name}
                     </Link>
@@ -150,29 +143,23 @@ export default async function ReferenceEntryPage({
           </section>
         ) : null}
 
-        <nav
-          className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2"
-          aria-label="Reference entry navigation"
-        >
+        <nav className="grid border-y border-border sm:grid-cols-2" aria-label="Reference entry navigation">
           {prev ? (
-            <ButtonLink
-              href={`/reference/${group.category}/${prev.id}`}
-              variant="outline"
-              className="press justify-start rounded-full"
-            >
-              <ArrowLeft size={16} aria-hidden="true" /> <code>{prev.name}</code>
-            </ButtonLink>
+            <Link href={`/reference/${group.category}/${prev.id}`} className="flex min-h-16 flex-col justify-center py-3 hover:bg-muted sm:pl-3">
+              <span className="text-sm text-muted-foreground">Previous</span>
+              <code className="text-base font-semibold">{prev.name}</code>
+            </Link>
           ) : (
-            <span />
+            <span className="max-sm:hidden" />
           )}
           {next ? (
-            <ButtonLink
+            <Link
               href={`/reference/${group.category}/${next.id}`}
-              variant="outline"
-              className="press justify-end rounded-full sm:col-start-2"
+              className="flex min-h-16 flex-col justify-center border-border py-3 hover:bg-muted max-sm:border-t sm:border-l sm:pr-3 sm:text-right"
             >
-              <code>{next.name}</code> <ArrowRight size={16} aria-hidden="true" />
-            </ButtonLink>
+              <span className="text-sm text-muted-foreground">Next</span>
+              <code className="text-base font-semibold">{next.name}</code>
+            </Link>
           ) : null}
         </nav>
       </div>

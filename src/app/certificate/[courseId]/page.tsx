@@ -121,13 +121,13 @@ export default async function CertificatePage({ params }: Params) {
                 <ButtonLink
                   href={nextIncompleteLesson ? lessonHref(nextIncompleteLesson.id) : courseHref(course.id)}
                   size="sm"
-                  className="press rounded-full"
+                 
                   data-testid="button-resume-lesson"
                 >
                   {nextIncompleteLesson ? `Resume: ${nextIncompleteLesson.title}` : "Go to lessons"}
                   <ArrowRight size={14} aria-hidden="true" />
                 </ButtonLink>
-                <ButtonLink href={courseHref(course.id)} variant="outline" size="sm" className="press rounded-full">
+                <ButtonLink href={courseHref(course.id)} variant="outline" size="sm">
                   View the course
                 </ButtonLink>
               </div>
@@ -150,11 +150,11 @@ export default async function CertificatePage({ params }: Params) {
               </div>
               <Progress value={finalScore} label="Final exam score" className="mt-4" />
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-4">
-                <ButtonLink href={finalExamHref(course.id)} size="sm" className="press rounded-full" data-testid="button-take-final-exam">
+                <ButtonLink href={finalExamHref(course.id)} size="sm" data-testid="button-take-final-exam">
                   {finalExam ? "Retake final exam" : "Take final exam"}
                   <ArrowRight size={14} aria-hidden="true" />
                 </ButtonLink>
-                <ButtonLink href="/quizzes" variant="outline" size="sm" className="press rounded-full">
+                <ButtonLink href="/quizzes" variant="outline" size="sm">
                   Practice quiz bank
                 </ButtonLink>
               </div>
@@ -178,14 +178,14 @@ export default async function CertificatePage({ params }: Params) {
         id="certificate"
         data-testid="certificate"
         aria-label="Certificate of completion"
-        className="certificate rounded-2xl border-2 border-highlight-border bg-card p-6 shadow-card sm:p-12"
+        className="certificate rounded-lg border-2 border-highlight-border bg-card p-6 sm:p-12"
       >
         <div className="flex items-start justify-between gap-5 text-primary-text">
           <Logo size={54} />
           <Award size={36} className="text-highlight-text" aria-hidden="true" />
         </div>
         <div className="mt-12 border-y border-border py-8 text-center sm:py-12">
-          <p className="font-mono text-xs font-medium uppercase tracking-wider text-highlight-text">
+          <p className="font-mono text-sm font-semibold text-highlight-text">
             Certificate of completion
           </p>
           <p className="mt-6 text-sm text-muted-foreground">This certifies that</p>
@@ -203,15 +203,15 @@ export default async function CertificatePage({ params }: Params) {
         </div>
         <dl className="mt-8 grid gap-5 text-sm sm:grid-cols-3">
           <div>
-            <dt className="font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground">Issue date</dt>
+            <dt className="font-mono text-sm font-semibold text-muted-foreground">Issue date</dt>
             <dd className="mt-1 font-medium">{formatDate(completionAt)}</dd>
           </div>
           <div>
-            <dt className="font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground">Assessment standard</dt>
+            <dt className="font-mono text-sm font-semibold text-muted-foreground">Assessment standard</dt>
             <dd className="mt-1 font-medium tabular-nums">80% final exam</dd>
           </div>
           <div>
-            <dt className="font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground">Verification ID</dt>
+            <dt className="font-mono text-sm font-semibold text-muted-foreground">Verification ID</dt>
             <dd className="mt-1 break-all font-mono text-xs font-medium">{verificationId}</dd>
           </div>
         </dl>

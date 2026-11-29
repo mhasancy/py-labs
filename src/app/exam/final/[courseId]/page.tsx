@@ -75,7 +75,7 @@ export default async function FinalExamPage({ params }: Params) {
         checks={checks}
         signedIn={Boolean(user)}
         action={
-          <ButtonLink href={certificateHref(course.id)} variant="outline" className="press rounded-full" data-testid="button-final-exam-certificate">
+          <ButtonLink href={certificateHref(course.id)} variant="outline" data-testid="button-final-exam-certificate">
             <Award size={15} className="text-highlight-text" aria-hidden="true" /> Certificate
           </ButtonLink>
         }

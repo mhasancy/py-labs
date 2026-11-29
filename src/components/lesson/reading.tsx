@@ -3,8 +3,8 @@
  * render on the server, so their text reaches the browser as HTML only and is
  * not repeated as client-component props in the RSC payload.
  */
-import { ChevronDown, ChevronRight } from "lucide-react";
-import { Badge, Card } from "@/components/ui";
+import { ChevronRight } from "lucide-react";
+import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
 import { PythonCode } from "@/components/python-code";
 import type {
@@ -24,7 +24,7 @@ import { Paragraphs, TitleWithTier, inlineCode, stripFences } from "./text";
 function AuthoredHtml({ html }: { html: string }) {
   return (
     <div
-      className="prose-lesson space-y-4 text-sm leading-relaxed text-foreground sm:text-base"
+      className="prose-lesson space-y-4 text-base leading-relaxed text-foreground"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -82,16 +82,14 @@ export function ConceptSection({ html, folded = false }: { html: string; folded?
   }
   return (
     <LessonSection id="foundations" title="Notes" intro="Everything above, in words. Open it when you want the full explanation.">
-      <details className="group rounded-2xl border border-border bg-card p-5 shadow-card" data-testid="concept-notes">
+      <details className="group border-y border-border py-4" data-testid="concept-notes">
         <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-base font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
           <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
           <span className="group-open:hidden">Read the notes</span>
           <span className="hidden group-open:inline">Notes</span>
-          {/* Says what a tap does, so the closed and open states are plain at a glance. */}
-          <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-primary-border bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
+          <span className="ml-auto text-sm font-semibold text-muted-foreground">
             <span className="group-open:hidden">Open</span>
             <span className="hidden group-open:inline">Close</span>
-            <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-180" />
           </span>
         </summary>
         <div className="slide-up pt-5">{body}</div>
@@ -103,9 +101,7 @@ export function ConceptSection({ html, folded = false }: { html: string; folded?
 export function SyntaxSection({ code }: { code: string }) {
   return (
     <LessonSection id="syntax-reference" title="Syntax" intro="The general shape of the statements in this lesson.">
-      <Card className="p-5 sm:p-6">
-        <CodeCard code={stripFences(code)} caption="syntax.py" />
-      </Card>
+      <CodeCard code={stripFences(code)} caption="syntax.py" />
     </LessonSection>
   );
 }
@@ -162,7 +158,7 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
             <div key={index} className="h-full space-y-4">
               <TitleWithTier title={pitfall.name} />
               {pitfall.buggy_code?.trim() ? (
-                <div className="space-y-2 rounded-xl border border-danger-border bg-danger-subtle p-4">
+                <div className="space-y-2 rounded-md border border-danger-border bg-danger-subtle p-4">
                   <BlockLabel tone="danger">Spot the bug</BlockLabel>
                   <p className="text-sm leading-relaxed text-foreground">
                     Can you see what is wrong? Run it to watch it go wrong, then open the fix.
@@ -171,7 +167,7 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
                 </div>
               ) : null}
               {pitfall.error_behavior || pitfall.how_to_fix?.trim() || pitfall.why_it_happens ? (
-                <details className="group rounded-xl border border-success-border bg-success-subtle p-4" data-testid="pitfall-reveal">
+                <details className="group rounded-md border border-success-border bg-success-subtle p-4" data-testid="pitfall-reveal">
                   <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-sm font-bold text-success-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
                     <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
                     <span className="group-open:hidden">Show what goes wrong and the fix</span>
@@ -209,11 +205,11 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
 export function RealWorldSection({ systems }: { systems: EnrichedRealWorld[] }) {
   return (
     <LessonSection id="real-world" title="In the real world" intro="Where this shows up in software people use every day.">
-      <ol className="space-y-6">
+      <ol className="space-y-12">
         {systems.map((system, index) => {
           return (
             <li key={index}>
-              <Card className="space-y-4 p-5 sm:p-6">
+              <div className="scope space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <TitleWithTier title={system.title} />
                   {system.industry ? <Badge tone="primary">{system.industry}</Badge> : null}
@@ -227,7 +223,7 @@ export function RealWorldSection({ systems }: { systems: EnrichedRealWorld[] }) 
                 ) : null}
                 {/* No caption: the card title above already names it. */}
                 {system.code ? <CodeCard code={system.code} expectedOutput={system.output} flush /> : null}
-              </Card>
+              </div>
             </li>
           );
         })}
@@ -240,7 +236,7 @@ export function CaseStudySection({ study }: { study: EnrichedCaseStudy }) {
   const story = study.how_they_use_it || study.architecture_overview;
   return (
     <LessonSection id="case-study" title={study.company ? `Case study: ${study.company}` : "Case study"}>
-      <Card className="space-y-4 p-5 sm:p-6">
+      <div className="scope space-y-4">
         {study.scale ? (
           <div className="space-y-1">
             <BlockLabel>Scale</BlockLabel>
@@ -259,7 +255,7 @@ export function CaseStudySection({ study }: { study: EnrichedCaseStudy }) {
             </ul>
           </div>
         ) : null}
-      </Card>
+      </div>
     </LessonSection>
   );
 }
@@ -267,9 +263,9 @@ export function CaseStudySection({ study }: { study: EnrichedCaseStudy }) {
 export function DeepDiveSection({ parts }: { parts: EnrichedDeepDive[] }) {
   return (
     <LessonSection id="deep-dive" title="Deep dive" intro="Optional detail for when the basics feel solid.">
-      <div className="space-y-4">
+      <div>
         {parts.map((part) => (
-          <details key={part.id} id={`deep-dive-${part.id}`} className="group rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <details key={part.id} id={`deep-dive-${part.id}`} className="group border-t border-border py-4 last:border-b">
             <summary className="cursor-pointer text-base font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border">
               {part.title}
             </summary>
@@ -294,16 +290,16 @@ export function TakeawaysSection({ lessonId, points }: { lessonId: string; point
 export function FaqSection({ items }: { items: EnrichedFaq[] }) {
   return (
     <LessonSection id="faq" title="Common questions" intro="Guess the answer first, then open it.">
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="measure">
         {items.map((item, index) => (
-          <details key={index} className="group rounded-2xl border border-border bg-card p-5 shadow-xs">
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-3 rounded-md text-sm font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
+          <details key={index} className="group border-t border-border py-4 last:border-b">
+            <summary className="flex cursor-pointer list-none items-start justify-between gap-3 rounded-md text-base font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
               <span>{item.question}</span>
               <span aria-hidden="true" className="shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-45">
                 +
               </span>
             </summary>
-            <p className="slide-up pt-3 text-sm leading-relaxed text-muted-foreground">{inlineCode(item.answer)}</p>
+            <p className="slide-up pt-3 text-base leading-relaxed text-muted-foreground">{inlineCode(item.answer)}</p>
           </details>
         ))}
       </div>
