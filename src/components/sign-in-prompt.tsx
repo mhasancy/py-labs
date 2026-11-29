@@ -24,7 +24,7 @@ export function SignInPrompt({
 }) {
   return (
     <section
-      className={cn("space-y-4 rounded-2xl border border-border bg-card p-6 text-center sm:p-10", className)}
+      className={cn("space-y-4 rounded-lg border border-border bg-card p-6 text-center sm:p-10", className)}
       data-testid={testId}
     >
       <div className="mx-auto max-w-lg space-y-1.5">
@@ -32,10 +32,10 @@ export function SignInPrompt({
         <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-        <ButtonLink href={`/signin?next=${encodeURIComponent(next)}`} variant="primary" className="press rounded-full">
+        <ButtonLink href={`/signin?next=${encodeURIComponent(next)}`} variant="primary">
           <LogIn size={15} aria-hidden="true" /> Sign in
         </ButtonLink>
-        <ButtonLink href={`/signup?next=${encodeURIComponent(next)}`} variant="outline" className="press rounded-full">
+        <ButtonLink href={`/signup?next=${encodeURIComponent(next)}`} variant="outline">
           Create a free account
         </ButtonLink>
       </div>

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { ChevronRight } from "lucide-react";
 import { canonicalUrl, serializeJsonLd } from "@/lib/seo";
 
 export async function Crumbs({
@@ -32,27 +31,25 @@ export async function Crumbs({
       nonce={nonce}
       dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
-    <nav
-      aria-label="Breadcrumb"
-      className="mb-5 flex flex-wrap items-center gap-1 text-sm"
-    >
+    <nav aria-label="Breadcrumb" className="crumbs mb-4 flex flex-wrap items-center gap-x-2 text-sm">
       {items.map((item, index) => (
-        <span
-          key={`${item.label}-${index}`}
-          className="flex items-center gap-1"
-        >
+        <span key={`${item.label}-${index}`} className="flex items-center gap-x-2">
           {index > 0 ? (
-            <ChevronRight size={14} className="text-muted-foreground" />
+            <span aria-hidden="true" className="text-muted-foreground">
+              /
+            </span>
           ) : null}
           {item.href ? (
             <Link
               href={item.href}
-              className="inline-flex min-h-6 items-center text-muted-foreground hover:text-foreground hover:underline"
+              className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground hover:underline hover:underline-offset-4"
             >
               {item.label}
             </Link>
           ) : (
-            <span className="font-medium">{item.label}</span>
+            <span aria-current="page" className="inline-flex min-h-8 items-center font-medium">
+              {item.label}
+            </span>
           )}
         </span>
       ))}

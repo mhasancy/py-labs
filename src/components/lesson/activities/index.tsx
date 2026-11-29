@@ -29,36 +29,28 @@ const TRACK: Record<LessonActivity["type"], "view" | "run" | "self"> = {
 function Cards({ activity }: { activity: CardsActivity }) {
   return (
     <div className="space-y-6">
-      <ul className={`grid gap-4 sm:grid-cols-2 ${activity.cards.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
+      <ul className={`grid gap-x-8 gap-y-6 sm:grid-cols-2 ${activity.cards.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
         {activity.cards.map((card) => (
-          <li key={card.title} className="hover-lift space-y-2 rounded-2xl border border-border bg-card p-5 shadow-card">
-            {card.icon ? (
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary-border bg-primary-subtle text-primary-text">
-                <ActivityIcon name={card.icon} className="h-4.5 w-4.5" />
-              </span>
-            ) : null}
-            {card.tag ? <p className="text-xs font-bold uppercase tracking-wider text-highlight-text">{card.tag}</p> : null}
-            <h3 className="text-base font-bold text-foreground">{card.title}</h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">{inlineCode(card.body)}</p>
+          <li key={card.title} className="space-y-1.5 border-t-2 border-primary pt-4">
+            {card.icon ? <ActivityIcon name={card.icon} className="size-5 text-primary-text" /> : null}
+            {card.tag ? <p className="text-sm font-semibold text-highlight-text">{card.tag}</p> : null}
+            <h3 className="text-lg font-bold tracking-tight text-foreground">{card.title}</h3>
+            <p className="text-base leading-relaxed text-muted-foreground">{inlineCode(card.body)}</p>
           </li>
         ))}
       </ul>
       {activity.more ? (
         <div className="space-y-4">
           <div className="space-y-1">
-            <h3 className="text-lg font-bold text-foreground">{activity.more.title}</h3>
-            {activity.more.intro ? <p className="text-sm leading-relaxed text-muted-foreground">{inlineCode(activity.more.intro)}</p> : null}
+            <h3 className="text-xl font-bold tracking-tight text-foreground">{activity.more.title}</h3>
+            {activity.more.intro ? <p className="measure text-base leading-relaxed text-muted-foreground">{inlineCode(activity.more.intro)}</p> : null}
           </div>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
             {activity.more.cards.map((card) => (
-              <li key={card.title} className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
-                {card.icon ? (
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary-border bg-primary-subtle text-primary-text">
-                    <ActivityIcon name={card.icon} className="h-4.5 w-4.5" />
-                  </span>
-                ) : null}
+              <li key={card.title} className="flex items-start gap-4 border-t border-border-subtle py-4">
+                {card.icon ? <ActivityIcon name={card.icon} className="mt-0.5 size-5 shrink-0 text-muted-foreground" /> : null}
                 <span className="min-w-0 space-y-1">
-                  <span className="block text-sm font-semibold text-foreground">{card.title}</span>
+                  <span className="block text-base font-bold text-foreground">{card.title}</span>
                   <span className="block text-sm leading-relaxed text-muted-foreground">{inlineCode(card.body)}</span>
                   {card.tag ? (
                     <span className="block pt-1 font-mono text-xs font-medium text-primary-text">{inlineCode(card.tag)}</span>

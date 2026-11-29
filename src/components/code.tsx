@@ -342,9 +342,9 @@ export function CodeCard({
   const parsedCaption = caption ? parseTierHeading(caption) : null;
 
   return (
-    <div data-python-editor className={`${flush ? "" : "my-6 "}overflow-hidden rounded-lg border border-border bg-card`}>
-      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted px-3 py-2">
-        <span className="min-w-0 flex-1 basis-full text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:basis-auto flex flex-wrap items-center gap-2">
+    <div data-python-editor className={`${flush ? "" : "my-6 "}overflow-hidden rounded-lg border border-border bg-popover`}>
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-2 py-2 sm:pl-4">
+        <span className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 px-1.5 text-sm font-semibold text-foreground sm:basis-auto sm:px-0">
           {parsedCaption?.tier ? (
             <span className={parsedCaption.tier.className}>
               {parsedCaption.tier.label}
@@ -366,7 +366,7 @@ export function CodeCard({
           ) : (
             <Copy className="h-3.5 w-3.5" />
           )}
-          {copied ? "Copied" : "Copy"}
+          <span className="max-sm:sr-only">{copied ? "Copied" : "Copy"}</span>
         </Button>
         {runnable && (
           <>
@@ -384,15 +384,15 @@ export function CodeCard({
               }}
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset
+              <span className="max-sm:sr-only">Reset</span>
             </Button>
-            <Button type="button" size="sm" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0 transition-colors hover:translate-y-0 active:scale-100" data-testid="button-stop"><Square className="h-3.5 w-3.5" /> Stop</Button>
+            <Button type="button" size="sm" variant="outline" onClick={stopRun} disabled={!busy} className="ml-auto w-20 shrink-0 sm:ml-0" data-testid="button-stop"><Square className="h-3.5 w-3.5" /> Stop</Button>
             <Button
               type="button"
               size="sm"
               onClick={run}
               disabled={busy}
-              className="w-24 shrink-0 transition-colors hover:translate-y-0 active:scale-100"
+              className="w-24 shrink-0"
               data-testid="button-run"
             >
               {busy ? (
@@ -430,7 +430,7 @@ export function CodeCard({
 
       {runnable && needsStdin && (
         <div className="border-t border-border px-3 py-2">
-          <label htmlFor={stdinId} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <label htmlFor={stdinId} className="text-sm font-semibold text-muted-foreground">
             Input for input() (one value per line)
           </label>
           <textarea
@@ -448,8 +448,8 @@ export function CodeCard({
       {/* Always shown for runnable code, so the card keeps its shape and the first Run does not push the page down. */}
       {(runnable || output !== null || busy) && (
         <div className="border-t border-border" role="region" aria-label="Python execution output">
-          <div className="flex items-center justify-between px-3 py-2">
-            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="flex items-center justify-between py-1 pr-2 pl-4">
+            <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
               <Terminal className="h-3.5 w-3.5" /> Output
             </span>
             <Button
@@ -797,7 +797,7 @@ export function ExerciseCard({
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <h2 className="m-0 text-xl font-semibold">{title}</h2>
+            <h2 className="m-0 text-xl font-bold tracking-tight">{title}</h2>
           </div>
           <span className="text-xs text-muted-foreground">Sign-in required</span>
         </div>
@@ -807,12 +807,12 @@ export function ExerciseCard({
           dangerouslySetInnerHTML={{ __html: exercise.prompt }}
         />
 
-        <div className="mt-5 rounded-xl border border-dashed border-border bg-muted p-6 text-center">
-          <h3 className="text-base font-semibold text-foreground">Sign in to practise</h3>
-          <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground leading-relaxed">
+        <div className="scope mt-5 py-1">
+          <h3 className="text-lg font-bold tracking-tight text-foreground">Sign in to practise</h3>
+          <p className="mt-1 max-w-xl text-base text-muted-foreground leading-relaxed">
             Sign in to access the interactive Python editor, write and run code checks against automated tests, use hints, and save your practice. Practice does not award XP.
           </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
             <ButtonLink href={`/signin?next=${nextUrl}`} variant="primary" size="sm">
               <LogIn size={14} aria-hidden="true" /> Sign in to practise
             </ButtonLink>
@@ -828,12 +828,12 @@ export function ExerciseCard({
   return (
     <section
       data-python-editor
-      className="my-8 rounded-lg border border-border bg-card p-4 sm:p-5"
+      className="my-8 rounded-lg border border-border p-4 sm:p-6"
       id={`exercise-${exerciseId.replace(/[^a-z0-9_-]/gi, "-")}`}
       data-exercise-id={exerciseId}
     >
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="m-0 text-xl font-semibold">{title}</h2>
+        <h2 className="m-0 text-xl font-bold tracking-tight">{title}</h2>
         {badge}
         {passed || (verdict?.ok && !solutionEverRevealed) ? (
           <Badge tone="good" className="gap-1">
@@ -847,7 +847,7 @@ export function ExerciseCard({
       </div>
 
       <div
-        className="prose-lesson text-md select-none"
+        className="prose-lesson text-base select-none"
         onCopy={(e) => e.preventDefault()}
         dangerouslySetInnerHTML={{ __html: exercise.prompt }}
       />
@@ -915,7 +915,7 @@ export function ExerciseCard({
           type="button"
           onClick={check}
           disabled={busy}
-          className={`${predict ? "w-44" : "w-36"} shrink-0 transition-colors hover:translate-y-0 active:scale-100`}
+          className={`${predict ? "w-44" : "w-36"} shrink-0`}
           data-testid="button-check"
         >
           {busy ? (
@@ -925,7 +925,7 @@ export function ExerciseCard({
           )}
           {busy ? "Checking" : predict ? "Run and compare" : "Run checks"}
         </Button>
-        <Button type="button" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0 transition-colors hover:translate-y-0 active:scale-100" data-testid="button-stop"><Square className="h-4 w-4" /> Stop</Button>
+        <Button type="button" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0" data-testid="button-stop"><Square className="h-4 w-4" /> Stop</Button>
         <Button
           type="button"
           variant="outline"
@@ -1025,7 +1025,7 @@ export function ExerciseCard({
 
       {(output !== null || busy) && (
         <div className="mt-3 overflow-hidden rounded-md border border-border bg-background" role="region" aria-label="Practice execution output">
-          <div className="flex h-9 items-center gap-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="flex h-9 items-center gap-1.5 px-3 text-sm font-semibold text-muted-foreground">
             <Terminal className="h-3.5 w-3.5" /> Output
           </div>
           {previousOutput && output ? (
@@ -1078,7 +1078,7 @@ export function ExerciseCard({
       {showSolution && signedIn && solution !== null && (
         <div className="mt-4">
           <div className="mb-2 flex items-center justify-between">
-            <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="m-0 text-sm font-semibold text-muted-foreground">
               {predict ? "What the program prints" : "One possible solution"}
             </p>
           </div>
@@ -1189,12 +1189,12 @@ export function RuntimeChip({ compact = false, stableWidth = false }: { compact?
       : state === "error"
         ? "bg-danger"
         : state === "idle" || state === "stopped"
-          ? "bg-bg-subtle-foreground"
+          ? "bg-border"
           : "bg-warning animate-pulse";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground${stableWidth ? " w-40 shrink-0" : ""}`}
+      className={`inline-flex h-8 items-center gap-2 text-xs text-muted-foreground${stableWidth ? " w-40 shrink-0" : ""}`}
       title={LABELS[state]}
       data-testid="chip-runtime"
       role="status"

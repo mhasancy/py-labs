@@ -26,7 +26,7 @@ export function AdminFeedbackImage({
       <Button variant="ghost"
         type="button"
         onClick={() => setOpen(true)}
-        className="group relative block max-w-sm overflow-hidden rounded-lg border border-border bg-background p-1 transition-all hover:border-primary-border hover:shadow-card text-left"
+        className="group relative block max-w-sm overflow-hidden rounded-lg border border-border bg-background p-1 transition-all hover:border-primary-border hover: text-left"
         title="Click to view full screenshot"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -54,7 +54,7 @@ export function AdminFeedbackImage({
             <img
               src={src}
               alt={alt}
-              className="max-h-[75vh] w-auto max-w-full rounded object-contain shadow-sm"
+              className="max-h-[75vh] w-auto max-w-full rounded object-contain"
             />
           </div>
         </DialogContent>

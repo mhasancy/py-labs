@@ -20,9 +20,9 @@ export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }
   const [active, setActive] = useState(0);
   const preset = activity.presets[active];
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-6">
       {activity.tip ? (
-        <p className="flex items-start gap-2 rounded-xl border border-highlight-border bg-highlight-subtle p-3 text-sm leading-relaxed text-foreground">
+        <p className="flex items-start gap-2 rounded-md border border-highlight-border bg-highlight-subtle p-3 text-sm leading-relaxed text-foreground">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-highlight-text" aria-hidden="true" />
           <span>{inlineCode(activity.tip)}</span>
         </p>
@@ -41,7 +41,7 @@ export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }
         onChange={setActive}
       />
       <p className="text-sm leading-relaxed text-muted-foreground">{inlineCode(preset.about)}</p>
-      <p className="flex items-start gap-2 rounded-xl border border-primary-border bg-primary-subtle p-3 text-sm leading-relaxed text-foreground">
+      <p className="flex items-start gap-2 rounded-md border border-primary-border bg-primary-subtle p-3 text-sm leading-relaxed text-foreground">
         <Target className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
         <span>
           <strong className="text-primary-text">Your turn: </strong>
@@ -90,7 +90,7 @@ export function GuessCards({ activity }: { activity: GuessActivity }) {
                       type="button"
                       aria-pressed={choice === at}
                       onClick={() => setPicked((previous) => ({ ...previous, [index]: at }))}
-                      className={`press min-h-11 rounded-xl border px-4 text-sm font-semibold transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border sm:min-h-9 ${
+                      className={`press min-h-11 rounded-md border px-4 text-sm font-semibold transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border sm:min-h-9 ${
                         state === "right"
                           ? "border-success-border bg-success-subtle text-success-text"
                           : state === "wrong"
@@ -138,22 +138,22 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
   const [active, setActive] = useState(0);
   const tab = activity.tabs[active];
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-6">
       <Stepper index={active} count={activity.tabs.length} noun="Language" title={`Python vs ${tab.name}`} onChange={setActive} />
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2 rounded-2xl border border-primary-border bg-primary-subtle p-4">
+        <div className="space-y-2 rounded-lg border border-primary-border bg-primary-subtle p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-sm font-bold text-primary-text">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Python
             </span>
-            <span className="rounded-full border border-primary-border bg-card px-2 py-0.5 font-mono text-xs text-primary-text">
+            <span className="rounded-sm border border-primary-border bg-card px-1.5 py-0.5 font-mono text-xs text-primary-text">
               {activity.python.split("\n").length} {activity.python.split("\n").length === 1 ? "line" : "lines"}
             </span>
           </div>
           <PythonCode code={activity.python} className="bg-card" />
           <p className="text-sm text-foreground">{inlineCode(activity.pythonNote)}</p>
         </div>
-        <div key={tab.name} className="slide-up space-y-2 rounded-2xl border border-border bg-muted p-4">
+        <div key={tab.name} className="slide-up space-y-2 rounded-lg border border-border bg-muted p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-bold text-foreground">{tab.name}</span>
             <span className="rounded-full border border-border bg-card px-2 py-0.5 font-mono text-xs text-muted-foreground">{tab.badge}</span>
@@ -190,11 +190,11 @@ export function MythCards({ activity }: { activity: MythActivity }) {
                   return next;
                 })
               }
-              className={`press flex h-full min-h-32 w-full flex-col items-start gap-2 rounded-xl border p-5 text-left transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border ${
+              className={`press flex h-full min-h-32 w-full flex-col items-start gap-2 rounded-md border p-5 text-left transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border ${
                 open ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle hover:border-primary-border"
               }`}
             >
-              <span className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${open ? "text-success-text" : "text-danger-text"}`}>
+              <span className={`flex items-center gap-1.5 text-sm font-semibold ${open ? "text-success-text" : "text-danger-text"}`}>
                 {open ? "What really happens" : "Misconception"}
                 <RefreshCw className="h-3 w-3" aria-hidden="true" />
               </span>

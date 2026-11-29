@@ -102,7 +102,7 @@ export function QuizRunner({
     const signinUrl = signInHref ?? `/signin?next=${encodeURIComponent(nextPath)}`;
     const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
     return (
-      <Card className="space-y-4 rounded-2xl border-border p-6 text-center sm:p-10" data-testid="quiz-signin">
+      <Card className="space-y-4 rounded-lg border-border p-6 text-center sm:p-10" data-testid="quiz-signin">
         <div className="mx-auto max-w-md space-y-1.5">
           <h3 className="text-xl font-semibold text-foreground">{title}</h3>
           <p className="text-sm leading-relaxed text-muted-foreground">
@@ -110,10 +110,10 @@ export function QuizRunner({
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-          <ButtonLink href={signinUrl} variant="primary" size="sm" className="press rounded-full">
+          <ButtonLink href={signinUrl} variant="primary" size="sm">
             <LogIn size={14} aria-hidden="true" /> Sign in to start {mode === "exam" ? "exam" : "quiz"}
           </ButtonLink>
-          <ButtonLink href={signupUrl} variant="outline" size="sm" className="press rounded-full">
+          <ButtonLink href={signupUrl} variant="outline" size="sm">
             Create free account
           </ButtonLink>
         </div>
@@ -129,7 +129,7 @@ export function QuizRunner({
     <div className="space-y-4">
       {message ? <p role="alert" className="rounded border border-danger-border bg-danger-subtle p-3 text-sm">{message}</p> : null}
       {!attempt ? (
-        <Card className="space-y-3 rounded-2xl p-6 text-center sm:p-10" data-testid="quiz-start">
+        <Card className="space-y-3 rounded-lg p-6 text-center sm:p-10" data-testid="quiz-start">
           <h2 className="text-xl font-semibold">{title}</h2>
           <p>{questions.length} questions. Take your time: there is no timer. Answers and explanations appear after final submission.</p>
           <p className="text-xs text-muted-foreground" data-testid="quiz-xp-rule">

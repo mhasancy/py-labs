@@ -49,9 +49,8 @@ export function OrderLinesDemo() {
   const wrong = verdict ? verdict.right.filter((ok) => !ok).length : 0;
 
   return (
-    <div className="rounded-xl border border-border bg-popover p-4 shadow-card sm:p-5" data-testid="home-order-lines">
-      <p className="font-mono text-xs text-muted-foreground">Sample question, order the lines</p>
-      <p className="mt-1 text-md font-medium">Put the lines in order so the program prints 6.</p>
+    <div className="rounded-lg border border-border bg-popover p-4 sm:p-5" data-testid="home-order-lines">
+      <p className="text-md font-semibold">Put the lines in order so the program prints 6.</p>
       <ol ref={list} className="cm-s-PyLabs mt-4 space-y-2" aria-label="Program lines">
         {order.map((line, index) => {
           const state = verdict ? (verdict.right[index] ? "right" : "wrong") : undefined;
@@ -60,7 +59,7 @@ export function OrderLinesDemo() {
             <li
               key={line}
               className={cn(
-                "flex items-center gap-2 rounded-lg border bg-muted py-1 pl-3 pr-1 transition-colors duration-(--motion-quick) ease-crisp",
+                "flex items-center gap-2 rounded-md border bg-muted py-1 pl-3 pr-1 transition-colors duration-(--motion-quick) ease-crisp",
                 state === "right" && "border-success-border bg-success-subtle",
                 state === "wrong" && "border-danger-border bg-danger-subtle",
                 !state && "border-border",
@@ -100,13 +99,12 @@ export function OrderLinesDemo() {
         })}
       </ol>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button size="sm" className="press rounded-full" onClick={check} data-testid="button-home-order-check">
+        <Button size="sm" onClick={check} data-testid="button-home-order-check">
           Check the order
         </Button>
         <Button
           size="sm"
           variant="outline"
-          className="press rounded-full"
           onClick={() => {
             setOrder(START);
             setVerdict(null);

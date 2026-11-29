@@ -149,7 +149,7 @@ function LevelUpCard({ event, onClose }: { event: LevelUpEvent; onClose: () => v
           {event.level}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-2xs font-medium uppercase tracking-wider text-highlight-text">Level up</p>
+          <p className="font-mono text-sm font-semibold text-highlight-text">Level up</p>
           <p className="font-semibold text-foreground">Level {event.level} reached</p>
         </div>
         <button

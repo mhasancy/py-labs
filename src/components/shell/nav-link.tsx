@@ -8,8 +8,8 @@ import { isNavActive, type NavItem } from "./nav-items";
 
 /**
  * A top-level header link. The current section is marked with
- * `aria-current="page"` and a drawn underline (`shell-link` in globals.css);
- * the underline draws in on hover and lands at once when motion is paused.
+ * `aria-current="page"` and the pointer (`shell-link` in globals.css), which
+ * slides in on hover and lands at once when motion is paused.
  * Takes the plain item, never a component, so the server header can pass it.
  */
 export function NavLink({ item }: { item: Pick<NavItem, "href" | "label" | "match" | "testId"> }) {
@@ -21,8 +21,8 @@ export function NavLink({ item }: { item: Pick<NavItem, "href" | "label" | "matc
       aria-current={active ? "page" : undefined}
       data-testid={item.testId}
       className={cn(
-        "shell-link inline-flex h-9 items-center rounded-md px-2.5 text-sm font-medium transition-colors duration-(--motion-quick) ease-crisp",
-        active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+        "shell-link inline-flex h-9 items-center text-sm transition-colors duration-(--motion-quick) ease-crisp",
+        active ? "font-semibold text-foreground" : "font-medium text-muted-foreground hover:text-foreground",
       )}
     >
       {item.label}
@@ -30,8 +30,8 @@ export function NavLink({ item }: { item: Pick<NavItem, "href" | "label" | "matc
   );
 }
 
-/** A row in the mobile menu, with an icon and the same current-page marking. */
-export function DrawerLink({ item }: { item: NavItem }) {
+/** A row in the mobile menu. The current page carries the pointer. */
+export function DrawerLink({ item, size = "md" }: { item: NavItem; size?: "md" | "lg" }) {
   const pathname = usePathname();
   const active = isNavActive(pathname, item);
   return (
@@ -40,11 +40,12 @@ export function DrawerLink({ item }: { item: NavItem }) {
       aria-current={active ? "page" : undefined}
       data-testid={`drawer-${item.testId}`}
       className={cn(
-        "flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted",
-        active ? "bg-primary-subtle font-semibold text-primary-text" : "font-medium text-foreground",
+        "flex items-center gap-3 transition-colors duration-(--motion-quick) ease-crisp",
+        size === "lg" ? "min-h-12 text-2xl font-bold tracking-tight" : "min-h-11 text-base font-medium",
+        active ? "text-primary-text" : "text-foreground hover:text-primary-text",
       )}
     >
-      <NavIcon name={item.icon} className={active ? "shrink-0" : "shrink-0 text-muted-foreground"} />
+      {active ? <span className="pointer" aria-hidden="true" /> : size === "md" ? <NavIcon name={item.icon} className="shrink-0 text-muted-foreground" /> : null}
       {item.label}
     </Link>
   );

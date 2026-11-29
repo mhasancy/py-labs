@@ -55,12 +55,12 @@ export function ForcePasswordChangeModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/70 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/70 p-4 animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="password-upgrade-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-5">
+      <div className="w-full max-w-lg rounded-lg border border-border bg-card p-6 shadow-2xl space-y-5">
         <div className="flex items-start gap-3.5">
           <span className="rounded-xl bg-warning-subtle p-2.5 text-warning-text shrink-0">
             <ShieldAlert size={22} />

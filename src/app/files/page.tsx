@@ -85,7 +85,7 @@ export default async function FilesPage() {
             <p className="font-mono text-sm font-medium tabular-nums text-foreground">
               {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
             </p>
-            <Progress value={usedPercent} label="Storage used" className="progress-shimmer mt-3" />
+            <Progress value={usedPercent} label="Storage used" className=" mt-3" />
             <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-border-subtle pt-3 text-sm">
               <div>
                 <dt className="text-xs text-muted-foreground">Files</dt>

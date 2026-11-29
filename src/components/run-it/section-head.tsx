@@ -1,19 +1,22 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** The small mono label above a Run it heading ("01", "The Lab", "Season"). */
+/**
+ * A short plain line above a heading, only when it says something the heading
+ * does not (which season, which module). Sentence case, never a decoration.
+ */
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <p className={cn("font-mono text-xs font-medium uppercase tracking-wider text-primary-text", className)}>
-      {children}
-    </p>
-  );
+  return <p className={cn("text-sm font-medium text-muted-foreground", className)}>{children}</p>;
+}
+
+/** The pointer: the one mark for "this is the current line". Decorative. */
+export function Pointer({ className }: { className?: string }) {
+  return <span className={cn("pointer", className)} aria-hidden="true" />;
 }
 
 /**
- * A Run it section heading: eyebrow, a large tight heading, one plain lede and
- * an optional action on the right. The heading carries `id` so the section can
- * use `aria-labelledby`.
+ * A section heading: the heading, one plain lede and an optional action on the
+ * right. The heading carries `id` so the section can use `aria-labelledby`.
  */
 export function SectionHead({
   id,
@@ -31,24 +34,23 @@ export function SectionHead({
   lede?: ReactNode;
   action?: ReactNode;
   as?: "h1" | "h2" | "h3";
-  /** `md` for sections inside a reading column (reference entries, cheat sheets). */
-  size?: "md" | "lg";
+  /** `xl` opens a band on a public page; `md` is for sections inside a reading column or a tool page. */
+  size?: "md" | "lg" | "xl";
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-4", className)}>
-      <div className={cn("max-w-2xl", size === "md" ? "space-y-2" : "space-y-3")}>
+    <div className={cn("flex flex-wrap items-end justify-between gap-x-8 gap-y-4", className)}>
+      <div className={cn("max-w-3xl", size === "md" ? "space-y-1.5" : "space-y-3")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
         <Heading
           id={id}
-          className={cn(
-            "font-bold leading-snug tracking-tight",
-            size === "md" ? "text-2xl" : "text-3xl sm:text-4xl",
-          )}
+          className={size === "xl" ? "text-headline" : size === "lg" ? "text-title" : "text-xl font-bold leading-snug tracking-tight"}
         >
           {title}
         </Heading>
-        {lede ? <p className="text-base leading-relaxed text-muted-foreground">{lede}</p> : null}
+        {lede ? (
+          <p className={cn("max-w-2xl text-muted-foreground", size === "xl" ? "text-lede" : "text-base leading-relaxed")}>{lede}</p>
+        ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>

@@ -31,7 +31,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
         title={result.valid ? "Certificate verified" : "Certificate is not valid"}
         lede="A PyLabs certificate confirms course completion and an 80% server-scored final exam. It is not a proctored identity or skills qualification."
         actions={
-          <ButtonLink href="/certificate/verify" variant="outline" className="press rounded-full">
+          <ButtonLink href="/certificate/verify" variant="outline">
             Check another certificate
           </ButtonLink>
         }

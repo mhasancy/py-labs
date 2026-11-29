@@ -7,7 +7,7 @@
  */
 import { useId, useState, type ReactNode } from "react";
 import { Eye, EyeOff, Lightbulb } from "lucide-react";
-import { Badge, Button, Card } from "@/components/ui";
+import { Badge, Button } from "@/components/ui";
 import { CodeCard } from "@/components/code";
 import type { EnrichedGuidedExercise, EnrichedPracticeTask } from "@/content";
 import { parseTierHeading } from "@/lib/level-tiers";
@@ -70,7 +70,7 @@ function GuidedLab({ lab, secrets }: { lab: EnrichedGuidedExercise; secrets: Sec
   const solution = lab.solutionPath ? secrets.get<string>(lab.solutionPath) : undefined;
   const expectedOutput = lab.expectedOutputPath ? secrets.get<string>(lab.expectedOutputPath) : undefined;
   return (
-    <Card className="space-y-4 p-5 sm:p-6">
+    <div className="scope space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <TitleWithTier title={lab.title} />
         {lab.difficulty ? <Badge className="capitalize">{lab.difficulty}</Badge> : null}
@@ -96,7 +96,7 @@ function GuidedLab({ lab, secrets }: { lab: EnrichedGuidedExercise; secrets: Sec
             hide="Hide hints"
             icon={<Lightbulb size={14} aria-hidden="true" />}
           >
-            <ol className="list-decimal space-y-1.5 rounded-xl border border-warning-border bg-warning-subtle py-3 pr-4 pl-9 text-sm leading-relaxed text-foreground">
+            <ol className="list-decimal space-y-1.5 rounded-md border border-warning-border bg-warning-subtle py-3 pr-4 pl-9 text-sm leading-relaxed text-foreground">
               {hints.map((hint, index) => (
                 <li key={index}>{inlineCode(hint)}</li>
               ))}
@@ -115,7 +115,7 @@ function GuidedLab({ lab, secrets }: { lab: EnrichedGuidedExercise; secrets: Sec
         ) : null}
         <RevealNotice message={secrets.noticeFor(entryOf(lab.solutionPath ?? lab.hintsPath))} />
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -135,7 +135,7 @@ export function GuidedLabsSection({
       title="Guided labs"
       intro="Edit the starter code and run it. Hints and a solution are there when you are stuck (sign in to see them)."
     >
-      <ol className="space-y-6">
+      <ol className="space-y-12">
         {labs.map((lab, index) => (
           <li key={index}>
             <GuidedLab lab={lab} secrets={secrets} />
@@ -149,7 +149,7 @@ export function GuidedLabsSection({
 function PracticeTask({ task, secrets }: { task: EnrichedPracticeTask; secrets: Secrets }) {
   const solution = task.solutionPath ? secrets.get<string>(task.solutionPath) : undefined;
   return (
-    <Card className="space-y-4 p-5 sm:p-6">
+    <div className="scope space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h3 className="text-lg font-bold leading-snug text-foreground">{task.title}</h3>
         {task.time ? <Badge>About {task.time} min</Badge> : null}
@@ -174,7 +174,7 @@ function PracticeTask({ task, secrets }: { task: EnrichedPracticeTask; secrets: 
           <RevealNotice message={secrets.noticeFor(entryOf(task.solutionPath))} />
         </div>
       ) : null}
-    </Card>
+    </div>
   );
 }
 
@@ -190,7 +190,7 @@ export function PracticeTasksSection({
   const secrets = useLessonSecrets(lessonId, signedIn);
   return (
     <LessonSection id="practice-tasks" title="Practice tasks" intro="Open-ended problems: write the program yourself, then compare.">
-      <ol className="space-y-6">
+      <ol className="space-y-12">
         {tasks.map((task, index) => (
           <li key={index}>
             <PracticeTask task={task} secrets={secrets} />

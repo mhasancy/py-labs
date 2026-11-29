@@ -58,7 +58,7 @@ export function NotesList({ notes }: NotesListProps) {
             <li key={note.id}>
               <Link
                 href={lessonHref(note.lessonId)}
-                className="block rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-card)] transition-colors hover:border-primary-border hover:bg-muted sm:p-5"
+                className="block rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary-border hover:bg-muted sm:p-5"
                 data-testid={`link-note-${note.id}`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

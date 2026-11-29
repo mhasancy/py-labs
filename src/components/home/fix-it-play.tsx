@@ -3,17 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { useMotionPaused } from "@/components/motion";
+import { Button } from "@/components/ui";
 import { FIX_IT_DONE, FixItDemo, type FixItStep } from "./fix-it-demo";
 
 /** Milliseconds each step holds before the next, step 0 first. */
-const HOLD = [1100, 900, 800, 700] as const;
+const HOLD = [1100, 1000, 900, 800] as const;
 
 /**
- * The hero's Lab window solves its Fix it task once when it first comes into
- * view, then rests on the passing state; "Replay" tells it again. Server HTML
- * and paused motion show the solved task and no replay control.
+ * The Lab window on Home solves its Fix it task once when it comes into view,
+ * then rests on the passing state; "Play it again" tells it once more. Server
+ * HTML and paused motion show the solved task and no replay control.
  */
-export function HeroLab() {
+export function FixItPlay({ className }: { className?: string }) {
   const paused = useMotionPaused();
   const [step, setStep] = useState<FixItStep>(FIX_IT_DONE);
   const [runs, setRuns] = useState(0);
@@ -27,7 +28,7 @@ export function HeroLab() {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
       setRuns((count) => (count === 0 ? 1 : count));
-    }, { threshold: 0.4 });
+    }, { threshold: 0.6 });
     observer.observe(node);
     return () => observer.disconnect();
   }, [paused]);
@@ -51,20 +52,19 @@ export function HeroLab() {
   const shown = paused ? FIX_IT_DONE : step;
 
   return (
-    <div ref={ref} className="space-y-2">
+    <div ref={ref} className={className}>
       <FixItDemo step={shown} />
       {paused ? null : (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => setRuns((count) => count + 1)}
-            disabled={shown !== FIX_IT_DONE}
-            className="press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"
-            data-testid="button-hero-replay"
-          >
-            <RotateCcw size={13} aria-hidden="true" /> Replay
-          </button>
-        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mt-2"
+          onClick={() => setRuns((count) => count + 1)}
+          disabled={shown !== FIX_IT_DONE}
+          data-testid="button-fix-it-replay"
+        >
+          <RotateCcw aria-hidden="true" /> Play it again
+        </Button>
       )}
     </div>
   );

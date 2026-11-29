@@ -13,7 +13,7 @@ export default function DocsLoading() {
         {/* Section cards */}
         <div className="space-y-8 lg:col-span-8 xl:col-span-9">
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-8">
+            <div key={i} className="space-y-4 rounded-lg border border-border bg-card p-5 sm:p-8">
               <Skeleton className="h-4 w-24" />
               <Skeleton className="h-7 w-72 max-w-full" />
               <Skeleton className="h-4 w-full" />

@@ -155,7 +155,7 @@ function EditUsernameForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <DialogHeader className="space-y-2 text-left">
-        <div className="flex items-center gap-2 text-primary-text font-semibold text-xs uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-primary-text font-semibold text-xs ">
           <UserCheck size={16} />
           <span>Learner Account Access</span>
         </div>
@@ -186,7 +186,7 @@ function EditUsernameForm({
       <div className="space-y-2">
         <label
           htmlFor="new-username-input"
-          className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"
+          className="text-sm font-semibold text-muted-foreground flex items-center gap-1.5"
         >
           <AtSign size={13} className="text-primary-text" />
           <span>New Username</span>

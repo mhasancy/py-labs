@@ -44,6 +44,9 @@ const VARIANT_MAP = {
   "danger-outline": "danger-outline",
   warn: "warn",
   link: "link",
+  /** On the brand field only. */
+  inverse: "inverse",
+  "inverse-outline": "inverse-outline",
 } as const;
 
 const SIZE_MAP = {
@@ -119,8 +122,8 @@ export function Card({ className, ...rest }: ComponentProps<typeof ShadCard>) {
       className={cn(
         // shadcn's Card ships its own vertical rhythm (gap-6 py-6). The app
         // controls padding per surface, so both are reset here.
-        "gap-0 border-border bg-card py-0 text-foreground shadow-card",
-        "p-5 glow-card hover-lift",
+        "gap-0 rounded-lg border-border bg-card py-0 text-foreground shadow-none",
+        "p-5",
         className,
       )}
       {...rest}
@@ -132,7 +135,7 @@ export function Card({ className, ...rest }: ComponentProps<typeof ShadCard>) {
 
 const TONES = {
   neutral: "bg-muted text-muted-foreground border-border-subtle",
-  primary: "bg-primary-subtle text-primary-text border-primary-border shadow-sm shadow-primary-border",
+  primary: "bg-primary-subtle text-primary-text border-primary-border",
   good: "bg-success-subtle text-success-text border-success-border",
   warn: "bg-warning-subtle text-warning-text border-warning-border",
   bad: "bg-danger-subtle text-danger-text border-danger-border",
@@ -150,7 +153,7 @@ export function Badge({
       variant="outline"
       // TONES holds static class strings; the linter cannot follow the lookup.
       // eslint-disable-next-line shadcn/require-static-classes
-      className={cn("rounded-full font-medium", TONES[tone], className)}
+      className={cn("rounded-sm px-1.5 font-medium", TONES[tone], className)}
       {...rest}
     />
   );
@@ -176,7 +179,7 @@ export function Progress({
   return (
     <div
       className={cn(
-        "h-2 w-full overflow-hidden rounded-full bg-muted progress-shimmer",
+        "h-1.5 w-full overflow-hidden rounded-full bg-border",
         className,
       )}
       role="progressbar"
@@ -186,7 +189,7 @@ export function Progress({
       aria-label={label}
     >
       <div
-        className="h-full bg-primary transition-all duration-300"
+        className="h-full rounded-full bg-primary transition-[width] duration-(--motion-slow) ease-settle"
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -229,7 +232,7 @@ export function Field({
 }
 
 export const inputClass =
-  "h-10 w-full rounded-lg border border-border bg-popover px-3 text-base md:text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary-border transition-colors";
+  "h-11 w-full rounded-md border border-border bg-popover px-3 text-base md:text-sm outline-none placeholder:text-muted-foreground hover:border-muted-foreground focus:border-primary transition-colors duration-(--motion-quick)";
 
 export function Input({
   className,
@@ -238,7 +241,7 @@ export function Input({
   return (
     <ShadInput
       className={cn(
-        "h-10 rounded-lg border-border bg-popover placeholder:text-muted-foreground",
+        "h-11 rounded-md border-border bg-popover shadow-none placeholder:text-muted-foreground hover:border-muted-foreground",
         className,
       )}
       {...rest}
@@ -300,8 +303,8 @@ export function Select({
         aria-label={ariaLabel}
         data-testid={dataTestId}
         className={cn(
-          "h-10 w-full rounded-lg border border-border bg-popover px-3 text-base text-foreground shadow-none transition-colors md:text-sm",
-          "data-[size=default]:h-10 data-[size=sm]:h-10",
+          "h-11 w-full rounded-md border border-border bg-popover px-3 text-base text-foreground shadow-none transition-colors duration-(--motion-quick) hover:border-muted-foreground md:text-sm",
+          "data-[size=default]:h-11 data-[size=sm]:h-10",
           "",
           "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary-border focus-visible:outline-none",
           "data-[placeholder]:text-muted-foreground",
@@ -314,14 +317,13 @@ export function Select({
       <SelectContent
         position="popper"
         sideOffset={6}
-        className="min-w-[var(--radix-select-trigger-width)] rounded-xl border border-border bg-card p-1.5 shadow-xl backdrop-blur-xl"
+        className="min-w-[var(--radix-select-trigger-width)] rounded-lg border border-border bg-popover p-1.5 shadow-card"
       >
-        {options.map((option, index) => (
+        {options.map((option) => (
           <SelectItem
             key={option.value}
             value={option.value}
-            style={{ animationDelay: `${index * 35}ms` }}
-            className="animate-dropdown-item cursor-pointer rounded-md py-2 pr-8 pl-2.5 text-sm text-foreground focus:bg-accent focus:text-foreground"
+            className="cursor-pointer rounded-md py-2 pr-8 pl-2.5 text-sm text-foreground focus:bg-muted focus:text-foreground"
           >
             {option.label}
           </SelectItem>
@@ -346,15 +348,14 @@ export function Stat({
   icon?: LucideIcon;
 }) {
   return (
-    <Card className="space-y-1.5 p-5 sm:p-6 hover-lift card-glow-top bg-card border-border">
-      <p className="flex items-center gap-1.5 text-xs font-mono font-semibold tracking-wider text-primary-text uppercase">
-        {Icon ? <Icon size={13} className="shrink-0" aria-hidden="true" /> : null}
-        {"// "}
+    <div className="space-y-0.5 border-t border-border py-4">
+      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        {Icon ? <Icon size={14} className="shrink-0" aria-hidden="true" /> : null}
         {label}
       </p>
-      <p className="text-2xl font-bold tabular-nums font-mono text-foreground">{value}</p>
-      {hint ? <p className="text-xs text-muted-foreground leading-relaxed">{hint}</p> : null}
-    </Card>
+      <p className="text-2xl font-bold tracking-tight tabular-nums text-foreground">{value}</p>
+      {hint ? <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p> : null}
+    </div>
   );
 }
 
@@ -368,11 +369,11 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <Card className="flex flex-col items-center gap-3 py-12 text-center">
-      <p className="font-medium">{title}</p>
-      <p className="max-w-sm text-sm text-muted-foreground">{body}</p>
-      {action}
-    </Card>
+    <div className="scope space-y-3 py-6">
+      <p className="text-xl font-bold tracking-tight">{title}</p>
+      <p className="max-w-lg text-base leading-relaxed text-muted-foreground">{body}</p>
+      {action ? <div className="flex flex-wrap gap-2.5 pt-1">{action}</div> : null}
+    </div>
   );
 }
 

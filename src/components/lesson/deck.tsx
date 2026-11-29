@@ -11,7 +11,7 @@
  * correctly, state survives switching, and the deck height does not jump.
  */
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Pointer } from "@/components/run-it/section-head";
 import { Button, Progress } from "@/components/ui";
 
 export function Stepper({
@@ -43,18 +43,18 @@ export function Stepper({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-semibold text-foreground" aria-live="polite" data-testid="deck-counter">
-          <span className={pill ? "rounded-full border border-primary-border bg-primary-subtle px-2.5 py-0.5 text-xs text-primary-text" : "text-primary-text"}>
+          <span className={pill ? "text-muted-foreground tabular-nums" : "text-muted-foreground"}>
             {noun} {index + 1} of {count}
           </span>
-          {title ? pill ? <span className="ml-2">{title}</span> : <span>: {title}</span> : null}
+          {title ? pill ? <span className="ml-3">{title}</span> : <span>: {title}</span> : null}
         </p>
-        {aside ? <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{aside}</div> : null}
+        {aside ? <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 max-sm:order-last max-sm:basis-full">{aside}</div> : null}
         <div className="flex gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => go(index - 1)} disabled={disabled || index === 0}>
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back
+            Back
           </Button>
           <Button type="button" size="sm" onClick={() => go(index + 1)} disabled={disabled || index === count - 1} data-testid="deck-next">
-            Next <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <Pointer /> Next
           </Button>
         </div>
       </div>
@@ -63,8 +63,8 @@ export function Stepper({
   );
 }
 
-/** The one card frame every deck sits in, matching the other lesson activities (stepper inside, not above). */
-const FRAME = "space-y-5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6";
+/** The one window every deck sits in, matching the other lesson activities (stepper inside, not above). */
+const FRAME = "space-y-5 rounded-lg border border-border p-4 sm:p-6";
 
 export function Deck({
   items,

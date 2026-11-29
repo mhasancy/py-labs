@@ -61,7 +61,7 @@ export default async function SearchPage({
               data-testid="input-search"
             />
           </div>
-          <Button type="submit" className="press rounded-full px-5">
+          <Button type="submit" className="press px-5">
             Search
           </Button>
         </form>
@@ -90,7 +90,7 @@ export default async function SearchPage({
           {(["lesson", "reference", "cheatsheet"] as const).map((kind) => {
             const matches = groups.get(kind) ?? [];
             return matches.length ? (
-              <section key={kind} aria-labelledby={`search-${kind}`} className="overflow-hidden rounded-xl border border-border bg-popover shadow-card">
+              <section key={kind} aria-labelledby={`search-${kind}`} className="overflow-hidden rounded-xl border border-border bg-popover">
                 <div className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-2.5 text-xs">
                   <h3 id={`search-${kind}`} className="font-mono font-medium text-muted-foreground">
                     {LABELS[kind]}

@@ -10,7 +10,6 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
-  ChevronRight,
   Circle,
   Eye,
   Lightbulb,
@@ -24,6 +23,7 @@ import { highlightPython } from "@/components/python-code";
 import type { CodeAnatomyPart, CodeTourStep } from "@/content";
 import { BlockLabel } from "./section";
 import { useMarkWhen } from "./activities/progress";
+import { Pointer } from "@/components/run-it/section-head";
 import { Stepper } from "./deck";
 import { inlineCode } from "./text";
 
@@ -71,7 +71,7 @@ export function PredictOutput({ expected, children }: { expected: string; childr
 
   return (
     <div className="space-y-4">
-      <div className="space-y-3 rounded-xl border border-highlight-border bg-highlight-subtle p-4">
+      <div className="space-y-3 rounded-md border border-highlight-border bg-highlight-subtle p-4">
         <div className="flex items-center gap-2">
           <Target className="h-4 w-4 text-highlight-text" aria-hidden="true" />
           <BlockLabel tone="highlight">Predict first</BlockLabel>
@@ -140,7 +140,7 @@ export function PredictOutput({ expected, children }: { expected: string; childr
           onToggle={(event) => setExplained((event.currentTarget as HTMLDetailsElement).open)}
           className="group space-y-2"
         >
-          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-xs font-bold uppercase tracking-wider text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
             <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
             How it works
             <span className="font-medium normal-case tracking-normal group-open:hidden">(open after your guess)</span>
@@ -200,7 +200,7 @@ export function CodeAnatomyInspector({
   });
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-6">
       <Stepper
         index={Math.max(0, position)}
         count={labelled.length}
@@ -216,7 +216,7 @@ export function CodeAnatomyInspector({
               </span>
             </span>
             <span
-              className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+              className={`rounded-sm border px-1.5 py-0.5 text-xs font-semibold ${
                 seen.size === labelled.length ? "border-success-border bg-card text-success-text" : "border-highlight-border bg-card text-highlight-text"
               }`}
               aria-live="polite"
@@ -229,7 +229,7 @@ export function CodeAnatomyInspector({
       {/* A two-row table of the line: code on top, each part's job under it, one column per labelled part. Wide lines scroll sideways. */}
       <div className="overflow-x-auto">
         <div
-          className="mx-auto flex w-max divide-x divide-border-subtle overflow-hidden rounded-xl border border-border bg-popover font-code"
+          className="mx-auto flex w-max divide-x divide-border-subtle overflow-hidden rounded-md border border-border bg-popover font-code"
           aria-label={`Code: ${anatomy.code}`}
           role="group"
         >
@@ -270,7 +270,7 @@ export function CodeAnatomyInspector({
       </div>
       <div role="status" aria-live="polite">
         {part?.label ? (
-          <p key={selected} className="pop-in rounded-xl border border-primary-border bg-primary-subtle p-4 text-sm leading-relaxed text-foreground [&_code]:font-code [&_code]:text-sm">
+          <p key={selected} className="pop-in rounded-md border border-primary-border bg-primary-subtle p-4 text-sm leading-relaxed text-foreground [&_code]:font-code [&_code]:text-sm">
             <span className="mr-2 font-bold text-primary-text">{part.label}:</span>
             {inlineCode(part.note ?? "")}
           </p>
@@ -304,14 +304,14 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
   const vars = Object.entries(current?.vars ?? {});
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-semibold text-foreground" aria-live="polite">
           {step < 0 ? (
             "Ready. Press Step to run the first line."
           ) : (
             <>
-              <span className="rounded-full border border-primary-border bg-primary-subtle px-2.5 py-0.5 text-xs text-primary-text">
+              <span className="tabular-nums text-muted-foreground">
                 Step {step + 1} of {tour.steps.length}
               </span>
               <span className="ml-2">line {current?.line}</span>
@@ -340,7 +340,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Left: the program with its output under it, like an editor and console. Right: what Python does and the names it holds. Both columns stretch to one height. */}
         <div className="flex flex-col gap-3">
-        <ol aria-label="Program" className="cm-s-PyLabs flex-1 overflow-x-auto rounded-xl border border-border bg-muted py-3 font-mono text-code leading-relaxed">
+        <ol aria-label="Program" className="cm-s-PyLabs flex-1 overflow-x-auto rounded-md border border-border bg-muted py-3 font-mono text-code leading-relaxed">
           {lines.map((text, index) => {
             const number = index + 1;
             const active = current?.line === number;
@@ -348,19 +348,19 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
               <li
                 key={index}
                 aria-current={active ? "step" : undefined}
-                className={`flex gap-3 border-l-4 px-3 py-0.5 whitespace-pre transition-colors duration-(--motion-quick) ease-crisp ${
-                  active ? "border-primary bg-primary-subtle" : "border-transparent"
+                className={`flex gap-3 px-3 py-0.5 whitespace-pre transition-colors duration-(--motion-quick) ease-crisp ${
+                  active ? "bg-primary-subtle" : ""
                 }`}
               >
                 <span aria-hidden="true" className="w-5 shrink-0 text-right text-muted-foreground">
-                  {active ? <ChevronRight className="inline h-3.5 w-3.5 text-primary-text" /> : number}
+                  {active ? <Pointer className="text-primary-text" /> : number}
                 </span>
                 <span className={`text-syn-fg ${active || ran.has(number) || step < 0 ? "" : "opacity-60"}`}>{text ? highlightPython(text) : " "}</span>
               </li>
             );
           })}
         </ol>
-          <div className="rounded-xl border border-border bg-popover p-4">
+          <div className="rounded-md border border-border bg-popover p-4">
             <BlockLabel>Output so far</BlockLabel>
             {output ? (
               <pre role="region" aria-label="Output so far" tabIndex={0} className="mt-1.5 min-h-6 overflow-x-auto whitespace-pre font-mono text-code leading-relaxed text-syn-fg">
@@ -373,13 +373,13 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
         </div>
         <div className="flex flex-col gap-3">
           {/* flex-1 on both boxes (with basis 0), so they split the column height half and half. */}
-          <div role="status" aria-live="polite" className="min-h-20 flex-1 basis-0 rounded-xl border border-highlight-border bg-highlight-subtle p-4">
+          <div role="status" aria-live="polite" className="min-h-20 flex-1 basis-0 rounded-md border border-highlight-border bg-highlight-subtle p-4">
             <BlockLabel tone="highlight">What Python does</BlockLabel>
             <p key={step} className="pop-in mt-1.5 text-sm leading-relaxed text-foreground">
               {current ? inlineCode(current.note) : "Python reads the program from the top. Nothing has run yet."}
             </p>
           </div>
-          <div className="flex-1 basis-0 rounded-xl border border-border bg-muted p-4">
+          <div className="flex-1 basis-0 rounded-md border border-border bg-muted p-4">
             <BlockLabel>Names</BlockLabel>
             {vars.length ? (
               <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-code">
@@ -459,7 +459,7 @@ export function TakeawayChecklist({ lessonId, points }: { lessonId: string; poin
         </p>
       </div>
       <Progress value={(done / Math.max(1, points.length)) * 100} label="Takeaways ticked" />
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid border-t border-border-subtle">
         {points.map((point, index) => {
           const ticked = ticks[index] ?? false;
           return (
@@ -468,14 +468,14 @@ export function TakeawayChecklist({ lessonId, points }: { lessonId: string; poin
                 type="button"
                 aria-pressed={ticked}
                 onClick={() => toggle(index)}
-                className={`press flex h-full w-full items-start gap-3 rounded-xl border p-4 text-left text-sm leading-relaxed text-foreground transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border ${
-                  ticked ? "border-success-border bg-success-subtle" : "border-primary-border bg-primary-subtle hover:bg-muted"
+                className={`flex w-full cursor-pointer items-start gap-3 border-b border-border-subtle px-2 py-3.5 text-left text-base leading-relaxed text-foreground transition-colors duration-(--motion-quick) ease-crisp ${
+                  ticked ? "bg-success-subtle" : "hover:bg-muted"
                 }`}
               >
                 {ticked ? (
-                  <CheckCircle2 className="pop-in mt-0.5 h-4 w-4 shrink-0 text-success-text" aria-hidden="true" />
+                  <CheckCircle2 className="pop-in mt-1 size-4.5 shrink-0 text-success-text" aria-hidden="true" />
                 ) : (
-                  <Circle className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
+                  <Circle className="mt-1 size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 )}
                 <span>{inlineCode(point)}</span>
               </button>
@@ -485,7 +485,7 @@ export function TakeawayChecklist({ lessonId, points }: { lessonId: string; poin
       </ul>
       <div role="status" aria-live="polite">
         {allDone ? (
-          <div className="pop-in flex flex-wrap items-center justify-between gap-3 rounded-xl border border-success-border bg-success-subtle p-4">
+          <div className="pop-in flex flex-wrap items-center justify-between gap-3 rounded-md border border-success-border bg-success-subtle p-4">
             <p className="text-sm font-bold text-success-text">All ticked. You are ready for the lesson quiz.</p>
             <a href={`/quiz/${lessonId}`} className={buttonClass({ size: "sm" })}>
               Take the quiz

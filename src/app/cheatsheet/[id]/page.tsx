@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen, Lightbulb } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
-import { PageHero, SectionHead, Window } from "@/components/run-it";
+import { PageHero, SectionHead } from "@/components/run-it";
 import { PythonCode } from "@/components/python-code";
 import { getCheatSheet, getModule, CHEATSHEETS } from "@/content";
 import { Crumbs } from "@/components/crumbs";
@@ -36,77 +36,55 @@ export default async function CheatSheetPage({
   if (!sheet) notFound();
 
   return (
-    <div className="mx-auto max-w-5xl space-y-10">
-      <Crumbs
-        items={[
-          { label: "Cheat sheets", href: "/cheatsheets" },
-          { label: sheet.title },
-        ]}
-      />
-      <PageHero
-        id="cheatsheet-title"
-        eyebrow={courseModule?.title ?? "Course reference"}
-        title={sheet.title}
-        lede={sheet.intro}
-        actions={
-          courseModule ? (
-            <ButtonLink href={`/module/${courseModule.id}`} variant="outline" className="press rounded-full">
-              <BookOpen size={16} aria-hidden="true" /> Open module
-            </ButtonLink>
-          ) : null
-        }
-        panel={
-          <Window label="on this sheet" bodyClassName="p-0">
-            <ol className="divide-y divide-border-subtle text-sm">
-              {sheet.sections.map((section, index) => (
-                <li key={section.heading}>
-                  <a
-                    href={`#${anchor(section.heading)}`}
-                    className="flex items-center gap-3 px-4 py-2.5 hover:bg-primary-subtle"
-                  >
-                    <span className="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="min-w-0 flex-1 truncate">{section.heading}</span>
-                    <span className="font-mono text-xs tabular-nums text-muted-foreground">{section.rows.length}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </Window>
-        }
-      />
-      <div className="space-y-10">
-        {sheet.sections.map((section, index) => (
-          <section key={section.heading} aria-labelledby={anchor(section.heading)} className="scroll-mt-20 space-y-4">
-            <SectionHead
-              id={anchor(section.heading)}
-              eyebrow={String(index + 1).padStart(2, "0")}
-              title={section.heading}
-              size="md"
-            />
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
+    <div className="grid gap-x-16 gap-y-8 xl:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="xl:col-span-2">
+        <Crumbs items={[{ label: "Cheat sheets", href: "/cheatsheets" }, { label: sheet.title }]} />
+        <PageHero
+          id="cheatsheet-title"
+          size="compact"
+          title={sheet.title}
+          lede={sheet.intro}
+          actions={
+            courseModule ? (
+              <ButtonLink href={`/module/${courseModule.id}`} variant="outline" size="sm">
+                <BookOpen aria-hidden="true" /> Open module: {courseModule.title}
+              </ButtonLink>
+            ) : null
+          }
+        />
+      </div>
+      <nav aria-label="On this sheet" className="xl:reader-rail max-xl:border-b max-xl:border-border-subtle max-xl:pb-6">
+        <ol className="max-xl:grid max-xl:grid-cols-2">
+          {sheet.sections.map((section) => (
+            <li key={section.heading}>
+              <a href={`#${anchor(section.heading)}`} className="rail-link max-xl:min-h-11">
+                {section.heading}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div className="min-w-0 space-y-14">
+        {sheet.sections.map((section) => (
+          <section key={section.heading} aria-labelledby={anchor(section.heading)} className="scroll-mt-20">
+            <SectionHead id={anchor(section.heading)} title={section.heading} className="scroll-mt-20 pb-4" />
+            <div className="border-b border-border-subtle">
               {section.rows.map((row) => (
-                <div
-                  key={row.code}
-                  className="grid gap-3 border-b border-border-subtle p-4 last:border-b-0 md:grid-cols-2 md:gap-6"
-                >
+                <div key={row.code} className="grid gap-x-10 gap-y-2 border-t border-border-subtle py-4 md:grid-cols-2 md:items-center">
                   <PythonCode code={row.code} />
-                  <div className="flex items-start gap-2 self-center text-sm leading-relaxed text-muted-foreground">
-                    <Lightbulb
-                      size={14}
-                      className="mt-0.5 shrink-0 text-highlight-text"
-                      aria-hidden="true"
-                    />
-                    <div dangerouslySetInnerHTML={{ __html: row.note }} />
-                  </div>
+                  <div
+                    className="prose-lesson text-base leading-relaxed text-muted-foreground"
+                    dangerouslySetInnerHTML={{ __html: row.note }}
+                  />
                 </div>
               ))}
             </div>
           </section>
         ))}
+        <ButtonLink href="/cheatsheets" variant="outline">
+          All cheat sheets
+        </ButtonLink>
       </div>
-      <ButtonLink href="/cheatsheets" variant="outline" className="press rounded-full">
-        <ArrowLeft size={16} aria-hidden="true" /> All cheat sheets
-      </ButtonLink>
     </div>
   );
 }

@@ -195,16 +195,16 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
         {/* Offset layers behind the active card sell the "stack of cards" look. */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-6 -bottom-2.5 h-full rounded-3xl border border-border-subtle bg-muted"
+          className="absolute inset-x-6 -bottom-2.5 h-full rounded-xl border border-border-subtle bg-muted"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-3 -bottom-1.5 h-full rounded-3xl border border-border bg-card"
+          className="absolute inset-x-3 -bottom-1.5 h-full rounded-xl border border-border bg-card"
         />
 
         <div
           className={cn(
-            "flashcard-surface group relative overflow-hidden rounded-3xl border bg-card p-5 shadow-[var(--shadow-card)] outline-none transition-all sm:p-8",
+            "flashcard-surface group relative overflow-hidden rounded-xl border bg-card p-5 outline-none transition-all sm:p-8",
             "cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-border",
             flipped ? "border-success-border" : "border-primary-border",
           )}
@@ -248,7 +248,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                 className="flashcard-face-in flex min-h-[15rem] flex-col justify-center sm:min-h-[17rem]"
                 data-testid="text-card-back"
               >
-                <p className="text-2xs font-bold tracking-[0.2em] text-success-text uppercase">
+                <p className="text-2xs font-bold  text-success-text uppercase">
                   Correct answer
                 </p>
                 {currentBack?.status === "ready" ? (
@@ -256,8 +256,8 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                     <div className="mt-3 text-xl font-semibold break-words text-foreground leading-relaxed sm:text-2xl">
                       <QuizText text={currentBack.answer} />
                     </div>
-                    <div className="mt-6 rounded-2xl border border-border-subtle bg-muted p-4">
-                      <p className="text-2xs font-bold tracking-[0.2em] text-muted-foreground uppercase">
+                    <div className="mt-6 rounded-lg border border-border-subtle bg-muted p-4">
+                      <p className="text-2xs font-bold  text-muted-foreground uppercase">
                         Explanation
                       </p>
                       <div className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -281,7 +281,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                 className="flashcard-face-in flex min-h-[15rem] flex-col justify-center sm:min-h-[17rem]"
                 data-testid="text-card-front"
               >
-                <p className="text-center text-2xs font-bold tracking-[0.2em] text-primary-text uppercase">
+                <p className="text-center text-2xs font-bold  text-primary-text uppercase">
                   Prompt
                 </p>
                 {/*

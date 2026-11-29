@@ -92,30 +92,30 @@ export function FeedbackButton() {
   }
 
   return (
-    <div
-      className="fixed right-[max(1rem,env(safe-area-inset-right,1rem))] bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] z-50"
-      style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
-    >
+    <div>
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
-          <Button
+          <button
             ref={triggerRef}
             type="button"
             aria-label="Send feedback"
             aria-expanded={open}
             aria-controls="feedback-panel"
             data-testid="button-feedback-collapsed"
-            className="size-8.5 rounded-full shadow-lg opacity-60 hover:opacity-80 hover:scale-105 active:scale-95 transition-all duration-200 ring-2 ring-primary-border hover:ring-primary-border flex items-center justify-center p-0 cursor-pointer"
+            className="dock-button relative"
           >
-            <MessageSquarePlus size={15} />
-          </Button>
+            <MessageSquarePlus size={16} aria-hidden="true" />
+            <span className="dock-label" aria-hidden="true">
+              Feedback
+            </span>
+          </button>
         </PopoverTrigger>
         <PopoverContent
           align="end"
           side="top"
           sideOffset={12}
           style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
-          className="w-80 max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-y-auto p-4 rounded-xl border border-border bg-card backdrop-blur-xl shadow-xl z-50"
+          className="w-88 max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-y-auto p-4 rounded-lg border border-border bg-popover shadow-card z-50"
           // The portal mounts after `open` commits, so an effect cannot reach the
           // textarea yet. Replace Radix's default first-tabbable focus (the Close
           // button) so keyboard users can type straight away.
@@ -133,16 +133,14 @@ export function FeedbackButton() {
         >
           <section id="feedback-panel" role="region" aria-labelledby="feedback-title" data-testid="panel-feedback">
             <div
-              className="animate-dropdown-item flex items-center justify-between pb-2 mb-2 border-b border-border"
-              style={{ animationDelay: "0ms" }}
+              className="flex items-center justify-between pb-2"
             >
-              <h2 id="feedback-title" className="text-sm font-semibold text-foreground">Send feedback</h2>
+              <h2 id="feedback-title" className="text-lg font-bold tracking-tight text-foreground">Send feedback</h2>
               <Button variant="ghost" size="sm" onClick={close} aria-label="Close feedback" className="h-7 w-7 p-0 cursor-pointer"><X size={14} /></Button>
             </div>
             <p
               id="feedback-privacy"
-              className="animate-dropdown-item text-xs text-muted-foreground leading-relaxed"
-              style={{ animationDelay: "30ms" }}
+              className="text-xs text-muted-foreground leading-relaxed"
             >
               Messages and optional screenshots are kept for 30 days with basic browser details. Remove passwords and personal information before sending.
             </p>
@@ -151,8 +149,7 @@ export function FeedbackButton() {
             {!sent ? (
               <>
                 <div
-                  className="animate-dropdown-item mt-3"
-                  style={{ animationDelay: "60ms" }}
+                  className="mt-3"
                 >
                   <label htmlFor="feedback-message" className="block text-xs font-medium text-foreground">Your feedback</label>
                   <textarea
@@ -166,8 +163,8 @@ export function FeedbackButton() {
                       const file = imageItem?.getAsFile();
                       if (file) { event.preventDefault(); void attach(file); }
                     }}
-                    placeholder="What could be better?"
-                    className="mt-1 w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-primary transition-colors"
+                    placeholder="What happened, and what did you expect?"
+                    className="mt-1 w-full resize-y rounded-md border border-border bg-background px-3 py-2 text-base md:text-sm"
                     rows={3}
                     maxLength={2000}
                     data-testid="input-feedback"
@@ -182,8 +179,7 @@ export function FeedbackButton() {
                   className="hidden"
                 />
                 <div
-                  className="animate-dropdown-item mt-2"
-                  style={{ animationDelay: "90ms" }}
+                  className="mt-2"
                 >
                   {screenshot ? (
                     <div className="relative rounded-lg border border-border p-1 bg-muted">
@@ -196,8 +192,7 @@ export function FeedbackButton() {
                   )}
                 </div>
                 <div
-                  className="animate-dropdown-item mt-3"
-                  style={{ animationDelay: "120ms" }}
+                  className="mt-3"
                 >
                   <Button
                     type="button"

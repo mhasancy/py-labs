@@ -58,7 +58,7 @@ export default async function AdminNotificationsPage() {
         title="Notification Manager"
         lede="Broadcast platform updates and feature releases to all learners, or send targeted direct messages."
         actions={
-          <ButtonLink href="/admin" variant="outline" className="press rounded-full">
+          <ButtonLink href="/admin" variant="outline">
             <ArrowLeft size={16} /> Admin console
           </ButtonLink>
         }

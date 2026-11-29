@@ -153,7 +153,7 @@ export function NotificationsPageClient({
                   type="button"
                   onClick={handleMarkAllRead}
                   disabled={isPending}
-                  className="press rounded-full"
+                 
                   data-testid="button-mark-all-read-page"
                 >
                   <CheckCheck size={14} className="text-primary-text" aria-hidden="true" />
@@ -166,7 +166,7 @@ export function NotificationsPageClient({
                   type="button"
                   onClick={handleClearAll}
                   disabled={isPending}
-                  className="press rounded-full"
+                 
                   data-testid="button-clear-all-page"
                 >
                   <Trash2 size={13} aria-hidden="true" />
@@ -175,7 +175,7 @@ export function NotificationsPageClient({
               ) : null}
             </>
           ) : !isSignedIn ? (
-            <ButtonLink href="/signin?next=/notifications" className="press rounded-full">
+            <ButtonLink href="/signin?next=/notifications">
               <LogIn size={14} aria-hidden="true" />
               <span>Sign in</span>
             </ButtonLink>
@@ -221,7 +221,7 @@ export function NotificationsPageClient({
                 size="sm"
                 aria-pressed={active}
                 onClick={() => setFilter(tab.key)}
-                className="press rounded-full"
+               
                 data-testid={`tab-filter-${tab.key}`}
               >
                 <span>{tab.label}</span>
@@ -262,9 +262,9 @@ export function NotificationsPageClient({
                 className={cn(
                   "group relative scroll-mt-24 overflow-hidden rounded-xl border p-5 transition-colors duration-(--motion-quick) ease-crisp sm:p-6",
                   isHighlighted
-                    ? "border-primary-border bg-primary-subtle shadow-card ring-2 ring-primary-border"
+                    ? "border-primary-border bg-primary-subtle ring-2 ring-primary-border"
                     : !item.isRead
-                      ? "border-l-4 border-border border-l-primary bg-card shadow-card"
+                      ? "border-l-4 border-border border-l-primary bg-card"
                       : "border-border-subtle bg-card hover:border-border",
                 )}
               >
@@ -323,7 +323,7 @@ export function NotificationsPageClient({
                       <ButtonLink
                         href={item.link}
                         size="sm"
-                        className="press rounded-full"
+                       
                         onClick={() => {
                           if (!item.isRead && isSignedIn) handleMarkRead(item.id);
                         }}

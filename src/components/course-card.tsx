@@ -1,123 +1,106 @@
-import { ArrowRight, BookOpen, Clock3, Layers } from "lucide-react";
-import { Badge, ButtonLink, Progress } from "@/components/ui";
-import { SpotlightCard } from "@/components/motion";
+import { ViewTransition } from "react";
+import Link from "next/link";
+import { Minimap, Pointer } from "@/components/run-it";
+import { ButtonLink } from "@/components/ui";
 import { formatStudyTime, type CourseSummary } from "@/lib/course-catalog";
+import type { ProgressSnapshot } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 
-/** How many module names an open course card lists before "and N more". */
-const MODULE_PREVIEW = 4;
-
 /**
- * One course in the picker and on Home (R4, Run it). A released course links
- * to its page and lists its first modules; an announced one is a locked
- * "Coming soon" card that names its prerequisite and has no link. Server
- * component; the spotlight light on a fine pointer is the only client part.
+ * One course in the picker: a full-width field in the course's own tone with
+ * its name, what it assumes, and its modules drawn as lines of the minimap. A
+ * released course links to its page and its modules; an announced one stands on
+ * the page ground, says what it builds on and has no link. Server component.
  */
 export function CourseCard({
   summary,
   signedIn,
+  progress,
+  tone = 1,
   headingLevel = "h2",
-  step,
 }: {
   summary: CourseSummary;
   signedIn: boolean;
+  /** Fills in the finished lessons; without it every line is drawn solid. */
+  progress?: ProgressSnapshot;
+  /** Place on the path, 1 to 3: the course's tone. */
+  tone?: number;
   headingLevel?: "h2" | "h3";
-  /** Position on the course path, shown as "01"; omitted, no number. */
-  step?: number;
 }) {
   const { course, availability, prerequisite, modules, lessons, minutes, completed, href } = summary;
   const Heading = headingLevel;
   const open = availability === "open" && href;
-  const percent = lessons > 0 ? Math.round((completed / lessons) * 100) : 0;
-  const preview = modules.slice(0, MODULE_PREVIEW);
-  const more = modules.length - preview.length;
 
   return (
-    <SpotlightCard
+    <div
       className={cn(
-        "flex h-full flex-col gap-5 rounded-xl border p-5 sm:p-6",
-        open ? "border-border bg-card shadow-card" : "border-dashed border-border bg-muted",
+        "grid gap-x-16 gap-y-10 py-12 sm:py-16 lg:grid-cols-12",
+        open ? null : "border-t border-dashed border-border",
       )}
       data-testid={`course-card-${course.id}`}
       aria-labelledby={`course-${course.id}-title`}
       role="group"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        {step !== undefined ? (
-          <span className="font-mono text-xs text-muted-foreground" aria-hidden="true">
-            {String(step).padStart(2, "0")}
-          </span>
-        ) : null}
-        <Badge tone={open ? "primary" : "neutral"}>{course.badge}</Badge>
-        {open ? null : (
-          <Badge tone="neutral">Coming soon</Badge>
-        )}
-      </div>
-
-      <div className="space-y-1.5">
-        <Heading id={`course-${course.id}-title`} className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
-          {course.name}
-        </Heading>
-        <p className="text-sm text-muted-foreground">
-          {prerequisite ? `Builds on ${prerequisite.name}.` : "No prerequisite."}
-        </p>
-      </div>
-
-      {open ? (
-        <>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <li className="inline-flex items-center gap-1.5">
-              <Layers size={13} aria-hidden="true" /> {modules.length} modules
-            </li>
-            <li className="inline-flex items-center gap-1.5">
-              <BookOpen size={13} aria-hidden="true" /> {lessons} lessons
-            </li>
-            <li className="inline-flex items-center gap-1.5">
-              <Clock3 size={13} aria-hidden="true" /> {formatStudyTime(minutes)}
-            </li>
-          </ul>
-          {preview.length > 0 ? (
-            <ul className="flex flex-wrap gap-1.5" aria-label={`Modules in ${course.name}`}>
-              {preview.map((courseModule) => (
-                <li key={courseModule.id} className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs">
-                  {courseModule.title}
-                </li>
-              ))}
-              {more > 0 ? (
-                <li className="px-1 py-0.5 text-xs text-muted-foreground">and {more} more</li>
-              ) : null}
-            </ul>
+      <div className="flex flex-col items-start gap-5 lg:col-span-5">
+        <div>
+          <p className="text-base">{open ? course.badge : "Coming soon"}</p>
+          <ViewTransition name={`course-title-${course.id}`} default="none" share="auto">
+            <Heading id={`course-${course.id}-title`} className="mt-1 w-fit text-headline">
+              {course.name}
+            </Heading>
+          </ViewTransition>
+        </div>
+        <p className="max-w-md text-lede">
+          {open ? (
+            <>
+              {lessons} lessons in {modules.length} modules, about {formatStudyTime(minutes)}.{" "}
+            </>
           ) : null}
-        </>
-      ) : (
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Opens to everyone when it is released.
+          {prerequisite ? `Builds on ${prerequisite.name}.` : "No prerequisite."}
+          {open ? null : " Opens to everyone when it is released."}
         </p>
-      )}
-
-      <div className="mt-auto space-y-4">
         {open && signedIn ? (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Your progress</span>
-              <span className="font-mono tabular-nums">
-                {completed}/{lessons} lessons
-              </span>
-            </div>
-            <Progress value={percent} label={`${course.name} progress`} />
-          </div>
+          <p className="text-base font-semibold">
+            Your progress: {completed} of {lessons} lessons
+          </p>
         ) : null}
         {open ? (
-          <ButtonLink
-            href={href}
-            className="press w-full rounded-full"
-            data-testid={`button-open-course-${course.id}`}
-          >
-            {signedIn && completed > 0 ? "Continue the course" : "Open the course"}
-            <ArrowRight size={16} aria-hidden="true" />
+          <ButtonLink href={href} size="lg" variant="inverse" data-testid={`button-open-course-${course.id}`}>
+            <Pointer /> {signedIn && completed > 0 ? "Continue the course" : "Open the course"}
           </ButtonLink>
         ) : null}
       </div>
-    </SpotlightCard>
+
+      {open ? (
+        <ul className="grid content-start gap-x-8 sm:grid-cols-2 lg:col-span-7" aria-label={`Modules in ${course.name}`} data-course-tone={tone}>
+          {modules.map((unit) => (
+            <li key={unit.id} className="border-t border-current">
+              <Link
+                href={`/module/${unit.id}`}
+                className="group grid min-h-18 grid-cols-[minmax(0,1fr)_5rem] items-center gap-4 py-3"
+              >
+                <span className="text-lg leading-snug font-semibold group-hover:underline group-hover:underline-offset-4">
+                  {unit.title}
+                </span>
+                <Minimap
+                  heads={false}
+                  modules={[
+                    {
+                      id: unit.id,
+                      title: unit.title,
+                      lessons: unit.lessons.map((lesson) => ({
+                        id: lesson.id,
+                        title: lesson.title,
+                        done: progress ? Boolean(progress.lessons[lesson.id]?.completed) : true,
+                      })),
+                    },
+                  ]}
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }

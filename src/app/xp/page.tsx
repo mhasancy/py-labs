@@ -76,7 +76,7 @@ export default async function XpPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-12" data-testid="xp-tracker-page">
-      <section aria-labelledby="xp-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
+      <section aria-labelledby="xp-title" className="grid gap-8 rounded-lg border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
         <div className="space-y-4 lg:col-span-7">
           <Eyebrow>XP and level</Eyebrow>
           <h1 id="xp-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
@@ -87,17 +87,17 @@ export default async function XpPage() {
           </p>
           {data ? null : (
             <div className="flex flex-wrap gap-3">
-              <ButtonLink href="/signin?next=%2Fxp" className="press rounded-full">
+              <ButtonLink href="/signin?next=%2Fxp">
                 Sign in to track XP <ArrowRight size={16} aria-hidden="true" />
               </ButtonLink>
-              <ButtonLink href="/signup?next=%2Fxp" variant="outline" className="press rounded-full">
+              <ButtonLink href="/signup?next=%2Fxp" variant="outline">
                 Create an ID
               </ButtonLink>
             </div>
           )}
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-primary-border bg-popover shadow-card lg:col-span-5" data-testid="xp-level-panel">
+        <div className="overflow-hidden rounded-xl border border-primary-border bg-popover lg:col-span-5" data-testid="xp-level-panel">
           <p className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-2.5 text-xs">
             <span className="font-mono text-muted-foreground">{data ? "your level" : "how levels work"}</span>
             <Zap size={14} className="text-primary-text" aria-hidden="true" />
@@ -144,7 +144,7 @@ export default async function XpPage() {
             <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               <Flame size={15} className="text-warning-text" aria-hidden="true" />
               Streaks and Lab tasks count toward badges, never XP.
-              <ButtonLink href="/leaderboard" variant="ghost" size="sm" className="press rounded-full">
+              <ButtonLink href="/leaderboard" variant="ghost" size="sm">
                 <Trophy size={15} aria-hidden="true" /> Season leaderboard
               </ButtonLink>
             </p>
@@ -186,7 +186,7 @@ export default async function XpPage() {
                 No XP awards yet. Complete a lesson or pass a quiz to see your history.
               </p>
             ) : (
-              <div className="overflow-hidden rounded-xl border border-border bg-popover shadow-card">
+              <div className="overflow-hidden rounded-xl border border-border bg-popover">
                 <div className="max-h-[28rem] overflow-auto">
                   <table className="w-full min-w-[640px] border-collapse text-left text-sm" data-testid="xp-history">
                     <caption className="sr-only">Your latest XP awards, newest first</caption>

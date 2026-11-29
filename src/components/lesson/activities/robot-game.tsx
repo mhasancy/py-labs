@@ -167,7 +167,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
   };
 
   return (
-    <div className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <div className="space-y-5 rounded-lg border border-border p-4 sm:p-6">
       <Stepper
         index={level}
         count={activity.levels.length}
@@ -192,7 +192,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
           <div
             role="img"
             aria-label={`Board: robot at column ${robot.x}, row ${robot.y}, facing ${FACING[robot.d]}. Star at column ${current.goal[0]}, row ${current.goal[1]}.`}
-            className="grid w-fit content-center gap-1.5 rounded-2xl border border-border bg-muted p-3 sm:gap-2 sm:p-4 md:col-start-1 md:row-start-1"
+            className="grid w-fit content-center gap-1.5 rounded-lg border border-border bg-muted p-3 sm:gap-2 sm:p-4 md:col-start-1 md:row-start-1"
             style={{ gridTemplateColumns: `1rem repeat(${size}, auto)` }}
           >
             <span />
@@ -211,7 +211,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
                 <Fragment key={cell}>
                   {x === 0 ? <span className="self-center font-mono text-xs text-muted-foreground">{y}</span> : null}
                   <div
-                    className={`relative flex h-11 w-11 items-center justify-center rounded-xl border transition-colors duration-(--motion-quick) ease-crisp sm:h-12 sm:w-12 ${
+                    className={`relative flex h-11 w-11 items-center justify-center rounded-md border transition-colors duration-(--motion-quick) ease-crisp sm:h-12 sm:w-12 ${
                       here
                         ? "border-primary bg-primary text-primary-foreground"
                         : goal
@@ -245,9 +245,9 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
           <p className="text-xs text-muted-foreground md:col-start-1 md:row-start-2">The robot starts top left, facing right.</p>
         </div>
 
-        <div className="space-y-4 rounded-2xl border border-border bg-muted p-4 sm:p-5 md:col-start-2 md:row-start-1">
+        <div className="space-y-4 rounded-lg border border-border bg-muted p-4 sm:p-5 md:col-start-2 md:row-start-1">
           <div className="space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-primary-text">1. Add moves</p>
+            <p className="text-sm font-semibold text-primary-text">1. Add moves</p>
             <div className="flex flex-wrap gap-2">
               {(["forward", "left", "right"] as Move[]).map((move) => (
                 <button
@@ -265,7 +265,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-primary-text">
+              <p className="text-sm font-semibold text-primary-text">
                 2. Your program ({program.length}/{maxSteps})
               </p>
               <div className="flex gap-1">
@@ -278,7 +278,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
               </div>
             </div>
             {/* Three rows, filled top to bottom then across: 1-3, 4-6, 7-9, 10-12 as columns. */}
-            <div role="group" aria-label="Your program" className="min-h-24 rounded-xl border border-border bg-popover p-3 font-mono text-code leading-relaxed">
+            <div role="group" aria-label="Your program" className="min-h-24 rounded-md border border-border bg-popover p-3 font-mono text-code leading-relaxed">
               {program.length ? (
                 <ol
                   className="grid grid-flow-col grid-rows-3 gap-x-4 gap-y-0.5"
@@ -316,7 +316,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
           <div role="status" aria-live="polite">
             {outcome ? (
               <div
-                className={`pop-in flex flex-wrap items-start gap-2 rounded-xl border p-3 text-sm leading-relaxed ${
+                className={`pop-in flex flex-wrap items-start gap-2 rounded-md border p-3 text-sm leading-relaxed ${
                   outcome.ok ? "border-success-border bg-success-subtle text-success-text" : "border-danger-border bg-danger-subtle text-danger-text"
                 }`}
                 data-testid="text-robot-outcome"

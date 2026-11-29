@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Award, CheckCircle2, Clock3, FileText, FlaskConical, GraduationCap, Info, ListChecks } from "lucide-react";
+import { Check, FileText, FlaskConical, GraduationCap } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
-import { Eyebrow } from "@/components/run-it";
-import { Badge, ButtonLink, Progress } from "@/components/ui";
+import { Minimap, Pointer } from "@/components/run-it";
+import { Badge, ButtonLink } from "@/components/ui";
 import { COURSES, getCheatSheet } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { formatStudyTime, releasedCourse, summarizeCourse } from "@/lib/course-catalog";
@@ -15,7 +16,6 @@ import { currentUser } from "@/lib/session";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { certificateForUser } from "@/db/queries/certificates";
-import { cn } from "@/lib/utils";
 
 /** Only released courses have a page; any other id is a 404 at routing. */
 export const dynamicParams = false;
@@ -32,10 +32,11 @@ export async function generateMetadata({ params }: { params: Promise<{ courseId:
 }
 
 /**
- * A course (R4, Run it): a hero with the next lesson and the course in
- * numbers, the modules as one path down a drawn rail (each with its lessons,
- * Lab, cheat sheet and exam), then the final exam and certificate. Markup stays
- * in this function so the page smoke test sees every link and state.
+ * A course: its field in the course's tone with the whole course as a minimap,
+ * then the program listing. Lessons are numbered straight through the course,
+ * like lines of one file; each module is a block with its Lab, cheat sheet and
+ * exam, and the pointer stands on the lesson to do next. Markup stays in this
+ * function so the page smoke test sees every link and state.
  */
 export default async function CoursePage({ params }: { params: Promise<{ courseId: string }> }) {
   const { courseId } = await params;
@@ -68,108 +69,101 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
           ? { tone: "primary" as const, label: "Ready for the final", body: `Every lesson is complete. Score ${passPercent}% or more on the final exam to earn the certificate.` }
           : { tone: "warn" as const, label: "In progress", body: `Complete all ${summary.lessons} lessons, then score ${passPercent}% or more on the final exam to earn the certificate.` };
 
-  const numbers = [
-    { value: String(summary.modules.length), label: "modules" },
-    { value: String(summary.lessons), label: "lessons" },
-    { value: String(questions), label: "quiz questions" },
-    { value: formatStudyTime(summary.minutes), label: "of study" },
-  ];
+  const toneIndex = Math.max(0, COURSES.findIndex((item) => item.id === course.id)) + 1;
+  // Where each module's lessons start in the course's continuous numbering.
+  const firstLine = summary.modules.map((_, index) =>
+    summary.modules.slice(0, index).reduce((total, unit) => total + unit.lessons.length, 1),
+  );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12">
-      <Crumbs items={[{ label: "Courses", href: COURSES_PATH }, { label: course.name }]} />
-
-      <section aria-labelledby="course-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
-        <div className="space-y-5 lg:col-span-7">
-          <Eyebrow>{course.badge} course</Eyebrow>
-          <h1 id="course-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
-            {course.name}
-          </h1>
-          <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
-            {summary.modules.length} modules and {summary.lessons} lessons, about {formatStudyTime(summary.minutes)} of
-            study. Each module has a Lab, a cheat sheet and an exam.
-          </p>
-          <div className="flex flex-wrap gap-2.5">
-            {nextLesson ? (
-              <ButtonLink href={lessonHref(nextLesson.id)} size="lg" className="press rounded-full px-6" data-testid="button-course-next">
-                {summary.completed > 0 ? `Continue: ${nextLesson.title}` : "Start the first lesson"}
-                <ArrowRight size={16} aria-hidden="true" />
-              </ButtonLink>
-            ) : null}
-            {finalHref ? (
-              <ButtonLink href={finalHref} size="lg" variant="outline" className="press rounded-full">
-                <GraduationCap size={16} aria-hidden="true" /> Final exam
-              </ButtonLink>
-            ) : null}
-            <ButtonLink href="/certificate" size="lg" variant="outline" className="press rounded-full">
-              <Award size={16} aria-hidden="true" /> Certificate
-            </ButtonLink>
-          </div>
-        </div>
-
-        <div className="space-y-4 lg:col-span-5">
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border">
-            {numbers.map((item) => (
-              <div key={item.label} className="bg-background p-4">
-                <dt className="sr-only">{item.label}</dt>
-                <dd>
-                  <span className="block font-mono text-2xl font-medium tabular-nums text-primary-text">{item.value}</span>
-                  <span className="text-xs text-muted-foreground" aria-hidden="true">
-                    {item.label}
+    <div className="page-full flush-top">
+      <section aria-labelledby="course-title" className="bleed field" data-course-tone={toneIndex}>
+        <div className="grid gap-x-16 gap-y-10 pt-6 pb-12 sm:pb-16 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <Crumbs items={[{ label: "Courses", href: COURSES_PATH }, { label: course.name }]} />
+            <ViewTransition name={`course-title-${course.id}`} default="none" share="auto">
+              <h1 id="course-title" className="w-fit pt-4 text-display">
+                {course.name}
+              </h1>
+            </ViewTransition>
+            <p className="mt-5 max-w-2xl text-lede">
+              {course.badge} level. {summary.modules.length} modules, {summary.lessons} lessons and {questions} quiz
+              questions, about {formatStudyTime(summary.minutes)} of study. Each module has a Lab, a cheat sheet and an exam.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              {nextLesson ? (
+                <ButtonLink href={lessonHref(nextLesson.id)} size="lg" variant="inverse" className="max-w-full" data-testid="button-course-next">
+                  <Pointer />
+                  <span className="truncate">
+                    {summary.completed > 0 ? `Continue: ${nextLesson.title}` : "Start the first lesson"}
                   </span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          {user ? (
-            <div className="space-y-2 rounded-xl border border-border bg-background p-4" data-testid="course-progress">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="font-medium">Your progress</span>
-                <span className="font-mono tabular-nums text-muted-foreground">
-                  {summary.completed}/{summary.lessons} lessons, {percent}%
-                </span>
-              </div>
-              <Progress value={percent} label={`${course.name} progress`} />
+                </ButtonLink>
+              ) : null}
+              {finalHref ? (
+                <ButtonLink href={finalHref} size="lg" variant="inverse-outline">
+                  Final exam
+                </ButtonLink>
+              ) : null}
             </div>
-          ) : null}
+          </div>
+          <div className="lg:col-span-4">
+            <Minimap
+              modules={summary.modules.map((unit) => ({
+                id: unit.id,
+                title: unit.title,
+                lessons: unit.lessons.map((lesson) => ({
+                  id: lesson.id,
+                  title: lesson.title,
+                  done: !user || Boolean(progress.lessons[lesson.id]?.completed),
+                })),
+              }))}
+              nextId={user ? nextLesson?.id : undefined}
+              className="max-w-sm"
+            />
+            {user ? (
+              <div className="mt-5" data-testid="course-progress">
+                <p className="text-base font-semibold">
+                  Your progress: {summary.completed}/{summary.lessons} lessons, {percent}%
+                </p>
+              </div>
+            ) : null}
+          </div>
         </div>
       </section>
 
       {prerequisite ? (
         <section
           aria-labelledby="course-builds-on-title"
-          className="flex flex-col gap-4 rounded-xl border border-info-border bg-info-subtle p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
           data-testid="course-builds-on"
         >
-          <div className="flex items-start gap-3">
-            <Info size={18} className="mt-0.5 shrink-0 text-info-text" aria-hidden="true" />
-            <div className="space-y-1">
-              <h2 id="course-builds-on-title" className="font-semibold text-info-text">
-                Builds on {prerequisite.name}
-              </h2>
-              <p className="max-w-xl text-sm leading-relaxed text-foreground">
-                Everything here is open. If {prerequisite.name} is new to you, start there, or take its placement exam to check what you already know.
-              </p>
-            </div>
+          <div className="scope">
+            <h2 id="course-builds-on-title" className="text-lg font-bold tracking-tight">
+              Builds on {prerequisite.name}
+            </h2>
+            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+              Everything here is open. If {prerequisite.name} is new to you, start there, or take its placement exam to check what
+              you already know.
+            </p>
           </div>
           {prerequisite.released ? (
             <div className="flex flex-wrap gap-2 sm:shrink-0">
-              <ButtonLink href={courseHref(prerequisite.id)} variant="outline" size="sm" className="press rounded-full">
+              <ButtonLink href={courseHref(prerequisite.id)} variant="ghost" size="sm">
                 {prerequisite.name}
               </ButtonLink>
-              <ButtonLink href={placementHref(prerequisite.id)} size="sm" className="press rounded-full" data-testid="button-placement-exam">
-                Placement exam <ArrowRight size={14} aria-hidden="true" />
+              <ButtonLink href={placementHref(prerequisite.id)} variant="outline" size="sm" data-testid="button-placement-exam">
+                Placement exam
               </ButtonLink>
             </div>
           ) : null}
         </section>
       ) : null}
 
-      <section aria-labelledby="course-modules" className="space-y-6">
-        <h2 id="course-modules" className="text-2xl font-bold tracking-tight">
+      <section aria-labelledby="course-modules" className="mt-12 sm:mt-16" data-course-tone={toneIndex}>
+        <h2 id="course-modules" className="sr-only">
           Modules
         </h2>
-        <ol className="rail-draw space-y-8" data-axis="y" aria-label="Modules">
+        <ol aria-label="Modules">
           {summary.modules.map((courseModule, index) => {
             const done = courseModule.lessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length;
             const complete = done === courseModule.lessons.length && done > 0;
@@ -177,102 +171,69 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
             const moduleQuestions = courseModule.lessons.reduce((total, lesson) => total + lesson.quizCount, 0);
             const sheet = getCheatSheet(courseModule.id);
             return (
-              <li key={courseModule.id} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4">
-                <span
-                  className={cn(
-                    "relative z-10 flex size-10 items-center justify-center rounded-full font-mono text-sm font-medium",
-                    complete ? "bg-primary text-primary-foreground" : "border border-border bg-background text-muted-foreground",
-                  )}
-                  aria-hidden="true"
-                >
-                  {complete ? <CheckCircle2 size={18} /> : String(index + 1).padStart(2, "0")}
-                </span>
-                <article className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
-                  <header className="flex flex-wrap items-start gap-4 p-5 sm:p-6">
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <h3 className="text-xl font-semibold leading-snug tracking-tight">
-                        <Link href={`/module/${courseModule.id}`} className="hover:text-primary-text">
+              <li key={courseModule.id} className="grid gap-x-16 gap-y-6 border-t border-border py-10 sm:py-14 lg:grid-cols-12">
+                <div className="lg:col-span-5">
+                  <div className="space-y-3 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
+                    <ViewTransition name={`module-title-${courseModule.id}`} default="none" share="auto">
+                      <h3 className="w-fit text-title">
+                        <Link
+                          href={`/module/${courseModule.id}`}
+                          className="hover:underline hover:decoration-2 hover:underline-offset-4"
+                          data-testid={`button-open-module-${courseModule.id}`}
+                        >
                           <span className="sr-only">Module {index + 1}: </span>
                           {courseModule.title}
                         </Link>
                       </h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
-                      <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                        {user ? (
-                          <span className="font-mono tabular-nums">
-                            {done}/{courseModule.lessons.length} complete
-                          </span>
-                        ) : null}
-                        <span className="inline-flex items-center gap-1.5">
-                          <Clock3 size={13} aria-hidden="true" /> {minutes} min
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <ListChecks size={13} aria-hidden="true" /> {moduleQuestions} questions
-                        </span>
-                      </p>
-                    </div>
-                    <ButtonLink
-                      href={`/module/${courseModule.id}`}
-                      variant="outline"
-                      size="sm"
-                      className="press shrink-0 rounded-full"
-                      data-testid={`button-open-module-${courseModule.id}`}
-                    >
-                      Open <ArrowRight size={14} aria-hidden="true" />
-                    </ButtonLink>
-                  </header>
-                  {user ? (
-                    <div className="px-5 pb-4 sm:px-6">
-                      <Progress value={(done / courseModule.lessons.length) * 100} label={`${courseModule.title} progress`} />
-                    </div>
-                  ) : null}
-                  <ul className="grid border-t border-border-subtle sm:grid-cols-2" aria-label={`Lessons in ${courseModule.title}`}>
-                    {courseModule.lessons.map((lesson, lessonIndex) => {
-                      const lessonDone = Boolean(progress.lessons[lesson.id]?.completed);
-                      return (
-                        <li key={lesson.id} className="border-b border-border-subtle sm:odd:border-r">
-                          <Link
-                            href={lessonHref(lesson.id)}
-                            className="flex items-center gap-3 px-5 py-3 transition-colors duration-(--motion-quick) ease-crisp hover:bg-primary-subtle sm:px-6"
-                            data-testid={`link-lesson-${lesson.id}`}
-                          >
-                            {lessonDone ? (
-                              <CheckCircle2 size={17} className="shrink-0 text-success-text" aria-label="Completed" />
-                            ) : (
-                              <span
-                                className="flex size-5 shrink-0 items-center justify-center rounded-full border border-border font-mono text-3xs text-muted-foreground"
-                                aria-hidden="true"
-                              >
-                                {lessonIndex + 1}
-                              </span>
-                            )}
-                            <span className="min-w-0 flex-1 text-sm font-medium">{lesson.title}</span>
-                            <span className="shrink-0 font-mono text-xs text-muted-foreground">{lesson.minutes} min</span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <div className="flex flex-wrap gap-2 bg-muted px-5 py-3 sm:px-6">
-                    <ButtonLink href={labModuleHref(courseModule.id)} variant="outline" size="sm" className="press rounded-full">
-                      <FlaskConical size={14} aria-hidden="true" /> Lab
-                    </ButtonLink>
-                    {sheet ? (
-                      <ButtonLink href={`/cheatsheet/${courseModule.id}`} variant="outline" size="sm" className="press rounded-full">
-                        <FileText size={14} aria-hidden="true" /> Cheat sheet
+                    </ViewTransition>
+                    <p className="max-w-md text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {user ? `${done}/${courseModule.lessons.length} complete, ` : ""}
+                      {minutes} min, {moduleQuestions} questions
+                      {complete ? <Check size={15} className="ml-1.5 inline text-success-text" aria-label="Module complete" /> : null}
+                    </p>
+                    <div className="-ml-3 flex flex-wrap">
+                      <ButtonLink href={labModuleHref(courseModule.id)} variant="ghost" size="sm">
+                        <FlaskConical aria-hidden="true" /> Lab
                       </ButtonLink>
-                    ) : null}
-                    <ButtonLink
-                      href={`/exam/module/${courseModule.id}`}
-                      variant="outline"
-                      size="sm"
-                      className="press rounded-full"
-                      data-testid={`button-module-exam-${courseModule.id}`}
-                    >
-                      <GraduationCap size={14} aria-hidden="true" /> Module exam
-                    </ButtonLink>
+                      {sheet ? (
+                        <ButtonLink href={`/cheatsheet/${courseModule.id}`} variant="ghost" size="sm">
+                          <FileText aria-hidden="true" /> Cheat sheet
+                        </ButtonLink>
+                      ) : null}
+                      <ButtonLink
+                        href={`/exam/module/${courseModule.id}`}
+                        variant="ghost"
+                        size="sm"
+                        data-testid={`button-module-exam-${courseModule.id}`}
+                      >
+                        <GraduationCap aria-hidden="true" /> Module exam
+                      </ButtonLink>
+                    </div>
                   </div>
-                </article>
+                </div>
+                <ul className="lines content-start lg:col-span-7" aria-label={`Lessons in ${courseModule.title}`}>
+                  {courseModule.lessons.map((lesson, lessonIndex) => {
+                    const lessonDone = Boolean(progress.lessons[lesson.id]?.completed);
+                    const isNext = Boolean(user) && !lessonDone && lesson.id === nextLesson?.id;
+                    return (
+                      <li key={lesson.id} className="line" data-state={lessonDone ? "done" : isNext ? "now" : undefined}>
+                        <span className="line-no pl-3" aria-hidden="true">
+                          {isNext ? <Pointer className="text-primary-text" /> : firstLine[index] + lessonIndex}
+                        </span>
+                        <Link
+                          href={lessonHref(lesson.id)}
+                          className="line-hit flex min-h-14 items-center gap-4 py-2.5 pr-3"
+                          data-testid={`link-lesson-${lesson.id}`}
+                        >
+                          <span className="min-w-0 flex-1 text-lg leading-snug font-medium">{lesson.title}</span>
+                          {lessonDone ? <Check size={17} className="shrink-0 text-success-text" aria-label="Completed" /> : null}
+                          <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{lesson.minutes} min</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               </li>
             );
           })}
@@ -281,37 +242,32 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
 
       <section
         aria-labelledby="course-final-title"
-        className="flex flex-col gap-5 rounded-2xl border border-highlight-border bg-highlight-subtle p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+        className="grid gap-x-16 gap-y-6 border-t border-border pt-10 sm:pt-14 lg:grid-cols-12"
         data-testid="course-final"
       >
-        <div className="flex items-start gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-highlight text-highlight-foreground" aria-hidden="true">
-            <Award size={24} />
-          </span>
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 id="course-final-title" className="text-xl font-semibold tracking-tight">
-                Final exam and certificate
-              </h2>
-              <Badge tone={certificateState.tone}>{certificateState.label}</Badge>
-            </div>
-            <p className="max-w-xl text-sm leading-relaxed text-foreground">{certificateState.body}</p>
-            {finalScore !== undefined ? (
-              <p className="text-sm text-foreground">
-                Best final score: <span className="font-mono font-semibold tabular-nums">{finalScore}%</span>
-              </p>
-            ) : null}
-          </div>
+        <div className="space-y-3 lg:col-span-5">
+          <h2 id="course-final-title" className="text-title">
+            Final exam and certificate
+          </h2>
+          <Badge tone={certificateState.tone}>{certificateState.label}</Badge>
         </div>
-        <div className="flex flex-wrap gap-2 sm:shrink-0">
-          {finalHref ? (
-            <ButtonLink href={finalHref} variant="outline" className="press rounded-full">
-              <GraduationCap size={15} aria-hidden="true" /> Final exam
-            </ButtonLink>
+        <div className="space-y-5 lg:col-span-7">
+          <p className="max-w-2xl text-lede">{certificateState.body}</p>
+          {finalScore !== undefined ? (
+            <p className="text-base">
+              Best final score: <span className="font-bold tabular-nums">{finalScore}%</span>
+            </p>
           ) : null}
-          <ButtonLink href={certificateHref(course.id)} className="press rounded-full">
-            <Award size={15} aria-hidden="true" /> {certificate && certificate.revoked === 0 ? "View certificate" : "Certificate"}
-          </ButtonLink>
+          <div className="flex flex-wrap gap-2.5">
+            {finalHref ? (
+              <ButtonLink href={finalHref} variant="outline">
+                Final exam
+              </ButtonLink>
+            ) : null}
+            <ButtonLink href={certificateHref(course.id)}>
+              {certificate && certificate.revoked === 0 ? "View certificate" : "Certificate"}
+            </ButtonLink>
+          </div>
         </div>
       </section>
     </div>

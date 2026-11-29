@@ -51,7 +51,7 @@ export default async function AdminActivityPage() {
         title="Recent activity"
         lede="Chronological audit log of user logins, lesson completions, quiz submissions, and administrative events."
         actions={
-          <ButtonLink href="/admin" variant="outline" className="press rounded-full" data-testid="link-admin">
+          <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
             <ArrowLeft size={16} /> Admin console
           </ButtonLink>
         }

@@ -170,7 +170,7 @@ export default async function LeaderboardPage({
 
   return (
     <div className="mx-auto max-w-6xl space-y-10">
-      <section aria-labelledby="leaderboard-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
+      <section aria-labelledby="leaderboard-title" className="grid gap-8 rounded-lg border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
         <div className="space-y-4 lg:col-span-8">
           <Eyebrow>{view.kind === "all-time" ? "All time" : view.kind === "final" ? "Final standings" : "Season board"}</Eyebrow>
           <h1 id="leaderboard-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
@@ -298,7 +298,7 @@ export default async function LeaderboardPage({
             })}
           </section>
 
-          <div className="overflow-hidden rounded-xl border border-border bg-popover shadow-card">
+          <div className="overflow-hidden rounded-xl border border-border bg-popover">
             <p className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-2.5 text-xs">
               <span className="font-mono text-muted-foreground">top {LEADERBOARD_TOP}</span>
               {user ? <span className="text-muted-foreground">Your row is lit</span> : null}
@@ -371,7 +371,7 @@ function AllTimeHead() {
         <th
           scope="colgroup"
           colSpan={3}
-          className="border-b border-border-subtle px-4 pt-2 pb-0 text-center text-3xs font-bold uppercase tracking-wider text-muted-foreground"
+          className="border-b border-border-subtle px-4 pt-2 pb-0 text-center text-sm font-semibold text-muted-foreground"
         >
           Activity
         </th>

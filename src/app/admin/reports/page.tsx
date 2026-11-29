@@ -61,7 +61,7 @@ export default async function FileReportsPage() {
         title="File safety reports"
         lede="Reports filed by owners or recipients of a file. Review each concern and restrict access when needed; file contents stay bound to the owner's sharing grants."
         actions={
-          <ButtonLink href="/admin" variant="outline" className="press rounded-full" data-testid="link-admin">
+          <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
             <ArrowLeft size={16} />
             Admin console
           </ButtonLink>

@@ -94,10 +94,11 @@ export function LessonBody({
   const shown = new Set(sections.map((section) => section.id));
   const study = enriched.industry_case_study;
   const body = (
-    <div className="space-y-12 sm:space-y-14">
+    <div className="lesson-grid">
       <LessonHeader lesson={lesson} />
-      {/* A direct child of the body, so it stays stuck for the whole lesson; pulled up to sit under the header. */}
-      <LessonJumpNav sections={lessonNav(enriched, sections)} observe={sections.map((section) => section.id)} className="-mt-9 sm:-mt-11" />
+      {/* A direct child of the body, so it stays stuck for the whole lesson: a row below xl, a rail from xl. */}
+      <LessonJumpNav sections={lessonNav(enriched, sections)} observe={sections.map((section) => section.id)} />
+      <div className="lesson-main space-y-16 pt-6 sm:space-y-20 xl:pt-10">
       {enriched.activities?.length ? <LessonActivities activities={enriched.activities} /> : null}
       {shown.has("foundations") ? <ConceptSection html={enriched.concept_html} folded={Boolean(enriched.activities?.length)} /> : null}
       {shown.has("syntax-reference") ? <SyntaxSection code={enriched.syntax_reference!} /> : null}
@@ -117,6 +118,7 @@ export function LessonBody({
       {shown.has("key-takeaways") ? <TakeawaysSection lessonId={lesson.id} points={enriched.key_takeaways} /> : null}
       {shown.has("faq") ? <FaqSection items={enriched.faq} /> : null}
       {shown.has("deep-dive") ? <DeepDiveSection parts={deepDiveParts(enriched)} /> : null}
+      </div>
     </div>
   );
   const activityIds = (enriched.activities ?? []).map((activity) => activity.id);

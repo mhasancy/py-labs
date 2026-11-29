@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { motionPaused } from "@/components/motion/preferences";
-import { CheckCircle2 } from "lucide-react";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { LessonSectionLink } from "./section";
 import { useActivityProgress } from "./activities/progress";
 
 /**
- * The lesson's sticky section bar (R4, Run it): one pill per section that
- * exists, the one being read lit, with no line along the bottom (owner
- * review 2026-11-27: it read as a stray border once the bar stuck). Pills are in-page links, so they work before hydration; the enhanced click
- * scrolls without leaving a hash. It sits under the site header and moves up
- * when the header hides (CSS `:has`, no state).
+ * The lesson's section list: a rail beside the text from `xl`, a sticky row
+ * under the header below that. The section being read carries the pointer, a
+ * finished activity carries a tick. Entries are in-page links, so they work
+ * before hydration; the enhanced click scrolls without leaving a hash. The row
+ * has no line along its bottom (owner review 2026-11-27). It moves up when the
+ * site header hides (CSS `:has`, no state).
  */
 export function LessonJumpNav({
   sections,
@@ -50,7 +52,11 @@ export function LessonJumpNav({
     if (typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          // Back at the lesson head: the pointer returns to the first section.
+          setActive(entry.target.tagName === "HEADER" ? present[0]?.id : entry.target.id);
+        }
       },
       { rootMargin: "-25% 0px -65% 0px" },
     );
@@ -59,6 +65,8 @@ export function LessonJumpNav({
       const node = document.getElementById(id);
       if (node) observer.observe(node);
     }
+    const head = document.querySelector(".lesson-grid > header");
+    if (head) observer.observe(head);
     return () => observer.disconnect();
   }, [present, watched]);
 
@@ -84,58 +92,41 @@ export function LessonJumpNav({
   if (present.length === 0) return null;
 
   return (
-    <nav aria-label="Lesson sections navigation" className={`lesson-jump sticky z-30 -mx-1 px-1 py-2 ${className ?? ""}`}>
-      <div className="relative overflow-hidden rounded-full border border-border bg-popover shadow-card">
-        <div className="flex items-center">
-          <div
-            ref={track}
-            className={`min-w-0 flex-1 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-              // Fade both edges, so a pill scrolled past either end fades out instead of being cut mid-word.
-              progress
-                ? "[mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-2rem),transparent)]"
-                : "[mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)]"
-            }`}
-          >
-            {/* Spread the pills evenly when they fit; scroll from the start when they do not. */}
-            {/* Edge padding matches the fades, so the first and last pills are fully visible at either end. */}
-            <ol className={`flex w-max min-w-full items-center justify-around gap-1 pl-6 ${progress ? "pr-8" : "pr-6"}`}>
-              {present.map(({ id, label }) => {
-                const finished = progress?.done.has(id) ?? false;
-                return (
-                  <li key={id} className="shrink-0">
-                    <a
-                      href={`#${id}`}
-                      data-section={id}
-                      aria-current={active === id ? "true" : undefined}
-                      onClick={(event) => go(event, id)}
-                      className={`press flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs ${
-                        active === id
-                          ? "bg-primary font-semibold text-primary-foreground"
-                          : "font-medium text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted hover:text-foreground"
-                      }`}
-                    >
-                      {finished ? (
-                        <CheckCircle2 className={`pop-in h-3 w-3 ${active === id ? "" : "text-success-text"}`} aria-label="Done:" />
-                      ) : null}
-                      {label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
+    <nav
+      aria-label="Lesson sections navigation"
+      className={cn(
+        "lesson-jump sticky z-30 -mx-(--gutter) bg-background px-(--gutter)",
+        "xl:z-0 xl:mx-0 xl:max-h-[calc(100dvh-var(--nav-h)-2rem)] xl:overflow-y-auto xl:px-0",
+        className,
+      )}
+    >
+      <div ref={track} className="max-xl:overflow-x-auto max-xl:[scrollbar-width:none] max-xl:[&::-webkit-scrollbar]:hidden">
+        <ol className="flex w-max items-center gap-5 max-xl:pr-6 xl:w-full xl:flex-col xl:items-stretch xl:gap-0">
+          {present.map(({ id, label }) => {
+            const finished = progress?.done.has(id) ?? false;
+            return (
+              <li key={id} className="shrink-0">
+                <a
+                  href={`#${id}`}
+                  data-section={id}
+                  aria-current={active === id ? "true" : undefined}
+                  onClick={(event) => go(event, id)}
+                  className="rail-link gap-2 whitespace-nowrap max-xl:min-h-12 xl:whitespace-normal"
+                >
+                  {label}
+                  {finished ? <Check className="pop-in size-3.5 shrink-0 text-success-text" aria-label="done" /> : null}
+                </a>
+              </li>
+            );
+          })}
           {progress ? (
-            <span
-              className={`ml-1 mr-1.5 shrink-0 rounded-full border px-2.5 py-1 font-mono text-2xs font-semibold ${
-                doneCount === progress.ids.length ? "border-success-border bg-success-subtle text-success-text" : "border-border bg-muted text-muted-foreground"
-              }`}
-              aria-live="polite"
-              data-testid="activity-progress"
-            >
-              {doneCount === progress.ids.length ? "All done!" : `${doneCount}/${progress.ids.length} done`}
-            </span>
+            <li className="shrink-0 xl:mt-3 xl:pl-4">
+              <span className="text-xs tabular-nums text-muted-foreground" aria-live="polite" data-testid="activity-progress">
+                {doneCount === progress.ids.length ? "All done!" : `${doneCount}/${progress.ids.length} done`}
+              </span>
+            </li>
           ) : null}
-        </div>
+        </ol>
       </div>
     </nav>
   );

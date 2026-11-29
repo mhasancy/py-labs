@@ -69,7 +69,7 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
     <div className="mx-auto max-w-6xl space-y-10">
       <Crumbs items={[{ label: "Lab", href: LAB_PATH }, { label: courseModule.title, href: labModuleHref(courseModule.id) }, { label: lesson.title }]} />
 
-      <section aria-labelledby="lesson-lab-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+      <section aria-labelledby="lesson-lab-title" className="grid gap-8 rounded-lg border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div className="space-y-4 lg:col-span-8">
           <Eyebrow>Lab, {courseModule.title}</Eyebrow>
           <h1 id="lesson-lab-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
@@ -78,7 +78,7 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
           <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
             {`${tasks.length} tasks, easy to hard: ${kinds.map((kind) => LAB_KIND_INFO[kind].label).join(", ")}. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP.`}
           </p>
-          <ButtonLink href={lessonHref(lesson.id)} variant="outline" className="press rounded-full">
+          <ButtonLink href={lessonHref(lesson.id)} variant="outline">
             <BookOpen size={16} aria-hidden="true" /> Open the lesson
           </ButtonLink>
         </div>
@@ -103,10 +103,10 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
               You can read every task below. Running, checking and saving them needs a free ID.
             </p>
             <div className="flex flex-wrap gap-2">
-              <ButtonLink href={`/signin?next=${encodeURIComponent(here)}`} size="sm" className="press rounded-full">
+              <ButtonLink href={`/signin?next=${encodeURIComponent(here)}`} size="sm">
                 Sign in
               </ButtonLink>
-              <ButtonLink href={`/signup?next=${encodeURIComponent(here)}`} size="sm" variant="outline" className="press rounded-full">
+              <ButtonLink href={`/signup?next=${encodeURIComponent(here)}`} size="sm" variant="outline">
                 Create a free ID
               </ButtonLink>
             </div>

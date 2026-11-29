@@ -18,9 +18,9 @@ import { NavIcon } from "./nav-icon";
 import { ADMIN_NAV, MORE_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, isNavActive, type NavItem } from "./nav-items";
 import { useAnyNavActive } from "./nav-link";
 
-const MENU_CONTENT = "w-64 rounded-xl border border-border bg-popover p-1.5 shadow-card z-50";
+const MENU_CONTENT = "w-72 rounded-lg border border-border bg-popover p-1.5 shadow-card z-50";
 const MENU_ITEM =
-  "cursor-pointer rounded-lg px-2.5 py-2 text-sm text-foreground transition-colors duration-(--motion-quick) ease-crisp focus:bg-muted focus:text-foreground";
+  "cursor-pointer rounded-md px-2.5 py-2 text-sm text-foreground transition-colors duration-(--motion-quick) ease-crisp focus:bg-muted focus:text-foreground";
 
 function MenuLink({ item, pathname, withDescription = false }: { item: NavItem; pathname: string | null; withDescription?: boolean }) {
   const active = isNavActive(pathname, item);
@@ -40,7 +40,7 @@ function MenuLink({ item, pathname, withDescription = false }: { item: NavItem; 
 }
 
 const TRIGGER =
-  "shell-link inline-flex h-9 cursor-pointer select-none items-center gap-1 rounded-md px-2.5 text-sm font-medium outline-hidden transition-colors duration-(--motion-quick) ease-crisp";
+  "shell-link inline-flex h-9 cursor-pointer select-none items-center gap-1 text-sm font-medium outline-hidden transition-colors duration-(--motion-quick) ease-crisp";
 
 /** The header's "More" menu: Reference, Cheat sheets, Review, Flashcards. */
 export function MoreMenu() {
@@ -79,13 +79,13 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
     <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
       <DropdownMenuTrigger
         className={cn(
-          "inline-flex h-9 cursor-pointer select-none items-center gap-1.5 rounded-full border border-border bg-card py-1 pl-1 pr-2 text-sm font-medium text-foreground outline-hidden transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted",
+          "inline-flex h-9 cursor-pointer select-none items-center gap-1.5 rounded-md border border-border bg-transparent py-1 pl-1 pr-2 text-sm font-medium text-foreground outline-hidden transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted",
           open && "border-primary-border",
         )}
         data-testid="link-account"
         aria-label={`Account menu for ${initial} ${user.name}`}
       >
-        <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+        <span aria-hidden="true" className="flex size-6.5 shrink-0 items-center justify-center rounded-sm bg-primary text-xs font-bold text-primary-foreground">
           {initial}
         </span>
         {/* The space keeps axe's visible text ("A Name") inside the label. */}
@@ -97,7 +97,7 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
         <DropdownMenuLabel className="px-2.5 py-2 font-normal">
           <span className="flex items-center justify-between gap-2">
             <span className="truncate text-sm font-semibold text-foreground">{user.name}</span>
-            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground">{isAdmin ? "Admin" : "Learner"}</span>
+            <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">{isAdmin ? "Admin" : "Learner"}</span>
           </span>
           <span className="mt-0.5 block truncate text-xs text-muted-foreground">{user.handle}</span>
         </DropdownMenuLabel>
@@ -120,7 +120,7 @@ export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
             <button
               type="submit"
               data-testid="button-logout"
-              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-danger-text transition-colors duration-(--motion-quick) ease-crisp hover:bg-danger-subtle"
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-danger-text transition-colors duration-(--motion-quick) ease-crisp hover:bg-danger-subtle"
             >
               <LogOut size={15} aria-hidden="true" /> Sign out
             </button>

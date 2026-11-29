@@ -34,15 +34,13 @@ export function HomeLogoLink() {
   return (
     <Link
       href="/"
-      className="flex shrink-0 items-center gap-2 text-primary-text"
+      className="flex shrink-0 items-center gap-2.5 text-primary"
       onClick={goHome}
       aria-label="PyLabs home, return to top"
       data-testid="link-home-logo"
     >
       <Logo size={26} />
-      <span className="hidden text-[1.1rem] font-extrabold tracking-tight text-foreground sm:inline gradient-heading">
-        PyLabs
-      </span>
+      <span className="text-lg font-bold tracking-tight text-foreground max-[22rem]:sr-only">PyLabs</span>
     </Link>
   );
 }

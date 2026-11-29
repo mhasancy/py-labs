@@ -1,6 +1,19 @@
 import { clsx } from "clsx";
 import type { ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/**
+ * The app's own type steps (globals.css, trace.css). Without this list
+ * tailwind-merge takes `text-title` for a colour and drops it as soon as a
+ * real text colour follows in the same `cn()` call.
+ */
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["3xs", "2xs", "code", "md", "lede", "title", "headline", "display"],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

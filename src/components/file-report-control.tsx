@@ -46,7 +46,7 @@ export function FileReportControl({fileId}:{fileId:number}) {
    </NavTooltip>
    <Dialog open={open} onOpenChange={setOpen}>
     <DialogContent
-     className="sm:max-w-md border border-border bg-card backdrop-blur-xl shadow-2xl p-6"
+     className="sm:max-w-md border border-border bg-card p-6"
      data-testid={`dialog-report-${fileId}`}
     >
      <DialogHeader className="gap-1 text-left">

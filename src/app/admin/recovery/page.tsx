@@ -58,7 +58,7 @@ export default async function AdminRecoveryPage() {
         title="Recovery requests"
         lede="Approve a supervised reset only after confirming the learner’s identity outside PyLabs. Approval unlocks a one-time reset in the requesting browser for 24 hours; no code needs to be shared."
         actions={
-          <ButtonLink href="/admin" variant="outline" className="press rounded-full">
+          <ButtonLink href="/admin" variant="outline">
             <ArrowLeft size={16} /> Admin console
           </ButtonLink>
         }

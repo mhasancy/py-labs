@@ -1,7 +1,6 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import { Gift } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 
 /**
@@ -35,13 +34,13 @@ export function CreateIdBenefitsLink() {
     <ButtonLink
       href="#why-sign-up"
       size="lg"
-      variant="outline"
-      className="border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle"
+      variant="link"
+      className="px-1 text-current decoration-current"
       onClick={revealBenefits}
       aria-controls="why-sign-up"
       data-testid="button-create-id"
     >
-      <Gift size={16} /> See ID benefits
+      What a free ID keeps
     </ButtonLink>
   );
 }

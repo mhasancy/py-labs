@@ -47,11 +47,11 @@ export default async function ReviewPage() {
         lede="Review cards are created from missed lesson-quiz, module-exam and final-exam questions, then return at useful intervals."
         actions={
           cards.length ? (
-            <ButtonLink href="#review-session" className="press rounded-full">
+            <ButtonLink href="#review-session">
               Start review <ArrowRight size={16} aria-hidden="true" />
             </ButtonLink>
           ) : (
-            <ButtonLink href="/quizzes" variant="outline" className="press rounded-full">
+            <ButtonLink href="/quizzes" variant="outline">
               Browse quizzes
             </ButtonLink>
           )
@@ -90,7 +90,7 @@ export default async function ReviewPage() {
           title="Nothing is due right now"
           body={nextCardCopy}
           action={
-            <ButtonLink href="/quizzes" size="sm" className="press rounded-full">
+            <ButtonLink href="/quizzes" size="sm">
               Browse quizzes
             </ButtonLink>
           }

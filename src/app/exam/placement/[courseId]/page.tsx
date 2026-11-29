@@ -82,7 +82,7 @@ export default async function PlacementExamPage({ params }: Params) {
       {unlocks.released ? (
         <section className="flex flex-col gap-3 rounded-xl border border-info-border bg-info-subtle p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="placement-next-course">
           <p className="text-sm text-info-text">{unlocks.name} is already open. This exam is only a skill check.</p>
-          <ButtonLink href={courseHref(unlocks.id)} variant="outline" size="sm" className="press rounded-full sm:shrink-0">
+          <ButtonLink href={courseHref(unlocks.id)} variant="outline" size="sm" className="press sm:shrink-0">
             Open {unlocks.name} <ArrowRight size={14} aria-hidden="true" />
           </ButtonLink>
         </section>
