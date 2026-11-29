@@ -1,5 +1,61 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-30 redesign (Trace), branch `redesign-claude`
+
+Scope: local Windows machine, Node v26.13.0, Chromium through Playwright, worktree `V:/projects/py-labs-redesign-claude`. "Base" is the same commit the branch starts from (`c8d91b4`), run unmodified in a second worktree on the same machine, so the two columns compare. Nothing was deployed.
+
+| Command | Branch | Base |
+|---|---|---|
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | exit 0, exit 0 | not rerun |
+| `pnpm test` | 139 files, 1452 passed | exit 0 |
+| `pnpm test:security` | 31 files, 540 passed | not rerun |
+| `pnpm test:integration` | 15 files, 189 passed | not rerun |
+| `pnpm test:coverage:check` | exit 0: 82.59% statements, 77.59% branches, 91.97% functions, 85.75% lines; `password.ts` 98.21 / 97.29 / 100 / 100 | not rerun |
+| `pnpm docs:validate`, `pnpm verify` | exit 0, exit 0 | not rerun |
+| `pnpm test:a11y` (axe, WCAG 2.2 AA tags, every route, both themes, desktop and phone) | 186 passed | 174 passed, 12 failed |
+| `pnpm test:verification` (keyboard, reduced and paused motion, phone and 320px reflow, Lighthouse budgets) | 98 passed, 74 skipped by project | 93 passed, 5 failed, 74 skipped |
+| `pnpm test:e2e` | 232 passed, 24 failed, 4 skipped | 230 passed, 26 failed, 4 skipped |
+| `pnpm test:runner` | 12 passed | not rerun |
+| `pnpm test:runner:assets` | exit 0 | not rerun |
+| `pnpm build:cf`, `pnpm verify:bundle`, `pnpm analyze:bundle`, `pnpm test:worker` | all exit 0 | build and analyze only, exit 0 |
+| `pnpm audit:deps` | exit 0 (8 known: 2 low, 6 moderate) | same lockfile |
+
+**End to end.** 22 of the 24 failures were the same specs that fail on base; 2 were the admin column list, which this branch changed on purpose. The causes were then read and the stale assertions fixed: the Server Action decoder required a field this Next version leaves out when an action renders nothing, the transcript checks expected a final newline the terminal does not draw, the starter output and the first-course heading had changed, a wheel event was sent during a smooth scroll, and a keyboard check did not wait for the menu to move focus. A rerun of the seven affected files (playground, execution-smoothness, admin, signup-benefits, public, embedding, drive) in both projects gave 134 passed, 6 failed, 2 skipped. The 6 are 3 specs that also fail on base and were left alone: two click playground examples that no longer exist in the product (`loading an example replaces the editor contents`, `includes a user-input example`), and one expects no Python download on mount, which contradicts the mount-time warm-up in AGENTS.md (`a large lesson snippet keeps editor DOM bounded`).
+
+**Not passing here for environment reasons, on base as well:** `pnpm test:runner:input` (`node: bad option: --experimental-wasm-jspi` on Node 26); `pnpm scan:secrets` (no `python3` alias, and the pinned scanner binary is not installed on this machine); `pnpm sbom:generate` saved and validated both inventories, then stopped at the same missing `python3`. The dependency lockfile is unchanged on this branch. The secret scan and the SBOM step remain CI gates.
+
+**Not run:** `pnpm test:visual` (its baselines describe the old design), `pnpm benchmark:database` and `pnpm release` (no database or packaging change).
+
+**Size, production build, same machine:**
+
+| Measure | Branch | Base |
+|---|---|---|
+| Deployable Worker (`analyze:bundle`) | 18,322,646 bytes | 18,601,669 bytes |
+| OpenNext output | 59,367,985 bytes, 2310 files | 59,925,551 bytes |
+| Client JavaScript, all chunks | 56 files, 2,257,102 bytes (721,530 gzip) | 58 files, 2,272,859 bytes (723,925 gzip) |
+| CSS | 118,501 bytes (22,410 gzip) | 124,806 bytes (22,577 gzip) |
+
+Transferred by one cold page load (`next start`, 1440px, guest), bytes:
+
+| Route | JS branch / base | CSS branch / base | Fonts branch / base |
+|---|---|---|---|
+| `/` | 357,643 / 359,509 | 23,096 / 23,275 | 84,354 / 63,918 |
+| `/courses` | 304,582 / 346,078 | 23,096 / 23,275 | 69,792 / 63,918 |
+| `/course/python-foundations-v1` | 304,582 / 306,285 | 23,096 / 23,275 | 69,792 / 63,918 |
+| `/lesson/first-program` | 479,489 / 480,742 | 26,704 / 26,887 | 106,702 / 100,828 |
+| `/lab/for-loop` | 489,732 / 492,123 | 26,704 / 26,887 | 69,792 / 63,918 |
+| `/playground` | 455,846 / 458,020 | 26,704 / 26,887 | 69,792 / 63,918 |
+| `/leaderboard` | 305,984 / 307,687 | 23,096 / 23,275 | 69,792 / 63,918 |
+| `/signin` | 310,018 / 312,646 | 23,096 / 23,275 | 69,792 / 63,918 |
+
+Fonts grew by 5.9 KB on a page and by 20.4 KB on Home, where the margin-note cut is shown.
+
+**Browser journeys** (scripted Chromium against `next dev` on a seeded synthetic database; desktop dark and Pixel 5 light): guest from Home to a lesson, trace demo stepped, lesson code run, sign-up, dashboard, lesson completed with its XP toast, note written and found, quiz taken and finished, review queue, Lab task, playground Run, live input, Stop, traceback, save, reopen from Drive, share, delete dialog, bell, profile menu, phone menu. Desktop: 19 of 21 steps passed, the other two used a lesson that completes through its quiz by design. Phone: 19 of 21 passed; the two failures were a real fault (the file name was covered by the font-size group), fixed on the branch and covered by the phone project of the playground specs above. Data-dependent states (issued and verified certificate, print, finished course, feedback, forced name and password, recovery request, report, upload refused and accepted, every admin page with data, admin dialogs, reply, broadcast, quarantine, notification read): 18 of 18 steps passed after the fixture was completed. The issued certificate used a final attempt inserted into the disposable database with its guard trigger dropped for that one row.
+
+**Own sweep** (status, one `h1`, console errors, sideways overflow, axe) over 36 public, 15 signed-in and 9 admin routes: desktop both themes and 360px, findings fixed and the gates above rerun. Screenshots and the route table are in [REDESIGN_CLAUDE.md](REDESIGN_CLAUDE.md).
+
+Not verified: a real phone, a screen reader, Safari and Firefox, hosted latency, Google sign-in, SMS to a real number, Turnstile, `error.tsx` and `global-error.tsx` on screen, the level-up card on screen.
+
 ## Addendum, 2026-11-28 favicon, page copy and production backup
 
 Executed locally on Windows, branch `feat/cleanup-leftovers`:

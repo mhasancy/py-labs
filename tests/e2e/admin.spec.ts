@@ -133,8 +133,8 @@ test("the console lists learners with their progress columns", async ({
     "Ban",
     "Sign out",
     "Edit ID",
-    "Edit Name",
-    "Actions",
+    "Edit name",
+    "Delete",
   ]);
 });
 

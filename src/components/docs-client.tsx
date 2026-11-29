@@ -74,7 +74,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
             <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2 pt-2">
               <div className="space-y-1.5 border-t border-border pt-3">
                 <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
-                  <span className="flex size-6 items-center justify-center rounded-full bg-primary-subtle text-primary-text text-sm font-bold">
+                  <span className="flex size-6 items-center justify-center rounded-sm bg-primary-subtle text-primary-text text-sm font-bold">
                     1
                   </span>
                   Username-First Account
@@ -88,7 +88,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
               </div>
               <div className="space-y-1.5 border-t border-border pt-3">
                 <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
-                  <span className="flex size-6 items-center justify-center rounded-full bg-primary-subtle text-primary-text text-sm font-bold">
+                  <span className="flex size-6 items-center justify-center rounded-sm bg-primary-subtle text-primary-text text-sm font-bold">
                     2
                   </span>
                   Personalized Learning Profile

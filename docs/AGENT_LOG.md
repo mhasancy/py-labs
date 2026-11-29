@@ -23,6 +23,25 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-29: Redesign of the whole site and app (Trace)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `redesign-claude` from `feat/cleanup-leftovers` at `c8d91b4`, isolated worktree `V:/projects/py-labs-redesign-claude`. Not pushed, deployed or merged.
+- **Goal:** Owner brief: an original visual identity and a professional learning experience on every page, implemented, exercised in a browser and verified on this branch.
+- **Task list and coverage:** [REDESIGN_CLAUDE.md](REDESIGN_CLAUDE.md).
+- **Files changed:**
+  - Layout system: `src/app/trace.css` (new), `src/app/globals.css` (type, radius, effects removed or calmed, reduced motion removes transitions), `src/app/fonts.ts` and `src/app/fonts/` (Recursive replaces Outfit and DM Mono, SIL OFL licence added), `src/lib/utils.ts` (tailwind-merge knows the display steps), `src/app/template.tsx`, `src/app/layout.tsx`.
+  - Kit: `src/components/ui.tsx`, `src/components/ui/*`, `src/components/run-it/*` (new `Pointer`, `Minimap`, `PrevNext`, skeletons), `src/components/logo.tsx`, `public/*.svg` and `src/app/*.svg` (mark), shell in `src/components/shell/`.
+  - Every page under `src/app/` and its components, including all 19 loading files, dialogs, menus, toasts and the admin console. New: `src/components/home/{trace-demo,fix-it-play,lesson-loop}.tsx`, `src/components/admin-denied.tsx`.
+  - Removed with their last use: `src/components/home/{hero-lab,lab-story}.tsx`, `src/components/glyph-field.tsx`, `src/components/motion/spotlight-card.tsx`, `tests/glyph-field.test.tsx`, unused effect classes.
+  - Tests follow changed copy and markup: `tests/{home-page,page-smoke,docs-page,legal-pages,notifications-page,motion-primitives}.test.tsx`, `tests/e2e/{public,embedding,admin}.spec.ts`, `tests/verification/{keyboard,mobile,reduced-motion,axe-pages}.spec.ts`. New: `tests/quiz-question-map.test.tsx`. Stale before this branch and repaired so they test something again: `tests/e2e/{playground,execution-smoothness,signup-benefits}.spec.ts` (details in the evidence).
+  - Docs: DESIGN_SYSTEM.md, ARCHITECTURE.md (kit map), this file, TESTING_EVIDENCE.md, REDESIGN_CLAUDE.md (new).
+- **Rationale:** One idea runs through every page: a program is learned by tracing it one line at a time. Its parts (pointer, gutter, indent, minimap, margin note) replace the card template. The approved colour tokens are unchanged; the proportion is new (full-bleed brand fields on public pages, plain ground where people work). Considered and rejected: a WebGL or GSAP opening (weight, and no link to the subject), running Python on Home (the hero works its trace out from the language rules, so the runner boundary is untouched and the first paint needs no interpreter).
+- **Left alone on purpose:** server actions, queries, migrations, middleware, caching, runner, storage, curriculum content, grading, XP amounts, legal copy, navigation order and destinations, the Google and WhatsApp marks, `global-error.tsx`, dependencies and the lockfile.
+- **Behaviour that did change:** the phone menu is a full sheet, so it closes with its button or Escape and no longer by a tap beside it; quiz results scroll to the top of the result; the quiz has a question map; the course page offers the final exam once every lesson is done; the admin learners table uses icon buttons under named columns; the flashcard keeps arrow keys inside a focused code pane.
+- **Risks:** Screen readers and real phones were not used. Recursive is a new font: text widths changed everywhere, so long translated or user-supplied strings may wrap differently. The visual baselines (`pnpm test:visual`) are void and must be recorded again. Browsers without `animation-timeline` or `ViewTransition` show the end state.
+- **Rollback:** The branch is not merged; do nothing. After a merge: `git revert -m 1 <merge commit>`. There is no migration, setting or dependency to undo.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-11-30 redesign addendum.
+
 ## 2026-11-28: Favicon matches the logo, page copy refreshed, production backup, staging deploy
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`.

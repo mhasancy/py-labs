@@ -217,7 +217,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                               <NavTooltip label={`Stop sharing with ${label}`} side="top">
                                 <button
                                   type="button"
-                                  className="rounded-full p-0.5 text-primary-text hover:text-primary-text hover:bg-primary-subtle transition-colors cursor-pointer"
+                                  className="flex size-6 cursor-pointer items-center justify-center rounded-sm text-primary-text hover:text-foreground"
                                   disabled={pending}
                                   onClick={() =>
                                     invoke(() =>
@@ -230,7 +230,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                                   aria-label={`Stop sharing with ${label}`}
                                   data-testid={`button-revoke-share-${file.id}-${share.shareKey}`}
                                 >
-                                  <X size={11} />
+                                  <X size={14} aria-hidden="true" />
                                 </button>
                               </NavTooltip>
                             </li>

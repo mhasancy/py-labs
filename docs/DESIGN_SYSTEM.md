@@ -1,6 +1,6 @@
 # Design system
 
-How PyLabs looks, where each piece of styling lives, and how to change it without changing what learners see by accident. For the component map see [ARCHITECTURE.md § UI kit](ARCHITECTURE.md#ui-kit).
+How PyLabs looks, where each piece of styling lives, and how to change it without changing what learners see by accident. The layout language is Trace (below); the audit and decisions behind it are in [REDESIGN_CLAUDE.md](REDESIGN_CLAUDE.md). For the component map see [ARCHITECTURE.md § UI kit](ARCHITECTURE.md#ui-kit).
 
 ## Where styling lives
 
@@ -9,7 +9,8 @@ How PyLabs looks, where each piece of styling lives, and how to change it withou
 | Tokens | `src/app/globals.css` (`:root`, `.dark`) | The 38 colour tokens, code-text tokens (`--syn-*`), the card shadow, the radius |
 | Tailwind bridge | `src/app/globals.css` (`@theme inline`) | Exposes the tokens as utilities (`bg-card`, `text-muted-foreground`, `bg-success-subtle`) and removes the Tailwind default palette |
 | Base | `@layer base` | Body, headings, focus ring, selection, the navigation font-size lock |
-| Components | `@layer components` | `.card`, `.prose-lesson` (lesson body text) |
+| Layout system | `src/app/trace.css` (imported by `globals.css`) | Trace: the page grid, display type, field, pointer, scope, lines, minimap, tables, tabs, tool dock, scroll motion. It reads colour tokens and never defines one |
+| Components | `@layer components` | `.card`, `.prose-lesson` (lesson body text), `.data-table`, `.segmented` |
 | Effects | unlayered, after the layers | Named animations and decorations (table below) |
 | Editor theme | unlayered, `.cm-s-PyLabs` | CodeMirror colors; must stay unlayered to beat CodeMirror's own CSS |
 | UI kit | `src/components/ui.tsx` | `Button`, `ButtonLink`, `Card`, `Badge`, `Input`, `Select`, `Field`, `Progress`, `Stat`, `EmptyState` (page heads are the Run it blocks in `src/components/run-it/`) |
@@ -21,7 +22,7 @@ Unlayered CSS beats every Tailwind utility regardless of specificity. Only put a
 
 These are binding for any AI agent or person changing UI. `tests/theme-tokens.test.ts` enforces rules 1 to 5 in `pnpm test`.
 
-1. **Use only the colour tokens below.** No hex, `rgb()`, `hsl()`, `oklch()`, no arbitrary classes like `bg-[#fff]`, no inline `style` colours, no Tailwind default palette (`bg-slate-100`, `text-emerald-600`, `bg-white`). Canvas code reads tokens with `getComputedStyle` (see `src/components/glyph-field.tsx`).
+1. **Use only the colour tokens below.** No hex, `rgb()`, `hsl()`, `oklch()`, no arbitrary classes like `bg-[#fff]`, no inline `style` colours, no Tailwind default palette (`bg-slate-100`, `text-emerald-600`, `bg-white`). Canvas code reads tokens with `getComputedStyle`.
 2. **Choose the family by meaning, then the step by job.** Success is always `success`, an error is always `danger`. Never pick a family because the colour looks nice on that screen.
 3. **No opacity on a colour token.** Write `bg-success-subtle`, never `bg-success/10`. `bg-scrim/60` is the one exception. If a design needs a strength that does not exist, it is a new named step in `globals.css`, in both themes, with the owner's approval.
 4. **No `dark:` colour classes.** Every token already changes with the theme.
@@ -58,7 +59,7 @@ Every family has the same five steps. Replace `X` with the family name.
 
 | Step | Class | Use for |
 |---|---|---|
-| Solid | `bg-X` | Filled badges, dots, progress bars, primary buttons, accent bars (`border-l-4 border-X`) |
+| Solid | `bg-X` | Filled badges, progress bars, primary buttons, a whole field (`field`) |
 | On solid | `text-X-foreground` | Text and icons on the solid fill |
 | Text | `text-X-text` | Coloured labels and icons on a page, card or tint |
 | Tint fill | `bg-X-subtle` | Callouts, soft badges, selected rows |
@@ -86,31 +87,64 @@ A callout is always `border border-X-border bg-X-subtle` with `text-X-text` for 
 `text-syn-fg`, `-keyword`, `-string`, `-number`, `-comment`, `-operator`, `-def`, `-builtin`, `-meta`. Values are Catppuccin Latte in light and Mocha in dark, assigned per the Catppuccin style guide. Code backgrounds are the site's own: `bg-muted` for editors and code blocks, `bg-popover` for the terminal. Latte's green and yellow are below 4.5:1 on a light background; this was accepted with the choice of Latte.
 
 **Contrast rule.** Every `X-text`, `foreground` and `muted-foreground` reaches WCAG AA 4.5:1 on `background`, `muted` and `popover` in both themes, and text on a solid fill reaches 3:1. `tests/accessibility-tokens.test.ts` measures it. Syntax tokens are not measured.
+
+## Trace: the layout language
+
+A Python program is read one line at a time, and the fastest way to learn it is to trace it by hand. The parts of a trace are the parts of the interface.
+
+| Part | Class or component | Rule |
+|---|---|---|
+| Pointer | `Pointer`, `pointer` | One solid wedge on the current thing: the section in the header, the lesson to do next, the question on screen, the unread notice. One per view, and it always means "you are here" or "do this next" |
+| Gutter | `lines`, `line`, `line-no`, `line-hit` (`data-state="done\|now"`) | Numbers only where the order is real: lessons, questions, ranks, tasks |
+| Indent | `scope` | What belongs to a heading is indented and held by one guide. Use it for empty states, quotes and asides where a card would be the habit |
+| Minimap | `Minimap`, `minimap`, `mm-*` | The curriculum as code seen from far away: one bar per lesson, its length the study time. Always drawn from real content, never decoration |
+| Margin note | `font-note` | The casual cut, for short human remarks beside the work. Never a label, a button or data |
+| Field | `field`, `bleed` | A full-bleed `primary` ground that opens a public page. Everything on it is `primary-foreground`; buttons are `inverse` and `inverse-outline`. `data-course-tone="1\|2\|3"` gives a course its own ground (`primary`, `highlight`, `info`) |
+
+**A box is for a window.** An editor, its output, a dialog, a form the learner fills, a board. Text, figures and lists sit on the page between rules (`border-t border-border-subtle`). No card inside a card, no shadow on a resting surface, no hover lift.
+
+**Five densities.** Choose the family before the layout.
+
+| Family | Pages | Composition |
+|---|---|---|
+| Field | Home, courses, course, module, sign-in, sign-up, recovery, not found | Full-bleed ground, display type, one large object |
+| Reader | Lesson, cheat sheets, reference, docs, privacy, terms | Left rail with the pointer (`reader-rail`), one `measure` of text, notes in the margin |
+| Bench | Playground, Lab, quiz, exams, review, flashcards | The work at the top of the screen under a thin head; still while in use |
+| Ledger | Dashboard, rankings, XP, achievements, certificates, notes, files, notifications, account, search | Compact head, ruled rows and tables, figures in line |
+| Console | Admin | Sidebar, compact head, `data-table`; full width |
+
+**Page grid.** `src/app/template.tsx` renders `page-enter`, a subgrid with `full` and `content` columns. A page is a plain block and lands on the content edge. A page that needs the whole width makes its root `page-full` and marks its bands `bleed`; `flush-top` and `flush-bottom` drop the page padding. `page-gate` (form beside a field), `bench-wide` (to the gutters) and `admin-dashboard-shell` are the other roots. Never set `max-w-*` on a page root or padding on `main`.
+
 ## Shape, type and elevation
 
-- **Radius:** `--radius` is `0.75rem`. `rounded-sm/md/lg/xl` derive from it; `.card` uses `--radius-card` (same value).
-- **Shadow:** `shadow-card` (`--shadow-card`) is the only card elevation; it is tuned separately for each theme.
-- **Fonts:** `font-sans` is Outfit and `font-mono` is DM Mono (code, the terminal and stat values), both self-hosted through `next/font/local` from `src/app/fonts/` (SIL OFL 1.1, licences beside the files), with system fallbacks. `font-code` is Fira Code, used only by the code-anatomy activity ("Your first line of Python"); everything else keeps `font-mono`.
-- **Headings:** `h1–h4` get `-0.02em` tracking and balanced wrapping. Page headings come from the Run it `PageHero` (`h1`) and `SectionHead`; the kit `PageHeader` (`>` prompt, gradient title, blinking cursor) was retired in R6.
-- **Type scale:** Tailwind's `text-xs` (12px) … `text-4xl`, plus four app sizes defined in `@theme` in `globals.css`. Do not write `text-[11px]`: pixel sizes ignore the learner's font-size setting.
+- **Radius:** `--radius` is `0.5rem`. `rounded-sm` tags and segments, `rounded-md` controls and messages, `rounded-lg` windows and dialogs. `rounded-full` is for the switch knob and spinners only: no pills.
+- **Shadow:** only what floats has one (`shadow-card` on menus, dialogs, popovers, toasts). Resting surfaces have none.
+- **Fonts:** Recursive (SIL OFL 1.1, `src/app/fonts/`), one design drawn for code. `font-sans` is the proportional cut, `font-mono` the monospaced one for code, the terminal and program values, `font-note` the casual one (Trace). Self-hosted through `next/font/local`, Latin subset, weight axis 300 to 900, system fallbacks. Figures in the interface are `font-sans tabular-nums`, not mono. `font-code` is Fira Code, used only by the code-anatomy activity ("Your first line of Python").
+- **Headings:** sentence case. `h1` to `h4` balance their lines. Page headings come from `PageHero` (`h1`) and `SectionHead`.
+- **Type scale:** Tailwind's `text-xs` (12px) to `text-4xl`, the four app sizes in `globals.css`, and four display steps in `trace.css` that carry their own line height, tracking and weight and follow both the screen and the reader's text size. Do not write `text-[11px]`: pixel sizes ignore the learner's font-size setting.
 
   | Utility | Size at 100% | Use for |
   |---|---|---|
-  | `text-3xs` | 10px (0.625rem) | Tiny badges and counters; the smallest text allowed |
-  | `text-2xs` | 11px (0.6875rem) | Captions, metadata, table hints |
-  | `text-code` | 13px (0.8125rem) | Code blocks and program output |
-  | `text-md` | 15px (0.9375rem) | Lesson prose and quiz prompts |
-- **Scales for new work.** Existing pages still contain values outside these scales; do not add more.
+  | `text-3xs`, `text-2xs` | 10px, 11px | Counters on an icon. Nothing a learner has to read |
+  | `text-sm` | 14px | Metadata, table cells, hints, labels |
+  | `text-code` | 13px | Code blocks and program output |
+  | `text-base` | 16px | Interface text and descriptions |
+  | `text-md` | 15px | Lesson prose and quiz prompts |
+  | `text-lede` | 17 to 20px | The one sentence under a page title |
+  | `text-title` | 28 to 40px | Section titles, compact page titles |
+  | `text-headline` | 34 to 64px | Page titles, large figures |
+  | `text-display` | 46 to 136px | Field headings only |
+- **Scales for new work.** Existing lesson activities still contain values outside these scales; do not add more.
 
   | Thing | Allowed |
   |---|---|
-  | Text size | `3xs`, `2xs`, `xs`, `sm`, `base`, `lg`, `xl`, `2xl`, `3xl`, `4xl` |
-  | Weight | `font-medium`, `font-semibold`, `font-bold` |
-  | Letter spacing | `tracking-tight` (headings), default, `tracking-wider` (small caps labels) |
+  | Weight | `font-medium`, `font-semibold`, `font-bold`; display steps bring their own |
+  | Letter spacing | `tracking-tight` on headings of `text-lg` and up, default elsewhere. No tracked or upper-case labels |
   | Line height | default, `leading-snug` (headings), `leading-relaxed` (prose) |
-  | Spacing step | 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 12 |
-  | Radius | `rounded-md` tags, `rounded-lg` controls and code, `rounded-xl` cards, `rounded-2xl` sections, `rounded-full` pills |
-  | Shadow | none, `shadow-xs`, `shadow-card` |
+  | Spacing step | 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16 |
+  | Radius | `rounded-sm`, `rounded-md`, `rounded-lg` |
+  | Shadow | none, `shadow-card` |
+- **Copy.** Say what a control does with the same word through its whole flow ("Send notification" leads to "Notification sent."). No arrows in link or button text, no middle dots between facts, no exclamation marks in status messages. An empty state says what will appear and gives the one action that fills it.
 - **Font size control:** `html` font size is `100% × --font-scale` (the learner's A−/A+ setting, applied before first paint). The header, mobile drawer and dropdown menus divide it back out, so navigation stays at 16px while content scales. Anything positioned under the header uses `--nav-h` (`top-(--nav-h)`), not `top-14`, because the header does not grow with the setting.
 
 ## Themes
@@ -123,10 +157,11 @@ Pages import from `@/components/ui` (the kit), not from `@/components/ui/button`
 
 | Kit prop | Values | Notes |
 |---|---|---|
-| `Button variant` | `primary`, `secondary`, `outline`, `ghost`, `danger`, `danger-outline`, `warn`, `link` | `buttonClass()` gives the same look to an `<a>` or `<label>` |
+| `Button variant` | `primary`, `secondary`, `outline`, `ghost`, `danger`, `danger-outline`, `warn`, `link`, `inverse`, `inverse-outline` | The last two are for a `field` only. `press` is built in. `buttonClass()` gives the same look to an `<a>` or `<label>` |
 | `Button size` | `xs`, `sm`, `md`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg` | Icon buttons grow to 44px on touch screens |
 | `Badge tone` | `neutral`, `primary`, `good`, `warn`, `bad` | Tones are grading meaning, not decoration |
-| `Card` |, | Padding `p-5`, hover lift and glow built in; pass `className` to change padding |
+| `Card` |, | Padding `p-5`, one border, no shadow and no hover. For windows only (Trace) |
+| `EmptyState` | `title`, `body`, `action` | A `scope`, not a dashed box |
 | `Progress` | `value`, `label` | Server-rendered, no JavaScript (the course page draws one per module) |
 | `Input`, `Select`, `Field` |, | `inputClass` styles a native field the same way |
 
@@ -138,23 +173,22 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 
 | Class | Effect |
 |---|---|
-| `dot-grid-bg` | Page background: dot grid plus soft color glows (on `<body>`) |
-| `glass-card`, `nav-glass` | Frosted translucent surfaces (the header falls back to opaque without blur support) |
-| `glow-card`, `hover-lift`, `card-glow-top` | Card hover glow, lift, and the thin primary line along the top |
-| `gradient-heading` | Gradient heading text |
-| `float-up` (+ `-1…-9` delays), `slide-up` (+ `-1…-5`), `pop-in`, `stagger-grid` | Entrance animations |
-| `pulse-ring`, `gradient-border-spin`, `gradient-border-animated` | Call-to-action emphasis |
-| `progress-shimmer`, `row-sweep`, `heatmap-pop`, `earned-badge-glow` | Data displays |
-| `nav-scroll-hide`, `logo-glow`, `shell-link`, `shell-container` | Header and footer (see Shell) |
-| `page-enter` | Page change rise (`src/app/template.tsx`) |
-| `flashcard-surface`, `flashcard-perspective`, `flashcard-face-in` | Flashcard flip |
-| `code-window` (+ `code-line`, `data-mark="bug"\|"focus"`) | Run it code window: numbered, highlighted lines (`src/components/run-it`) |
-| `lesson-jump` | The lesson section bar's offset under the site header (moves up while the header hides, CSS `:has`) |
+| `page-enter` | Page change rise (`src/app/template.tsx`) and the page grid |
+| `slide-up`, `pop-in` | A panel or a verdict arriving: a short rise, no bounce |
+| `progress-shimmer`, `row-sweep`, `heatmap-pop` | Data displays |
+| `nav-scroll-hide`, `shell-link`, `shell-container` | Header and footer (see Shell) |
+| `tool-dock`, `dock-button`, `dock-label` | Text size, feedback and back to top: a quiet column at the edge on wide screens, a row at the end of the page on narrow ones |
+| `flashcard-perspective`, `flashcard-face-in` | Flashcard flip |
+| `code-window` (+ `code-line`, `data-mark="bug"\|"focus"\|"now"`) | Code window: numbered, highlighted lines (`src/components/run-it`) |
+| `trace-value` | What a line did, beside it, in the code window and the Home trace |
+| `lesson-jump`, `reader-rail`, `rail-link` | The lesson section bar and the reader's left rail |
 | `digit-roll` | One character rolls to the next (the Home Fix it demo) |
-| `scroll-rise`, `scroll-light`, `iris-open`, `rail-draw`, `tile-settle` | Scroll-driven moments (Home): rise in, words light up, the lime band opens, the course rail draws (`data-axis="y"` for the vertical one on `/courses`), lesson tiles settle. Only with `animation-timeline` support and unpaused motion; otherwise the end state |
-| `page-center` | Vertically centered sparse pages (sign-in, errors) |
+| `tabs`, `tab`, `segmented` | Choices shown at once: links between views, and pressed buttons inside one |
+| `data-table` (+ `row-head`, `data-dense`) | Dense ruled table; the `row-head` column stays in view while the rest scrolls. Wrap it in `overflow-x-auto`, and give the wrapper `role="region" tabIndex={0}` and a name when no cell holds a control |
+| `mm-draw`, `field-lift` | Scroll-driven moments on the public pages: the minimap draws its lines, the field lifts away. Only with `animation-timeline` support and unpaused motion; otherwise the end state, and nothing is hidden before it scrolls in |
+| `page-center` | Vertically centered sparse pages (errors, admin denied) |
 
-`prefers-reduced-motion: reduce` shortens every animation and transition to near zero and stops the cursors blinking. A new animation needs nothing extra to respect it.
+`prefers-reduced-motion: reduce` and paused motion shorten every animation to near zero, remove every transition and stop the cursors blinking. A new animation needs nothing extra to respect it.
 
 ## Motion
 
@@ -164,7 +198,7 @@ Run it motion is crisp and quick: presses and state changes are short, things ar
 |---|---|---|
 | `--motion-press` | 120ms | A press (`press`) |
 | `--motion-quick` | 180ms | Hover, colour and small state changes |
-| `--motion-base` | 260ms | Elements entering, layout changes, the spotlight fading in |
+| `--motion-base` | 260ms | Elements entering, layout changes |
 | `--motion-slow` | 420ms | Reveal, ripple ink |
 | `--motion-draw` | 600ms | Drawn ticks and seals; a Counter runs twice this |
 | `--motion-rise` | 0.75rem | How far a Reveal rises |
@@ -181,40 +215,42 @@ In Tailwind write `duration-(--motion-quick) ease-crisp`. `src/components/motion
 | Primitive | What it does | Cost |
 |---|---|---|
 | `MotionProvider` | In the root layout: `MotionConfig` with `reducedMotion` following the rest state | about 1 KB gzip on every page |
-| `press` utility | Pill press: scales to `--motion-press-scale` while pressed | CSS |
+| `press` utility | Scales to `--motion-press-scale` while pressed; built into every kit button | CSS |
+| `ViewTransition` (React) | A course or module title travels from the list to its own page (`course-title-<id>`, `module-title-<id>`, `share="auto"`); off when motion is reduced or paused | none |
 | `CheckDraw` | A tick that draws itself when `checked` turns true (Lab tests, saved steps); decorative | Motion `m` plus the lazily loaded features chunk |
 | `useRipple` | Ink from the press point of a `relative overflow-hidden` control | CSS plus 0.4 KB |
 | `Counter` | Counts up to its value once on screen; screen readers and the server get the final value | 1.3 KB, no Motion |
 | `Reveal` | Rises in once when scrolled to; only content still below the fold at hydration is hidden | 0.4 KB, no Motion |
-| `SpotlightCard` | Border and surface catch a light that follows a fine pointer (`spotlight` utility) | 0.6 KB, no Motion |
 | `Magnetic` | Wraps a control so it leans toward a fine pointer and springs back | Motion `m` and springs, plus the features chunk |
 
-`CheckDraw` and `Magnetic` load Motion's DOM animation features (about 29 KB gzip) as one shared chunk the first time a page shows one; pages without them load none. R4 Home uses no GSAP, Lenis or three.js: its scroll moments are CSS scroll-driven animation (Effects catalog) and small IntersectionObserver islands, so no new dependency is needed.
+`CheckDraw` and `Magnetic` load Motion's DOM animation features (about 29 KB gzip) as one shared chunk the first time a page shows one; pages without them load none. No page uses GSAP, Lenis or three.js: scroll moments are CSS scroll-driven animation (Effects catalog) and small IntersectionObserver islands, so no new dependency is needed. Reading, coding, assessments and admin have no scroll motion at all.
 
-## R4 page blocks
+## Page blocks
 
-Shared by the Tier 1 pages (`src/components/run-it/`, server components):
+Shared by every page (`src/components/run-it/`, server components):
 
-- `SectionHead`: mono eyebrow, a `text-3xl`/`sm:text-4xl` tight heading with an `id` for `aria-labelledby`, one lede, an optional action on the right. `Eyebrow` alone for a label.
-- `CodeWindow`: a file name bar with a status, numbered lines highlighted with the editor's `.cm-*` classes, an optional output well and footer. Lines may be marked `bug` or `focus`. Static, so it never moves the editor rule: only the marks and the output change.
-- `ExamBrief`: the exam hero (module, final, placement): eyebrow, title, lede, fact pills (questions, pass mark, XP, best) and an optional "before you start" checklist that shows the exam's prerequisites like Lab tests. Display only; the server still decides.
-- Pills: primary and outline `ButtonLink` with `press rounded-full` are the Run it call to action.
-- R5 Tier 2 blocks (`page-hero.tsx`): `PageHero` (eyebrow, `h1`, lede, pill actions, an optional panel beside it from `lg`, on the same `rounded-2xl` card ground as the R4 heroes), `Window` (a mono label bar over an opaque `popover` body; `tone="primary"` lights the border for the learner's own panel), `StatStrip` (one bordered row of mono figures) and `PageHeroSkeleton` for `loading.tsx`. `size="compact"` (smaller padding and heading) is for tool pages whose work area must stay near the fold (playground, search). `SectionHead size="md"` is the smaller head for sections inside a reading column. The auth pages put the form beside a side column (`src/components/auth-aside.tsx`, the sign-up benefits aside) on a 6/6 grid, with the form first in the DOM so its `h1` leads. Tier 2 pages use these instead of the kit `PageHeader`.
-- R6 Tier 3 blocks: the legal pages (`/privacy`, `/terms`) share `src/components/legal.tsx`: `LegalHero` (a `PageHero` with an "on this page" window of section links), `LegalPrinciples`, `LegalSection` (a `SectionHead size="md"` with a "Section 01" eyebrow and its badge), `LegalBox`, `LegalList` and `LegalCode`; the policy copy stays in the pages. `/docs` puts its topic search in the hero window and a sticky contents window beside the sections on a 4/8 grid. Admin pages are tool pages: a compact `PageHero` with the back link as a pill, figures in a `StatStrip`, and the sidebar on tokens only (no blurs or pulsing badges; the mobile drawer on opaque `popover`). The kit `PageHeader` is gone; no page uses it.
-- XP blocks (X5, `src/components/xp/`): `LevelMeter` (level, a `Progress` bar to the next level and the two XP lines; server-safe) on the XP page and dashboard; `SeasonBadges` (top 3 on the amber `highlight` ground like the podium champion, top 10 on `primary`, top 10% on `info`; icon and words name the tier, never colour alone). Course tabs on `/leaderboard` are pill links with `aria-current="page"`; the season picker is the kit `Select`.
-- XP moments (`xp-toast.tsx`, `nav-xp-badge.tsx`): the nav pill shows "Lv N" and pops its number in on each award; the "+N XP" toast and the level-up card arrive with `pop-in`, the card's level disc with `pulse-ring`. All rest under reduced or paused motion; one polite live region stays mounted.
+- `PageHero`: the head of a page on the page ground, closed by one rule: an optional `eyebrow` (a plain line, only when it says something the title does not), the `h1`, a lede, actions and an optional `panel` beside it from `lg`. `size="compact"` for tool pages. `PageHeroSkeleton`, `RowsSkeleton` and `StatStripSkeleton` hold its place in `loading.tsx`.
+- `SectionHead`: a heading with an `id` for `aria-labelledby`, one lede, an optional action. `size` `xl` opens a band on a public page, `lg` a section, `md` a section inside a reading column or a tool page.
+- `StatStrip`: figures between two rules, in reading order. `Window`: a label bar over an opaque body, for things that are windows.
+- `CodeWindow`: a file name, a status, numbered lines highlighted with the editor's `.cm-*` classes, an optional output well and footer. Lines may be marked `bug`, `focus` or `now` and carry a `values` remark. Static, so it never moves the editor rule.
+- `ExamBrief`: the exam head (module, final, placement): facts and an optional "before you start" list. Display only; the server still decides.
+- `Minimap`, `Pointer`, `PrevNext`: Trace parts (above).
+- Reader pages: legal pages share `src/components/legal.tsx` (the policy copy stays in the pages); lesson blocks are in `src/components/lesson/`. The lesson section bar keeps no bottom line (owner review).
+- Gates: `page-gate` puts the form beside a field (`src/components/auth-aside.tsx`), with the form first in the DOM so its `h1` leads.
+- Admin: `adminDenied()` (`src/components/admin-denied.tsx`) is what a signed-in learner sees on any console page. Every page starts with `Crumbs` (the first link carries `link-admin`) and a compact `PageHero`; rows are `data-table`, choices are `segmented`.
+- XP (`src/components/xp/`): `LevelMeter` on the XP page and dashboard, `SeasonBadges` (icon and words name the tier, never colour alone). The "+N XP" toast and the level-up card arrive with `pop-in`; one polite live region stays mounted.
 
-Home's client demos live in `src/components/home/` (`HeroLab`, `LabStory`, `OrderLinesDemo`, `FixItDemo`). Each server-renders its final state and rests there under reduced or paused motion.
+Home's client demos live in `src/components/home/`: `TraceDemo` (the hero: a program stepped one line at a time, worked out from the language rules with no interpreter), `LessonLoop` (the scroll walkthrough), `FixItPlay`, `OrderLinesDemo`. Each server-renders a readable state, moves on its own once for under five seconds at most, and rests under reduced or paused motion.
 
 ## Shell
 
 The R3 shell, in the Run it direction (`src/components/shell/`).
 
 - **One list of places.** `nav-items.ts` holds every destination as plain data (the icon is a name, mapped in `nav-icon.tsx`), so the server header can pass items to client islands. Top level: Courses, Lab, Quiz, Leaderboard, Playground. "More": Reference, Cheat sheets, Review, Flashcards. Profile: Dashboard, XP and level, Certificates, Account, Files, then Achievements, Bookmarks and (for the administrator) Admin console.
-- **Header.** `SiteHeader` is a server component on a frosted bar (`nav-glass`) that hides while reading (`nav-scroll-hide`). Top-level links are text with a drawn underline (`shell-link`); the current section gets `aria-current="page"` and keeps the underline. Below `lg` the top level and More move into the mobile menu (a native `details`), which also carries the profile pages when signed in. Search is a field at `md` and from `xl`, an icon at `lg`. "Start free" is a pill with `press`.
-- **Footer.** `SiteFooter` (Run it footer-dark): wordmark and one line, the top-level sections, Docs and certificate lookup, then a legal row with the version, "Pause motion" and the maker link.
+- **Header.** `SiteHeader` is a server component on the page ground (`nav-glass` is opaque) that hides while reading (`nav-scroll-hide`). The current section carries the pointer and `aria-current="page"`. Below `lg` the top level and More move into a full-sheet mobile menu (a native `details`), which also carries the profile pages when signed in. Search is a field at `md` and from `xl`, an icon at `lg`.
+- **Footer.** `SiteFooter`: wordmark and one line, the top-level sections, Docs and certificate lookup, then a legal row with the version, "Pause motion" and the maker link.
 - **Pause motion.** A button with a constant label and `aria-pressed`. It sets `<html data-motion="off">` and a `pylabs_motion=off` cookie; the root layout reads the cookie, so the first byte already rests and no inline script is needed. Paused, every motion token is zero, the header stops hiding, smooth scrolling stops, and Motion React lands on end states.
-- **Layout grid.** `shell-container` is the one content edge (80rem, 1rem side padding, 1.5rem from `sm`) shared by header, main and footer.
+- **Layout grid.** `shell-container` and the page grid share one content edge (`--shell-max` 86rem, `--gutter` from 1rem to 3rem).
 - **Page transition.** `src/app/template.tsx` wraps each page in `page-enter`: a short rise from 40% opacity with the motion tokens, no fill mode (nothing is left on the wrapper, so `position: fixed` inside a page keeps the viewport) and never from zero opacity (first paint still counts for LCP). Reduced or paused motion makes it instant. The template remounts per top-level section, so moving between two lessons does not replay it.
 
 ## Accessibility baseline
@@ -241,4 +277,3 @@ Baselines live in `.visual-baseline/` (not committed): they depend on the machin
 - The 2026-10-10 token migration converted pages mechanically. Hues that merged into one family (red/rose, violet/purple, sky/blue/indigo) can no longer tell two things apart in a lesson, and only a sample of pages was checked by eye.
 - Hand-coloured code inside lesson views still uses family colours, not `text-syn-*`.
 - Existing pages use type, spacing, radius and shadow values outside the documented scales (for example `rounded-3xl`, spacing step 3.5, `font-extrabold`). Merging them moves pixels and needs a screenshot pass.
-- On a 412px phone (Pixel 7 emulation) five pages are wider than the screen: dashboard 675px, quizzes 618px, practice 552px, lessons 509px, admin files 419px. `overflow-x: clip` on `html` hides the sideways scroll, so the extra width is cut off. Found by the first screenshot run; fixing it changes the layout, so it needs owner approval.

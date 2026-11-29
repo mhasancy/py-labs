@@ -13,7 +13,8 @@ import {
  * WCAG 2.5.8 target minimum: 24 by 24 CSS px, or enough space that a 24 px
  * square on its centre touches no other target. Links that sit inline in a
  * sentence are exempt, as the criterion allows. The drawer must fit, list the
- * whole navigation, follow a link and close on a tap outside.
+ * whole navigation, follow a link and close. The menu is a full sheet, so there
+ * is no page left to tap: its own button and Escape close it.
  *
  * Emulated devices are not real phones: memory, GPU and touch latency stay
  * operator checks on hardware.
@@ -184,7 +185,12 @@ test.describe("drawer", () => {
 
     await page.getByTestId("button-menu").tap();
     await expect(panel).toBeVisible();
-    await page.locator("#main").tap({ position: { x: 8, y: 8 } });
+    await page.getByTestId("button-menu").tap();
+    await expect(panel).toBeHidden();
+
+    await page.getByTestId("button-menu").tap();
+    await expect(panel).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
   });
 

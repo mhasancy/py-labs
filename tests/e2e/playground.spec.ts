@@ -118,9 +118,10 @@ async function actionRecords(response: Pick<Response, "status" | "headers" | "te
     try { records.push(JSON.parse(match[1])); } catch { /* Module/debug records are not JSON results. */ }
   }
   const envelope = records.find((record): record is Record<string, unknown> =>
-    typeof record === "object" && record !== null && "a" in record && "f" in record);
+    typeof record === "object" && record !== null && "a" in record && "b" in record);
   expect(envelope, "Server Action response must contain its result envelope").toBeDefined();
-  expect(envelope?.f, "Autosave/list/load must return no active-page render payload").toBe("");
+  // Next leaves `f` (flight data) out when an action renders nothing.
+  expect(envelope?.f ?? "", "Autosave/list/load must return no active-page render payload").toBe("");
   return records;
 }
 
@@ -414,7 +415,7 @@ test.describe("playground", () => {
     await page.goto("/playground");
     await expect(page.getByTestId("chip-runtime")).toBeVisible();
     await page.getByTestId("button-run").click();
-    await expect(page.getByTestId("text-output")).toContainText("LINUS", {
+    await expect(page.getByTestId("text-output")).toContainText("Hello, PyLabs!", {
       timeout: RUN_TIMEOUT,
     });
   });

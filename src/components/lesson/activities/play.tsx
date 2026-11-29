@@ -156,7 +156,7 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
         <div key={tab.name} className="slide-up space-y-2 rounded-lg border border-border bg-muted p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-bold text-foreground">{tab.name}</span>
-            <span className="rounded-full border border-border bg-card px-2 py-0.5 font-mono text-xs text-muted-foreground">{tab.badge}</span>
+            <span className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{tab.badge}</span>
           </div>
           <pre role="region" tabIndex={0} aria-label={`${tab.name} code`} className="overflow-x-auto rounded-lg border border-border bg-card p-3 font-mono text-code leading-relaxed text-syn-fg">
             {tab.code}

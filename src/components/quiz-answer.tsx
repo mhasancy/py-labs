@@ -126,7 +126,7 @@ export function QuizOptionButton({
 function BlankProgram({ code }: { code: string }) {
   const [before, after] = code.split(BLANK);
   return (
-    <pre className={CODE_BLOCK} data-testid="fill-blank-code">
+    <pre className={CODE_BLOCK} data-testid="fill-blank-code" role="region" tabIndex={0} aria-label="Program with a blank">
       <code>
         {before}
         <span className="rounded border border-highlight-border bg-highlight-subtle px-1 text-highlight-text">

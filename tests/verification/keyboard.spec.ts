@@ -32,12 +32,15 @@ async function focusStop(page: Page): Promise<Stop | null> {
   return page.evaluate(() => {
     const element = document.activeElement as HTMLElement | null;
     if (!element || element === document.body || element === document.documentElement) return null;
-    // CodeMirror's real input is an off-screen textarea; its ring is drawn on the frame.
+    // CodeMirror's real input is an off-screen textarea; its ring is an overlay border on the frame.
     const editor = element.closest<HTMLElement>(".CodeMirror");
     const target = editor ?? element;
     const rect = target.getBoundingClientRect();
     const style = getComputedStyle(target);
-    const color = style.outlineColor.replace(/\s/g, "");
+    const ring = editor ? getComputedStyle(editor, "::after") : style;
+    const ringStyle = editor ? ring.borderTopStyle : ring.outlineStyle;
+    const ringWidth = editor ? ring.borderTopWidth : ring.outlineWidth;
+    const color = (editor ? ring.borderTopColor : ring.outlineColor).replace(/\s/g, "");
     return {
       tag: element.tagName,
       testId: element.getAttribute("data-testid"),
@@ -46,7 +49,7 @@ async function focusStop(page: Page): Promise<Stop | null> {
       editorIndex: editor ? Array.from(document.querySelectorAll(".CodeMirror")).indexOf(editor) : -1,
       visible: rect.width > 0 && rect.height > 0 && style.visibility !== "hidden",
       hidden: Boolean(element.closest('[aria-hidden="true"], [inert], [hidden]')),
-      outlined: style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 2
+      outlined: ringStyle !== "none" && Number.parseFloat(ringWidth) >= 2
         && color !== "transparent" && !/^rgba\(\d+,\d+,\d+,0\)$/.test(color),
     };
   });
@@ -176,6 +179,8 @@ test.describe("shell", () => {
     await page.keyboard.press("ArrowDown");
     await expect(page.getByTestId("link-more-reference")).toBeFocused();
     await page.keyboard.press("ArrowDown");
+    // The menu moves focus on a timer; Enter before that would follow the first link.
+    await expect(page.getByTestId("link-more-cheatsheets")).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/cheatsheets$/);
   });

@@ -98,12 +98,14 @@
 .page-enter > .page-gate {
   grid-column: full;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .page-enter:has(> .page-gate) {
   padding-block: 0;
 }
 .gate-form {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   justify-content: center;
   padding: 2.5rem var(--gutter);
@@ -117,7 +119,7 @@
   padding: 3rem var(--gutter);
 }
 @media (width >= 64rem) {
-  .page-gate {
+  .page-enter > .page-gate {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     min-height: calc(100dvh - var(--nav-h));
   }
@@ -382,6 +384,8 @@ input[type="range"] {
   opacity: 0.45;
 }
 .mm-lesson {
+  /* The longest lesson stops at the edge instead of running past it. */
+  max-width: calc(100% - var(--mm-indent, 12%));
   margin-inline-start: var(--mm-indent, 12%);
 }
 .mm-bar[data-state="done"] {
