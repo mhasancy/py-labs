@@ -134,7 +134,7 @@ export function ShareModal({
                       <NavTooltip label={`Stop sharing with ${label}`} side="top">
                         <button
                           type="button"
-                          className="rounded-full p-0.5 text-primary-text hover:text-primary-text hover:bg-primary-subtle transition-colors cursor-pointer"
+                          className="flex size-6 cursor-pointer items-center justify-center rounded-sm text-primary-text hover:text-foreground"
                           disabled={pending}
                           onClick={() => onRevokeShare(file.id, share.shareKey)}
                           aria-label={`Stop sharing with ${label}`}

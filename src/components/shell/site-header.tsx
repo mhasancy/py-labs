@@ -125,7 +125,7 @@ export async function SiteHeader() {
                 <X size={20} aria-hidden="true" className="hidden group-open:block" />
               </summary>
               <div
-                className="fixed inset-x-0 top-14 z-50 h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-border bg-background text-left"
+                className="fixed inset-x-0 top-14 z-50 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto group-open:block overscroll-contain border-t border-border bg-background text-left"
                 data-testid="menu-panel"
               >
                 <div className="shell-container space-y-5 pt-5 pb-10">

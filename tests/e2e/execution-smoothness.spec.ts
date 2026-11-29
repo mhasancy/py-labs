@@ -85,6 +85,9 @@ async function finishObservation(page: Page, testInfo: TestInfo) {
   return metrics;
 }
 
+/** The whole transcript; the terminal does not draw the newline that ends it. */
+const printed = async (output: Locator) => (await output.textContent())?.trimEnd();
+
 test("Playground batches a large transcript and keeps input ordering and the output node", async ({ page }, testInfo) => {
   test.setTimeout(PYTHON_TIMEOUT * 2);
   await page.goto("/playground");
@@ -92,16 +95,16 @@ test("Playground batches a large transcript and keeps input ordering and the out
   await replaceSource(workspace, 'print("PREVIOUS OUTPUT")\n');
   await workspace.getByTestId("button-run").click();
   const output = workspace.getByTestId("text-output");
-  await expect.poll(() => output.textContent(), { timeout: PYTHON_TIMEOUT }).toBe("PREVIOUS OUTPUT\n");
+  await expect.poll(() => printed(output), { timeout: PYTHON_TIMEOUT }).toBe("PREVIOUS OUTPUT");
   await expect(workspace.getByTestId("button-run")).toBeEnabled();
   await replaceSource(workspace, `${BURST_SOURCE}name = input("Name: ")\nprint("Hello", name)\n`);
   await observeOutput(output);
   await workspace.getByTestId("button-run").click();
   await expect.poll(() => workspace.getByTestId("text-input-prompt").textContent(), { timeout: PYTHON_TIMEOUT }).toBe("Name: ");
-  await expect.poll(() => output.textContent()).toBe(`${BURST_OUTPUT}Name: `);
+  await expect.poll(() => printed(output)).toBe(`${BURST_OUTPUT}Name:`);
   await workspace.getByTestId("input-answer").fill("Ada");
   await workspace.getByTestId("input-answer").press("Enter");
-  await expect.poll(() => output.textContent(), { timeout: PYTHON_TIMEOUT }).toBe(`${BURST_OUTPUT}Name: Ada\nHello Ada\n`);
+  await expect.poll(() => printed(output), { timeout: PYTHON_TIMEOUT }).toBe(`${BURST_OUTPUT}Name: Ada\nHello Ada`);
   await expect(workspace.getByTestId("button-run")).toBeEnabled();
   await finishObservation(page, testInfo);
 });
@@ -113,12 +116,12 @@ test("lesson code cards preserve their output node and publish an exact large tr
   await replaceSource(card, 'print("LESSON PREVIOUS")\n');
   await card.getByTestId("button-run").click();
   const output = card.getByTestId("text-output");
-  await expect.poll(() => output.textContent(), { timeout: PYTHON_TIMEOUT }).toBe("LESSON PREVIOUS\n");
+  await expect.poll(() => printed(output), { timeout: PYTHON_TIMEOUT }).toBe("LESSON PREVIOUS");
   await expect(card.getByTestId("button-run")).toBeEnabled();
   await replaceSource(card, BURST_SOURCE);
   await observeOutput(output);
   await card.getByTestId("button-run").click();
-  await expect.poll(() => output.textContent(), { timeout: PYTHON_TIMEOUT }).toBe(BURST_OUTPUT);
+  await expect.poll(() => printed(output), { timeout: PYTHON_TIMEOUT }).toBe(BURST_OUTPUT.trimEnd());
   await expect(card.getByTestId("button-run")).toBeEnabled();
   await expect(card.getByTestId("button-stop")).toBeDisabled();
   await finishObservation(page, testInfo);

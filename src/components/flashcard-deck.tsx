@@ -121,7 +121,8 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
   function handleCardKeys(event: React.KeyboardEvent<HTMLDivElement>) {
     // Let controls inside the card (deck select, Previous/Flip/Next) own their
     // own keys; otherwise Space on the select would flip the card too.
-    if ((event.target as HTMLElement).closest("button, a, select, input")) return;
+    // A code pane keeps its arrow keys, to scroll a long line.
+    if ((event.target as HTMLElement).closest("button, a, select, input, pre[tabindex]")) return;
     if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
       flip();

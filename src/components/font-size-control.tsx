@@ -76,7 +76,7 @@ export function FontSizeControl({
             className={cn(
               "flex items-center gap-1 rounded px-1.5 py-0.5 font-medium transition cursor-pointer select-none",
               scope === "global"
-                ? "bg-card text-primary-text font-semibold shadow-xs"
+                ? "bg-card text-primary-text font-semibold"
                 : "text-muted-foreground hover:text-foreground",
             )}
             title="Changes apply to all pages globally"
@@ -90,7 +90,7 @@ export function FontSizeControl({
             className={cn(
               "flex items-center gap-1 rounded px-1.5 py-0.5 font-medium transition cursor-pointer select-none",
               scope === "local"
-                ? "bg-card text-primary-text font-semibold shadow-xs"
+                ? "bg-card text-primary-text font-semibold"
                 : "text-muted-foreground hover:text-foreground",
             )}
             title="Changes apply to this page only"
@@ -214,7 +214,7 @@ export function FontSizeControl({
                   className={cn(
                     "flex min-h-9 items-center justify-center gap-1.5 rounded-sm font-medium transition cursor-pointer select-none",
                     scope === "global"
-                      ? "bg-card text-primary-text font-semibold shadow-xs"
+                      ? "bg-card text-primary-text font-semibold"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                   title="Scale text on every page"
@@ -231,7 +231,7 @@ export function FontSizeControl({
                   className={cn(
                     "flex min-h-9 items-center justify-center gap-1.5 rounded-sm font-medium transition cursor-pointer select-none",
                     scope === "local"
-                      ? "bg-card text-primary-text font-semibold shadow-xs"
+                      ? "bg-card text-primary-text font-semibold"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                   title="Override text size on this page only"
@@ -413,7 +413,7 @@ export function FontSizeControl({
               className={cn(
                 "flex items-center justify-center gap-1.5 rounded-md py-1 font-medium transition cursor-pointer select-none",
                 scope === "global"
-                  ? "bg-card text-primary-text font-semibold shadow-xs"
+                  ? "bg-card text-primary-text font-semibold"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -429,7 +429,7 @@ export function FontSizeControl({
               className={cn(
                 "flex items-center justify-center gap-1.5 rounded-md py-1 font-medium transition cursor-pointer select-none",
                 scope === "local"
-                  ? "bg-card text-primary-text font-semibold shadow-xs"
+                  ? "bg-card text-primary-text font-semibold"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
