@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CheckDraw, Counter, Magnetic, MotionProvider, Reveal, SpotlightCard, useRipple } from "../src/components/motion";
+import { CheckDraw, Counter, Magnetic, MotionProvider, Reveal, useRipple } from "../src/components/motion";
 import { DURATION, EASE, RISE_REM } from "../src/components/motion/tokens";
 
 const css = readFileSync("src/app/globals.css", "utf8").replace(/\r\n/g, "\n");
@@ -73,7 +73,6 @@ describe("server HTML holds the final state", () => {
         </Reveal>
         <Counter value={1875} />
         <CheckDraw checked />
-        <SpotlightCard>Course</SpotlightCard>
         <Magnetic>
           <a href="/lesson/what-is-python">Start lesson one</a>
         </Magnetic>
@@ -84,7 +83,6 @@ describe("server HTML holds the final state", () => {
     // Visible digits and the screen-reader copy both carry the final value.
     expect(html.match(/1,875/g)).toHaveLength(2);
     expect(html).toContain('data-checked="true"');
-    expect(html).toMatch(/class="spotlight"[^>]*data-spotlight="off"/);
     // Pointer effects are off until the client knows it has a fine pointer.
     expect(html).toContain('data-magnetic="off"');
     expect(html).toContain('href="/lesson/what-is-python"');
@@ -169,19 +167,10 @@ describe("useRipple", () => {
 describe("pointer effects", () => {
   it("follow a fine pointer", () => {
     render(
-      <>
-        <SpotlightCard data-testid="card">Course</SpotlightCard>
-        <Magnetic>
-          <button type="button">Start</button>
-        </Magnetic>
-      </>,
+      <Magnetic>
+        <button type="button">Start</button>
+      </Magnetic>,
     );
-    const card = screen.getByTestId("card");
-    fireEvent.pointerMove(card, { clientX: 40, clientY: 30 });
-    expect(card.dataset.spotlight).toBe("on");
-    expect(card.style.getPropertyValue("--mx")).toBe("40px");
-    fireEvent.pointerLeave(card);
-    expect(card.dataset.spotlight).toBe("off");
     expect(document.querySelector('[data-magnetic="on"]')).not.toBeNull();
   });
 
@@ -191,15 +180,10 @@ describe("pointer effects", () => {
   ])("stay off for %s", (_name, settings) => {
     media(settings);
     render(
-      <>
-        <SpotlightCard data-testid="card">Course</SpotlightCard>
-        <Magnetic>
-          <button type="button">Start</button>
-        </Magnetic>
-      </>,
+      <Magnetic>
+        <button type="button">Start</button>
+      </Magnetic>,
     );
-    fireEvent.pointerMove(screen.getByTestId("card"), { clientX: 40, clientY: 30 });
-    expect(screen.getByTestId("card").dataset.spotlight).toBe("off");
     expect(document.querySelector('[data-magnetic="off"]')).not.toBeNull();
   });
 });

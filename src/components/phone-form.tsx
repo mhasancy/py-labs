@@ -88,7 +88,7 @@ export function PhoneForm({
       </form>
 
       {!currentPhone && unverifiedPhone ? (
-        <p className="rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-xs font-medium text-warning-text">
+        <p className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-xs font-medium text-warning-text">
           A number from an older version is on this profile but is not trusted
           for recovery. Send and confirm a code to verify it.
         </p>
@@ -99,8 +99,8 @@ export function PhoneForm({
           role={start.ok ? "status" : "alert"}
           className={
             start.ok
-              ? "rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
-              : "rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
+              ? "rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
+              : "rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
           }
           data-testid="text-phone-status"
         >
@@ -111,7 +111,7 @@ export function PhoneForm({
       {confirm?.ok && showConfirmSuccess ? (
         <p
           role="status"
-          className="rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
+          className="rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
           data-testid="text-phone-verify-status"
         >
           {confirm.message}
@@ -119,7 +119,7 @@ export function PhoneForm({
       ) : null}
 
       {confirm?.ok ? null : start?.ok && start.stage === "code" ? (
-        <form action={confirmSubmit} className="space-y-3 rounded-lg border border-border bg-muted p-4">
+        <form action={confirmSubmit} className="scope space-y-3 py-1">
           <Field
             label="Verification code"
             hint={`Six digits sent to ${start.maskedPhone}. The code expires in ten minutes.`}

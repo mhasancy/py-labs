@@ -3,7 +3,6 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   BookOpen,
   Camera,
   CheckCircle2,
@@ -16,7 +15,6 @@ import {
   HelpCircle,
   Keyboard,
   Layers,
-  Lightbulb,
   MessageSquare,
   Play,
   Rocket,
@@ -298,7 +296,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-sm font-semibold text-muted-foreground  block">Scoring Breakdown</span>
+                  <span className="text-sm font-semibold text-muted-foreground block">Scoring breakdown</span>
                   <div className="grid grid-cols-3 gap-1.5 text-center text-sm">
                     <div className="space-y-1 border-l-4 border-success pl-4">
                       <span className="block font-bold text-success-text">+{XP_RULES.quizPerCorrect} XP</span>
@@ -350,7 +348,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-sm font-semibold text-muted-foreground  block">Official Certificate Includes</span>
+                  <span className="text-sm font-semibold text-muted-foreground block">The certificate includes</span>
                   <div className="border-t border-border-subtle pt-2 space-y-1 text-sm text-muted-foreground">
                     <div className="flex items-center gap-2 text-foreground">
                       <CheckCircle2 size={13} className="text-primary-text shrink-0" />

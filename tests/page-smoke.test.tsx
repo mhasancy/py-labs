@@ -404,7 +404,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const tree = await render();
       expect(tree.text).toContain("Achievements");
       expect(tree.text).toContain("achievements-panel");
-      expect(find(tree, "stats", "label")).toMatchObject({ label: "Achievement summary" });
+      expect(tree.text).toContain("in progress");
     });
   });
 
@@ -886,7 +886,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(find(learners, "id", "size", "title")).toMatchObject({ id: "admin-learners-title", size: "compact" });
       const activity = inspect(await AdminActivityPage());
       expect(find(activity, "id", "size", "title")).toMatchObject({ id: "admin-activity-title", size: "compact" });
-      expect(activity.text).toContain("audit event feed");
+      expect(activity.text).toContain("Recent activity");
       const detail = inspect(await AdminLearnerPage({ params: Promise.resolve({ id: "1" }) }));
       expect(find(detail, "id", "size", "title")).toMatchObject({ id: "admin-user-title", size: "compact" });
       const strip = find(detail, "stats", "label") as { stats: { label: string }[]; label: string } | undefined;

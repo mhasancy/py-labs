@@ -13,7 +13,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Card } from "@/components/ui";
 
 type SignupPoint = { day: string; n: number };
 type ActivityPoint = {
@@ -43,10 +42,10 @@ const tooltipStyle = {
   borderRadius: 8,
   color: "var(--foreground)",
 };
-const cardClass = "flex h-full min-w-0 flex-col p-5 sm:p-6";
-const chartBox = "mt-3 h-32";
+const panelClass = "flex h-full min-w-0 flex-col";
+const chartBox = "mt-4 h-40";
 const emptyBox =
-  "mt-3 flex h-32 items-center justify-center rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground";
+  "scope mt-4 flex h-40 items-center text-base text-muted-foreground";
 
 export function AdminCharts({
   signups,
@@ -58,7 +57,7 @@ export function AdminCharts({
   storage: StorageQuotaPoint;
 }) {
   return (
-    <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 items-stretch gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
       <SignupsCard signups={signups} />
       <StorageQuotaCard storage={storage} />
       <LearningActivityCard activity={activity} />
@@ -69,9 +68,9 @@ export function AdminCharts({
 function SignupsCard({ signups }: { signups: SignupPoint[] }) {
   const total = signups.reduce((sum, point) => sum + point.n, 0);
   return (
-    <Card className={cardClass}>
-      <h2 className="text-base font-semibold">New signups</h2>
-      <p className="mt-0.5 text-xs text-muted-foreground">
+    <section className={panelClass}>
+      <h2 className="text-xl font-bold tracking-tight">New signups</h2>
+      <p className="mt-1 text-base text-muted-foreground">
         Daily accounts created over the last 30 days.
       </p>
       {signups.length ? (
@@ -107,13 +106,13 @@ function SignupsCard({ signups }: { signups: SignupPoint[] }) {
       ) : (
         <p className={emptyBox}>No new signups in the last 30 days.</p>
       )}
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-3 text-sm text-muted-foreground">
         <span className="font-semibold text-foreground tabular-nums">
           {total.toLocaleString()}
         </span>{" "}
         signups in the last 30 days.
       </p>
-    </Card>
+    </section>
   );
 }
 
@@ -127,9 +126,9 @@ function StorageQuotaCard({ storage }: { storage: StorageQuotaPoint }) {
       ? "var(--danger)"
       : "var(--primary)";
   return (
-    <Card className={cardClass}>
-      <h2 className="text-base font-semibold">Stored files & storage quota</h2>
-      <p className="mt-0.5 text-xs text-muted-foreground">
+    <section className={panelClass}>
+      <h2 className="text-xl font-bold tracking-tight">Stored files & storage quota</h2>
+      <p className="mt-1 text-base text-muted-foreground">
         Lifetime storage and monthly Class A write limits.
       </p>
       <div
@@ -149,16 +148,16 @@ function StorageQuotaCard({ storage }: { storage: StorageQuotaPoint }) {
           detail={`${storage.classAOperationsCount.toLocaleString()} / ${storage.classAMaxOps.toLocaleString()}`}
         />
       </div>
-      <p className="mt-auto pt-3 text-2xs text-muted-foreground">
+      <p className="mt-auto pt-3 text-sm text-muted-foreground">
         <span className="font-semibold text-foreground tabular-nums">
           {storage.count.toLocaleString()}
         </span>{" "}
-        files · {storage.backend}
+        files on {storage.backend}
         {(storage.isEmergencyPaused || storage.isExceeded) && (
-          <span className="ml-1 font-semibold text-danger-text">· uploads paused</span>
+          <span className="ml-1 font-semibold text-danger-text">(uploads paused)</span>
         )}
       </p>
-    </Card>
+    </section>
   );
 }
 
@@ -179,7 +178,7 @@ function QuotaGauge({
   ];
   return (
     <div className="flex min-w-0 flex-col items-center text-center">
-      <div className="relative h-20 w-full">
+      <div className="relative h-28 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -197,13 +196,13 @@ function QuotaGauge({
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-bold text-foreground tabular-nums">
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-lg font-bold text-foreground tabular-nums">
           {percent.toFixed(percent < 10 ? 1 : 0)}%
         </span>
       </div>
-      <span className="mt-1 text-2xs font-semibold text-foreground">{label}</span>
+      <span className="mt-2 text-sm font-semibold text-foreground">{label}</span>
       <span
-        className="w-full truncate text-3xs text-muted-foreground"
+        className="w-full truncate text-sm text-muted-foreground"
         title={detail}
       >
         {detail}
@@ -218,9 +217,9 @@ function LearningActivityCard({ activity }: { activity: ActivityPoint[] }) {
     0,
   );
   return (
-    <Card className={cardClass}>
-      <h2 className="text-base font-semibold">Learning activity</h2>
-      <p className="mt-0.5 text-xs text-muted-foreground">
+    <section className={panelClass}>
+      <h2 className="text-xl font-bold tracking-tight">Learning activity</h2>
+      <p className="mt-1 text-base text-muted-foreground">
         Lesson views, quizzes, and exercise attempts over 14 days.
       </p>
       {activity.length ? (
@@ -272,12 +271,12 @@ function LearningActivityCard({ activity }: { activity: ActivityPoint[] }) {
       ) : (
         <p className={emptyBox}>No learning activity in the last 14 days.</p>
       )}
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-3 text-sm text-muted-foreground">
         <span className="font-semibold text-foreground tabular-nums">
           {total.toLocaleString()}
         </span>{" "}
         tracked events over 14 days.
       </p>
-    </Card>
+    </section>
   );
 }

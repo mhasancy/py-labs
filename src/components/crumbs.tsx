@@ -5,7 +5,7 @@ import { canonicalUrl, serializeJsonLd } from "@/lib/seo";
 export async function Crumbs({
   items,
 }: {
-  items: { label: string; href?: string }[];
+  items: { label: string; href?: string; testId?: string }[];
 }) {
   // Middleware mints a per-response CSP nonce; without it this script is
   // blocked in production and the rich result silently disappears.
@@ -42,6 +42,7 @@ export async function Crumbs({
           {item.href ? (
             <Link
               href={item.href}
+              data-testid={item.testId}
               className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground hover:underline hover:underline-offset-4"
             >
               {item.label}

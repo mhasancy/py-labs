@@ -52,8 +52,8 @@ export function SecurityQuestionsForm({
           role={state.ok ? "status" : "alert"}
           className={
             state.ok
-              ? "rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
-              : "rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
+              ? "rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
+              : "rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
           }
           data-testid="text-security-question-status"
         >
@@ -92,7 +92,7 @@ export function SecurityQuestionsForm({
 
 function QuestionField({ index, defaultKey }: { index: 1 | 2; defaultKey: string }) {
   return (
-    <div className="space-y-3 rounded-lg border border-border p-3">
+    <div className="space-y-3">
       <Field label={`Question ${index}`}>
         <Select
           name={`question${index}`}

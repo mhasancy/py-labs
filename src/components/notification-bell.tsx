@@ -4,7 +4,6 @@ import { useState, useEffect, useTransition } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowRight,
   Bell,
   Check,
   CheckCheck,
@@ -147,13 +146,13 @@ export function NotificationBell({
     switch (type) {
       case "update":
       case "feature":
-        return <Rocket size={13} className="text-primary-text shrink-0" />;
+        return <Rocket size={16} aria-hidden="true" className="text-primary-text shrink-0" />;
       case "alert":
-        return <AlertTriangle size={13} className="text-warning-text shrink-0" />;
+        return <AlertTriangle size={16} aria-hidden="true" className="text-warning-text shrink-0" />;
       case "feedback_reply":
-        return <MessageSquare size={13} className="text-success-text shrink-0" />;
+        return <MessageSquare size={16} aria-hidden="true" className="text-success-text shrink-0" />;
       default:
-        return <Info size={13} className="text-muted-foreground shrink-0" />;
+        return <Info size={16} aria-hidden="true" className="text-muted-foreground shrink-0" />;
     }
   };
 
@@ -168,18 +167,19 @@ export function NotificationBell({
         aria-label={`Notifications (${unreadCount} unread)`}
         data-testid="button-notification-bell"
         className={cn(
-          "relative inline-flex size-9 shrink-0 cursor-pointer select-none items-center justify-center rounded-md border border-border bg-card text-foreground shadow-xs transition-all hover:border-border hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary-border",
-          open && "border-primary-border bg-primary-subtle text-primary-text",
+          "press relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground select-none hover:bg-muted hover:text-foreground",
+          unreadCount > 0 && "text-foreground",
+          open && "bg-muted text-foreground",
         )}
       >
-        <Bell size={16} className={unreadCount > 0 ? "text-primary-text" : "text-muted-foreground"} />
+        <Bell size={18} aria-hidden="true" />
 
         {/* Compact unread count, no pulse, tucked into the button corner so
             the trigger keeps its shape when a new notification arrives. */}
         {unreadCount > 0 ? (
           <span
             data-testid="badge-notification-count"
-            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-3xs font-bold text-danger-foreground tabular-nums ring-2 ring-card"
+            className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-sm bg-danger px-1 text-2xs font-bold text-danger-foreground tabular-nums"
           >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
@@ -189,176 +189,146 @@ export function NotificationBell({
       {/* Notification Popover, matches the header dropdown design language.
           Panel open/close transition comes from the shared
           dropdown-menu-in/out keyframes keyed on data-slot="popover-content";
-          items cascade via animate-dropdown-item like the other menus. */}
+          the rows arrive with it. */}
       <PopoverContent
         align="end"
         sideOffset={8}
         aria-label="Notifications"
         data-testid="popover-notifications"
-        className="z-50 w-[320px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-border bg-card p-0 shadow-xl sm:w-[350px]"
+        className="z-50 w-96 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg border border-border bg-popover p-0 shadow-card"
       >
         {/* Popover Header, icon-only actions keep one row at any width */}
-        <div className="flex items-center justify-between gap-2 border-b border-border bg-muted px-3 py-2">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <h3 className="text-xs font-semibold text-foreground">Notifications</h3>
+        <div className="flex items-center justify-between gap-2 border-b border-border py-2 pr-2 pl-4">
+          <h3 className="text-base font-bold">
+            Notifications
             {unreadCount > 0 ? (
-              <span className="rounded-full bg-primary-subtle px-1.5 py-0.5 text-3xs font-bold tabular-nums text-primary-text">
-                {unreadCount} new
-              </span>
+              <span className="ml-2 text-sm font-medium text-muted-foreground tabular-nums">{unreadCount} new</span>
             ) : null}
-          </div>
+          </h3>
 
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="flex shrink-0 items-center">
             {unreadCount > 0 ? (
               <Button variant="ghost"
                 type="button"
+                size="icon-sm"
                 onClick={handleMarkAllRead}
                 disabled={isPending}
-                className="size-7 rounded-md p-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 title="Mark all as read"
                 aria-label="Mark all notifications as read"
                 data-testid="button-mark-all-read"
               >
-                <CheckCheck size={13} className="text-primary-text" />
+                <CheckCheck aria-hidden="true" />
               </Button>
             ) : null}
 
             {notifications.length > 0 ? (
               <Button variant="ghost"
                 type="button"
+                size="icon-sm"
                 onClick={handleClearAll}
                 disabled={isPending}
-                className="size-7 rounded-md p-0 text-muted-foreground transition-colors hover:bg-danger-subtle hover:text-danger-text"
                 title="Clear all notifications"
                 aria-label="Clear all notifications"
                 data-testid="button-clear-all-notifications"
               >
-                <Trash2 size={12} />
+                <Trash2 aria-hidden="true" />
               </Button>
             ) : null}
 
             <Button variant="ghost"
               type="button"
+              size="icon-sm"
               onClick={() => setOpen(false)}
-              className="size-7 rounded-md p-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               aria-label="Close notifications"
             >
-              <X size={13} />
+              <X aria-hidden="true" />
             </Button>
           </div>
         </div>
 
         {mutationError ? (
-          <p role="alert" className="border-b border-border bg-danger-subtle px-3 py-1.5 text-2xs font-medium text-danger-text">
+          <p role="alert" className="border-b border-border bg-danger-subtle px-4 py-2 text-sm font-medium text-danger-text">
             {mutationError}
           </p>
         ) : null}
 
         {/* Notifications List */}
-        <div className="max-h-[320px] divide-y divide-border-subtle overflow-y-auto">
+        <div className="max-h-96 divide-y divide-border-subtle overflow-y-auto">
           {notifications.length > 0 ? (
-            notifications.map((item, idx) => (
+            notifications.map((item) => (
               <div
                 key={item.id}
                 data-testid={`notification-item-${item.id}`}
                 onClick={() => handleOpenDetail(item)}
-                style={{ animationDelay: `${idx * 45}ms` }}
-                className={`animate-dropdown-item cursor-pointer p-2.5 transition-colors ${
-                  !item.isRead
-                    ? "bg-primary-subtle hover:bg-primary-subtle"
-                    : "hover:bg-muted"
-                }`}
+                className="cursor-pointer py-3 pr-2 pl-4 hover:bg-muted"
               >
-                <div className="flex items-start gap-2">
-                  <div className="mt-0.5 shrink-0">{getTypeIcon(item.type)}</div>
-
+                <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-1.5">
-                      <h4 className="truncate text-2xs font-semibold text-foreground transition-colors group-hover:text-primary-text">
-                        {item.title}
-                      </h4>
-                      {!item.isRead ? (
-                        <span
-                          className="size-1.5 shrink-0 rounded-full bg-primary ring-2 ring-primary-border"
-                          title="Unread"
-                        />
-                      ) : null}
-                    </div>
-
-                    <p className="mt-0.5 line-clamp-2 text-2xs leading-snug text-muted-foreground">
-                      {item.message}
+                    <h4 className={cn("flex items-center gap-2 text-base leading-snug", item.isRead ? "font-medium" : "font-bold")}>
+                      {!item.isRead ? <span className="pointer shrink-0 text-primary-text" title="Unread" /> : null}
+                      <span className="truncate">{item.title}</span>
+                    </h4>
+                    <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted-foreground">{item.message}</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                      {getTypeIcon(item.type)}
+                      <ClientDate stamp={item.createdAt} />
                     </p>
+                  </div>
 
-                    <div className="mt-1 flex items-center justify-between gap-2">
-                      <ClientDate
-                        stamp={item.createdAt}
-                        className="text-3xs tabular-nums text-muted-foreground"
-                      />
+                  <div className="flex shrink-0 items-center" onClick={(e) => e.stopPropagation()}>
+                    <Button variant="ghost"
+                      type="button"
+                      size="icon-sm"
+                      onClick={() => handleOpenDetail(item)}
+                      aria-label={`View notification: ${item.title}`}
+                      data-testid={`link-view-notification-${item.id}`}
+                      title="View notification details"
+                    >
+                      <Eye aria-hidden="true" />
+                    </Button>
 
-                      <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                        <Button variant="ghost"
-                          type="button"
-                          onClick={() => handleOpenDetail(item)}
-                          className="size-6 rounded p-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                          aria-label={`View notification: ${item.title}`}
-                          data-testid={`link-view-notification-${item.id}`}
-                          title="View notification details"
-                        >
-                          <Eye size={11} />
-                        </Button>
+                    {!item.isRead ? (
+                      <Button variant="ghost"
+                        type="button"
+                        size="icon-sm"
+                        disabled={isPending}
+                        onClick={() => handleMarkRead(item.id)}
+                        aria-label={`Mark as read: ${item.title}`}
+                        title="Mark as read"
+                      >
+                        <Check aria-hidden="true" />
+                      </Button>
+                    ) : null}
 
-                        {!item.isRead ? (
-                          <Button variant="ghost"
-                            type="button"
-                            disabled={isPending}
-                            onClick={() => handleMarkRead(item.id)}
-                            className="size-6 rounded p-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                            aria-label={`Mark as read: ${item.title}`}
-                            title="Mark as read"
-                          >
-                            <Check size={11} />
-                          </Button>
-                        ) : null}
-
-                        <Button variant="ghost"
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => handleClear(item.id)}
-                          className="size-6 rounded p-0 text-muted-foreground transition-colors hover:bg-danger-subtle hover:text-danger-text"
-                          aria-label={`Clear notification: ${item.title}`}
-                          title="Clear notification"
-                          data-testid={`btn-clear-notification-${item.id}`}
-                        >
-                          <Trash2 size={10} />
-                        </Button>
-                      </div>
-                    </div>
+                    <Button variant="ghost"
+                      type="button"
+                      size="icon-sm"
+                      disabled={isPending}
+                      onClick={() => handleClear(item.id)}
+                      aria-label={`Clear notification: ${item.title}`}
+                      title="Clear notification"
+                      data-testid={`btn-clear-notification-${item.id}`}
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
                   </div>
                 </div>
               </div>
             ))
           ) : (
-            <div className="p-6 text-center">
-              <Bell size={22} className="mx-auto text-muted-foreground" />
-              <p className="mt-2 text-2xs font-medium text-muted-foreground">
-                No notifications right now
-              </p>
-            </div>
+            <p className="px-4 py-8 text-base text-muted-foreground">No notifications right now</p>
           )}
         </div>
 
         {/* Popover Footer */}
-        <div className="flex items-center justify-between border-t border-border bg-muted px-3 py-2 text-2xs text-muted-foreground">
-          <Link
-            href="/notifications"
-            onClick={() => setOpen(false)}
-            className="inline-flex items-center gap-1 font-semibold text-primary-text hover:underline"
-            data-testid="link-view-all-footer"
-          >
-            <span>View all</span>
-            <ArrowRight size={11} />
-          </Link>
-        </div>
+        <Link
+          href="/notifications"
+          onClick={() => setOpen(false)}
+          className="flex min-h-11 items-center border-t border-border px-4 text-sm font-semibold hover:bg-muted"
+          data-testid="link-view-all-footer"
+        >
+          View all notifications
+        </Link>
       </PopoverContent>
 
       {/* Detailed Notification Modal */}
@@ -369,43 +339,32 @@ export function NotificationBell({
         >
           <DialogContent
             showCloseButton={false}
-            className="sm:max-w-lg border border-border bg-card p-6 shadow-2xl"
+            className="sm:max-w-lg"
           >
-            <DialogHeader className="space-y-2 border-b border-border pb-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-primary-border bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
+            <DialogHeader>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
                   {getTypeIcon(detailedItem.type)}
                   <span className="capitalize">{detailedItem.type.replace(/_/g, " ")}</span>
                 </span>
-                {detailedItem.version && (
-                  <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-2xs font-mono text-muted-foreground">
-                    {detailedItem.version}
-                  </span>
-                )}
-                <span className="ml-auto text-xs text-muted-foreground">
-                  <ClientDate stamp={detailedItem.createdAt} />
-                </span>
-              </div>
-              <DialogTitle className="text-base sm:text-lg font-bold text-foreground leading-snug">
-                {detailedItem.title}
-              </DialogTitle>
+                {detailedItem.version ? <span className="tabular-nums">{detailedItem.version}</span> : null}
+                <ClientDate stamp={detailedItem.createdAt} />
+              </p>
+              <DialogTitle>{detailedItem.title}</DialogTitle>
             </DialogHeader>
 
-            <div className="py-4">
-              <div className="text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words rounded-xl bg-muted p-4 border border-border-subtle max-h-[300px] overflow-y-auto">
-                {detailedItem.message}
-              </div>
+            <div className="max-h-[50dvh] overflow-y-auto text-base leading-relaxed break-words whitespace-pre-wrap">
+              {detailedItem.message}
             </div>
 
-            <DialogFooter className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border sm:justify-between">
+            <DialogFooter className="flex flex-wrap items-center justify-between gap-2 sm:justify-between">
               <Link
                 href={`/notifications?id=${detailedItem.id}`}
                 onClick={() => setDetailedItem(null)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary-text transition-colors"
+                className="inline-flex min-h-9 items-center text-sm font-semibold text-primary-text hover:underline hover:underline-offset-4"
                 data-testid="link-view-in-full-page"
               >
-                <span>Open in Notifications page</span>
-                <ArrowRight size={12} />
+                Open in Notifications page
               </Link>
 
               <div className="flex items-center gap-2">
@@ -415,17 +374,15 @@ export function NotificationBell({
                     size="sm"
                     variant="outline"
                     onClick={() => setDetailedItem(null)}
-                    className="text-xs gap-1.5"
                   >
-                    <span>Visit Related Link</span>
-                    <ExternalLink size={12} />
+                    <span>Open the related page</span>
+                    <ExternalLink aria-hidden="true" />
                   </ButtonLink>
                 ) : null}
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setDetailedItem(null)}
-                  className="text-xs"
                 >
                   Close
                 </Button>

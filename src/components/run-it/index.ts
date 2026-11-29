@@ -6,4 +6,6 @@ export { CodeWindow, type CodeLine, type CodeMark } from "./code-window";
 export { Eyebrow, Pointer, SectionHead } from "./section-head";
 export { ExamBrief, type ExamCheck, type ExamFact } from "./exam-brief";
 export { Minimap, type MinimapModule } from "./minimap";
+export { PrevNext, type PrevNextLink } from "./prev-next";
 export { PageHero, PageHeroSkeleton, StatStrip, Window, type StripStat } from "./page-hero";
+export { RowsSkeleton, StatStripSkeleton } from "./skeletons";

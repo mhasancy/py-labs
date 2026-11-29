@@ -55,26 +55,26 @@ export function LessonLab({
 
   return (
     <section
-      className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10"
+      className="grid gap-x-14 gap-y-8 lg:grid-cols-[16rem_minmax(0,1fr)]"
       aria-labelledby="lesson-lab-tasks"
       data-testid="lesson-lab"
     >
       <TaskRail tasks={tasks} isPassed={isPassed} signedIn={signedIn} />
-      <div className="min-w-0 space-y-2">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="lesson-lab-tasks" className="text-2xl font-bold tracking-tight">
+      <div className="min-w-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="lesson-lab-tasks" className="text-title">
           Tasks
         </h2>
-        <p className="font-mono text-sm tabular-nums text-muted-foreground">
+        <p className="text-base tabular-nums text-muted-foreground">
           {signedIn ? `${passedCount}/${tasks.length} done` : `${tasks.length} tasks`}
         </p>
       </div>
       {note ? (
-        <p className="rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-sm" role="status">
+        <p className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm" role="status">
           {note}
         </p>
       ) : null}
-      <ol className="space-y-2">
+      <ol className="space-y-14 pt-6">
         {tasks.map((task, index) => (
           <li
             key={task.progressId}
@@ -82,10 +82,8 @@ export function LessonLab({
             className="scroll-mt-28"
             aria-label={`Task ${index + 1}: ${task.title}`}
           >
-            <p className="m-0 mt-8 text-sm text-muted-foreground">
-              <span className="font-mono text-xs font-medium text-primary-text">Task {String(index + 1).padStart(2, "0")}</span>{" "}
-              <span className="sr-only">.</span>
-              {LAB_KIND_INFO[task.kind].instruction}
+            <p className="measure m-0 text-base leading-relaxed text-muted-foreground">
+              <span className="font-bold text-foreground">Task {index + 1}.</span> {LAB_KIND_INFO[task.kind].instruction}
               {task.rule ? (
                 <>
                   {" "}
@@ -142,9 +140,8 @@ export function LessonLab({
 }
 
 /**
- * The Lab's task list (the left column of the Run it Lab): every task with
- * its kind and a tick that draws when it passes; the task being worked on is
- * lit. Sticky from `lg`, a compact list above the tasks below it. Links are
+ * The Lab's task list: every task with its kind and a tick that draws when it
+ * passes; the task being worked on carries the pointer. Sticky from `lg`, a compact list above the tasks below it. Links are
  * in-page anchors, so they work before hydration.
  */
 function TaskRail({
@@ -184,38 +181,32 @@ function TaskRail({
 
   return (
     <nav aria-label="Lab tasks" className="lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:self-start" data-testid="lab-task-rail">
-      <div className="overflow-hidden rounded-xl border border-border bg-popover">
-        <p className="border-b border-border-subtle px-4 py-2.5 font-mono text-xs text-muted-foreground">tasks</p>
-        <ol className="divide-y divide-border-subtle">
+        <ol className="grid border-b border-border-subtle max-lg:sm:grid-cols-2 max-lg:sm:gap-x-8">
           {tasks.map((task, index) => {
             const number = index + 1;
             const passed = signedIn && isPassed(task);
             return (
-              <li key={task.progressId}>
+              <li key={task.progressId} className="border-t border-border-subtle">
                 <a
                   href={`#lab-task-${number}`}
                   onClick={(event) => go(event, number)}
                   aria-current={active === number ? "step" : undefined}
-                  className={
-                    active === number
-                      ? "flex items-center gap-3 bg-primary-subtle px-4 py-2.5 text-sm"
-                      : "flex items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted"
-                  }
+                  className="rail-link min-h-14 gap-3 pl-5"
                 >
                   <span
                     className={
                       passed
-                        ? "relative flex size-5 shrink-0 items-center justify-center rounded-full border border-success-border bg-success-subtle text-success-text"
-                        : "relative flex size-5 shrink-0 items-center justify-center rounded-full border border-border font-mono text-3xs text-muted-foreground"
+                        ? "relative flex size-5 shrink-0 items-center justify-center text-success-text"
+                        : "relative flex size-5 shrink-0 items-center justify-center text-sm tabular-nums text-muted-foreground"
                     }
                   >
                     {/* Always mounted, so a pass draws the tick. */}
-                    <CheckDraw checked={passed} className="absolute size-3.5" />
+                    <CheckDraw checked={passed} className="absolute size-4" />
                     {passed ? null : number}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{task.title}</span>
-                    <span className="block text-xs text-muted-foreground">{LAB_KIND_INFO[task.kind].label}</span>
+                    <span className="block text-xs font-normal text-muted-foreground">{LAB_KIND_INFO[task.kind].label}</span>
                   </span>
                   <span className="sr-only">{passed ? ", passed" : ""}</span>
                 </a>
@@ -223,7 +214,6 @@ function TaskRail({
             );
           })}
         </ol>
-      </div>
     </nav>
   );
 }

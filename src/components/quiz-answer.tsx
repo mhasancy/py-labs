@@ -10,11 +10,11 @@
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Check, CircleCheck, CircleX } from "lucide-react";
-import { Badge, Button, Input, Select } from "@/components/ui";
+import { Button, Input, Select } from "@/components/ui";
 import { BLANK, MAX_BLANK_LENGTH, QUIZ_KIND_INFO, isChoiceKind, optionId, publicQuestion, wasAnswered } from "@/lib/quiz-kinds";
 import type { GradedAnswer, PublicQuestion, QuizQuestion, QuizResponse } from "@/lib/quiz-kinds";
 
-const CODE_BLOCK = "overflow-x-auto rounded-lg border border-border bg-muted px-4 py-3 font-mono text-code leading-relaxed whitespace-pre text-syn-fg";
+const CODE_BLOCK = "overflow-x-auto rounded-md border border-border bg-muted px-4 py-3 font-mono text-code leading-relaxed whitespace-pre text-syn-fg";
 const letter = (index: number) => String.fromCharCode(65 + index);
 const shownOutput = (text: string) => (text === "" ? "(prints nothing)" : text);
 
@@ -62,8 +62,8 @@ export function renderQuizOptionText(text: string) {
 export type QuizOptionState = "unselected" | "selected" | "correct" | "incorrect";
 
 const OPTION_TONES: Record<QuizOptionState, string> = {
-  unselected: "border-border bg-card text-foreground hover:border-primary-border hover:bg-primary-subtle",
-  selected: "border-primary bg-primary-subtle text-primary-text ring-2 ring-primary-border",
+  unselected: "border-border text-foreground hover:border-muted-foreground hover:bg-muted",
+  selected: "border-primary bg-primary-subtle text-foreground",
   correct: "border-success bg-success-subtle text-success-text",
   incorrect: "border-danger bg-danger-subtle text-danger-text",
 };
@@ -93,17 +93,17 @@ export function QuizOptionButton({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onChoose}
-      className={`press flex w-full items-start gap-3 rounded-lg border px-3.5 py-3 text-left text-sm transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default ${OPTION_TONES[state]}`}
+      className={`flex min-h-13 w-full cursor-pointer items-start gap-3 rounded-md border px-4 py-3.5 text-left text-base transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default ${OPTION_TONES[state]}`}
       data-answer-state={state}
       data-testid={`option-${index}`}
     >
       <span
         aria-hidden="true"
-        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-current text-2xs font-semibold ${marker === "box" ? "rounded" : "rounded-full"}`}
+        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-current text-2xs font-semibold ${marker === "box" ? "rounded-[2px]" : "rounded-full"}`}
       >
         {marker === "box" ? (selected ? <Check className="h-3.5 w-3.5" /> : null) : letter(index)}
       </span>
-      <span className="min-w-0 flex-1 break-words font-mono text-code whitespace-pre-wrap leading-relaxed">{renderQuizOptionText(option)}</span>
+      <span className="min-w-0 flex-1 break-words font-mono text-sm whitespace-pre-wrap leading-relaxed">{renderQuizOptionText(option)}</span>
       {state !== "unselected" && (
         <span className="flex shrink-0 items-center gap-1 self-center text-xs font-semibold">
           {state === "incorrect" ? (
@@ -149,12 +149,12 @@ function ProgramOutput({ output }: { output: string }) {
 }
 
 /** The kind label, the authored prompt and the kind's fixed parts (a fill-blank program, a target output). */
-export function QuestionPrompt({ question, id, className = "text-lg" }: { question: PublicQuestion; id: string; className?: string }) {
+export function QuestionPrompt({ question, id, className = "text-xl font-semibold leading-snug" }: { question: PublicQuestion; id: string; className?: string }) {
   return (
     <div className="space-y-3">
-      <Badge tone="neutral" className="text-xs" data-testid="question-kind">
+      <p className="text-sm text-muted-foreground" data-testid="question-kind">
         {QUIZ_KIND_INFO[question.kind].label}
-      </Badge>
+      </p>
       {/* Prompts are build-time authored HTML from the content bundle, as before. */}
       <div id={id} className={`quiz-prompt ${className}`} dangerouslySetInnerHTML={{ __html: focusableCode(question.q) }} />
       <QuestionExtras question={question} />
@@ -215,10 +215,10 @@ function OrderLinesInput({ question, value, onChange, disabled, labelledBy }: In
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">Use the arrow buttons to move a line up or down. Indentation is part of each line.</p>
-      <ol aria-labelledby={labelledBy} className="space-y-2" data-testid="order-lines">
+      <p className="text-sm text-muted-foreground">Use the arrow buttons to move a line up or down. Indentation is part of each line.</p>
+      <ol aria-labelledby={labelledBy} className="border-b border-border-subtle" data-testid="order-lines">
         {order.map((id, position) => (
-          <li key={id} className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2" data-testid={`order-line-${position}`}>
+          <li key={id} className="flex items-center gap-2 border-t border-border-subtle py-1.5" data-testid={`order-line-${position}`}>
             <span aria-hidden="true" className="w-5 shrink-0 text-xs tabular-nums text-muted-foreground">
               {position + 1}
             </span>
@@ -276,20 +276,20 @@ function MatchOutputInput({ question, value, onChange, disabled, labelledBy }: I
   return (
     <div role="group" aria-labelledby={labelledBy} className="space-y-4" data-testid="match-output">
       <section aria-label="Outputs">
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid gap-x-8 sm:grid-cols-2">
           {question.outputs.map((output, index) => (
-            <li key={output.id} className="rounded-md border border-border bg-card p-3">
-              <p className="text-xs font-semibold text-muted-foreground">{`Output ${letter(index)}`}</p>
+            <li key={output.id} className="border-t border-border-subtle py-3">
+              <p className="text-sm font-semibold text-muted-foreground">{`Output ${letter(index)}`}</p>
               <pre className="mt-1 font-mono text-code whitespace-pre-wrap text-syn-fg">{shownOutput(output.text)}</pre>
             </li>
           ))}
         </ul>
       </section>
-      <ol className="space-y-3">
+      <ol className="space-y-6">
         {question.snippets.map((snippet, index) => {
           const selectId = `${baseId}-${snippet.id}`;
           return (
-            <li key={snippet.id} className="space-y-2 rounded-md border border-border p-3">
+            <li key={snippet.id} className="scope space-y-2">
               <p className="text-xs font-semibold text-muted-foreground">{`Snippet ${index + 1}`}</p>
               <pre className={CODE_BLOCK}>{snippet.code}</pre>
               <label htmlFor={selectId} className="block text-sm font-medium">
@@ -339,7 +339,7 @@ export function AnswerInput({ question, value, onChange, disabled = false, label
       const chosen = value && "chosenOptionIds" in value ? value.chosenOptionIds : [];
       return (
         <div className="space-y-2">
-          <p className="text-xs text-muted-foreground">Select every option that applies.</p>
+          <p className="text-sm text-muted-foreground">Select every option that applies.</p>
           <div role="group" aria-labelledby={labelledBy} className="space-y-2">
             {question.options.map((option, index) => {
               const id = optionId(question.id, index);
@@ -385,7 +385,7 @@ export function AnswerInput({ question, value, onChange, disabled = false, label
             className="font-mono"
             data-testid="input-blank"
           />
-          <p className="text-xs text-muted-foreground">Spaces around your answer are ignored; capitals and spaces inside it count.</p>
+          <p className="text-sm text-muted-foreground">Spaces around your answer are ignored; capitals and spaces inside it count.</p>
         </div>
       );
     case "order-lines":

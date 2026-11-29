@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ShieldAlert } from "lucide-react";
 import { AdminCharts } from "@/components/admin-charts";
-import { Card } from "@/components/ui";
 import { PageHero, StatStrip } from "@/components/run-it";
+import { adminDenied } from "@/components/admin-denied";
 import { getLesson, getModule } from "@/content";
 import { adminOverview } from "@/db/queries/admin";
 import {
@@ -36,19 +35,7 @@ export default async function AdminPage() {
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED")
       redirect(await signInPath("/admin"));
-    return (
-      <div className="mx-auto max-w-xl">
-        <Card className="p-6 text-center">
-          <ShieldAlert size={30} className="mx-auto text-warning-text" />
-          <h1 className="mt-4 text-2xl font-semibold">
-            You need an admin account
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            This console is only available to administrators.
-          </p>
-        </Card>
-      </div>
-    );
+    return adminDenied();
   }
 
   const [overview, storage, globalStatus] = await Promise.all([
@@ -58,13 +45,12 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-12">
       <PageHero
         id="admin-title"
         size="compact"
-        eyebrow="Platform controls"
         title="Admin console"
-        lede="Monitor course activity, analyze trends, and manage platform resources."
+        lede="What learners are doing, what is hard for them, and how much room is left."
       />
 
       <StatStrip
@@ -94,7 +80,7 @@ export default async function AdminPage() {
       />
 
       {/* Breakdown Row: hardest quiz, practice completion, most-viewed lesson */}
-      <section className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
         <DataList
           title="Hardest quizzes"
           lead="Lowest average scores across server-verified quizzes."
@@ -128,7 +114,7 @@ export default async function AdminPage() {
             lesson.completions,
           ])}
         />
-      </section>
+      </div>
     </div>
   );
 }
@@ -147,19 +133,16 @@ function DataList({
   rows: (string | number)[][];
 }) {
   return (
-    <Card className="min-w-0 p-5 sm:p-6">
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{lead}</p>
+    <section className="min-w-0">
+      <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+      <p className="mt-1 text-base text-muted-foreground">{lead}</p>
       {rows.length ? (
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs text-muted-foreground">
+        <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-label={title}>
+          <table className="data-table">
+            <thead>
               <tr>
-                {headers.map((header) => (
-                  <th
-                    key={header}
-                    className="border-b border-border px-2 py-2 font-medium"
-                  >
+                {headers.map((header, index) => (
+                  <th key={header} scope="col" className={index === 0 ? undefined : "text-right"}>
                     {header}
                   </th>
                 ))}
@@ -167,15 +150,9 @@ function DataList({
             </thead>
             <tbody>
               {rows.map((row, index) => (
-                <tr
-                  key={`${row[0]}-${index}`}
-                  className="border-b border-border last:border-0"
-                >
+                <tr key={`${row[0]}-${index}`}>
                   {row.map((cell, cellIndex) => (
-                    <td
-                      key={cellIndex}
-                      className={cellIndex === 0 ? "px-2 py-2.5" : "px-2 py-2.5 font-mono tabular-nums"}
-                    >
+                    <td key={cellIndex} className={cellIndex === 0 ? "font-medium" : "text-right tabular-nums"}>
                       {cell}
                     </td>
                   ))}
@@ -185,8 +162,8 @@ function DataList({
           </table>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-muted-foreground">{empty}</p>
+        <p className="scope mt-4 py-1 text-base text-muted-foreground">{empty}</p>
       )}
-    </Card>
+    </section>
   );
 }

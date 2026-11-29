@@ -1,7 +1,6 @@
 import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Award } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { ExamBrief } from "@/components/run-it";
 import { XP_RULES } from "@/lib/xp/rules";
@@ -54,7 +53,7 @@ export default async function FinalExamPage({ params }: Params) {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="space-y-8">
       <Crumbs
         items={[
           { label: course.name, href: courseHref(course.id) },
@@ -63,7 +62,7 @@ export default async function FinalExamPage({ params }: Params) {
       />
       <ExamBrief
         id="final-exam-title"
-        eyebrow={`${course.name} · Capstone`}
+        eyebrow={`${course.name}`}
         title="Final exam"
         lede={`${questions.length} questions drawn from every module of ${course.name}. Answers stay hidden until you finish. Score 80%+ to qualify for your course certificate.`}
         facts={[
@@ -76,7 +75,7 @@ export default async function FinalExamPage({ params }: Params) {
         signedIn={Boolean(user)}
         action={
           <ButtonLink href={certificateHref(course.id)} variant="outline" data-testid="button-final-exam-certificate">
-            <Award size={15} className="text-highlight-text" aria-hidden="true" /> Certificate
+            Certificate
           </ButtonLink>
         }
       />

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { Button, EmptyState, inputClass } from "@/components/ui";
-import { PageHero } from "@/components/run-it";
 import { cn } from "@/lib/utils";
 import { searchContent, type SearchResult } from "@/content";
 
@@ -33,22 +32,19 @@ export default async function SearchPage({
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <PageHero
-        id="search-title"
-        size="compact"
-        eyebrow="Search"
-        title="Find your next answer"
-        lede="Search lessons, reference entries and cheat sheets."
-      >
-        <form action="/search" className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
+    <div className="space-y-10">
+      <section aria-labelledby="search-title" className="space-y-4">
+        <h1 id="search-title" className="text-title">
+          Find your next answer
+        </h1>
+        <form action="/search" className="flex gap-2">
           <label htmlFor="search-query" className="sr-only">
             Search PyLabs
           </label>
           <div className="relative min-w-0 flex-1">
             <Search
-              size={16}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+              size={20}
+              className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <input
@@ -56,22 +52,19 @@ export default async function SearchPage({
               name="q"
               type="search"
               defaultValue={query}
-              className={`${inputClass} pl-9`}
-              placeholder="Search Python topics, such as lists or print"
+              className={cn(inputClass, "h-14 pl-12 text-lg md:text-lg")}
+              placeholder="Lists, print, try and except..."
               data-testid="input-search"
             />
           </div>
-          <Button type="submit" className="press px-5">
+          <Button type="submit" className="h-14 px-6 text-base">
             Search
           </Button>
         </form>
-      </PageHero>
+      </section>
 
       {!query ? (
-        <EmptyState
-          title="Start with a topic"
-          body="Enter a lesson title, a method name or a Python concept."
-        />
+        <EmptyState title="Start with a topic" body="Enter a lesson title, a method name or a Python concept. Lessons, reference entries and cheat sheets are searched together." />
       ) : null}
 
       {query && results.length === 0 ? (
@@ -82,44 +75,32 @@ export default async function SearchPage({
       ) : null}
 
       {query && results.length > 0 ? (
-        <section aria-labelledby="search-results" className="space-y-8">
-          <h2 id="search-results" className="text-sm text-muted-foreground" aria-live="polite">
-            <span className="font-mono font-medium tabular-nums text-foreground">{results.length}</span> result
+        <section aria-labelledby="search-results" className="space-y-10">
+          <h2 id="search-results" className="text-base text-muted-foreground" aria-live="polite">
+            <span className="font-bold tabular-nums text-foreground">{results.length}</span> result
             {results.length === 1 ? "" : "s"} for “{query}”
           </h2>
           {(["lesson", "reference", "cheatsheet"] as const).map((kind) => {
             const matches = groups.get(kind) ?? [];
             return matches.length ? (
-              <section key={kind} aria-labelledby={`search-${kind}`} className="overflow-hidden rounded-xl border border-border bg-popover">
-                <div className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-2.5 text-xs">
-                  <h3 id={`search-${kind}`} className="font-mono font-medium text-muted-foreground">
-                    {LABELS[kind]}
-                  </h3>
-                  <span className="font-mono tabular-nums text-muted-foreground">{matches.length}</span>
-                </div>
-                <ul className="divide-y divide-border-subtle">
-                  {matches.map((result) => {
-                    return (
-                      <li key={`${result.kind}-${result.id}`}>
-                        <Link
-                          href={result.href}
-                          className="group block px-4 py-3 transition-colors duration-(--motion-quick) ease-crisp hover:bg-primary-subtle"
-                        >
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className={cn("font-semibold", result.kind === "reference" ? "font-mono text-syn-def" : "text-foreground")}>
-                              {result.title}
-                            </span>
-                            <span className="ml-auto text-xs text-muted-foreground">
-                              {result.subtitle}
-                            </span>
-                          </div>
-                          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                            {result.snippet}
-                          </p>
-                        </Link>
-                      </li>
-                    );
-                  })}
+              <section key={kind} aria-labelledby={`search-${kind}`} className="grid gap-x-16 gap-y-2 lg:grid-cols-[12rem_minmax(0,1fr)]">
+                <h3 id={`search-${kind}`} className="text-xl font-bold tracking-tight">
+                  {LABELS[kind]} <span className="text-base font-normal tabular-nums text-muted-foreground">{matches.length}</span>
+                </h3>
+                <ul className="border-b border-border-subtle">
+                  {matches.map((result) => (
+                    <li key={`${result.kind}-${result.id}`} className="border-t border-border-subtle">
+                      <Link href={result.href} className="block py-4 hover:bg-muted">
+                        <span className="flex flex-wrap items-baseline gap-x-4">
+                          <span className={cn("text-lg font-bold tracking-tight", result.kind === "reference" ? "font-mono text-syn-def" : null)}>
+                            {result.title}
+                          </span>
+                          <span className="text-sm text-muted-foreground">{result.subtitle}</span>
+                        </span>
+                        <span className="measure mt-0.5 block text-base leading-relaxed text-muted-foreground">{result.snippet}</span>
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </section>
             ) : null;

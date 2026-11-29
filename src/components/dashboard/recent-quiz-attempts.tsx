@@ -1,16 +1,9 @@
-import { Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
+import { ButtonLink, EmptyState } from "@/components/ui";
 import { getLesson, getModule } from "@/content";
 import { recentQuizAttempts } from "@/db/queries/analytics";
 import { finalAttemptHref, finalAttemptLabel } from "@/lib/course-catalog";
 import { formatDateTime } from "@/lib/date";
-import {
-  BookOpen,
-  BookOpenCheck,
-  History,
-  Layers3,
-  RotateCcw,
-  Trophy,
-} from "lucide-react";
+import { BookOpen, BookOpenCheck, Layers3, RotateCcw, Trophy } from "lucide-react";
 
 const percent = (part: number, total: number) =>
   total ? Math.round((part / total) * 100) : 0;
@@ -46,23 +39,19 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
   const recentQuizzes = await recentQuizAttempts(userId, 10);
   return (
     <section>
-      <div className="mb-4 flex items-center gap-2">
-        <History size={18} className="text-primary-text" />
-        <h2 className="text-xl font-semibold">Recent quiz attempts</h2>
-      </div>
+      <h2 className="pb-4 text-title">Recent quiz attempts</h2>
       {recentQuizzes.length ? (
-        <Card className="overflow-hidden p-0">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-205 text-left text-sm">
+            <table className="w-full min-w-205 border-b border-border-subtle text-left text-base">
               <caption className="sr-only">Your ten most recent quiz attempts</caption>
-              <thead className="bg-muted text-xs text-muted-foreground">
+              <thead className="text-sm text-muted-foreground">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">Category</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Quiz</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Score</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Accuracy</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Date</th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">Actions</th>
+                  <th scope="col" className="py-3 pr-6 font-medium">Category</th>
+                  <th scope="col" className="py-3 pr-6 font-medium">Quiz</th>
+                  <th scope="col" className="py-3 pr-6 font-medium">Score</th>
+                  <th scope="col" className="py-3 pr-6 font-medium">Accuracy</th>
+                  <th scope="col" className="py-3 pr-6 font-medium">Date</th>
+                  <th scope="col" className="py-3 pr-6 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -72,26 +61,26 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
                     quiz.targetId,
                   );
                   return (
-                    <tr key={quiz.id} className="border-t border-border row-sweep">
-                      <td className="px-4 py-3">
-                        <Badge className="inline-flex items-center gap-1.5">
-                          <Icon size={12} className="text-muted-foreground" />
+                    <tr key={quiz.id} className="row-sweep border-t border-border-subtle">
+                      <td className="py-3 pr-6">
+                        <span className="inline-flex items-center gap-2 whitespace-nowrap text-muted-foreground">
+                          <Icon size={15} aria-hidden="true" />
                           {label}
-                        </Badge>
+                        </span>
                       </td>
-                      <td className="px-4 py-3 font-medium">
+                      <td className="py-3 pr-6 font-medium">
                         {targetLabel(quiz.scope, quiz.targetId)}
                       </td>
-                      <td className="px-4 py-3 tabular-nums">
+                      <td className="py-3 pr-6 tabular-nums">
                         {quiz.score}/{quiz.total}
                       </td>
-                      <td className="px-4 py-3 tabular-nums">
+                      <td className="py-3 pr-6 tabular-nums">
                         {percent(quiz.score, quiz.total)}%
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
+                      <td className="whitespace-nowrap py-3 pr-6 text-muted-foreground">
                         {formatDateTime(quiz.createdAt)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="py-2">
                         <div className="flex items-center justify-end gap-2">
                           <ButtonLink
                             href={retake}
@@ -119,7 +108,6 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
               </tbody>
             </table>
           </div>
-        </Card>
       ) : (
         <EmptyState
           title="No quiz attempts yet"

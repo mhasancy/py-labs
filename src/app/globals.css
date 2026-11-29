@@ -242,7 +242,7 @@ html[data-motion="off"] *::before,
 html[data-motion="off"] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+  transition: none !important;
   scroll-behavior: auto !important;
 }
 
@@ -251,36 +251,6 @@ html[data-motion="off"] *::after {
   transition: transform var(--motion-press) var(--ease-crisp);
   &:active:not(:disabled, [aria-disabled="true"]) {
     transform: scale(var(--motion-press-scale));
-  }
-}
-
-/* Spotlight: a light that follows a fine pointer across a card and its border
-   (--mx/--my set by SpotlightCard). Static, and absent, everywhere else. */
-@utility spotlight {
-  position: relative;
-  isolation: isolate;
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity var(--motion-base) var(--ease-crisp);
-  }
-  &::before {
-    padding: 1px;
-    background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), var(--primary), transparent 40%);
-    mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
-  }
-  &::after {
-    z-index: -1;
-    background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), var(--primary-subtle), transparent 45%);
-  }
-  &[data-spotlight="on"]::before,
-  &[data-spotlight="on"]::after {
-    opacity: 1;
   }
 }
 
@@ -664,29 +634,9 @@ html[data-motion="off"] *::after {
    Tech-Savvy Visual Effects System
    ========================================================================= */
 
-@keyframes float-up {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
-}
-
 @keyframes fade-in {
   0% { opacity: 0; }
   100% { opacity: 1; }
-}
-
-@keyframes dropdown-item-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.96);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-dropdown-item {
-  animation: dropdown-item-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ---- Smooth Radix Dialog & Modal Animations (Slow Open & Reverse Close) -- */
@@ -777,23 +727,6 @@ html[data-motion="off"] *::after {
 
 /* ---- Flashcard surface & face transition ------------------------------- */
 
-/* Dotted "index card" paper texture behind the flashcard face. */
-.flashcard-surface {
-  background-image: radial-gradient(
-    color-mix(in oklab, var(--muted-foreground) 16%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 22px 22px;
-  background-position: -1px -1px;
-}
-
-.dark .flashcard-surface {
-  background-image: radial-gradient(
-    color-mix(in oklab, var(--muted-foreground) 22%, transparent) 1px,
-    transparent 1px
-  );
-}
-
 .flashcard-perspective {
   perspective: 1200px;
 }
@@ -814,22 +747,6 @@ html[data-motion="off"] *::after {
   animation: flashcard-face-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
   transform-origin: 50% 50%;
 }
-
-/* ---- Float-up entrance (staggered) ------------------------------------- */
-
-.float-up {
-  animation: float-up 0.6s ease-out both;
-}
-
-.float-up-1 { animation-delay: 0.05s; }
-.float-up-2 { animation-delay: 0.1s; }
-.float-up-3 { animation-delay: 0.15s; }
-.float-up-4 { animation-delay: 0.2s; }
-.float-up-5 { animation-delay: 0.25s; }
-.float-up-6 { animation-delay: 0.3s; }
-.float-up-7 { animation-delay: 0.35s; }
-.float-up-8 { animation-delay: 0.4s; }
-.float-up-9 { animation-delay: 0.45s; }
 
 /* ---- Header ground ------------------------------------------------------ */
 
@@ -879,7 +796,7 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
 @keyframes slide-up {
   0% {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(0.5rem);
   }
   100% {
     opacity: 1;
@@ -887,29 +804,15 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
   }
 }
 
+/* A verdict or a toast arriving: a short rise, no bounce. */
 @keyframes pop-in {
   0% {
     opacity: 0;
-    transform: scale(0.88);
-  }
-  60% {
-    transform: scale(1.03);
+    transform: translateY(0.25rem);
   }
   100% {
     opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes pulse-ring-kf {
-  0% {
-    box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 40%);
-  }
-  70% {
-    box-shadow: 0 0 0 8px oklch(from var(--primary) l c h / 0%);
-  }
-  100% {
-    box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 0%);
+    transform: translateY(0);
   }
 }
 
@@ -930,25 +833,13 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
 /* ---- Slide-up entrance ------------------------------------------------- */
 
 .slide-up {
-  animation: slide-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slide-up var(--motion-base) var(--ease-settle) both;
 }
-
-.slide-up-1 { animation-delay: 0.04s; }
-.slide-up-2 { animation-delay: 0.08s; }
-.slide-up-3 { animation-delay: 0.12s; }
-.slide-up-4 { animation-delay: 0.16s; }
-.slide-up-5 { animation-delay: 0.2s; }
 
 /* ---- Pop-in entrance (stats, badges, podium) --------------------------- */
 
 .pop-in {
-  animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-/* ---- Pulse ring (CTA buttons) ------------------------------------------ */
-
-.pulse-ring {
-  animation: pulse-ring-kf 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: pop-in var(--motion-base) var(--ease-settle) both;
 }
 
 /* ---- Row sweep highlight (table rows on hover) ------------------------- */
@@ -1072,56 +963,6 @@ body {
   translate: 0 -100%;
 }
 
-/* Scroll moments on Home and the course pages. They exist only where the
-   browser has scroll-driven animation and motion is not reduced or paused;
-   everywhere else the content simply stands in its end state. */
-/* Rises without fading: text below the fold keeps full contrast before it
-   scrolls in (R7 Lighthouse, 2026-11-27). */
-@keyframes scroll-rise {
-  from {
-    translate: 0 calc(var(--motion-rise) * 3);
-  }
-}
-/* Starts at 0.75, not dimmer: the words stay at 4.5:1 or more on the lime
-   ground in both themes while they light up (R7 Lighthouse, 2026-11-27). */
-@keyframes scroll-light {
-  from {
-    opacity: 0.75;
-  }
-}
-@keyframes iris-open {
-  from {
-    clip-path: inset(0 8% round 2.5rem);
-  }
-  to {
-    clip-path: inset(0 0 round 1rem);
-  }
-}
-@keyframes rail-draw {
-  from {
-    scale: 0 1;
-  }
-}
-@keyframes tile-settle {
-  from {
-    opacity: 0;
-    translate: 0 1.5rem;
-  }
-}
-.rail-draw {
-  position: relative;
-}
-.rail-draw::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: 1.25rem;
-  height: 2px;
-  border-radius: 9999px;
-  background: var(--primary);
-  transform-origin: left center;
-  pointer-events: none;
-}
 /* Lesson section bar: under the site header, and up to the top while the
    header hides for reading (the header marks itself data-nav-hidden). */
 .lesson-jump {
@@ -1139,56 +980,6 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
     top: 1.5rem;
   }
 }
-/* The vertical rail (the course picker): down the left of the list. */
-@keyframes rail-draw-y {
-  from {
-    scale: 1 0;
-  }
-}
-.rail-draw[data-axis="y"]::after {
-  inset-inline: auto;
-  left: 1.25rem;
-  top: 1.25rem;
-  bottom: 1.25rem;
-  width: 2px;
-  height: auto;
-  translate: -50% 0;
-  transform-origin: center top;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-motion="off"]) .scroll-rise {
-      animation: scroll-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-    html:not([data-motion="off"]) .scroll-light {
-      animation: scroll-light linear both;
-      animation-timeline: view();
-      animation-range: cover 10% cover 40%;
-    }
-    html:not([data-motion="off"]) .iris-open {
-      animation: iris-open linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 35%;
-    }
-    html:not([data-motion="off"]) .rail-draw::after {
-      animation: rail-draw linear both;
-      animation-timeline: view();
-      animation-range: entry 30% cover 55%;
-    }
-    html:not([data-motion="off"]) .rail-draw[data-axis="y"]::after {
-      animation-name: rail-draw-y;
-      animation-range: entry 10% cover 70%;
-    }
-    html:not([data-motion="off"]) .tile-settle > * {
-      animation: tile-settle linear both;
-      animation-timeline: view();
-      animation-range: entry calc(var(--i, 0) * 0.5%) cover 30%;
-    }
-  }
-}
-
 /* -------------------------------------------------------------------------
    CodeMirror theme ("PyLabs") -- OUTSIDE any @layer on purpose.
 
@@ -1320,8 +1111,8 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
    of its own and would otherwise collapse to just its main.py header. */
 @media (max-width: 63.999rem) {
   .playground-editor-pane {
-    flex: 1 1 0;
-    min-height: 11rem;
+    flex: 1.4 1 0;
+    min-height: 15rem;
   }
 }
 
@@ -1333,7 +1124,7 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
@@ -1343,8 +1134,15 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
   body > a,
   body > header,
   body > footer,
+  .nav-spacer,
+  .tool-dock,
   .certificate-page > :not(.certificate) {
     display: none !important;
+  }
+
+  .page-enter {
+    display: block !important;
+    padding: 0 !important;
   }
 
   body,
@@ -1383,36 +1181,13 @@ main:has(.page-center) > .page-enter {
   width: 100%;
 }
 
-/* ---- Admin Dashboard Layout Expansion ----------------------------------- */
-main:has(.admin-dashboard-shell) {
-  max-width: 100%;
-  width: 100%;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  padding-top: 1rem;
-  padding-bottom: 2.5rem;
-}
-
+/* ---- Admin console --------------------------------------------------------
+   The site header stays pinned full width, so collapsing the sidebar never
+   moves it, and the public footer is left out beside the fixed sidebar. The
+   console's own layout is in trace.css. */
 @media (min-width: 1024px) {
-  main:has(.admin-dashboard-shell) {
-    max-width: 100%;
-    margin-left: 0;
-    margin-right: 0;
-    padding-left: 1rem;
-    padding-right: 2rem;
-    padding-top: 1.25rem;
-    padding-bottom: 3rem;
-  }
-
-  /* Real CMS Dashboard: public consumer footer is hidden on admin */
   body:has(.admin-dashboard-shell) > footer {
     display: none;
-  }
-
-  /* The site navbar stays pinned full-width so collapsing or expanding the
-     admin sidebar never moves it. The sidebar sits below it instead. */
-  body:has(.admin-dashboard-shell) > header {
-    padding-left: 0;
   }
 }
 

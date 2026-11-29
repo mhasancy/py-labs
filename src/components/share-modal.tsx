@@ -50,17 +50,17 @@ export function ShareModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-md border border-border bg-card shadow-2xl p-6"
+        className="sm:max-w-md"
         data-testid={`share-panel-${file.id}`}
       >
         <DialogHeader className="gap-1 text-left">
-          <DialogTitle className="text-lg font-bold text-foreground">
+          <DialogTitle>
             Share this file
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
+          <DialogDescription>
             Administrators need no ID. For another learner, enter their PyLabs ID exactly.
           </DialogDescription>
-          <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-xs font-mono text-foreground border border-border-subtle max-w-full">
+          <div className="mt-1 inline-flex max-w-full items-center gap-1.5 font-mono text-sm text-foreground">
             <FileText size={13} className="text-primary-text shrink-0" />
             <span className="truncate">{file.name}</span>
           </div>
@@ -75,8 +75,7 @@ export function ShareModal({
               disabled={pending || sharedWithAdmin}
               onClick={() => onShareWithAdmin(file.id)}
               data-testid={`button-share-admin-${file.id}`}
-              className="rounded-xl border-primary-border text-primary-text hover:bg-primary-subtle font-medium"
-            >
+                          >
               <ShieldCheck size={16} />
               {sharedWithAdmin ? "Shared with admin" : "Share with admin"}
             </Button>
@@ -101,13 +100,13 @@ export function ShareModal({
                 autoCapitalize="none"
                 autoCorrect="off"
                 data-testid={`input-share-id-${file.id}`}
-                className="h-10 rounded-xl"
+                className="h-11"
               />
             </label>
             <Button
               type="submit"
               size="sm"
-              className="h-10 px-4 rounded-xl font-semibold shadow-sm shrink-0"
+              className="h-11 shrink-0"
               disabled={pending || !username.trim()}
               data-testid={`button-share-id-${file.id}`}
             >
@@ -116,7 +115,7 @@ export function ShareModal({
           </form>
 
           <div className="border-t border-border-subtle pt-3">
-            <p className="text-sm font-semibold text-muted-foreground">
+            <p className="text-base font-bold">
               Who can access it
             </p>
             {file.shares.length ? (
@@ -129,7 +128,7 @@ export function ShareModal({
                   return (
                     <li
                       key={share.shareKey}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-subtle px-2.5 py-1 text-xs font-medium text-primary-text"
+                      className="inline-flex items-center gap-1.5 rounded-sm bg-primary-subtle px-2 py-1 text-sm font-medium text-primary-text"
                     >
                       <span>{label}</span>
                       <NavTooltip label={`Stop sharing with ${label}`} side="top">
@@ -149,7 +148,7 @@ export function ShareModal({
                 })}
               </ul>
             ) : (
-              <p className="mt-1.5 text-xs text-muted-foreground italic">
+              <p className="mt-1.5 text-sm text-muted-foreground">
                 Private: only you can access this file.
               </p>
             )}

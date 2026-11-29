@@ -17,7 +17,7 @@ const PUBLIC = ["/", "/courses", "/course/python-foundations-v1", "/module/basic
 const LEARNER = ["/", "/dashboard", "/xp"];
 
 /** Elements that carry a scroll-driven moment (globals.css) or a reveal (src/components/motion/reveal.tsx). */
-const MOMENTS = ".scroll-rise, .scroll-light, .iris-open, .rail-draw, .tile-settle > *, [data-reveal]";
+const MOMENTS = ".mm-draw .mm-bar, .mm-draw .mm-head, .field-lift, [data-reveal]";
 
 /** Text that may change on its own for reasons other than motion. */
 const LIVE = 'time, [aria-live], [role="timer"], [role="status"], script, style, template';

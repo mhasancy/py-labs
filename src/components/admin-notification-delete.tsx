@@ -20,7 +20,6 @@ export function AdminNotificationDelete({ id }: { id: number }) {
         onClick={() => setOpen(true)}
         title="Delete notification"
         aria-label="Delete notification"
-        className="gap-1 text-xs"
         data-testid={`btn-delete-notification-${id}`}
       >
         <Trash2 size={13} />

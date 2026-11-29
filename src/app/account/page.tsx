@@ -2,29 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
-import {
-  Award,
-  CheckCircle2,
-  Fingerprint,
-  Flame,
-  HardDrive,
-  KeyRound,
-  Layers,
-  LifeBuoy,
-  LogOut,
-  School,
-  Shield,
-  ShieldAlert,
-  ShieldCheck,
-  ShieldQuestion,
-  Smartphone,
-  Trash2,
-  UserRound,
-  Zap,
-} from "lucide-react";
+import { Check, LogOut, ShieldCheck } from "lucide-react";
 import { Button, ButtonLink, buttonClass } from "@/components/ui";
-import { PageHero, StatStrip, Window } from "@/components/run-it";
+import { PageHero, StatStrip } from "@/components/run-it";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/app/actions/sign-out";
 import { ChangePasswordForm } from "@/components/change-password-form";
@@ -95,225 +75,119 @@ export default async function AccountPage({
 
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10">
+    <div className="space-y-10">
       <PageHero
         id="account-title"
-        eyebrow="Account settings"
+        size="compact"
         title="Account & Profile"
-        lede="Manage your public profile details, sign-in credentials, and account recovery options."
-        actions={
-          <>
-            <ButtonLink
-              href="/certificate"
-              variant="outline"
-             
-              data-testid="link-account-certificate"
-            >
-              <Award size={15} className="text-highlight-text" aria-hidden="true" />
-              <span>Certificate</span>
-            </ButtonLink>
-            <form action={signOut}>
-              <Button
-                variant="danger-outline"
-                type="submit"
-               
-                data-testid="button-account-signout"
-              >
-                <LogOut size={15} aria-hidden="true" />
-                <span>Sign Out</span>
-              </Button>
-            </form>
-          </>
-        }
+        lede={`Member since ${memberSince(user.createdAt)}${user.school ? `, ${user.school}` : ""}.`}
         panel={
-          <Window
-            label="profile"
-            tone="primary"
-            status={
-              user.role === "admin" ? (
-                <span className="flex items-center gap-1 text-success-text">
-                  <ShieldCheck size={13} aria-hidden="true" /> Admin
-                </span>
-              ) : (
-                <span className="flex items-center gap-1 text-primary-text">
-                  <UserRound size={13} aria-hidden="true" /> Learner
-                </span>
-              )
-            }
-          >
-            <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 lg:justify-end">
+            <div className="flex min-w-0 items-center gap-4">
               <div
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-primary-border bg-primary-subtle font-mono text-lg font-bold  text-primary-text"
+                className="flex size-14 shrink-0 items-center justify-center rounded-md bg-primary text-xl font-bold text-primary-foreground"
                 aria-hidden="true"
               >
                 {initials}
               </div>
-              <div className="min-w-0 space-y-1">
-                <h2 className="truncate text-xl font-bold text-foreground" data-testid="text-account-name">
+              <div className="min-w-0">
+                <h2 className="truncate text-xl font-bold tracking-tight" data-testid="text-account-name">
                   {user.name}
                 </h2>
-                <div className="flex items-center" data-testid="text-account-username">
+                <div className="flex items-center gap-2" data-testid="text-account-username">
                   <UserHandle username={user.username} email={user.email} size="sm" />
+                  <span className="text-sm text-muted-foreground">{user.role === "admin" ? "Admin" : "Learner"}</span>
                 </div>
-                {user.school ? (
-                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <School size={12} className="text-primary-text" aria-hidden="true" />
-                    {user.school}
-                  </p>
-                ) : null}
               </div>
             </div>
-            <p className="mt-4 border-t border-border-subtle pt-3 text-xs text-muted-foreground">
-              Member since <span className="font-medium text-foreground">{memberSince(user.createdAt)}</span>
-            </p>
-          </Window>
+            <div className="flex flex-wrap items-center gap-2">
+              <ButtonLink href="/certificate" variant="outline" size="sm" data-testid="link-account-certificate">
+                Certificate
+              </ButtonLink>
+              <form action={signOut}>
+                <Button variant="danger-outline" size="sm" type="submit" data-testid="button-account-signout">
+                  <LogOut aria-hidden="true" />
+                  <span>Sign out</span>
+                </Button>
+              </form>
+            </div>
+          </div>
         }
       />
+
+      {noRecoveryYet ? (
+        <div
+          role="status"
+          className="flex flex-col gap-3 border-l-4 border-warning bg-warning-subtle py-4 pr-4 pl-5 sm:flex-row sm:items-center sm:justify-between"
+          data-testid="text-no-recovery"
+        >
+          <div>
+            <p className="text-lg font-bold tracking-tight text-warning-text">No recovery method configured yet</p>
+            <p className="max-w-2xl text-base leading-relaxed">
+              If you forget your password, nobody can let you back in without one. Save security questions, link Google, or verify a
+              phone number.
+            </p>
+          </div>
+          <a href="#account-recovery" className={cn(buttonClass({ variant: "outline" }), "shrink-0")}>
+            Set one up
+          </a>
+        </div>
+      ) : null}
 
       <StatStrip
         label="Your learning at a glance"
         testId="account-stats"
         stats={[
-          {
-            label: "Lifetime XP",
-            value: (
-              <span className="inline-flex items-center gap-1.5">
-                <Zap size={18} className="text-primary-text" aria-hidden="true" />
-                {progress.xp.toLocaleString()}
-              </span>
-            ),
-          },
-          {
-            label: "Streak",
-            value: (
-              <span className="inline-flex items-center gap-1.5">
-                <Flame size={18} className="text-warning-text" aria-hidden="true" />
-                {progress.streak}
-              </span>
-            ),
-            hint: progress.streak === 1 ? "day" : "days",
-          },
-          {
-            label: "Lessons completed",
-            value: (
-              <span className="inline-flex items-center gap-1.5">
-                <Layers size={18} className="text-primary-text" aria-hidden="true" />
-                {completedLessonsCount}
-              </span>
-            ),
-          },
-          {
-            label: "Files",
-            value: (
-              <span className="inline-flex items-center gap-1.5">
-                <HardDrive size={18} className="text-muted-foreground" aria-hidden="true" />
-                {storage.count}
-              </span>
-            ),
-          },
+          { label: "Lifetime XP", value: progress.xp.toLocaleString() },
+          { label: "Streak", value: `${progress.streak} ${progress.streak === 1 ? "day" : "days"}` },
+          { label: "Lessons completed", value: completedLessonsCount },
+          { label: "Files", value: storage.count },
         ]}
       />
 
-      {/* Admin Privileges Card (Admins Only) */}
+      {/* Admin Privileges (Admins Only) */}
       {user.role === "admin" ? (
         <section
           aria-labelledby="account-admin"
-          className="flex flex-col gap-4 rounded-xl border border-success-border bg-success-subtle p-5 sm:flex-row sm:items-center sm:justify-between"
+          className="scope flex flex-col gap-3 py-1 sm:flex-row sm:items-center sm:justify-between"
           data-testid="card-admin-privileges"
         >
-          <div className="space-y-1">
-            <h2 id="account-admin" className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <ShieldCheck size={16} className="text-success-text" aria-hidden="true" />
-              Administrator Controls Active
+          <div>
+            <h2 id="account-admin" className="text-lg font-bold tracking-tight">
+              You are an administrator
             </h2>
-            <p className="text-xs text-muted-foreground">
-              Manage learners, approve account recovery, monitor storage safety, and review feedback.
+            <p className="text-base text-muted-foreground">
+              Manage learners, approve account recovery, watch storage, and read feedback.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <ButtonLink href="/admin" size="sm" variant="primary">
-              <Shield size={13} aria-hidden="true" />
-              Admin Console
-            </ButtonLink>
-            <ButtonLink href="/admin/files" size="sm" variant="outline">
-              <HardDrive size={13} aria-hidden="true" />
-              Storage & Quota
+            <ButtonLink href="/admin">Admin console</ButtonLink>
+            <ButtonLink href="/admin/files" variant="outline">
+              Storage and quota
             </ButtonLink>
           </div>
         </section>
       ) : null}
 
-      {/* Two settings columns: profile and sign-in on the left, ways back in on the right */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
-          <SettingsCard id="account-profile" icon={UserRound} title="Edit Profile" lede="Update how your name and school appear publicly.">
-            <ProfileNameForm
-              currentName={user.name}
-              currentSchool={user.school}
-              username={user.username ?? ""}
-            />
-          </SettingsCard>
+      <div>
+        <SettingsRow id="account-profile" title="Profile" lede="Your name and school, as other learners see them.">
+          <ProfileNameForm currentName={user.name} currentSchool={user.school} username={user.username ?? ""} />
+        </SettingsRow>
 
-          <SettingsCard id="account-password" icon={KeyRound} title="Change Password" lede="Updates secure PBKDF2 hash and signs out other devices.">
-            <ChangePasswordForm />
-          </SettingsCard>
+        <SettingsRow id="account-password" title="Password" lede="A new password signs out your other devices.">
+          <ChangePasswordForm />
+        </SettingsRow>
 
-          <SettingsCard id="account-details" icon={Fingerprint} title="Account details" lede="Identity and sign-in status at a glance.">
-            <dl className="divide-y divide-border-subtle text-xs">
-              <div className="flex items-center justify-between gap-4 pb-2">
-                <dt className="font-medium text-muted-foreground">Email Address</dt>
-                <dd className="break-all text-right font-medium text-foreground" data-testid="text-account-email">
-                  {displayEmail ? (
-                    displayEmail
-                  ) : (
-                    <span className="text-muted-foreground">None linked (add Google)</span>
-                  )}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-4 py-2">
-                <dt className="font-medium text-muted-foreground">Password</dt>
-                <dd className={cn("flex items-center gap-1 font-semibold", passwordEnabled ? "text-success-text" : "text-muted-foreground")}>
-                  {passwordEnabled ? <CheckCircle2 size={12} aria-hidden="true" /> : null}
-                  {passwordEnabled ? "Active & Configured" : "Not configured"}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-4 py-2">
-                <dt className="font-medium text-muted-foreground">Linked Providers</dt>
-                <dd className="text-right font-medium text-foreground">
-                  {providers.length
-                    ? providers
-                        .map((p) => (p === "google" ? "Google OAuth" : p))
-                        .join(", ")
-                    : "None (ID & Password only)"}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-4 pt-2">
-                <dt className="font-medium text-muted-foreground">Member Since</dt>
-                <dd className="font-medium text-foreground">{memberSince(user.createdAt)}</dd>
-              </div>
-            </dl>
-          </SettingsCard>
-
-          {/* Delete account (learners only) */}
-          {user.role !== "admin" ? (
-            <SettingsCard id="account-delete" icon={Trash2} title="Delete my account" tone="danger">
-              <DeleteAccountForm />
-            </SettingsCard>
-          ) : null}
-        </div>
-
-        {/* Right column: account recovery ("Ways Back In") */}
-        <SettingsCard
+        <SettingsRow
           id="account-recovery"
-          icon={LifeBuoy}
-          title="Account Recovery (“Ways Back In”)"
-          lede="Self-service reset options if password is ever forgotten."
+          title="Ways Back In"
+          lede="How you get your ID back if you forget the password. One is enough, two is safer."
         >
-          <div className="space-y-4">
+          <div className="space-y-5">
             {link === "ok" ? (
               <p
                 role="status"
-                className="rounded-lg border border-success-border bg-success-subtle px-3 py-1.5 text-xs font-medium text-success-text"
+                className="rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
                 data-testid="text-link-ok"
               >
                 Google is now linked to your ID.
@@ -322,7 +196,7 @@ export default async function AccountPage({
             {link === "taken" ? (
               <p
                 role="alert"
-                className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-1.5 text-xs font-medium text-danger-text"
+                className="rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
                 data-testid="text-link-taken"
               >
                 That Google account is already linked to a different ID.
@@ -331,44 +205,29 @@ export default async function AccountPage({
             {link === "email-conflict" ? (
               <p
                 role="alert"
-                className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-1.5 text-xs font-medium text-danger-text"
+                className="rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
                 data-testid="text-link-conflict"
               >
                 Another PyLabs ID already uses that Google email address.
               </p>
             ) : null}
 
-            {noRecoveryYet ? (
-              <div
-                role="status"
-                className="flex items-start gap-2.5 rounded-xl border border-warning-border bg-warning-subtle p-3 text-xs text-warning-text"
-                data-testid="text-no-recovery"
-              >
-                <ShieldAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <div>
-                  <p className="font-semibold">No recovery method configured yet</p>
-                  <p className="mt-0.5 leading-relaxed text-warning-text">
-                    Save security questions, link Google, or verify an SMS number below.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 rounded-xl border border-success-border bg-success-subtle px-3 py-2 text-xs font-medium text-success-text">
-                <ShieldCheck size={15} className="shrink-0" aria-hidden="true" />
-                <span>Your ID is protected with {recoveryMethodsCount} recovery method(s).</span>
-              </div>
+            {noRecoveryYet ? null : (
+              <p className="flex items-center gap-2 text-base font-semibold text-success-text">
+                <ShieldCheck size={18} className="shrink-0" aria-hidden="true" />
+                Your ID is protected with {recoveryMethodsCount} recovery {recoveryMethodsCount === 1 ? "method" : "methods"}.
+              </p>
             )}
 
             <RecoveryMethod
-              icon={<ShieldQuestion size={15} className="text-primary-text" aria-hidden="true" />}
               title="Private Security Questions"
               done={securityQuestions.length >= 2}
               doneLabel="Configured (2/2)"
               todoLabel="Not configured"
               lede={
                 securityQuestions.length >= 2
-                  ? "Two private security questions active. Answer them on /forgot to reset."
-                  : "Save answers to two private questions to recover without email/phone."
+                  ? "Two private questions are saved. Answer them on the recovery page to reset your password."
+                  : "Save answers to two private questions, and recover without an email or a phone."
               }
             >
               <SecurityQuestionsForm
@@ -378,7 +237,6 @@ export default async function AccountPage({
             </RecoveryMethod>
 
             <RecoveryMethod
-              icon={<GoogleMark size={15} />}
               title="Google Linking"
               done={googleLinked}
               doneLabel="Linked"
@@ -386,24 +244,23 @@ export default async function AccountPage({
               doneTestId="status-google-linked"
               lede={
                 googleLinked
-                  ? "Linked for 1-click “Continue with Google” login."
-                  : "Link your Google account for 1-click login and verified recovery."
+                  ? "You can sign in with “Continue with Google”."
+                  : "Link your Google account to sign in with one press and to recover your ID."
               }
             >
               {googleEnabled() && !googleLinked ? (
                 <a
                   href="/api/auth/google?mode=link&next=/account"
-                  className={cn(buttonClass({ variant: "outline", size: "sm" }), "press")}
+                  className={buttonClass({ variant: "outline" })}
                   data-testid="button-link-google"
                 >
-                  <GoogleMark size={13} />
+                  <GoogleMark size={15} />
                   Link Google account
                 </a>
               ) : null}
             </RecoveryMethod>
 
             <RecoveryMethod
-              icon={<Smartphone size={15} className="text-primary-text" aria-hidden="true" />}
               title="SMS Phone Recovery"
               done={Boolean(verifiedPhone)}
               doneLabel="Verified"
@@ -421,73 +278,86 @@ export default async function AccountPage({
                 )
               }
             >
-              <PhoneForm
-                currentPhone={verifiedPhone}
-                unverifiedPhone={user.phoneVerifiedAt ? null : user.phone}
-              />
+              <PhoneForm currentPhone={verifiedPhone} unverifiedPhone={user.phoneVerifiedAt ? null : user.phone} />
             </RecoveryMethod>
 
-            <div className="flex items-center justify-between border-t border-border-subtle pt-3 text-xs text-muted-foreground">
-              <span>Locked out right now?</span>
-              <Link href="/forgot" className="font-medium text-primary-text hover:underline">
-                Recover your ID &rarr;
+            <p className="text-base text-muted-foreground">
+              Locked out right now?{" "}
+              <Link href="/forgot" className="font-semibold text-foreground underline underline-offset-4">
+                Recover your ID
               </Link>
-            </div>
+            </p>
           </div>
-        </SettingsCard>
-      </div>
+        </SettingsRow>
 
-      {/* Active sessions */}
-      <ActiveSessionsCard sessions={activeSessions} />
+        <SettingsRow id="account-details" title="Account details" lede="Identity and sign-in status.">
+          <dl className="border-b border-border-subtle text-base">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-border-subtle py-2.5">
+              <dt className="text-muted-foreground">Email address</dt>
+              <dd className="font-semibold break-all" data-testid="text-account-email">
+                {displayEmail ? displayEmail : <span className="font-normal text-muted-foreground">None linked (add Google)</span>}
+              </dd>
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-border-subtle py-2.5">
+              <dt className="text-muted-foreground">Password</dt>
+              <dd className="flex items-center gap-1.5 font-semibold">
+                {passwordEnabled ? <Check size={16} className="text-success-text" aria-hidden="true" /> : null}
+                {passwordEnabled ? "Set" : "Not configured"}
+              </dd>
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-border-subtle py-2.5">
+              <dt className="text-muted-foreground">Linked providers</dt>
+              <dd className="font-semibold">
+                {providers.length ? providers.map((p) => (p === "google" ? "Google" : p)).join(", ") : "None (ID and password only)"}
+              </dd>
+            </div>
+          </dl>
+        </SettingsRow>
+
+        <SettingsRow id="account-sessions" title="Signed-in devices" lede="Sign out a device you do not recognise.">
+          <ActiveSessionsCard sessions={activeSessions} />
+        </SettingsRow>
+
+        {/* Delete account (learners only) */}
+        {user.role !== "admin" ? (
+          <SettingsRow id="account-delete" title="Delete my account" lede="Permanent. Your progress, files and certificates go with it." tone="danger">
+            <DeleteAccountForm />
+          </SettingsRow>
+        ) : null}
+      </div>
     </div>
   );
 }
 
-/** One settings block: an icon chip, an `h2`, one line and the form below. */
-function SettingsCard({
+/** One settings row: what it is on the left, the form on the right, a rule between rows. */
+function SettingsRow({
   id,
-  icon: Icon,
   title,
   lede,
   tone = "neutral",
   children,
 }: {
   id: string;
-  icon: LucideIcon;
   title: string;
   lede?: string;
   tone?: "neutral" | "danger";
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-labelledby={id}
-      className={cn("space-y-4 rounded-xl border bg-card p-5", tone === "danger" ? "border-danger-border" : "border-border")}
-    >
-      <div className="flex items-center gap-3">
-        <span
-          className={cn(
-            "rounded-lg p-2",
-            tone === "danger" ? "bg-danger-subtle text-danger-text" : "bg-primary-subtle text-primary-text",
-          )}
-        >
-          <Icon size={16} aria-hidden="true" />
-        </span>
-        <div>
-          <h2 id={id} className="text-base font-semibold">
-            {title}
-          </h2>
-          {lede ? <p className="text-xs text-muted-foreground">{lede}</p> : null}
-        </div>
+    <section aria-labelledby={id} className="grid scroll-mt-16 gap-x-16 gap-y-5 border-t border-border py-10 first:border-t-0 first:pt-0 lg:grid-cols-12">
+      <div className="lg:col-span-4">
+        <h2 id={id} className={cn("scroll-mt-20 text-xl font-bold tracking-tight", tone === "danger" ? "text-danger-text" : null)}>
+          {title}
+        </h2>
+        {lede ? <p className="mt-1 max-w-sm text-base leading-relaxed text-muted-foreground">{lede}</p> : null}
       </div>
-      {children}
+      <div className="min-w-0 max-w-2xl lg:col-span-8">{children}</div>
     </section>
   );
 }
 
-/** A recovery method inside "Ways back in": title, a done or to-do chip, one line and its form. */
+/** A recovery method inside "Ways back in": title, a done or to-do mark, one line and its form. */
 function RecoveryMethod({
-  icon,
   title,
   done,
   doneLabel,
@@ -496,7 +366,6 @@ function RecoveryMethod({
   lede,
   children,
 }: {
-  icon: ReactNode;
   title: string;
   done: boolean;
   doneLabel: string;
@@ -506,26 +375,23 @@ function RecoveryMethod({
   children?: ReactNode;
 }) {
   return (
-    <div className="space-y-2.5 rounded-xl border border-border-subtle bg-muted p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <span className="flex items-center justify-center rounded-lg border border-border bg-card p-1.5">{icon}</span>
-          {title}
-        </h3>
-        {done ? (
-          <span
-            className="flex items-center gap-1 rounded-full border border-success-border bg-success-subtle px-2 py-0.5 text-2xs font-semibold text-success-text"
-            data-testid={doneTestId}
-          >
-            <CheckCircle2 size={11} aria-hidden="true" /> {doneLabel}
-          </span>
-        ) : (
-          <span className="rounded-full border border-border bg-card px-2 py-0.5 text-2xs font-medium text-muted-foreground">
-            {todoLabel}
-          </span>
-        )}
+    <div className="space-y-3 border-t border-border-subtle pt-4 first:border-t-0 first:pt-0">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-lg font-bold tracking-tight">{title}</h3>
+          {done ? (
+            <span
+              className="flex items-center gap-1 rounded-sm border border-success-border bg-success-subtle px-2 py-0.5 text-2xs font-semibold text-success-text"
+              data-testid={doneTestId}
+            >
+              <Check size={12} aria-hidden="true" /> {doneLabel}
+            </span>
+          ) : (
+            <span className="text-sm text-muted-foreground">{todoLabel}</span>
+          )}
+        </div>
+        <p className="text-base leading-relaxed text-muted-foreground">{lede}</p>
       </div>
-      <p className="text-xs leading-relaxed text-muted-foreground">{lede}</p>
       {children}
     </div>
   );

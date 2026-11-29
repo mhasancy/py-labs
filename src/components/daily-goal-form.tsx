@@ -64,7 +64,7 @@ export function DailyGoalForm({
             inputMode="numeric"
             value={goal}
             onChange={(event) => setGoal(event.target.value)}
-            className="h-8 w-14 text-center"
+            className="h-10 w-14 text-center"
             data-testid="input-daily-goal"
           />
           <span className="whitespace-nowrap text-sm text-muted-foreground">
@@ -109,8 +109,8 @@ export function DailyGoalForm({
         <p
           className={
             status.ok
-              ? "basis-full rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
-              : "basis-full rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
+              ? "basis-full rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
+              : "basis-full rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
           }
           role={status.ok ? "status" : "alert"}
           data-testid="text-daily-goal-status"

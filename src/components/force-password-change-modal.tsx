@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { ShieldAlert, KeyRound, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { changePassword } from "@/app/actions/auth";
 import { Button, Field } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
@@ -55,32 +55,28 @@ export function ForcePasswordChangeModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/70 p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/70 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="password-upgrade-title"
     >
-      <div className="w-full max-w-lg rounded-lg border border-border bg-card p-6 shadow-2xl space-y-5">
-        <div className="flex items-start gap-3.5">
-          <span className="rounded-xl bg-warning-subtle p-2.5 text-warning-text shrink-0">
-            <ShieldAlert size={22} />
-          </span>
-          <div className="space-y-1">
-            <h2 id="password-upgrade-title" className="text-lg font-bold text-foreground">
-              Password Security Upgrade Required
-            </h2>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Your account currently has a 6- or 7-character password. PyLabs now requires passwords to be at least 8 characters with a mix of uppercase, lowercase, numbers, and symbols. Please upgrade your password to continue.
-            </p>
-          </div>
+      <div className="max-h-full w-full max-w-lg space-y-5 overflow-y-auto rounded-lg border border-border bg-popover p-6 shadow-card">
+        <div className="space-y-2">
+          <h2 id="password-upgrade-title" className="text-title">
+            Choose a stronger password
+          </h2>
+          <p className="text-base leading-relaxed text-muted-foreground">
+            Your account currently has a 6- or 7-character password. PyLabs now requires passwords to be at least 8
+            characters with a mix of uppercase, lowercase, numbers, and symbols. Upgrade it to continue.
+          </p>
         </div>
 
         {state.ok ? (
-          <div className="flex items-center gap-3 rounded-xl border border-success-border bg-success-subtle p-4 text-success-text">
+          <div role="status" className="flex items-center gap-3 rounded-md border border-success-border bg-success-subtle p-4 text-success-text">
             <CheckCircle2 size={20} className="shrink-0" />
             <div>
-              <p className="text-sm font-semibold">Password upgraded successfully!</p>
-              <p className="text-xs text-success-text">Redirecting to your account…</p>
+              <p className="text-base font-semibold">Password upgraded.</p>
+              <p className="text-sm">Taking you back to what you were doing.</p>
             </div>
           </div>
         ) : (
@@ -95,7 +91,7 @@ export function ForcePasswordChangeModal() {
             </Field>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="New password (8+ chars)">
+              <Field label="New password">
                 <PasswordInput
                   name="next"
                   autoComplete="new-password"
@@ -131,7 +127,7 @@ export function ForcePasswordChangeModal() {
 
             {state.message && (
               <p
-                className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-xs text-danger-text"
+                className="rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
                 role="alert"
               >
                 {state.message}
@@ -145,8 +141,7 @@ export function ForcePasswordChangeModal() {
               disabled={pending || matchState === "mismatch"}
               data-testid="button-upgrade-password"
             >
-              <KeyRound size={14} />
-              {pending ? "Upgrading password…" : "Upgrade Password & Continue"}
+              {pending ? "Upgrading password" : "Upgrade password and continue"}
             </Button>
           </form>
         )}

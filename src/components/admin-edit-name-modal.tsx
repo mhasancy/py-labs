@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { User, CheckCircle2, AlertCircle, Save, ShieldAlert, AlertTriangle } from "lucide-react";
+import { CheckCircle2, AlertCircle, Save, ShieldAlert } from "lucide-react";
 import { Button, Input } from "@/components/ui";
 import {
   Dialog,
@@ -109,53 +109,23 @@ export function AdminEditNameModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader className="space-y-1">
-          <div className="flex items-center gap-2 text-primary-text">
-            <User size={18} />
-            <DialogTitle className="text-base font-semibold">
-              Name Moderation & Profile Settings
-            </DialogTitle>
-          </div>
-          <DialogDescription className="text-xs text-muted-foreground">
-            Choose whether to issue a name-change warning to the learner or directly set their verified name.
-          </DialogDescription>
+        <DialogHeader>
+          <DialogTitle>Change this learner&apos;s name</DialogTitle>
+          <DialogDescription>Set the name yourself, or ask the learner to set a real one.</DialogDescription>
         </DialogHeader>
 
-        <div className="pt-2 space-y-4">
-          <div className="rounded-lg bg-muted border border-border p-2.5 text-xs text-muted-foreground flex items-center justify-between">
-            <span>
-              Target: <strong className="text-foreground">{currentName}</strong>
-            </span>
-            {username ? (
-              <span className="font-mono text-2xs text-muted-foreground">@{username}</span>
-            ) : null}
-          </div>
+        <div className="space-y-5">
+          <p className="scope flex items-center justify-between gap-3 py-1">
+            <strong className="truncate font-semibold">{currentName}</strong>
+            {username ? <span className="shrink-0 text-sm text-muted-foreground">@{username}</span> : null}
+          </p>
 
-          {/* Mode Selector Tabs */}
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 border border-border text-xs">
-            <button
-              type="button"
-              onClick={() => setActiveTab("set")}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-medium transition-colors ${
-                activeTab === "set"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <User size={14} />
-              <span>Set Real Name</span>
+          <div className="segmented" role="group" aria-label="How to change the name">
+            <button type="button" aria-pressed={activeTab === "set"} onClick={() => setActiveTab("set")}>
+              Set the name
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("warn")}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-medium transition-colors ${
-                activeTab === "warn"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <ShieldAlert size={14} className="text-warning-text" />
-              <span>Issue Warning</span>
+            <button type="button" aria-pressed={activeTab === "warn"} onClick={() => setActiveTab("warn")}>
+              Ask the learner
             </button>
           </div>
 
@@ -164,33 +134,33 @@ export function AdminEditNameModal({
             <form onSubmit={handleSetDirectName} className="space-y-3.5 pt-1">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">First Name</label>
+                  <label htmlFor="admin-edit-first" className="text-sm font-medium">First name</label>
                   <Input
+                    id="admin-edit-first"
                     type="text"
                     required
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="e.g. John"
-                    className="text-sm"
                     data-testid="input-edit-firstname"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Last Name</label>
+                  <label htmlFor="admin-edit-last" className="text-sm font-medium">Last name</label>
                   <Input
+                    id="admin-edit-last"
                     type="text"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="e.g. Doe"
-                    className="text-sm"
                     data-testid="input-edit-lastname"
                   />
                 </div>
               </div>
 
-              <p className="text-2xs text-muted-foreground">
-                Directly sets this learner&apos;s display name and clears any active name change warning flags.
+              <p className="text-sm text-muted-foreground">
+                Sets this learner&apos;s display name and clears any request to change it.
               </p>
 
               <div className="flex items-center justify-end gap-2 pt-2">
@@ -206,11 +176,10 @@ export function AdminEditNameModal({
                   type="submit"
                   size="sm"
                   disabled={isPending || !firstName.trim()}
-                  className="gap-1.5"
                   data-testid="btn-save-user-name"
                 >
-                  <Save size={13} />
-                  <span>{isPending ? "Saving..." : "Save Real Name"}</span>
+                  <Save aria-hidden="true" />
+                  <span>{isPending ? "Saving" : "Save name"}</span>
                 </Button>
               </div>
             </form>
@@ -219,25 +188,19 @@ export function AdminEditNameModal({
           {/* Option 2: Issue Warning / Reset Name */}
           {activeTab === "warn" && (
             <div className="space-y-3.5 pt-1">
-              <div className="rounded-xl border border-warning-border bg-warning-subtle p-3.5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-warning-text">
-                  <AlertTriangle size={15} className="text-warning-text shrink-0" />
-                  <span>Flashing Action Banner Warning</span>
-                </div>
-                <p className="text-2xs text-muted-foreground leading-relaxed">
-                  When enabled, the learner sees an eye-catching, flashing warning banner at the top of their screen directing them to set a valid First and Last Name.
-                </p>
+              <p className="text-base leading-relaxed text-muted-foreground">
+                The learner sees a warning at the top of every page until they set a valid first and last name.
+              </p>
 
-                <label className="flex items-center gap-2 pt-1 cursor-pointer select-none text-xs text-foreground">
-                  <input
-                    type="checkbox"
-                    checked={resetToPlaceholder}
-                    onChange={(e) => setResetToPlaceholder(e.target.checked)}
-                    className="h-4 w-4 rounded border-border text-warning-text focus:ring-warning"
-                  />
-                  <span>Also reset current name to &quot;Learner&quot;</span>
-                </label>
-              </div>
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
+                <input
+                  type="checkbox"
+                  checked={resetToPlaceholder}
+                  onChange={(e) => setResetToPlaceholder(e.target.checked)}
+                  className="size-5 accent-primary"
+                />
+                <span>Also reset the current name to &quot;Learner&quot;</span>
+              </label>
 
               <div className="flex items-center justify-between gap-2 pt-2">
                 <Button
@@ -257,19 +220,18 @@ export function AdminEditNameModal({
                       disabled={isPending}
                       onClick={() => handleToggleWarning(false)}
                     >
-                      Clear Warning
+                      Clear the request
                     </Button>
                   ) : null}
                   <Button
                     type="button"
-                    variant="primary"
+                    variant="warn"
                     size="sm"
                     disabled={isPending}
                     onClick={() => handleToggleWarning(true)}
-                    className="bg-warning hover:bg-warning text-warning-foreground gap-1.5"
                   >
-                    <ShieldAlert size={14} />
-                    <span>{isPending ? "Processing..." : "Issue Warning Flag"}</span>
+                    <ShieldAlert aria-hidden="true" />
+                    <span>{isPending ? "Saving" : "Ask for a real name"}</span>
                   </Button>
                 </div>
               </div>
@@ -277,14 +239,14 @@ export function AdminEditNameModal({
           )}
 
           {error && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-danger-border bg-danger-subtle p-2.5 text-xs text-danger-text">
+            <div role="alert" className="flex items-center gap-2 rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text">
               <AlertCircle size={14} className="shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {success && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-success-border bg-success-subtle p-2.5 text-xs text-success-text">
+            <div role="status" className="flex items-center gap-2 rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm text-success-text">
               <CheckCircle2 size={14} className="shrink-0" />
               <span>{success}</span>
             </div>

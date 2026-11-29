@@ -1,31 +1,17 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageHeroSkeleton } from "@/components/run-it";
 
 export default function PlaygroundLoading() {
   return (
-    <div
-      className="mx-auto max-w-7xl space-y-4"
-      role="status"
-      aria-label="Loading playground"
-      aria-live="polite"
-    >
-      <PageHeroSkeleton size="compact" />
-
-      {/* Editor / terminal split */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
-          <div className="flex items-center justify-between">
-            <Skeleton className="h-5 w-32" />
-            <Skeleton className="h-8 w-20 rounded-full" />
-          </div>
-          <Skeleton className="h-72 w-full rounded-lg" />
-        </div>
-        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
-          <Skeleton className="h-5 w-24" />
-          <Skeleton className="h-72 w-full rounded-lg" />
-        </div>
+    <div className="bench-wide" role="status" aria-label="Loading playground" aria-live="polite">
+      <div className="mb-2 flex h-10 items-center justify-between">
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-8 w-48" />
       </div>
-
+      {/* Editor and terminal, at the size the workspace takes. */}
+      <div className="playground-row flex flex-col lg:flex-row">
+        <Skeleton className="flex-[63] rounded-lg max-lg:rounded-b-none lg:rounded-r-none" />
+        <div className="flex-[37] rounded-lg border border-border max-lg:rounded-t-none lg:rounded-l-none" />
+      </div>
       <span className="sr-only">Loading playground…</span>
     </div>
   );

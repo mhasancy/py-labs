@@ -43,7 +43,8 @@ export function CodeWindow({
         <span className="truncate font-mono text-foreground">{file}</span>
         {status ? <span className="shrink-0">{status}</span> : null}
       </figcaption>
-      <pre className="cm-s-PyLabs overflow-x-auto py-3 font-mono text-code leading-relaxed text-syn-fg">
+      {/* Long lines scroll sideways, so the pane takes the keyboard. */}
+      <pre tabIndex={0} role="region" aria-label={`${file}, code`} className="cm-s-PyLabs overflow-x-auto py-3 font-mono text-code leading-relaxed text-syn-fg">
         <code className="block w-max min-w-full">
           {lines.map((line, index) => {
             const mark = typeof line === "string" ? undefined : line.mark;

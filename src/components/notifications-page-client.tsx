@@ -1,22 +1,10 @@
 "use client";
 
 import { useState, useTransition, useEffect, useRef } from "react";
-import {
-  AlertTriangle,
-  Bell,
-  Check,
-  CheckCheck,
-  ExternalLink,
-  Eye,
-  Filter,
-  Info,
-  LogIn,
-  MessageSquare,
-  Rocket,
-  Trash2,
-} from "lucide-react";
+import { Check, CheckCheck, ExternalLink, Trash2 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui";
-import { PageHero, Window } from "@/components/run-it/page-hero";
+import { PageHero } from "@/components/run-it/page-hero";
+import { Pointer } from "@/components/run-it/section-head";
 import { cn } from "@/lib/utils";
 import { ClientDate } from "@/components/client-date";
 import {
@@ -103,151 +91,83 @@ export function NotificationsPageClient({
   const getTypeBadge = (type: string) => {
     switch (type) {
       case "update":
+        return { label: "System Update" };
       case "feature":
-        return {
-          icon: <Rocket size={14} className="text-primary-text" />,
-          label: type === "feature" ? "New Feature" : "System Update",
-          badgeClass: "bg-primary-subtle text-primary-text border-primary-border",
-        };
+        return { label: "New Feature" };
       case "alert":
-        return {
-          icon: <AlertTriangle size={14} className="text-warning-text" />,
-          label: "Notice",
-          badgeClass: "bg-warning-subtle text-warning-text border-warning-border",
-        };
+        return { label: "Notice" };
       case "feedback_reply":
-        return {
-          icon: <MessageSquare size={14} className="text-success-text" />,
-          label: "Feedback Solution",
-          badgeClass: "bg-success-subtle text-success-text border-success-border",
-        };
+        return { label: "Feedback Solution" };
       default:
-        return {
-          icon: <Info size={14} className="text-muted-foreground" />,
-          label: "Announcement",
-          badgeClass: "bg-muted text-muted-foreground border-border",
-        };
+        return { label: "Announcement" };
     }
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="space-y-8">
       <p role="status" aria-live="polite" className="sr-only">{status}</p>
-      <p role="alert" className={cn("text-sm text-danger-text", mutationError ? null : "sr-only")}>{mutationError}</p>
+      <p role="alert" className={cn("text-base text-danger-text", mutationError ? null : "sr-only")}>{mutationError}</p>
 
       <PageHero
         id="notifications-title"
-        eyebrow={
-          <span className="inline-flex items-center gap-1.5">
-            <Bell size={13} aria-hidden="true" /> Notification Center
-          </span>
-        }
+        size="compact"
         title="All Notifications"
-        lede="Full log of updates, new features, system notices, and feedback solutions."
+        lede={
+          isSignedIn
+            ? `${unreadCount} unread of ${notifications.length}. Updates, new features, notices, and answers to your feedback.`
+            : "Browsing public announcements. Sign in to receive personalized alerts and notifications about your feedback solutions."
+        }
         actions={
           isSignedIn && (unreadCount > 0 || notifications.length > 0) ? (
             <>
               {unreadCount > 0 ? (
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={handleMarkAllRead}
-                  disabled={isPending}
-                 
-                  data-testid="button-mark-all-read-page"
-                >
-                  <CheckCheck size={14} className="text-primary-text" aria-hidden="true" />
+                <Button variant="outline" size="sm" type="button" onClick={handleMarkAllRead} disabled={isPending} data-testid="button-mark-all-read-page">
+                  <CheckCheck aria-hidden="true" />
                   <span>Mark all as read</span>
                 </Button>
               ) : null}
               {notifications.length > 0 ? (
-                <Button
-                  variant="danger-outline"
-                  type="button"
-                  onClick={handleClearAll}
-                  disabled={isPending}
-                 
-                  data-testid="button-clear-all-page"
-                >
-                  <Trash2 size={13} aria-hidden="true" />
+                <Button variant="danger-outline" size="sm" type="button" onClick={handleClearAll} disabled={isPending} data-testid="button-clear-all-page">
+                  <Trash2 aria-hidden="true" />
                   <span>Clear all</span>
                 </Button>
               ) : null}
             </>
           ) : !isSignedIn ? (
             <ButtonLink href="/signin?next=/notifications">
-              <LogIn size={14} aria-hidden="true" />
+              <Pointer />
               <span>Sign in</span>
             </ButtonLink>
           ) : null
         }
-        panel={
-          <Window
-            label={isSignedIn ? "inbox" : "public announcements"}
-            tone={isSignedIn && unreadCount > 0 ? "primary" : "neutral"}
-            status={<Bell size={14} className="text-primary-text" aria-hidden="true" />}
-          >
-            {isSignedIn ? (
-              <p className="flex items-baseline gap-2 font-mono text-4xl font-medium tabular-nums text-foreground">
-                {unreadCount}
-                <span className="text-base text-primary-text">unread</span>
-                <span className="text-base text-muted-foreground">of {notifications.length}</span>
-              </p>
-            ) : (
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                <span className="font-semibold text-foreground">Browsing public announcements.</span>{" "}
-                Sign in to receive personalized alerts and notifications about your feedback solutions.
-              </p>
-            )}
-          </Window>
-        }
       />
 
-      {/* Filter pills */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex items-center gap-2" role="group" aria-label="Filter notifications">
-          {(
-            [
-              { key: "all", label: "All", count: notifications.length, showCount: true },
-              { key: "unread", label: "Unread", count: unreadCount, showCount: unreadCount > 0 },
-            ] as const
-          ).map((tab) => {
-            const active = filter === tab.key;
-            return (
-              <Button
-                key={tab.key}
-                type="button"
-                variant={active ? "primary" : "outline"}
-                size="sm"
-                aria-pressed={active}
-                onClick={() => setFilter(tab.key)}
-               
-                data-testid={`tab-filter-${tab.key}`}
-              >
-                <span>{tab.label}</span>
-                {tab.showCount ? (
-                  <span
-                    className={cn(
-                      "rounded-full px-1.5 font-mono text-3xs font-bold tabular-nums",
-                      active ? "bg-primary-foreground text-primary-text" : "bg-muted text-muted-foreground",
-                    )}
-                  >
-                    {tab.count}
-                  </span>
-                ) : null}
-              </Button>
-            );
-          })}
-        </div>
-
-        <div className="text-xs text-muted-foreground">
+      <div className="tabs" role="group" aria-label="Filter notifications">
+        {(
+          [
+            { key: "all", label: "All", count: notifications.length, showCount: true },
+            { key: "unread", label: "Unread", count: unreadCount, showCount: unreadCount > 0 },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            aria-pressed={filter === tab.key}
+            onClick={() => setFilter(tab.key)}
+            className="tab"
+            data-testid={`tab-filter-${tab.key}`}
+          >
+            <span>{tab.label}</span>
+            {tab.showCount ? <span className="tabular-nums text-muted-foreground">{tab.count}</span> : null}
+          </button>
+        ))}
+        <p className="ml-auto flex items-center text-sm whitespace-nowrap text-muted-foreground">
           Showing {filteredNotifications.length} notification
           {filteredNotifications.length === 1 ? "" : "s"}
-        </div>
+        </p>
       </div>
 
-      {/* Notifications List */}
-      <div className="space-y-4">
+      <div className="border-b border-border">
         {filteredNotifications.length > 0 ? (
           filteredNotifications.map((item) => {
             const badge = getTypeBadge(item.type);
@@ -260,140 +180,89 @@ export function NotificationsPageClient({
                 id={`notification-${item.id}`}
                 data-testid={`notification-card-${item.id}`}
                 className={cn(
-                  "group relative scroll-mt-24 overflow-hidden rounded-xl border p-5 transition-colors duration-(--motion-quick) ease-crisp sm:p-6",
-                  isHighlighted
-                    ? "border-primary-border bg-primary-subtle ring-2 ring-primary-border"
-                    : !item.isRead
-                      ? "border-l-4 border-border border-l-primary bg-card"
-                      : "border-border-subtle bg-card hover:border-border",
+                  "grid scroll-mt-24 gap-x-10 gap-y-2 border-t border-border py-6 first:border-t-0 lg:grid-cols-[13rem_minmax(0,1fr)]",
+                  isHighlighted ? "bg-primary-subtle px-4" : null,
                 )}
               >
-                {/* Highlight banner if opened via link */}
-                {isHighlighted ? (
-                  <div className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-primary-subtle px-2.5 py-1 text-2xs font-bold text-primary-text">
-                    <Eye size={13} />
-                    <span>Selected Notification</span>
-                  </div>
-                ) : null}
-
-                {/* Card Header */}
-                <div className="flex flex-wrap items-start justify-between gap-2.5 mb-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold ${badge.badgeClass}`}
-                    >
-                      {badge.icon}
-                      <span>{badge.label}</span>
-                    </span>
-
-                    {item.version ? (
-                      <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-2xs font-mono text-muted-foreground">
-                        {item.version}
-                      </span>
-                    ) : null}
-
-                    {!item.isRead ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2 py-0.5 text-3xs font-bold text-primary-text">
-                        <span className="size-1.5 rounded-full bg-primary animate-pulse" />
-                        Unread
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <ClientDate
-                    stamp={item.createdAt}
-                    className="text-xs text-muted-foreground tabular-nums"
-                  />
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm lg:flex-col">
+                  <span className="flex items-center gap-2 font-semibold">
+                    {!item.isRead ? <Pointer className="text-primary-text" /> : null}
+                    {badge.label}
+                  </span>
+                  <ClientDate stamp={item.createdAt} className="tabular-nums text-muted-foreground" />
+                  <span className="flex gap-3 text-muted-foreground">
+                    {item.version ? <span className="font-mono text-xs">{item.version}</span> : null}
+                    {!item.isRead ? <span className="font-semibold text-primary-text">Unread</span> : null}
+                    {isHighlighted ? <span>Selected Notification</span> : null}
+                  </span>
                 </div>
 
-                {/* Title */}
-                <h2 className="text-base sm:text-lg font-bold text-foreground mb-2">
-                  {item.title}
-                </h2>
+                <div className="min-w-0">
+                  <h2 className="text-xl leading-snug font-bold tracking-tight">{item.title}</h2>
+                  <div className="measure mt-1.5 text-base leading-relaxed break-words whitespace-pre-wrap">{item.message}</div>
 
-                {/* Full Message Body */}
-                <div className="text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words mb-4">
-                  {item.message}
-                </div>
-
-                {/* Card Footer Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-subtle">
-                  <div className="flex items-center gap-2">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
                     {item.link && !item.link.startsWith("/logs") ? (
                       <ButtonLink
                         href={item.link}
                         size="sm"
-                       
+                        variant="outline"
                         onClick={() => {
                           if (!item.isRead && isSignedIn) handleMarkRead(item.id);
                         }}
                         data-testid={`link-card-action-${item.id}`}
                       >
                         <span>Open Link</span>
-                        <ExternalLink size={12} />
+                        <ExternalLink aria-hidden="true" />
                       </ButtonLink>
                     ) : null}
-                  </div>
-
-                  {isSignedIn ? (
-                    <div className="flex items-center gap-2 ml-auto">
-                      {!item.isRead ? (
+                    {isSignedIn ? (
+                      <>
+                        {!item.isRead ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => handleMarkRead(item.id)}
+                            title="Mark as read"
+                            data-testid={`btn-mark-read-${item.id}`}
+                          >
+                            <Check aria-hidden="true" />
+                            <span>Mark read</span>
+                          </Button>
+                        ) : null}
                         <Button
-                          variant="outline"
+                          variant="ghost"
                           size="sm"
                           type="button"
                           disabled={isPending}
-                          onClick={() => handleMarkRead(item.id)}
-                          title="Mark as read"
-                          data-testid={`btn-mark-read-${item.id}`}
+                          onClick={() => handleClear(item.id)}
+                          title="Clear notification"
+                          data-testid={`btn-clear-${item.id}`}
                         >
-                          <Check size={12} />
-                          <span>Mark read</span>
+                          <Trash2 aria-hidden="true" />
+                          <span>Clear</span>
                         </Button>
-                      ) : null}
-
-                      <Button
-                        variant="danger-outline"
-                        size="sm"
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => handleClear(item.id)}
-                        title="Clear notification"
-                        data-testid={`btn-clear-${item.id}`}
-                      >
-                        <Trash2 size={12} />
-                        <span>Clear</span>
-                      </Button>
-                    </div>
-                  ) : null}
+                      </>
+                    ) : null}
+                  </div>
                 </div>
               </div>
             );
           })
         ) : (
-          <div className="rounded-xl border border-dashed border-border p-12 text-center">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-              <Bell size={24} />
-            </div>
-            <h3 className="mt-4 text-base font-semibold text-foreground">
-              {filter === "unread"
-                ? "No unread notifications"
-                : "No notifications found"}
+          <div className="scope my-6 space-y-2 py-1">
+            <h3 className="text-xl font-bold tracking-tight">
+              {filter === "unread" ? "No unread notifications" : "No notifications found"}
             </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-base text-muted-foreground">
               {filter === "unread"
                 ? (unreadCount > 0 ? "Older unread notifications remain outside this page. Use Mark all as read to acknowledge them." : "You are caught up.")
                 : "You don't have any notifications at the moment."}
             </p>
             {filter === "unread" && notifications.length > 0 ? (
-              <Button
-                variant="outline"
-                size="sm"
-                type="button"
-                onClick={() => setFilter("all")}
-                className="mt-4"
-              >
-                <Filter size={13} />
+              <Button variant="outline" size="sm" type="button" onClick={() => setFilter("all")}>
                 <span>Show all notifications</span>
               </Button>
             ) : null}

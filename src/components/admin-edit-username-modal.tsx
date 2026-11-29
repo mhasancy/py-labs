@@ -3,11 +3,9 @@
 import { useEffect, useState, useTransition } from "react";
 import {
   AlertCircle,
-  AtSign,
   CheckCircle2,
   Info,
   Loader2,
-  UserCheck,
 } from "lucide-react";
 import {
   checkUsernameAvailability,
@@ -154,45 +152,28 @@ function EditUsernameForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <DialogHeader className="space-y-2 text-left">
-        <div className="flex items-center gap-2 text-primary-text font-semibold text-xs ">
-          <UserCheck size={16} />
-          <span>Learner Account Access</span>
-        </div>
-        <DialogTitle className="text-xl font-bold">
-          Change Username
-        </DialogTitle>
-        <DialogDescription className="text-sm text-muted-foreground">
-          Update this learner&apos;s login handle and public identity.
-        </DialogDescription>
+      <DialogHeader>
+        <DialogTitle>Change username</DialogTitle>
+        <DialogDescription>This is the name the learner signs in with, and the one other people see.</DialogDescription>
       </DialogHeader>
 
-      <div className="rounded-lg bg-muted border border-border px-3 py-2 text-sm flex items-center gap-2">
+      <p className="scope flex items-center justify-between gap-3 py-1">
         {isSame ? (
-          <span className="font-sans text-xs text-foreground">@{currentUsername}</span>
+          <strong className="font-semibold">@{currentUsername}</strong>
         ) : (
           <>
-            <span className="font-semibold text-foreground truncate">{name}</span>
-            {currentUsername ? (
-              <>
-                <span className="text-muted-foreground select-none">·</span>
-                <span className="font-sans text-xs text-foreground shrink-0">@{currentUsername}</span>
-              </>
-            ) : null}
+            <strong className="truncate font-semibold">{name}</strong>
+            {currentUsername ? <span className="shrink-0 text-sm text-muted-foreground">@{currentUsername}</span> : null}
           </>
         )}
-      </div>
+      </p>
 
       <div className="space-y-2">
-        <label
-          htmlFor="new-username-input"
-          className="text-sm font-semibold text-muted-foreground flex items-center gap-1.5"
-        >
-          <AtSign size={13} className="text-primary-text" />
-          <span>New Username</span>
+        <label htmlFor="new-username-input" className="text-sm font-medium">
+          New username
         </label>
         <div className="relative">
-          <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground select-none font-mono text-sm">
+          <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground select-none">
             @
           </span>
           <Input
@@ -204,7 +185,7 @@ function EditUsernameForm({
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase())}
             placeholder="new_username"
-            className="pl-8 font-mono"
+            className="pl-8"
             maxLength={15}
             disabled={isPending}
             data-testid="input-edit-username"
@@ -212,11 +193,11 @@ function EditUsernameForm({
         </div>
 
         {/* Realtime Live Status Feedback */}
-        <div className="min-h-6 pt-1 text-xs">
+        <div className="min-h-6 pt-1 text-sm">
           {checking ? (
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <Loader2 size={13} className="animate-spin text-primary-text" />
-              <span>Checking username availability...</span>
+              <span>Checking whether it is free</span>
             </div>
           ) : availability?.isCurrent ? (
             <div className="flex items-center gap-1.5 text-muted-foreground">
@@ -250,7 +231,7 @@ function EditUsernameForm({
 
       {error ? (
         <div
-          className="rounded-lg bg-danger-subtle border border-danger-border p-3 text-xs text-danger-text flex items-start gap-2"
+          className="flex items-start gap-2 rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
           data-testid="alert-edit-username-error"
         >
           <AlertCircle size={15} className="shrink-0 mt-0.5" />
@@ -258,7 +239,7 @@ function EditUsernameForm({
         </div>
       ) : null}
 
-      <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-border">
+      <DialogFooter className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
         <Button
           type="button"
           variant="outline"
@@ -275,8 +256,8 @@ function EditUsernameForm({
         >
           {isPending ? (
             <>
-              <Loader2 size={14} className="animate-spin mr-1.5" />
-              Saving...
+              <Loader2 size={16} className="animate-spin" />
+              Saving
             </>
           ) : (
             "Save username"
@@ -297,7 +278,7 @@ export function AdminEditUsernameModal({
 }: AdminEditUsernameModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md border border-border bg-popover shadow-card p-6">
+      <DialogContent className="sm:max-w-md">
         {open ? (
           <EditUsernameForm
             userId={userId}

@@ -2,7 +2,7 @@
 import { useId, useState } from "react";
 import { submitReview } from "@/app/actions/learn";
 import { AnswerInput, AnswerReview, QuestionPrompt, answersOnChoose } from "@/components/quiz-answer";
-import { Badge, Button, Card, Progress } from "@/components/ui";
+import { Badge, Button, Progress } from "@/components/ui";
 import type { QuizResponse, ReviewResult } from "@/lib/assessment-contract";
 import type { DueReviewCard } from "@/lib/assessment";
 
@@ -57,24 +57,24 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
 
   if (!card) {
     return (
-      <Card className="space-y-3 p-6 text-center">
+      <div className="scope space-y-3 py-2">
         <Badge tone="good">Session complete</Badge>
-        <h2 className="text-xl font-semibold">Your review is finished</h2>
-        <p>
+        <h2 className="text-title">Your review is finished</h2>
+        <p className="text-lede">
           You recalled {correctCount} of {deck.length} cards. Results were checked and scheduled by the server.
         </p>
-      </Card>
+      </div>
     );
   }
 
   const oneClick = answersOnChoose(card.question);
   return (
-    <Card className="space-y-4 p-6">
-      <p role="status">
+    <div className="space-y-5">
+      <p role="status" className="text-base tabular-nums text-muted-foreground">
         Card {index + 1} of {deck.length}
       </p>
       <Progress value={(index / deck.length) * 100} label="Review progress" />
-      <QuestionPrompt key={`prompt-${card.id}`} question={card.question} id={promptId} className="text-lg font-semibold" />
+      <QuestionPrompt key={`prompt-${card.id}`} question={card.question} id={promptId} className="text-xl leading-snug font-semibold" />
       <AnswerInput
         key={card.id}
         question={card.question}
@@ -95,15 +95,15 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
           <>
             <p className="font-semibold">{result.correct ? "Correct" : "Not quite"}</p>
             <AnswerReview question={result.question} answer={result.answer} />
-            <p className="mt-2">{result.question.explain}</p>
+            <p className="measure mt-2 text-base leading-relaxed">{result.question.explain}</p>
           </>
         ) : null}
       </div>
       {result ? (
-        <Button data-testid="button-next-review" onClick={next}>
+        <Button size="lg" data-testid="button-next-review" onClick={next}>
           {index + 1 === deck.length ? "Finish review" : "Next card"}
         </Button>
       ) : null}
-    </Card>
+    </div>
   );
 }

@@ -828,7 +828,7 @@ export function ExerciseCard({
   return (
     <section
       data-python-editor
-      className="my-8 rounded-lg border border-border p-4 sm:p-6"
+      className="my-4 rounded-lg border border-border p-4 sm:p-6"
       id={`exercise-${exerciseId.replace(/[^a-z0-9_-]/gi, "-")}`}
       data-exercise-id={exerciseId}
     >

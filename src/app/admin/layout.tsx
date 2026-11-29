@@ -37,7 +37,7 @@ export default async function AdminLayout({
     ]);
 
   return (
-    <div className="admin-dashboard-shell flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6 w-full min-h-[calc(100vh-10rem)]">
+    <div className="admin-dashboard-shell">
       <AdminSidebar
         feedbackCount={feedbackCount}
         recoveryCount={recoveryCount}
@@ -47,7 +47,7 @@ export default async function AdminLayout({
         isEmergencyPaused={Boolean(globalStatus.isEmergencyPaused)}
         version={DISPLAY_VERSION}
       />
-      <div className="min-w-0 flex-1 w-full space-y-6">
+      <div className="w-full min-w-0 flex-1">
         {children}
       </div>
     </div>

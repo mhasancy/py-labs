@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LogIn } from "lucide-react";
+import { Pointer } from "@/components/run-it/section-head";
 import { ButtonLink } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -23,19 +23,16 @@ export function SignInPrompt({
   testId?: string;
 }) {
   return (
-    <section
-      className={cn("space-y-4 rounded-lg border border-border bg-card p-6 text-center sm:p-10", className)}
-      data-testid={testId}
-    >
-      <div className="mx-auto max-w-lg space-y-1.5">
-        <h2 className="text-xl font-semibold text-foreground">{title}</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
+    <section className={cn("field space-y-5 rounded-lg p-6 sm:p-10", className)} data-testid={testId}>
+      <div className="max-w-2xl space-y-2">
+        <h2 className="text-title">{title}</h2>
+        <p className="text-base leading-relaxed [&_strong]:text-current">{body}</p>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-        <ButtonLink href={`/signin?next=${encodeURIComponent(next)}`} variant="primary">
-          <LogIn size={15} aria-hidden="true" /> Sign in
+      <div className="flex flex-wrap items-center gap-2.5">
+        <ButtonLink href={`/signin?next=${encodeURIComponent(next)}`} variant="inverse">
+          <Pointer /> Sign in
         </ButtonLink>
-        <ButtonLink href={`/signup?next=${encodeURIComponent(next)}`} variant="outline">
+        <ButtonLink href={`/signup?next=${encodeURIComponent(next)}`} variant="inverse-outline">
           Create a free account
         </ButtonLink>
       </div>

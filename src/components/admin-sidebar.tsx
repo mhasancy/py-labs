@@ -7,7 +7,6 @@ import {
   Activity,
   ArrowLeft,
   BellRing,
-  Cloud,
   Flag,
   HardDrive,
   KeyRound,
@@ -16,7 +15,6 @@ import {
   MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
-  Shield,
   Users,
   X,
 } from "lucide-react";
@@ -193,7 +191,7 @@ export function AdminSidebar({
       label: "Files & Quota",
       icon: HardDrive,
       badge: isEmergencyPaused
-        ? "PAUSED"
+        ? "Paused"
         : storagePercent >= 80
           ? `${storagePercent.toFixed(0)}%`
           : undefined,
@@ -220,8 +218,8 @@ export function AdminSidebar({
   return (
     <>
       {/* Mobile Top Navigation Bar */}
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2.5 lg:hidden">
-        <div className="flex items-center gap-2.5">
+      <div className="flex items-center justify-between gap-3 border-b border-border pb-3 lg:hidden">
+        <div className="flex items-center gap-3">
           <button
             ref={mobileTriggerRef}
             type="button"
@@ -229,29 +227,26 @@ export function AdminSidebar({
             aria-label="Open admin sidebar menu"
             aria-expanded={mobileOpen}
             aria-controls="mobile-admin-navigation"
-            className="flex size-10 items-center justify-center rounded-lg border border-border bg-muted text-foreground hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="press flex size-11 items-center justify-center rounded-md border border-border text-foreground hover:bg-muted"
           >
-            <Menu size={18} />
+            <Menu size={20} aria-hidden="true" />
           </button>
-          <div className="flex items-center gap-1.5">
-            <Shield size={16} className="text-primary-text" />
-            <span className="font-semibold text-sm text-foreground">Admin Console</span>
-          </div>
+          <span className="text-base font-bold">Admin</span>
         </div>
 
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft size={13} />
-          <span>Exit</span>
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>Back to the site</span>
         </Link>
       </div>
 
       {/* Mobile Slide-over Drawer Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 bg-scrim/60 lg:hidden transition-opacity"
+          className="fixed inset-0 z-50 bg-scrim/60 lg:hidden"
           onClick={closeMobileMenu}
           aria-hidden="true"
         />
@@ -261,302 +256,169 @@ export function AdminSidebar({
       <aside
         id="mobile-admin-navigation"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-popover border-r border-border p-4 transition-transform duration-300 ease-in-out lg:hidden",
+          "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-border bg-popover p-4 transition-transform duration-(--motion-base) ease-settle lg:hidden",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
         aria-label="Mobile admin navigation"
         aria-hidden={!mobileOpen}
         inert={!mobileOpen}
       >
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary-subtle text-primary-text">
-              <Shield size={18} />
-            </div>
-            <div>
-              <span className="text-sm font-bold text-foreground block">Admin Console</span>
-              <p className="text-2xs text-muted-foreground">System & Moderation</p>
-            </div>
-          </div>
+        <div className="flex items-center justify-between pb-3">
+          <span className="pl-3 text-lg font-bold">Admin</span>
           <button
             type="button"
             onClick={closeMobileMenu}
             aria-label="Close admin menu"
-            className="flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="press flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <X size={18} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
-        <nav className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain" aria-label="Mobile admin links">
+        <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain" aria-label="Mobile admin links">
           {sections.map((section) => (
-            <div key={section} className="space-y-1">
-              <span className="px-2 text-3xs font-semibold  text-muted-foreground uppercase">
-                {section}
-              </span>
+            <SidebarGroup key={section} label={section}>
               {navItems
                 .filter((item) => item.section === section)
-                .map((item) => {
-                  const active = isItemActive(item);
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      data-testid={item.testId}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                        active
-                          ? "bg-primary-subtle text-primary-text font-semibold border-l-2 border-primary"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                      )}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Icon size={16} className={active ? "text-primary-text" : "text-muted-foreground"} />
-                        <span>{item.label}</span>
-                      </div>
-                      {item.badge !== undefined && (
-                        <span
-                          className={cn(
-                            "rounded-full px-2 py-0.5 text-3xs font-bold tabular-nums",
-                            item.badgeTone === "bad"
-                              ? "bg-danger text-danger-foreground"
-                              : item.badgeTone === "warn"
-                                ? "bg-warning-subtle text-warning-text"
-                                : "bg-muted text-muted-foreground",
-                          )}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-            </div>
+                .map((item) => (
+                  <SidebarLink key={item.href} item={item} active={isItemActive(item)} onClick={() => setMobileOpen(false)} />
+                ))}
+            </SidebarGroup>
           ))}
         </nav>
 
-        <div className="border-t border-border pt-3">
-          <Link
-            href="/dashboard"
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <ArrowLeft size={14} />
-            <span>Return to Learner Site</span>
-          </Link>
-        </div>
+        <Link
+          href="/dashboard"
+          className="flex min-h-11 items-center gap-2 border-t border-border px-3 pt-3 text-sm font-medium text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>Back to the site</span>
+        </Link>
       </aside>
 
       {/* Desktop Sidebar Width Reservation Spacer */}
-      <div
-        className={cn(
-          "hidden lg:block shrink-0 transition-[width] duration-300 ease-in-out",
-          collapsed ? "w-18" : "w-64",
-        )}
-        aria-hidden="true"
-      />
+      <div className={cn("hidden shrink-0 lg:block", collapsed ? "w-18" : "w-60")} aria-hidden="true" />
 
       {/* Desktop Sidebar (Collapsible, Full-Height Top to Bottom) */}
       <aside
         className={cn(
-          "admin-dashboard-sidebar hidden lg:flex flex-col fixed top-(--nav-h) bottom-0 left-0 z-40 h-[calc(100dvh-var(--nav-h))] border-r border-border bg-card transition-all duration-300 ease-in-out select-none overflow-x-hidden",
-          collapsed ? "w-18 p-2.5" : "w-64 p-4",
+          "admin-dashboard-sidebar fixed top-(--nav-h) bottom-0 left-0 z-40 hidden h-[calc(100dvh-var(--nav-h))] flex-col overflow-x-hidden border-r border-border bg-background select-none lg:flex",
+          collapsed ? "w-18 p-3" : "w-60 p-4",
         )}
         aria-label="Admin sidebar"
         data-hydrated={mounted ? "true" : undefined}
       >
         {/* Sidebar Header */}
-        <div
-          className={cn(
-            "flex min-h-12 shrink-0 items-center border-b border-border pb-3 transition-all",
-            collapsed ? "justify-center" : "justify-between",
-          )}
-        >
-          <div className={cn("flex items-center gap-2.5", collapsed ? "justify-center" : "min-w-0")}>
-            {/* The admin mark doubles as the collapse control: hovering it
-                swaps the Shield for the collapse glyph, ChatGPT-style. */}
-            <NavTooltip
-              label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              side={collapsed ? "right" : "bottom"}
-              sideOffset={collapsed ? 12 : 8}
+        <div className={cn("flex min-h-11 shrink-0 items-center pb-3", collapsed ? "justify-center" : "justify-between")}>
+          {!collapsed && <span className="truncate pl-3 text-lg font-bold">Admin</span>}
+          <NavTooltip
+            label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            side={collapsed ? "right" : "bottom"}
+            sideOffset={collapsed ? 12 : 8}
+          >
+            <button
+              type="button"
+              onClick={toggleCollapse}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-expanded={!collapsed}
+              aria-controls="admin-console-navigation"
+              data-testid="button-collapse-sidebar"
+              className="press flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              <button
-                type="button"
-                onClick={toggleCollapse}
-                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                aria-expanded={!collapsed}
-                aria-controls="admin-console-navigation"
-                data-testid="button-collapse-sidebar"
-                className="group flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <span className="relative flex size-8 items-center justify-center rounded-lg bg-primary-subtle text-primary-text transition-colors group-hover:bg-primary-subtle">
-                  <Shield
-                    size={18}
-                    aria-hidden="true"
-                    className="transition-opacity group-hover:opacity-0 group-focus-visible:opacity-0"
-                  />
-                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                    {collapsed ? (
-                      <PanelLeftOpen size={18} aria-hidden="true" />
-                    ) : (
-                      <PanelLeftClose size={18} aria-hidden="true" />
-                    )}
-                  </span>
-                </span>
-              </button>
-            </NavTooltip>
-            {!collapsed && (
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold text-foreground truncate">Admin Console</span>
-                  <span className="size-1.5 rounded-full bg-success" title="Connected" />
-                </div>
-                <p className="text-2xs text-muted-foreground truncate">Command & Controls</p>
-              </div>
-            )}
-          </div>
+              {collapsed ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+            </button>
+          </NavTooltip>
         </div>
 
         {/* Navigation Items */}
-        <nav id="admin-console-navigation" className="mt-3.5 min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden pr-0.5" aria-label="Admin console navigation">
-          {sections.map((section) => (
-            <div key={section} className="space-y-1">
-              {!collapsed ? (
-                <span className="px-2 text-3xs font-semibold  text-muted-foreground uppercase">
-                  {section}
-                </span>
-              ) : (
-                <div className="my-1.5 mx-auto h-px w-6 bg-border" />
-              )}
-
-              {navItems
-                .filter((item) => item.section === section)
-                .map((item) => {
+        <nav id="admin-console-navigation" className="min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto" aria-label="Admin console navigation">
+          {sections.map((section) => {
+            const items = navItems.filter((item) => item.section === section);
+            if (!collapsed) {
+              return (
+                <SidebarGroup key={section} label={section}>
+                  {items.map((item) => (
+                    <SidebarLink key={item.href} item={item} active={isItemActive(item)} />
+                  ))}
+                </SidebarGroup>
+              );
+            }
+            return (
+              <div key={section} className="space-y-1 border-t border-border-subtle pt-2 first:border-t-0 first:pt-0">
+                {items.map((item) => {
                   const active = isItemActive(item);
                   const Icon = item.icon;
-
-                  if (collapsed) {
-                    return (
-                      <div key={item.href} className="flex justify-center">
-                        <NavTooltip
-                          label={`${item.label}${item.badge !== undefined ? ` (${item.badge})` : ""}`}
-                          side="right"
-                          sideOffset={12}
-                        >
-                          <Link
-                            href={item.href}
-                            aria-label={item.label}
-                            data-testid={item.testId}
-                            aria-current={active ? "page" : undefined}
-                            className={cn(
-                              "flex size-10 items-center justify-center rounded-xl transition-colors relative",
-                              active
-                                ? "bg-primary text-primary-foreground"
-                                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                            )}
-                          >
-                            <Icon size={18} />
-                            {item.badge !== undefined && (
-                              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-3xs font-bold text-danger-foreground ring-2 ring-card">
-                                {typeof item.badge === "number" && item.badge > 99 ? "99+" : item.badge}
-                              </span>
-                            )}
-                          </Link>
-                        </NavTooltip>
-                      </div>
-                    );
-                  }
-
                   return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      data-testid={item.testId}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors",
-                        active
-                          ? "bg-primary-subtle text-primary-text font-semibold border-l-2 border-primary"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                      )}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Icon size={16} className={active ? "text-primary-text" : "text-muted-foreground"} />
-                        <span>{item.label}</span>
-                      </div>
-                      {item.badge !== undefined && (
-                        <span
+                    <div key={item.href} className="flex justify-center">
+                      <NavTooltip
+                        label={`${item.label}${item.badge !== undefined ? ` (${item.badge})` : ""}`}
+                        side="right"
+                        sideOffset={12}
+                      >
+                        <Link
+                          href={item.href}
+                          aria-label={item.label}
+                          data-testid={item.testId}
+                          aria-current={active ? "page" : undefined}
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-3xs font-bold tabular-nums",
-                            item.badgeTone === "bad"
-                              ? "bg-danger text-danger-foreground"
-                              : item.badgeTone === "warn"
-                                ? "bg-warning-subtle text-warning-text"
-                                : "bg-muted text-muted-foreground",
+                            "relative flex size-11 items-center justify-center rounded-md",
+                            active
+                              ? "bg-foreground text-background"
+                              : "text-muted-foreground hover:bg-muted hover:text-foreground",
                           )}
                         >
-                          {item.badge}
-                        </span>
-                      )}
-                    </Link>
+                          <Icon size={18} aria-hidden="true" />
+                          {item.badge !== undefined && (
+                            <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-sm bg-danger px-1 text-2xs font-bold text-danger-foreground">
+                              {typeof item.badge === "number" && item.badge > 99 ? "99+" : item.badge}
+                            </span>
+                          )}
+                        </Link>
+                      </NavTooltip>
+                    </div>
                   );
                 })}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </nav>
 
-        {/* Sidebar Footer Widget */}
-        <div className="border-t border-border pt-3 space-y-2.5">
+        {/* Storage and the way out */}
+        <div className="border-t border-border pt-3">
           {!collapsed ? (
-            <>
-              <div className="rounded-xl border border-border-subtle bg-muted p-2.5 text-xs">
-                <div className="flex items-center justify-between text-2xs text-muted-foreground">
-                  <span className="flex items-center gap-1 font-medium">
-                    <Cloud size={12} className="text-primary-text" />
-                    Storage
+            <div className="space-y-3 px-3 text-sm text-muted-foreground">
+              <div>
+                <p className="flex items-baseline justify-between">
+                  <span>Storage</span>
+                  <span className={cn("font-semibold tabular-nums", isEmergencyPaused ? "text-danger-text" : "text-foreground")}>
+                    {storagePercent.toFixed(0)}%
                   </span>
-                  <span className="font-semibold text-foreground tabular-nums">{storagePercent.toFixed(0)}%</span>
-                </div>
-                <div className="mt-1.5 h-1.5 w-full rounded-full bg-border overflow-hidden">
+                </p>
+                <div className="mt-1.5 h-1 w-full bg-border">
                   <div
-                    className={cn(
-                      "h-full rounded-full transition-all",
-                      isEmergencyPaused
-                        ? "bg-danger"
-                        : storagePercent > 80
-                          ? "bg-warning"
-                          : "bg-primary",
-                    )}
+                    className={cn("h-full", isEmergencyPaused ? "bg-danger" : storagePercent > 80 ? "bg-warning" : "bg-primary")}
                     style={{ width: `${Math.min(100, Math.max(0, storagePercent))}%` }}
                   />
                 </div>
-                <p className="mt-1 text-3xs text-muted-foreground truncate">
-                  Backend: <strong className="text-foreground">{storageBackend}</strong>
-                </p>
+                <p className="mt-1 truncate text-xs">{storageBackend}</p>
               </div>
-
-              <div className="flex items-center justify-between px-1 text-2xs text-muted-foreground">
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-1 hover:text-foreground hover:underline transition-colors"
-                >
-                  <ArrowLeft size={12} />
-                  <span>Exit to App</span>
+              <p className="flex items-center justify-between">
+                <Link href="/dashboard" className="inline-flex min-h-8 items-center gap-1.5 hover:text-foreground">
+                  <ArrowLeft size={16} aria-hidden="true" />
+                  <span>Back to the site</span>
                 </Link>
-                {version ? <span className="font-mono text-3xs text-muted-foreground">{version}</span> : null}
-              </div>
-            </>
+                {version ? <span className="text-xs tabular-nums">{version}</span> : null}
+              </p>
+            </div>
           ) : (
-            <div className="flex flex-col items-center gap-2">
-              <NavTooltip label="Exit to Learner App" side="right" sideOffset={12}>
+            <div className="flex justify-center">
+              <NavTooltip label="Back to the site" side="right" sideOffset={12}>
                 <Link
                   href="/dashboard"
-                  aria-label="Exit to Learner App"
-                  className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                  aria-label="Back to the site"
+                  className="flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
-                  <ArrowLeft size={16} />
+                  <ArrowLeft size={18} aria-hidden="true" />
                 </Link>
               </NavTooltip>
             </div>
@@ -564,5 +426,47 @@ export function AdminSidebar({
         </div>
       </aside>
     </>
+  );
+}
+
+function SidebarGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-0.5">
+      <p className="px-3 pb-1 text-sm text-muted-foreground">{label}</p>
+      {children}
+    </div>
+  );
+}
+
+/** One destination. The current page carries the pointer, like the current line in a trace. */
+function SidebarLink({ item, active, onClick }: { item: NavItem; active: boolean; onClick?: () => void }) {
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      onClick={onClick}
+      data-testid={item.testId}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex min-h-11 items-center justify-between gap-3 rounded-md px-3 text-base lg:min-h-10",
+        active ? "bg-muted font-semibold text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-3">
+        {active ? <span className="pointer -ml-1 shrink-0" aria-hidden="true" /> : null}
+        <Icon size={18} className="shrink-0" aria-hidden="true" />
+        <span className="truncate">{item.label}</span>
+      </span>
+      {item.badge !== undefined && (
+        <span
+          className={cn(
+            "rounded-sm px-1.5 text-sm font-bold tabular-nums",
+            item.badgeTone === "bad" ? "bg-danger text-danger-foreground" : "bg-warning-subtle text-warning-text",
+          )}
+        >
+          {item.badge}
+        </span>
+      )}
+    </Link>
   );
 }

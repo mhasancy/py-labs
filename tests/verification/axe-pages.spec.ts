@@ -15,8 +15,8 @@ import {
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-// Measure each page at rest. Entrance (`float-up-*`) and scroll-driven
-// (`scroll-light`, `scroll-rise`) animations start dimmed, so a scan taken
+// Measure each page at rest. Entrance (`slide-up`, `pop-in`) and scroll-driven
+// (`field-lift`) animations can be dimmed, so a scan taken
 // mid-animation reports contrast the settled page never shows. Reduced motion
 // renders that settled state; reduced-motion.spec.ts checks the motion itself.
 test.use({ reducedMotion: "reduce" });
