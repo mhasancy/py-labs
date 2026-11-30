@@ -1,10 +1,10 @@
 {
   "release": "2.0.0",
-  "recordedAt": "2026-11-30T11:00:56.601Z",
+  "recordedAt": "2026-11-30T12:22:37.060Z",
   "runtime": "v26.13.0",
   "pyodide": "314.0.5",
   "protocol": "pylabs-python-v3",
-  "runtimeSha256": "33082ea486896de515ede6cb9a78f1563e43b78ce85100122b55fcc0e7ba893f",
+  "runtimeSha256": "f6309a24668f673dd306c1445b428b4c35f5493ae4672e0ea2addead80052f7b",
   "scope": "Actual emitted runtime.mjs and pinned Pyodide in Node worker_threads with JSPI; unsupported-feature cases simulate absent WebAssembly JSPI APIs in a separate Node process and retain the real suspension probe. Message transport and pinned asset locations are adapted. Standard library fetches native Miniflare/workerd ASSETS over loopback HTTP. No browser, application-origin, Windows-browser, CSP or frame watchdog claim.",
   "browserTest": false,
   "windowsTest": false,
@@ -13,60 +13,60 @@
     {
       "name": "two live prompts preserve one interpreter, random state and pre-input effects; stale/duplicate answers are ignored",
       "status": "pass",
-      "durationMs": 1802
+      "durationMs": 1572
     },
     {
       "name": "batch stdin and follow-up checks work without live prompts",
       "status": "pass",
-      "durationMs": 1658
+      "durationMs": 1346
     },
     {
       "name": "sys.stdin.read receives exact UTF-8 bytes including the final newline",
       "status": "pass",
-      "durationMs": 1611
+      "durationMs": 1533
     },
     {
       "name": "unsupported JSPI reports input unavailability without replay",
       "status": "pass",
-      "durationMs": 1761
+      "durationMs": 1514
     },
     {
       "name": "unsupported JSPI still supports supplied stdin",
       "status": "pass",
-      "durationMs": 1721
+      "durationMs": 1399
     },
     {
       "name": "UTF-8 answers share a bounded aggregate byte budget",
       "status": "pass",
-      "durationMs": 1590
+      "durationMs": 1357
     },
     {
       "name": "prompts are byte bounded, empty answers work and prompt count cannot exceed policy",
       "status": "pass",
-      "durationMs": 1608
+      "durationMs": 1422
     },
     {
       "name": "actual interpreter output remains bounded across streamed and final text",
       "status": "pass",
-      "durationMs": 1457
+      "durationMs": 1366
     },
     {
       "name": "6,000 printed lines stream completely in coalesced messages before final result",
       "status": "pass",
-      "durationMs": 1682
+      "durationMs": 1371
     },
     {
       "name": "terminating an input-suspended Worker stops it and the next interpreter is fresh",
       "status": "pass",
-      "durationMs": 3157
+      "durationMs": 2793
     }
   ],
   "outputBenchmarks": [
     {
       "name": "current",
-      "runtimeSha256": "33082ea486896de515ede6cb9a78f1563e43b78ce85100122b55fcc0e7ba893f",
-      "startupMs": 1649.33,
-      "executionMs": 19.86,
+      "runtimeSha256": "f6309a24668f673dd306c1445b428b4c35f5493ae4672e0ea2addead80052f7b",
+      "startupMs": 1337.71,
+      "executionMs": 21.85,
       "outputMessages": 30,
       "streamedBytes": 58890,
       "expectedBytes": 58890,
