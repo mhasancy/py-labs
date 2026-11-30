@@ -1,8 +1,9 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Logo } from "@/components/logo";
+import { scrollPageTo } from "@/lib/page-scroller";
 
 /**
  * Next.js preserves scroll on a same-route navigation. On the home page that
@@ -28,13 +29,13 @@ export function HomeLogoLink() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
     window.history.replaceState(window.history.state, "", "/");
-    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+    scrollPageTo(0, !reducedMotion);
   };
 
   return (
     <Link
       href="/"
-      className="flex shrink-0 items-center gap-2.5 text-primary"
+      className="tap flex shrink-0 items-center gap-2.5 text-primary"
       onClick={goHome}
       aria-label="PyLabs home, return to top"
       data-testid="link-home-logo"

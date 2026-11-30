@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CheckDraw, Counter, Magnetic, MotionProvider, Reveal, useRipple } from "../src/components/motion";
+import { CheckDraw, Counter, Magnetic, Reveal, useRipple } from "../src/components/motion";
 import { DURATION, EASE, RISE_REM } from "../src/components/motion/tokens";
 
 const css = readFileSync("src/app/globals.css", "utf8").replace(/\r\n/g, "\n");
@@ -47,7 +47,7 @@ describe("motion tokens", () => {
   const rootBlock = css.slice(css.indexOf("Motion tokens")).split("@media")[0];
   const ms = (name: string) => Number(rootBlock.match(new RegExp(`--motion-${name}: (\\d+)ms`))![1]) / 1000;
 
-  it("keeps the Motion React mirror equal to the CSS tokens", () => {
+  it("keeps the script mirror equal to the CSS tokens", () => {
     for (const [name, seconds] of Object.entries(DURATION)) expect(ms(name), name).toBe(seconds);
     expect(rootBlock).toContain(`--motion-rise: ${RISE_REM}rem`);
     expect(css).toContain(`--ease-crisp: cubic-bezier(${EASE.crisp.join(", ")})`);
@@ -67,7 +67,7 @@ describe("motion tokens", () => {
 describe("server HTML holds the final state", () => {
   it("renders every primitive's content without motion", () => {
     const html = renderToString(
-      <MotionProvider>
+      <>
         <Reveal>
           <p>Read it, run it, change it</p>
         </Reveal>
@@ -76,7 +76,7 @@ describe("server HTML holds the final state", () => {
         <Magnetic>
           <a href="/lesson/what-is-python">Start lesson one</a>
         </Magnetic>
-      </MotionProvider>,
+      </>,
     );
     expect(html).toContain('data-reveal="shown"');
     expect(html).toContain("Read it, run it, change it");
@@ -190,19 +190,11 @@ describe("pointer effects", () => {
 
 describe("CheckDraw", () => {
   it("is decorative and reports its state", () => {
-    const { rerender, container } = render(
-      <MotionProvider>
-        <CheckDraw checked={false} />
-      </MotionProvider>,
-    );
+    const { rerender, container } = render(<CheckDraw checked={false} />);
     const svg = container.querySelector("svg")!;
     expect(svg.getAttribute("aria-hidden")).toBe("true");
     expect(svg.dataset.checked).toBe("false");
-    rerender(
-      <MotionProvider>
-        <CheckDraw checked />
-      </MotionProvider>,
-    );
+    rerender(<CheckDraw checked />);
     expect(svg.dataset.checked).toBe("true");
   });
 });

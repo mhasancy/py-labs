@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { TrendingUp, X } from "lucide-react";
 import { levelProgress } from "@/lib/xp/levels";
 
@@ -163,7 +163,7 @@ function LevelUpCard({ event, onClose }: { event: LevelUpEvent; onClose: () => v
           <span className="font-mono tabular-nums text-foreground">{event.xp.toLocaleString()}</span> lifetime XP.{" "}
           {progress.toNext.toLocaleString()} XP to level {event.level + 1}.
         </p>
-        <Link href="/xp" className="inline-flex items-center gap-1.5 font-medium text-primary-text hover:underline">
+        <Link href="/xp" className="inline-flex items-center gap-1.5 font-medium text-link text-primary-text">
           <TrendingUp size={14} aria-hidden="true" /> See your level
         </Link>
       </div>

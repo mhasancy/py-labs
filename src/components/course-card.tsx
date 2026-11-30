@@ -1,5 +1,5 @@
 import { ViewTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Minimap, Pointer } from "@/components/run-it";
 import { ButtonLink } from "@/components/ui";
 import { formatStudyTime, type CourseSummary } from "@/lib/course-catalog";
@@ -34,7 +34,7 @@ export function CourseCard({
   return (
     <div
       className={cn(
-        "grid gap-x-16 gap-y-10 py-12 sm:py-16 lg:grid-cols-12",
+        "grid w-full gap-x-16 gap-y-10 py-12 sm:py-16 lg:grid-cols-12 lg:items-center",
         open ? null : "border-t border-dashed border-border",
       )}
       data-testid={`course-card-${course.id}`}
@@ -66,7 +66,7 @@ export function CourseCard({
         ) : null}
         {open ? (
           <ButtonLink href={href} size="lg" variant="inverse" data-testid={`button-open-course-${course.id}`}>
-            <Pointer /> {signedIn && completed > 0 ? "Continue the course" : "Open the course"}
+            <Pointer /> {signedIn && completed > 0 ? `Continue ${course.name}` : `Open ${course.name}`}
           </ButtonLink>
         ) : null}
       </div>
@@ -74,12 +74,12 @@ export function CourseCard({
       {open ? (
         <ul className="grid content-start gap-x-8 sm:grid-cols-2 lg:col-span-7" aria-label={`Modules in ${course.name}`} data-course-tone={tone}>
           {modules.map((unit) => (
-            <li key={unit.id} className="border-t border-current">
+            <li key={unit.id} className="sheet-line">
               <Link
                 href={`/module/${unit.id}`}
-                className="group grid min-h-18 grid-cols-[minmax(0,1fr)_5rem] items-center gap-4 py-3"
+                className="sheet-row"
               >
-                <span className="text-lg leading-snug font-semibold group-hover:underline group-hover:underline-offset-4">
+                <span className="sheet-row-title">
                   {unit.title}
                 </span>
                 <Minimap

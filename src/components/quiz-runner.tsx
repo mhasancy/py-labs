@@ -9,7 +9,7 @@ import { AnswerInput, QuestionPrompt } from "@/components/quiz-answer";
 import { Pointer } from "@/components/run-it/section-head";
 import { Button, ButtonLink, Progress, Badge } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
+import { FINAL_PASS_RATIO } from "@/lib/pass-mark";
 import { emitXpToast } from "@/components/xp-toast";
 import { assessmentXpRule } from "@/lib/xp/rules";
 import { lessonHref } from "@/lib/lesson-url";
@@ -117,7 +117,7 @@ export function QuizRunner({
     return (
       <section className="field space-y-5 rounded-lg p-6 sm:p-10" data-testid="quiz-signin">
         <div className="max-w-2xl space-y-2">
-          <h3 className="text-title">{title}</h3>
+          <h2 className="text-subtitle">{title}</h2>
           <p className="text-base leading-relaxed">
             Sign in to take this {mode === "exam" ? "exam" : "quiz"}. Your answers are graded on the server, saved to your progress and earn XP.
           </p>

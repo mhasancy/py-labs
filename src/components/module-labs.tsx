@@ -5,7 +5,7 @@
  * pass follows the learner between a lesson, module and the Lab.
  */
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Code2, FlaskConical } from "lucide-react";
 import { submitExercise } from "@/app/actions/learn";
 import { ExerciseCard } from "@/components/code";
@@ -29,6 +29,7 @@ export function ExerciseCollection({
   initialPassed = {},
   initialStatuses = {},
   sectionId,
+  signInNext,
   allHref,
   allLabel = "All module exercises",
   icon = "code",
@@ -40,6 +41,8 @@ export function ExerciseCollection({
   initialPassed?: Record<string, boolean>;
   initialStatuses?: Record<string, string>;
   sectionId?: string;
+  /** Where a visitor who signs in from here comes back to. */
+  signInNext?: string;
   allHref?: string;
   allLabel?: string;
   icon?: "code" | "lab";
@@ -103,11 +106,11 @@ export function ExerciseCollection({
       {!signedIn ? (
         <p className="scope py-1 text-base text-muted-foreground">
           The Lab needs an account.{" "}
-          <Link href="/signin" className="font-medium text-primary-text underline">
+          <Link href={signInNext ? `/signin?next=${encodeURIComponent(signInNext)}` : "/signin"} className="font-medium text-primary-text underline">
             Sign in
           </Link>{" "}
           or{" "}
-          <Link href="/signup" className="font-medium text-primary-text underline">
+          <Link href={signInNext ? `/signup?next=${encodeURIComponent(signInNext)}` : "/signup"} className="font-medium text-primary-text underline">
             create a free ID
           </Link>{" "}
           to run these exercises.
@@ -205,6 +208,7 @@ export function ModuleLabs({
 
   return (
     <ExerciseCollection
+      signInNext={showPracticeLink ? `/module/${moduleId}` : labModuleHref(moduleId)}
       title="Lab: write it yourself"
       description="Real Python, real checks: write your answer, press Run checks, and keep going until it passes."
       items={items}

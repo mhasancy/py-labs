@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ButtonLink } from "@/components/ui";
 import { updateNote } from "@/app/actions/learn";
+import { lessonHref } from "@/lib/lesson-url";
 
 type NoteEditorProps = {
   lessonId: string;
@@ -61,7 +62,7 @@ export function NoteEditor({
           <h2 className="text-lg font-bold tracking-tight">Your notes</h2>
           <p className="text-base text-muted-foreground">Sign in to keep private notes alongside this lesson.</p>
         </div>
-        <ButtonLink href="/signin" size="sm" variant="outline" className="w-fit shrink-0">
+        <ButtonLink href={`/signin?next=${encodeURIComponent(lessonHref(lessonId))}`} size="sm" variant="outline" className="w-fit shrink-0">
           Sign in to take notes
         </ButtonLink>
       </div>

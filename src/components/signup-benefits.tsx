@@ -85,7 +85,7 @@ export function SignupBenefits({
     return (
       <div className="flex h-full flex-col justify-between gap-10" data-testid="signup-benefits">
         <div>
-          <h2 className="text-headline">Signing up takes a minute</h2>
+          <p className="text-headline">Signing up takes a minute</p>
           <p className="mt-4 text-lede">No email address, no card, nothing to confirm.</p>
           <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
             {SIGNUP_EASE.map(({ title, body }) => (

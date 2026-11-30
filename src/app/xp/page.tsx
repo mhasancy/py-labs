@@ -174,7 +174,7 @@ export default async function XpPage() {
             </dl>
           </section>
 
-          <section aria-labelledby="xp-history" className="space-y-5">
+          <section className="space-y-5">
             <SectionHead
               id="xp-history"
               title="XP history"

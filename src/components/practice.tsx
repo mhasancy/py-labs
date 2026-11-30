@@ -4,7 +4,7 @@
  * Learner exercises themselves live in ExerciseCard so every task can be
  * written, checked, reset, hinted and completed rather than merely revealed.
  */
-import Link from "next/link";
+import Link from "@/components/link";
 import type { LessonReference, PracticeSet } from "@/content";
 import { CodeCard } from "@/components/code";
 
@@ -45,7 +45,7 @@ export function FurtherReading({
           <li key={reference.url} className="border-b border-border-subtle">
             <Link
               href={reference.url}
-              className="flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted"
+              className="row-link flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted"
             >
               <span className="font-semibold underline decoration-border underline-offset-4">{reference.label}</span>
               {reference.note ? <span className="text-muted-foreground">{reference.note}</span> : null}

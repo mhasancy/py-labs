@@ -1,8 +1,9 @@
 /**
- * Motion tokens for Motion React, mirroring the CSS variables in globals.css
+ * Motion tokens for scripts, mirroring the CSS variables in globals.css
  * (tests/motion-primitives.test.tsx keeps the two in step). Durations are in
- * seconds, as Motion expects. Run it motion is crisp and quick: presses and
- * state changes use `crisp`, arrivals and drawn lines `settle`.
+ * seconds. Run it motion is crisp and quick: presses and state changes use
+ * `crisp`, arrivals and drawn lines `settle`. No animation library: CSS moves
+ * things, and a script only writes the end state.
  */
 export const DURATION = {
   press: 0.12,
@@ -22,6 +23,3 @@ export const RISE_REM = 0.75;
 
 /** Share of the pointer's offset from centre a magnetic control follows. */
 export const MAGNET = { x: 0.25, y: 0.35 } as const;
-
-/** Spring for pointer-following motion: quick to start, settles without wobble. */
-export const POINTER_SPRING = { stiffness: 260, damping: 26, mass: 0.6 } as const;

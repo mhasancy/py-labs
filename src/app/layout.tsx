@@ -3,6 +3,7 @@ import Script from "next/script";
 import { cookies, headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
+import { SmoothScroll } from "@/components/flow/smooth-scroll";
 import { SiteHeader } from "@/components/shell/site-header";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { MOTION_COOKIE, motionPausedFromCookie } from "@/lib/motion-preference";
@@ -12,7 +13,6 @@ import { NavigationProgress } from "@/components/navigation-progress";
 import { LearningRefresh } from "@/components/learning-refresh";
 import { FeedbackButton } from "@/components/feedback-button";
 import { XpToastContainer } from "@/components/xp-toast";
-import { Toaster } from "@/components/ui/toaster";
 import { ForcePasswordChangeModal } from "@/components/force-password-change-modal";
 import { ForceNameChangeBanner } from "@/components/force-name-change-banner";
 import { FontSizeProvider } from "@/components/font-size-provider";
@@ -20,8 +20,7 @@ import { FontSizeControl } from "@/components/font-size-control";
 import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/font-size";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
-import { MotionProvider } from "@/components/motion/motion-provider";
-import { recursiveSans, recursiveMono, recursiveCasual, firaCode } from "./fonts";
+import { recursiveSans, jetbrainsMono, recursiveCasual, firaCode } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
 import { STATS } from "@/content/stats";
 import "./globals.css";
@@ -155,7 +154,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${recursiveSans.variable} ${recursiveMono.variable} ${recursiveCasual.variable} ${firaCode.variable}${theme === "dark" ? " dark" : ""}`}
+      className={`${recursiveSans.variable} ${jetbrainsMono.variable} ${recursiveCasual.variable} ${firaCode.variable}${theme === "dark" ? " dark" : ""}`}
       style={{
         "--font-scale": String(initialScale),
         fontSize: `${Math.round(initialScale * 100)}%`,
@@ -170,8 +169,10 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
+      {/* Browser extensions stamp attributes on <body> before hydration; this ignores only body's own attributes. */}
       <body
         className="flex min-h-dvh flex-col antialiased"
+        suppressHydrationWarning
       >
         <Script
           id="pylabs-font-preferences"
@@ -192,7 +193,6 @@ export default async function RootLayout({
 }catch(e){}})();`,
           }}
         />
-        <MotionProvider>
         <FontSizeProvider
           initialScale={initialScale}
           accountPreferences={accountPreferences}
@@ -212,6 +212,7 @@ export default async function RootLayout({
           <NavigationProgress />
           <CanonicalUrl />
           <LearningRefresh />
+          <SmoothScroll />
           <SiteHeader />
           <main
             id="main"
@@ -228,14 +229,12 @@ export default async function RootLayout({
             <BackToTop />
           </div>
           <XpToastContainer />
-          <Toaster />
           <ForcePasswordChangeModal />
           <ForceNameChangeBanner
             forceRequired={Boolean(user?.forceNameChange)}
             currentName={user?.name ?? ""}
           />
         </FontSizeProvider>
-        </MotionProvider>
         {analyticsToken ? (
           <Script
             id="cf-web-analytics"

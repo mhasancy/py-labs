@@ -14,7 +14,7 @@ import {
   clearAllNotificationsAction,
 } from "@/app/actions/notifications";
 import type { NotificationItem } from "@/db/queries/notifications";
-import { remainingUnread } from "@/lib/notification-validation";
+import { remainingUnread } from "@/lib/notification-unread";
 
 type NotificationsPageClientProps = {
   initialNotifications: NotificationItem[];
@@ -253,9 +253,9 @@ export function NotificationsPageClient({
           })
         ) : (
           <div className="scope my-6 space-y-2 py-1">
-            <h3 className="text-xl font-bold tracking-tight">
+            <h2 className="text-xl font-bold tracking-tight">
               {filter === "unread" ? "No unread notifications" : "No notifications found"}
-            </h3>
+            </h2>
             <p className="text-base text-muted-foreground">
               {filter === "unread"
                 ? (unreadCount > 0 ? "Older unread notifications remain outside this page. Use Mark all as read to acknowledge them." : "You are caught up.")

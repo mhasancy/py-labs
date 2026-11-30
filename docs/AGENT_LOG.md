@@ -23,6 +23,99 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-30: Full verification pass and staging deploy of the redesign
+
+- **Agent:** Claude Code (Sonnet 5.5), branch redesign-claude
+- **Goal:** Owner asked for the full unit, e2e and visual suites, the Python runner suites, other browsers, real phones and the Cloudflare build, then a staging deploy.
+- **Task list:**
+  - [x] cf:types:check, typecheck, lint, unit, security, integration, coverage, docs:validate, verify, audit:deps
+  - [x] e2e (desktop and mobile emulation), a11y
+  - [ ] verification full rerun (keyboard and reduced motion rerun alone and pass)
+  - [ ] visual: no trustworthy baseline exists, so nothing was compared
+  - [x] runner assets, runner input (JSPI); [ ] runner browser suite (port 3000 held by `pnpm dev`)
+  - [ ] Firefox and WebKit: Firefox partial; Python fails in Firefox and WebKit, also on current staging
+  - [ ] Real phones: not reachable from this machine; left as an operator gate
+  - [ ] build:cf, verify:bundle, analyze:bundle, test:worker (run by the deploy script)
+  - [ ] Commit, deploy runner and app to staging, smoke check
+- **Files changed:** src/lib/editor-queue.ts (builds after its own wait), new src/lib/page-scroller.ts with src/components/flow/smooth-scroll.tsx and home-logo-link.tsx (scripted scroll through Lenis), src/components/on-intent.tsx and shell/menu-panels.tsx (keyboard-opened menus stay open and focus their first item), src/app/globals.css (reduced and paused motion zero `animation-delay`), tests/feedback-fixes.test.ts, tests/e2e/execution-smoothness, public and playground specs, tests/verification/reduced-motion.spec.ts, new playwright.browsers.config.ts, docs/AGENT_LOG.md, docs/TESTING_EVIDENCE.md.
+- **Rationale:** Every product change follows a failing suite traced to its cause. Spec changes only follow behaviour that AGENTS.md or DESIGN_SYSTEM.md requires (editors built when near, warm-up on mount) or a feature that no longer exists. The runner CSP fault for WebKit is pre-existing and touches a security boundary, so it is left for its own change.
+- **Risks:** `OnIntent` now passes `openedByKeyboard`; a new lazy control that spreads props onto a DOM node would warn. Zeroing animation delays under reduced motion also removes any delay that was used for something other than an entrance. Visual baselines in `.visual-baseline/` are not trustworthy.
+- **Rollback:** `pnpm exec wrangler rollback --env staging` for the app Worker, the same with `--config runner/wrangler.jsonc --env staging` for the runner.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), full verification addendum.
+
+## 2026-11-30: Taste audit, speed of every page, code font and colours
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude, uncommitted
+- **Goal:** Owner asked for the full taste skill method on every page: find slow loads, freezes and design faults and fix them without removing the motion work, make code heavier and clearer, improve the code colours, and leave a design system and rules other agents follow.
+- **Task list:** [TASTE_AUDIT.md](TASTE_AUDIT.md).
+- **Files changed:** new src/components/link.tsx (every `next/link` import now uses it), on-intent.tsx, dock-triggers, feedback-panel, font-size-panel, notification-panel and -trigger, force-password-change-form, ui-select, shell/menu-panels and menu-triggers; src/lib/editor-queue, python-tokens, notification-unread, pass-mark, account-rules; src/components/flow (use-scroll-frame, lesson-field and its scene, smooth-scroll, page-guide), home/lesson-loop and write-run-fix, nav-tooltip, code.tsx, motion/ (library removed); fonts (JetBrains Mono in, Recursive Mono out, Fira Code trimmed); globals.css, trace.css, flow.css; heading sizes across pages; next.config.ts (`APP_RELEASE`); package.json (`three`, `motion`, `@types/three` removed; `audit:ui`); script/ui-audit.mjs; tests/ui-rules.test.ts; DESIGN_SYSTEM.md, MOTION_REDESIGN.md, AGENTS.md, CLAUDE.md.
+- **Rationale:** Each fix follows a measurement. Prefetch on intent rather than off, so navigation stays warm. Menus load on reach rather than being rewritten, so Radix keeps their keyboard behaviour. three.js is replaced because the scene is one box with its own shaders. The gate's landing-page rules that contradict the owner's scenes are recorded, not obeyed.
+- **Risks:** A menu opens one chunk later the first time on a slow network. A test that expects every `.CodeMirror` at once, or a toast, or a `next/link` mock by default export only, may need it. Code colours changed in both themes, so visual baselines are stale. `remainingUnread`, the username and password rules and `FINAL_PASS_RATIO` moved files and are re-exported from the old ones. The SBOM, dependency audit, Worker build and e2e suites are still due.
+- **Rollback:** Revert the files above and run `pnpm install`; no data or migration is involved.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), taste audit addendum.
+
+## 2026-11-30: evens.py is written key by key
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude, uncommitted
+- **Goal:** Owner asked for a typewriter effect in the Home trace window, as if someone is writing.
+- **Files changed:** src/components/home/trace-demo.tsx (`writeKeys`, writing state, Skip typing), src/app/flow.css (caret at rest, unwritten lines), DESIGN_SYSTEM.md, MOTION_REDESIGN.md
+- **Rationale:** The keys are worked out once from the program, so the rhythm, the automatic indent and the one corrected slip are the same every time. Every line keeps its room while it is written, so nothing shifts. The server HTML, a window already on screen at load, and reduced or paused motion keep the written program.
+- **Risks:** The walk now starts when the window is seen instead of on load, and takes longer. `tests/home-page.test.tsx` was not run; its trace cases use reduced motion, which skips the writing.
+- **Rollback:** Revert the two source files.
+- **Evidence:** Looked at once on the owner's dev server at 1366x610; not a recorded test run.
+
+## 2026-11-30: Every link identifiable at rest
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude, uncommitted
+- **Goal:** Owner asked to find clickable things that cannot be identified and fix them, so a visitor can predict every press.
+- **Files changed:** flow.css (Links, section bar), page-guide, lesson-field, lesson-loop, write-run-fix, fix-it-demo, course-card, crumbs, prev-next, site-header, site-footer, privacy-contact, lesson-outro, notes-list, practice, note-editor, lesson-client, module-labs, lab/trace-task, flashcard-deck, playground-client, notification-bell, xp-toast, admin tables and pages; home, course, module, lesson, quiz, quizzes, lab, reference, search, dashboard, account and files pages; src/lib/flow.ts; tests/e2e/practice.spec.ts (the module Lab's sign-in link now returns to the module); DESIGN_SYSTEM.md.
+- **Rationale:** One rule in place of page-by-page styling: underline for text, chevron for rows, ground or border for buttons, wedge only for "here" or "next". Signed-in `/forgot` redirects to the account page, so its link there became a sentence.
+- **Risks:** Accessible names gained context ("Lab: Getting Started"), so a test that matches a name exactly may need it. Rows gained 2.25rem of end padding. Admin pages were not viewed.
+- **Rollback:** Revert the files above; no data or migration is involved.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), link identity measurement addendum.
+
+## 2026-11-30: Motion redesign, the pointer leads
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude, uncommitted
+- **Goal:** Owner asked for animation, spacing and interface quality at the level of tastecode.dev and tasteskill.dev, leading a visitor through the whole site, navigation included, using the taste skill.
+- **Task list:** [MOTION_REDESIGN.md](MOTION_REDESIGN.md).
+- **Files changed:** new src/app/flow.css, src/lib/flow.ts, src/components/flow/ (lesson field and its three.js scene, smooth scroll, scroll frame hook, page guide, next band), src/components/shell/nav-glide.tsx and nav-ground.tsx; src/app/page.tsx, layout.tsx, globals.css, trace.css, courses and course pages; course-card, lesson-loop, page-hero, site-header, site-footer; package.json and pnpm-lock.yaml (`three` 0.187.0, `lenis` 1.3.27, `@types/three` 0.187.0); tests/home-page.test.tsx, tests/verification/reduced-motion.spec.ts and axe-pages.spec.ts; DESIGN_SYSTEM.md.
+- **Second round, same day:** typed headline with a swapping word, the scroll-typed write, run, fix scene, self-typing section and page titles, a wordmark drawn in lines, section frames, and pinned scenes that work from 30rem of height (the owner's 1366x768 screen never reached the first thresholds). New: src/components/flow/typed-headline.tsx, hero-hold.ts, typed-text.tsx, wordmark-lines.tsx and src/components/home/write-run-fix.tsx; section-head.tsx and next-band.tsx now use TypedText.
+- **Rationale:** The Trace pointer becomes the guide instead of a second visual idea. CSS scroll timelines and the existing Motion package replace GSAP. three.js loads only on the signed-out Home after first paint and holds one context; Lenis loads only on browse pages for a fine pointer. The skill's ban on smooth-scroll libraries is set aside because the owner asked for that feel. Tokens, copy, routes and server code are unchanged; reading, coding, assessment and admin pages keep no scroll motion.
+- **Risks:** Suites were not run, so a test that pins replaced markup may fail beyond the two updated. The client bundle and SBOM changed: `pnpm sbom:generate`, `pnpm audit:deps`, `pnpm analyze:bundle`, `pnpm test:lighthouse`, `pnpm test:a11y`, `pnpm test:motion` and `pnpm build:cf` are still due. Browsers without scroll timelines get the resting page.
+- **Rollback:** Revert the files above and run `pnpm install`; no data or migration is involved.
+- **Evidence:** Light look only, by owner choice; not a recorded test run.
+
+## 2026-11-30: Body ignores extension-injected attributes at hydration
+
+- **Agent:** Claude Code (Sonnet 5.5), branch redesign-claude
+- **Goal:** Dev console reported a hydration mismatch on `<body>` from an extension-injected `__processed_<uuid>__` attribute.
+- **Files changed:** src/app/layout.tsx (`suppressHydrationWarning` on `<body>`), .env.local created locally (gitignored, not committed) with the runner URL
+- **Rationale:** The attribute is added by a browser extension, not the app. The prop only silences body's own attributes, one level deep; child mismatches still surface.
+- **Risks:** A genuine future attribute mismatch on body itself would no longer warn.
+- **Rollback:** Remove the prop and comment.
+- **Evidence:** Not run (owner asked for no verification runs).
+
+## 2026-11-30: Lesson section rail sits closer to the text
+
+- **Agent:** Claude Code (Sonnet 5.5), branch redesign-claude
+- **Goal:** Owner found the gap between the lesson section rail and the lesson text too wide.
+- **Files changed:** src/app/trace.css (`.lesson-grid` column-gap 4.5rem to 2.5rem; `.lesson-after` inline start 16rem to 14rem so after-body blocks still line up with the text)
+- **Rationale:** One shared rule drives every lesson page; the rail width is unchanged so long section names still fit.
+- **Risks:** Visual only, at widths of 80rem and up.
+- **Rollback:** Restore the two values.
+- **Evidence:** Not run (owner asked for no verification runs).
+
+## 2026-11-30: Reference entry links use the site link colour
+
+- **Agent:** Claude Code (Sonnet 5.5), branch redesign-claude
+- **Goal:** Reference A to Z and category list entry names were blue (syntax token); make them match the site's other links.
+- **Files changed:** src/app/reference/page.tsx, src/app/reference/[category]/page.tsx (`text-syn-def` to `text-primary-text`)
+- **Rationale:** Site links use the primary family (`.prose-lesson a` is primary); `text-primary-text` is the coloured-text step. Parameter names on detail pages and search results keep `text-syn-def` because they are code labels, not link lists.
+- **Risks:** None beyond visual; token already exists in both themes.
+- **Rollback:** Revert the two class changes.
+- **Evidence:** Not run (owner asked for no verification runs).
+
 ## 2026-11-29: Redesign of the whole site and app (Trace)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `redesign-claude` from `feat/cleanup-leftovers` at `c8d91b4`, isolated worktree `V:/projects/py-labs-redesign-claude`. Not pushed, deployed or merged.

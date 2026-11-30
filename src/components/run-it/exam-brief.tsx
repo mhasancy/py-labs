@@ -35,7 +35,7 @@ export function ExamBrief({
     <section aria-labelledby={id} className="grid gap-x-12 gap-y-6 border-b border-border pb-7 lg:grid-cols-12">
       <div className="min-w-0 space-y-3 lg:col-span-7">
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 id={id} className="text-title">
+        <h1 id={id} className="text-page">
           {title}
         </h1>
         <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">{lede}</p>

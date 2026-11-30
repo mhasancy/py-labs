@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 /** One entry in the lesson's jump navigation; `id` is the section's anchor. */
 export type LessonSectionLink = { id: string; label: string };
@@ -23,7 +23,8 @@ export function LessonSection({
         </h2>
         {intro ? <p className="measure text-base leading-relaxed text-muted-foreground">{intro}</p> : null}
       </div>
-      {children}
+      {/* A boundary per section: React hydrates a long lesson in slices and answers input between them. */}
+      <Suspense fallback={null}>{children}</Suspense>
     </section>
   );
 }

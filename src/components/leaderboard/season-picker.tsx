@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Select } from "@/components/ui";
+import { Select } from "@/components/ui-select";
 
 export type SeasonPickerOption = { value: string; label: string; href: string };
 

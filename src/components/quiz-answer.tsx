@@ -10,7 +10,8 @@
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Check, CircleCheck, CircleX } from "lucide-react";
-import { Button, Input, Select } from "@/components/ui";
+import { Button, Input } from "@/components/ui";
+import { Select } from "@/components/ui-select";
 import { BLANK, MAX_BLANK_LENGTH, QUIZ_KIND_INFO, isChoiceKind, optionId, publicQuestion, wasAnswered } from "@/lib/quiz-kinds";
 import type { GradedAnswer, PublicQuestion, QuizQuestion, QuizResponse } from "@/lib/quiz-kinds";
 

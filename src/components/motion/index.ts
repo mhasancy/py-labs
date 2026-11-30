@@ -3,7 +3,6 @@
  * CSS-only pieces live in globals.css: the `press` utility, `ripple-ink`,
  * `[data-reveal]` and the motion tokens.
  */
-export { MotionProvider, LazyFeatures } from "./motion-provider";
 export { CheckDraw } from "./check-draw";
 export { Counter } from "./counter";
 export { Reveal } from "./reveal";

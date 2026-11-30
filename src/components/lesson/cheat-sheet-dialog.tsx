@@ -5,7 +5,7 @@
  * lesson: each row of the Syntax block as code with its note. Links on to the
  * full module cheat sheet when the module has one.
  */
-import Link from "next/link";
+import Link from "@/components/link";
 import { ScrollText } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui";

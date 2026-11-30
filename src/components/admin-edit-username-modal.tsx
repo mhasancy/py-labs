@@ -21,7 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button, Input } from "@/components/ui";
-import { USERNAME_PATTERN, normalizeUsername } from "@/lib/scoring";
+import { USERNAME_PATTERN, normalizeUsername } from "@/lib/account-rules";
 
 export type AdminEditUsernameModalProps = {
   open: boolean;

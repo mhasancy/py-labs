@@ -8,14 +8,14 @@
  * reveal actions as every other exercise. Practice only, no XP.
  */
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { AlertTriangle, CircleAlert, CircleCheck, Eye, Lightbulb, Table2 } from "lucide-react";
 import { checkLabTrace, revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
 import { CodeCard } from "@/components/code";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { Badge, Button } from "@/components/ui";
 import type { ClientLabTask } from "@/lib/exercise-projection";
-import { TRACE_LIMITS } from "@/lib/lab-tasks";
+import { TRACE_LIMITS, labLessonHref } from "@/lib/lab-tasks";
 
 type TraceTaskProps = {
   task: ClientLabTask & { trace: NonNullable<ClientLabTask["trace"]> };
@@ -32,6 +32,8 @@ const cellKey = (row: number, column: number) => `${row}:${column}`;
 export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPassed }: TraceTaskProps) {
   const { columns, rowCount } = task.trace;
   const captionId = useId();
+  // `lab:<lessonId>:<taskId>`: a visitor who signs in comes back to this Lab.
+  const back = encodeURIComponent(labLessonHref(task.progressId.split(":")[1] ?? ""));
   const [cells, setCells] = useState(() => emptyTable(rowCount, columns.length));
   const [wrong, setWrong] = useState<Set<string>>(new Set());
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
@@ -125,8 +127,8 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
 
       {!signedIn ? (
         <p className="scope py-1 text-base text-muted-foreground">
-          <Link href="/signin" className="font-medium text-primary-text underline">Sign in</Link> or{" "}
-          <Link href="/signup" className="font-medium text-primary-text underline">create a free ID</Link> to fill in and check this table.
+          <Link href={`/signin?next=${back}`} className="font-medium text-primary-text underline">Sign in</Link> or{" "}
+          <Link href={`/signup?next=${back}`} className="font-medium text-primary-text underline">create a free ID</Link> to fill in and check this table.
         </p>
       ) : (
         <form onSubmit={check} className="space-y-3">

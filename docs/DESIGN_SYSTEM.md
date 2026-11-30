@@ -8,6 +8,7 @@ How PyLabs looks, where each piece of styling lives, and how to change it withou
 |---|---|---|
 | Tokens | `src/app/globals.css` (`:root`, `.dark`) | The 38 colour tokens, code-text tokens (`--syn-*`), the card shadow, the radius |
 | Tailwind bridge | `src/app/globals.css` (`@theme inline`) | Exposes the tokens as utilities (`bg-card`, `text-muted-foreground`, `bg-success-subtle`) and removes the Tailwind default palette |
+| Motion layer | `src/app/flow.css` (imported by `globals.css`) | Entrances, the header over a field, the hover layer and the pinned scenes of browse pages ([MOTION_REDESIGN.md](MOTION_REDESIGN.md)). Reads tokens, defines no colour |
 | Base | `@layer base` | Body, headings, focus ring, selection, the navigation font-size lock |
 | Layout system | `src/app/trace.css` (imported by `globals.css`) | Trace: the page grid, display type, field, pointer, scope, lines, minimap, tables, tabs, tool dock, scroll motion. It reads colour tokens and never defines one |
 | Components | `@layer components` | `.card`, `.prose-lesson` (lesson body text), `.data-table`, `.segmented` |
@@ -20,7 +21,7 @@ Unlayered CSS beats every Tailwind utility regardless of specificity. Only put a
 
 ## Rules for agents
 
-These are binding for any AI agent or person changing UI. `tests/theme-tokens.test.ts` enforces rules 1 to 5 in `pnpm test`.
+These are binding for any AI agent or person changing UI. `tests/theme-tokens.test.ts` enforces rules 1 to 5 and `tests/ui-rules.test.ts` rules 12 to 17, both in `pnpm test`. Before a page is called finished, run the checks in [Definition of done](#definition-of-done).
 
 1. **Use only the colour tokens below.** No hex, `rgb()`, `hsl()`, `oklch()`, no arbitrary classes like `bg-[#fff]`, no inline `style` colours, no Tailwind default palette (`bg-slate-100`, `text-emerald-600`, `bg-white`). Canvas code reads tokens with `getComputedStyle`.
 2. **Choose the family by meaning, then the step by job.** Success is always `success`, an error is always `danger`. Never pick a family because the colour looks nice on that screen.
@@ -33,6 +34,14 @@ These are binding for any AI agent or person changing UI. `tests/theme-tokens.te
 9. **Do not restyle** the allowlisted literals: the Google and WhatsApp marks, `app/global-error.tsx`, the `theme-color` meta in `app/layout.tsx`.
 10. **No `Sparkles` icon** (nor any sparkle/stars/magic-wand glyph). Choose an icon that names the thing (`Rocket`, `Zap`, `Target`, `Layers`, `GraduationCap`, `Search`).
 11. **No em dashes** (U+2014) anywhere: use a comma, colon, period or parentheses, and `-` for an empty cell.
+12. **Links come from `@/components/link`,** never from `next/link`. It prefetches when a reader reaches for it ([Speed](#speed)).
+13. **No animation or 3D library** (`motion`, `gsap`, `three`). CSS moves things, scripts write end states, WebGL is written by hand.
+14. **A client component never imports, at any depth,** `zod`, `@/content`, `@/lib/version`, `@/lib/assessment-contract` or `@/lib/notification-validation`. Types are fine. A constant or a small function it needs lives in a file of its own (`pass-mark.ts`, `account-rules.ts`, `notification-unread.ts`).
+15. **The shell loads its menus on demand.** What every page carries (header, dock, bell, tooltips, `ui.tsx`) imports no menu, popover, dialog, select or toast. Wrap a new one in `OnIntent`.
+16. **`body` and `html` are never the subject of `:has()`,** scrolling is read through `useScrollFrame`, and a custom property a script writes while scrolling is registered with `inherits: false`.
+17. **One text step for each heading level:** `h1` display, hero, headline or page; `h2` headline or title; `h3` subtitle or smaller.
+18. **All code is `font-mono`** (JetBrains Mono, weight 500, keywords and names 700). Never set a font family, a lighter weight or a ligature on code.
+19. **44px on touch.** Kit buttons, `row-link`, `text-link`, `press` and `tap` grow by themselves under `(pointer: coarse)`. A control of your own gets `tap`.
 
 ## Color tokens
 
@@ -84,9 +93,23 @@ A callout is always `border border-X-border bg-X-subtle` with `text-X-text` for 
 
 ### Code text
 
-`text-syn-fg`, `-keyword`, `-string`, `-number`, `-comment`, `-operator`, `-def`, `-builtin`, `-meta`. Values are Catppuccin Latte in light and Mocha in dark, assigned per the Catppuccin style guide. Code backgrounds are the site's own: `bg-muted` for editors and code blocks, `bg-popover` for the terminal. Latte's green and yellow are below 4.5:1 on a light background; this was accepted with the choice of Latte.
+`text-syn-fg`, `-keyword`, `-string`, `-number`, `-comment`, `-operator`, `-def`, `-builtin`, `-meta`. One hue a role, the same role in both themes, drawn for the forest ground (owner, 2026-11-30: the Catppuccin values read too thin). Code backgrounds are the site's own: `bg-muted` for editors and code blocks, `bg-popover` for the terminal.
 
-**Contrast rule.** Every `X-text`, `foreground` and `muted-foreground` reaches WCAG AA 4.5:1 on `background`, `muted` and `popover` in both themes, and text on a solid fill reaches 3:1. `tests/accessibility-tokens.test.ts` measures it. Syntax tokens are not measured.
+| Role | Hue | Dark | Light | Weight |
+|---|---|---|---|---|
+| `fg` names, brackets, commas | ink | `#eef4ea` | `#18241a` | 500 |
+| `keyword` `for`, `if`, `return`, `True` | blue | `#8cc8ff` | `#0a4db0` | 700 |
+| `def` a name being defined | gold | `#ffe07a` | `#6f4d00` | 700 |
+| `builtin` `print`, `len` | teal | `#6ee7d0` | `#00646a` | 500 |
+| `string` | lime, the brand | `#c6f19d` | `#2a640d` | 500 |
+| `number` | orange | `#ffb86b` | `#9b3800` | 500 |
+| `operator` `=`, `+`, `!=` | rose | `#f2a9bd` | `#a3154f` | 500 |
+| `meta` decorators | sand | `#e6c79a` | `#6b4a2a` | 500 |
+| `comment` | grey green, italic | `#a3b59f` | `#445143` | 500 |
+
+Every role reaches 5.8:1 on both code grounds and none is violet; `tests/ui-rules.test.ts` measures both. Keywords and names also differ by weight and comments by slant, so the colours are never the only signal. One tokenizer, `src/lib/python-tokens.ts`, colours all static code; brackets, commas, colons and dots are plain, as they are in the editor.
+
+**Contrast rule.** Every `X-text`, `foreground` and `muted-foreground` reaches WCAG AA 4.5:1 on `background`, `muted` and `popover` in both themes, and text on a solid fill reaches 3:1. `tests/accessibility-tokens.test.ts` measures it.
 
 ## Trace: the layout language
 
@@ -101,7 +124,7 @@ A Python program is read one line at a time, and the fastest way to learn it is 
 | Margin note | `font-note` | The casual cut, for short human remarks beside the work. Never a label, a button or data |
 | Field | `field`, `bleed` | A full-bleed `primary` ground that opens a public page. Everything on it is `primary-foreground`; buttons are `inverse` and `inverse-outline`. `data-course-tone="1\|2\|3"` gives a course its own ground (`primary`, `highlight`, `info`) |
 
-**A box is for a window.** An editor, its output, a dialog, a form the learner fills, a board. Text, figures and lists sit on the page between rules (`border-t border-border-subtle`). No card inside a card, no shadow on a resting surface, no hover lift.
+**A box is for a window.** An editor, its output, a dialog, a form the learner fills, a board. Text, figures and lists sit on the page between rules (`border-t border-border-subtle`). No card inside a card, no shadow on a resting surface, no hover lift. The one exception is the pinned story's stage on Home, which is a place things stand on, not a card.
 
 **Five densities.** Choose the family before the layout.
 
@@ -113,15 +136,15 @@ A Python program is read one line at a time, and the fastest way to learn it is 
 | Ledger | Dashboard, rankings, XP, achievements, certificates, notes, files, notifications, account, search | Compact head, ruled rows and tables, figures in line |
 | Console | Admin | Sidebar, compact head, `data-table`; full width |
 
-**Page grid.** `src/app/template.tsx` renders `page-enter`, a subgrid with `full` and `content` columns. A page is a plain block and lands on the content edge. A page that needs the whole width makes its root `page-full` and marks its bands `bleed`; `flush-top` and `flush-bottom` drop the page padding. `page-gate` (form beside a field), `bench-wide` (to the gutters) and `admin-dashboard-shell` are the other roots. Never set `max-w-*` on a page root or padding on `main`.
+**Page grid.** `src/app/template.tsx` renders `page-enter`, a subgrid with `full` and `content` columns. A page is a plain block and lands on the content edge. A page that needs the whole width makes its root `page-full` and marks its bands `bleed`; `flush-top` and `flush-bottom` drop the page padding. `page-gate` (form beside a field), `bench-wide` (to the gutters) and `admin-dashboard-shell` are the other roots. `band-full` is a full-width child that lays itself out: use it, not `bleed`, when something inside must be sticky, because a sticky grid item cannot leave its row. `section-y` is the room of a section on a browse page, and `split` (`--split`, `--split-room`) its one split line: a section in two parts starts its right part five columns in, with a 24px gutter, and the left part pads the rest. A page that opens on a field sets `data-top-field="1|2|3"` on its root, and the header takes that field's ground and ink until it has scrolled past. Never set `max-w-*` on a page root or padding on `main`.
 
 ## Shape, type and elevation
 
 - **Radius:** `--radius` is `0.5rem`. `rounded-sm` tags and segments, `rounded-md` controls and messages, `rounded-lg` windows and dialogs. `rounded-full` is for the switch knob and spinners only: no pills.
 - **Shadow:** only what floats has one (`shadow-card` on menus, dialogs, popovers, toasts). Resting surfaces have none.
-- **Fonts:** Recursive (SIL OFL 1.1, `src/app/fonts/`), one design drawn for code. `font-sans` is the proportional cut, `font-mono` the monospaced one for code, the terminal and program values, `font-note` the casual one (Trace). Self-hosted through `next/font/local`, Latin subset, weight axis 300 to 900, system fallbacks. Figures in the interface are `font-sans tabular-nums`, not mono. `font-code` is Fira Code, used only by the code-anatomy activity ("Your first line of Python").
+- **Fonts:** Recursive (SIL OFL 1.1, `src/app/fonts/`) for text: `font-sans` is the proportional cut, `font-note` the casual one (Trace). `font-mono` is JetBrains Mono (SIL OFL 1.1) for code, the terminal, the editor and program values, at weight 500: a tall x-height, and I, l, 1, O and 0 that cannot be confused. Its ligatures are cut from the file, because a learner must see the characters they type. Self-hosted through `next/font/local`, Latin subsets, only the weights used. Figures in the interface are `font-sans tabular-nums`, not mono. `font-code` is Fira Code, used only by the code-anatomy activity ("Your first line of Python"). No page loads more than four font files.
 - **Headings:** sentence case. `h1` to `h4` balance their lines. Page headings come from `PageHero` (`h1`) and `SectionHead`.
-- **Type scale:** Tailwind's `text-xs` (12px) to `text-4xl`, the four app sizes in `globals.css`, and four display steps in `trace.css` that carry their own line height, tracking and weight and follow both the screen and the reader's text size. Do not write `text-[11px]`: pixel sizes ignore the learner's font-size setting.
+- **Type scale:** Tailwind's `text-xs` (12px) to `text-4xl`, the four app sizes in `globals.css`, and the display steps in `trace.css` that carry their own line height, tracking and weight and follow both the screen and the reader's text size. Do not write `text-[11px]`: pixel sizes ignore the learner's font-size setting.
 
   | Utility | Size at 100% | Use for |
   |---|---|---|
@@ -131,8 +154,12 @@ A Python program is read one line at a time, and the fastest way to learn it is 
   | `text-base` | 16px | Interface text and descriptions |
   | `text-md` | 15px | Lesson prose and quiz prompts |
   | `text-lede` | 17 to 20px | The one sentence under a page title |
-  | `text-title` | 28 to 40px | Section titles, compact page titles |
+  | `text-subtitle` | 19 to 24px | `h3`: a part of a section, a card with a title of its own |
+  | `text-title` | 24 to 32px | `h2`: section titles |
+  | `text-page` | 32 to 48px | `h1` of a compact page (reader, bench, ledger, console) |
   | `text-headline` | 34 to 64px | Page titles, large figures |
+  | `text-hero` | 46 to 112px | The headline of the Home hero, beside the scene |
+  | `text-close` | 40 to 96px | The closing line of Home, always under the hero |
   | `text-display` | 46 to 136px | Field headings only |
 - **Scales for new work.** Existing lesson activities still contain values outside these scales; do not add more.
 
@@ -185,7 +212,19 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `digit-roll` | One character rolls to the next (the Home Fix it demo) |
 | `tabs`, `tab`, `segmented` | Choices shown at once: links between views, and pressed buttons inside one |
 | `data-table` (+ `row-head`, `data-dense`) | Dense ruled table; the `row-head` column stays in view while the rest scrolls. Wrap it in `overflow-x-auto`, and give the wrapper `role="region" tabIndex={0}` and a name when no cell holds a control |
-| `mm-draw`, `field-lift` | Scroll-driven moments on the public pages: the minimap draws its lines, the field lifts away. Only with `animation-timeline` support and unpaused motion; otherwise the end state, and nothing is hidden before it scrolls in |
+| `mm-draw`, `mm-enter` | The minimap draws its lines, on scroll or once on load |
+| `text-link`, `row-link`, `go-mark` | What can be pressed (Links) |
+| `rise`, `rise-block`, `page-head` | Entrances, once on load: a title line by line, a title as a block, a page head whose rule the pointer rides. `PageHero` carries `page-head` |
+| `hero-run`, `hero-stage`, `hero-sheet`, `lesson-field` | Home hero: the field (plain WebGL) holds still while the next sheet slides over it |
+| `story` (+ `story-stage`, `story-step`, `story-show`) | The pinned program on Home (`LessonLoop`) |
+| `sheets`, `sheet`, `sheet-in`, `sheet-row` | Course sheets that stack (Home, courses); a row fills from the left when pointed at |
+| `caret`, `tc`, `typed-text` | Typing: letters hold their place and appear in order (`TypedHeadline`, `TypedText`). The caret is gone under reduced or paused motion |
+| `wrf` (+ `wrf-stage`, `wrf-window`, `wrf-steps`) | The scroll-typed program on Home (`WriteRunFix`) |
+| `framed` | Content edges of a Home section as hairlines |
+| `statement`, `statement-words` | A sentence lit word by word; every word stays AA |
+| `signed` | The certificate name is written as it arrives |
+| `flood` (+ `flood-stage`, `flood-layer`, `flood-over`) | The wedge grows until it is the screen |
+| `page-guide`, `next-band`, `wordmark`, `run-line` | The way through: a bar that names every section of Home, the next page above the footer, the name at the end, how far the page has been read |
 | `page-center` | Vertically centered sparse pages (errors, admin denied) |
 
 `prefers-reduced-motion: reduce` and paused motion shorten every animation to near zero, remove every transition and stop the cursors blinking. A new animation needs nothing extra to respect it.
@@ -201,29 +240,112 @@ Run it motion is crisp and quick: presses and state changes are short, things ar
 | `--motion-base` | 260ms | Elements entering, layout changes |
 | `--motion-slow` | 420ms | Reveal, ripple ink |
 | `--motion-draw` | 600ms | Drawn ticks and seals; a Counter runs twice this |
+| `--motion-enter` | 900ms | A page or scene entrance, once |
 | `--motion-rise` | 0.75rem | How far a Reveal rises |
 | `--motion-press-scale` | 0.96 | How far a press shrinks |
 | `ease-crisp` (`--ease-crisp`) | `cubic-bezier(0.2, 0.7, 0.2, 1)` | Presses and state changes |
 | `ease-settle` (`--ease-settle`) | `cubic-bezier(0.16, 1, 0.3, 1)` | Arrivals and drawing |
 
-In Tailwind write `duration-(--motion-quick) ease-crisp`. `src/components/motion/tokens.ts` mirrors the values for Motion React; `tests/motion-primitives.test.tsx` keeps them equal.
+In Tailwind write `duration-(--motion-quick) ease-crisp`. `src/components/motion/tokens.ts` mirrors the values for scripts; `tests/motion-primitives.test.tsx` keeps them equal.
 
 **Rest state.** Under `prefers-reduced-motion: reduce`, and when the page sets `<html data-motion="off">` (the footer's "Pause motion" control, see Shell), every motion token collapses to zero, so each effect lands in its end state at once and every interaction still works. Pointer effects run only on a fine pointer that can hover. The server HTML always holds the final content.
 
-**Primitives** (`src/components/motion`, `motion` 14.13.0 for the two that animate transforms):
+**Primitives** (`src/components/motion`, no library):
 
 | Primitive | What it does | Cost |
 |---|---|---|
-| `MotionProvider` | In the root layout: `MotionConfig` with `reducedMotion` following the rest state | about 1 KB gzip on every page |
 | `press` utility | Scales to `--motion-press-scale` while pressed; built into every kit button | CSS |
 | `ViewTransition` (React) | A course or module title travels from the list to its own page (`course-title-<id>`, `module-title-<id>`, `share="auto"`); off when motion is reduced or paused | none |
-| `CheckDraw` | A tick that draws itself when `checked` turns true (Lab tests, saved steps); decorative | Motion `m` plus the lazily loaded features chunk |
+| `CheckDraw` | A tick that draws itself when `checked` turns true (Lab tests, saved steps); decorative | CSS |
 | `useRipple` | Ink from the press point of a `relative overflow-hidden` control | CSS plus 0.4 KB |
-| `Counter` | Counts up to its value once on screen; screen readers and the server get the final value | 1.3 KB, no Motion |
+| `Counter` | Counts up to its value once on screen; screen readers and the server get the final value | 0.6 KB |
 | `Reveal` | Rises in once when scrolled to; only content still below the fold at hydration is hidden | 0.4 KB, no Motion |
-| `Magnetic` | Wraps a control so it leans toward a fine pointer and springs back | Motion `m` and springs, plus the features chunk |
+| `Magnetic` | Wraps a control so it leans toward a fine pointer and settles back | 0.4 KB |
 
-`CheckDraw` and `Magnetic` load Motion's DOM animation features (about 29 KB gzip) as one shared chunk the first time a page shows one; pages without them load none. No page uses GSAP, Lenis or three.js: scroll moments are CSS scroll-driven animation (Effects catalog) and small IntersectionObserver islands, so no new dependency is needed. Reading, coding, assessments and admin have no scroll motion at all.
+Browse pages (`isBrowsePage` in `src/lib/flow.ts`) scroll with inertia for a wheel (`SmoothScroll`, Lenis, loaded only where it runs, frames only while the page is being scrolled), and Home's signed-out hero loads its WebGL scene after first paint (`LessonField`). Scroll scenes are CSS scroll-driven animation plus `useScrollFrame`, which samples once a frame and writes attributes or custom properties, so scrolling never re-renders React. GSAP is not used. Reading, coding, assessments and admin have no scroll motion at all, and one WebGL context is the most any page holds.
+
+## Speed
+
+Every page is rendered on demand, so its speed is what it downloads, what it does while it rests, and what it does on a scroll. The figures behind each rule are in [TASTE_AUDIT.md](TASTE_AUDIT.md).
+
+| Rule | How | Why |
+|---|---|---|
+| A prefetch is an intent | `@/components/link`: the mouse rests 70ms, a touch, or focus | A link in view used to cost two requests and a server render each: 163 requests on the Reference index |
+| What is not used is not loaded | `OnIntent` around a menu, popover or dialog; `import()` inside the handler for anything rarer | Menus, positioning and form code were a third of every page's script |
+| A control loaded on demand looks the same before and after | One trigger component for both (`menu-triggers`, `dock-triggers`, `notification-bell-trigger`) | The swap cannot be seen and keeps focus |
+| Editors are built near the screen, one at a time, in idle moments | `buildWhenNear` (`src/lib/editor-queue.ts`), `.code-still` until then | Twenty editors built in one task froze a lesson for 1.7 s |
+| Long pages hydrate in slices | A `Suspense` boundary a section (`LessonSection`) | The page answers input between two sections |
+| Read first, then write | `useScrollFrame`: the callback reads layout and returns its writes; nothing off screen works | Four handlers each laid the page out again, every frame |
+| A scroll value lives on the element that uses it | `@property` with `inherits: false`, set on that element | An inherited one restyles everything inside |
+| The subject of `:has()` is the thing that changes | `#navigation:has(~ main [data-top-field])` | `body:has()` restyled the page and was 40% of Home's style time |
+| A page at rest asks for no frames | Lenis wakes on the wheel and sleeps; the hero draws 30 frames a second when nothing is being touched, none off screen | Every browse page ran 60 frames a second for nothing |
+| Every function is a server file or a small one | Rule 14; split a constant from its schema | `zod` was on every page for one subtraction |
+| Plain text costs no element | Tokenizers merge neighbours and leave unclassed text bare; static markup uses one `dangerouslySetInnerHTML` string of escaped tokens | Lesson pages lost a third of their nodes |
+| Reads run together | `Promise.all` for queries that do not need each other | A page waits for its slowest query, not for all of them |
+
+**Budgets** (`script/ui-audit.mjs`, Chrome with the CPU slowed four times, this machine): longest task 500 ms, blocking time 800 ms, layout shift 0.05, 45 frames a second while scrolling, 6% CPU at rest (35% on Home while its scene plays), 70 requests at load, 290 KB of script (420 KB where an editor or chart is).
+
+**Accepted weight.** CodeMirror (106 KB) is the vendored, hash-checked upstream file and is not minified here. Fira Code (18 KB) loads only with the code-anatomy activity.
+
+## Definition of done
+
+A change to a page is finished when all of these hold. Record executed results in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
+
+1. `pnpm typecheck`, `pnpm lint --max-warnings=0`, and `pnpm test tests/theme-tokens.test.ts tests/ui-rules.test.ts tests/accessibility-tokens.test.ts`.
+2. `pnpm audit:ui:serve` in one terminal, then `pnpm audit:ui <the pages you changed>` in another: speed budgets, axe, nothing past the edge at 1366, 768, 390 and 320, heading order by size, 44px targets. No page may print FAIL that did not before.
+3. The page looked at in both themes, at 1366x610 (the owner's screen) and 390x844, at rest, hovered, focused by keyboard, and with motion reduced.
+4. For a browse page, the taste skill's gate ([Taste gate](#taste-gate)).
+
+## Taste gate
+
+The `design-taste-frontend` skill (2.5.1) supplies the method and four checkers. They need Chrome and a running build (`pnpm audit:ui:serve`), and are run from a scratch folder so nothing of theirs lands in the repository:
+
+```bash
+SK=<skill folder>; mkdir scratch-taste && cd scratch-taste
+node "$SK/scripts/gate.mjs" --start --new http://127.0.0.1:3310/ --kind software --category "Python courses" --primary "Start module 1"
+node "$SK/scripts/gate.mjs" http://127.0.0.1:3310/
+node "$SK/scripts/perf.mjs" http://127.0.0.1:3310/ --profile .taste-skill/chrome-perf
+node "$SK/scripts/consistency.mjs" http://127.0.0.1:3310/lab --quick --widths 1440,390 --page software --profile .taste-skill/chrome-all --no-rhythm --no-tiles
+```
+
+The gate fingerprints local source, so from a scratch folder it calls a rebuilt page unchanged and repeats its last answer: pass `--start --new` after every rebuild. Outside the marketing page use `consistency.mjs` with `--no-rhythm --no-tiles`: one section a screen is a rule for landing pages, not for a lesson or a ledger.
+
+**Where PyLabs differs on purpose.** The owner's brief and Trace win over the skill's house rules here, so these findings are expected on Home and are not work to do:
+
+| Finding | Why it stays |
+|---|---|
+| `pinned`, `scroll-linked`, `moment-none` | The scenes the owner asked for are our own, not the skill's kit |
+| `hero-screen`, `section-height`, `one-section`, `one-heading`, `container`, `copy-actions` | The checker reads `main > section`; our sections sit in the page grid, so it sees one section |
+| `container-edges` with 73px and 88px | It counts the 15px scrollbar gutter as margin |
+| `contrast` over "a effect", `text-contrast` on the flood | Measured over the canvas, or before the field has covered the ground |
+| `copy-headings` | Headings name the step a learner takes |
+| `button-styles` | The kit has a solid, an outline, a ghost and the two field variants |
+| `nav-covers` | The section bar floats by design; with the keyboard it steps aside |
+| `focus-ring` on `.outline-none` | Every use carries a ring of its own in the same class list |
+| `field-label` on the header search | A search field in a header is named by its icon, placeholder and `aria-label` |
+| `nesting` in the story | The stage is a ground a real component stands on |
+| `phone-number`, `copy-slop-word` "Robust Code", `placeholder` | The owner's support link, a module's published name, a specimen certificate |
+
+Anything else it finds is a fault.
+
+## Links
+
+One rule a reader learns once and can then predict every press. A new control follows it or is a bug.
+
+| What it is | How it looks at rest | Class |
+|---|---|---|
+| Text that is a link | Underlined | `text-link` (or `underline` in running text). Never `hover:underline` alone |
+| A whole row that opens something | Ends in a chevron | `row-link`, `.line > .line-hit`, `sheet-row`. A row that goes back starts with one: `data-dir="back"` |
+| A press that stays on the page | A ground or a border | `Button` in any variant but `ghost`; `ghost` only with an icon, inside a toolbar |
+| A filter or tab | On a rule, the chosen one underlined | `tab`, `segmented` |
+| You are here, or do this next | The wedge | `Pointer`. It is never the mark of a press, so rows do not grow one on hover |
+
+- **Nothing inert looks pressable.** A status is a glyph, not an empty box (which reads as a checkbox) and not a filled block with a short word in it. A picture of a Run button is a real Run button or is not drawn.
+- **A label says where it goes.** Two links on a page with the same words go to the same place; when the sight of the row tells them apart, the name in `sr-only` does it for everyone else ("Start quiz: for loops").
+- **Signing in comes back.** Every "Sign in" inside a page carries `?next=` with that page.
+- **A control that cannot act is not a control.** Signed out, the playground's file name is text.
+- **New tab** is written in `sr-only` and shown by an icon.
+- **Icon-only tools** say their name on hover and focus (`NavTooltip`, `dock-label`).
 
 ## Page blocks
 
@@ -240,16 +362,17 @@ Shared by every page (`src/components/run-it/`, server components):
 - Admin: `adminDenied()` (`src/components/admin-denied.tsx`) is what a signed-in learner sees on any console page. Every page starts with `Crumbs` (the first link carries `link-admin`) and a compact `PageHero`; rows are `data-table`, choices are `segmented`.
 - XP (`src/components/xp/`): `LevelMeter` on the XP page and dashboard, `SeasonBadges` (icon and words name the tier, never colour alone). The "+N XP" toast and the level-up card arrive with `pop-in`; one polite live region stays mounted.
 
-Home's client demos live in `src/components/home/`: `TraceDemo` (the hero: a program stepped one line at a time, worked out from the language rules with no interpreter), `LessonLoop` (the scroll walkthrough), `FixItPlay`, `OrderLinesDemo`. Each server-renders a readable state, moves on its own once for under five seconds at most, and rests under reduced or paused motion.
+Home's client demos live in `src/components/home/`: `TraceDemo` (under the hero: a program stepped one line at a time, worked out from the language rules with no interpreter), `LessonLoop` (the pinned scroll story; a plain list on phones, without JavaScript and with paused motion), `FixItPlay`, `OrderLinesDemo`. Each server-renders a readable state, moves on its own once, and rests under reduced or paused motion. `TraceDemo` writes its program first (about ten seconds, `writeKeys`) and then walks it: "Skip typing" and every other press stop it at once.
 
 ## Shell
 
 The R3 shell, in the Run it direction (`src/components/shell/`).
 
 - **One list of places.** `nav-items.ts` holds every destination as plain data (the icon is a name, mapped in `nav-icon.tsx`), so the server header can pass items to client islands. Top level: Courses, Lab, Quiz, Leaderboard, Playground. "More": Reference, Cheat sheets, Review, Flashcards. Profile: Dashboard, XP and level, Certificates, Account, Files, then Achievements, Bookmarks and (for the administrator) Admin console.
+- **Gliding pointer.** `NavGlide` holds one pointer for the primary nav. It follows the mouse and the keyboard and returns to the current section; the links' own pointers stand until it is live. `NavGround` tells the header when a field has scrolled out from under it.
 - **Header.** `SiteHeader` is a server component on the page ground (`nav-glass` is opaque) that hides while reading (`nav-scroll-hide`). The current section carries the pointer and `aria-current="page"`. Below `lg` the top level and More move into a full-sheet mobile menu (a native `details`), which also carries the profile pages when signed in. Search is a field at `md` and from `xl`, an icon at `lg`.
 - **Footer.** `SiteFooter`: wordmark and one line, the top-level sections, Docs and certificate lookup, then a legal row with the version, "Pause motion" and the maker link.
-- **Pause motion.** A button with a constant label and `aria-pressed`. It sets `<html data-motion="off">` and a `pylabs_motion=off` cookie; the root layout reads the cookie, so the first byte already rests and no inline script is needed. Paused, every motion token is zero, the header stops hiding, smooth scrolling stops, and Motion React lands on end states.
+- **Pause motion.** A button with a constant label and `aria-pressed`. It sets `<html data-motion="off">` and a `pylabs_motion=off` cookie; the root layout reads the cookie, so the first byte already rests and no inline script is needed. Paused, every motion token is zero, the header stops hiding, smooth scrolling stops, and drawn ticks land on their end states.
 - **Layout grid.** `shell-container` and the page grid share one content edge (`--shell-max` 86rem, `--gutter` from 1rem to 3rem).
 - **Page transition.** `src/app/template.tsx` wraps each page in `page-enter`: a short rise from 40% opacity with the motion tokens, no fill mode (nothing is left on the wrapper, so `position: fixed` inside a page keeps the viewport) and never from zero opacity (first paint still counts for LCP). Reduced or paused motion makes it instant. The template remounts per top-level section, so moving between two lessons does not replay it.
 

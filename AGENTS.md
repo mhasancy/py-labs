@@ -115,6 +115,18 @@ The design and owner decisions are in docs/XP_SEASONS_PLAN.md; the schema, deplo
 - Colour: choose the family by meaning (primary, success, warning, danger, highlight, info), then the step by job (bg-X solid, text-X-foreground on it, text-X-text coloured text, bg-X-subtle tint, border-X-border). Neutrals are background, muted, card, popover, border, border-subtle, foreground, muted-foreground. Code text uses text-syn-*.
 - Never write a colour value, a Tailwind default-palette class (bg-slate-100, text-emerald-600, bg-white), an opacity modifier on a colour token (bg-primary/10; bg-scrim is the one exception), a dark: colour class, or a pixel text size (text-[11px]). tests/theme-tokens.test.ts fails on each.
 - Colour values exist only in src/app/globals.css. A new colour or a new strength is a new named token in both :root and .dark and needs owner approval; do not edit token values to restyle one screen.
+- Code is one face and one weight: `font-mono` is JetBrains Mono at weight 500 with keywords and defined names at 700, no ligatures. Code colours are the syn tokens, one hue a role, 5.8:1 or more on both code grounds, never violet.
+- Each heading level has its own text step: h1 display, hero, headline or page; h2 headline or title; h3 subtitle or smaller. Controls are 44px on touch: the kit, `row-link`, `text-link` and `press` grow by themselves, a control of your own gets `tap`.
+
+## UI speed
+
+- docs/DESIGN_SYSTEM.md ("Speed") is binding and tests/ui-rules.test.ts holds most of it. A rule that fails means the code changes, not the rule.
+- Link with `@/components/link`, never `next/link`: every page is rendered on demand, so a prefetch is a server render and D1 reads, and it happens only when a reader reaches for the link.
+- No animation or 3D library (`motion`, `gsap`, `three`) and no `zod`, curriculum index, changelog or assessment contract in a client component at any import depth. A constant a form needs gets a file of its own.
+- What every page carries imports no menu, popover, dialog, select or toast; wrap it in `OnIntent` with one trigger component for before and after loading.
+- Snippet editors are built by `buildWhenNear` only. Never build editors in the task that loaded CodeMirror, and never mount one for code that is not editable or runnable (`PythonCode`, `.code-still`).
+- Read the scroll with `useScrollFrame` (read, then return the writes), set a scroll-driven custom property on the element that uses it, and never make `body` or `html` the subject of `:has()`. A page at rest asks for no animation frames.
+- A UI change is finished when it meets docs/DESIGN_SYSTEM.md ("Definition of done"): the rule tests, `pnpm audit:ui` on the changed pages with no new FAIL, both themes at 1366x610 and 390x844, and, for a browse page, the taste gate. Findings listed there as deliberate are not work to do.
 
 ## Icons and punctuation (notice for all AI agents)
 

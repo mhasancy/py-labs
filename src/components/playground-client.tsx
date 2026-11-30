@@ -860,33 +860,30 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                     data-testid="input-filename"
                   />
                 </form>
-              ) : (
+              ) : user ? (
                 <button
                   type="button"
                   onClick={() => {
-                    if (user) {
-                      setFilenameInput(filename);
-                      setEditingFilename(true);
-                    }
+                    setFilenameInput(filename);
+                    setEditingFilename(true);
                   }}
-                  className="group flex min-h-8 items-center gap-1 rounded-sm px-1.5 font-mono text-sm font-medium text-foreground transition-colors hover:bg-muted"
-                  title={
-                    user
-                      ? "Click to rename file"
-                      : "Sign in to name and save files to PyLabs Drive"
-                  }
+                  className="tap group flex min-h-8 items-center gap-1 rounded-sm border border-border px-1.5 font-mono text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                  title="Click to rename file"
                   data-testid="button-filename"
                 >
                   <span className="max-w-[5.5rem] truncate sm:max-w-[12.5rem]">
                     {filename}
                   </span>
-                  {user ? (
-                    <Pencil
-                      size={11}
-                      className="opacity-0 group-hover:opacity-60 transition-opacity"
-                    />
-                  ) : null}
+                  <Pencil size={11} className="text-muted-foreground" aria-hidden="true" />
                 </button>
+              ) : (
+                // Signed out the name cannot change, so it is a name and not a control.
+                <span
+                  className="flex min-h-8 max-w-[5.5rem] items-center truncate px-1.5 font-mono text-sm font-medium sm:max-w-[12.5rem]"
+                  data-testid="button-filename"
+                >
+                  {filename}
+                </span>
               )}
 
               {/* Save Status Badge */}

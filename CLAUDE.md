@@ -15,6 +15,7 @@
 | Browser accessibility and isolation | `pnpm test:a11y`, `pnpm test:runner` |
 | R7 browser passes | `pnpm test:keyboard`, `pnpm test:motion`, `pnpm test:mobile`, `pnpm test:lighthouse` (all: `pnpm test:verification`); routes in `tests/verification/routes.ts` |
 | Actual Worker boundaries | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm analyze:bundle`, `pnpm test:worker` |
+| UI speed and layout audit | `pnpm audit:ui:serve` (throwaway database, port 3310), then `pnpm audit:ui [paths]` |
 | SQL measurements | `pnpm benchmark:database` |
 | Supply chain and packaging | `pnpm audit:deps`, `pnpm sbom:generate`, `pnpm scan:secrets`, `pnpm release` |
 
@@ -36,7 +37,7 @@
 | New API route | `src/app/api/<path>/route.ts` |
 | New Server Action | the owning module in `src/app/actions/` (or `src/actions/`) |
 | Runner/Python sandbox change | `runner/`, remember it cannot import app code or hold app credentials |
-| Any UI or styling change | Tokens only: read `docs/DESIGN_SYSTEM.md` § Rules for agents first; colours live in `src/app/globals.css` |
+| Any UI or styling change | Read `docs/DESIGN_SYSTEM.md` § Rules for agents, § Speed and § Definition of done first; colours live in `src/app/globals.css` |
 | Cloudflare env/bindings | `cloudflare-env.d.ts` (regenerate via `pnpm cf:types`, never hand-edit) |
 
 ## Agent skills

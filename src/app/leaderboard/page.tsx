@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Badge, EmptyState } from "@/components/ui";
 import { Pointer } from "@/components/run-it";
 import { SeasonPicker } from "@/components/leaderboard/season-picker";
@@ -248,7 +248,7 @@ export default async function LeaderboardPage({
                       {row.position}
                     </span>
                     <div className="min-w-0">
-                      <p className={first ? "truncate text-headline" : "truncate text-title"}>{row.name}</p>
+                      <p className={first ? "text-title wrap-break-word sm:truncate sm:text-headline" : "text-subtitle wrap-break-word sm:truncate sm:text-title"}>{row.name}</p>
                       <p className="mt-1 text-base text-muted-foreground">
                         {first ? "Champion" : row.position === 2 ? "Runner-up" : "Third"}, {row.detail}
                         {row.isYou ? (
@@ -258,7 +258,7 @@ export default async function LeaderboardPage({
                         ) : null}
                       </p>
                     </div>
-                    <p className={`${first ? "text-headline" : "text-title"} whitespace-nowrap tabular-nums`}>
+                    <p className={`${first ? "text-title sm:text-headline" : "text-subtitle sm:text-title"} whitespace-nowrap tabular-nums`}>
                       {row.xp.toLocaleString()} <span className="text-base font-semibold text-muted-foreground">XP</span>
                     </p>
                   </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Zap } from "lucide-react";
 import { NavTooltip } from "./nav-tooltip";
 import { emitLevelUp, onXpAward } from "./xp-toast";

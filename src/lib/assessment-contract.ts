@@ -6,7 +6,7 @@ import type { GradedAnswer, PublicQuestion, QuizQuestion, QuizResponse } from "@
 
 export { optionId, publicQuestion };
 export type { GradedAnswer, PublicQuestion, QuizResponse };
-export const FINAL_PASS_RATIO = 0.8;
+export { FINAL_PASS_RATIO } from "@/lib/pass-mark";
 export type AssessmentScope = "lesson" | "module" | "final";
 export type IssuedAssessment = {
   attemptId: string; expiresAt: number; questions: PublicQuestion[];

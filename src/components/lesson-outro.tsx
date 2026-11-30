@@ -7,7 +7,7 @@
  * links, rendered on the server; `completion` is the client completion panel.
  */
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { CircleCheck, ExternalLink, FlaskConical, Layers, ListChecks, ScrollText, Search } from "lucide-react";
 import type { LessonExtras, LessonReference } from "@/content";
 import { Pointer } from "@/components/run-it/section-head";
@@ -163,7 +163,7 @@ export function LessonOutro({
               >
                 <Search size={17} className="mt-1 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span>
-                  <span className="block text-base font-bold group-hover:underline group-hover:underline-offset-4">{item.query}</span>
+                  <span className="block text-base font-bold text-link">{item.query}</span>
                   <span className="block text-base leading-relaxed text-muted-foreground">{item.desc}</span>
                 </span>
               </a>
@@ -181,7 +181,7 @@ export function LessonOutro({
           <ul className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
             {references.map((reference) => (
               <li key={reference.url} className="border-t border-border-subtle">
-                <Link href={reference.url} className="block h-full py-4 hover:bg-muted">
+                <Link href={reference.url} className="row-link block h-full py-4 hover:bg-muted">
                   <span className="font-mono text-base font-semibold text-primary-text">{reference.label}</span>
                   {reference.note ? (
                     <span className="block text-base leading-relaxed text-muted-foreground">{reference.note}</span>
@@ -193,7 +193,7 @@ export function LessonOutro({
               <li key={doc.url} className="border-t border-border-subtle">
                 <a href={doc.url} target="_blank" rel="noopener noreferrer" className="block h-full py-4 hover:bg-muted">
                   <span className="flex items-start justify-between gap-2 text-base font-semibold text-primary-text">
-                    <span>{doc.label}</span>
+                    <span className="text-link">{doc.label}</span>
                     <ExternalLink size={15} className="mt-1 shrink-0" aria-hidden="true" />
                   </span>
                   <span className="block text-base leading-relaxed text-muted-foreground">Official Python documentation</span>

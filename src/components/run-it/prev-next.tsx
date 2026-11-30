@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Pointer } from "./section-head";
 
 export type PrevNextLink = { href: string; kicker: string; title: string };
@@ -7,7 +7,8 @@ export type PrevNextLink = { href: string; kicker: string; title: string };
 export function PrevNext({ prev, next, label }: { prev: PrevNextLink; next: PrevNextLink; label: string }) {
   return (
     <nav className="grid border-y border-border sm:grid-cols-2" aria-label={label}>
-      <Link href={prev.href} className="flex min-h-20 flex-col justify-center py-4 pr-6 hover:bg-muted sm:pl-3">
+      <Link href={prev.href} data-dir="back"
+        className="row-link flex min-h-20 flex-col justify-center py-4 pr-6 hover:bg-muted">
         <span className="text-sm text-muted-foreground">{prev.kicker}</span>
         <span className="text-lg leading-snug font-bold tracking-tight">{prev.title}</span>
       </Link>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { redirect } from "next/navigation";
 import {
   AlertTriangle,
@@ -148,7 +148,7 @@ export default async function AdminFilesPage() {
                     <td className="row-head whitespace-nowrap">
                       <Link
                         href={`/admin/users/${file.userId}`}
-                        className="font-medium text-foreground hover:underline hover:underline-offset-4"
+                        className="font-medium text-link text-foreground"
                       >
                         {file.userName}
                       </Link>
@@ -173,7 +173,7 @@ export default async function AdminFilesPage() {
                       <div className="inline-flex items-center gap-3 whitespace-nowrap">
                         <a
                           href={`/api/files/${file.id}`}
-                          className="inline-flex min-h-9 items-center text-sm font-semibold text-primary-text hover:underline"
+                          className="inline-flex min-h-9 items-center text-sm font-semibold text-link text-primary-text"
                           data-testid={`link-admin-download-${file.id}`}
                         >
                           Download

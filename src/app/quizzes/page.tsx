@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ButtonLink, Badge, EmptyState } from "@/components/ui";
 import { Pointer } from "@/components/run-it";
 import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS, type LessonMeta } from "@/content";
@@ -89,7 +89,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
             <div>
               <p className="text-base font-semibold">{course.name}</p>
               <h2 id={`final-exam-title-${course.id}`} className="text-title">
-                Final exam
+                Final exam<span className="sr-only">: {course.name}</span>
               </h2>
               <p className="mt-2 text-base leading-relaxed">
                 {FINAL_EXAM_SIZE} questions drawn from every module of {course.name}. Answers stay hidden until the end.
@@ -105,9 +105,10 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
               >
                 <Pointer />
                 {!user ? "Sign in to take exam" : "Start final exam"}
+                <span className="sr-only">: {course.name}</span>
               </ButtonLink>
               <ButtonLink href={certificateHref(course.id)} variant="inverse-outline" data-testid="button-view-certificate">
-                Certificate
+                Certificate<span className="sr-only">: {course.name}</span>
               </ButtonLink>
             </div>
           </section>
@@ -180,11 +181,12 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
                               className="shrink-0"
                               title="Sign in to take this quiz"
                             >
-                              Sign in
+                              Sign in to start<span className="sr-only">: {lesson.title}</span>
                             </ButtonLink>
                           ) : (
                             <ButtonLink href={`/quiz/${lesson.id}`} size="sm" variant="outline" className="shrink-0">
-                              {best ? "Review / Retake" : "Start"}
+                              {best ? "Review or retake" : "Start quiz"}
+                              <span className="sr-only">: {lesson.title}</span>
                             </ButtonLink>
                           )}
                         </li>
@@ -234,7 +236,8 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
                     variant="outline"
                     className="shrink-0"
                   >
-                    {!user ? "Sign in" : "Take exam"}
+                    {!user ? "Sign in to take exam" : "Take exam"}
+                    <span className="sr-only">: {courseModule.title}</span>
                   </ButtonLink>
                 </div>
               </li>

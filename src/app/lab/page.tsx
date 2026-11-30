@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Check } from "lucide-react";
 import { ButtonLink, EmptyState } from "@/components/ui";
 import { Pointer } from "@/components/run-it";
@@ -133,7 +133,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                         aria-labelledby={`lab-module-${courseModule.id}-title`}
                       >
                         <header className="space-y-2 lg:col-span-4">
-                          <h3 id={`lab-module-${courseModule.id}-title`} className="text-xl font-bold tracking-tight">
+                          <h3 id={`lab-module-${courseModule.id}-title`} className="text-lg font-bold tracking-tight">
                             <span className="sr-only">Module {index + 1}: </span>
                             {courseModule.title}
                           </h3>
@@ -148,7 +148,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                             size="sm"
                             data-testid={`button-lab-${courseModule.id}`}
                           >
-                            Drills and capstone
+                            Drills and capstone<span className="sr-only">: {courseModule.title}</span>
                           </ButtonLink>
                         </header>
                         {lessons.length ? (

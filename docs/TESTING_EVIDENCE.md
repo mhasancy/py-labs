@@ -1,5 +1,98 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-30 full verification pass, branch `redesign-claude`
+
+Scope: local Windows 11, Node 26.13.0, Playwright 1.64.1 (Chromium, Firefox and WebKit builds installed for this pass). No real phone was used; phone results are Playwright emulation (Pixel 7, iPhone 15) and do not prove on-device behaviour.
+
+| Gate | First run | After fixes |
+|---|---|---|
+| `cf:types:check`, `typecheck`, `lint --max-warnings=0`, `docs:validate`, `verify` | pass | typecheck and lint rerun after every fix: pass |
+| `pnpm test` | 1463 passed, 2 failed (`feedback-fixes`: stale `--syn-comment` value and old menu file) | 1465 passed |
+| `test:security` / `test:integration` | 540 passed / 189 passed | not rerun |
+| `test:coverage:check` | failed on the same 2 tests | 140 files, 1465 passed; 82.03% statements, 77.14% branches, 90.68% functions, 85.22% lines |
+| `audit:deps` (high) | exit 0; 8 advisories below high | not rerun |
+| `test:e2e` (desktop and Pixel 7) | 241 passed, 15 failed, 4 skipped | 251 passed, 1 failed, 4 skipped; the failure is a Playwright `Network.getResponseBody` protocol error in the autosave spec, which passed in the first run |
+| `test:a11y` (axe, every route, both themes, both projects) | 184 passed, 2 failed (Home hero buttons on phone, contrast 1.1 to 1.4:1) | 186 passed |
+| `test:verification` | 93 passed, 5 failed, 74 skipped | keyboard 12 passed; reduced motion passed in a scoped rerun; the full rerun did not run (ports held by another session's Playwright run) |
+| `test:runner:assets` | pass | |
+| `test:runner:input` | the script's `--experimental-wasm-jspi` flag is refused by Node 26 (JSPI is on by default there); CI runs Node 24, where the flag is needed | run without the flag: 10 checks passed |
+| `test:runner` (browser) | not run: port 3000 held by a `pnpm dev` | not run |
+| `test:visual` | no baselines existed; 73 recorded under load, 35 timed out | baselines are not trustworthy (some were captured mid-load); no comparison of the redesign was possible |
+| Cross-browser e2e (`playwright.browsers.config.ts`, Firefox, WebKit, iPhone 15) | Firefox: 66 of 74 passed before the run aborted; every Python run failed at runner initialisation; `nav-scroll` focus test failed | WebKit and iPhone not reached |
+
+**Causes and fixes.**
+- Lesson editors are built only when near the screen (`buildWhenNear`); five specs expected them at load. The specs now scroll first.
+- `editor-queue` never built under Playwright's fake clock, which answers every idle callback with `didTimeout: false` and no time. The queue now also measures its own wait (`PATIENCE_MS`), so a host that never reports a timeout still builds.
+- The logo's return to top did nothing when pressed while Lenis was easing a wheel scroll, because Lenis put the page back each frame. Scripted page scrolls now go through `src/lib/page-scroller.ts`.
+- Reduced motion and paused motion zeroed animation durations but not delays, so staggered entrances held their invisible first frame (300 ms on the Home buttons). Both rules now zero `animation-delay`.
+- `OnIntent` moved focus back to the trigger after loading an open control, which closed the non-modal menu at once. A press landing between a cached load and its commit was also lost. Both are fixed, and a menu opened by Enter or Space focuses its first item.
+- Removed two playground specs for the examples picker, which is not in the product (absent on `main` too). Dropped the "no Python request" assertion that contradicts the mount-time warm-up in AGENTS.md. The reduced-motion stillness check no longer counts parts that are dimmed by design and not animated.
+
+**Found, not fixed (pre-existing).** On the currently deployed staging (`pylabs-staging`, pre-redesign), Playground Python fails in Firefox and in WebKit ("The Python worker stopped unexpectedly"). WebKit refuses `protocol.mjs` and `output-buffer.mjs` because the runner serves `runtime.mjs` with `worker-src 'none'` (runner/src/worker.ts), and WebKit checks module-worker imports against `worker-src`. The Firefox cause is not yet known; the only console error captured was a page-level `eval` refusal. Production was not probed.
+
+## Addendum, 2026-11-30 taste audit: speed, code and every page, branch `redesign-claude` (uncommitted)
+
+Scope: local Windows machine (i5-12400), Node v26.13.0, `next build` and `next start` on a throwaway SQLite database, headless Chrome with the CPU slowed four times, 1366x610, 10 Mbit/s and 40 ms. 54 page views: signed out, a new learner, the operator. One load each, so a single figure can be off by a sample; "before" is the branch as it stood that morning, built and measured the same way. Nothing hosted was measured, and no real phone.
+
+| Page (before, after) | Longest task ms | Blocking ms | Scroll fps | CPU at rest % | Requests | Script KB |
+|---|---|---|---|---|---|---|
+| `/` | 153, 138 | 310, 173 | 37, 58 | 35.3, 12.4 | 63, 24 | 502, 216 |
+| `/courses` | 109, 131 | 134, 119 | 57, 60 | 12.3, 0.8 | 83, 25 | 344, 192 |
+| `/course/python-foundations-v1` | 165, 133 | 262, 123 | 59, 60 | 6.1, 0.2 | 113, 22 | 344, 192 |
+| `/lesson/first-program` | 1322, 260 | 1473, 445 | 57, 55 | 1.5, 0.1 | 60, 30 | 509, 372 |
+| `/lesson/for-loop` | 1681, 206 | 1897, 338 | 58, 55 | 2.7, 0.2 | 54, 30 | 509, 372 |
+| `/lab` | 123, 136 | 193, 162 | 59, 60 | 4.1, 0.5 | 145, 22 | 344, 192 |
+| `/lab/for-loop` | 164, 153 | 326, 204 | 59, 58 | 0.1, 0.1 | 74, 32 | 481, 344 |
+| `/playground` | 146, 121 | 296, 227 | 60, 60 | 0.3, 0.1 | 65, 29 | 486, 351 |
+| `/quizzes` | 185, 127 | 258, 143 | 60, 60 | 4, 0.3 | 152, 22 | 344, 192 |
+| `/quiz/first-program` | 106, 119 | 93, 69 | 59, 60 | 0.2, 0.1 | 68, 24 | 349, 234 |
+| `/reference` | 214, 162 | 329, 225 | 57, 60 | 4.1, 0.4 | 163, 24 | 344, 192 |
+| `/docs` | 265, 125 | 389, 133 | 58, 60 | 2.9, 0.4 | 62, 23 | 364, 213 |
+| `/leaderboard` | 144, 123 | 261, 171 | 60, 60 | 3, 0.7 | 59, 26 | 346, 228 |
+| `/signin` | 128, 129 | 172, 116 | 60, 60 | 0.2, 0.1 | 57, 20 | 344, 193 |
+| `/terms` | 152, 125 | 201, 146 | 60, 60 | 0.2, 0.1 | 54, 19 | 338, 186 |
+| learner `/` | 165, 363 | 229, 455 | 44, 59 | 15.2, 0.8 | 64, 23 | 364, 211 |
+| learner `/dashboard` | 126, 140 | 253, 155 | 58, 60 | 4.9, 0.2 | 82, 23 | 349, 197 |
+| learner `/flashcards` | 156, 129 | 247, 184 | 60, 60 | 0.3, 0.4 | 53, 24 | 351, 236 |
+| admin `/admin` | 263, 143 | 330, 195 | 60, 60 | 0.4, 0.1 | 52, 21 | 455, 303 |
+| admin `/admin/learners` | 126, 127 | 194, 132 | 60, 60 | 0.1, 0.1 | 56, 23 | 359, 224 |
+| **All 54, total** | 12217, 7673 | 16267, 8874 | | 123, 25 | 3692, 1323 | 18920, 11813 |
+
+Requests include those started by the scroll test. Layout shift was 0.002 or less on every page before and after. First paint did not change measurably (median 462 and 428 ms). Signed-in Home had one slower sample after (longest task 363 ms against 165); three later runs of `audit:ui` gave 124 to 130 ms. After this table was taken, only CSS and headings changed (split line, sheet opacity, heading sizes).
+
+| Check | Result |
+|---|---|
+| Taste `perf.mjs` on Home, 1440 and 390 | before 4 FAIL, after 0 FAIL (transfer 833 to 400 KB, script parsed 1658 to 653 KB, font families 5 to 3) |
+| Taste `perf.mjs` on `/lesson/for-loop`, 1440 | 2 FAIL: script parsed 1195 KB (budget 900, CodeMirror is 393 of it) and one broken request, the Python runner, which was not running. `/lab`: 0 FAIL |
+| Taste gate on Home | before 59 open, last full run 42 open with 5 waivers; every open one is in the deliberate list of DESIGN_SYSTEM.md. The gate did not reach PASS and is not expected to |
+| Taste `consistency.mjs --quick` | `/lab` 19 to 18, `/reference` 25 to 18, `/docs` 25 to 21, `/leaderboard` 18 to 17, `/lesson/first-program` 39 to 36, `/exam/final` 19 to 18 FAIL before and after, taken before the last heading fixes. 19 pages were checked before, 6 after |
+| `pnpm audit:ui`, all 52 pages | 51 clean, 1 finding (`/courses`, text receding under a sheet), fixed; then 6 pages again, 0 findings |
+| axe (wcag2a, wcag2aa, wcag21aa, best practice), light and dark at 1366 | 25 signed-out pages: one finding, the still code panel of a lesson (scrollable, not focusable), fixed; the 5 pages with code were run again on the final build, 0 violations. Learner and operator pages, on an earlier build of the day: 0 WCAG violations, 2 admin pages with two regions of one name (best practice) |
+| Interaction script (menus, bell, dock, tooltip, editors, prefetch, reduced motion, hero, wheel) | all but 3 held; those 3 were wrong expectations of the script (editors in closed panels stay unbuilt; the mouse moved before the scene was ready) and were checked by hand |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | pass |
+| `vp test run`, 39 files that cover what changed, with the new `tests/ui-rules.test.ts` | 437 passed |
+
+Not run: the full unit suite, e2e, a11y, keyboard, visual and Lighthouse suites, `pnpm sbom:generate`, `pnpm audit:deps`, `pnpm build:cf`, `pnpm analyze:bundle`, the Python runner, Firefox and Safari.
+
+## Addendum, 2026-11-30 link identity measurement, branch `redesign-claude` (uncommitted)
+
+Scope: a one-off Playwright script (not kept) against `next dev` with a throwaway database, Chromium, 1366x700, dark, reduced motion, signed out and as one new learner. For each visible link, button, summary and select it records what is shown at rest: underline, fill, border, link colour, icon, wedge or chevron. The first run opened one reference address that does not exist; the last run used real ones, so the page counts differ by two. Admin pages were changed from source and not measured.
+
+| | Before | After |
+|---|---|---|
+| Page views | 50 | 52 |
+| Clickables | 2789 | 2929 |
+| Nothing shown at rest | 1312 | 267 |
+| of those, in page content | about 344 | 7, all selected tabs, whose 2px underline the script does not count |
+| of those, in the header | 277 | 260, all primary nav words |
+| of those, in the footer | 650 | 0 |
+| Same words, different destinations, in page content | 11 labels | 0 |
+| Page errors, broken internal links | 0, 0 | 0, 0 |
+
+Also measured on Home at 1366x610 with motion on: pressing Run in the scroll-typed scene moved the page 768px to the traceback; the section bar ended below the pinned content (bar top 558px, content bottom 550px); pressing "The numbers" landed on that section.
+
+Not run: `pnpm typecheck`, `pnpm lint`, unit, e2e, a11y and visual suites.
+
 ## Addendum, 2026-11-30 redesign (Trace), branch `redesign-claude`
 
 Scope: local Windows machine, Node v26.13.0, Chromium through Playwright, worktree `V:/projects/py-labs-redesign-claude`. "Base" is the same commit the branch starts from (`c8d91b4`), run unmodified in a second worktree on the same machine, so the two columns compare. Nothing was deployed.

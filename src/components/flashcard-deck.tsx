@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { RotateCcw } from "lucide-react";
 import { Pointer } from "@/components/run-it/section-head";
-import { Button, Field, Select } from "@/components/ui";
+import { Button, Field } from "@/components/ui";
+import { Select } from "@/components/ui-select";
 import { QuizPrompt, QuizText } from "@/components/python-code";
 import { QuestionExtras } from "@/components/quiz-answer";
 import { cn } from "@/lib/utils";
@@ -249,7 +250,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
       {!signedIn ? (
         <p className="text-base text-muted-foreground">
           Flashcards work without an account.{" "}
-          <Link href="/signin" className="font-semibold text-foreground underline underline-offset-4">
+          <Link href="/signin?next=/flashcards" className="font-semibold text-foreground underline underline-offset-4">
             Sign in
           </Link>{" "}
           to save quiz results, review cards, and course progress.

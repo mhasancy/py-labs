@@ -6,7 +6,7 @@
  * nav-items.ts only. Below `lg` the menu is a full sheet under the bar, so a
  * phone gets large targets instead of a small floating list.
  */
-import Link from "next/link";
+import Link from "@/components/link";
 import { LogOut, Menu, Search, X } from "lucide-react";
 import { HomeLogoLink } from "@/components/home-logo-link";
 import { NavScrollHide } from "@/components/nav-scroll-hide";
@@ -24,6 +24,8 @@ import { getTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { MobileMenu } from "./mobile-menu";
 import { MoreMenu, ProfileMenu } from "./menus";
+import { NavGlide } from "./nav-glide";
+import { NavGround } from "./nav-ground";
 import { DrawerLink, NavLink } from "./nav-link";
 import { ADMIN_NAV, DOCS_NAV, MORE_NAV, PRIMARY_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, type NavItem } from "./nav-items";
 
@@ -74,12 +76,12 @@ export async function SiteHeader() {
         <div className="shell-container flex h-14 items-center gap-2 sm:gap-3">
           <HomeLogoLink />
 
-          <nav aria-label="Primary navigation" className="ml-5 hidden items-center gap-1 lg:flex">
+          <NavGlide label="Primary navigation" className="relative ml-5 hidden items-center gap-1 lg:flex">
             {PRIMARY_NAV.map((item) => (
               <NavLink key={item.href} item={item} />
             ))}
             <MoreMenu />
-          </nav>
+          </NavGlide>
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <div className="hidden md:block lg:hidden xl:block">
@@ -103,7 +105,7 @@ export async function SiteHeader() {
               </>
             ) : (
               <>
-                <ButtonLink href="/signin" variant="ghost" size="sm" className="hidden sm:inline-flex">
+                <ButtonLink href="/signin" variant="outline" size="sm" className="hidden sm:inline-flex">
                   Sign in
                 </ButtonLink>
                 <ButtonLink href="/signup" size="sm" data-testid="link-signup">
@@ -128,7 +130,7 @@ export async function SiteHeader() {
                 className="fixed inset-x-0 top-14 z-50 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto group-open:block overscroll-contain border-t border-border bg-background text-left"
                 data-testid="menu-panel"
               >
-                <div className="shell-container space-y-5 pt-5 pb-10">
+                <div className="menu-sheet shell-container space-y-5 pt-5 pb-10">
                   <form action="/search" role="search">
                     <label htmlFor="mobile-menu-search" className="sr-only">
                       Search the course
@@ -186,6 +188,11 @@ export async function SiteHeader() {
       {/* Client island: flips data-nav-hidden on the header above so it can
           slide away while reading and return on the first upward scroll. */}
       <NavScrollHide />
+      <NavGround />
+      {/* How far the page has been read: drawn by CSS on browse pages (flow.css). */}
+      <div className="run-line" aria-hidden="true">
+        <span />
+      </div>
     </>
   );
 }

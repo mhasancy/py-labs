@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import {
   BookOpen,
   Camera,
@@ -73,12 +73,12 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
             </p>
             <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2 pt-2">
               <div className="space-y-1.5 border-t border-border pt-3">
-                <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                   <span className="flex size-6 items-center justify-center rounded-sm bg-primary-subtle text-primary-text text-sm font-bold">
                     1
                   </span>
                   Username-First Account
-                </h4>
+                </h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">
                   You can register with just a unique username (4–15 characters:
                   lowercase letters, digits, dots, hyphens and underscores,
@@ -87,12 +87,12 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                 </p>
               </div>
               <div className="space-y-1.5 border-t border-border pt-3">
-                <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                   <span className="flex size-6 items-center justify-center rounded-sm bg-primary-subtle text-primary-text text-sm font-bold">
                     2
                   </span>
                   Personalized Learning Profile
-                </h4>
+                </h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">
                   Set your display name and optional school, manage your recovery
                   methods, or delete your account and its data in your{" "}
@@ -129,15 +129,15 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
             <div className="space-y-4">
               {facts.courses.map((course, courseIndex) => (
                 <div key={course.id} className="space-y-2">
-                  <h4 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
-                    <span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-semibold text-foreground">
                       Course {courseIndex + 1}: {course.name}
-                    </span>
+                    </h3>
                     <Badge tone="neutral" className="text-sm">{course.badge}</Badge>
                     <span className="text-sm font-normal text-muted-foreground">
                       {course.modules.length} modules, {course.lessons} lessons
                     </span>
-                  </h4>
+                  </div>
                   <div className="grid gap-2.5 sm:grid-cols-3">
                     {course.modules.map((m, moduleIndex) => (
                       <div
@@ -147,7 +147,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                         <span className="text-sm font-semibold text-muted-foreground">
                           Module {moduleIndex + 1}
                         </span>
-                        <h5 className="mt-0.5 text-sm font-semibold text-foreground">{m.title}</h5>
+                        <h4 className="mt-0.5 text-sm font-semibold text-foreground">{m.title}</h4>
                         <p className="text-sm text-muted-foreground">
                           {m.lessons} {m.lessons === 1 ? "lesson" : "lessons"}
                         </p>
@@ -158,7 +158,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
               ))}
             </div>
             <div className="space-y-2 pt-2">
-              <h4 className="font-semibold text-foreground text-sm">Client-Side WebAssembly Execution</h4>
+              <h3 className="font-semibold text-foreground text-sm">Client-Side WebAssembly Execution</h3>
               <p>
                 Every code editor runs on <strong>Pyodide (Python compiled to WebAssembly)</strong>.
                 When you press Run, Python executes in a disposable browser worker on a separate
@@ -190,10 +190,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
             <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <HardDrive size={16} className="text-primary-text" />
                     Cloud Saving &amp; Autosave
-                  </h4>
+                  </h3>
                   <Badge tone="good" className="text-sm">Cloud Sync</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -203,10 +203,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
 
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <ShieldCheck size={16} className="text-primary-text" />
                     Conflict &amp; Duplicate Protection
-                  </h4>
+                  </h3>
                   <Badge tone="neutral" className="text-sm">Version Safe</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -216,10 +216,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
 
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <Keyboard size={16} className="text-primary-text" />
                     Interactive Console (input)
-                  </h4>
+                  </h3>
                   <Badge tone="neutral" className="text-sm">Live I/O</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -229,10 +229,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
 
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <Code2 size={16} className="text-primary-text" />
                     Customizable Editor
-                  </h4>
+                  </h3>
                   <Badge tone="neutral" className="text-sm">UI Controls</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -271,7 +271,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                       <CheckCircle2 size={18} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-foreground text-sm">{facts.lessons} Lesson Quizzes</h4>
+                      <h3 className="font-bold text-foreground text-sm">{facts.lessons} Lesson Quizzes</h3>
                       <p className="text-sm text-muted-foreground">One after every lesson</p>
                     </div>
                   </div>
@@ -327,7 +327,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                       <GraduationCap size={18} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-foreground text-sm">Course Final Exam</h4>
+                      <h3 className="font-bold text-foreground text-sm">Course Final Exam</h3>
                       <p className="text-sm text-muted-foreground">One certificate per course</p>
                     </div>
                   </div>
@@ -373,7 +373,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 space-y-1 border-l-4 border-primary pl-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-primary pl-4">
               <span className="text-foreground">
                 Check pending exam eligibility or review your earned certificates anytime in the portal:
               </span>
@@ -400,10 +400,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
             <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <HardDrive size={16} className="text-primary-text" />
                     100 MiB Cloud Storage
-                  </h4>
+                  </h3>
                   <Badge tone="neutral" className="text-sm">10 MiB / file</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -413,10 +413,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
 
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <Play size={16} className="text-success-text" />
                     1-Click Playground Launch
-                  </h4>
+                  </h3>
                   <Badge tone="good" className="text-sm">Instant Run</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -426,10 +426,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
 
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <ShieldCheck size={16} className="text-primary-text" />
                     Controlled File Sharing
-                  </h4>
+                  </h3>
                   <Badge tone="neutral" className="text-sm">Read-Only</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -439,10 +439,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
 
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <CheckCircle2 size={16} className="text-primary-text" />
                     Data Ownership &amp; Privacy
-                  </h4>
+                  </h3>
                   <Badge tone="neutral" className="text-sm">Self-Service</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -474,7 +474,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                       <Code2 size={18} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-foreground text-sm">{facts.labTasks} Lab Tasks</h4>
+                      <h3 className="font-bold text-foreground text-sm">{facts.labTasks} Lab Tasks</h3>
                       <p className="text-sm text-muted-foreground">
                         {facts.labTaskKinds} kinds, from write and fix to trace, refactor and challenge
                       </p>
@@ -509,7 +509,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                         <BookOpen size={18} />
                       </div>
                       <div>
-                        <h4 className="font-bold text-foreground text-sm">Worked Examples</h4>
+                        <h3 className="font-bold text-foreground text-sm">Worked Examples</h3>
                         <p className="text-sm text-muted-foreground">Interactive lesson demonstrations</p>
                       </div>
                     </div>
@@ -539,7 +539,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                         <Zap size={18} />
                       </div>
                       <div>
-                        <h4 className="font-bold text-foreground text-sm">Flashcards &amp; Spaced Review</h4>
+                        <h3 className="font-bold text-foreground text-sm">Flashcards &amp; Spaced Review</h3>
                         <p className="text-sm text-muted-foreground">Recall what you learned</p>
                       </div>
                     </div>
@@ -728,10 +728,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
             <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <ShieldCheck size={16} className="text-primary-text" />
                     Security Questions
-                  </h4>
+                  </h3>
                   <Badge tone="neutral" className="text-sm">Recovery</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -741,10 +741,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
 
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <Smartphone size={16} className="text-primary-text" />
                     Verified Mobile Phone
-                  </h4>
+                  </h3>
                   <Badge tone="neutral" className="text-sm">Recovery</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -754,10 +754,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
 
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <CheckCircle2 size={16} className="text-success-text" />
                     Google Account Link
-                  </h4>
+                  </h3>
                   <Badge tone="neutral" className="text-sm">Recovery</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -767,10 +767,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
 
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <HelpCircle size={16} className="text-muted-foreground" />
                     Supervised Admin Help
-                  </h4>
+                  </h3>
                   <Badge tone="neutral" className="text-sm">Fail-Safe</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -848,10 +848,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
             <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <Type size={16} className="text-primary-text" />
                     Two Scope Modes
-                  </h4>
+                  </h3>
                   <Badge tone="primary" className="text-sm">Global &amp; Local</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -861,10 +861,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
 
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <Database size={16} className="text-success-text" />
                     Dual-Layer Persistence
-                  </h4>
+                  </h3>
                   <Badge tone="good" className="text-sm">Instant &amp; Synced</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -874,7 +874,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
             </div>
 
             <div className="space-y-1.5 border-t border-border pt-3 text-sm">
-              <h5 className="font-semibold text-foreground">Where to find the controls:</h5>
+              <h4 className="font-semibold text-foreground">Where to find the controls:</h4>
               <p className="text-muted-foreground">
                 Use the text size button beside the feedback button: in the right margin on a wide screen, at the end of
                 the page on a phone or tablet. Its panel switches between{" "}
@@ -900,10 +900,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
             <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <MessageSquare size={16} className="text-primary-text" />
                     The feedback button
-                  </h4>
+                  </h3>
                   <Badge tone="primary" className="text-sm">Always Ready</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -913,10 +913,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
 
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
+                  <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
                     <Camera size={16} className="text-primary-text" />
                     Screenshot Attachment
-                  </h4>
+                  </h3>
                   <Badge tone="neutral" className="text-sm">Visual Proof</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">

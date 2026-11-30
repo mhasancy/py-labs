@@ -79,7 +79,7 @@ describe("User session persistence, progress reset, and bonus XP", () => {
 
   it("verifies floating FontSizeControl has prominent bluish styling", () => {
     const fontControlFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/font-size-control.tsx"),
+      path.resolve(__dirname, "../src/components/font-size-panel.tsx"),
       "utf-8",
     );
     expect(fontControlFile).toContain("bg-primary");

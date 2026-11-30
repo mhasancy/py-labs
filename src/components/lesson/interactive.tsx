@@ -111,7 +111,7 @@ export function PredictOutput({ expected, children }: { expected: string; childr
                     : `${right} of ${verdict.length} ${verdict.length === 1 ? "line" : "lines"} right. Compare, then run it to see for yourself.`}
                 </p>
               ) : null}
-              <ol aria-label="Expected output, line by line" className="overflow-x-auto rounded-md border border-border bg-popover p-3 font-mono text-code leading-relaxed">
+              <ol aria-label="Expected output, line by line" tabIndex={0} className="overflow-x-auto rounded-md border border-border bg-popover p-3 font-mono text-code leading-relaxed">
                 {verdict.map((line, index) => (
                   <li key={index} className="flex items-start gap-2 whitespace-pre">
                     {guess.trim() ? (
@@ -341,7 +341,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Left: the program with its output under it, like an editor and console. Right: what Python does and the names it holds. Both columns stretch to one height. */}
         <div className="flex flex-col gap-3">
-        <ol aria-label="Program" className="cm-s-PyLabs flex-1 overflow-x-auto rounded-md border border-border bg-muted py-3 font-mono text-code leading-relaxed">
+        <ol aria-label="Program" tabIndex={0} className="cm-s-PyLabs flex-1 overflow-x-auto rounded-md border border-border bg-muted py-3 font-mono text-code leading-relaxed">
           {lines.map((text, index) => {
             const number = index + 1;
             const active = current?.line === number;
@@ -374,7 +374,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
         </div>
         <div className="flex flex-col gap-3">
           {/* flex-1 on both boxes (with basis 0), so they split the column height half and half. */}
-          <div role="status" aria-live="polite" className="min-h-20 flex-1 basis-0 rounded-md border border-highlight-border bg-highlight-subtle p-4">
+          <div role="status" aria-live="polite" className="min-h-20 flex-1 rounded-md border border-highlight-border lg:basis-0 bg-highlight-subtle p-4">
             <BlockLabel tone="highlight">What Python does</BlockLabel>
             <p key={step} className="pop-in mt-1.5 text-sm leading-relaxed text-foreground">
               {current ? inlineCode(current.note) : "Python reads the program from the top. Nothing has run yet."}

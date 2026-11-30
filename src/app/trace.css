@@ -13,15 +13,33 @@
   --text-lede: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem);
   --text-lede--line-height: 1.55;
 
-  --text-title: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
-  --text-title--line-height: 1.1;
+  /* One step for each heading level, so a section can never outrank its page:
+     h1 display, headline or page; h2 headline or title; h3 subtitle. */
+  --text-subtitle: clamp(1.1875rem, 1.1rem + 0.45vw, 1.5rem);
+  --text-subtitle--line-height: 1.2;
+  --text-subtitle--letter-spacing: -0.02em;
+  --text-subtitle--font-weight: 700;
+
+  --text-title: clamp(1.5rem, 1.28rem + 0.95vw, 2rem);
+  --text-title--line-height: 1.12;
   --text-title--letter-spacing: -0.028em;
   --text-title--font-weight: 750;
+
+  --text-page: clamp(2rem, 1.55rem + 1.9vw, 3rem);
+  --text-page--line-height: 1.06;
+  --text-page--letter-spacing: -0.034em;
+  --text-page--font-weight: 800;
 
   --text-headline: clamp(2.125rem, 1.3rem + 3.4vw, 4rem);
   --text-headline--line-height: 1.02;
   --text-headline--letter-spacing: -0.038em;
   --text-headline--font-weight: 800;
+
+  /* The closing line of Home: large, and still under the hero. */
+  --text-close: clamp(2.5rem, 0.8rem + 5.6vw, 6rem);
+  --text-close--line-height: 0.98;
+  --text-close--letter-spacing: -0.044em;
+  --text-close--font-weight: 800;
 
   --text-display: clamp(2.875rem, 0.6rem + 8.6vw, 8.5rem);
   --text-display--line-height: 0.95;
@@ -457,7 +475,7 @@ input[type="range"] {
   overflow-y: auto;
   overscroll-behavior: contain;
   transition: top var(--motion-base) var(--ease-crisp);
-  body:has(#navigation[data-nav-hidden="true"]) & {
+  #navigation[data-nav-hidden="true"] ~ main & {
     top: 1.5rem;
   }
 }
@@ -509,7 +527,7 @@ input[type="range"] {
   .lesson-grid {
     display: grid;
     grid-template-columns: 11.5rem minmax(0, 1fr);
-    column-gap: 4.5rem;
+    column-gap: 2.5rem;
   }
   .lesson-grid > header {
     grid-column: 1 / -1;
@@ -523,7 +541,7 @@ input[type="range"] {
     grid-column: 2;
   }
   .lesson-after {
-    margin-inline-start: 16rem;
+    margin-inline-start: 14rem;
   }
 }
 
@@ -649,12 +667,6 @@ input[type="range"] {
 /* ---- Scroll moments (public pages) ----------------------------------------
    Only with scroll-driven animation and unpaused motion; otherwise the end
    state. Nothing is hidden before it scrolls in. */
-@keyframes field-lift {
-  to {
-    translate: 0 -12%;
-    opacity: 0.35;
-  }
-}
 @keyframes mm-grow {
   from {
     scale: 0 1;
@@ -668,11 +680,6 @@ input[type="range"] {
       animation: mm-grow linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
-    }
-    html:not([data-motion="off"]) .field-lift {
-      animation: field-lift linear both;
-      animation-timeline: view();
-      animation-range: exit 10% exit 100%;
     }
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Trash2, CheckCircle2, AlertCircle, Unlock } from "lucide-react";
 import { Button } from "@/components/ui";
 import { AdminConfirmModal } from "@/components/admin-confirm-modal";
@@ -100,7 +100,7 @@ export function AdminQuarantinedFiles({
                     </div>
                   </td>
                   <td className="whitespace-nowrap">
-                    <Link href={`/admin/users/${file.userId}`} className="font-medium hover:underline hover:underline-offset-4">
+                    <Link href={`/admin/users/${file.userId}`} className="text-link font-medium">
                       {file.userName}
                     </Link>
                     <p className="text-xs text-muted-foreground">@{file.userUsername ?? `user${file.userId}`}</p>

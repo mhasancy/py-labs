@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Check, FileText, FlaskConical, GraduationCap } from "lucide-react";
 import { Badge, ButtonLink } from "@/components/ui";
 import { Pointer } from "@/components/run-it";
@@ -222,7 +222,7 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
 
       <nav className="grid border-y border-border sm:grid-cols-2" aria-label="Module navigation">
         {prev ? (
-          <Link href={`/module/${prev.id}`} className="group flex flex-col justify-center py-5 pr-6 hover:bg-muted sm:pl-3">
+          <Link href={`/module/${prev.id}`} data-dir="back" className="row-link flex flex-col justify-center py-5 pr-6 hover:bg-muted">
             <span className="text-sm text-muted-foreground">Previous module</span>
             <span className="text-lg font-bold tracking-tight">{prev.title}</span>
           </Link>
@@ -232,7 +232,7 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
         {next ? (
           <Link
             href={`/module/${next.id}`}
-            className="group flex flex-col justify-center border-border py-5 hover:bg-muted max-sm:border-t sm:border-l sm:pr-3 sm:pl-6 sm:text-right"
+            className="row-link flex flex-col justify-center border-border py-5 hover:bg-muted max-sm:border-t sm:border-l sm:pl-6 sm:text-right"
           >
             <span className="text-sm text-muted-foreground">Next module</span>
             <span className="text-lg font-bold tracking-tight">{next.title}</span>

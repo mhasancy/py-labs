@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TypedText } from "@/components/flow/typed-text";
 import { cn } from "@/lib/utils";
 
 /**
@@ -46,7 +47,7 @@ export function SectionHead({
           id={id}
           className={size === "xl" ? "text-headline" : size === "lg" ? "text-title" : "text-xl font-bold leading-snug tracking-tight"}
         >
-          {title}
+          {size === "xl" && typeof title === "string" ? <TypedText text={title} when="view" /> : title}
         </Heading>
         {lede ? (
           <p className={cn("max-w-2xl text-muted-foreground", size === "xl" ? "text-lede" : "text-base leading-relaxed")}>{lede}</p>

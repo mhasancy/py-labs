@@ -3,6 +3,8 @@
 @import "tw-animate-css";
 /* The Trace layout system: page grid, field, pointer, lines, minimap, reader. */
 @import "./trace.css";
+/* The motion layer: entrances, pinned scenes, hover and the way through the site. */
+@import "./flow.css";
 
 /* Tailwind v4 scans application sources only; tests and vendored runtimes do not
  * add accidental utility candidates to the production CSS. Paths are relative
@@ -22,7 +24,7 @@
  *             X-border     tint border (solid at 30%)
  *   Neutrals  background muted card popover border border-subtle
  *             foreground muted-foreground
- *   Code      --syn-*  Catppuccin Latte (light) / Mocha (dark) text colours
+ *   Code      --syn-*  text colours of code, one hue a role, 5.8:1 or more on every code ground
  *
  * Components use these utilities only. Tailwind's default palette is removed,
  * and opacity modifiers on colour tokens are not allowed (tests/theme-tokens):
@@ -60,17 +62,21 @@
 
   /* Code text: Catppuccin Latte hues, darkened (R7 axe, 2026-11-27) to at
      least 4.6:1 on every light code ground, the darkest included. */
-  --syn-fg: #4c4f69;
-  --syn-keyword: #8136e3;
-  --syn-string: #2d721f;
-  --syn-number: #aa4307;
-  --syn-comment: #616373;
-  --syn-operator: #036b95;
-  --syn-def: #1b5bda;
-  --syn-builtin: #c70e36;
-  --syn-meta: #8c5912;
-  --syn-line-number: #626471;
-  --syn-cursor: #dc8a78;
+  --syn-fg: #18241a;
+  --syn-keyword: #0a4db0;
+  --syn-string: #2a640d;
+  --syn-number: #9b3800;
+  --syn-comment: #445143;
+  --syn-operator: #a3154f;
+  --syn-def: #6f4d00;
+  --syn-builtin: #00646a;
+  --syn-meta: #6b4a2a;
+  --syn-line-number: #5f6b5d;
+  --syn-cursor: #2f6a12;
+
+  /* Code is set a step heavier than prose, and its keywords two. */
+  --code-weight: 500;
+  --code-weight-strong: 700;
 
   /* Shadows and scrims are ink; sheen is the lightest tone of the theme. */
   --shadow-ink: var(--foreground);
@@ -87,7 +93,7 @@
   --popover: #122413;
   --border: #ffffff24;
   --foreground: #ffffff;
-  --muted-foreground: #a9b2a9;
+  --muted-foreground: #adb6ad;
 
   --primary: #c6f19d;
   --primary-text: #c6f19d;
@@ -104,17 +110,17 @@
   --on-solid: #0f1f10;
 
   /* Code text: Catppuccin Mocha. */
-  --syn-fg: #cdd6f4;
-  --syn-keyword: #cba6f7;
-  --syn-string: #a6e3a1;
-  --syn-number: #fab387;
-  --syn-comment: #9399b2;
-  --syn-operator: #89dceb;
-  --syn-def: #89b4fa;
-  --syn-builtin: #f38ba8;
-  --syn-meta: #f9e2af;
-  --syn-line-number: #7f849c;
-  --syn-cursor: #f5e0dc;
+  --syn-fg: #eef4ea;
+  --syn-keyword: #8cc8ff;
+  --syn-string: #c6f19d;
+  --syn-number: #ffb86b;
+  --syn-comment: #a3b59f;
+  --syn-operator: #f2a9bd;
+  --syn-def: #ffe07a;
+  --syn-builtin: #6ee7d0;
+  --syn-meta: #e6c79a;
+  --syn-line-number: #82957e;
+  --syn-cursor: #c6f19d;
 
   --shadow-ink: #000000;
   --sheen: var(--foreground);
@@ -210,6 +216,7 @@
   --motion-base: 260ms;
   --motion-slow: 420ms;
   --motion-draw: 600ms;
+  --motion-enter: 900ms;
   --motion-rise: 0.75rem;
   --motion-press-scale: 0.96;
 }
@@ -221,6 +228,7 @@
     --motion-base: 0ms;
     --motion-slow: 0ms;
     --motion-draw: 0ms;
+    --motion-enter: 0ms;
     --motion-rise: 0rem;
     --motion-press-scale: 1;
   }
@@ -233,6 +241,7 @@ html[data-motion="off"] {
   --motion-base: 0ms;
   --motion-slow: 0ms;
   --motion-draw: 0ms;
+  --motion-enter: 0ms;
   --motion-rise: 0rem;
   --motion-press-scale: 1;
 }
@@ -241,6 +250,7 @@ html[data-motion="off"] *,
 html[data-motion="off"] *::before,
 html[data-motion="off"] *::after {
   animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
   transition: none !important;
   scroll-behavior: auto !important;
@@ -271,6 +281,12 @@ html[data-motion="off"] *::after {
   background: currentColor;
   pointer-events: none;
   animation: ripple-out var(--motion-slow) var(--ease-settle) forwards;
+}
+/* CheckDraw (src/components/motion/check-draw.tsx): the stroke draws itself. */
+.check-draw {
+  transition:
+    stroke-dashoffset var(--motion-draw) var(--ease-settle),
+    opacity var(--motion-press) linear;
 }
 
 /* Reveal: content is visible in the server HTML. Only an element still below
@@ -433,7 +449,7 @@ html[data-motion="off"] *::after {
 
   /* Recursive, self-hosted by next/font in app/layout.tsx (src/app/fonts, OFL). */
   --font-sans: var(--font-recursive-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: var(--font-recursive-mono), Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
+  --font-mono: var(--font-jetbrains-mono), Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
   /* Fira Code, used only by the code-anatomy activity (font-code). */
   --font-code: var(--font-fira-code), var(--font-mono);
 
@@ -444,6 +460,10 @@ html[data-motion="off"] *::after {
 @layer base {
   * {
     border-color: var(--border);
+  }
+  /* A reader moving by keyboard must see the focused thing at once (smooth-scroll.tsx). */
+  html[data-keys] {
+    scroll-behavior: auto;
   }
   html {
     scroll-behavior: smooth;
@@ -522,9 +542,14 @@ html[data-motion="off"] *::after {
   }
   code,
   pre,
-  kbd {
+  kbd,
+  samp {
     font-family: var(--font-mono);
     font-variant-ligatures: none;
+  }
+  /* Code is a step heavier than prose wherever it stands; a weight utility still wins. */
+  :where(code, pre, kbd, samp, .font-mono) {
+    font-weight: var(--code-weight);
   }
   pre {
     overflow-x: auto;
@@ -969,14 +994,14 @@ body {
   top: var(--nav-h);
   transition: top var(--motion-base) var(--ease-crisp);
 }
-body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
+#navigation[data-nav-hidden="true"] ~ main .lesson-jump {
   top: 0;
 }
 @media (width >= 80rem) {
   .lesson-jump {
     top: calc(var(--nav-h) + 1.5rem);
   }
-  body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
+  #navigation[data-nav-hidden="true"] ~ main .lesson-jump {
     top: 1.5rem;
   }
 }
@@ -990,15 +1015,15 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
    scoped under .cm-s-PyLabs (the `theme` passed to CodeMirror in code.tsx and
    playground-client.tsx) wins.
 
-   Text colours are the --syn-* tokens (Catppuccin Latte in light, Mocha in
-   dark); backgrounds are the site's own --muted and --border.
+   Text colours are the --syn-* tokens; backgrounds are the site's own --muted and --border.
    ------------------------------------------------------------------------- */
 .cm-s-PyLabs.CodeMirror {
   height: auto !important;
   min-height: 3.5rem;
   color: var(--syn-fg);
   background-color: var(--muted);
-  font-family: Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
+  font-family: var(--font-mono);
+  font-weight: var(--code-weight);
   font-size: 0.875rem;
   line-height: 1.55;
   border-radius: 0.5rem;
@@ -1053,7 +1078,7 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
 .cm-s-PyLabs .cm-keyword,
 .cm-s-PyLabs .cm-atom {
   color: var(--syn-keyword);
-  font-weight: bold;
+  font-weight: var(--code-weight-strong);
 }
 .cm-s-PyLabs .cm-number {
   color: var(--syn-number);
@@ -1068,6 +1093,7 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
 /* Function definition names (pygments .nf) */
 .cm-s-PyLabs .cm-def {
   color: var(--syn-def);
+  font-weight: var(--code-weight-strong);
 }
 /* Plain and stored variables (pygments .n, .nv) */
 .cm-s-PyLabs .cm-variable,
@@ -1087,7 +1113,7 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
 }
 .cm-s-PyLabs .cm-tag {
   color: var(--syn-keyword);
-  font-weight: bold;
+  font-weight: var(--code-weight-strong);
 }
 .cm-s-PyLabs .cm-error-line {
   background: color-mix(in oklab, var(--danger) 16%, transparent);
@@ -1095,6 +1121,41 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
 .dark .cm-s-PyLabs .cm-error-line {
   background: color-mix(in oklab, var(--danger) 24%, transparent);
 }
+/* A snippet before its editor is built (lib/editor-queue.ts): the same size,
+   font, gutter and colours, so building it moves and repaints nothing. */
+.code-still {
+  display: flex;
+  height: clamp(3.5rem, var(--snippet-editor-height, 3.5rem), 28rem);
+  margin: 0;
+  padding: 0.6rem 0;
+  overflow: auto;
+  border-radius: 0.5rem;
+  background-color: var(--muted);
+  color: var(--syn-fg);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: var(--code-weight);
+  line-height: 1.55;
+  tab-size: 4;
+}
+.code-still > span {
+  box-sizing: content-box;
+  flex: none;
+  min-width: 20px;
+  height: max-content;
+  min-height: 100%;
+  padding: 4px 3px 4px 5px;
+  border-right: 1px solid var(--border);
+  color: var(--syn-line-number);
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+}
+.code-still > code {
+  padding: 4px;
+  white-space: pre;
+}
+
 /* Playground split: the editor pane's width is a draggable percentage,
    passed down as --pane from the client component. lg+ is side-by-side. */
 @media (min-width: 64rem) {
@@ -1123,6 +1184,9 @@ body:has(#navigation[data-nav-hidden="true"]) .lesson-jump {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* A staggered entrance with `backwards` fill would otherwise hold its
+       first frame (often invisible) for the length of its delay. */
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition: none !important;
     scroll-behavior: auto !important;
@@ -1186,7 +1250,7 @@ main:has(.page-center) > .page-enter {
    moves it, and the public footer is left out beside the fixed sidebar. The
    console's own layout is in trace.css. */
 @media (min-width: 1024px) {
-  body:has(.admin-dashboard-shell) > footer {
+  main:has(.admin-dashboard-shell) ~ footer {
     display: none;
   }
 }
@@ -1196,21 +1260,6 @@ main:has(.page-center) > .page-enter {
 .admin-dashboard-sidebar nav {
   overflow-x: hidden !important;
   scrollbar-width: thin;
-}
-
-/* ---- Touch targets -------------------------------------------------------
-   Coarse pointers (phones/tablets) need roughly 44px hit areas. Icon-only
-   controls built on the shared kit expand to that minimum without enlarging
-   the visible glyph, so header and table rows keep their density. */
-@media (pointer: coarse) {
-  [data-slot="button"][data-size^="icon"] {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-  }
-  [data-slot="button"][data-size="default"],
-  [data-slot="button"][data-size="sm"] {
-    min-height: 2.75rem;
-  }
 }
 
 /*

@@ -238,7 +238,9 @@ test("the burger drawer carries the learning links at this width", async ({
 test("lesson code samples become editors on the client", async ({ page }) => {
   await page.goto("/lesson/first-program");
   // Runnable samples are plain pre blocks until CodeMirror is fetched from the
-  // CDN and mounted, which is also what makes them editable and runnable.
+  // CDN and mounted, which is also what makes them editable and runnable. Each
+  // is built only when near the screen (buildWhenNear), so scroll to the first.
+  await page.locator("[data-python-editor]").first().scrollIntoViewIfNeeded();
   await expect(page.locator(".CodeMirror").first()).toBeVisible({
     timeout: 60_000,
   });
