@@ -50,8 +50,8 @@ describe("/privacy policy copy (R6)", () => {
   const html = renderToStaticMarkup(<PrivacyPolicyPage />);
 
   it("keeps the XP and season retention cards from X6", () => {
-    expect(html).toContain("Season Final Standings");
-    expect(html).toContain("Leaderboard Visibility");
+    expect(html).toContain("Season final standings");
+    expect(html).toContain("Leaderboard visibility");
     expect(html).toContain("never your name");
   });
 

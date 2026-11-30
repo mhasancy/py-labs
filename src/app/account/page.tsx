@@ -24,7 +24,7 @@ import { googleEnabled } from "@/lib/google";
 import { isPlaceholderEmail, maskPhone } from "@/lib/recovery";
 
 export const metadata: Metadata = {
-  title: "Account & Profile",
+  title: "Account and profile",
   description: "Manage your profile identity, security credentials, and account recovery options.",
 };
 
@@ -79,7 +79,7 @@ export default async function AccountPage({
       <PageHero
         id="account-title"
         size="compact"
-        title="Account & Profile"
+        title="Account and profile"
         lede={`Member since ${memberSince(user.createdAt)}${user.school ? `, ${user.school}` : ""}.`}
         panel={
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 lg:justify-end">
@@ -118,7 +118,7 @@ export default async function AccountPage({
       {noRecoveryYet ? (
         <div
           role="status"
-          className="flex flex-col gap-3 border-l-4 border-warning bg-warning-subtle py-4 pr-4 pl-5 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-md border border-warning-border bg-warning-subtle px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
           data-testid="text-no-recovery"
         >
           <div>
@@ -180,7 +180,7 @@ export default async function AccountPage({
 
         <SettingsRow
           id="account-recovery"
-          title="Ways Back In"
+          title="Ways back in"
           lede="How you get your ID back if you forget the password. One is enough, two is safer."
         >
           <div className="space-y-5">
@@ -220,7 +220,7 @@ export default async function AccountPage({
             )}
 
             <RecoveryMethod
-              title="Private Security Questions"
+              title="Private security questions"
               done={securityQuestions.length >= 2}
               doneLabel="Configured (2/2)"
               todoLabel="Not configured"
@@ -237,7 +237,7 @@ export default async function AccountPage({
             </RecoveryMethod>
 
             <RecoveryMethod
-              title="Google Linking"
+              title="Google linking"
               done={googleLinked}
               doneLabel="Linked"
               todoLabel="Unlinked"
@@ -261,7 +261,7 @@ export default async function AccountPage({
             </RecoveryMethod>
 
             <RecoveryMethod
-              title="SMS Phone Recovery"
+              title="SMS phone recovery"
               done={Boolean(verifiedPhone)}
               doneLabel="Verified"
               todoLabel="Not added"

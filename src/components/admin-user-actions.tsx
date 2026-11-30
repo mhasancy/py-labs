@@ -153,8 +153,8 @@ export function AdminUserActions({
     </>
   );
 
-  // In the table the column heading names the action, so the cells stay
-  // icon-sized and a whole row fits on a desktop; the name stays for readers.
+  // In the table the actions are one cell of icons, so a whole row fits a
+  // laptop screen; each keeps its name in a title and for readers.
   const cells = mode === "cells";
   const label = (text: string) => <span className={cells ? "sr-only" : undefined}>{text}</span>;
   const cellSize = cells ? "size-9 p-0" : undefined;
@@ -259,17 +259,17 @@ export function AdminUserActions({
 
   if (cells) {
     return (
-      <>
-        <td>{viewButton}</td>
-        <td>{banButton}</td>
-        <td>{signOutButton}</td>
-        <td>{editIdButton}</td>
-        <td>{editNameButton}</td>
-        <td>
+      <td>
+        <div className="flex items-center">
+          {viewButton}
+          {banButton}
+          {signOutButton}
+          {editIdButton}
+          {editNameButton}
           {deleteButton}
-          {modals}
-        </td>
-      </>
+        </div>
+        {modals}
+      </td>
     );
   }
 

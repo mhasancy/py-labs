@@ -152,7 +152,7 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
   const update = (change: Partial<TurtleShape>) => setShape((previous) => ({ ...previous, ...change }));
 
   return (
-    <div className="space-y-5 rounded-lg border border-border p-4 sm:p-6">
+    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
       <Stepper
         index={preset}
         count={activity.shapes.length}
@@ -165,8 +165,8 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
       />
       <div className="grid items-start gap-5 md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-8">
         {/* Picture on the left; the numbers and the code they write sit beside it. */}
-        <div className="mx-auto w-full max-w-72 space-y-3 md:mx-0 md:w-72">
-          <div className="rounded-lg border border-border bg-muted p-2">
+        <div className="mx-auto w-full max-w-72 space-y-2 md:mx-0 md:w-52">
+          <div>
             <canvas
               ref={canvas}
               width={CANVAS}
@@ -187,7 +187,7 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
 
         {/* Sliders and code side by side on wide screens, so the whole activity fits one 1366x768 view. */}
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
-          <div className="space-y-3 rounded-md border border-border bg-muted p-4">
+          <div className="space-y-3 py-1">
             <p className="text-sm font-semibold text-primary-text">Change the numbers</p>
             <Slider label="Repeat (range)" value={shape.repeat} min={1} max={36} onChange={(repeat) => update({ repeat })} />
             <Slider label={shape.move === "circle" ? "Circle size" : "Line length"} value={shape.size} min={10} max={160} onChange={(size) => update({ size })} />
@@ -197,7 +197,7 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
             {highlightPython(code)}
           </pre>
           {activity.challenges?.length ? (
-            <div className="space-y-2 rounded-md border border-highlight-border bg-highlight-subtle p-4 lg:col-span-2">
+            <div className="space-y-2 rounded-md border border-highlight-border bg-highlight-subtle p-3 lg:col-span-2">
               <p className="flex items-center justify-between gap-2 text-sm font-semibold text-highlight-text">
                 <span className="flex items-center gap-2">
                   <Target className="h-3.5 w-3.5" aria-hidden="true" /> Challenges

@@ -6,6 +6,7 @@ import { QuizRunner } from "@/components/quiz-runner";
 import { ButtonLink } from "@/components/ui";
 import { FINAL_EXAM_SIZE, courseQuestions, getCourse, sampleQuestions } from "@/content";
 import type { Course } from "@/content";
+import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
 import { FINAL_PASS_RATIO, publicQuestion } from "@/lib/assessment-contract";
 import { nextCourse, placementTargetId, resolveFinalTarget } from "@/lib/courses";
 import { COURSES_PATH, courseHref, placementHref } from "@/lib/course-url";
@@ -56,7 +57,8 @@ export default async function PlacementExamPage({ params }: Params) {
   const questions = sampleQuestions(await courseQuestions(course.id), FINAL_EXAM_SIZE);
 
   return (
-    <div className="space-y-8">
+    <div className="quiz-page space-y-6">
+      <div className="quiz-head space-y-5">
       <Crumbs
         items={[
           { label: "Courses", href: COURSES_PATH },
@@ -66,26 +68,25 @@ export default async function PlacementExamPage({ params }: Params) {
       />
       <ExamBrief
         id="placement-exam-title"
-        eyebrow={`${course.name}`}
         title="Placement exam"
-        lede={`${questions.length} questions drawn from across ${course.name}. Score ${passPercent}% or more to show you are ready for ${unlocks.name}. Every course is open either way. You can take it once every 24 hours. It earns no XP and no certificate.`}
+        lede={`Drawn from across ${course.name}. A pass shows you are ready for ${unlocks.name}. You can take it once every 24 hours. It earns no XP and no certificate.`}
         facts={[
           { label: "Questions", value: String(questions.length) },
+          { label: "Finish", value: ATTEMPT_LIMIT },
           { label: "Pass mark", value: `${passPercent}%` },
           { label: "Next course", value: unlocks.name },
           ...(best ? [{ label: "Best", value: `${best.best}/${best.total}` }] : []),
         ]}
         signedIn={Boolean(user)}
+        action={
+          unlocks.released ? (
+            <ButtonLink href={courseHref(unlocks.id)} variant="outline" size="sm" data-testid="placement-next-course">
+              Open {unlocks.name}
+            </ButtonLink>
+          ) : null
+        }
       />
-
-      {unlocks.released ? (
-        <section className="scope flex flex-col gap-3 py-1 sm:flex-row sm:items-center sm:justify-between" data-testid="placement-next-course">
-          <p className="text-base">{unlocks.name} is already open. This exam is only a skill check.</p>
-          <ButtonLink href={courseHref(unlocks.id)} variant="outline" size="sm" className="sm:shrink-0">
-            Open {unlocks.name}
-          </ButtonLink>
-        </section>
-      ) : null}
+      </div>
 
       <QuizRunner
         questions={questions.map(publicQuestion)}

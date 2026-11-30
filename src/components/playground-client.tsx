@@ -49,7 +49,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { RuntimeChip } from "@/components/code";
-import { loadCodeMirror, type CmEditor } from "@/lib/editor";
+import { loadCodeMirror, PYTHON_MODE, type CmEditor } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
 import { isPythonPrepared, prewarmPython, runPython, submitPythonInput, type InputRequest } from "@/lib/python";
 import { logPlaygroundRun } from "@/app/actions/learn";
@@ -502,7 +502,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         if (cancelled || !hostRef.current || editorRef.current) return;
         const editor = CodeMirror(hostRef.current, {
           value: sourceRef.current,
-          mode: "python",
+          mode: PYTHON_MODE,
           screenReaderLabel: "Python code editor. Press Escape to leave the editor.",
           theme: "PyLabs",
           lineNumbers: true,

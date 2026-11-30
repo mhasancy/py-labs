@@ -127,7 +127,7 @@ function StorageQuotaCard({ storage }: { storage: StorageQuotaPoint }) {
       : "var(--primary)";
   return (
     <section className={panelClass}>
-      <h2 className="text-xl font-bold tracking-tight">Stored files & storage quota</h2>
+      <h2 className="text-xl font-bold tracking-tight">Stored files and storage quota</h2>
       <p className="mt-1 text-base text-muted-foreground">
         Lifetime storage and monthly Class A write limits.
       </p>

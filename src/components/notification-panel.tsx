@@ -254,7 +254,7 @@ export function NotificationPanel({
                   <div className="min-w-0 flex-1">
                     <h4 className={cn("flex items-center gap-2 text-base leading-snug", item.isRead ? "font-medium" : "font-bold")}>
                       {!item.isRead ? <span className="pointer shrink-0 text-primary-text" title="Unread" /> : null}
-                      <span className="truncate">{item.title}</span>
+                      <span className="line-clamp-2">{item.title}</span>
                     </h4>
                     <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted-foreground">{item.message}</p>
                     <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">

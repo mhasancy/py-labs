@@ -60,7 +60,7 @@ export function ActiveSessionsCard({
     <section id="sessions" className={className} aria-labelledby="sessions-title">
       <div className="flex flex-wrap items-baseline justify-between gap-3 pb-3">
         <h3 id="sessions-title" className="text-xl font-bold tracking-tight">
-          Active Logins & Sessions
+          Active logins and sessions
         </h3>
         <p className="text-base text-muted-foreground">
           {sessions.length} active {sessions.length === 1 ? "device" : "devices"}

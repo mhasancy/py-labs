@@ -232,7 +232,7 @@ export function FileUploader({
               type="submit"
               size="md"
               className="w-full flex-1"
-              disabled={isPending || Boolean(localError) || isGlobalLimitReached}
+              disabled={!chosen || isPending || Boolean(localError) || isGlobalLimitReached}
               data-testid="button-upload"
             >
               {isPending ? "Uploading…" : "Upload"}

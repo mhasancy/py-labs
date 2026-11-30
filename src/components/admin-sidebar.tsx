@@ -152,7 +152,7 @@ export function AdminSidebar({
     },
     {
       href: "/admin/activity",
-      label: "Recent Activity",
+      label: "Recent activity",
       icon: Activity,
       section: "Dashboard",
     },
@@ -188,7 +188,7 @@ export function AdminSidebar({
     },
     {
       href: "/admin/files",
-      label: "Files & Quota",
+      label: "Files and quota",
       icon: HardDrive,
       badge: isEmergencyPaused
         ? "Paused"

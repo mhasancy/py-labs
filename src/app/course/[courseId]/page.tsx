@@ -68,7 +68,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
         ? { tone: "bad" as const, label: "Certificate revoked", body: "This certificate was revoked. Contact support for a review." }
         : allLessonsDone
           ? { tone: "primary" as const, label: "Ready for the final", body: `Every lesson is complete. Score ${passPercent}% or more on the final exam to earn the certificate.` }
-          : { tone: "warn" as const, label: "In progress", body: `Complete all ${summary.lessons} lessons, then score ${passPercent}% or more on the final exam to earn the certificate.` };
+          : { tone: summary.completed > 0 ? ("warn" as const) : ("neutral" as const), label: summary.completed > 0 ? "In progress" : "Not started", body: `Complete all ${summary.lessons} lessons, then score ${passPercent}% or more on the final exam to earn the certificate.` };
 
   const toneIndex = Math.max(0, COURSES.findIndex((item) => item.id === course.id)) + 1;
   // Where each module's lessons start in the course's continuous numbering.
@@ -225,7 +225,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                     const isNext = Boolean(user) && !lessonDone && lesson.id === nextLesson?.id;
                     return (
                       <li key={lesson.id} className="line" data-state={lessonDone ? "done" : isNext ? "now" : undefined}>
-                        <span className="line-no pl-3" aria-hidden="true">
+                        <span className="line-no" aria-hidden="true">
                           {isNext ? <Pointer className="text-primary-text" /> : firstLine[index] + lessonIndex}
                         </span>
                         <Link

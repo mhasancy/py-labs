@@ -258,11 +258,11 @@ export default async function HomePage() {
             <li key={summary.course.id} className="sheet field" data-course-tone={index + 1}>
               <div className="sheet-in shell-container">
                 <div className="sheet-copy">
-                  <p className="text-lede">
+                  <h3 className="text-headline">{summary.course.name}</h3>
+                  <p className="mt-3 text-lede">
                     {summary.course.badge}, {summary.lessons} lessons, {formatStudyTime(summary.minutes)}
                     {user && summary.completed > 0 ? `, ${summary.completed} done` : ""}
                   </p>
-                  <h3 className="mt-3 text-headline">{summary.course.name}</h3>
                   {summary.href ? (
                     <ButtonLink href={summary.href} size="lg" variant="inverse" className="mt-8">
                       <Pointer /> Open {summary.course.name}
@@ -326,10 +326,10 @@ export default async function HomePage() {
             <tbody>
               {xpRows.map((row) => (
                 <tr key={row.what} className="border-t border-border-subtle last:border-b">
-                  <th scope="row" className="py-3 pr-4 text-left font-normal text-foreground">
+                  <th scope="row" className="py-3 pr-4 pl-3 text-left font-normal text-foreground">
                     {row.what}
                   </th>
-                  <td className="py-3 text-right font-semibold whitespace-nowrap tabular-nums">{row.xp}</td>
+                  <td className="py-3 pr-3 text-right font-semibold whitespace-nowrap tabular-nums">{row.xp}</td>
                 </tr>
               ))}
             </tbody>

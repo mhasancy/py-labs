@@ -10,7 +10,7 @@ import { intervalLabel, MASTERED_BOX } from "@/lib/review";
 import { requireUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: "Spaced Memory Review",
+  title: "Spaced memory review",
   description:
     "Revisit missed questions with a simple spaced-repetition schedule.",
 };
@@ -42,16 +42,8 @@ export default async function ReviewPage() {
         <PageHero
           id="review-title"
           size="compact"
-          title="Spaced Memory Review"
+          title="Spaced memory review"
           lede="Questions you missed in a quiz or an exam come back here, just before you would forget them."
-          panel={
-            <div className="flex items-baseline gap-4 lg:justify-end" data-testid="review-due-panel">
-              <p className="text-headline tabular-nums">{stats.due}</p>
-              <p className="max-w-60 text-base text-muted-foreground">
-                {stats.due === 1 ? "card" : "cards"} due now. {cards.length ? "Each one takes a few seconds." : nextCardCopy}
-              </p>
-            </div>
-          }
         />
         {cards.length ? (
           <section id="review-session" aria-label="Review session" className="mx-auto w-full max-w-4xl scroll-mt-20">
@@ -72,6 +64,7 @@ export default async function ReviewPage() {
 
       <StatStrip
         label="Review statistics"
+        testId="review-due-panel"
         stats={[
           { label: "Due now", value: stats.due, hint: "Ready for recall" },
           { label: "Tracked cards", value: stats.total, hint: "Missed quiz questions" },

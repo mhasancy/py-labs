@@ -17,15 +17,15 @@ export const metadata: Metadata = {
 };
 
 const SECTIONS: LegalSectionLink[] = [
-  { id: "agreement", title: "Agreement to Terms" },
-  { id: "accounts", title: "Account Registration & Security" },
-  { id: "code-execution", title: "Code Execution & Sandboxing" },
-  { id: "storage", title: "Cloud Drive & Storage Fair Use" },
-  { id: "xp-leaderboards", title: "XP, Seasons & Leaderboards" },
-  { id: "intellectual-property", title: "Intellectual Property Rights" },
-  { id: "disclaimers", title: "Disclaimers & Limitation of Liability" },
-  { id: "modifications", title: "Modifications to Terms" },
-  { id: "contact", title: "Questions & Support Contact" },
+  { id: "agreement", title: "Agreement to terms" },
+  { id: "accounts", title: "Account registration and security" },
+  { id: "code-execution", title: "Code execution and sandboxing" },
+  { id: "storage", title: "Cloud Drive and storage fair use" },
+  { id: "xp-leaderboards", title: "XP, seasons and leaderboards" },
+  { id: "intellectual-property", title: "Intellectual property rights" },
+  { id: "disclaimers", title: "Disclaimers and limitation of liability" },
+  { id: "modifications", title: "Modifications to terms" },
+  { id: "contact", title: "Questions and support contact" },
 ];
 
 /** Section props by position, so the contents window and the headings cannot drift. */
@@ -46,13 +46,13 @@ export default function TermsPage() {
       />
 
       <LegalPrinciples label="Our commitments to learners">
-        <LegalPrinciple title="Free Education">
+        <LegalPrinciple title="Free education">
           PyLabs is freely accessible for all learners. No hidden costs, mandatory subscriptions, or paywalls for core Python lessons.
         </LegalPrinciple>
-        <LegalPrinciple title="You Own Your Code">
+        <LegalPrinciple title="You own your code">
           Any Python script, algorithm, or project you author on PyLabs belongs entirely and exclusively to you.
         </LegalPrinciple>
-        <LegalPrinciple title="Fair & Safe Use">
+        <LegalPrinciple title="Fair and safe use">
           Do not use PyLabs to store malicious software, abuse capacity budgets, or compromise sandbox security.
         </LegalPrinciple>
       </LegalPrinciples>
@@ -70,16 +70,16 @@ export default function TermsPage() {
         lede="Account ownership, learner age guidelines, and password safety:"
       >
         <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
-          <LegalBox title="Age & Authorization">
+          <LegalBox title="Age and authorization">
             <p>Independent registration requires age 18 or above. Learners aged 13–17 must have parent or guardian authorization. Under-13 accounts are not supported; schools must contact the operator before institutional use.</p>
           </LegalBox>
-          <LegalBox title="Credential Confidentiality">
+          <LegalBox title="Credential confidentiality">
             <p>You can register with a unique username and password. You are responsible for safeguarding your credentials. Never share passwords or OTP codes with others.</p>
           </LegalBox>
-          <LegalBox title="Configuring Recovery">
+          <LegalBox title="Configuring recovery">
             <p>We strongly advise setting up at least one recovery channel (security questions, SMS phone verification, or Google OAuth) to avoid losing access to your learning progress.</p>
           </LegalBox>
-          <LegalBox title="Profile Names & Fair Play">
+          <LegalBox title="Profile names and fair play">
             <p>Your display name appears on your profile, leaderboards and certificates, so choose a name you are happy to share. One account per learner; duplicate accounts or bot automation to manipulate XP are prohibited.</p>
           </LegalBox>
         </div>
@@ -90,10 +90,10 @@ export default function TermsPage() {
         lede="Rules governing the in-browser WebAssembly Python runtime:"
       >
         <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
-          <LegalBox title="Sandbox Integrity">
+          <LegalBox title="Sandbox integrity">
             <p>Execution occurs in an isolated browser Web Worker on an independent runner origin. You agree not to attempt to craft scripts designed to exploit browser memory or escape the execution sandbox.</p>
           </LegalBox>
-          <LegalBox title="Execution Timeouts & Local Copies">
+          <LegalBox title="Execution timeouts and local copies">
             <p>Programs have a 5-second active execution budget, a 120-second wait for each input, and a 300-second limit for the whole program. Suspended tabs or browser memory pressure may interrupt sessions; always keep offline copies of critical scripts.</p>
           </LegalBox>
         </div>
@@ -104,16 +104,16 @@ export default function TermsPage() {
         lede="Capacity limits, file formats, and moderation policies for PyLabs Drive:"
       >
         <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
-          <LegalBox title="Capacity Limits" tag={{ label: "10 MiB / 100 MiB" }}>
+          <LegalBox title="Capacity limits" tag={{ label: "10 MiB / 100 MiB" }}>
             <p>Individual files are capped at 10 MiB. Each learner has a 100 MiB retained storage allowance covering active files, pending uploads, and items queued for deletion.</p>
           </LegalBox>
-          <LegalBox title="Supported Formats" tag={{ label: "56 Extensions", tone: "good" }}>
+          <LegalBox title="Supported formats" tag={{ label: "56 Extensions", tone: "good" }}>
             <p>Accepted types include Python scripts, notebooks, datasets (JSON/CSV), documents, web assets, and archives. Uploaded files are not scanned for malware; execute untrusted files with caution.</p>
           </LegalBox>
-          <LegalBox title="Prohibited Content" tag={{ label: "Zero Tolerance", tone: "warn" }}>
+          <LegalBox title="Prohibited content" tag={{ label: "Zero tolerance", tone: "warn" }}>
             <p>You may not store or share malware, pirated code, copyrighted assets without authorization, or unlawful material. Abusive accounts may be throttled or suspended.</p>
           </LegalBox>
-          <LegalBox title="Moderation & Sharing" tag={{ label: "Report System" }}>
+          <LegalBox title="Moderation and sharing" tag={{ label: "Report system" }}>
             <p>Shared files open in read-only mode for named recipients. Recipients can report inappropriate content; administrators may quarantine files or revoke sharing privileges upon review.</p>
           </LegalBox>
         </div>
@@ -124,16 +124,16 @@ export default function TermsPage() {
         lede="How XP is earned and how rankings work:"
       >
         <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
-          <LegalBox title="Verified Learning Only">
+          <LegalBox title="Verified learning only">
             <p>XP comes only from completing lessons and from server-scored lesson quizzes, module exams and course finals. A retake earns only the improvement over your best. Lab tasks, streaks and achievements earn no XP, and XP is never taken away.</p>
           </LegalBox>
           <LegalBox title="Seasons">
             <p>Seasons run January to April, May to August and September to December (UTC). When a season ends, its final standings are archived and do not change afterwards.</p>
           </LegalBox>
-          <LegalBox title="Public Leaderboards">
+          <LegalBox title="Public leaderboards">
             <p>Season and all-time leaderboards are public and show your display name, XP and rank. You can ask the operator to exclude your account from every board.</p>
           </LegalBox>
-          <LegalBox title="No Manipulation">
+          <LegalBox title="No manipulation">
             <p>Duplicate accounts, scripted answers or any other attempt to inflate XP or rank are prohibited. The operator may exclude such accounts from leaderboards or suspend them.</p>
           </LegalBox>
         </div>
@@ -144,12 +144,12 @@ export default function TermsPage() {
         lede="Clarity on what belongs to you versus what belongs to the platform:"
       >
         <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
-          <LegalBox tone="success" title="Your Code & Projects">
+          <LegalBox tone="success" title="Your code and projects">
             <p>
               You retain <strong>100% intellectual property rights</strong> to all code, text notes, and files you create or upload on PyLabs. We claim zero ownership or licensing rights over your work.
             </p>
           </LegalBox>
-          <LegalBox title="PyLabs Curriculum & Platform">
+          <LegalBox title="PyLabs curriculum and platform">
             <p>Course lessons, quiz items, challenge solutions, branding, and custom UI components are protected by copyright. Automated scraping or commercial redistribution is strictly prohibited.</p>
           </LegalBox>
         </div>

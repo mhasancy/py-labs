@@ -42,7 +42,7 @@ export function NotesList({ notes }: NotesListProps) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <label className="block max-w-md">
         <span className="sr-only">Search notes</span>
         <Input
@@ -56,10 +56,10 @@ export function NotesList({ notes }: NotesListProps) {
       {filteredNotes.length ? (
         <ul className="border-b border-border-subtle" role="list">
           {filteredNotes.map((note) => (
-            <li key={note.id} className="border-t border-border-subtle">
+            <li key={note.id} className="border-t border-border-subtle first:border-t-0">
               <Link
                 href={lessonHref(note.lessonId)}
-                className="row-link grid gap-x-10 gap-y-1 py-5 hover:bg-muted lg:grid-cols-[18rem_minmax(0,1fr)]"
+                className="row-link grid gap-x-10 gap-y-1 py-2.5 hover:bg-muted lg:grid-cols-[22rem_minmax(0,1fr)]"
                 data-testid={`link-note-${note.id}`}
               >
                 <div>

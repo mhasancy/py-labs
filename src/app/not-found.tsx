@@ -17,21 +17,21 @@ export default function NotFound() {
           {"    open(this_address)\n"}
           <span className="text-danger-text">PageNotFoundError</span>: 404
         </pre>
-        <h1 className="mt-6 text-display">That page is not here</h1>
-        <p className="mt-5 max-w-xl text-lede text-muted-foreground">
+        <h1 className="mt-4 text-headline">That page is not here</h1>
+        <p className="mt-3 max-w-xl text-lede text-muted-foreground">
           The address may be outdated, or the page may have moved. You can pick a course or look something up instead.
         </p>
-        <div className="mt-8 flex flex-wrap gap-2.5">
+        <div className="mt-6 flex flex-wrap items-center gap-2.5">
           <ButtonLink href="/courses" size="lg">
             <Pointer /> Browse courses
           </ButtonLink>
           <ButtonLink href="/reference" size="lg" variant="outline">
             <Library aria-hidden="true" /> Reference library
           </ButtonLink>
+          <Link href="/" className="tap inline-flex min-h-8 items-center px-2 text-base font-semibold underline underline-offset-4">
+            Back to the home page
+          </Link>
         </div>
-        <Link href="/" className="tap mt-6 inline-flex min-h-8 items-center text-base font-semibold underline underline-offset-4">
-          Back to the home page
-        </Link>
       </div>
     </div>
   );
