@@ -40,24 +40,24 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
   const total = STATS.labTasks + capstoneIds.length;
 
   return (
-    <div className="space-y-10">
-      <section aria-labelledby="lab-title" className="grid gap-x-16 gap-y-6 lg:grid-cols-12 lg:items-end">
-        <div className="space-y-3 lg:col-span-8">
-          <h1 id="lab-title" className="text-headline">
+    <div className="space-y-6">
+      <section aria-labelledby="lab-title" className="page-head grid gap-x-16 gap-y-5 border-b border-border pb-6 lg:grid-cols-12 lg:items-end">
+        <div className="space-y-2 lg:col-span-8">
+          <h1 id="lab-title" className="text-page">
             Learn Python by writing Python
           </h1>
-          <p className="max-w-2xl text-lede text-muted-foreground">
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
             Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in drills and a capstone.
             Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP.
           </p>
         </div>
-        <dl className="border-b border-border-subtle lg:col-span-4" aria-label="Lab statistics">
+        <dl className="lg:col-span-4" aria-label="Lab statistics">
           {[
             { label: "Lesson Lab tasks", value: STATS.labTasks },
             { label: "Drills and capstone tasks", value: STATS.exercises },
             { label: user ? "You have done" : "Your progress", value: user ? `${donePasses}/${total}` : "Sign in" },
           ].map((row) => (
-            <div key={row.label} className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-2 text-base">
+            <div key={row.label} className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-1.5 text-base first:border-t-0">
               <dt className="text-muted-foreground">{row.label}</dt>
               <dd className="font-bold tabular-nums">{row.value}</dd>
             </div>
@@ -68,13 +68,13 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
       {!user ? (
         <section
           aria-labelledby="lab-sign-in"
-          className="field flex flex-col gap-4 rounded-lg p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          className="field flex flex-col gap-3 rounded-lg px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <h2 id="lab-sign-in" className="text-xl font-bold tracking-tight">
+            <h2 id="lab-sign-in" className="text-base font-bold">
               Sign in to use the Lab
             </h2>
-            <p className="mt-1 max-w-2xl text-base">
+            <p className="max-w-3xl text-base">
               Lab tasks need a free ID, which keeps your progress on every device. Lessons, worked examples and the playground stay
               open without one.
             </p>

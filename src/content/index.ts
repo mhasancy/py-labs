@@ -191,27 +191,43 @@ type SearchDoc = {
   title: string;
   subtitle: string;
   haystack: string;
+  /** What is shown, in its own case, and where it starts in the haystack. */
+  text: string;
+  textAt: number;
 };
 
 export type SearchResult = SearchDoc & { score: number; snippet: string };
 
 const stripTags = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-const haystack = (parts: string[]) => parts.join(" ").toLowerCase();
+/** What a document is matched on (its head and its text, lowered) and the text it is shown by. */
+function searchable(head: string, parts: string[]) {
+  const text = parts.join(" ");
+  return { text, textAt: head.length + 1, haystack: `${head} ${text}`.toLowerCase() };
+}
+
+/** A piece of the text around a match, cut between words. */
+function excerpt(text: string, at: number): string {
+  let start = Math.max(0, at - 60);
+  if (start > 0) start = text.indexOf(" ", start) + 1;
+  let end = Math.min(text.length, start + 140);
+  if (end < text.length) end = Math.max(start + 1, text.lastIndexOf(" ", end));
+  return `${start > 0 ? "…" : ""}${text.slice(start, end).trim()}${end < text.length ? "…" : ""}`;
+}
 
 let searchDocs: Promise<SearchDoc[]> | undefined;
 
 /** Lesson text comes from a prebuilt index loaded only when someone searches. */
 function getSearchDocs(): Promise<SearchDoc[]> {
   searchDocs ??= (async () => {
-    const lessons = (await import("./search-lessons.json")).default as unknown as Omit<SearchDoc, "kind" | "href">[];
+    const lessons = (await import("./search-lessons.json")).default as unknown as { id: string; title: string; subtitle: string; text: string }[];
     return [
-      ...lessons.map(({ id, title, subtitle, haystack: text }) => ({
+      ...lessons.map(({ id, title, subtitle, text }) => ({
         kind: "lesson" as const,
         id,
         href: lessonHref(id),
         title,
         subtitle,
-        haystack: text,
+        ...searchable(title, [text]),
       })),
       ...REFERENCE.flatMap((group) =>
         group.entries.map((entry) => ({
@@ -220,7 +236,7 @@ function getSearchDocs(): Promise<SearchDoc[]> {
           href: `/reference/${group.category}/${entry.id}`,
           title: entry.name,
           subtitle: group.label,
-          haystack: haystack([entry.name, entry.signature, entry.summary, stripTags(entry.description), entry.example]),
+          ...searchable(`${entry.name} ${entry.signature}`, [entry.summary, stripTags(entry.description), entry.example]),
         })),
       ),
       ...CHEATSHEETS.map((sheet) => ({
@@ -229,8 +245,7 @@ function getSearchDocs(): Promise<SearchDoc[]> {
         href: `/cheatsheet/${sheet.moduleId}`,
         title: sheet.title,
         subtitle: "Cheat sheet",
-        haystack: haystack([
-          sheet.title,
+        ...searchable(sheet.title, [
           sheet.intro,
           ...sheet.sections.flatMap((section) => [section.heading, ...section.rows.flatMap((row) => [row.code, row.note])]),
         ]),
@@ -262,9 +277,9 @@ export async function searchContent(query: string, limit = 24): Promise<SearchRe
       if (title.includes(term)) score += 12;
       score += Math.min(6, doc.haystack.split(term).length - 1);
     }
-    const start = Math.max(0, doc.haystack.indexOf(terms[0]) - 60);
-    const snippet = `${start > 0 ? "…" : ""}${doc.haystack.slice(start, start + 160).trim()}…`;
-    results.push({ ...doc, score, snippet });
+    // A match in the title alone shows how the text begins.
+    const at = doc.haystack.indexOf(terms[0], doc.textAt) - doc.textAt;
+    results.push({ ...doc, score, snippet: excerpt(doc.text, Math.max(0, at)) });
   }
   return results.sort((a, b) => b.score - a.score).slice(0, limit);
 }

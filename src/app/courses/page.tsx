@@ -26,15 +26,16 @@ export default async function CoursesPage() {
 
   return (
     <div className="page-full flush-bottom">
-      <header className="grid gap-x-16 gap-y-5 pt-6 pb-14 sm:pt-10 sm:pb-20 lg:grid-cols-12 lg:items-end">
-        <h1 className="rise-block text-display lg:col-span-7">Choose a course</h1>
-        <p className="max-w-xl text-lede text-muted-foreground lg:col-span-5">
+      {/* One line, so the first course and its button are on the first screen. */}
+      <header className="grid gap-x-16 gap-y-3 pb-8 lg:grid-cols-12 lg:items-end">
+        <h1 className="rise-block text-headline lg:col-span-6">Choose a course</h1>
+        <p className="max-w-xl text-base leading-relaxed text-muted-foreground lg:col-span-6">
           Every course is open from the start. Each lesson has a Lab and a quiz, and each course ends with a final exam and a
           certificate.
         </p>
       </header>
 
-      <div className="band-full sheets">
+      <div className="band-full sheets sheets-pick">
         {catalog.map((summary, index) =>
           summary.availability === "open" ? (
             <section key={summary.course.id} className="sheet field" data-course-tone={index + 1} aria-label={summary.course.name}>

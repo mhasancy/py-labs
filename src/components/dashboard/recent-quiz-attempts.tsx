@@ -46,12 +46,12 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
               <caption className="sr-only">Your ten most recent quiz attempts</caption>
               <thead className="text-sm text-muted-foreground">
                 <tr>
-                  <th scope="col" className="py-3 pr-6 font-medium">Category</th>
+                  <th scope="col" className="py-3 pr-6 pl-3 font-medium">Category</th>
                   <th scope="col" className="py-3 pr-6 font-medium">Quiz</th>
                   <th scope="col" className="py-3 pr-6 font-medium">Score</th>
                   <th scope="col" className="py-3 pr-6 font-medium">Accuracy</th>
                   <th scope="col" className="py-3 pr-6 font-medium">Date</th>
-                  <th scope="col" className="py-3 pr-6 text-right font-medium">Actions</th>
+                  <th scope="col" className="py-3 pr-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -62,7 +62,7 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
                   );
                   return (
                     <tr key={quiz.id} className="row-sweep border-t border-border-subtle">
-                      <td className="py-3 pr-6">
+                      <td className="py-3 pr-6 pl-3">
                         <span className="inline-flex items-center gap-2 whitespace-nowrap text-muted-foreground">
                           <Icon size={15} aria-hidden="true" />
                           {label}
@@ -80,7 +80,7 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
                       <td className="whitespace-nowrap py-3 pr-6 text-muted-foreground">
                         {formatDateTime(quiz.createdAt)}
                       </td>
-                      <td className="py-2">
+                      <td className="py-2 pr-3">
                         <div className="flex items-center justify-end gap-2">
                           <ButtonLink
                             href={retake}

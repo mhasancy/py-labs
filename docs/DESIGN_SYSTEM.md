@@ -93,21 +93,21 @@ A callout is always `border border-X-border bg-X-subtle` with `text-X-text` for 
 
 ### Code text
 
-`text-syn-fg`, `-keyword`, `-string`, `-number`, `-comment`, `-operator`, `-def`, `-builtin`, `-meta`. One hue a role, the same role in both themes, drawn for the forest ground (owner, 2026-11-30: the Catppuccin values read too thin). Code backgrounds are the site's own: `bg-muted` for editors and code blocks, `bg-popover` for the terminal.
+`text-syn-fg`, `-keyword`, `-string`, `-number`, `-comment`, `-operator`, `-def`, `-builtin`, `-meta`. One hue a role, chosen so that no two can be confused. Light and dark do not share hues: a 14px stroke is half ground, so on a light ground a dark gold, green or teal reads as ink, and only bright blue, green, orange-red, magenta and teal stay apart (owner, 2026-11-30). Code backgrounds are the site's own: `bg-muted` for editors and code blocks, `bg-popover` for the terminal.
 
 | Role | Hue | Dark | Light | Weight |
 |---|---|---|---|---|
-| `fg` names, brackets, commas | ink | `#eef4ea` | `#18241a` | 500 |
-| `keyword` `for`, `if`, `return`, `True` | blue | `#8cc8ff` | `#0a4db0` | 700 |
-| `def` a name being defined | gold | `#ffe07a` | `#6f4d00` | 700 |
-| `builtin` `print`, `len` | teal | `#6ee7d0` | `#00646a` | 500 |
-| `string` | lime, the brand | `#c6f19d` | `#2a640d` | 500 |
-| `number` | orange | `#ffb86b` | `#9b3800` | 500 |
-| `operator` `=`, `+`, `!=` | rose | `#f2a9bd` | `#a3154f` | 500 |
-| `meta` decorators | sand | `#e6c79a` | `#6b4a2a` | 500 |
-| `comment` | grey green, italic | `#a3b59f` | `#445143` | 500 |
+| `fg` names, brackets, commas | ink | `#f4f8f1` | `#0f1a10` | 500 |
+| `keyword` `for`, `if`, `return`, `True` | blue | `#74b2f8` | `#0a4dff` | 700 |
+| `def` a name being defined | green, magenta in light | `#83fa9c` | `#c8007a` | 700 |
+| `builtin` `print`, `len`, and any name being called (`cm-call`) | aqua, magenta in light | `#26f7f4` | `#c8007a` | 500 |
+| `string` | gold, green in light | `#ffdd23` | `#08781c` | 500 |
+| `number` | orange | `#fb7e49` | `#c23200` | 500 |
+| `operator` `=`, `+`, `!=` | rose, teal in light | `#d988b6` | `#00727f` | 500 |
+| `meta` decorators (a name being called) | as `builtin` | `#26f7f4` | `#c8007a` | 500 |
+| `comment` | grey, italic | `#93a58f` | `#606760` | 500 |
 
-Every role reaches 5.8:1 on both code grounds and none is violet; `tests/ui-rules.test.ts` measures both. Keywords and names also differ by weight and comments by slant, so the colours are never the only signal. One tokenizer, `src/lib/python-tokens.ts`, colours all static code; brackets, commas, colons and dots are plain, as they are in the editor.
+Every role reaches 5.8:1 in dark and 4.7:1 in light on both code grounds, none is violet, and no two can be confused as they are drawn: `tests/ui-rules.test.ts` blends each with its ground before it measures, because swatches lie about thin strokes. In light a name being defined and a name being called are one hue and differ by weight. A name being called is `cm-call` in the editor (`PYTHON_MODE` in `src/lib/editor.ts`) and in static code, and the braces of an f-string hold code in both. Quiz, flashcard and Lab programs are coloured too; what a program prints never is. In a sentence (`PromptText`, `QuizText`) only what is written as code is shaded: a call, values in brackets, a quoted string, a dunder, an error's name, or text in backticks. "print", "all", "next" and "list" are English there. A quiz option is set in the code face only when it is code or output. Keywords and names also differ by weight and comments by slant, so the colours are never the only signal. One tokenizer, `src/lib/python-tokens.ts`, colours all static code; brackets, commas, colons and dots are plain, as they are in the editor.
 
 **Contrast rule.** Every `X-text`, `foreground` and `muted-foreground` reaches WCAG AA 4.5:1 on `background`, `muted` and `popover` in both themes, and text on a solid fill reaches 3:1. `tests/accessibility-tokens.test.ts` measures it.
 
@@ -135,6 +135,14 @@ A Python program is read one line at a time, and the fastest way to learn it is 
 | Bench | Playground, Lab, quiz, exams, review, flashcards | The work at the top of the screen under a thin head; still while in use |
 | Ledger | Dashboard, rankings, XP, achievements, certificates, notes, files, notifications, account, search | Compact head, ruled rows and tables, figures in line |
 | Console | Admin | Sidebar, compact head, `data-table`; full width |
+
+**Row room.** A row or cell that can take a ground keeps `--row-inset` (0.75rem) between its edge and its words. `row-link`, `line-no`, `line > line-hit` and the first and last cell of `data-table` carry it; a table of its own writes `pl-3` on the first cell and `pr-3` on the last.
+
+**One head.** Ledger, bench and reader pages, and a module, open on one compact head: `h1` `text-page`, one `text-base` paragraph, figures or actions beside it, `page-head` (the drawn rule). What follows it directly (`stat-strip`, `lines`, a ruled list) gives up its own first rule. Field pages keep the display steps.
+
+**One screen.** The owner's laptop shows about 550px under the header. `page-gate` fits it (form and field both centered), and a `bench-fit` page is exactly it: a head row, a `bench-work` that takes the rest and scrolls inside itself, and a foot. Lab, quiz and exam heads stay thin enough that the first control is on the first screen. While a quiz or exam runs (`quiz-page`, `quiz-runner[data-running]`) its page head and foot step aside and the question, its answers and Next are the page; a program stands beside its answers.
+
+**Footer.** Home, Courses and a course (`closesInFull`) end on the next page's band, the footer in columns and the wordmark. Every other page ends on one band of the same links (`data-foot="compact"`, about 150px): nobody at work asked for a screen and a half of footer.
 
 **Page grid.** `src/app/template.tsx` renders `page-enter`, a subgrid with `full` and `content` columns. A page is a plain block and lands on the content edge. A page that needs the whole width makes its root `page-full` and marks its bands `bleed`; `flush-top` and `flush-bottom` drop the page padding. `page-gate` (form beside a field), `bench-wide` (to the gutters) and `admin-dashboard-shell` are the other roots. `band-full` is a full-width child that lays itself out: use it, not `bleed`, when something inside must be sticky, because a sticky grid item cannot leave its row. `section-y` is the room of a section on a browse page, and `split` (`--split`, `--split-room`) its one split line: a section in two parts starts its right part five columns in, with a 24px gutter, and the left part pads the rest. A page that opens on a field sets `data-top-field="1|2|3"` on its root, and the header takes that field's ground and ink until it has scrolled past. Never set `max-w-*` on a page root or padding on `main`.
 
@@ -171,7 +179,9 @@ A Python program is read one line at a time, and the fastest way to learn it is 
   | Spacing step | 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16 |
   | Radius | `rounded-sm`, `rounded-md`, `rounded-lg` |
   | Shadow | none, `shadow-card` |
-- **Copy.** Say what a control does with the same word through its whole flow ("Send notification" leads to "Notification sent."). No arrows in link or button text, no middle dots between facts, no exclamation marks in status messages. An empty state says what will appear and gives the one action that fills it.
+- **Control heights.** Fields, selects and `md` buttons are 40px with a fine pointer and 44px on touch, so a field and its button line up. `sm` (36px) is for rows, `lg` (48px) for the one action of a page.
+- **Figures** (`StatStrip`, `.stat-strip`) start on the edge the headings start on.
+- **Copy.** The account is a "free ID" everywhere ("Create a free ID"); only the header says "Start free". Headings are sentence case; lesson, module and policy names keep theirs. Say what a control does with the same word through its whole flow ("Send notification" leads to "Notification sent."). No arrows in link or button text, no middle dots between facts, no exclamation marks in status messages. An empty state says what will appear and gives the one action that fills it.
 - **Font size control:** `html` font size is `100% × --font-scale` (the learner's A−/A+ setting, applied before first paint). The header, mobile drawer and dropdown menus divide it back out, so navigation stays at 16px while content scales. Anything positioned under the header uses `--nav-h` (`top-(--nav-h)`), not `top-14`, because the header does not grow with the setting.
 
 ## Themes
@@ -190,7 +200,7 @@ Pages import from `@/components/ui` (the kit), not from `@/components/ui/button`
 | `Card` |, | Padding `p-5`, one border, no shadow and no hover. For windows only (Trace) |
 | `EmptyState` | `title`, `body`, `action` | A `scope`, not a dashed box |
 | `Progress` | `value`, `label` | Server-rendered, no JavaScript (the course page draws one per module) |
-| `Input`, `Select`, `Field` |, | `inputClass` styles a native field the same way |
+| `Input`, `Select`, `Field` |, | `inputClass` styles a native field the same way. `Field note` is a short rule beside the label; give the control `aria-describedby={noteId}` |
 
 Dialogs, dropdown menus, popovers, tooltips, toasts and skeletons come from `src/components/ui/` directly. Their open and close animations are keyed on `data-slot` and `data-state` in `globals.css`, so every dialog and menu moves the same way.
 

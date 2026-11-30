@@ -28,28 +28,30 @@ const TRACK: Record<LessonActivity["type"], "view" | "run" | "self"> = {
 
 function Cards({ activity }: { activity: CardsActivity }) {
   return (
-    <div className="space-y-6">
-      <ul className={`grid gap-x-8 gap-y-6 sm:grid-cols-2 ${activity.cards.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
+    <div className="space-y-5">
+      <ul className={`grid gap-x-8 gap-y-4 sm:grid-cols-2 ${activity.cards.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
         {activity.cards.map((card) => (
-          <li key={card.title} className="space-y-1.5 border-t-2 border-primary pt-4">
-            {card.icon ? <ActivityIcon name={card.icon} className="size-5 text-primary-text" /> : null}
+          <li key={card.title} className="space-y-1 border-t-2 border-primary pt-3">
             {card.tag ? <p className="text-sm font-semibold text-highlight-text">{card.tag}</p> : null}
-            <h3 className="text-lg font-bold tracking-tight text-foreground">{card.title}</h3>
+            <div className="flex items-center gap-2.5">
+              {card.icon ? <ActivityIcon name={card.icon} className="size-5 shrink-0 text-primary-text" /> : null}
+              <h3 className="text-lg font-bold tracking-tight text-foreground">{card.title}</h3>
+            </div>
             <p className="text-base leading-relaxed text-muted-foreground">{inlineCode(card.body)}</p>
           </li>
         ))}
       </ul>
       {activity.more ? (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="space-y-1">
             <h3 className="text-xl font-bold tracking-tight text-foreground">{activity.more.title}</h3>
             {activity.more.intro ? <p className="measure text-base leading-relaxed text-muted-foreground">{inlineCode(activity.more.intro)}</p> : null}
           </div>
           <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
             {activity.more.cards.map((card) => (
-              <li key={card.title} className="flex items-start gap-4 border-t border-border-subtle py-4">
+              <li key={card.title} className="flex items-start gap-4 border-t border-border-subtle py-2.5">
                 {card.icon ? <ActivityIcon name={card.icon} className="mt-0.5 size-5 shrink-0 text-muted-foreground" /> : null}
-                <span className="min-w-0 space-y-1">
+                <span className="min-w-0">
                   <span className="block text-base font-bold text-foreground">{card.title}</span>
                   <span className="block text-sm leading-relaxed text-muted-foreground">{inlineCode(card.body)}</span>
                   {card.tag ? (

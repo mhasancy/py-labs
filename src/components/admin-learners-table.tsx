@@ -338,9 +338,7 @@ export function AdminLearnersTable({
           <table className="data-table" data-dense="">
             <thead>
               <tr>
-                <th scope="col">SL</th>
                 <SortHeader field="name" label="Name" className="row-head" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
-                <th scope="col">Email</th>
                 <th scope="col">Role</th>
                 <SortHeader field="status" label="Status" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
                 <SortHeader field="xp" label="XP" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
@@ -348,27 +346,16 @@ export function AdminLearnersTable({
                 <SortHeader field="accuracy" label="Accuracy" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
                 <SortHeader field="leaderboard" label="Leaderboard" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
                 <SortHeader field="lastSeen" label="Last seen" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
-                <th scope="col">View</th>
-                <th scope="col">Ban</th>
-                <th scope="col">Sign out</th>
-                <th scope="col">Edit ID</th>
-                <th scope="col">Edit name</th>
-                <th scope="col">Delete</th>
+                <th scope="col">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {sortedUsers.map((row, index) => {
-                const serial = (currentPage - 1) * 25 + index + 1;
+              {sortedUsers.map((row) => {
                 return (
                   <tr
                     key={row.id}
                     data-testid={`row-admin-user-${row.id}`}
                   >
-                    {/* 3. SL cell */}
-                    <td className="text-muted-foreground tabular-nums">
-                      {serial}
-                    </td>
-
                     {/* Name */}
                     <td className="row-head whitespace-nowrap">
                       <div className="flex flex-col whitespace-nowrap">
@@ -385,16 +372,12 @@ export function AdminLearnersTable({
                         >
                           <UserHandle username={row.username} size="xs" />
                         </div>
+                        {isPlaceholderEmail(row.email) ? null : (
+                          <span className="block max-w-48 truncate text-xs text-muted-foreground" title={row.email}>
+                            {row.email}
+                          </span>
+                        )}
                       </div>
-                    </td>
-
-                    {/* Email */}
-                    <td className="text-muted-foreground">
-                      <span className="block max-w-48 truncate">
-                        {isPlaceholderEmail(row.email)
-                          ? (row.username ? `${row.username}@mahadi.net` : "No email")
-                          : row.email}
-                      </span>
                     </td>
 
                     {/* Role */}
@@ -437,7 +420,7 @@ export function AdminLearnersTable({
                       <ClientDate stamp={row.lastSeenAt} twoLine />
                     </td>
 
-                    {/* 2 & 6: Action cells (View, Ban, Sign out, Edit ID, Edit Name, Delete with confirmation modals) */}
+                    {/* Actions (View, Ban, Sign out, Edit ID, Edit Name, Delete with confirmation modals) */}
                     <AdminUserActions
                       userId={row.id}
                       name={row.name ?? row.username ?? "Learner"}

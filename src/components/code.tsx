@@ -17,7 +17,7 @@ import {
   AlertTriangle,
   LogIn,
 } from "lucide-react";
-import { loadCodeMirror, type CmEditor, type CmLineHandle } from "@/lib/editor";
+import { loadCodeMirror, PYTHON_MODE, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { buildWhenNear } from "@/lib/editor-queue";
 import { pythonHtml } from "@/lib/python-tokens";
 import { TerminalText } from "@/components/terminal-text";
@@ -30,7 +30,8 @@ import {
   runPython,
   type RuntimeState,
 } from "@/lib/python";
-import { Button, ButtonLink, Badge } from "@/components/ui";
+import Link from "@/components/link";
+import { Button, Badge } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import { revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
@@ -107,7 +108,7 @@ function useEditor({
           sizeSnippet(text.split("\n").length);
           const editor = CodeMirror(host, {
             value: text,
-            mode: "python",
+            mode: PYTHON_MODE,
             screenReaderLabel: "Python code editor. Press Escape to leave the editor.",
             theme: "PyLabs",
             lineNumbers: true,
@@ -814,37 +815,23 @@ export function ExerciseCard({
     const nextUrl = encodeURIComponent(pathname || "/courses");
     return (
       <section
-        className="my-8 rounded-lg border border-border bg-card p-5 sm:p-6"
+        className="my-2 border-t border-border-subtle pt-4 pb-2"
         id={`exercise-${exerciseId.replace(/[^a-z0-9_-]/gi, "-")}`}
         data-exercise-id={exerciseId}
         data-testid="exercise-signin"
       >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <h2 className="m-0 text-xl font-bold tracking-tight">{title}</h2>
-          </div>
-          <span className="text-xs text-muted-foreground">Sign-in required</span>
+        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 className="m-0 text-lg font-bold tracking-tight">{title}</h2>
+          {/* The page says once what signing in opens; each task only offers the way. */}
+          <Link href={`/signin?next=${nextUrl}`} className="text-link text-sm font-medium">
+            Sign in to write it<span className="sr-only">: {title}</span>
+          </Link>
         </div>
 
         <div
           className="prose-lesson text-md text-muted-foreground select-none"
           dangerouslySetInnerHTML={{ __html: exercise.prompt }}
         />
-
-        <div className="scope mt-5 py-1">
-          <h3 className="text-lg font-bold tracking-tight text-foreground">Sign in to practise</h3>
-          <p className="mt-1 max-w-xl text-base text-muted-foreground leading-relaxed">
-            Sign in to access the interactive Python editor, write and run code checks against automated tests, use hints, and save your practice. Practice does not award XP.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-2.5">
-            <ButtonLink href={`/signin?next=${nextUrl}`} variant="primary" size="sm">
-              <LogIn size={14} aria-hidden="true" /> Sign in to practise
-            </ButtonLink>
-            <ButtonLink href={`/signup?next=${nextUrl}`} variant="outline" size="sm">
-              Create free account
-            </ButtonLink>
-          </div>
-        </div>
       </section>
     );
   }

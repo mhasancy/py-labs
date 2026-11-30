@@ -5,7 +5,7 @@ export default function AdminLoading() {
   return (
     <div className="space-y-12" role="status" aria-label="Loading administration" aria-live="polite">
       <PageHeroSkeleton size="compact" />
-      <StatStripSkeleton count={6} />
+      <StatStripSkeleton count={8} />
       <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
           <div key={i} className="space-y-3">

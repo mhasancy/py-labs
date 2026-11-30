@@ -50,7 +50,8 @@ export default async function LessonQuizPage({
   const count = lesson.quiz.length;
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-8">
+    <div className="quiz-page mx-auto w-full max-w-4xl space-y-5">
+      <div className="quiz-head space-y-4">
       <Crumbs
         items={[
           { label: "Quizzes", href: "/quizzes" },
@@ -61,20 +62,22 @@ export default async function LessonQuizPage({
           { label: lesson.title },
         ]}
       />
-      <header className="border-b border-border pb-6">
+      <header className="page-head border-b border-border pb-5">
         <h1 className="text-page">{lesson.title}</h1>
         <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
-          {count} questions. The server marks every answer, and the keys and explanations stay hidden until you finish.
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {kinds.map((kind) => QUIZ_KIND_INFO[kind]?.label ?? kind).join(", ")}
+          {count} questions. Answers and explanations appear when you finish.
           {best ? (
             <span className="font-semibold text-success-text">
-              . Best {best.best}/{best.total}
+              {" "}
+              Best {best.best}/{best.total}.
             </span>
           ) : null}
         </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {kinds.map((kind) => QUIZ_KIND_INFO[kind]?.label ?? kind).join(", ")}
+        </p>
       </header>
+      </div>
       <QuizRunner
         questions={lesson.quiz.map(publicQuestion)}
         title={`${lesson.title} quiz`}
@@ -85,7 +88,7 @@ export default async function LessonQuizPage({
         signedIn={Boolean(user)}
         lessonUrl={lessonHref(lesson.id)}
       />
-      <nav aria-label="Quiz navigation" className="space-y-4">
+      <nav aria-label="Quiz navigation" className="quiz-foot space-y-3">
         <div className="grid border-y border-border sm:grid-cols-2">
           {prev ? (
             <Link href={`/quiz/${prev.id}`} data-dir="back" className="row-link flex min-h-16 flex-col justify-center py-3 hover:bg-muted" data-testid="button-prev-quiz">

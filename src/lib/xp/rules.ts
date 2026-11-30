@@ -82,7 +82,7 @@ export function assessmentXpRule(scope: AssessmentScope, placement = false): str
 /** Rows for the pages that explain XP, in the plan's order. */
 export const XP_TABLE: readonly { action: string; xp: string; rule: string }[] = [
   { action: "Complete a lesson", xp: `${XP_RULES.lessonComplete}`, rule: "Once per lesson." },
-  { action: "Lesson quiz", xp: `${XP_RULES.quizPerCorrect} per correct answer`, rule: "Counts your best score. A retake pays only the improvement over your previous best." },
+  { action: "Lesson quiz", xp: `${XP_RULES.quizPerCorrect} XP per correct answer`, rule: "Counts your best score. A retake pays only the improvement over your previous best." },
   { action: "Perfect lesson quiz", xp: `+${XP_RULES.quizPerfectBonus}`, rule: "Once per lesson." },
   { action: "Module exam pass (80% or more)", xp: `${XP_RULES.moduleExamPass}`, rule: "Once per module." },
   { action: "Perfect module exam", xp: `+${XP_RULES.moduleExamPerfectBonus}`, rule: "Once per module." },

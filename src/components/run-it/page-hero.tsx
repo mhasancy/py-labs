@@ -120,12 +120,15 @@ export function StatStrip({
   testId?: string;
 }) {
   return (
+    <div className={cn("stat-strip", className)}>
     <dl
       aria-label={label}
       data-testid={testId}
       className={cn(
-        "grid grid-cols-2 overflow-hidden border-y border-border",
-        stats.length >= 6
+        "grid grid-cols-2",
+        stats.length >= 7
+          ? "sm:grid-cols-4"
+          : stats.length === 6
           ? "sm:grid-cols-3 lg:grid-cols-6"
           : stats.length === 5
             ? "sm:grid-cols-3 lg:grid-cols-5"
@@ -134,18 +137,17 @@ export function StatStrip({
               : stats.length === 3
                 ? "sm:grid-cols-3"
                 : null,
-        className,
       )}
     >
       {stats.map((stat) => (
-        // The -1px margins hide the outer rules, whatever the column count.
-        <div key={stat.label} className="-mb-px -ml-px border-b border-l border-border px-4 py-4">
+        <div key={stat.label}>
           <dt className="text-sm text-muted-foreground">{stat.label}</dt>
           <dd className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums text-foreground">{stat.value}</dd>
           {stat.hint ? <dd className="mt-0.5 text-xs leading-snug text-muted-foreground">{stat.hint}</dd> : null}
         </div>
       ))}
     </dl>
+    </div>
   );
 }
 

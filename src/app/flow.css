@@ -335,10 +335,14 @@ html[data-motion="off"] .caret {
 }
 .row-link {
   position: relative;
-  padding-inline-end: 2.25rem;
+  padding-inline: var(--row-inset) 2.25rem;
 }
 .line > .line-hit {
   padding-inline-end: 2.5rem;
+}
+/* A row without a number starts at its own edge. */
+.line:not(:has(> .line-no)) > .line-hit {
+  padding-inline-start: var(--row-inset);
 }
 .row-link::after,
 .line > .line-hit::before,
@@ -383,7 +387,7 @@ html[data-motion="off"] .caret {
 }
 /* Short rows in the A to Z list: the chevron waits closer. */
 .row-link:is(.min-h-10) {
-  padding-inline-end: 1.25rem;
+  padding-inline: 0.5rem 1.25rem;
 }
 .row-link:is(.min-h-10)::after {
   inset-inline-end: 0.25rem;
@@ -709,7 +713,7 @@ html.lenis-smooth {
 .lesson-field-hint {
   position: absolute;
   inset-block-end: clamp(1rem, 4svh, 2.5rem);
-  inset-inline-end: calc(max(var(--gutter), calc((100% - var(--shell-max)) / 2 + var(--gutter))) + 3.5rem);
+  inset-inline-end: calc(max(var(--gutter), calc((100% - var(--shell-max)) / 2 + var(--gutter))) + 4.25rem);
   z-index: 2;
   display: none;
   max-width: 19rem;
@@ -728,7 +732,8 @@ html.lenis-smooth {
 .lesson-field-pause {
   position: absolute;
   inset-block-end: clamp(1rem, 4svh, 2.5rem);
-  inset-inline-end: max(var(--gutter), calc((100% - var(--shell-max)) / 2 + var(--gutter)));
+  /* Clear of the floating tools in the page's edge. */
+  inset-inline-end: calc(max(var(--gutter), calc((100% - var(--shell-max)) / 2 + var(--gutter))) + 0.75rem);
   z-index: 3;
   display: grid;
   place-items: center;
@@ -1079,9 +1084,11 @@ html.lenis-smooth {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  min-width: 6rem;
+  gap: 0.5rem;
+  /* Room for "Start again", so the button keeps one width through the demo. */
+  min-width: 8.75rem;
   min-height: 2.25rem;
+  padding-inline: 0.875rem;
   cursor: pointer;
   border-radius: var(--radius-md);
   background: var(--primary);
@@ -1603,6 +1610,33 @@ html.lenis-smooth {
   }
 }
 
+/* ---- Footer ------------------------------------------------------------------
+   Under a page people work on: the mark and every link in one band. */
+footer[data-foot="compact"] > .foot {
+  gap: 0.25rem 2.5rem;
+  padding-block: 1rem 0.75rem;
+}
+footer[data-foot="compact"] .foot-brand p,
+footer[data-foot="compact"] .foot-links p {
+  display: none;
+}
+footer[data-foot="compact"] .foot-links,
+footer[data-foot="compact"] .foot-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  row-gap: 0;
+}
+@media (width >= 64rem) {
+  footer[data-foot="compact"] > .foot {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  footer[data-foot="compact"] .foot-links {
+    justify-content: flex-end;
+  }
+}
+
 /* ---- Wordmark ---------------------------------------------------------------- */
 .wordmark {
   position: relative;
@@ -1726,6 +1760,10 @@ html.lenis-smooth {
       min-height: 100svh;
       overflow: clip;
       display: grid;
+    }
+    /* Courses: what is left of the first screen under its head. */
+    html:not([data-motion="off"]) .sheets-pick > .sheet:first-child {
+      min-height: max(24rem, calc(100svh - 13rem));
     }
     html:not([data-motion="off"]) .sheet:nth-child(2) {
       view-timeline: --sheet-2 block;

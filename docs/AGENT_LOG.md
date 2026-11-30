@@ -23,6 +23,53 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-30: Audit of every page, then all 50 findings
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude, uncommitted
+- **Goal:** Owner asked for a check of every page (improvements, alignment, one view, colours, type, spacing) and a plan first, then approved the whole plan with code colour Option 2.
+- **Task list:** [UI_AUDIT_PLAN.md](UI_AUDIT_PLAN.md), ticked item by item
+  - [x] Capture and look at every page, measure, trace to source, write the plan
+  - [x] C Code colours and editors
+  - [x] F Faults
+  - [x] A Alignment and spacing
+  - [x] T Type, controls and words
+  - [x] V One view
+  - [x] Look again (light, dark, 390 and 320px), tests, docs
+- **Files changed:** `globals.css` (light code colours, gutter, active line), `trace.css` (`quiz-page`, `stat-strip`, one rule under a head), `flow.css` (compact footer), `python-code.tsx` (`PromptText`, `renderInlineCode`, `optionsAreCode`), `quiz-answer.tsx`, `quiz-runner.tsx`, `exam-brief.tsx`, the pages and components named in the plan, new `lib/attempt-limit.ts` and `shell/footer-frame.tsx`, four `loading.tsx`, AGENTS.md (code contrast), DESIGN_SYSTEM.md. Tests: ui-rules, python-code, quiz-economy, feedback-fixes, page-smoke, legal-pages, notifications-page, e2e learning and public.
+- **Rationale:** The earlier light palette was chosen on solid swatches; a 14px stroke is about half ground, so the rule test now blends before it measures. Light and dark no longer share hues, because no dark-enough gold or aqua is told from ink on a pale ground. Exam pages promised "no limit" while the server refuses an attempt after an hour, so they now say when to finish. The server limit itself is unchanged.
+- **Left alone:** lesson, module and policy names keep their capitals; the "Shown" control in the console is a button and stays as tall as one; Home's scenes.
+- **Risks:** Visual baselines are stale. Hydration of the compact footer depends on `usePathname` on the server. Policy headings changed case and "&" to "and"; no policy sentence changed. The quiz page hides its own h1 while an attempt runs and shows the attempt's h1 instead.
+- **Rollback:** Revert the change; no data or migration is involved.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), UI audit addendum of 2026-11-30.
+
+## 2026-11-30: Pages that fit 1366x768, row spacing, and code colours that can be told apart
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude, uncommitted
+- **Goal:** Owner reported the Start again button, sign-in and sign-up, flashcards, the Drive rows and the code colours, then approved the rest of the findings of an audit of 47 page views at 1366x610 ("Build A and B").
+- **Task list:**
+  - [x] A1 Start again button: room at the sides, one width for every label
+  - [x] A2 Sign in and sign up fit 1366x610 and stand in the middle
+  - [x] A3 Flashcards in one view
+  - [x] A4 Room before the cells and rows that take a ground on hover
+  - [x] A5 Code colours, calls, f-string fields, quiz and flashcard programs
+  - [x] B6 Quiz and module exam: Start on the first screen, facts said once
+  - [x] B7 Lab task page: thin head
+  - [x] B8 Backticks in lesson section intros
+  - [x] B9 Search results keep their capitals and end on a word
+  - [x] B10 Drive upload off until a file is chosen
+  - [x] B11 Admin learners: last column in view at 1366
+  - [x] B12 Repeated facts on XP, review and notifications
+  - [x] B13 Playground help text not cut by the screen edge
+  - [x] B14 Admin overview figures 4 and 4
+  - [x] B15 Detector: Home heading room, cards in cards, side bar, bounce
+  - [x] Tests, docs and design system follow the changes
+- **Files changed:** pages and components of every item above; `src/app/trace.css` (`--row-inset`, `bench-fit`, gate padding), `src/app/flow.css` (`wrf-run`, `row-link`), `src/app/globals.css` (code colours, `cm-call`, block quote, heatmap), `src/lib/python-tokens.ts` and `src/lib/editor.ts` (calls, f-string fields, `PYTHON_MODE`), `src/content/index.ts` with `script/content/build.mjs` and the regenerated `search-lessons.json`, `Field note` in `src/components/ui.tsx`, DESIGN_SYSTEM.md. Tests: python-code, ui-rules, feedback-fixes, e2e admin.
+- **Rationale:** The owner's screen shows about 550px under the header, so the forms and the flashcard bench are sized to it instead of being centered inside something taller. Row room is one token, because the same fault stood on thirteen surfaces. Code colours were chosen by measured distance, not by taste: the old set's closest two roles were CIEDE2000 10 apart, the new set's 23. The Turnstile check is `interaction-only`: it still runs on every form and the server still verifies the token, but it takes room only when Cloudflare needs a press.
+- **Left alone:** lesson activities keep a callout or an editor inside their frame (the detector calls that a nested card); the plain side rules of the docs page and season badges are not boxes.
+- **Risks:** Visual baselines are stale. With a slow network the sign-in button reads "Checking your browser" until Turnstile answers. The learners table no longer has SL and Email columns; a real email stands under the name. Search results from a cached older `search-lessons.json` cannot occur, because the file is bundled.
+- **Rollback:** Revert the change and run `pnpm content`; no data or migration is involved.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), owner review addendum of 2026-11-30.
+
 ## 2026-11-30: Second verification pass on committed code, then staging deploy
 
 - **Agent:** Claude Code (Opus 5.5), branch redesign-claude, at 1d72897

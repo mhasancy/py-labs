@@ -69,9 +69,8 @@ export default async function CertificatePage({ params }: Params) {
       { label: "Score 80% on the final exam", pass: finalPassed, value: `${finalScore}%` },
     ];
     return (
-      <div className="space-y-10">
-        <div>
-          <Crumbs items={[{ label: "Certificates", href: "/certificate" }, { label: course.name }]} />
+      <div className="space-y-5">
+        <Crumbs items={[{ label: "Certificates", href: "/certificate" }, { label: course.name }]} />
           <PageHero
             id="certificate-title"
             size="compact"
@@ -82,12 +81,11 @@ export default async function CertificatePage({ params }: Params) {
                 : `Two checks stand between you and the ${course.name} certificate.`
             }
           />
-        </div>
         <ol className="lines" data-testid="certificate-checks">
           {checks.map((check, index) => (
             <li key={check.label} className="line" data-state={check.pass ? "done" : index === checks.findIndex((item) => !item.pass) ? "now" : undefined}>
-              <span className="line-no pl-3">{index + 1}</span>
-              <div className="flex items-center gap-4 py-4 pr-3">
+              <span className="line-no">{index + 1}</span>
+              <div className="flex items-center gap-4 py-2.5 pr-3">
                 <span className="min-w-0 flex-1 text-lg font-bold tracking-tight">{check.label}</span>
                 <span className="text-lg font-bold tabular-nums">{check.value}</span>
                 <span className="flex size-5 items-center justify-center" aria-hidden="true">
@@ -98,17 +96,17 @@ export default async function CertificatePage({ params }: Params) {
             </li>
           ))}
         </ol>
-        <div className="grid gap-x-16 gap-y-8 md:grid-cols-2">
+        <div className="grid gap-x-16 gap-y-8 pt-2 md:grid-cols-2">
           {!courseComplete ? (
-            <section aria-labelledby="certificate-lessons" className="border-t-2 border-foreground pt-4">
+            <section aria-labelledby="certificate-lessons" className="border-t-2 border-foreground pt-3">
               <h2 id="certificate-lessons" className="text-xl font-bold tracking-tight">
                 Complete every lesson
               </h2>
               <p className="mt-1 text-base text-muted-foreground">
                 {lessonsLeft} lesson{lessonsLeft === 1 ? " remains" : "s remain"}.
               </p>
-              <Progress value={(lessonsCompleted / LESSONS.length) * 100} label="Lessons completed" className="mt-4" />
-              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <Progress value={(lessonsCompleted / LESSONS.length) * 100} label="Lessons completed" className="mt-3" />
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
                 <ButtonLink
                   href={nextIncompleteLesson ? lessonHref(nextIncompleteLesson.id) : courseHref(course.id)}
                   className="max-w-full"
@@ -124,7 +122,7 @@ export default async function CertificatePage({ params }: Params) {
             </section>
           ) : null}
           {!finalPassed ? (
-            <section aria-labelledby="certificate-final" className="border-t-2 border-foreground pt-4">
+            <section aria-labelledby="certificate-final" className="border-t-2 border-foreground pt-3">
               <h2 id="certificate-final" className="text-xl font-bold tracking-tight">
                 Score 80% on the final exam
               </h2>
@@ -133,8 +131,8 @@ export default async function CertificatePage({ params }: Params) {
                   ? `Your best score is ${finalExam.best}/${finalExam.total} (${finalScore}%). You need 80% to pass.`
                   : `Take the final exam covering all ${modules.length} modules of ${course.name} to certify your skills.`}
               </p>
-              <Progress value={finalScore} label="Final exam score" className="mt-4" />
-              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <Progress value={finalScore} label="Final exam score" className="mt-3" />
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
                 <ButtonLink href={finalExamHref(course.id)} data-testid="button-take-final-exam">
                   <Pointer /> {finalExam ? "Retake final exam" : "Take final exam"}
                 </ButtonLink>

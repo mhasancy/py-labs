@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BookOpen } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
+import Link from "@/components/link";
 import { LessonLab } from "@/components/lab/lesson-lab";
 import { ButtonLink, Progress } from "@/components/ui";
 import { PrevNext } from "@/components/run-it";
@@ -10,7 +10,7 @@ import { progressSnapshot } from "@/db/queries/analytics";
 import { releasedCourse } from "@/lib/course-catalog";
 import { LAB_PATH, labModuleHref } from "@/lib/course-url";
 import { clientLabTask } from "@/lib/exercise-projection";
-import { LAB_KIND_INFO, labLessonHref } from "@/lib/lab-tasks";
+import { labLessonHref } from "@/lib/lab-tasks";
 import { lessonHref } from "@/lib/lesson-url";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { currentUser } from "@/lib/session";
@@ -55,7 +55,6 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
   const tasks = (body?.labTasks ?? []).map((task) => clientLabTask(lesson.id, task));
   const ids = tasks.map((task) => task.progressId);
   const passed = ids.filter((id) => progress.exercises[id]?.passed).length;
-  const kinds = [...new Set((lesson.labIndex ?? []).map((task) => task.kind))];
   const here = labLessonHref(lesson.id);
 
   // Neighbouring lesson Labs in the same course.
@@ -65,9 +64,9 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
   const next = siblings[position + 1];
 
   return (
-    <div className="space-y-10">
-      <section aria-labelledby="lesson-lab-title" className="grid gap-x-16 gap-y-6 border-b border-border pb-8 lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-8">
+    <div className="space-y-8">
+      <section aria-labelledby="lesson-lab-title" className="page-head grid gap-x-16 gap-y-5 border-b border-border pb-5 lg:grid-cols-12 lg:items-end">
+        <div className={user ? "lg:col-span-8" : "lg:col-span-12"}>
           <Crumbs
             items={[
               { label: "Lab", href: LAB_PATH },
@@ -75,15 +74,15 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
               { label: lesson.title },
             ]}
           />
-          <h1 id="lesson-lab-title" className="text-headline">
+          <h1 id="lesson-lab-title" className="text-page">
             {`${lesson.title} Lab`}
           </h1>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            {`${tasks.length} tasks, easy to hard: ${kinds.map((kind) => LAB_KIND_INFO[kind].label).join(", ")}. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP.`}
+          <p className="mt-2 max-w-3xl text-base leading-relaxed text-muted-foreground">
+            {`${tasks.length} tasks, easy to hard. Hints come one at a time and you can see each answer. `}
+            <Link href={lessonHref(lesson.id)} className="text-link font-medium text-foreground">
+              Open the lesson
+            </Link>
           </p>
-          <ButtonLink href={lessonHref(lesson.id)} variant="outline" size="sm" className="mt-4">
-            <BookOpen aria-hidden="true" /> Open the lesson
-          </ButtonLink>
         </div>
         {user ? (
           <div className="space-y-2 lg:col-span-4" data-testid="lesson-lab-progress">
@@ -95,9 +94,11 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
             <p className="text-sm text-muted-foreground">Practice is saved; it earns no XP. Quizzes do.</p>
           </div>
         ) : (
-          <div className="field space-y-3 rounded-lg p-5 lg:col-span-4" data-testid="lab-signin">
-            <h2 className="text-lg font-bold tracking-tight">Sign in to use this Lab</h2>
-            <p className="text-base">You can read every task below. Running, checking and saving them needs a free ID.</p>
+          <div className="field flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-lg px-5 py-3 lg:col-span-12" data-testid="lab-signin">
+            <h2 className="text-base font-bold">
+              Sign in to use this Lab.{" "}
+              <span className="font-normal">You can read every task below; running, checking and saving them needs a free ID.</span>
+            </h2>
             <div className="flex flex-wrap gap-2">
               <ButtonLink href={`/signin?next=${encodeURIComponent(here)}`} size="sm" variant="inverse">
                 Sign in

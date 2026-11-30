@@ -91,49 +91,34 @@ export function NotificationsPageClient({
   const getTypeBadge = (type: string) => {
     switch (type) {
       case "update":
-        return { label: "System Update" };
+        return { label: "System update" };
       case "feature":
-        return { label: "New Feature" };
+        return { label: "New feature" };
       case "alert":
         return { label: "Notice" };
       case "feedback_reply":
-        return { label: "Feedback Solution" };
+        return { label: "Feedback answer" };
       default:
         return { label: "Announcement" };
     }
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <p role="status" aria-live="polite" className="sr-only">{status}</p>
       <p role="alert" className={cn("text-base text-danger-text", mutationError ? null : "sr-only")}>{mutationError}</p>
 
       <PageHero
         id="notifications-title"
         size="compact"
-        title="All Notifications"
+        title="Notifications"
         lede={
           isSignedIn
-            ? `${unreadCount} unread of ${notifications.length}. Updates, new features, notices, and answers to your feedback.`
+            ? `${notifications.length > 0 ? `${unreadCount} unread of ${notifications.length}. ` : ""}Updates, new features, notices, and answers to your feedback.`
             : "Browsing public announcements. Sign in to receive personalized alerts and notifications about your feedback solutions."
         }
         actions={
-          isSignedIn && (unreadCount > 0 || notifications.length > 0) ? (
-            <>
-              {unreadCount > 0 ? (
-                <Button variant="outline" size="sm" type="button" onClick={handleMarkAllRead} disabled={isPending} data-testid="button-mark-all-read-page">
-                  <CheckCheck aria-hidden="true" />
-                  <span>Mark all as read</span>
-                </Button>
-              ) : null}
-              {notifications.length > 0 ? (
-                <Button variant="danger-outline" size="sm" type="button" onClick={handleClearAll} disabled={isPending} data-testid="button-clear-all-page">
-                  <Trash2 aria-hidden="true" />
-                  <span>Clear all</span>
-                </Button>
-              ) : null}
-            </>
-          ) : !isSignedIn ? (
+          !isSignedIn ? (
             <ButtonLink href="/signin?next=/notifications">
               <Pointer />
               <span>Sign in</span>
@@ -142,10 +127,11 @@ export function NotificationsPageClient({
         }
       />
 
-      <div className="tabs" role="group" aria-label="Filter notifications">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div className="tabs flex-1 max-sm:basis-full" role="group" aria-label="Filter notifications">
         {(
           [
-            { key: "all", label: "All", count: notifications.length, showCount: true },
+            { key: "all", label: "All", count: notifications.length, showCount: notifications.length > 0 },
             { key: "unread", label: "Unread", count: unreadCount, showCount: unreadCount > 0 },
           ] as const
         ).map((tab) => (
@@ -161,10 +147,23 @@ export function NotificationsPageClient({
             {tab.showCount ? <span className="tabular-nums text-muted-foreground">{tab.count}</span> : null}
           </button>
         ))}
-        <p className="ml-auto flex items-center text-sm whitespace-nowrap text-muted-foreground">
-          Showing {filteredNotifications.length} notification
-          {filteredNotifications.length === 1 ? "" : "s"}
-        </p>
+      </div>
+      {isSignedIn && (unreadCount > 0 || notifications.length > 0) ? (
+        <div className="flex flex-wrap gap-2">
+          {unreadCount > 0 ? (
+            <Button variant="outline" size="sm" type="button" onClick={handleMarkAllRead} disabled={isPending} data-testid="button-mark-all-read-page">
+              <CheckCheck aria-hidden="true" />
+              <span>Mark all as read</span>
+            </Button>
+          ) : null}
+          {notifications.length > 0 ? (
+            <Button variant="danger-outline" size="sm" type="button" onClick={handleClearAll} disabled={isPending} data-testid="button-clear-all-page">
+              <Trash2 aria-hidden="true" />
+              <span>Clear all</span>
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       </div>
 
       <div className="border-b border-border">
@@ -180,28 +179,29 @@ export function NotificationsPageClient({
                 id={`notification-${item.id}`}
                 data-testid={`notification-card-${item.id}`}
                 className={cn(
-                  "grid scroll-mt-24 gap-x-10 gap-y-2 border-t border-border py-6 first:border-t-0 lg:grid-cols-[13rem_minmax(0,1fr)]",
+                  "grid scroll-mt-24 gap-y-0.5 border-t border-border py-2.5 first:border-t-0",
                   isHighlighted ? "bg-primary-subtle px-4" : null,
                 )}
               >
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm lg:flex-col">
-                  <span className="flex items-center gap-2 font-semibold">
-                    {!item.isRead ? <Pointer className="text-primary-text" /> : null}
-                    {badge.label}
-                  </span>
-                  <ClientDate stamp={item.createdAt} className="tabular-nums text-muted-foreground" />
-                  <span className="flex gap-3 text-muted-foreground">
+                {/* One line for what it is and when, one for what it says and what can be done. */}
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+                  <h2 className="flex items-baseline gap-2 text-lg leading-snug font-bold tracking-tight">
+                    {!item.isRead ? <Pointer className="text-sm text-primary-text" /> : null}
+                    {item.title}
+                    {!item.isRead ? <span className="sr-only">, unread</span> : null}
+                  </h2>
+                  <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
+                    {isHighlighted ? <span>Selected</span> : null}
                     {item.version ? <span className="font-mono text-xs">{item.version}</span> : null}
-                    {!item.isRead ? <span className="font-semibold text-primary-text">Unread</span> : null}
-                    {isHighlighted ? <span>Selected Notification</span> : null}
-                  </span>
+                    <span>{badge.label}</span>
+                    <ClientDate stamp={item.createdAt} className="tabular-nums" />
+                  </p>
                 </div>
 
-                <div className="min-w-0">
-                  <h2 className="text-xl leading-snug font-bold tracking-tight">{item.title}</h2>
-                  <div className="measure mt-1.5 text-base leading-relaxed break-words whitespace-pre-wrap">{item.message}</div>
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-1">
+                  <div className="measure text-base leading-relaxed break-words whitespace-pre-wrap">{item.message}</div>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <div className="ml-auto flex flex-wrap items-center gap-2">
                     {item.link && !item.link.startsWith("/logs") ? (
                       <ButtonLink
                         href={item.link}
@@ -212,7 +212,7 @@ export function NotificationsPageClient({
                         }}
                         data-testid={`link-card-action-${item.id}`}
                       >
-                        <span>Open Link</span>
+                        <span>Open link</span>
                         <ExternalLink aria-hidden="true" />
                       </ButtonLink>
                     ) : null}
@@ -254,7 +254,7 @@ export function NotificationsPageClient({
         ) : (
           <div className="scope my-6 space-y-2 py-1">
             <h2 className="text-xl font-bold tracking-tight">
-              {filter === "unread" ? "No unread notifications" : "No notifications found"}
+              {filter === "unread" ? "No unread notifications" : "No notifications yet"}
             </h2>
             <p className="text-base text-muted-foreground">
               {filter === "unread"

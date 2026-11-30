@@ -100,13 +100,11 @@ export function ShareModal({
                 autoCapitalize="none"
                 autoCorrect="off"
                 data-testid={`input-share-id-${file.id}`}
-                className="h-11"
               />
             </label>
             <Button
               type="submit"
-              size="sm"
-              className="h-11 shrink-0"
+              className="shrink-0"
               disabled={pending || !username.trim()}
               data-testid={`button-share-id-${file.id}`}
             >

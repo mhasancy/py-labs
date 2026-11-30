@@ -6,7 +6,7 @@ import { PageHero } from "@/components/run-it";
 import { REFERENCE, STATS } from "@/content";
 
 export const metadata: Metadata = {
-  title: "Python Reference Library",
+  title: "Python reference library",
   description:
     "A searchable reference for Python built-ins and common methods, with runnable examples.",
 };
@@ -31,7 +31,7 @@ export default function ReferencePage() {
       <PageHero
         id="reference-title"
         size="compact"
-        title="Python Reference Library"
+        title="Python reference library"
         lede={`${STATS.referenceEntries} built-ins and methods, each with a plain-English explanation, its signature and an example you can run.`}
         panel={
           <form action="/search" className="flex gap-2">
@@ -53,7 +53,7 @@ export default function ReferencePage() {
                 data-testid="input-search"
               />
             </div>
-            <Button type="submit" className="h-11">
+            <Button type="submit">
               Search
             </Button>
           </form>

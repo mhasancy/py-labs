@@ -52,7 +52,7 @@ export default async function SearchPage({
               name="q"
               type="search"
               defaultValue={query}
-              className={cn(inputClass, "h-14 pl-12 text-lg md:text-lg")}
+              className={cn(inputClass, "h-14 pl-12 text-lg pointer-fine:h-14 md:text-lg")}
               placeholder="Lists, print, try and except..."
               data-testid="input-search"
             />
@@ -97,7 +97,7 @@ export default async function SearchPage({
                           </span>
                           <span className="text-sm text-muted-foreground">{result.subtitle}</span>
                         </span>
-                        <span className="measure mt-0.5 block text-base leading-relaxed text-muted-foreground">{result.snippet}</span>
+                        <span className="measure mt-0.5 line-clamp-2 text-base leading-relaxed text-muted-foreground">{result.snippet}</span>
                       </Link>
                     </li>
                   ))}

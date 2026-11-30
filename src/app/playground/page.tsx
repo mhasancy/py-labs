@@ -41,10 +41,9 @@ export default async function PlaygroundPage({
         user={user ? { id: user.id, name: user.name, email: user.email } : null}
         initialFile={initialFile}
       />
-      <div className="mt-4 grid gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
-        <p className="measure text-base leading-relaxed text-muted-foreground">
-          <strong className="font-semibold text-foreground">A blank file and a Run button.</strong> If your program calls input(), it
-          asks you for the value in the output pane, on the same line. Drag the divider to resize the panes.
+      <div className="mt-3 grid gap-x-8 gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <p className="text-sm text-muted-foreground">
+          <strong className="font-semibold text-foreground">A blank file and a Run button.</strong> input() asks in the output pane.
         </p>
         <ul className="flex flex-wrap gap-x-6 gap-y-2 max-lg:hidden" aria-label="Keyboard shortcuts" data-testid="playground-keys">
           {KEYS.map((item) => (

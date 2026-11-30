@@ -40,7 +40,8 @@ export function SectionHead({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap items-end justify-between gap-x-8 gap-y-4", className)}>
+    // Beside its list it stands at the top of it, never at its foot.
+    <div className={cn("flex flex-wrap items-end justify-between gap-x-8 gap-y-4 self-start", className)}>
       <div className={cn("max-w-3xl", size === "md" ? "space-y-1.5" : "space-y-3")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
         <Heading

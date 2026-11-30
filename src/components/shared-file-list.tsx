@@ -56,16 +56,16 @@ export function SharedFileList({ files }: SharedFileListProps) {
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full border-collapse border-b border-border-subtle text-left text-base">
         <thead>
           <tr className="text-sm font-medium text-muted-foreground">
             <th scope="col" className="sr-only">Number</th>
-            <th scope="col" className="py-3 pr-6">Filename</th>
+            <th scope="col" className="py-3 pr-6 pl-3">Filename</th>
             <th scope="col" className="py-3 pr-6 whitespace-nowrap">Size</th>
             <th scope="col" className="py-3 pr-6 whitespace-nowrap">Added</th>
             <th scope="col" className="py-3 pr-6 whitespace-nowrap">Shared by</th>
-            <th scope="col" className="py-2 text-right whitespace-nowrap">Actions</th>
+            <th scope="col" className="py-2 pr-3 text-right whitespace-nowrap">Actions</th>
           </tr>
         </thead>
         <tbody className="[&>tr]:border-t [&>tr]:border-border-subtle">
@@ -82,7 +82,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
                 data-testid={`shared-file-${file.id}`}
               >
                 <td className="sr-only">{index + 1}</td>
-                <td className="py-3 pr-6">
+                <td className="py-3 pr-6 pl-3">
                   <div className="flex items-center gap-2.5 min-w-[180px]">
                     <Icon size={17} className="shrink-0 text-primary-text" aria-hidden />
                     <span className="font-medium text-foreground break-all">{file.name}</span>
@@ -101,7 +101,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
                     size="xs"
                   />
                 </td>
-                <td className="py-2 text-right whitespace-nowrap">
+                <td className="py-2 pr-3 text-right whitespace-nowrap">
                   <div className="inline-flex items-center justify-end gap-1">
                     <FileReportControl fileId={file.id} />
                     <NavTooltip label="Download file" side="top">

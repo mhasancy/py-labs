@@ -325,7 +325,8 @@ export default async function AdminLearnerPage({
         )}
       </section>
 
-      <div className="grid gap-x-12 gap-y-12 xl:grid-cols-2">
+      {/* One with nothing in it does not take half the width from the other. */}
+      <div className={profile.exerciseAttempts.length && profile.quizAttempts.length ? "grid gap-x-12 gap-y-12 xl:grid-cols-2" : "grid gap-y-12"}>
         <section className="min-w-0" aria-labelledby="admin-quizzes-title">
           <SectionHead size="md" id="admin-quizzes-title" title="Recent quiz attempts" lede="The last 20 finished quizzes and exams." />
           {profile.quizAttempts.length ? (

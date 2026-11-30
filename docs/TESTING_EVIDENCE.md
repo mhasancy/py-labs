@@ -1,5 +1,39 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-30 UI audit: all 50 findings
+
+Branch `redesign-claude`, uncommitted on 277aa47. Local production build (`node script/ui-audit.mjs serve`) on a throwaway database filled with synthetic learners; desktop Chrome, headless. The runner was not started.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| Targeted Vitest, 31 files that name a changed source file | 387 of 387 pass |
+| `node script/ui-audit.mjs` on 20 signed-out pages | 19 ok at first; `/docs` ran past the edge at 320px, fixed and run again: ok |
+| 67 page views at 1366x610 in light and dark and at 390px, signed out, learner, operator | No page errors; `/files` ran to 470px at 390px, fixed and measured again: none |
+| 36 signed-in views at 320px | None past the edge |
+| Light code colours on rendered glyphs (CIEDE2000, playground editor) | Closest pair without comments 18.8 (was 12.2); string from name 21.2 (15.7), defined name 37.0 (12.2), call 35.8 (16.9), comment 11.9 (9.3, italic) |
+| Footer outside Home, Courses and a course | 146px (was 854) |
+| A running quiz at 1366x610 (for loops, 12 questions) | Next ends at 353 to 615px; 11 of 12 fit, one is 5px over |
+| Lesson sections over one screen | for-loop 607 to 630px; first-program worked examples 673px |
+| Looked at by eye after the build | Light: 36 page views and the quiz, flashcard, menu and lesson states. Dark: 12. Phone: 24 |
+| Not run | e2e, a11y, visual, coverage, security, integration and full Vitest suites, Worker build, staging, a real phone; program output, exam results and an issued certificate were not looked at |
+
+## Addendum, 2026-11-30 owner review: one-screen pages, row room, code colours
+
+Branch `redesign-claude`, uncommitted on 277aa47. Local production build (`node script/ui-audit.mjs serve`) on a throwaway database with Cloudflare's always-pass Turnstile test keys; Google sign-in not configured there.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm docs:validate` | Pass |
+| Targeted Vitest, 20 files (python-code, ui-rules, theme-tokens, accessibility-tokens, page-smoke, home-page, editor-loader, content-pipeline and others) | 287 of 287 pass |
+| `node script/ui-audit.mjs` on `/`, `/signin`, `/signup`, `/forgot`, `/quiz/first-program`, `/lab/for-loop`, `/lesson/for-loop`, `/search?q=list`, `/reference`, `/playground` | 10 pages, 0 with findings |
+| Gate pages at 1366x610 and 1366x768 | Gate ends at the screen's edge; equal room above and below the form and the field on all four |
+| Flashcards at 1366x610 and 1366x768, guest and learner | Ends at 594 and 752 |
+| First control at 1366x610 | Quiz Start ends at 426, module exam 482, final exam 540; Lab task 1 starts at 334; playground shortcuts end at 564 |
+| Other | "Start again" 20px of room on both sides; Drive row 12px; upload off without a file and on with one; learners table 1031 of 1031px; no raw backtick in the for-loop lesson; no page wider than 390px on six phone pages |
+| Impeccable detector | Source: clean (was 1 and 1 advisory). Twelve rendered pages: clean in one run (Home had 3); a later Home run flagged its blinking typing caret. `/lesson/for-loop`: 3 nested frames (was 5) |
+| Not run | e2e, a11y, visual, coverage and full Vitest suites, Worker build, staging, a real phone; sign-up with Google enabled was worked out (about 548 of 554px), not rendered; the interactive Turnstile state was not rendered |
+
 ## Addendum, 2026-11-30 staging deploy of d182889, smoke check
 
 Runner version ffc8cf74-5ff7-404e-b1f1-daee11ad7fb7, app version 39eeef84-9026-43a5-bace-9f82964c7e26, no pending migrations. Signed-out checks only, from one machine; no account was created and no form submitted.

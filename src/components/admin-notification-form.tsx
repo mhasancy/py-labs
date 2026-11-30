@@ -8,8 +8,8 @@ import { adminSendNotificationAction } from "@/app/actions/notifications";
 
 const NOTIFICATION_TYPES = [
   { value: "info", label: "Announcement (Info)" },
-  { value: "update", label: "System Update" },
-  { value: "feature", label: "New Feature" },
+  { value: "update", label: "System update" },
+  { value: "feature", label: "New feature" },
   { value: "alert", label: "Important Notice" },
 ];
 
@@ -90,7 +90,7 @@ export function AdminNotificationForm() {
         )}
 
         {/* Type & Title */}
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
           <div className="space-y-1.5">
             <p className="text-sm font-medium">Type</p>
             <Select
@@ -102,13 +102,13 @@ export function AdminNotificationForm() {
             />
           </div>
 
-          <div className="space-y-1.5 sm:col-span-2">
+          <div className="space-y-1.5">
             <label htmlFor="admin-notification-title" className="text-sm font-medium">Title</label>
             <Input
               id="admin-notification-title"
               name="title"
               required
-              placeholder="e.g. New Python Modules Available"
+              placeholder="New Python modules"
             />
           </div>
         </div>
@@ -119,7 +119,7 @@ export function AdminNotificationForm() {
           <textarea
             id="admin-notification-message"
             name="message"
-            rows={5}
+            rows={4}
             required
             placeholder="Write the notification details..."
             className="w-full rounded-md border border-border bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary md:text-sm"

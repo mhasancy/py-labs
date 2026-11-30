@@ -22,7 +22,7 @@ export function AdminFeedbackDelete({ id }: { id: number }) {
       <Button
         type="button"
         size="sm"
-        variant="danger"
+        variant="danger-outline"
         disabled={pending}
         onClick={() => setConfirmOpen(true)}
         data-testid={`button-delete-feedback-${id}`}

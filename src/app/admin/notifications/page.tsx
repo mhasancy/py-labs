@@ -45,7 +45,7 @@ export default async function AdminNotificationsPage() {
         lede="Write to every learner at once, or to one learner by username."
       />
 
-      <div className="grid items-start gap-x-12 gap-y-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+      <div className="grid items-start gap-x-10 gap-y-12 xl:grid-cols-[22rem_minmax(0,1fr)]">
         {/* Compose section: narrower column, history gets more room */}
         <AdminNotificationForm />
 
@@ -61,34 +61,32 @@ export default async function AdminNotificationsPage() {
                 <thead>
                   <tr>
                     <th scope="col">Notification</th>
-                    <th scope="col">Audience</th>
-                    <th scope="col">Reads</th>
-                    <th scope="col">Sent</th>
+                    <th scope="col">Sent to</th>
                     <th scope="col" className="text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {notifications.map((n) => (
                     <tr key={n.id}>
-                      <td className="min-w-64">
+                      <td className="min-w-56">
                         <p className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold">{n.title}</span>
                           <Badge>{n.type}</Badge>
                         </p>
                         <p className="mt-0.5 line-clamp-2 text-muted-foreground">{n.message}</p>
                       </td>
-                      <td className="whitespace-nowrap">
-                        {n.userId
-                          ? n.targetUsername
-                            ? `@${n.targetUsername}`
-                            : (n.targetName ?? `User #${n.userId}`)
-                          : "All learners"}
-                      </td>
-                      <td className="whitespace-nowrap tabular-nums">
-                        {n.readCount} read{n.readCount === 1 ? "" : "s"}
-                      </td>
-                      <td className="whitespace-nowrap text-muted-foreground">
-                        <ClientDate stamp={n.createdAt} />
+                      <td>
+                        <p className="whitespace-nowrap">
+                          {n.userId
+                            ? n.targetUsername
+                              ? `@${n.targetUsername}`
+                              : (n.targetName ?? `User #${n.userId}`)
+                            : "All learners"}
+                          , {n.readCount} read{n.readCount === 1 ? "" : "s"}
+                        </p>
+                        <p className="whitespace-nowrap text-muted-foreground">
+                          <ClientDate stamp={n.createdAt} />
+                        </p>
                       </td>
                       <td className="text-right whitespace-nowrap">
                         <AdminNotificationDelete id={n.id} />
