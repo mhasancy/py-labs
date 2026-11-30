@@ -93,10 +93,13 @@ export function adminCookies(browser: Browser, testInfo: TestInfo): Promise<Cook
  * every streamed Suspense boundary resolved (React's "B:" placeholders gone).
  * Not "networkidle": some pages hold a request open and never reach it.
  */
-export async function openRoute(page: Page, baseURL: string, path: string, theme: Theme, cookies: Cookie[] = []): Promise<void> {
+export async function openRoute(page: Page, baseURL: string, path: string, theme: Theme, cookies: Cookie[] = [], clockPaused = false): Promise<void> {
   await page.context().addCookies([...cookies, { name: THEME_COOKIE, value: theme, url: baseURL }]);
   await page.goto(path, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
+  // React reveals later boundaries from a timer (up to 2.3 s), which a paused
+  // clock never fires. Step it only while something is still waiting.
+  for (let step = 0; clockPaused && step < 10 && await page.locator('template[id^="B:"]').count(); step += 1) await page.clock.runFor(300);
   await page.waitForFunction(() => !document.querySelector('template[id^="B:"]'), undefined, { timeout: 30_000 });
 }
 

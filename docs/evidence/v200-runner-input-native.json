@@ -1,6 +1,6 @@
 {
   "release": "2.0.0",
-  "recordedAt": "2026-11-30T12:22:37.060Z",
+  "recordedAt": "2026-11-30T12:32:11.132Z",
   "runtime": "v26.13.0",
   "pyodide": "314.0.5",
   "protocol": "pylabs-python-v3",
@@ -13,60 +13,60 @@
     {
       "name": "two live prompts preserve one interpreter, random state and pre-input effects; stale/duplicate answers are ignored",
       "status": "pass",
-      "durationMs": 1572
+      "durationMs": 1887
     },
     {
       "name": "batch stdin and follow-up checks work without live prompts",
       "status": "pass",
-      "durationMs": 1346
+      "durationMs": 1386
     },
     {
       "name": "sys.stdin.read receives exact UTF-8 bytes including the final newline",
       "status": "pass",
-      "durationMs": 1533
+      "durationMs": 1459
     },
     {
       "name": "unsupported JSPI reports input unavailability without replay",
       "status": "pass",
-      "durationMs": 1514
+      "durationMs": 1464
     },
     {
       "name": "unsupported JSPI still supports supplied stdin",
       "status": "pass",
-      "durationMs": 1399
+      "durationMs": 1421
     },
     {
       "name": "UTF-8 answers share a bounded aggregate byte budget",
       "status": "pass",
-      "durationMs": 1357
+      "durationMs": 1328
     },
     {
       "name": "prompts are byte bounded, empty answers work and prompt count cannot exceed policy",
       "status": "pass",
-      "durationMs": 1422
+      "durationMs": 1651
     },
     {
       "name": "actual interpreter output remains bounded across streamed and final text",
       "status": "pass",
-      "durationMs": 1366
+      "durationMs": 1357
     },
     {
       "name": "6,000 printed lines stream completely in coalesced messages before final result",
       "status": "pass",
-      "durationMs": 1371
+      "durationMs": 1419
     },
     {
       "name": "terminating an input-suspended Worker stops it and the next interpreter is fresh",
       "status": "pass",
-      "durationMs": 2793
+      "durationMs": 2670
     }
   ],
   "outputBenchmarks": [
     {
       "name": "current",
       "runtimeSha256": "f6309a24668f673dd306c1445b428b4c35f5493ae4672e0ea2addead80052f7b",
-      "startupMs": 1337.71,
-      "executionMs": 21.85,
+      "startupMs": 1386.7,
+      "executionMs": 20.36,
       "outputMessages": 30,
       "streamedBytes": 58890,
       "expectedBytes": 58890,

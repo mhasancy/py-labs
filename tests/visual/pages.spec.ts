@@ -40,7 +40,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function capture(page: Page, baseURL: string, theme: Theme, path: string, cookies: Cookie[] = [], kind = "") {
-  await openRoute(page, baseURL, path, theme, cookies);
+  await openRoute(page, baseURL, path, theme, cookies, true);
   // toHaveScreenshot waits until two consecutive captures match.
   await expect(page).toHaveScreenshot(snapshotName(theme, path, kind), {
     fullPage: true,

@@ -23,6 +23,25 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-30: Second verification pass on committed code, then staging deploy
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude, at 1d72897
+- **Goal:** Owner asked for the full unit, e2e and visual suites, running Python, other browsers, real phones and the Cloudflare build, then a staging deploy.
+- **Task list:**
+  - [x] Static gates, unit, security, integration, coverage
+  - [x] Runner assets, input (JSPI), browser suite on Chromium, Firefox and WebKit
+  - [x] e2e (desktop, Pixel 7 emulation), a11y, verification
+  - [x] Visual: keep the old local baselines aside, record on this commit, compare a second run
+  - [x] Firefox, WebKit and iPhone emulation e2e
+  - [x] Real phones: no device connected; owner said to skip them
+  - [x] build:cf, verify:bundle, analyze:bundle, test:worker
+  - [ ] Deploy runner and app to staging, smoke check both
+- **Files changed:** this file and TESTING_EVIDENCE.md, plus the visual harness: `tests/verification/routes.ts` and `tests/visual/pages.spec.ts` step the paused clock so React can reveal streamed sections (`/dashboard`, `/admin/learners` timed out).
+- **Rationale:** Only the harness changed; the suite failures that remain are listed in the evidence and none was judged to block staging.
+- **Risks:** Safari and iPhone behaviour is known only from emulation. The header-hide, sign-in field and iPhone embed failures are unexplained.
+- **Rollback:** app `pnpm exec wrangler rollback 4c178afa-38b1-403a-bfdc-b59bf19bd38b --env staging`; runner `pnpm exec wrangler rollback --config runner/wrangler.jsonc --env staging`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), second verification addendum.
+
 ## 2026-11-30: Full verification pass and staging deploy of the redesign
 
 - **Agent:** Claude Code (Sonnet 5.5), branch redesign-claude
