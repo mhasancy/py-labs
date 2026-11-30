@@ -35,7 +35,8 @@ Template:
   - [x] Firefox, WebKit and iPhone emulation e2e
   - [x] Real phones: no device connected; owner said to skip them
   - [x] build:cf, verify:bundle, analyze:bundle, test:worker
-  - [ ] Deploy runner and app to staging, smoke check both
+  - [x] Deploy runner and app to staging, smoke check both (deployed; smoke check found Worker limit errors, see evidence)
+  - [ ] Owner decision: Worker resource limit errors on staging
 - **Files changed:** this file and TESTING_EVIDENCE.md, plus the visual harness: `tests/verification/routes.ts` and `tests/visual/pages.spec.ts` step the paused clock so React can reveal streamed sections (`/dashboard`, `/admin/learners` timed out).
 - **Rationale:** Only the harness changed; the suite failures that remain are listed in the evidence and none was judged to block staging.
 - **Risks:** Safari and iPhone behaviour is known only from emulation. The header-hide, sign-in field and iPhone embed failures are unexplained.
