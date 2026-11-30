@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { Check, LogOut, ShieldCheck } from "lucide-react";
@@ -282,10 +282,7 @@ export default async function AccountPage({
             </RecoveryMethod>
 
             <p className="text-base text-muted-foreground">
-              Locked out right now?{" "}
-              <Link href="/forgot" className="font-semibold text-foreground underline underline-offset-4">
-                Recover your ID
-              </Link>
+              If you are ever locked out, choose Forgot your password on the sign-in page.
             </p>
           </div>
         </SettingsRow>
@@ -378,7 +375,7 @@ function RecoveryMethod({
     <div className="space-y-3 border-t border-border-subtle pt-4 first:border-t-0 first:pt-0">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-lg font-bold tracking-tight">{title}</h3>
+          <h3 className="text-base font-bold">{title}</h3>
           {done ? (
             <span
               className="flex items-center gap-1 rounded-sm border border-success-border bg-success-subtle px-2 py-0.5 text-2xs font-semibold text-success-text"

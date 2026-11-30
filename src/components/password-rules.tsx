@@ -6,7 +6,7 @@
  * the validation can never drift apart. Green tick = met, red cross = missing.
  */
 import { CheckCircle2, XCircle } from "lucide-react";
-import { PASSWORD_RULES } from "@/lib/scoring";
+import { PASSWORD_RULES } from "@/lib/account-rules";
 
 export function PasswordChecklist({
   password,

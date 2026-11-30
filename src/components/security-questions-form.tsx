@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import { Loader2, ShieldQuestion } from "lucide-react";
 import { updateMySecurityQuestions } from "@/app/actions/auth";
-import { Button, Field, Input, Select } from "@/components/ui";
+import { Button, Field, Input } from "@/components/ui";
+import { Select } from "@/components/ui-select";
 import { PasswordInput } from "@/components/password-input";
 import { SECURITY_QUESTIONS } from "@/lib/security-questions";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";

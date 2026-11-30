@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { isPlaceholderEmail } from "@/lib/scoring";
+import { isPlaceholderEmail } from "@/lib/account-rules";
 
 type UserHandleProps = {
   username?: string | null;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { CourseCard } from "@/components/course-card";
 import { courseCatalog } from "@/lib/course-catalog";
 import { placementHref } from "@/lib/course-url";
@@ -26,25 +26,31 @@ export default async function CoursesPage() {
 
   return (
     <div className="page-full flush-bottom">
-      <header className="grid gap-x-16 gap-y-4 pb-10 sm:pb-14 lg:grid-cols-12 lg:items-end">
-        <h1 className="text-display lg:col-span-7">Choose a course</h1>
+      <header className="grid gap-x-16 gap-y-5 pt-6 pb-14 sm:pt-10 sm:pb-20 lg:grid-cols-12 lg:items-end">
+        <h1 className="rise-block text-display lg:col-span-7">Choose a course</h1>
         <p className="max-w-xl text-lede text-muted-foreground lg:col-span-5">
           Every course is open from the start. Each lesson has a Lab and a quiz, and each course ends with a final exam and a
           certificate.
         </p>
       </header>
 
-      {catalog.map((summary, index) =>
-        summary.availability === "open" ? (
-          <section key={summary.course.id} className="bleed field" data-course-tone={index + 1} aria-label={summary.course.name}>
-            <CourseCard summary={summary} signedIn={Boolean(user)} progress={user ? progress : undefined} tone={index + 1} />
-          </section>
-        ) : (
-          <CourseCard key={summary.course.id} summary={summary} signedIn={Boolean(user)} tone={index + 1} />
-        ),
-      )}
+      <div className="band-full sheets">
+        {catalog.map((summary, index) =>
+          summary.availability === "open" ? (
+            <section key={summary.course.id} className="sheet field" data-course-tone={index + 1} aria-label={summary.course.name}>
+              <div className="sheet-in shell-container mm-draw">
+                <CourseCard summary={summary} signedIn={Boolean(user)} progress={user ? progress : undefined} tone={index + 1} />
+              </div>
+            </section>
+          ) : (
+            <div key={summary.course.id} className="shell-container">
+              <CourseCard summary={summary} signedIn={Boolean(user)} tone={index + 1} />
+            </div>
+          ),
+        )}
+      </div>
 
-      <section aria-labelledby="courses-start" className="grid gap-x-16 gap-y-10 py-16 sm:py-24 lg:grid-cols-12">
+      <section aria-labelledby="courses-start" className="section-y grid gap-x-16 gap-y-10 lg:grid-cols-12">
         <h2 id="courses-start" className="text-title lg:col-span-5">
           Not sure where to start?
         </h2>

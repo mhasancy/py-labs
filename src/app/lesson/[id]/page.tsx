@@ -1,7 +1,7 @@
 import { lessonSummary } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
 import { LessonClient } from "@/components/lesson-client";
 import { NoteEditor } from "@/components/note-editor";
@@ -138,7 +138,8 @@ export default async function LessonPage({
             {prev ? (
               <Link
                 href={lessonHref(prev.id)}
-                className="flex min-h-20 flex-col justify-center py-4 pr-6 hover:bg-muted sm:pl-3"
+                data-dir="back"
+        className="row-link flex min-h-20 flex-col justify-center py-4 pr-6 hover:bg-muted"
                 data-testid="button-prev-lesson"
               >
                 <span className="text-sm text-muted-foreground">Previous lesson</span>

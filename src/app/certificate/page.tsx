@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { redirect } from "next/navigation";
 import { Minimap, PageHero } from "@/components/run-it";
 import { Badge } from "@/components/ui";

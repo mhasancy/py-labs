@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowDown,
@@ -16,7 +16,7 @@ import { AdminUserActions } from "@/components/admin-user-actions";
 import { ClientDate } from "@/components/client-date";
 import { UserHandle } from "@/components/user-handle";
 import { Badge, Button, Input } from "@/components/ui";
-import { isPlaceholderEmail } from "@/lib/scoring";
+import { isPlaceholderEmail } from "@/lib/account-rules";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import type { AdminUserListRow } from "@/db/queries/admin";
 
@@ -82,7 +82,7 @@ function SortHeader({
       <button
         type="button"
         onClick={() => onSort(field)}
-        className="group inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-sm font-medium select-none hover:text-foreground"
+        className="tap group inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-sm font-medium select-none hover:text-foreground"
         title={`Sort by ${label}`}
       >
         <span>{label}</span>
@@ -283,7 +283,7 @@ export function AdminLearnersTable({
             <button
               type="button"
               onClick={() => setSearch("")}
-              className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+              className="tap absolute top-1/2 right-1 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
               title="Clear search"
               aria-label="Clear search"
             >
@@ -374,7 +374,7 @@ export function AdminLearnersTable({
                       <div className="flex flex-col whitespace-nowrap">
                         <Link
                           href={`/admin/users/${row.id}`}
-                          className="inline-flex min-h-6 items-center font-semibold whitespace-nowrap text-foreground hover:underline hover:underline-offset-4"
+                          className="inline-flex min-h-6 items-center text-link font-semibold whitespace-nowrap text-foreground"
                           data-testid={`link-admin-user-${row.id}`}
                         >
                           {row.name ?? "Learner"}

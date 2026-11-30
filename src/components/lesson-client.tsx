@@ -11,7 +11,7 @@
 import { withTimeout } from "@/lib/with-timeout";
 import { lessonHref } from "@/lib/lesson-url";
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Circle, CircleCheck } from "lucide-react";
 import { Button, ButtonLink, Progress } from "@/components/ui";
 import { prewarmPython } from "@/lib/python";
@@ -121,7 +121,7 @@ export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, i
           {!signedIn ? (
             <>
               {" "}
-              <Link href="/signin" className="font-medium underline">
+              <Link href={`/signin?next=${encodeURIComponent(lessonHref(lessonId))}`} className="font-medium underline">
                 Sign in
               </Link>
             </>

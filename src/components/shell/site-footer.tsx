@@ -1,4 +1,6 @@
-import Link from "next/link";
+import Link from "@/components/link";
+import { NextBand } from "@/components/flow/next-band";
+import { WordmarkLines } from "@/components/flow/wordmark-lines";
 import { Logo } from "@/components/logo";
 import { DISPLAY_VERSION } from "@/lib/version";
 import { DOCS_NAV, MORE_NAV, PRIMARY_NAV, type NavItem } from "./nav-items";
@@ -6,7 +8,7 @@ import { PauseMotionButton } from "./pause-motion";
 import { WhatsAppMark } from "./whatsapp-mark";
 
 const FOOT_LINK =
-  "inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:text-foreground sm:min-h-9";
+  "text-link inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:text-foreground sm:min-h-9";
 
 function Column({ title, items, children }: { title: string; items: readonly NavItem[]; children?: React.ReactNode }) {
   return (
@@ -34,7 +36,8 @@ function Column({ title, items, children }: { title: string; items: readonly Nav
 export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
   return (
     <footer className="relative border-t border-border bg-background" data-testid="site-footer">
-      <div className="shell-container grid gap-x-12 gap-y-10 pt-10 pb-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <NextBand />
+      <div className="shell-container grid gap-x-12 gap-y-12 pt-16 pb-8 sm:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="space-y-3">
           <Link href="/" className="inline-flex min-h-11 items-center gap-3 text-xl font-bold tracking-tight text-foreground">
             <Logo size={28} className="text-primary" />
@@ -80,9 +83,18 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
           >
             Crafted with care by
             <WhatsAppMark className="shrink-0" />
-            <span className="font-semibold text-primary-text group-hover:underline">Mahadi</span>
+            <span className="text-link font-semibold text-primary-text">Mahadi</span>
+            <span className="sr-only">(WhatsApp, opens in a new tab)</span>
           </a>
         </div>
+      </div>
+      {/* The name once more, at the width of the page; the first link says it in words. */}
+      <div className="shell-container" aria-hidden="true">
+        <p className="wordmark">
+          <span className="wordmark-rest">PyLabs</span>
+          <span className="wordmark-ink">PyLabs</span>
+          <WordmarkLines text="PyLabs" />
+        </p>
       </div>
     </footer>
   );

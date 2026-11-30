@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
 import { QuizRunner } from "@/components/quiz-runner";
 import { LESSONS, getLesson, loadLesson, moduleForLesson, nextLesson, previousLesson } from "@/content";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ButtonLink } from "@/components/ui";
 import { QUIZ_KIND_INFO, type QuizKind } from "@/lib/quiz-kinds";
 import { currentUser } from "@/lib/session";
@@ -36,11 +36,10 @@ export default async function LessonQuizPage({
   params: Promise<{ lessonId: string }>;
 }) {
   const { lessonId } = await params;
-  const lesson = await loadLesson(lessonId);
+  const [lesson, user] = await Promise.all([loadLesson(lessonId), currentUser()]);
   const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
   if (!lesson || !courseModule) notFound();
 
-  const user = await currentUser();
   const snapshot = user ? await progressSnapshot(user.id) : null;
   const best = snapshot?.quizzes[`lesson:${lesson.id}`] ?? null;
 
@@ -63,7 +62,7 @@ export default async function LessonQuizPage({
         ]}
       />
       <header className="border-b border-border pb-6">
-        <h1 className="text-title">{lesson.title}</h1>
+        <h1 className="text-page">{lesson.title}</h1>
         <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
           {count} questions. The server marks every answer, and the keys and explanations stay hidden until you finish.
         </p>
@@ -89,7 +88,7 @@ export default async function LessonQuizPage({
       <nav aria-label="Quiz navigation" className="space-y-4">
         <div className="grid border-y border-border sm:grid-cols-2">
           {prev ? (
-            <Link href={`/quiz/${prev.id}`} className="flex min-h-16 flex-col justify-center py-3 hover:bg-muted sm:pl-3" data-testid="button-prev-quiz">
+            <Link href={`/quiz/${prev.id}`} data-dir="back" className="row-link flex min-h-16 flex-col justify-center py-3 hover:bg-muted" data-testid="button-prev-quiz">
               <span className="text-sm text-muted-foreground">Previous quiz</span>
               <span className="text-base font-bold">{prev.title}</span>
             </Link>
@@ -99,7 +98,7 @@ export default async function LessonQuizPage({
           {next ? (
             <Link
               href={`/quiz/${next.id}`}
-              className="flex min-h-16 flex-col justify-center border-border py-3 hover:bg-muted max-sm:border-t sm:border-l sm:pr-3 sm:text-right"
+              className="row-link flex min-h-16 flex-col justify-center border-border py-3 hover:bg-muted max-sm:border-t sm:border-l sm:text-right"
               data-testid="button-next-quiz"
             >
               <span className="text-sm text-muted-foreground">Next quiz</span>
@@ -108,11 +107,11 @@ export default async function LessonQuizPage({
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
-          <ButtonLink href={lessonHref(lesson.id)} variant="ghost" size="sm" data-testid="button-back-to-lesson">
+          <ButtonLink href={lessonHref(lesson.id)} variant="outline" size="sm" data-testid="button-back-to-lesson">
             Back to lesson
           </ButtonLink>
           {next ? (
-            <ButtonLink href={lessonHref(next.id)} variant="ghost" size="sm" className="max-w-full" data-testid="button-next-lesson">
+            <ButtonLink href={lessonHref(next.id)} variant="outline" size="sm" className="max-w-full" data-testid="button-next-lesson">
               <span className="truncate">Next lesson: {next.title}</span>
             </ButtonLink>
           ) : null}

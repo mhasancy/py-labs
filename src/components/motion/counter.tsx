@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef } from "react";
-import { useInView } from "motion/react";
 import { DURATION } from "./tokens";
 import { useMotionPaused } from "./preferences";
 
@@ -23,7 +22,6 @@ export function Counter({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
   const paused = useMotionPaused();
   const final = format(value);
   // A new `format` identity on re-render must not replay the count.
@@ -31,22 +29,32 @@ export function Counter({
 
   useEffect(() => {
     // Write into React's own text node, so a later `value` still updates it.
-    const text = ref.current?.firstChild;
-    if (!text || text.nodeType !== Node.TEXT_NODE) return;
-    if (!inView || paused) {
-      text.nodeValue = final;
-      return;
-    }
-    // A frame loop, not Motion: a count needs no animation library.
-    const start = performance.now();
+    const node = ref.current;
+    const text = node?.firstChild;
+    if (!node || !text || text.nodeType !== Node.TEXT_NODE) return;
+    text.nodeValue = final;
+    if (paused || typeof IntersectionObserver === "undefined") return;
     const duration = DURATION.draw * 2 * 1000;
-    let frame = requestAnimationFrame(function step(now) {
-      const progress = Math.min(1, (now - start) / duration);
-      text.nodeValue = progress === 1 ? final : show(Math.round(value * settleOut(progress)));
-      if (progress < 1) frame = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [inView, paused, value, final]);
+    let frame = 0;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        const start = performance.now();
+        frame = requestAnimationFrame(function step(now) {
+          const progress = Math.min(1, (now - start) / duration);
+          text.nodeValue = progress === 1 ? final : show(Math.round(value * settleOut(progress)));
+          if (progress < 1) frame = requestAnimationFrame(step);
+        });
+      },
+      { rootMargin: "0px 0px -10% 0px" },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [paused, value, final]);
 
   return (
     <span className={className}>

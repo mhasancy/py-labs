@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TypedText } from "@/components/flow/typed-text";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Eyebrow } from "./section-head";
@@ -41,16 +42,16 @@ export function PageHero({
       aria-labelledby={id}
       data-testid={testId}
       className={cn(
-        "grid border-b border-border",
-        compact ? "gap-5 pb-5" : "gap-8 pb-8 lg:gap-12 lg:pb-10",
+        "page-head grid border-b border-border",
+        compact ? "gap-5 pb-6" : "gap-8 pb-10 lg:gap-12 lg:pb-14",
         panel ? "lg:grid-cols-12 lg:items-end" : null,
         className,
       )}
     >
       <div className={cn("min-w-0", compact ? "space-y-2" : "space-y-4", panel ? "lg:col-span-7" : "max-w-4xl")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h1 id={id} className={compact ? "text-title" : "text-headline"}>
-          {title}
+        <h1 id={id} className={compact ? "text-page" : "text-headline"}>
+          {!compact && typeof title === "string" ? <TypedText text={title} when="nav" /> : title}
         </h1>
         {lede ? (
           <div className={cn("max-w-2xl text-muted-foreground", compact ? "text-base leading-relaxed" : "text-lede")}>{lede}</div>
@@ -155,12 +156,12 @@ export function PageHeroSkeleton({ panel = false, size = "full" }: { panel?: boo
     <div
       className={cn(
         "grid border-b border-border",
-        compact ? "gap-5 pb-5" : "gap-8 pb-8 lg:gap-12 lg:pb-10",
+        compact ? "gap-5 pb-6" : "gap-8 pb-10 lg:gap-12 lg:pb-14",
         panel ? "lg:grid-cols-12 lg:items-end" : null,
       )}
     >
       <div className={cn(compact ? "space-y-2" : "space-y-4", panel ? "lg:col-span-7" : "max-w-4xl")}>
-        <Skeleton className={cn("w-3/4 max-w-lg", compact ? "h-10" : "h-14")} />
+        <Skeleton className={cn("w-3/4 max-w-lg", compact ? "h-12" : "h-14")} />
         <Skeleton className="h-5 w-full max-w-xl" />
         <Skeleton className="h-5 w-2/3 max-w-lg" />
       </div>

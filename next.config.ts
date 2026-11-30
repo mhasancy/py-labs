@@ -11,7 +11,11 @@ const MERGED_LESSONS: Record<string, string> = Object.fromEntries(
   ).flatMap((course) => Object.entries(course.merges ?? {}).flatMap(([survivor, merged]) => merged.map((id) => [id, survivor]))),
 );
 
+/** The running release, inlined as a constant: the changelog itself must never reach a client bundle. */
+const APP_RELEASE = (JSON.parse(readFileSync(join(process.cwd(), "src", "content", "changelog.json"), "utf8")) as { version: string }[])[0]?.version ?? "";
+
 const nextConfig: NextConfig = {
+  env: { APP_RELEASE },
   // Match the loopback hosts used by the documented local app/runner setup.
   // This permits development assets only; production CSP and origin checks remain separate.
   allowedDevOrigins: ["localhost", "127.0.0.1"],

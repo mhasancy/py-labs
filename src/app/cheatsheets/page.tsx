@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { PageHero } from "@/components/run-it";
 import { CHEATSHEETS, getModule, STATS } from "@/content";
 

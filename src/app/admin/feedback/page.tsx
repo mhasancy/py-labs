@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { redirect } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { EmptyState } from "@/components/ui";
@@ -104,7 +104,7 @@ export default async function AdminFeedbackPage() {
                     <>
                       <Link
                         href={`/admin/users/${item.userId}`}
-                        className="block text-base font-bold text-foreground hover:underline hover:underline-offset-4"
+                        className="block text-base font-bold text-link text-foreground"
                       >
                         {item.userName}
                       </Link>
@@ -133,7 +133,7 @@ export default async function AdminFeedbackPage() {
                               href={telemetry.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex max-w-full items-center gap-1 text-primary-text hover:underline"
+                              className="inline-flex max-w-full items-center gap-1 text-link text-primary-text"
                             >
                               <span className="truncate">{telemetry.url}</span>
                               <ExternalLink size={14} aria-hidden="true" className="shrink-0" />

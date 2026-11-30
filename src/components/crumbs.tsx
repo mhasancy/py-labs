@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { headers } from "next/headers";
 import { canonicalUrl, serializeJsonLd } from "@/lib/seo";
 
@@ -43,7 +43,7 @@ export async function Crumbs({
             <Link
               href={item.href}
               data-testid={item.testId}
-              className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground hover:underline hover:underline-offset-4"
+              className="text-link inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground"
             >
               {item.label}
             </Link>

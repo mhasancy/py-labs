@@ -13,7 +13,7 @@ export default async function VerifyLookup({ searchParams }: { searchParams: Pro
       <div className="gate-form">
         <div className="space-y-5">
           <div className="space-y-2">
-            <h1 id="verify-title" className="text-title">
+            <h1 id="verify-title" className="text-page">
               Verify a certificate
             </h1>
             <p className="text-base text-muted-foreground">Enter the verification ID printed on a PyLabs certificate.</p>
@@ -47,7 +47,7 @@ export default async function VerifyLookup({ searchParams }: { searchParams: Pro
       </div>
       <div className="gate-side field">
         <div className="flex h-full flex-col justify-between gap-10">
-          <h2 className="max-w-xl text-headline">A name, a course and a date. Nothing else.</h2>
+          <p className="max-w-xl text-headline">A name, a course and a date. Nothing else.</p>
           <p className="max-w-lg text-lede">
             The lookup shows the recipient, the course and the issue date. A PyLabs certificate confirms course completion and an 80%
             server-scored final exam. It is not a proctored identity or skills qualification.

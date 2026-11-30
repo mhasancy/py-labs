@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ButtonLink, EmptyState, Input } from "@/components/ui";
 
 type NoteListItem = {
@@ -59,7 +59,7 @@ export function NotesList({ notes }: NotesListProps) {
             <li key={note.id} className="border-t border-border-subtle">
               <Link
                 href={lessonHref(note.lessonId)}
-                className="grid gap-x-10 gap-y-1 py-5 hover:bg-muted lg:grid-cols-[18rem_minmax(0,1fr)]"
+                className="row-link grid gap-x-10 gap-y-1 py-5 hover:bg-muted lg:grid-cols-[18rem_minmax(0,1fr)]"
                 data-testid={`link-note-${note.id}`}
               >
                 <div>

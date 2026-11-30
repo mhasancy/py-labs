@@ -26,7 +26,7 @@ export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
       </div>
       {learn.length > 0 ? (
         <div className="lg:col-span-4">
-          <h2 className="pb-2 text-base font-bold">What you will learn</h2>
+          <h2 className="pb-2 text-subtitle">What you will learn</h2>
           <ul className="border-t border-border-subtle">
             {learn.map((title) => (
               <li key={title} className="flex items-baseline gap-3 border-b border-border-subtle py-2 text-base">

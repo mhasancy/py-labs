@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Search } from "lucide-react";
 import { Button, inputClass } from "@/components/ui";
 import { PageHero } from "@/components/run-it";
@@ -67,11 +67,11 @@ export default function ReferencePage() {
         <ul className="grid gap-x-12 border-b border-border-subtle sm:grid-cols-2">
           {REFERENCE.map((group) => (
             <li key={group.category} className="border-t border-border-subtle">
-              <Link href={`/reference/${group.category}`} className="block h-full py-4 hover:bg-muted">
-                <h3 className="flex items-baseline justify-between gap-3 text-lg font-bold tracking-tight">
-                  {group.label}
-                  <span className="text-sm font-normal tabular-nums text-muted-foreground">{group.entries.length} entries</span>
-                </h3>
+              <Link href={`/reference/${group.category}`} className="row-link block h-full py-4 hover:bg-muted">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-lg font-bold tracking-tight">{group.label}</h3>
+                  <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{group.entries.length} entries</span>
+                </div>
                 <p className="text-base leading-relaxed text-muted-foreground">{group.blurb}</p>
               </Link>
             </li>
@@ -84,12 +84,12 @@ export default function ReferencePage() {
           <h2 id="reference-index" className="text-title">
             A to Z
           </h2>
-          <nav aria-label="Reference letter index" className="mt-3 -ml-2.5 flex flex-wrap">
+          <nav aria-label="Reference letter index" className="mt-3 flex flex-wrap gap-1">
             {letters.map((letter) => (
               <a
                 key={letter}
                 href={`#letter-${letter}`}
-                className="inline-flex size-10 items-center justify-center rounded-md font-mono text-base font-semibold hover:bg-muted"
+                className="tap inline-flex size-10 items-center justify-center rounded-md border border-border font-mono text-base font-semibold hover:border-muted-foreground hover:bg-muted"
               >
                 {letter}
               </a>
@@ -106,7 +106,7 @@ export default function ReferencePage() {
                 aria-labelledby={`letter-${letter}-head`}
                 className="grid scroll-mt-20 gap-x-6 border-t border-border py-4 sm:grid-cols-[3rem_minmax(0,1fr)]"
               >
-                <h3 id={`letter-${letter}-head`} className="text-2xl font-bold">
+                <h3 id={`letter-${letter}-head`} className="text-xl font-bold">
                   {letter}
                 </h3>
                 <ul className="grid gap-x-10 sm:grid-cols-2 xl:grid-cols-3">
@@ -118,10 +118,10 @@ export default function ReferencePage() {
                         <li key={`${group.category}-${entry.id}`}>
                           <Link
                             href={`/reference/${group.category}/${entry.id}`}
-                            className="flex min-h-10 min-w-0 items-center justify-between gap-3 hover:bg-muted"
+                            className="row-link flex min-h-10 min-w-0 items-center justify-between gap-3 hover:bg-muted"
                           >
-                            <code className="truncate text-sm font-semibold text-syn-def">{entry.name}</code>
-                            <span className="truncate text-xs text-muted-foreground">{group.label}</span>
+                            <code className="min-w-0 py-1 text-sm font-semibold wrap-anywhere text-primary-text">{entry.name}</code>
+                            <span className="shrink-0 text-xs text-muted-foreground">{group.label}</span>
                           </Link>
                         </li>
                       ) : null;

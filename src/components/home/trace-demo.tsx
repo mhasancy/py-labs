@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { RotateCcw, SkipForward, Undo2 } from "lucide-react";
 import { useMotionPaused } from "@/components/motion";
 import { highlightPython } from "@/components/python-code";
@@ -51,6 +51,61 @@ export function traceSteps(remainder: Remainder): TraceStep[] {
   return steps;
 }
 
+const PROGRAM = ["numbers = [3, 8, 5, 12]", "total = 0", "for n in numbers:", "    if n % 2 == 0:", "        total += n", "print(total)"] as const;
+
+/** What is on the screen after a key, and how long the hand rests before the next one. */
+type Key = { text: string; wait: number };
+
+/**
+ * The program being written by a person: uneven keys, a breath after a colon
+ * and at the end of a line, an editor that indents by itself, and one slip
+ * ("nubmers") that is seen, deleted and typed again. The rhythm is worked out
+ * from the position, so it is the same every time.
+ */
+export function writeKeys(program: readonly string[]): Key[] {
+  const keys: Key[] = [];
+  let text = "";
+  const put = (next: string, wait: number) => {
+    text = next;
+    keys.push({ text, wait });
+  };
+  const beat = () => 30 + ((keys.length * 37) % 41);
+  const type = (part: string) => {
+    for (const char of part) {
+      const breath = char === " " ? 22 : char === "," ? 60 : char === ":" || char === "]" ? 110 : 0;
+      put(text + char, beat() + breath);
+    }
+  };
+  put("", 450);
+  program.forEach((line, index) => {
+    const code = line.trimStart();
+    const indent = line.length - code.length;
+    if (index > 0) {
+      const before = program[index - 1];
+      // After a colon the editor indents one step further; otherwise it keeps the depth.
+      let depth = before.length - before.trimStart().length + (before.endsWith(":") ? 4 : 0);
+      put(`${text}\n${" ".repeat(depth)}`, 260 + beat() * 3);
+      while (depth > indent) {
+        depth -= 4;
+        put(text.slice(0, -4), 150);
+      }
+    }
+    const slip = code.indexOf("numbers:");
+    if (slip < 0) return type(code);
+    type(code.slice(0, slip));
+    type("nubm");
+    put(text, 420);
+    put(text.slice(0, -1), 110);
+    put(text.slice(0, -1), 170);
+    type("mbers:");
+  });
+  put(text, 700);
+  return keys;
+}
+const KEYS = writeKeys(PROGRAM);
+/** Steps after the program has been written, from line 1 to the end. */
+const AFTER_WRITING_MS = 460;
+
 /** Where the server HTML rests: partway through, with two rows written. */
 const START_AT = 8;
 /** Automatic steps after load: six at this pace stay inside five seconds. */
@@ -59,9 +114,11 @@ const AUTO_MS = 760;
 /**
  * The hero of Home: a program traced one line at a time. The pointer moves to
  * the line that ran, the line says what it did, and the table fills in. Press
- * Step, go Back, or change the 0 on line 4 and trace it again. After load it
- * walks to the end once on its own; any press takes over, and reduced or
- * paused motion rests on the finished trace.
+ * Step, go Back, or change the 0 on line 4 and trace it again. When it is
+ * scrolled to, the program is first written key by key, then walked to the end
+ * once. "Skip typing" and any press take over. A window already on screen when
+ * the page opens is left written, and reduced or paused motion rests on the
+ * finished trace. The server HTML holds the whole program.
  */
 export function TraceDemo({ className }: { className?: string }) {
   const paused = useMotionPaused();
@@ -71,18 +128,57 @@ export function TraceDemo({ className }: { className?: string }) {
   const steps = useMemo(() => traceSteps(remainder), [remainder]);
   const last = steps.length - 1;
   const auto = !taken && !paused;
+  const root = useRef<HTMLDivElement>(null);
+  /** The last key pressed, or null when the program stands written. */
+  const [typed, setTyped] = useState<number | null>(null);
+  const [writing, setWriting] = useState(false);
+  const blank = typed !== null && auto;
+
+  // Blank the page while nobody is looking, then write once it is in view.
+  useEffect(() => {
+    const node = root.current;
+    if (!node || paused || typeof IntersectionObserver === "undefined") return;
+    // Measured now: an observer's first report can come after the visitor has
+    // scrolled, and a window already on screen must not be emptied in front of them.
+    if (node.getBoundingClientRect().top < window.innerHeight * 0.85) return;
+    const blankOut = window.setTimeout(() => {
+      setAt(0);
+      setTyped(0);
+    }, 0);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        setWriting(true);
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(node);
+    return () => {
+      window.clearTimeout(blankOut);
+      observer.disconnect();
+    };
+  }, [paused]);
 
   useEffect(() => {
-    if (!auto || at >= last) return;
-    const timer = window.setTimeout(() => setAt((value) => Math.min(last, value + 1)), AUTO_MS);
+    if (!blank || !writing || typed === null) return;
+    const timer = window.setTimeout(() => setTyped(typed + 1 < KEYS.length ? typed + 1 : null), KEYS[typed].wait);
     return () => window.clearTimeout(timer);
-  }, [auto, at, last]);
+  }, [blank, writing, typed]);
+
+  useEffect(() => {
+    if (!auto || blank || at >= last) return;
+    const timer = window.setTimeout(() => setAt((value) => Math.min(last, value + 1)), writing ? AFTER_WRITING_MS : AUTO_MS);
+    return () => window.clearTimeout(timer);
+  }, [auto, blank, writing, at, last]);
 
   const index = paused && !taken ? last : Math.min(at, last);
-  const step = steps[index];
-  const atEnd = index === last;
+  // Nothing has run while the program is still being written.
+  const step: TraceStep = blank ? { line: 0, value: "", rows: [], output: null } : steps[index];
+  const atEnd = !blank && index === last;
 
   const go = (next: number) => {
+    setTyped(null);
     setTaken(true);
     setAt(Math.max(0, Math.min(last, next)));
   };
@@ -113,8 +209,12 @@ export function TraceDemo({ className }: { className?: string }) {
     highlightPython("print(total)"),
   ];
 
+  const page = blank ? KEYS[typed].text.split("\n") : null;
+  const resting = blank && KEYS[typed].wait > 200;
+
   return (
     <div
+      ref={root}
       role="group"
       aria-label="A program traced one line at a time"
       data-testid="home-trace"
@@ -125,12 +225,24 @@ export function TraceDemo({ className }: { className?: string }) {
           <p className="flex min-h-11 items-center justify-between gap-3 border-b border-border px-4 text-xs">
             <span className="font-mono">evens.py</span>
             <span className="tabular-nums text-muted-foreground">
-              step {index + 1} of {steps.length}
+              {blank ? "typing" : `step ${index + 1} of ${steps.length}`}
             </span>
           </p>
-          <div className="code-window cm-s-PyLabs overflow-x-auto py-3 font-mono text-code leading-loose text-syn-fg sm:text-sm sm:leading-loose">
+          <div
+            className="code-window cm-s-PyLabs overflow-x-auto py-3 font-mono text-code leading-loose text-syn-fg sm:text-sm sm:leading-loose"
+            aria-hidden={blank || undefined}
+          >
             {lines.map((line, i) => {
               const here = step.line === i + 1;
+              // Being written: every line keeps its room, and the caret stands after the last key.
+              if (page) {
+                return (
+                  <div key={i} className="code-line whitespace-pre" data-unwritten={i >= page.length || undefined}>
+                    {highlightPython(page[i] ?? "")}
+                    {i === page.length - 1 ? <span className="caret" data-busy={!resting || undefined} /> : null}
+                  </div>
+                );
+              }
               return (
                 <div key={i} className="code-line whitespace-pre" data-mark={here ? "now" : undefined}>
                   {line}
@@ -141,10 +253,14 @@ export function TraceDemo({ className }: { className?: string }) {
           </div>
           {/* On a phone the remark goes under the code, where it fits. */}
           <p className="min-h-9 border-t border-border-subtle px-4 py-2 font-mono text-xs text-highlight-text sm:hidden">
-            line {step.line}: {step.value}
+            {blank ? "writing the program" : `line ${step.line}: ${step.value}`}
           </p>
           <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
-            {atEnd ? (
+            {blank ? (
+              <Button size="sm" variant="outline" onClick={() => go(0)} data-testid="button-trace-step">
+                <SkipForward aria-hidden="true" /> Skip typing
+              </Button>
+            ) : atEnd ? (
               <Button size="sm" onClick={() => go(0)} data-testid="button-trace-step">
                 <RotateCcw aria-hidden="true" /> Start again
               </Button>
@@ -198,7 +314,7 @@ export function TraceDemo({ className }: { className?: string }) {
               <span className="sr-only">Output: </span>
               {step.output ?? <span className="text-muted-foreground">nothing printed yet</span>}
             </p>
-            <p className="font-note text-sm text-highlight-text">Change the {remainder} on line 4, then step through it again.</p>
+            <p className={cn("font-note text-sm text-highlight-text", blank && "invisible")}>Change the {remainder} on line 4, then step through it again.</p>
           </div>
         </div>
       </div>

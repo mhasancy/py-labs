@@ -10,7 +10,7 @@ import {
   MessageSquareText,
   ShieldQuestion,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import {
   confirmAdminRecovery,
   confirmRecovery,
@@ -68,7 +68,7 @@ export function ForgotForm() {
     return (
       <div className="space-y-5">
         <header className="space-y-1.5">
-          <h1 className="text-title">Recover your ID</h1>
+          <h1 className="text-page">Recover your ID</h1>
           <p className="text-base text-muted-foreground">
             Enter your username first. Then pick one of the recovery methods that are ready on that ID.
           </p>
@@ -112,7 +112,7 @@ export function ForgotForm() {
   if (start.stage === "unknown") {
     return (
       <Shell>
-        <h1 className="text-title">Recover your ID</h1>
+        <h1 className="text-page">Recover your ID</h1>
         <Notice tone="bad" icon="warn" testid="text-recovery-unknown">
           {start.message}
         </Notice>
@@ -274,7 +274,7 @@ export function ForgotForm() {
   return (
     <Shell>
       <header className="space-y-1.5">
-        <h1 className="text-title">Choose how to recover</h1>
+        <h1 className="text-page">Choose how to recover</h1>
         <p className="text-sm text-muted-foreground inline-flex items-center gap-1.5">
           <span>Recovery methods ready for</span>
           <UserHandle username={start.username} size="sm" />
@@ -636,7 +636,7 @@ function ResetShell({
   return (
     <div className="space-y-5">
       <header className="space-y-1.5">
-        <h1 className="text-title">{title}</h1>
+        <h1 className="text-page">{title}</h1>
         <p className="text-sm text-muted-foreground">{lead}</p>
       </header>
       {children}

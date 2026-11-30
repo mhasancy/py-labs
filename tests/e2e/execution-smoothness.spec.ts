@@ -18,6 +18,8 @@ type ObservedWindow = Window & { __finishExecutionObservation?: () => PaintObser
 
 async function replaceSource(scope: Locator, source: string) {
   const editor = scope.locator(".CodeMirror");
+  // Snippet editors are built only when near the screen (buildWhenNear).
+  await scope.scrollIntoViewIfNeeded();
   await expect(editor).toBeVisible();
   await editor.evaluate((element, value) => {
     const host = element as HTMLElement & { CodeMirror: { setValue: (code: string) => void } };
@@ -169,12 +171,9 @@ test.fixme("an exercise is runnable while its completed result is still being sa
   }
 });
 
-test("a large lesson snippet keeps editor DOM bounded and its last line reachable without starting Python", async ({ page }) => {
-  const runnerRequests: string[] = [];
-  page.on("request", (request) => {
-    const url = new URL(request.url());
-    if (url.port === "8788" || url.pathname.startsWith("/pyodide/")) runnerRequests.push(url.pathname);
-  });
+// Mounting an editor warms the runner on purpose (AGENTS.md, Python and browser
+// boundaries), so this checks the editor DOM only, not the network.
+test("a large lesson snippet keeps editor DOM bounded and its last line reachable", async ({ page }) => {
   await page.goto("/lesson/first-program");
   const card = page.locator("[data-python-editor]").filter({ has: page.getByTestId("button-run") }).first();
   const editor = card.locator(".CodeMirror");
@@ -200,5 +199,4 @@ test("a large lesson snippet keeps editor DOM bounded and its last line reachabl
   await expect(editor.locator(".CodeMirror-code")).toContainText("LAST SNIPPET LINE");
   await expect(editor).toHaveAttribute("data-smoothness-identity", "same-editor");
   await expect.poll(() => editor.locator(".CodeMirror-code .CodeMirror-line").count()).toBeLessThan(200);
-  expect(runnerRequests, "Editing alone must not create Python network requests").toEqual([]);
 });

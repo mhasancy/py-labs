@@ -17,7 +17,7 @@ const PUBLIC = ["/", "/courses", "/course/python-foundations-v1", "/module/basic
 const LEARNER = ["/", "/dashboard", "/xp"];
 
 /** Elements that carry a scroll-driven moment (globals.css) or a reveal (src/components/motion/reveal.tsx). */
-const MOMENTS = ".mm-draw .mm-bar, .mm-draw .mm-head, .field-lift, [data-reveal]";
+const MOMENTS = ".mm-draw .mm-bar, .mm-draw .mm-head, .hero-copy, .statement-words > span, .signed, .wordmark-ink, .sheet-in, .flood-over, [data-reveal]";
 
 /** Text that may change on its own for reasons other than motion. */
 const LIVE = 'time, [aria-live], [role="timer"], [role="status"], script, style, template';
@@ -38,8 +38,11 @@ async function stillness(page: Page) {
     const restless = Array.from(document.querySelectorAll<HTMLElement>(moments))
       .filter(element => {
         const style = getComputedStyle(element);
-        const scrollDriven = style.animationName !== "none" && style.animationTimeline !== "auto";
-        return element.dataset.reveal === "pending" || Number(style.opacity) < 1 || scrollDriven;
+        const animated = style.animationName !== "none";
+        const scrollDriven = animated && style.animationTimeline !== "auto";
+        // A part dimmed by design with no animation (the not-yet bars on the
+        // brand ground) is already at its end state.
+        return element.dataset.reveal === "pending" || (animated && Number(style.opacity) < 1) || scrollDriven;
       })
       .slice(0, 10)
       .map(element => `${element.tagName.toLowerCase()}.${String(element.className).split(/\s+/).slice(0, 3).join(".")}`);

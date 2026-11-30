@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import { CodeCard } from "@/components/code";
 import { CodeWindow, SectionHead } from "@/components/run-it";
 import { getReferenceEntry, REFERENCE } from "@/content";
@@ -132,7 +132,7 @@ export default async function ReferenceEntryPage({
                   <li key={relatedId}>
                     <Link
                       href={`/reference/${target.group.category}/${relatedId}`}
-                      className="inline-flex min-h-10 items-center font-mono text-base font-semibold underline decoration-border underline-offset-4 hover:decoration-current"
+                      className="tap inline-flex min-h-10 items-center font-mono text-base font-semibold underline decoration-border underline-offset-4 hover:decoration-current"
                     >
                       {target.entry.name}
                     </Link>
@@ -145,7 +145,7 @@ export default async function ReferenceEntryPage({
 
         <nav className="grid border-y border-border sm:grid-cols-2" aria-label="Reference entry navigation">
           {prev ? (
-            <Link href={`/reference/${group.category}/${prev.id}`} className="flex min-h-16 flex-col justify-center py-3 hover:bg-muted sm:pl-3">
+            <Link href={`/reference/${group.category}/${prev.id}`} data-dir="back" className="row-link flex min-h-16 flex-col justify-center py-3 hover:bg-muted">
               <span className="text-sm text-muted-foreground">Previous</span>
               <code className="text-base font-semibold">{prev.name}</code>
             </Link>
@@ -155,7 +155,7 @@ export default async function ReferenceEntryPage({
           {next ? (
             <Link
               href={`/reference/${group.category}/${next.id}`}
-              className="flex min-h-16 flex-col justify-center border-border py-3 hover:bg-muted max-sm:border-t sm:border-l sm:pr-3 sm:text-right"
+              className="row-link flex min-h-16 flex-col justify-center border-border py-3 hover:bg-muted max-sm:border-t sm:border-l sm:text-right"
             >
               <span className="text-sm text-muted-foreground">Next</span>
               <code className="text-base font-semibold">{next.name}</code>

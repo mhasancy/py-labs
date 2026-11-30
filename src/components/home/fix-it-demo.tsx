@@ -91,8 +91,8 @@ export function FixItDemo({ step, className }: { step: FixItStep; className?: st
               <li key={test.label} className="flex items-center gap-2">
                 <span
                   className={cn(
-                    "relative flex size-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-(--motion-quick) ease-crisp",
-                    pass ? "border-success-border bg-success-subtle text-success-text" : "border-danger-border bg-danger-subtle text-danger-text",
+                    "relative flex size-5 shrink-0 items-center justify-center transition-colors duration-(--motion-quick) ease-crisp",
+                    pass ? "text-success-text" : "text-danger-text",
                   )}
                 >
                   {/* Always mounted, so turning true draws the tick. */}

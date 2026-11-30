@@ -122,7 +122,7 @@ export default async function FilesPage() {
             globalResetDate={globalStatus.resetDateFormatted}
           />
           <details className="text-sm text-muted-foreground">
-            <summary className="inline-flex min-h-8 items-center font-semibold">Accepted file types</summary>
+            <summary className="text-link inline-flex min-h-8 cursor-pointer items-center font-semibold">Accepted file types</summary>
             <p className="pt-1 font-mono text-xs leading-relaxed break-words">{ALLOWED_EXTENSIONS.join(" ")}</p>
           </details>
         </section>

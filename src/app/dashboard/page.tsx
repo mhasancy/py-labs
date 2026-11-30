@@ -7,7 +7,7 @@ import { lessonHref } from "@/lib/lesson-url";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Award, Trophy } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ButtonLink, Progress } from "@/components/ui";
 import { Minimap, Pointer, StatStrip } from "@/components/run-it";
 import { COURSES, STATS, courseModules, getLesson, getModule } from "@/content";
@@ -111,7 +111,7 @@ export default async function DashboardPage() {
       <section aria-labelledby="dashboard-title" className="space-y-6">
         <div className="grid gap-x-16 gap-y-4 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
-            <h1 id="dashboard-title" className="text-title">
+            <h1 id="dashboard-title" className="text-page">
               {`Welcome back, ${user.name}.`}
             </h1>
             <div className="mt-2 -ml-3 flex flex-wrap">
@@ -123,7 +123,7 @@ export default async function DashboardPage() {
               </ButtonLink>
             </div>
           </div>
-          <Link href="/xp" className="block rounded-md p-2 -m-2 hover:bg-muted lg:col-span-4" data-testid="dashboard-level">
+          <Link href="/xp" className="row-link block rounded-md p-2 -m-2 hover:bg-muted lg:col-span-4" data-testid="dashboard-level">
             <span className="sr-only">Your level, see XP and level: </span>
             <LevelMeter xp={progress.xp} />
           </Link>
@@ -276,7 +276,7 @@ export default async function DashboardPage() {
                     <li key={courseModule.id} className="border-t border-border-subtle">
                       <Link
                         href={`/module/${courseModule.id}`}
-                        className="grid min-h-13 grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-4 py-2 hover:bg-muted"
+                        className="row-link grid min-h-13 grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-4 py-2 hover:bg-muted"
                       >
                         <Minimap
                           heads={false}

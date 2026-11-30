@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Library } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 import { Pointer } from "@/components/run-it";
@@ -29,7 +29,7 @@ export default function NotFound() {
             <Library aria-hidden="true" /> Reference library
           </ButtonLink>
         </div>
-        <Link href="/" className="mt-6 inline-flex min-h-8 items-center text-base font-semibold underline underline-offset-4">
+        <Link href="/" className="tap mt-6 inline-flex min-h-8 items-center text-base font-semibold underline underline-offset-4">
           Back to the home page
         </Link>
       </div>

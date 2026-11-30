@@ -11,7 +11,7 @@
  * instead of leaving a stale anonymous shell after a hydrated action response.
  */
 import { useActionState, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Loader2 } from "lucide-react";
 import { Button, buttonClass, Field, Input } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
@@ -174,7 +174,7 @@ export function AuthForm({
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <h1 className="text-title">{isSignup ? "Create your ID" : "Welcome back"}</h1>
+        <h1 className="text-page">{isSignup ? "Create your ID" : "Welcome back"}</h1>
         <p className="text-base text-muted-foreground">
           {isSignup ? "A username, your name and a password. That is all." : "Sign in with your username or linked email."}
         </p>

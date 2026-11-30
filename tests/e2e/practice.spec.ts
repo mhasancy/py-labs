@@ -75,7 +75,7 @@ test("guests are asked to sign in on the Lab hub and on module labs", async ({ p
   await expect(labs).toContainText("The Lab needs an account.");
   await expect(labs).not.toContainText("this visit");
   await expect(labs.getByTestId("exercise-signin").first()).toBeVisible();
-  await expect(labs.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute("href", "/signin");
+  await expect(labs.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute("href", `/signin?next=${encodeURIComponent("/module/basics")}`);
 });
 
 test("a module Lab is open to any signed-in learner from the start", async ({

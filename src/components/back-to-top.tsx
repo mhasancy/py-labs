@@ -73,7 +73,7 @@ export function BackToTop() {
       <svg
         viewBox="0 0 44 44"
         aria-hidden="true"
-        className="size-5 -rotate-90 xl:absolute xl:inset-0 xl:size-full xl:p-1"
+        className="size-5 xl:absolute xl:inset-0 xl:size-full xl:p-1"
       >
         <circle
           cx="22"
@@ -94,6 +94,8 @@ export function BackToTop() {
           strokeWidth="3"
           strokeLinecap="round"
           className="text-primary-text"
+          // A circle starts at three o'clock; the ring starts at twelve.
+          transform="rotate(-90 22 22)"
           strokeDasharray={RING_CIRCUMFERENCE}
           strokeDashoffset={RING_CIRCUMFERENCE}
           data-testid="back-to-top-progress"

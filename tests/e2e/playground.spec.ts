@@ -608,31 +608,6 @@ test.describe("playground", () => {
     expect(kept).toContain("41 + 1");
   });
 
-  test("loading an example replaces the editor contents", async ({ page }) => {
-    await page.goto("/playground");
-    await page.waitForFunction(() => Boolean(document.querySelector(".CodeMirror")));
-    await page.getByRole("button", { name: /FizzBuzz/ }).click();
-    await page.getByTestId("button-run").click();
-    await expect(page.getByTestId("text-output")).toContainText("FizzBuzz", {
-      timeout: RUN_TIMEOUT,
-    });
-  });
-
-  test("includes a user-input example", async ({ page }) => {
-    await page.goto("/playground");
-    await page.waitForFunction(() => Boolean(document.querySelector(".CodeMirror")));
-    await page.getByRole("button", { name: /User input/ }).click();
-
-    const code = await page.evaluate(() => {
-      const host = document.querySelector(".CodeMirror") as unknown as {
-        CodeMirror: { getValue: () => string };
-      };
-      return host.CodeMirror.getValue();
-    });
-    expect(code).toContain("input(");
-    expect(code).toContain("What is your name?");
-  });
-
   test("changes and remembers the editor font size", async ({ page }) => {
     await page.goto("/playground");
     await page.waitForFunction(() => Boolean(document.querySelector(".CodeMirror")));

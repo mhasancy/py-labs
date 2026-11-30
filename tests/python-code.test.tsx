@@ -105,9 +105,8 @@ describe("quiz answer text", () => {
     );
     expect(html).toContain("cm-keyword");
     expect(html).toContain("cm-builtin");
-    // The four leading spaces survive as individual text runs rather than
-    // collapsing to one.
-    expect((html.match(/<span> <\/span>/g) ?? []).length).toBeGreaterThanOrEqual(4);
+    // The four leading spaces survive as text rather than collapsing to one.
+    expect(textOf(html)).toContain("    print(count)");
   });
 
   it("leaves prose answers uncoloured", () => {

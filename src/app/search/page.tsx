@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Search } from "lucide-react";
 import { Button, EmptyState, inputClass } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,7 @@ export default async function SearchPage({
   return (
     <div className="space-y-10">
       <section aria-labelledby="search-title" className="space-y-4">
-        <h1 id="search-title" className="text-title">
+        <h1 id="search-title" className="text-page">
           Find your next answer
         </h1>
         <form action="/search" className="flex gap-2">
@@ -76,7 +76,7 @@ export default async function SearchPage({
 
       {query && results.length > 0 ? (
         <section aria-labelledby="search-results" className="space-y-10">
-          <h2 id="search-results" className="text-base text-muted-foreground" aria-live="polite">
+          <h2 id="search-results" className="text-title" aria-live="polite">
             <span className="font-bold tabular-nums text-foreground">{results.length}</span> result
             {results.length === 1 ? "" : "s"} for “{query}”
           </h2>
@@ -84,13 +84,13 @@ export default async function SearchPage({
             const matches = groups.get(kind) ?? [];
             return matches.length ? (
               <section key={kind} aria-labelledby={`search-${kind}`} className="grid gap-x-16 gap-y-2 lg:grid-cols-[12rem_minmax(0,1fr)]">
-                <h3 id={`search-${kind}`} className="text-xl font-bold tracking-tight">
+                <h3 id={`search-${kind}`} className="text-subtitle">
                   {LABELS[kind]} <span className="text-base font-normal tabular-nums text-muted-foreground">{matches.length}</span>
                 </h3>
                 <ul className="border-b border-border-subtle">
                   {matches.map((result) => (
                     <li key={`${result.kind}-${result.id}`} className="border-t border-border-subtle">
-                      <Link href={result.href} className="block py-4 hover:bg-muted">
+                      <Link href={result.href} className="row-link block py-4 hover:bg-muted">
                         <span className="flex flex-wrap items-baseline gap-x-4">
                           <span className={cn("text-lg font-bold tracking-tight", result.kind === "reference" ? "font-mono text-syn-def" : null)}>
                             {result.title}

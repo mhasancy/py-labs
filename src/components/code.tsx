@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Play,
@@ -18,6 +18,8 @@ import {
   LogIn,
 } from "lucide-react";
 import { loadCodeMirror, type CmEditor, type CmLineHandle } from "@/lib/editor";
+import { buildWhenNear } from "@/lib/editor-queue";
+import { pythonHtml } from "@/lib/python-tokens";
 import { TerminalText } from "@/components/terminal-text";
 import { createOutputBatcher } from "@/lib/output-batcher";
 import {
@@ -48,6 +50,10 @@ type EditorProps = {
   onPasteBlocked?: () => void;
 };
 
+/** A snippet shows its own lines up to 21; a longer program scrolls inside that height. */
+const clampLines = (lines: number) => Math.min(21, Math.max(1, lines));
+const snippetHeight = (lines: number) => `calc(${clampLines(lines)} * 1.35625rem + 1.2rem + 8px)`;
+
 function useEditor({
   value,
   onChange,
@@ -62,81 +68,90 @@ function useEditor({
   const errorHandleRef = useRef<CmLineHandle | null>(null);
   const [ready, setReady] = useState(false);
   const [failedToLoad, setFailedToLoad] = useState(false);
+  const valueRef = useRef(value);
   const runRef = useRef(onRun);
   const changeRef = useRef(onChange);
   const onPasteBlockedRef = useRef(onPasteBlocked);
 
   useEffect(() => {
+    valueRef.current = value;
     runRef.current = onRun;
     changeRef.current = onChange;
     onPasteBlockedRef.current = onPasteBlocked;
-  }, [onRun, onChange, onPasteBlocked]);
+  }, [value, onRun, onChange, onPasteBlocked]);
 
   useEffect(() => {
     let cancelled = false;
+    let cancelBuild: (() => void) | undefined;
     // All runnable editors share one preparation slot, including standalone practice/reference pages.
     const releasePython = readOnly ? undefined : prewarmPython();
     loadCodeMirror()
       .then((CodeMirror) => {
         if (cancelled || !hostRef.current || editorRef.current) return;
         const host = hostRef.current;
-        let visibleLines = 0;
-        const sizeSnippet = (lineCount: number) => {
-          // Default no-wrap lines use the theme's 0.875rem font × 1.55 line
-          // height, plus theme padding and CodeMirror's 4px line padding on
-          // each side. Small examples retain their natural size; longer programs
-          // scroll within the capped viewport instead of rendering every line.
-          const next = Math.min(21, Math.max(1, lineCount));
-          if (next === visibleLines) return false;
-          visibleLines = next;
-          host.style.setProperty("--snippet-editor-height", `calc(${next} * 1.35625rem + 1.2rem + 8px)`);
-          return true;
-        };
-        sizeSnippet(value.split("\n").length);
-        const editor = CodeMirror(hostRef.current, {
-          value,
-          mode: "python",
-          screenReaderLabel: "Python code editor. Press Escape to leave the editor.",
-          theme: "PyLabs",
-          lineNumbers: true,
-          indentUnit: 4,
-          tabSize: 4,
-          matchBrackets: true,
-          styleActiveLine: !readOnly,
-          readOnly: readOnly ? "nocursor" : false,
-          lineWrapping: false,
-          viewportMargin: 10,
-          extraKeys: {
-            Esc: () => hostRef.current?.closest('[data-python-editor]')?.querySelector<HTMLButtonElement>('button')?.focus(),
-            "Ctrl-Enter": () => runRef.current?.(),
-            "Cmd-Enter": () => runRef.current?.(),
-            "Shift-Enter": () => runRef.current?.(),
-            Tab: (cm: CmEditor) =>
-              (
-                cm as unknown as { execCommand: (name: string) => void }
-              ).execCommand("insertSoftTab"),
-          },
-        });
-        // CodeMirror uses contenteditable on mobile, which needs an explicit
-        // textbox role rather than the desktop textarea's implicit semantics.
-        editor.getInputField().setAttribute("role", "textbox");
-        editor.getInputField().setAttribute("aria-multiline", "true");
-        if (!allowPaste) {
-          editor.on("paste", (_cm: unknown, e: unknown) => {
-            (e as Event).preventDefault();
-            onPasteBlockedRef.current?.();
+        cancelBuild = buildWhenNear(host.parentElement ?? host, () => {
+          let visibleLines = 0;
+          const sizeSnippet = (lineCount: number) => {
+            // Default no-wrap lines use the theme's 0.875rem font × 1.55 line
+            // height, plus theme padding and CodeMirror's 4px line padding on
+            // each side. Small examples retain their natural size; longer programs
+            // scroll within the capped viewport instead of rendering every line.
+            const next = clampLines(lineCount);
+            if (next === visibleLines) return false;
+            visibleLines = next;
+            host.style.setProperty("--snippet-editor-height", snippetHeight(next));
+            return true;
+          };
+          // The reader may have reset it or typed into the basic editor since.
+          const text = valueRef.current;
+          sizeSnippet(text.split("\n").length);
+          const editor = CodeMirror(host, {
+            value: text,
+            mode: "python",
+            screenReaderLabel: "Python code editor. Press Escape to leave the editor.",
+            theme: "PyLabs",
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            matchBrackets: true,
+            styleActiveLine: !readOnly,
+            readOnly: readOnly ? "nocursor" : false,
+            lineWrapping: false,
+            viewportMargin: 10,
+            extraKeys: {
+              Esc: () => hostRef.current?.closest('[data-python-editor]')?.querySelector<HTMLButtonElement>('button')?.focus(),
+              "Ctrl-Enter": () => runRef.current?.(),
+              "Cmd-Enter": () => runRef.current?.(),
+              "Shift-Enter": () => runRef.current?.(),
+              Tab: (cm: CmEditor) =>
+                (
+                  cm as unknown as { execCommand: (name: string) => void }
+                ).execCommand("insertSoftTab"),
+            },
           });
-        }
-        editor.on("change", () => {
-          if (sizeSnippet(editor.lineCount())) editor.refresh();
-          changeRef.current?.(editor.getValue());
+          // CodeMirror uses contenteditable on mobile, which needs an explicit
+          // textbox role rather than the desktop textarea's implicit semantics.
+          editor.getInputField().setAttribute("role", "textbox");
+          editor.getInputField().setAttribute("aria-multiline", "true");
+          if (!allowPaste) {
+            editor.on("paste", (_cm: unknown, e: unknown) => {
+              (e as Event).preventDefault();
+              onPasteBlockedRef.current?.();
+            });
+          }
+          editor.on("change", () => {
+            if (sizeSnippet(editor.lineCount())) editor.refresh();
+            changeRef.current?.(editor.getValue());
+          });
+          editorRef.current = editor;
+          if (document.activeElement?.classList.contains("code-still") && host.parentElement?.contains(document.activeElement)) editor.focus();
+          setReady(true);
         });
-        editorRef.current = editor;
-        setReady(true);
       })
       .catch(() => setFailedToLoad(true));
     return () => {
       cancelled = true;
+      cancelBuild?.();
       releasePython?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -161,9 +176,22 @@ function useEditor({
       errorHandleRef.current = editor.addLineClass(errorLine - 1, "background", "cm-error-line");
       editor.addLineClass(errorLine - 1, "gutter", "cm-error-gutter");
     }
-  }, [errorLine]);
+  }, [errorLine, ready]);
 
   return { hostRef, editorRef, ready, failedToLoad };
+}
+
+/** The snippet before its editor is built: highlighted, numbered and the editor's size. */
+function StillCode({ source }: { source: string }) {
+  const lines = source.split("\n").length;
+  return (
+    // It can scroll, so the keyboard can reach it; the editor takes the focus over when it is built.
+    <pre tabIndex={0} role="group" aria-label="Python code" className="cm-s-PyLabs code-still" style={{ "--snippet-editor-height": snippetHeight(lines) } as CSSProperties}>
+      <span aria-hidden="true">{Array.from({ length: lines }, (_, index) => index + 1).join("\n")}</span>
+      {/* The tokens are escaped text (lib/python-tokens.ts). */}
+      <code dangerouslySetInnerHTML={{ __html: pythonHtml(source) }} />
+    </pre>
+  );
 }
 
 /* ------------------------------------------------------------ code card */
@@ -407,11 +435,7 @@ export function CodeCard({
       </div>
 
       <div ref={hostRef} className="cm-bounded text-sm" />
-      {!ready && !failedToLoad && (
-        <pre className="overflow-x-auto bg-muted p-4 text-code leading-relaxed text-foreground">
-          {source}
-        </pre>
-      )}
+      {!ready && !failedToLoad && <StillCode source={source} />}
       {failedToLoad ? (
         <div className="bg-muted p-3">
           <p className="mb-2 text-xs text-muted-foreground">
@@ -447,7 +471,7 @@ export function CodeCard({
 
       {/* Always shown for runnable code, so the card keeps its shape and the first Run does not push the page down. */}
       {(runnable || output !== null || busy) && (
-        <div className="border-t border-border" role="region" aria-label="Python execution output">
+        <div className="border-t border-border" role="region" aria-label={`Output of ${parsedCaption?.cleanTitle ?? code.split("\n")[0].slice(0, 60)}`}>
           <div className="flex items-center justify-between py-1 pr-2 pl-4">
             <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
               <Terminal className="h-3.5 w-3.5" /> Output
@@ -872,11 +896,7 @@ export function ExerciseCard({
 
       <div className="mt-4 overflow-hidden rounded-md border border-border">
         <div ref={hostRef} className="cm-bounded text-sm" />
-        {!ready && !failedToLoad && (
-          <pre className="overflow-x-auto bg-muted p-4 text-code text-foreground">
-            {source}
-          </pre>
-        )}
+        {!ready && !failedToLoad && <StillCode source={source} />}
         {failedToLoad ? (
           <div className="bg-muted p-3">
             <p className="mb-2 text-xs text-muted-foreground">

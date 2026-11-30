@@ -4,136 +4,22 @@
  * The playground runs a real CodeMirror editor; cheat sheets are static server
  * HTML with no editor. Rather than ship a second highlighter, this produces the
  * same `.cm-*` token classes CodeMirror emits (keyword, string, comment, ...),
- * so the Pygments palette already defined in globals.css colours both surfaces
+ * so the palette in globals.css colours both surfaces
  * identically, including dark mode, with no duplicated colour values.
  */
 import type { ReactNode } from "react";
-
-const KEYWORDS = new Set(
-  "and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(
-    " ",
-  ),
-);
-const CONSTANTS = new Set(["True", "False", "None"]);
-const BUILTINS = new Set(
-  "abs aiter all anext any ascii bin bool breakpoint bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval exec filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple type vars zip".split(
-    " ",
-  ),
-);
-const STRING_PREFIX = /^(?:[rRbBuUfF]{1,2})$/;
-const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*/;
-const NUMBER = /^(?:\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?|\.\d[\d_]*)/;
-const PUNCTUATION = /[+\-*/%=<>!&|^~:.,;()\[\]{}]/;
-
-/** Finds the end index of a string literal that starts at `start` (a quote). */
-function scanString(code: string, start: number): number {
-  const quote = code[start];
-  const triple = code.startsWith(quote.repeat(3), start);
-  const marker = triple ? quote.repeat(3) : quote;
-  let i = start + marker.length;
-  while (i < code.length) {
-    if (!triple && code[i] === "\\") {
-      i += 2;
-      continue;
-    }
-    if (code.startsWith(marker, i)) return i + marker.length;
-    if (!triple && code[i] === "\n") return i;
-    i += 1;
-  }
-  return code.length;
-}
+import { BUILTINS, CONSTANTS, KEYWORDS, tokenizePython } from "@/lib/python-tokens";
 
 export function highlightPython(code: string): ReactNode[] {
-  const nodes: ReactNode[] = [];
-  let i = 0;
-  let key = 0;
-  let expectName = false;
-  const add = (className: string | undefined, text: string) =>
-    nodes.push(
-      className ? (
-        <span key={key++} className={className}>
-          {text}
-        </span>
-      ) : (
-        <span key={key++}>{text}</span>
-      ),
-    );
-
-  while (i < code.length) {
-    const char = code[i];
-
-    if (char === "#") {
-      const newline = code.indexOf("\n", i);
-      const end = newline === -1 ? code.length : newline;
-      add("cm-comment", code.slice(i, end));
-      i = end;
-      continue;
-    }
-
-    if (char === "@") {
-      const match = /^@[A-Za-z_][A-Za-z0-9_.]*/.exec(code.slice(i));
-      if (match) {
-        add("cm-meta", match[0]);
-        i += match[0].length;
-        continue;
-      }
-    }
-
-    if (/[A-Za-z_]/.test(char)) {
-      const match = IDENTIFIER.exec(code.slice(i));
-      if (match) {
-        const word = match[0];
-        const after = code[i + word.length];
-        if (
-          STRING_PREFIX.test(word) &&
-          (after === '"' || after === "'")
-        ) {
-          const end = scanString(code, i + word.length);
-          add("cm-string", code.slice(i, end));
-          i = end;
-          continue;
-        }
-        if (CONSTANTS.has(word)) add("cm-atom", word);
-        else if (expectName) {
-          add("cm-def", word);
-          expectName = false;
-        } else if (KEYWORDS.has(word)) {
-          add("cm-keyword", word);
-          expectName = word === "def" || word === "class";
-        } else if (BUILTINS.has(word)) add("cm-builtin", word);
-        else add(undefined, word);
-        i += word.length;
-        continue;
-      }
-    }
-
-    if (char === '"' || char === "'") {
-      const end = scanString(code, i);
-      add("cm-string", code.slice(i, end));
-      i = end;
-      continue;
-    }
-
-    if (/[0-9]/.test(char) || (char === "." && /[0-9]/.test(code[i + 1] ?? ""))) {
-      const match = NUMBER.exec(code.slice(i));
-      if (match) {
-        add("cm-number", match[0]);
-        i += match[0].length;
-        continue;
-      }
-    }
-
-    if (PUNCTUATION.test(char)) {
-      add("cm-operator", char);
-      i += 1;
-      continue;
-    }
-
-    add(undefined, char);
-    i += 1;
-  }
-
-  return nodes;
+  return tokenizePython(code).map(({ className, text }, index) =>
+    className ? (
+      <span key={index} className={className}>
+        {text}
+      </span>
+    ) : (
+      text
+    ),
+  );
 }
 
 /** A styled `<pre>` block; `cm-s-PyLabs` activates the shared token palette. */

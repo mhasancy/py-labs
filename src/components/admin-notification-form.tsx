@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
-import { Button, Input, Select } from "@/components/ui";
+import { Button, Input } from "@/components/ui";
+import { Select } from "@/components/ui-select";
 import { adminSendNotificationAction } from "@/app/actions/notifications";
 
 const NOTIFICATION_TYPES = [

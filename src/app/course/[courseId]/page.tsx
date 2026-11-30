@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { Check, FileText, FlaskConical, GraduationCap } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
@@ -44,9 +44,10 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
   if (!course) notFound();
 
   const user = await currentUser();
-  const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
+  const [progress, certificate] = user
+    ? await Promise.all([progressSnapshot(user.id), certificateForUser(user.id, course.id)])
+    : [EMPTY_PROGRESS, undefined];
   const summary = summarizeCourse(course, progress);
-  const certificate = user ? await certificateForUser(user.id, course.id) : undefined;
   // Every course is open. A course that builds on another points to it and its placement check.
   const prerequisite = summary.prerequisite;
   const finalBest = progress.quizzes[`final:${finalTargetId(course)}`];
@@ -76,13 +77,13 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
   );
 
   return (
-    <div className="page-full flush-top">
+    <div className="page-full flush-top" data-top-field={toneIndex}>
       <section aria-labelledby="course-title" className="bleed field" data-course-tone={toneIndex}>
-        <div className="grid gap-x-16 gap-y-10 pt-6 pb-12 sm:pb-16 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-x-16 gap-y-10 pt-8 pb-16 sm:pb-24 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <Crumbs items={[{ label: "Courses", href: COURSES_PATH }, { label: course.name }]} />
             <ViewTransition name={`course-title-${course.id}`} default="none" share="auto">
-              <h1 id="course-title" className="w-fit pt-4 text-display">
+              <h1 id="course-title" className="rise-block w-fit pt-4 text-display">
                 {course.name}
               </h1>
             </ViewTransition>
@@ -124,7 +125,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                 })),
               }))}
               nextId={user ? nextLesson?.id : undefined}
-              className="max-w-sm"
+              className="mm-enter max-w-sm"
             />
             {user ? (
               <div className="mt-5" data-testid="course-progress">
@@ -181,10 +182,10 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                 <div className="lg:col-span-5">
                   <div className="space-y-3 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
                     <ViewTransition name={`module-title-${courseModule.id}`} default="none" share="auto">
-                      <h3 className="w-fit text-title">
+                      <h3 className="w-fit text-subtitle">
                         <Link
                           href={`/module/${courseModule.id}`}
-                          className="hover:underline hover:decoration-2 hover:underline-offset-4"
+                          className="text-link"
                           data-testid={`button-open-module-${courseModule.id}`}
                         >
                           <span className="sr-only">Module {index + 1}: </span>
@@ -198,22 +199,22 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                       {minutes} min, {moduleQuestions} questions
                       {complete ? <Check size={15} className="ml-1.5 inline text-success-text" aria-label="Module complete" /> : null}
                     </p>
-                    <div className="-ml-3 flex flex-wrap">
-                      <ButtonLink href={labModuleHref(courseModule.id)} variant="ghost" size="sm">
-                        <FlaskConical aria-hidden="true" /> Lab
+                    <div className="flex flex-wrap gap-2">
+                      <ButtonLink href={labModuleHref(courseModule.id)} variant="outline" size="sm">
+                        <FlaskConical aria-hidden="true" /> Lab<span className="sr-only">: {courseModule.title}</span>
                       </ButtonLink>
                       {sheet ? (
-                        <ButtonLink href={`/cheatsheet/${courseModule.id}`} variant="ghost" size="sm">
-                          <FileText aria-hidden="true" /> Cheat sheet
+                        <ButtonLink href={`/cheatsheet/${courseModule.id}`} variant="outline" size="sm">
+                          <FileText aria-hidden="true" /> Cheat sheet<span className="sr-only">: {courseModule.title}</span>
                         </ButtonLink>
                       ) : null}
                       <ButtonLink
                         href={`/exam/module/${courseModule.id}`}
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
                         data-testid={`button-module-exam-${courseModule.id}`}
                       >
-                        <GraduationCap aria-hidden="true" /> Module exam
+                        <GraduationCap aria-hidden="true" /> Module exam<span className="sr-only">: {courseModule.title}</span>
                       </ButtonLink>
                     </div>
                   </div>
