@@ -115,7 +115,7 @@ export function AdminEditNameModal({
         </DialogHeader>
 
         <div className="space-y-5">
-          <p className="scope flex items-center justify-between gap-3 py-1">
+          <p className="flex items-center justify-between gap-3 rounded-md border border-border-subtle bg-muted px-3 py-2">
             <strong className="truncate font-semibold">{currentName}</strong>
             {username ? <span className="shrink-0 text-sm text-muted-foreground">@{username}</span> : null}
           </p>

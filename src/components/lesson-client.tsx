@@ -102,7 +102,7 @@ export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, i
           </Button>
         ) : (
           <ButtonLink href={`/signup?next=${lessonHref(lessonId)}`} data-testid="button-create-id-completion">
-            Create ID to save
+            Create a free ID
           </ButtonLink>
         )}
       </div>

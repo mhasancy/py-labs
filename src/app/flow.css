@@ -629,6 +629,11 @@ html.lenis-smooth {
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+/* The bars run behind these words, so they stand on the field's own colour. */
+.hero-actions > :last-child,
+.lesson-field-hint {
+  background-color: var(--primary);
+}
 .lesson-field {
   position: absolute;
   inset: 0;
@@ -715,6 +720,8 @@ html.lenis-smooth {
   max-width: 19rem;
   min-height: 2.75rem;
   align-items: center;
+  border-radius: var(--radius-md);
+  padding-inline: 0.75rem;
   text-align: end;
   font-size: var(--text-sm);
   line-height: 1.35;
@@ -799,13 +806,14 @@ html.lenis-smooth {
   width: 100%;
   text-align: start;
   cursor: pointer;
-  background: linear-gradient(var(--primary-subtle), var(--primary-subtle)) no-repeat 0 0 / calc(var(--run, 0) * 100%) 100%;
+  --story-mark: color-mix(in srgb, var(--primary) var(--code-mark), transparent);
+  background: linear-gradient(var(--story-mark), var(--story-mark)) no-repeat 0 0 / calc(var(--run, 0) * 100%) 100%;
 }
 .code-window .story-line[data-mark="now"] {
   background-color: transparent;
 }
 .code-window .story-line:hover {
-  background-color: var(--muted);
+  background-color: var(--story-mark);
 }
 .story-steps {
   display: grid;
@@ -1603,6 +1611,33 @@ html.lenis-smooth {
   }
 }
 
+/* ---- Footer ------------------------------------------------------------------
+   Under a page people work on: the mark and every link in one band. */
+footer[data-foot="compact"] > .foot {
+  gap: 0.25rem 2.5rem;
+  padding-block: 1rem 0.75rem;
+}
+footer[data-foot="compact"] .foot-brand p,
+footer[data-foot="compact"] .foot-links p {
+  display: none;
+}
+footer[data-foot="compact"] .foot-links,
+footer[data-foot="compact"] .foot-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  row-gap: 0;
+}
+@media (width >= 64rem) {
+  footer[data-foot="compact"] > .foot {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  footer[data-foot="compact"] .foot-links {
+    justify-content: flex-end;
+  }
+}
+
 /* ---- Wordmark ---------------------------------------------------------------- */
 .wordmark {
   position: relative;
@@ -1700,7 +1735,7 @@ html.lenis-smooth {
       animation: none;
     }
   }
-  @media (prefers-reduced-motion: no-preference) and (width >= 48rem) {
+  @media (prefers-reduced-motion: no-preference) and (width >= 64rem) {
     html:not([data-motion="off"]) .hero-stage {
       position: sticky;
       inset-block-start: 0;
@@ -1726,6 +1761,15 @@ html.lenis-smooth {
       min-height: 100svh;
       overflow: clip;
       display: grid;
+    }
+    /* Courses: what is left of the first screen under its head. It is shorter
+       than the screen, so it scrolls: pinned, the next sheet would lie on its button. */
+    html:not([data-motion="off"]) .sheets-pick > .sheet:first-child {
+      position: relative;
+      min-height: max(24rem, calc(100svh - 13rem));
+    }
+    html:not([data-motion="off"]) .sheets-pick > .sheet:first-child > .sheet-in {
+      animation: none;
     }
     html:not([data-motion="off"]) .sheet:nth-child(2) {
       view-timeline: --sheet-2 block;

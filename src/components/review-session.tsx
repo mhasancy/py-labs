@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { submitReview } from "@/app/actions/learn";
+import { renderInlineCode } from "@/components/python-code";
 import { AnswerInput, AnswerReview, QuestionPrompt, answersOnChoose } from "@/components/quiz-answer";
 import { Badge, Button, Progress } from "@/components/ui";
 import type { QuizResponse, ReviewResult } from "@/lib/assessment-contract";
@@ -57,7 +58,7 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
 
   if (!card) {
     return (
-      <div className="scope space-y-3 py-2">
+      <div className="space-y-3 py-2">
         <Badge tone="good">Session complete</Badge>
         <h2 className="text-title">Your review is finished</h2>
         <p className="text-lede">
@@ -95,7 +96,7 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
           <>
             <p className="font-semibold">{result.correct ? "Correct" : "Not quite"}</p>
             <AnswerReview question={result.question} answer={result.answer} />
-            <p className="measure mt-2 text-base leading-relaxed">{result.question.explain}</p>
+            <p className="measure mt-2 text-base leading-relaxed">{renderInlineCode(result.question.explain)}</p>
           </>
         ) : null}
       </div>

@@ -70,8 +70,8 @@ export function PredictOutput({ expected, children }: { expected: string; childr
   };
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3 rounded-md border border-highlight-border bg-highlight-subtle p-4">
+    <div className="space-y-3">
+      <div className="space-y-2 rounded-md border border-highlight-border bg-highlight-subtle p-3">
         <div className="flex items-center gap-2">
           <Target className="h-4 w-4 text-highlight-text" aria-hidden="true" />
           <BlockLabel tone="highlight">Predict first</BlockLabel>
@@ -159,8 +159,8 @@ const KIND_CLASS: Record<string, string> = {
   string: "text-syn-string",
   number: "text-syn-number",
   operator: "text-syn-operator",
-  punctuation: "text-syn-operator",
-  name: "text-syn-def",
+  punctuation: "text-syn-fg",
+  name: "text-syn-fg",
   comment: "text-syn-comment",
 };
 
@@ -340,8 +340,8 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
       <Progress value={((step + 1) / tour.steps.length) * 100} label="Code tour progress" />
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Left: the program with its output under it, like an editor and console. Right: what Python does and the names it holds. Both columns stretch to one height. */}
-        <div className="flex flex-col gap-3">
-        <ol aria-label="Program" tabIndex={0} className="cm-s-PyLabs flex-1 overflow-x-auto rounded-md border border-border bg-muted py-3 font-mono text-code leading-relaxed">
+        <div className="flex flex-col">
+        <ol aria-label="Program" tabIndex={0} className="cm-s-PyLabs scroll-cue flex-1 rounded-t-md border border-border bg-code-ground py-3 font-mono text-code leading-relaxed">
           {lines.map((text, index) => {
             const number = index + 1;
             const active = current?.line === number;
@@ -350,7 +350,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
                 key={index}
                 aria-current={active ? "step" : undefined}
                 className={`flex gap-3 px-3 py-0.5 whitespace-pre transition-colors duration-(--motion-quick) ease-crisp ${
-                  active ? "bg-primary-subtle" : ""
+                  active ? "bg-code-line" : ""
                 }`}
               >
                 <span aria-hidden="true" className="w-5 shrink-0 text-right text-muted-foreground">
@@ -361,7 +361,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
             );
           })}
         </ol>
-          <div className="rounded-md border border-border bg-popover p-4">
+          <div className="rounded-b-md border border-t-0 border-border bg-popover p-4">
             <BlockLabel>Output so far</BlockLabel>
             {output ? (
               <pre role="region" aria-label="Output so far" tabIndex={0} className="mt-1.5 min-h-6 overflow-x-auto whitespace-pre font-mono text-code leading-relaxed text-syn-fg">
@@ -380,14 +380,14 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
               {current ? inlineCode(current.note) : "Python reads the program from the top. Nothing has run yet."}
             </p>
           </div>
-          <div className="flex-1 basis-0 rounded-md border border-border bg-muted p-4">
+          <div className="flex-1 basis-0 px-4 py-2">
             <BlockLabel>Names</BlockLabel>
             {vars.length ? (
               <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-code">
                 {vars.map(([name, value]) => (
                   <div key={name} className="contents">
-                    <dt className="text-syn-def">{name}</dt>
-                    <dd className="text-syn-number">{value}</dd>
+                    <dt className="text-syn-fg">{name}</dt>
+                    <dd className="text-syn-fg">{value}</dd>
                   </div>
                 ))}
               </dl>

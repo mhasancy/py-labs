@@ -120,6 +120,13 @@ describe("code", () => {
     const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
     return (high + 0.05) / (low + 0.05);
   };
+  const oklab = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s] as const;
+  };
   const hue = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
     const high = Math.max(r, g, b), span = high - Math.min(r, g, b);
@@ -132,9 +139,24 @@ describe("code", () => {
     const block = css.slice(css.indexOf(`${selector} {`)).split("\n}")[0];
     const token = (name: string) => block.match(new RegExp(`--${name}: (#[0-9a-f]{6})`))![1];
     it(`${selector}: every role of code text is read easily on every code ground`, () => {
-      for (const role of ROLES) for (const ground of ["muted", "popover"])
-        expect(contrast(token(`syn-${role}`), token(ground)), `${role} on ${ground}`).toBeGreaterThanOrEqual(5.8);
-      for (const ground of ["muted", "popover"]) expect(contrast(token("syn-line-number"), token(ground))).toBeGreaterThanOrEqual(4.5);
+      // Light code stands on white only (owner, 2026-11-30, Option 1); AA is its floor.
+      for (const role of ROLES) for (const ground of ["code-ground", "popover"])
+        expect(contrast(token(`syn-${role}`), token(ground)), `${role} on ${ground}`).toBeGreaterThanOrEqual(selector === ".dark" ? 5.8 : 4.5);
+      for (const ground of ["code-ground", "popover"]) expect(contrast(token("syn-line-number"), token(ground))).toBeGreaterThanOrEqual(4.5);
+    });
+    it(`${selector}: no two roles of code text look alike`, () => {
+      // Decorators are names being called, so `meta` shares the colour of `builtin`. In light a name
+      // being defined shares it too and is bold. Comments are grey and italic, and no role is grey.
+      const apart = ROLES.filter((role) => role !== "meta" && role !== "comment" && !(selector === ":root" && role === "def"));
+      // What the eye gets of a 14px stroke: about half of it is the ground (measured in Chrome, 2026-11-30).
+      const drawn = (name: string) => {
+        const channel = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
+        const ink = token(name), ground = token("muted");
+        return oklab("#" + [1, 3, 5].map((at) => Math.round(channel(ink, at) * 0.55 + channel(ground, at) * 0.45).toString(16).padStart(2, "0")).join(""));
+      };
+      const seen = apart.map((role) => [role, drawn(`syn-${role}`)] as const);
+      for (const [index, [role, a]] of seen.entries()) for (const [other, b] of seen.slice(index + 1))
+        expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), `${role} and ${other}`).toBeGreaterThanOrEqual(0.074);
     });
     it(`${selector}: no role is violet`, () => {
       for (const role of ROLES) {

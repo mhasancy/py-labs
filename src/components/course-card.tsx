@@ -34,7 +34,7 @@ export function CourseCard({
   return (
     <div
       className={cn(
-        "grid w-full gap-x-16 gap-y-10 py-12 sm:py-16 lg:grid-cols-12 lg:items-center",
+        "grid w-full gap-x-16 gap-y-8 py-8 sm:py-10 lg:grid-cols-12 lg:items-center",
         open ? null : "border-t border-dashed border-border",
       )}
       data-testid={`course-card-${course.id}`}

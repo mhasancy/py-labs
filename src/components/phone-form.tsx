@@ -119,7 +119,7 @@ export function PhoneForm({
       ) : null}
 
       {confirm?.ok ? null : start?.ok && start.stage === "code" ? (
-        <form action={confirmSubmit} className="scope space-y-3 py-1">
+        <form action={confirmSubmit} className="space-y-3 rounded-md border border-border-subtle bg-muted p-4">
           <Field
             label="Verification code"
             hint={`Six digits sent to ${start.maskedPhone}. The code expires in ten minutes.`}

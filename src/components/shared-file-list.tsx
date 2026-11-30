@@ -56,15 +56,15 @@ export function SharedFileList({ files }: SharedFileListProps) {
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="relative scroll-cue">
       <table className="w-full border-collapse border-b border-border-subtle text-left text-base">
         <thead>
           <tr className="text-sm font-medium text-muted-foreground">
             <th scope="col" className="sr-only">Number</th>
             <th scope="col" className="py-3 pr-6">Filename</th>
-            <th scope="col" className="py-3 pr-6 whitespace-nowrap">Size</th>
-            <th scope="col" className="py-3 pr-6 whitespace-nowrap">Added</th>
-            <th scope="col" className="py-3 pr-6 whitespace-nowrap">Shared by</th>
+            <th scope="col" className="py-3 pr-6 text-right whitespace-nowrap max-sm:hidden">Size</th>
+            <th scope="col" className="py-3 pr-6 whitespace-nowrap max-sm:hidden">Added</th>
+            <th scope="col" className="py-3 pr-6 whitespace-nowrap max-sm:hidden">Shared by</th>
             <th scope="col" className="py-2 text-right whitespace-nowrap">Actions</th>
           </tr>
         </thead>
@@ -83,18 +83,18 @@ export function SharedFileList({ files }: SharedFileListProps) {
               >
                 <td className="sr-only">{index + 1}</td>
                 <td className="py-3 pr-6">
-                  <div className="flex items-center gap-2.5 min-w-[180px]">
+                  <div className="flex items-center gap-2.5 sm:min-w-45">
                     <Icon size={17} className="shrink-0 text-primary-text" aria-hidden />
                     <span className="font-medium text-foreground break-all">{file.name}</span>
                   </div>
                 </td>
-                <td className="py-3 pr-6 text-sm text-muted-foreground tabular-nums whitespace-nowrap">
+                <td className="py-3 pr-6 text-right text-sm text-muted-foreground tabular-nums whitespace-nowrap max-sm:hidden">
                   {file.sizeLabel}
                 </td>
-                <td className="py-3 pr-6 whitespace-nowrap">
+                <td className="py-3 pr-6 whitespace-nowrap max-sm:hidden">
                   <ClientDate stamp={normalizedStamp} twoLine />
                 </td>
-                <td className="py-3 pr-6 whitespace-nowrap">
+                <td className="py-3 pr-6 whitespace-nowrap max-sm:hidden">
                   <UserHandle
                     username={file.ownerUsername}
                     email={file.ownerName}
@@ -115,10 +115,10 @@ export function SharedFileList({ files }: SharedFileListProps) {
                       </a>
                     </NavTooltip>
                     {isPythonOrCode ? (
-                      <NavTooltip label="Open in Python Playground" side="top">
+                      <NavTooltip label="Open in the playground" side="top">
                         <Link
                           href={`/playground?fileId=${file.id}`}
-                          aria-label="Open in Python Playground"
+                          aria-label="Open in the playground"
                           className="inline-flex size-10 items-center justify-center rounded-md text-primary-text transition-colors hover:bg-primary-subtle"
                         >
                           <Play size={18} />

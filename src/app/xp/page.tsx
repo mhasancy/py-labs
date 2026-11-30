@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Trophy } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 import { Pointer, SectionHead } from "@/components/run-it";
-import { Counter } from "@/components/motion";
 import { ClientDate } from "@/components/client-date";
 import { LevelMeter } from "@/components/xp/level-meter";
 import { SeasonBadges } from "@/components/xp/season-badges";
@@ -75,13 +74,13 @@ export default async function XpPage() {
     : null;
 
   return (
-    <div className="space-y-14" data-testid="xp-tracker-page">
-      <section aria-labelledby="xp-title" className="grid gap-x-16 gap-y-8 lg:grid-cols-12 lg:items-end">
+    <div className="space-y-12" data-testid="xp-tracker-page">
+      <section aria-labelledby="xp-title" className="page-head mb-6 grid gap-x-16 gap-y-6 border-b border-border pb-6 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
-          <h1 id="xp-title" className={data ? "text-display" : "text-headline"}>
+          <h1 id="xp-title" className="text-page">
             {data ? `Level ${levelForXp(data.xp)}` : "XP and level"}
           </h1>
-          <p className="mt-4 max-w-2xl text-lede text-muted-foreground">
+          <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
             XP rewards verified learning: server-marked quizzes and exams, plus a small step for each lesson you complete. Lifetime XP and your level never go down; season boards start again every four months.
           </p>
           {data ? null : (
@@ -90,7 +89,7 @@ export default async function XpPage() {
                 <Pointer /> Sign in to track XP
               </ButtonLink>
               <ButtonLink href="/signup?next=%2Fxp" size="lg" variant="outline">
-                Create an ID
+                Create a free ID
               </ButtonLink>
             </div>
           )}
@@ -98,14 +97,9 @@ export default async function XpPage() {
 
         <div className="lg:col-span-5" data-testid="xp-level-panel">
           {data ? (
-            <>
-              <p className="text-headline tabular-nums">
-                <Counter value={data.xp} /> <span className="text-xl font-bold text-muted-foreground">XP</span>
-              </p>
-              <LevelMeter xp={data.xp} className="mt-3" />
-            </>
+            <LevelMeter xp={data.xp} titled={false} />
           ) : (
-            <p className="scope py-1 text-base leading-relaxed text-muted-foreground">
+            <p className="py-1 text-base leading-relaxed text-muted-foreground">
               Sign in to earn XP for verified results. Your level comes from lifetime XP: level 1 at 50 XP, level 5 at 750 and level 10 at 2,750.
             </p>
           )}
@@ -118,22 +112,22 @@ export default async function XpPage() {
             <h2 id="xp-standing" className="sr-only">
               Your standing
             </h2>
-            <dl className="grid grid-cols-2 overflow-hidden border-y border-border sm:grid-cols-3 lg:grid-cols-6" data-testid="xp-stats">
+            <div className="stat-strip">
+            <dl className="grid grid-cols-2 lg:grid-cols-4" data-testid="xp-stats">
               {[
-                { label: "Lifetime XP", value: data.xp.toLocaleString() },
-                { label: "Level", value: String(levelForXp(data.xp)) },
                 { label: "Season XP", value: data.seasonXp.toLocaleString(), hint: seasonLabel(season) },
                 { label: "Season rank", value: data.seasonRank ? `#${data.seasonRank.toLocaleString()}` : "-", hint: "All courses" },
                 { label: "All-time rank", value: data.rank ? `#${data.rank.toLocaleString()}` : "-" },
                 { label: "Streak", value: `${data.streak} ${data.streak === 1 ? "day" : "days"}`, hint: "Badges only, no XP" },
               ].map((stat) => (
-                <div key={stat.label} className="-mb-px -ml-px border-b border-l border-border px-4 py-4">
+                <div key={stat.label}>
                   <dt className="text-sm text-muted-foreground">{stat.label}</dt>
                   <dd className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">{stat.value}</dd>
                   {stat.hint ? <dd className="mt-0.5 text-xs text-muted-foreground">{stat.hint}</dd> : null}
                 </div>
               ))}
             </dl>
+            </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
               <p>Streaks and Lab tasks count toward badges, never XP.</p>
               <ButtonLink href="/leaderboard" variant="ghost" size="sm">
@@ -181,33 +175,33 @@ export default async function XpPage() {
               lede={`Every award is one ledger row, written once by the request that earned it. Your latest ${HISTORY_SIZE} are below.`}
             />
             {data.events.length === 0 ? (
-              <p className="scope py-1 text-base text-muted-foreground">
+              <p className="py-1 text-base text-muted-foreground">
                 No XP awards yet. Complete a lesson or pass a quiz to see your history.
               </p>
             ) : (
               <div className="max-h-[28rem] overflow-auto border-b border-border" tabIndex={0} role="region" aria-label="XP history">
-                <table className="w-full min-w-[640px] border-collapse text-left text-base" data-testid="xp-history">
+                <table className="w-full border-collapse sm:min-w-160 text-left text-base" data-testid="xp-history">
                   <caption className="sr-only">Your latest XP awards, newest first</caption>
                   <thead className="sticky top-0 bg-background text-sm text-muted-foreground">
                     <tr>
                       <th scope="col" className="py-2 pr-6 font-medium">When</th>
                       <th scope="col" className="py-2 pr-6 font-medium">Award</th>
-                      <th scope="col" className="py-2 pr-6 font-medium">Course</th>
-                      <th scope="col" className="py-2 pr-6 font-medium">Season</th>
+                      <th scope="col" className="py-2 pr-6 font-medium max-sm:hidden">Course</th>
+                      <th scope="col" className="py-2 pr-6 font-medium max-sm:hidden">Season</th>
                       <th scope="col" className="py-2 text-right font-medium">XP</th>
                     </tr>
                   </thead>
                   <tbody>
                     {data.events.map((event) => (
                       <tr key={event.id} className="border-t border-border-subtle">
-                        <td className="py-2.5 pr-6 text-sm whitespace-nowrap text-muted-foreground">
+                        <td className="py-2.5 pr-6 text-sm text-muted-foreground sm:whitespace-nowrap">
                           <ClientDate stamp={event.createdAt} />
                         </td>
                         <td className="py-2.5 pr-6 font-medium">{SOURCE_LABELS[event.source] ?? "XP award"}</td>
-                        <td className="py-2.5 pr-6 text-muted-foreground">
+                        <td className="py-2.5 pr-6 text-muted-foreground max-sm:hidden">
                           {event.courseId ? (getCourse(event.courseId)?.name ?? event.courseId) : "-"}
                         </td>
-                        <td className="py-2.5 pr-6 text-sm whitespace-nowrap text-muted-foreground">{shortSeason(event.seasonId)}</td>
+                        <td className="py-2.5 pr-6 text-sm whitespace-nowrap text-muted-foreground max-sm:hidden">{shortSeason(event.seasonId)}</td>
                         <td className="py-2.5 text-right font-bold whitespace-nowrap tabular-nums">+{event.amount.toLocaleString()}</td>
                       </tr>
                     ))}
@@ -226,8 +220,8 @@ export default async function XpPage() {
           lede="Only server-graded results and completed lessons earn XP. There are no penalties: XP you have earned is never taken away, and lifetime XP never resets."
         />
         {/* Focusable so keyboard users can scroll the table on a narrow screen. */}
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="XP per action">
-          <table className="w-full min-w-[560px] border-b border-border-subtle text-base" data-testid="xp-rules-table">
+        <div className="scroll-cue" tabIndex={0} role="region" aria-label="XP per action">
+          <table className="w-full border-b sm:min-w-140 border-border-subtle text-base" data-testid="xp-rules-table">
             <caption className="sr-only">XP per action</caption>
             <thead className="text-left text-sm text-muted-foreground">
               <tr>
@@ -240,7 +234,7 @@ export default async function XpPage() {
               {XP_TABLE.map((row) => (
                 <tr key={row.action} className="border-t border-border-subtle align-baseline">
                   <th scope="row" className="py-3 pr-6 text-left font-semibold">{row.action}</th>
-                  <td className={`py-3 pr-6 font-bold whitespace-nowrap tabular-nums ${row.xp === "0" ? "text-muted-foreground" : ""}`}>{row.xp} XP</td>
+                  <td className={`py-3 pr-6 font-bold whitespace-nowrap tabular-nums ${row.xp === "0" ? "text-muted-foreground" : ""}`}>{row.xp.includes("XP") ? row.xp : `${row.xp} XP`}</td>
                   <td className="py-3 text-muted-foreground">{row.rule}</td>
                 </tr>
               ))}

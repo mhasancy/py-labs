@@ -200,11 +200,11 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     it("renders profile and sign-out controls for a signed-in learner", async () => {
       await asUser(1);
       const tree = await render();
-      expect(tree.text).toContain("Account & Profile");
+      expect(tree.text).toContain("Account and profile");
       expect(tree.text).toContain("text-account-name");
       expect(tree.text).toContain("button-account-signout");
       expect(tree.text).toContain("account-stats");
-      expect(tree.text).toContain("Ways Back In");
+      expect(tree.text).toContain("Ways back in");
     });
   });
 
@@ -331,7 +331,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       await expect(ReviewPage()).rejects.toThrow("REDIRECT:/signin?next=%2Freview");
       await asUser(1);
       const tree = inspect(await ReviewPage());
-      expect(tree.text).toContain("Spaced Memory Review");
+      expect(tree.text).toContain("Spaced memory review");
       expect(tree.text).toContain("review-due-panel");
       expect(tree.text).toContain("review-boxes");
       expect(find(tree, "stats", "label")).toMatchObject({ label: "Review statistics" });
@@ -426,7 +426,9 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       for (const id of ["python-foundations-v1", "practical-python-v1", "python-in-depth-v1"]) {
         expect(tree.elements.some((props) => props.href === `/certificate/${id}`)).toBe(true);
       }
-      expect(tree.text).toContain("In progress");
+      // Nothing is completed yet, and the page says so.
+      expect(tree.text).toContain("Not started");
+      expect(tree.text).not.toContain("In progress");
       expect(tree.text).not.toContain("Locked");
     });
 
@@ -652,7 +654,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       await asUser(1);
       const tree = await render("python-foundations-v1");
       expect(tree.text).toContain("Your progress");
-      expect(tree.text).toContain("In progress");
+      expect(tree.text).toContain("Not started");
     });
 
     it.each(["python-from-scratch-v1", "no-such-course"])(
@@ -857,7 +859,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(find(tree, "id", "size", "title")).toMatchObject({ id: "admin-title", size: "compact", title: "Admin console" });
       const strip = find(tree, "stats", "label") as { stats: { label: string }[]; label: string } | undefined;
       expect(strip?.label).toBe("Platform totals");
-      expect(strip?.stats.map((stat) => stat.label)).toContain("Active Week");
+      expect(strip?.stats.map((stat) => stat.label)).toContain("Active week");
     });
 
     it("wraps pages in the admin shell only for the administrator", async () => {

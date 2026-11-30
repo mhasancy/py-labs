@@ -199,7 +199,7 @@ export function TraceDemo({ className }: { className?: string }) {
         onClick={flip}
         aria-label={`Change ${remainder} to ${remainder === 0 ? 1 : 0} on line 4`}
         data-testid="button-trace-flip"
-        className="cm-number -my-1 inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-sm border border-dashed border-highlight bg-highlight-subtle px-1 align-baseline font-mono hover:border-solid"
+        className="cm-number -my-1 inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-sm border border-dashed border-highlight bg-code-focus px-1 align-baseline font-mono hover:border-solid"
       >
         {remainder}
       </button>

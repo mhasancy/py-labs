@@ -93,7 +93,7 @@ test("the quiz hub leads to a lesson quiz and to the final exam", async ({
 }) => {
   await page.goto("/quizzes");
   await expect(
-    page.getByRole("heading", { name: "Quizzes & Examinations", level: 1 }),
+    page.getByRole("heading", { name: "Quizzes and exams", level: 1 }),
   ).toBeVisible();
 
   // A visitor's lesson quiz link signs them in first and comes back to it.

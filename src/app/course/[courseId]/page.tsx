@@ -68,7 +68,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
         ? { tone: "bad" as const, label: "Certificate revoked", body: "This certificate was revoked. Contact support for a review." }
         : allLessonsDone
           ? { tone: "primary" as const, label: "Ready for the final", body: `Every lesson is complete. Score ${passPercent}% or more on the final exam to earn the certificate.` }
-          : { tone: "warn" as const, label: "In progress", body: `Complete all ${summary.lessons} lessons, then score ${passPercent}% or more on the final exam to earn the certificate.` };
+          : { tone: summary.completed > 0 ? ("warn" as const) : ("neutral" as const), label: summary.completed > 0 ? "In progress" : "Not started", body: `Complete all ${summary.lessons} lessons, then score ${passPercent}% or more on the final exam to earn the certificate.` };
 
   const toneIndex = Math.max(0, COURSES.findIndex((item) => item.id === course.id)) + 1;
   // Where each module's lessons start in the course's continuous numbering.
@@ -144,7 +144,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
           className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
           data-testid="course-builds-on"
         >
-          <div className="scope">
+          <div>
             <h2 id="course-builds-on-title" className="text-lg font-bold tracking-tight">
               Builds on {prerequisite.name}
             </h2>
@@ -178,7 +178,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
             const moduleQuestions = courseModule.lessons.reduce((total, lesson) => total + lesson.quizCount, 0);
             const sheet = getCheatSheet(courseModule.id);
             return (
-              <li key={courseModule.id} className="grid gap-x-16 gap-y-6 border-t border-border py-10 sm:py-14 lg:grid-cols-12">
+              <li key={courseModule.id} className="grid gap-x-16 gap-y-6 border-t border-border py-8 sm:py-10 lg:grid-cols-12">
                 <div className="lg:col-span-5">
                   <div className="space-y-3 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
                     <ViewTransition name={`module-title-${courseModule.id}`} default="none" share="auto">
@@ -230,7 +230,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                         </span>
                         <Link
                           href={lessonHref(lesson.id)}
-                          className="line-hit flex min-h-14 items-center gap-4 py-2.5 pr-3"
+                          className="line-hit flex min-h-12 items-center gap-4 py-2 pr-3"
                           data-testid={`link-lesson-${lesson.id}`}
                         >
                           <span className="min-w-0 flex-1 text-lg leading-snug font-medium">{lesson.title}</span>

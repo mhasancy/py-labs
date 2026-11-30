@@ -23,6 +23,25 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-30: Back to the staging code, code colours Option 1, read-only taste review
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude, uncommitted
+- **Goal:** Owner asked to go back to the code deployed on staging, keep only code colour Option 1 (bright hues on a white ground in light), then review every page with the design-taste-frontend skill without changing code and share the plan first.
+- **Task list:**
+  - [x] Set the uncommitted UI audit work aside on `backup/ui-audit-2026-11-30` (da19160)
+  - [x] Restore the tree to the staging code (d182889, HEAD 277aa47)
+  - [x] Code colours Option 1 in light, white code ground
+  - [x] Follow-ons of Option 1: search result colour, turtle slider values, tint of marked code lines
+  - [x] Screenshots and inspector measurements of every page into `.taste-skill/before`
+  - [x] Critique with `references/critique.md`, findings, top three
+  - [x] Plan in `docs/UI_REVIEW_PLAN.md`
+  - [ ] Owner decision on the plan
+- **Files changed:** code colours only: `globals.css`, `flow.css`, the code components (`code.tsx`, `python-code.tsx`, `quiz-answer.tsx`, `playground-client.tsx`, `lesson/*`, `home/trace-demo.tsx`, `home/order-lines-demo.tsx`), `search/page.tsx`, `reference/[category]/[id]/page.tsx`, `lib/editor.ts` and `lib/python-tokens.ts` (both taken from the backup branch), two tests, `AGENTS.md`, `DESIGN_SYSTEM.md`. New: `docs/UI_REVIEW_PLAN.md`. `.taste-skill/` ignores itself.
+- **Rationale:** Option 1 needs white under every piece of light code, because on the grey-green ground number and operator fall under AA; hence one token, `--code-ground`, instead of `bg-muted`. Dark colours stay as on staging. `cm-call` came back because Option 1 colours names being called. The rule test's light floor goes from 5.8 to 4.5, as the option said.
+- **Risks:** The two edited tests were not run. Visual baselines are stale. The audit copy on port 3310 was built before the three follow-ons, which were only looked at on port 3000.
+- **Rollback:** Revert the working tree to 277aa47. The set-aside work is on `backup/ui-audit-2026-11-30`.
+- **Evidence:** TESTING_EVIDENCE.md, addendum "2026-11-30 taste review of the staging code".
+
 ## 2026-11-30: Second verification pass on committed code, then staging deploy
 
 - **Agent:** Claude Code (Opus 5.5), branch redesign-claude, at 1d72897

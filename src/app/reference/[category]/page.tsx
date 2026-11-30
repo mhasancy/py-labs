@@ -41,17 +41,19 @@ export default async function ReferenceGroupPage({
         />
       </div>
       <section aria-label={`${group.label} entries`}>
-        <ul className="border-b border-border-subtle">
+        <ul className="grid gap-x-12 border-b border-border-subtle lg:grid-cols-2">
           {group.entries.map((entry) => (
-            <li key={entry.id} className="border-t border-border-subtle first:border-t-0">
+            <li key={entry.id} className="border-t border-border-subtle first:border-t-0 lg:nth-2:border-t-0">
               <Link
                 href={`/reference/${group.category}/${entry.id}`}
-                className="row-link grid gap-x-10 gap-y-1 py-4 hover:bg-muted lg:grid-cols-[12rem_minmax(0,4fr)_minmax(0,5fr)] lg:items-baseline"
+                className="row-link block h-full py-3 hover:bg-muted"
                 data-testid={`link-reference-${entry.id}`}
               >
-                <code className="text-lg font-semibold text-primary-text">{entry.name}</code>
-                <span className="block overflow-x-auto font-mono text-sm text-foreground">{entry.signature}</span>
-                <span className="block text-base leading-relaxed text-muted-foreground">{entry.summary}</span>
+                <span className="flex flex-wrap items-baseline gap-x-4">
+                  <code className="text-lg font-semibold text-primary-text">{entry.name}</code>
+                  <span className="min-w-0 font-mono text-sm wrap-anywhere text-foreground">{entry.signature}</span>
+                </span>
+                <span className="block text-base leading-normal text-muted-foreground">{entry.summary}</span>
               </Link>
             </li>
           ))}

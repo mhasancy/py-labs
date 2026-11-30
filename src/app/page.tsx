@@ -381,7 +381,7 @@ export default async function HomePage() {
           <SectionHead
             id="home-id"
             size="xl"
-            title="What an ID Gets You"
+            title="What an ID gets you"
             lede="Your progress, quiz marks and files stay with you on any device. The course itself is open without an account."
             action={
               <ButtonLink href="/signup" size="lg" data-testid="button-signup-benefits">

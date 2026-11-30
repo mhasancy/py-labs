@@ -48,7 +48,7 @@ export function ProfileNameForm({
   return (
     <form action={submit} className="space-y-4">
       <Field
-        label="Your Login ID/Username"
+        label="Your login ID or username"
         hint="Usernames are permanent and cannot be changed."
       >
         <p

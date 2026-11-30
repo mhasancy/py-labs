@@ -114,7 +114,7 @@ export function ExamplesSection({ examples }: { examples: EnrichedWorkedExample[
         noun="Example"
         items={examples.map((example, index) => {
           return (
-              <div key={index} className="h-full space-y-4">
+              <div key={index} className="h-full space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <TitleWithTier title={example.title} />
                   {example.difficulty ? <Badge>{example.difficulty}</Badge> : null}
@@ -122,7 +122,8 @@ export function ExamplesSection({ examples }: { examples: EnrichedWorkedExample[
                 {/* The problem spans the slide, so the code and the prediction below it start on one line. */}
                 {example.problem ? <Paragraphs text={example.problem} /> : null}
                 {/* Code beside the prediction on wide screens, so one example fits one view. */}
-                <div className="grid items-start gap-4 lg:grid-cols-2">
+                {/* The wider column is the code's: a line nobody has to scroll sideways to read. */}
+                <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                   <div className="min-w-0">
                     {/* No caption: the slide title above already names the example. */}
                     <CodeCard code={example.code} expectedOutput={example.output} flush />
@@ -155,10 +156,10 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
         label="Common pitfalls"
         noun="Pitfall"
         items={pitfalls.map((pitfall, index) => (
-            <div key={index} className="h-full space-y-4">
+            <div key={index} className="h-full space-y-3">
               <TitleWithTier title={pitfall.name} />
               {pitfall.buggy_code?.trim() ? (
-                <div className="space-y-2 rounded-md border border-danger-border bg-danger-subtle p-4">
+                <div className="space-y-2">
                   <BlockLabel tone="danger">Spot the bug</BlockLabel>
                   <p className="text-sm leading-relaxed text-foreground">
                     Can you see what is wrong? Run it to watch it go wrong, then open the fix.
@@ -167,7 +168,7 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
                 </div>
               ) : null}
               {pitfall.error_behavior || pitfall.how_to_fix?.trim() || pitfall.why_it_happens ? (
-                <details className="group rounded-md border border-success-border bg-success-subtle p-4" data-testid="pitfall-reveal">
+                <details className="group border-t border-border-subtle pt-4" data-testid="pitfall-reveal">
                   <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-sm font-bold text-success-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
                     <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
                     <span className="group-open:hidden">Show what goes wrong and the fix</span>
@@ -183,7 +184,7 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
                     {pitfall.how_to_fix?.trim() ? (
                       <div className="space-y-2">
                         <BlockLabel tone="success">Write this instead</BlockLabel>
-                        <PythonCode code={pitfall.how_to_fix} className="bg-card" />
+                        <PythonCode code={pitfall.how_to_fix} />
                       </div>
                     ) : null}
                     {pitfall.why_it_happens ? (
@@ -209,7 +210,9 @@ export function RealWorldSection({ systems }: { systems: EnrichedRealWorld[] }) 
         {systems.map((system, index) => {
           return (
             <li key={index}>
-              <div className="scope space-y-4">
+              {/* What it is for beside the program, so both are on one screen. */}
+              <div className="scope grid items-start gap-x-8 gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                <div className="min-w-0 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <TitleWithTier title={system.title} />
                   {system.industry ? <Badge tone="primary">{system.industry}</Badge> : null}
@@ -221,8 +224,13 @@ export function RealWorldSection({ systems }: { systems: EnrichedRealWorld[] }) 
                     <Paragraphs text={system.explanation} />
                   </div>
                 ) : null}
-                {/* No caption: the card title above already names it. */}
-                {system.code ? <CodeCard code={system.code} expectedOutput={system.output} flush /> : null}
+                </div>
+                {/* No caption: the title beside it already names it. */}
+                {system.code ? (
+                  <div className="min-w-0">
+                    <CodeCard code={system.code} expectedOutput={system.output} flush />
+                  </div>
+                ) : null}
               </div>
             </li>
           );
@@ -290,16 +298,14 @@ export function TakeawaysSection({ lessonId, points }: { lessonId: string; point
 export function FaqSection({ items }: { items: EnrichedFaq[] }) {
   return (
     <LessonSection id="faq" title="Common questions" intro="Guess the answer first, then open it.">
-      <div className="measure">
+      <div>
         {items.map((item, index) => (
-          <details key={index} className="group border-t border-border py-4 last:border-b">
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-3 rounded-md text-base font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
+          <details key={index} className="group border-t border-border py-3 last:border-b">
+            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-base font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
+              <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
               <span>{item.question}</span>
-              <span aria-hidden="true" className="shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-45">
-                +
-              </span>
             </summary>
-            <p className="slide-up pt-3 text-base leading-relaxed text-muted-foreground">{inlineCode(item.answer)}</p>
+            <p className="slide-up measure pt-2 pl-6 text-base leading-relaxed text-muted-foreground">{inlineCode(item.answer)}</p>
           </details>
         ))}
       </div>

@@ -105,7 +105,7 @@ export function LegalSection({
           <span className="text-muted-foreground">{index + 1}. </span>
           {title}
         </h2>
-        <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">{lede}</p>
+        <p className="measure mt-2 text-base leading-relaxed text-muted-foreground">{lede}</p>
       </div>
       {children}
     </section>
@@ -133,8 +133,8 @@ export function LegalBox({
       className={cn(
         "space-y-1.5 text-base",
         tone === "neutral" ? "border-t border-border-subtle pt-3" : null,
-        tone === "success" ? "border-l-4 border-success bg-success-subtle py-3 pr-4 pl-5" : null,
-        tone === "danger" ? "border-l-4 border-danger bg-danger-subtle py-3 pr-4 pl-5" : null,
+        tone === "success" ? "rounded-md border border-success-border bg-success-subtle px-5 py-3" : null,
+        tone === "danger" ? "rounded-md border border-danger-border bg-danger-subtle px-5 py-3" : null,
       )}
     >
       {title ? (
@@ -152,7 +152,7 @@ export function LegalBox({
           {tag ? <Badge tone={tag.tone ?? "neutral"}>{tag.label}</Badge> : null}
         </div>
       ) : null}
-      <div className={cn("space-y-2 leading-relaxed", tone === "neutral" ? "text-muted-foreground" : "text-foreground")}>{children}</div>
+      <div className={cn("measure space-y-2 leading-relaxed", tone === "neutral" ? "text-muted-foreground" : "text-foreground")}>{children}</div>
     </div>
   );
 }

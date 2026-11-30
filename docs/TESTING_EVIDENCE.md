@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-30 taste review of the staging code with code colour Option 1
+
+Scope: local Windows machine, headless Chrome, branch `redesign-claude` at 277aa47 plus the uncommitted Option 1 change. Read-only for pages. Signed-in views on `pnpm audit:ui:serve` (production build, throwaway database, synthetic data); the runner was not started.
+
+| Check | Result |
+|---|---|
+| Taste inspector (`inspect.mjs`), port 3000, signed out, default theme (dark), 1440 and 390 | 31 pages ran, reports in `.taste-skill/before/dev-dark-*` |
+| Taste inspector, port 3310, light, 1440, 768 and 390 | 66 page views: 471 FAIL, 322 WARN; 107 of the FAILs are the hover fill (`gradient`, `button-fx`) |
+| Screens and layout measures, 67 page views | light 1366x610, light 390x844, dark 1366x610: 0 failed, no sideways page scroll, no page errors |
+| Contrast of the light code colours on white | 5.0 (number) to 6.0 (keyword), names 17.9 |
+| Contrast on a marked line (6% tint) | 4.56 or more on the primary, highlight and danger tints |
+| Raw backticks shown as text | 26 paragraphs in 19 of 60 lessons |
+
+Not run: typecheck, lint, Vitest, e2e, a11y, visual, coverage, Worker build, staging, real phones. Findings and scores are in docs/UI_REVIEW_PLAN.md.
+
 ## Addendum, 2026-11-30 staging deploy of d182889, smoke check
 
 Runner version ffc8cf74-5ff7-404e-b1f1-daee11ad7fb7, app version 39eeef84-9026-43a5-bace-9f82964c7e26, no pending migrations. Signed-out checks only, from one machine; no account was created and no form submitted.

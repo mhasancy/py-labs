@@ -14,7 +14,7 @@ import { EMPTY_PROGRESS } from "@/lib/scoring";
 const QUIZZES_PATH = "/quizzes";
 
 export const metadata: Metadata = {
-  title: "Quizzes & Examinations",
+  title: "Quizzes and exams",
   description:
     "Practice lesson quizzes, take module exams, and prepare for the final exam.",
 };
@@ -53,23 +53,27 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
     .filter((item) => item.modules.length > 0);
 
   return (
-    <div className="space-y-14">
-      <section aria-labelledby="quizzes-title" className="grid gap-x-16 gap-y-6 lg:grid-cols-12 lg:items-end">
-        <div className="space-y-3 lg:col-span-8">
-          <h1 id="quizzes-title" className="text-headline">
-            Quizzes &amp; Examinations
+    <div className="space-y-10">
+      <section aria-labelledby="quizzes-title" className="page-head grid gap-x-16 gap-y-5 border-b border-border pb-6 lg:grid-cols-12 lg:items-end">
+        <div className="space-y-2 lg:col-span-8">
+          <h1 id="quizzes-title" className="text-page">
+            Quizzes and exams
           </h1>
-          <p className="max-w-2xl text-lede text-muted-foreground">
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
             {`${STATS.questions} questions across ${STATS.lessons} lesson quizzes, ${STATS.modules} module exams, and one final exam per course. The server marks every answer, and keys stay hidden until you finish.`}
           </p>
         </div>
-        <dl className="border-b border-border-subtle lg:col-span-4" aria-label="Quiz progress">
-          {[
+        <dl className="lg:col-span-4" aria-label="Quiz progress">
+          {(user ? [
             { label: "Lesson quizzes taken", value: `${lessonQuizzesTaken}/${STATS.lessons}` },
             { label: "Questions in the bank", value: STATS.questions },
             { label: "Best final exam", value: finalBest ? `${finalBest.best}/${finalBest.total}` : "-" },
-          ].map((row) => (
-            <div key={row.label} className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-2 text-base">
+          ] : [
+            { label: "Lesson quizzes", value: STATS.lessons },
+            { label: "Module exams", value: STATS.modules },
+            { label: "Questions in the bank", value: STATS.questions },
+          ]).map((row) => (
+            <div key={row.label} className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-1.5 text-base first:border-t-0">
               <dt className="text-muted-foreground">{row.label}</dt>
               <dd className="font-bold tabular-nums">{row.value}</dd>
             </div>
@@ -82,7 +86,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
           <section
             key={course.id}
             aria-labelledby={`final-exam-title-${course.id}`}
-            className="field flex flex-col justify-between gap-6 rounded-lg p-6"
+            className="field flex flex-col justify-between gap-4 rounded-lg p-5"
             data-course-tone={index + 1}
             data-testid={`final-exam-${course.id}`}
           >
@@ -91,7 +95,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
               <h2 id={`final-exam-title-${course.id}`} className="text-title">
                 Final exam<span className="sr-only">: {course.name}</span>
               </h2>
-              <p className="mt-2 text-base leading-relaxed">
+              <p className="mt-1 text-base leading-relaxed">
                 {FINAL_EXAM_SIZE} questions drawn from every module of {course.name}. Answers stay hidden until the end.
                 {!user ? " Sign-in required." : ""}
                 {best ? ` Best ${best.best}/${best.total}.` : ""}
@@ -170,7 +174,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
                           </div>
                           {best ? (
                             <Badge className="tabular-nums" tone="good">
-                              Completed ({best.best}/{best.total})
+                              Best {best.best}/{best.total}
                             </Badge>
                           ) : null}
                           {!user ? (

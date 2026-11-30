@@ -25,7 +25,7 @@ export function DeleteAccountForm() {
         id="account-erasure-confirmation" name="confirmation" required maxLength={6}
         value={confirmation} onChange={(event) => setConfirmation(event.target.value)}
         autoComplete="off" spellCheck={false} disabled={pending}
-        className="h-11 w-full max-w-56 rounded-md border border-border bg-popover px-3 text-base md:text-sm"
+        className="h-11 w-full max-w-56 pointer-fine:h-10 rounded-md border border-border bg-popover px-3 text-base md:text-sm"
       />
       {state.message ? <p role="alert" className="text-sm text-danger-text">{state.message}</p> : null}
       <Button type="submit" variant="danger-outline" disabled={pending || confirmation !== "DELETE"}

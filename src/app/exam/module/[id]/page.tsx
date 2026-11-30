@@ -1,3 +1,4 @@
+import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
 import { FINAL_PASS_RATIO, publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -71,7 +72,8 @@ export default async function ModuleExamPage({
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="quiz-page space-y-6">
+      <div className="quiz-head space-y-5">
       <Crumbs
         items={[
           { label: "Quizzes", href: "/quizzes" },
@@ -84,11 +86,11 @@ export default async function ModuleExamPage({
       />
       <ExamBrief
         id="module-exam-title"
-        eyebrow="Module exam"
-        title={courseModule.title}
-        lede={`${questions.length} questions shuffled from every lesson in this module. Answers stay hidden until you finish.`}
+        title={`${courseModule.title} exam`}
+        lede={"Shuffled from every lesson in this module. Answers stay hidden until you finish."}
         facts={[
           { label: "Questions", value: String(questions.length) },
+          { label: "Finish", value: ATTEMPT_LIMIT },
           { label: "Pass mark", value: `${Math.round(FINAL_PASS_RATIO * 100)}%` },
           { label: "XP", value: `${XP_RULES.moduleExamPass} + ${XP_RULES.moduleExamPerfectBonus} perfect` },
           ...(best ? [{ label: "Best", value: `${best.best}/${best.total}` }] : []),
@@ -96,6 +98,7 @@ export default async function ModuleExamPage({
         checks={checks}
         signedIn={Boolean(user)}
       />
+      </div>
       <QuizRunner
         questions={questions.map(publicQuestion)}
         title={`${courseModule.title} exam`}

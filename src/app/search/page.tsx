@@ -52,7 +52,7 @@ export default async function SearchPage({
               name="q"
               type="search"
               defaultValue={query}
-              className={cn(inputClass, "h-14 pl-12 text-lg md:text-lg")}
+              className={cn(inputClass, "h-14 pl-12 text-lg pointer-fine:h-14 md:text-lg")}
               placeholder="Lists, print, try and except..."
               data-testid="input-search"
             />
@@ -92,12 +92,12 @@ export default async function SearchPage({
                     <li key={`${result.kind}-${result.id}`} className="border-t border-border-subtle">
                       <Link href={result.href} className="row-link block py-4 hover:bg-muted">
                         <span className="flex flex-wrap items-baseline gap-x-4">
-                          <span className={cn("text-lg font-bold tracking-tight", result.kind === "reference" ? "font-mono text-syn-def" : null)}>
+                          <span className={cn("text-lg font-bold tracking-tight", result.kind === "reference" ? "font-mono text-primary-text" : null)}>
                             {result.title}
                           </span>
                           <span className="text-sm text-muted-foreground">{result.subtitle}</span>
                         </span>
-                        <span className="measure mt-0.5 block text-base leading-relaxed text-muted-foreground">{result.snippet}</span>
+                        <span className="measure mt-0.5 line-clamp-2 text-base leading-relaxed text-muted-foreground">{result.snippet}</span>
                       </Link>
                     </li>
                   ))}

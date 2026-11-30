@@ -47,7 +47,7 @@ export default async function AdminActivityPage() {
           <p className="mt-1 text-base text-muted-foreground">
             The last {activity.length} recorded {activity.length === 1 ? "event" : "events"}, newest first.
           </p>
-          <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-labelledby="admin-activity-feed">
+          <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-activity-feed">
             <table className="data-table">
               <thead>
                 <tr>

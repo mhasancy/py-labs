@@ -75,13 +75,13 @@ export function AdminQuarantinedFiles({
       )}
 
       {files.length ? (
-        <div className="mt-3 overflow-x-auto">
+        <div className="mt-3 scroll-cue">
           <table className="data-table">
             <thead>
               <tr>
                 <th scope="col" className="row-head">File name</th>
                 <th scope="col">Owner</th>
-                <th scope="col">Size</th>
+                <th scope="col" className="text-right">Size</th>
                 <th scope="col">Created</th>
                 <th scope="col" className="text-right">Actions</th>
               </tr>
@@ -105,7 +105,7 @@ export function AdminQuarantinedFiles({
                     </Link>
                     <p className="text-xs text-muted-foreground">@{file.userUsername ?? `user${file.userId}`}</p>
                   </td>
-                  <td className="whitespace-nowrap text-muted-foreground tabular-nums">{formatBytes(file.size)}</td>
+                  <td className="text-right whitespace-nowrap text-muted-foreground tabular-nums">{formatBytes(file.size)}</td>
                   <td className="whitespace-nowrap text-muted-foreground tabular-nums">{formatDateOnly(file.createdAt)}</td>
                   <td className="text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-2">
@@ -145,7 +145,7 @@ export function AdminQuarantinedFiles({
           </table>
         </div>
       ) : (
-        <p className="scope mt-4 py-1 text-base text-muted-foreground">No quarantined files.</p>
+        <p className="mt-4 py-1 text-base text-muted-foreground">No quarantined files.</p>
       )}
 
       {activeFile && (

@@ -81,7 +81,7 @@ export function LessonOutro({
 
   return (
     <div className="mt-16 space-y-16 sm:mt-20 sm:space-y-20">
-      <section id="next-steps" aria-labelledby="next-steps-title" className="scroll-mt-28 space-y-6">
+      <section id="next-steps" aria-labelledby="next-steps-title" className="scroll-mt-28 space-y-4">
         <div>
           <h2 id="next-steps-title" className={h2}>
             Where to go next
@@ -126,7 +126,7 @@ export function LessonOutro({
         </div>
         {/* A companion to all three steps rather than a fourth step, so it sits as one slim bar under them. */}
         {cheatCard ? (
-          <div className="flex flex-col gap-4 border-y border-border py-5 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-4 border-y border-border py-3 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <h3 className="text-lg font-bold tracking-tight text-foreground">{cheatRows.length > 0 ? "This lesson at a glance" : "This module at a glance"}</h3>
               <p className="measure mt-0.5 text-base leading-relaxed text-muted-foreground">
@@ -229,7 +229,7 @@ function NextStep({
   action?: ReactNode;
 }) {
   return (
-    <div className={`flex flex-col justify-between border-t-2 pt-4 ${primary ? "border-primary" : "border-border"}`}>
+    <div className={`flex flex-col justify-between border-t-2 pt-3 ${primary ? "border-primary" : "border-border"}`}>
       <div className="space-y-1.5">
         <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
           {icon}

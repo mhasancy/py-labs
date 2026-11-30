@@ -93,21 +93,21 @@ A callout is always `border border-X-border bg-X-subtle` with `text-X-text` for 
 
 ### Code text
 
-`text-syn-fg`, `-keyword`, `-string`, `-number`, `-comment`, `-operator`, `-def`, `-builtin`, `-meta`. One hue a role, the same role in both themes, drawn for the forest ground (owner, 2026-11-30: the Catppuccin values read too thin). Code backgrounds are the site's own: `bg-muted` for editors and code blocks, `bg-popover` for the terminal.
+`text-syn-fg`, `-keyword`, `-string`, `-number`, `-comment`, `-operator`, `-def`, `-builtin`, `-meta`. One hue a role. Light and dark do not share hues: in light a 14px stroke is half ground, so the dark browns, greens and teals read as ink (owner, 2026-11-30, Option 1). Code stands on `bg-code-ground`, white in light and the inset well in dark; the terminal is `bg-popover`.
 
 | Role | Hue | Dark | Light | Weight |
 |---|---|---|---|---|
-| `fg` names, brackets, commas | ink | `#eef4ea` | `#18241a` | 500 |
-| `keyword` `for`, `if`, `return`, `True` | blue | `#8cc8ff` | `#0a4db0` | 700 |
-| `def` a name being defined | gold | `#ffe07a` | `#6f4d00` | 700 |
-| `builtin` `print`, `len` | teal | `#6ee7d0` | `#00646a` | 500 |
-| `string` | lime, the brand | `#c6f19d` | `#2a640d` | 500 |
-| `number` | orange | `#ffb86b` | `#9b3800` | 500 |
-| `operator` `=`, `+`, `!=` | rose | `#f2a9bd` | `#a3154f` | 500 |
-| `meta` decorators | sand | `#e6c79a` | `#6b4a2a` | 500 |
-| `comment` | grey green, italic | `#a3b59f` | `#445143` | 500 |
+| `fg` names, brackets, commas | ink | `#eef4ea` | `#0f1a10` | 500 |
+| `keyword` `for`, `if`, `return`, `True` | blue | `#8cc8ff` | `#0a4dff` | 700 |
+| `def` a name being defined | gold, magenta in light | `#ffe07a` | `#c8007a` | 700 |
+| `builtin` `print`, `len`, and a name being called | teal, magenta in light | `#6ee7d0` | `#c8007a` | 500 |
+| `string` | lime, green in light | `#c6f19d` | `#0a7d1f` | 500 |
+| `number` | orange | `#ffb86b` | `#cf3600` | 500 |
+| `operator` `=`, `+`, `!=` | rose, teal in light | `#f2a9bd` | `#00788c` | 500 |
+| `meta` decorators | sand, magenta in light | `#e6c79a` | `#c8007a` | 500 |
+| `comment` | grey green, italic | `#a3b59f` | `#666d66` | 500 |
 
-Every role reaches 5.8:1 on both code grounds and none is violet; `tests/ui-rules.test.ts` measures both. Keywords and names also differ by weight and comments by slant, so the colours are never the only signal. One tokenizer, `src/lib/python-tokens.ts`, colours all static code; brackets, commas, colons and dots are plain, as they are in the editor.
+Every role reaches 5.8:1 in dark and 4.5:1 in light on `code-ground` and `popover`, and none is violet; `tests/ui-rules.test.ts` measures both. Keywords and names also differ by weight and comments by slant, so the colours are never the only signal. One tokenizer, `src/lib/python-tokens.ts`, colours all static code; brackets, commas, colons and dots are plain, as they are in the editor.
 
 **Contrast rule.** Every `X-text`, `foreground` and `muted-foreground` reaches WCAG AA 4.5:1 on `background`, `muted` and `popover` in both themes, and text on a solid fill reaches 3:1. `tests/accessibility-tokens.test.ts` measures it.
 

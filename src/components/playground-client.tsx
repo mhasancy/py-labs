@@ -49,7 +49,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { RuntimeChip } from "@/components/code";
-import { loadCodeMirror, type CmEditor } from "@/lib/editor";
+import { loadCodeMirror, PYTHON_MODE, type CmEditor } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
 import { isPythonPrepared, prewarmPython, runPython, submitPythonInput, type InputRequest } from "@/lib/python";
 import { logPlaygroundRun } from "@/app/actions/learn";
@@ -502,7 +502,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         if (cancelled || !hostRef.current || editorRef.current) return;
         const editor = CodeMirror(hostRef.current, {
           value: sourceRef.current,
-          mode: "python",
+          mode: PYTHON_MODE,
           screenReaderLabel: "Python code editor. Press Escape to leave the editor.",
           theme: "PyLabs",
           lineNumbers: true,
@@ -769,7 +769,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       }
       data-testid="playground-workspace"
     >
-      {sharedSource && <p role="status" className="scope py-1 text-sm">Shared file: you have read-only access to the original. Edits stay in this editor; Save creates your own copy.</p>}
+      {sharedSource && <p role="status" className="rounded-md border border-border-subtle bg-muted px-3 py-2 text-sm">Shared file: you have read-only access to the original. Edits stay in this editor; Save creates your own copy.</p>}
       {/* ---------------------------------------------------- top bar */}
       <div className="flex flex-wrap items-center gap-2">
         <RuntimeChip stableWidth />
@@ -1102,7 +1102,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             />
             {!ready ? (
               <pre
-                className="absolute inset-0 m-0 overflow-x-auto bg-muted p-4 font-mono leading-relaxed text-foreground"
+                className="absolute inset-0 m-0 overflow-x-auto bg-code-ground p-4 font-mono leading-relaxed text-foreground"
                 style={{ fontSize: `${editorFontSize}px` }}
               >
                 {source}
@@ -1389,7 +1389,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
           <DialogHeader>
             <div className="flex items-center gap-2 text-primary-text font-semibold">
               <HardDrive size={18} />
-              <DialogTitle>PyLabs Drive Files</DialogTitle>
+              <DialogTitle>PyLabs Drive files</DialogTitle>
             </div>
             <DialogDescription>
               Select any Python file from your Drive to open and run in the

@@ -141,12 +141,16 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     min-height: calc(100dvh - var(--nav-h));
   }
+  /* A 1366x768 laptop leaves about 550px under the header: both halves fit it. */
+  .gate-form {
+    padding-block: 1.5rem;
+  }
   .gate-side {
     display: flex;
     flex-direction: column;
     grid-row: 1;
     grid-column: 1;
-    padding: 4rem var(--gutter);
+    padding: 2.5rem var(--gutter);
     /* Lines up with the header's left edge on wide screens. */
     padding-inline-start: max(var(--gutter), calc((100vw - var(--shell-max)) / 2 + var(--gutter)));
   }
@@ -160,6 +164,39 @@
   padding-inline: var(--gutter);
 }
 .page-enter:has(> .bench-wide) {
+  padding-block: 0.75rem 1rem;
+}
+/* A bench that is one screen: its head, its work and its foot, nothing under the
+   edge. The work takes what is left and scrolls inside itself when it must. */
+.page-enter > .bench-fit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.page-enter:has(> .bench-fit) {
+  padding-block: 1rem;
+}
+@media (width >= 48rem) {
+  .page-enter > .bench-fit {
+    height: clamp(28rem, calc(100dvh - var(--nav-h) - 2rem), 48rem);
+  }
+  .bench-fit > .bench-work {
+    flex: 1;
+    min-height: 0;
+  }
+  .bench-fit > .bench-work > * {
+    min-height: 0;
+  }
+}
+/* A quiz or an exam. While it runs, its page head and the way to the next one
+   step aside: the question, its answers and Next are the page. */
+.quiz-page:has(> .quiz-runner[data-running]) > :is(.quiz-head, .quiz-foot) {
+  display: none;
+}
+.quiz-page:has(> .quiz-runner[data-running]) > .quiz-runner {
+  margin-block: 0;
+}
+.page-enter:has(> .quiz-page > .quiz-runner[data-running]) {
   padding-top: 0.75rem;
 }
 /* The playground panes fill the screen below the header and their own bar. */
@@ -168,7 +205,7 @@
 }
 @media (width >= 64rem) {
   .playground-row {
-    height: max(28rem, calc(100dvh - var(--nav-h) - 8.5rem));
+    height: max(24rem, calc(100dvh - var(--nav-h) - 8.5rem));
   }
 }
 
@@ -189,7 +226,7 @@
   .page-enter > .admin-dashboard-shell {
     flex-direction: row;
     gap: 2.5rem;
-    padding-inline: 0 2.5rem;
+    padding-inline: 0 var(--gutter);
     min-height: calc(100dvh - var(--nav-h) - 4rem);
   }
 }
@@ -272,6 +309,34 @@ input[type="range"] {
   input[type="range"] {
     min-height: 2.75rem;
   }
+}
+
+/* ---- Figures ---------------------------------------------------------------
+   A row of figures between two rules (StatStrip). The first starts on the edge
+   the headings start on; the outer rules are cut off, whatever the columns. */
+.stat-strip {
+  overflow: hidden;
+  border-block: 1px solid var(--border);
+}
+.stat-strip > dl {
+  margin: 0 0 -1px -1rem;
+}
+.stat-strip > dl > div {
+  border-inline-start: 1px solid var(--border);
+  border-block-end: 1px solid var(--border);
+  padding: 0.75rem 1rem;
+}
+/* The head's rule is the first rule of what stands under it. */
+.page-head + .stat-strip,
+.page-head + section > .stat-strip,
+.page-head + .lines > .line:first-child,
+.page-head + section > .sr-only + .lines > .line:first-child,
+.page-head + ul:not(.grid) > li:first-child {
+  border-block-start-width: 0;
+}
+.page-head:has(+ :is(.stat-strip, .lines, ul:not(.grid))),
+.page-head:has(+ section > :is(.stat-strip, .sr-only + .lines)) {
+  margin-block-end: 0.5rem;
 }
 
 /* ---- Field ----------------------------------------------------------------
@@ -357,13 +422,17 @@ input[type="range"] {
 .line[data-state="now"] {
   background: var(--primary-subtle);
 }
-.line[data-state="now"] > .line-no::before {
+.line[data-state="now"] > .line-no:not(:has(.pointer))::before {
+  /* The pointer: this is the line to run. */
   content: "";
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 3px;
-  background: var(--primary);
+  inset-block-start: 50%;
+  inset-inline-start: 0.125rem;
+  width: 0.45rem;
+  height: 0.6rem;
+  translate: 0 -50%;
+  background: var(--primary-text);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 /* Rows that are links: the whole line answers the pointer. */
 .line:has(> a.line-hit):hover,
@@ -550,7 +619,7 @@ input[type="range"] {
 @media (width >= 80rem) {
   .legal-grid {
     display: grid;
-    grid-template-columns: 17rem minmax(0, 52rem);
+    grid-template-columns: 17rem minmax(0, 1fr);
     column-gap: 4.5rem;
   }
   .legal-grid > :first-child {
@@ -576,6 +645,36 @@ input[type="range"] {
   /* Room for the focus ring, which overflow would clip. */
   padding-inline: 0.25rem;
   margin-inline: -0.25rem;
+  /* Narrower than the row, the tabs take a second line: none hides past the edge. */
+  @media (width < 64rem) {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+/* A row wider than its place says so: a shade on the side that has more, gone at
+   the end. Painted behind the content, so it costs no script and hides nothing. */
+@utility scroll-cue {
+  --cue: color-mix(in srgb, var(--foreground) 24%, transparent);
+  --cue-over: var(--cue-ground, var(--background));
+  overflow-x: auto;
+  background-image:
+    linear-gradient(to right, var(--cue-over) 40%, transparent), linear-gradient(to left, var(--cue-over) 40%, transparent),
+    linear-gradient(to right, var(--cue), transparent), linear-gradient(to left, var(--cue), transparent);
+  background-position:
+    0 0,
+    100% 0,
+    0 0,
+    100% 0;
+  background-size:
+    2.5rem 100%,
+    2.5rem 100%,
+    0.625rem 100%,
+    0.625rem 100%;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
+}
+.cm-s-PyLabs {
+  --cue-ground: var(--code-ground);
 }
 @utility tab {
   display: inline-flex;
