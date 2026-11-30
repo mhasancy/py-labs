@@ -1,35 +1,31 @@
 {
-  "release": "1.9.0",
+  "release": "2.0.0",
   "label": "current",
-  "measuredAt": "2026-11-06T20:52:13.041Z",
+  "measuredAt": "2026-11-30T13:13:06.362Z",
   "source": "local generated artifacts; not a hosted latency benchmark",
   "worker": {
-    "bytes": 28686778,
+    "bytes": 17995534,
     "limitBytes": 67108864,
-    "remainingBytes": 38422086,
+    "remainingBytes": 49113330,
     "files": 1,
     "largest": [
       {
         "path": "custom-worker.js",
-        "bytes": 28686778
+        "bytes": 17995534
       }
     ]
   },
   "openNext": {
-    "totalBytes": 85020122,
-    "files": 2481,
+    "totalBytes": 58583353,
+    "files": 2360,
     "largest": [
       {
         "path": "server-functions/default/handler.mjs",
-        "bytes": 24414761
+        "bytes": 14105656
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_bbefa007c661f0aa498974bf0db14983/node_modules/next/dist/server/capsize-font-metrics.json",
+        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_d9dec6dd07231ec097d730a9dfd679b5/node_modules/next/dist/server/capsize-font-metrics.json",
         "bytes": 4301622
-      },
-      {
-        "path": "server-functions/default/handler.mjs.meta.json",
-        "bytes": 1304824
       },
       {
         "path": "server-functions/default/node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-profiling.development.js",
@@ -40,30 +36,34 @@
         "bytes": 1182785
       },
       {
-        "path": "server-functions/default/.next/server/chunks/src_content_search-lessons_json_[json]_cjs_1oylsdgsok5oy._.js",
-        "bytes": 1045852
+        "path": "server-functions/default/handler.mjs.meta.json",
+        "bytes": 1150083
       },
       {
-        "path": "server-functions/default/.next/server/chunks/ssr/src_content_search-lessons_json_[json]_cjs_14oh572ug1jh-._.js",
-        "bytes": 1045852
-      },
-      {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_bbefa007c661f0aa498974bf0db14983/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
+        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_d9dec6dd07231ec097d730a9dfd679b5/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
         "bytes": 800754
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_bbefa007c661f0aa498974bf0db14983/node_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js",
+        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_d9dec6dd07231ec097d730a9dfd679b5/node_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js",
         "bytes": 718573
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_bbefa007c661f0aa498974bf0db14983/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",
+        "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_d9dec6dd07231ec097d730a9dfd679b5/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",
         "bytes": 707211
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-profiling.profiling.js",
+        "bytes": 699916
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.production.js",
+        "bytes": 625168
       }
     ]
   },
   "browser": {
-    "allEmittedJavaScriptBytes": 8271326,
-    "allEmittedJavaScriptGzipBytes": 2064439,
+    "allEmittedJavaScriptBytes": 2289850,
+    "allEmittedJavaScriptGzipBytes": 740123,
     "note": "Sum of all emitted chunks, not the initial payload of one route."
   },
   "limitSource": "https://developers.cloudflare.com/workers/platform/limits/#worker-size"

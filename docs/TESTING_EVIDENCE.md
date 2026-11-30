@@ -1,5 +1,25 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-30 second verification pass, branch `redesign-claude` at 1d72897
+
+Scope: local Windows 11, Node 26.13.0, Playwright Chromium, Firefox and WebKit, production `next build` on throwaway databases, port 3220, suites run one after another. The visual harness fix described below is the only source change during the pass. No real phone (none connected, owner skipped them); iPhone and Pixel results are emulation.
+
+| Check | Result |
+|---|---|
+| `cf:types:check`, `typecheck`, `lint`, `docs:validate`, `verify` | pass |
+| `audit:deps` | exit 0 at the high gate; 2 low and 6 moderate advisories reported |
+| `test` / `test:security` / `test:integration` | 1466 / 541 / 189 passed |
+| `test:coverage:check` | pass: lines 85.22%, branches 77.12%, functions 90.68%, statements 82.03% |
+| `test:runner:assets`, `node script/test-runner-input.mjs` | pass; 10 checks passed |
+| `RUNNER_BROWSERS=chromium,firefox,webkit pnpm test:runner` | 36 passed |
+| `test:e2e` (desktop, Pixel 7) | 250 passed, 2 failed, 4 skipped, both failures on mobile. Review session (`learning.spec.ts:177`) counted 7 of 8 cards; 5 of 5 alone afterwards; cause not proven. Autosave (`playground.spec.ts:236`): `Network.getResponseBody: No data found`; 4 of 5 failed alone; with the same assertions and the body captured by a route interceptor, 5 of 5 passed with no navigation, so the failure is in how the spec reads the body. The spec is unchanged |
+| `test:a11y` | 186 passed |
+| `test:verification` | 98 passed, 74 skipped |
+| `test:visual` | Baselines recorded on this commit and compared with a second run; this shows repeatability, not equality with an earlier design. First attempt: `/dashboard` and `/admin/learners` timed out because the suite pauses the clock and React reveals later boundaries from a timer (harness fixed). After the fix: 176 recorded; compare 172 identical, 4 differ (phone `/account` and `/dashboard`, both themes), one device row, 507 px at delta above 12: the image inspected (light `/account`) shows a random session ID and the sign-in minute. Their masks are drawn lower than the text on these pages; not fixed |
+| `build:cf`, `verify:bundle`, `analyze:bundle`, `test:worker` | pass |
+| Firefox, full e2e including Python | 125 passed, 1 failed, 2 skipped. `nav-scroll.spec.ts:54`: header not hidden on scroll |
+| WebKit and iPhone 15 emulation, spec files with no sign-up | 52 passed, 8 failed. Skip link not focused by Tab (both; Safari's default does not Tab to links); header not hidden on scroll (WebKit 1, iPhone 2); sign-in field empty after a refused sign-in (both, not investigated); iPhone embedded playground "Python startup timed out" (not investigated). Signed-in files were not run: WebKit refuses the `Secure` cookie over local http |
+
 ## Addendum, 2026-11-30 full verification pass, branch `redesign-claude`
 
 Scope: local Windows 11, Node 26.13.0, Playwright 1.64.1 (Chromium, Firefox and WebKit builds installed for this pass). No real phone was used; phone results are Playwright emulation (Pixel 7, iPhone 15) and do not prove on-device behaviour.
