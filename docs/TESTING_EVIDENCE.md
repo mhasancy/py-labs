@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-30 staging deploy of d182889, smoke check
+
+Runner version ffc8cf74-5ff7-404e-b1f1-daee11ad7fb7, app version 39eeef84-9026-43a5-bace-9f82964c7e26, no pending migrations. Signed-out checks only, from one machine; no account was created and no form submitted.
+
+| Check | Result |
+|---|---|
+| Public pages and `/api/health`, first pass, one request each | 200 (`/login` 308, unknown path 404) |
+| Runner `/runtime.mjs` | 200, no static imports |
+| Python in the playground | Chromium, Firefox, WebKit pass. iPhone emulation times out: Pyodide raises `SuspendError`. Desktop Safari settings with only the iPhone user agent also fail; iPhone settings with the desktop user agent pass. A real iPhone was not used, so this does not show whether one fails |
+| Header hides on scroll | yes in Chromium, Firefox, WebKit and iPhone emulation, so the local `nav-scroll` failures do not reproduce as a product fault on `/courses` |
+| Repeated requests | FAIL. `Worker exceeded resource limits`. In one pass `/`, `/playground`, `/courses` and `/leaderboard` each answered 503 for 15 of 15 requests |
+| Interleaved comparison, 125 requests each, five public pages, 250 ms apart | new 43 failed with the limit error, previous version 4c178afa (preview URL) 25 failed. In an earlier, non-interleaved pass the previous version answered 105 of 105. The previous version has the fault too; whether the new one is worse is not established by a sample of this size, and Worker CPU time was not measured |
+
 ## Addendum, 2026-11-30 second verification pass, branch `redesign-claude` at 1d72897
 
 Scope: local Windows 11, Node 26.13.0, Playwright Chromium, Firefox and WebKit, production `next build` on throwaway databases, port 3220, suites run one after another. The visual harness fix described below is the only source change during the pass. No real phone (none connected, owner skipped them); iPhone and Pixel results are emulation.
