@@ -26,6 +26,11 @@ export function isBrowsePage(pathname: string | null): boolean {
   return BROWSE_EXACT.has(pathname) || BROWSE_PREFIX.some((prefix) => pathname.startsWith(prefix));
 }
 
+/** The pages that introduce the site: they end on the next page's band, the full footer and the wordmark. */
+export function closesInFull(pathname: string | null): boolean {
+  return pathname === "/" || pathname === "/courses" || Boolean(pathname?.startsWith("/course/"));
+}
+
 export type NextStop = { href: string; label: string; line: string };
 
 const STOPS: Record<string, NextStop> = {

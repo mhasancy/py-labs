@@ -321,15 +321,16 @@ export default async function AdminLearnerPage({
             ))}
           </ul>
         ) : (
-          <p className="scope mt-4 py-1 text-base text-muted-foreground">No achievements earned yet.</p>
+          <p className="mt-4 py-1 text-base text-muted-foreground">No achievements earned yet.</p>
         )}
       </section>
 
-      <div className="grid gap-x-12 gap-y-12 xl:grid-cols-2">
+      {/* One with nothing in it does not take half the width from the other. */}
+      <div className={profile.exerciseAttempts.length && profile.quizAttempts.length ? "grid gap-x-12 gap-y-12 xl:grid-cols-2" : "grid gap-y-12"}>
         <section className="min-w-0" aria-labelledby="admin-quizzes-title">
           <SectionHead size="md" id="admin-quizzes-title" title="Recent quiz attempts" lede="The last 20 finished quizzes and exams." />
           {profile.quizAttempts.length ? (
-            <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-labelledby="admin-quizzes-title">
+            <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-quizzes-title">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -359,14 +360,14 @@ export default async function AdminLearnerPage({
               </table>
             </div>
           ) : (
-            <p className="scope mt-4 py-1 text-base text-muted-foreground">No quiz attempts yet.</p>
+            <p className="mt-4 py-1 text-base text-muted-foreground">No quiz attempts yet.</p>
           )}
         </section>
 
         <section className="min-w-0" aria-labelledby="admin-exercises-title">
           <SectionHead size="md" id="admin-exercises-title" title="Recent exercise attempts" lede="The last 20 submitted code challenges." />
           {profile.exerciseAttempts.length ? (
-            <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-labelledby="admin-exercises-title">
+            <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-exercises-title">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -391,7 +392,7 @@ export default async function AdminLearnerPage({
               </table>
             </div>
           ) : (
-            <p className="scope mt-4 py-1 text-base text-muted-foreground">No exercise attempts yet.</p>
+            <p className="mt-4 py-1 text-base text-muted-foreground">No exercise attempts yet.</p>
           )}
         </section>
       </div>
@@ -410,13 +411,13 @@ export default async function AdminLearnerPage({
           }
         />
         {profile.files.length ? (
-          <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-labelledby="admin-user-files-title">
+          <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-user-files-title">
             <table className="data-table">
               <thead>
                 <tr>
                   <th scope="col" className="row-head">File</th>
                   <th scope="col">Kind</th>
-                  <th scope="col">Size</th>
+                  <th scope="col" className="text-right">Size</th>
                   <th scope="col">Uploaded</th>
                   <th scope="col" className="text-right">Actions</th>
                 </tr>
@@ -428,7 +429,7 @@ export default async function AdminLearnerPage({
                     <td>
                       <Badge tone="neutral">{file.kind}</Badge>
                     </td>
-                    <td className="whitespace-nowrap text-muted-foreground tabular-nums">{formatBytes(file.size)}</td>
+                    <td className="text-right whitespace-nowrap text-muted-foreground tabular-nums">{formatBytes(file.size)}</td>
                     <td className="whitespace-nowrap text-muted-foreground tabular-nums">{dateLabel(file.createdAt)}</td>
                     <td className="text-right">
                       <div className="inline-flex items-center justify-end gap-3 whitespace-nowrap">
@@ -448,7 +449,7 @@ export default async function AdminLearnerPage({
             </table>
           </div>
         ) : (
-          <p className="scope mt-4 max-w-2xl py-1 text-base text-muted-foreground">
+          <p className="mt-4 max-w-2xl py-1 text-base text-muted-foreground">
             This learner has not shared any files with administrators. Private filenames are not shown.
           </p>
         )}
@@ -457,7 +458,7 @@ export default async function AdminLearnerPage({
       <section className="min-w-0" aria-labelledby="admin-user-activity-title">
         <SectionHead size="md" id="admin-user-activity-title" title="Recent activity" lede="The last 30 recorded events for this account." />
         {profile.activity.length ? (
-          <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-labelledby="admin-user-activity-title">
+          <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-user-activity-title">
             <table className="data-table">
               <thead>
                 <tr>
@@ -480,7 +481,7 @@ export default async function AdminLearnerPage({
             </table>
           </div>
         ) : (
-          <p className="scope mt-4 py-1 text-base text-muted-foreground">No activity yet.</p>
+          <p className="mt-4 py-1 text-base text-muted-foreground">No activity yet.</p>
         )}
       </section>
 
@@ -492,7 +493,7 @@ export default async function AdminLearnerPage({
           lede={`${profile.sessions.length} active ${profile.sessions.length === 1 ? "session" : "sessions"}.`}
         />
         {profile.sessions.length ? (
-          <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-labelledby="admin-sessions-title">
+          <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-sessions-title">
             <table className="data-table">
               <thead>
                 <tr>
@@ -515,7 +516,7 @@ export default async function AdminLearnerPage({
             </table>
           </div>
         ) : (
-          <p className="scope mt-4 py-1 text-base text-muted-foreground">No active device sessions found.</p>
+          <p className="mt-4 py-1 text-base text-muted-foreground">No active device sessions found.</p>
         )}
 
         <div className="mt-8 space-y-4">

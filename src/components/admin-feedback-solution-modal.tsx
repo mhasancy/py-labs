@@ -70,7 +70,7 @@ export function AdminFeedbackSolutionModal({
           <DialogDescription>They receive it as a notification inside PyLabs.</DialogDescription>
         </DialogHeader>
 
-        <div className="scope space-y-1 py-1 text-sm">
+        <div className="space-y-1 rounded-md border border-border-subtle bg-muted px-3 py-2 text-sm">
           <p className="font-semibold">@{userUsername ?? `user${userId}`} wrote</p>
           <p className="line-clamp-3 text-muted-foreground">{feedbackMessage}</p>
         </div>

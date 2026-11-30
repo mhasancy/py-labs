@@ -126,7 +126,7 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
       <CodeCard code={task.starter} caption="The program to trace" runnable={false} />
 
       {!signedIn ? (
-        <p className="scope py-1 text-base text-muted-foreground">
+        <p className="py-1 text-base text-muted-foreground">
           <Link href={`/signin?next=${back}`} className="font-medium text-primary-text underline">Sign in</Link> or{" "}
           <Link href={`/signup?next=${back}`} className="font-medium text-primary-text underline">create a free ID</Link> to fill in and check this table.
         </p>

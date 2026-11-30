@@ -3,16 +3,17 @@
 import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { Pointer } from "@/components/run-it/section-head";
-import { nextStop } from "@/lib/flow";
+import { closesInFull, nextStop } from "@/lib/flow";
 import { TypedText } from "./typed-text";
 
 /**
- * The end of a browse page names the page that follows it (src/lib/flow.ts),
+ * The end of Courses and of a course names the page that follows it (src/lib/flow.ts),
  * so the way through the site is always one press long. The whole band is the
  * link and floods with the brand ground when it is pointed at or focused.
  */
 export function NextBand() {
-  const stop = nextStop(usePathname());
+  const pathname = usePathname();
+  const stop = closesInFull(pathname) ? nextStop(pathname) : null;
   if (!stop) return null;
   return (
     <nav aria-label="Next page" className="next-band">

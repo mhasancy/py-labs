@@ -169,16 +169,14 @@ export function buildContent(contentDir) {
         id,
         title,
         subtitle: meta.title,
-        haystack: [
-          title,
+        // In its own case: the search page shows a piece of it. Matching lowers it once, at load.
+        text: [
           summary,
           ...enriched.key_takeaways,
           stripTags(enriched.concept_html),
           enriched.syntax_reference,
           ...enriched.worked_examples.flatMap((example) => [example.title, example.code]),
-        ]
-          .join(" ")
-          .toLowerCase(),
+        ].join(" "),
       });
       // Stored review rows match a quiz by this digest without loading its body.
       const quizRevision = createHash("sha256").update(JSON.stringify(quiz)).digest("hex");

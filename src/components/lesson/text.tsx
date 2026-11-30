@@ -7,7 +7,7 @@ export function inlineCode(text: string): ReactNode {
     part.length > 2 && part.startsWith("`") && part.endsWith("`") ? (
       <code
         key={index}
-        className="mx-0.5 rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-syn-fg"
+        className="mx-0.5 rounded-md border border-border bg-code-ground px-1.5 py-0.5 font-mono text-xs font-semibold text-syn-fg"
       >
         {part.slice(1, -1)}
       </code>

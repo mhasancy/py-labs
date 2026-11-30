@@ -157,7 +157,7 @@ function EditUsernameForm({
         <DialogDescription>This is the name the learner signs in with, and the one other people see.</DialogDescription>
       </DialogHeader>
 
-      <p className="scope flex items-center justify-between gap-3 py-1">
+      <p className="flex items-center justify-between gap-3 rounded-md border border-border-subtle bg-muted px-3 py-2">
         {isSame ? (
           <strong className="font-semibold">@{currentUsername}</strong>
         ) : (

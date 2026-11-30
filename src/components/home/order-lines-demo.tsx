@@ -59,7 +59,7 @@ export function OrderLinesDemo() {
             <li
               key={line}
               className={cn(
-                "flex items-center gap-2 rounded-md border bg-muted py-1 pl-3 pr-1 transition-colors duration-(--motion-quick) ease-crisp",
+                "flex items-center gap-2 rounded-md border bg-code-ground py-1 pl-3 pr-1 transition-colors duration-(--motion-quick) ease-crisp",
                 state === "right" && "border-success-border bg-success-subtle",
                 state === "wrong" && "border-danger-border bg-danger-subtle",
                 !state && "border-border",

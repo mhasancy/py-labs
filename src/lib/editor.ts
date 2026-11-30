@@ -23,7 +23,12 @@ export type CmEditor = {
 type CodeMirrorFactory = ((
   host: HTMLElement,
   options: Record<string, unknown>,
-) => CmEditor) & { keyMap: Record<string, unknown> };
+) => CmEditor) & { keyMap: Record<string, unknown>; defineMode?: (name: string, factory: (config: unknown) => CmMode) => void; getMode?: (config: unknown, name: string) => CmMode };
+
+type CmMode = { token: (stream: { string: string; pos: number }, state: unknown) => string | null };
+
+/** The mode every editor uses. */
+export const PYTHON_MODE = "pylabs-python";
 
 declare global {
   interface Window {
@@ -74,6 +79,24 @@ function loadAsset(path: string, kind: "style" | "script"): Promise<void> {
   return task;
 }
 
+/**
+ * The vendored Python mode says what a name is, not that it is being called. One
+ * look at the next character adds that, so `average(...)` and `words.append(...)`
+ * read as calls in the editor as they do in static code (lib/python-tokens.ts).
+ */
+function definePythonMode(CodeMirror: CodeMirrorFactory) {
+  CodeMirror.defineMode?.(PYTHON_MODE, (config) => {
+    const python = CodeMirror.getMode!(config, "python");
+    return {
+      ...python,
+      token(stream, state) {
+        const style = python.token(stream, state);
+        return (style === "variable" || style === "property") && stream.string.charAt(stream.pos) === "(" ? "call" : style;
+      },
+    };
+  });
+}
+
 let ready: Promise<CodeMirrorFactory> | null = null;
 
 export function loadCodeMirror(): Promise<CodeMirrorFactory> {
@@ -87,6 +110,7 @@ export function loadCodeMirror(): Promise<CodeMirrorFactory> {
       loadAsset(`${ASSETS}/addon/comment/comment.js`, "script"),
     ]);
     if (!window.CodeMirror) throw new Error("CodeMirror failed to load");
+    definePythonMode(window.CodeMirror);
     return window.CodeMirror;
   })().catch((error: unknown) => { ready = null; throw error; });
   return ready;

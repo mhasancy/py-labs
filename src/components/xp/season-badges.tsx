@@ -15,7 +15,7 @@ const iconFor = (tier: SeasonBadgeTier) => (tier === "top3" ? Trophy : tier === 
 export function SeasonBadges({ badges }: { badges: readonly SeasonBadgeView[] }) {
   if (!badges.length) {
     return (
-      <p className="scope max-w-2xl py-2 text-base text-muted-foreground" data-testid="season-badges-empty">
+      <p className="max-w-2xl py-2 text-base text-muted-foreground" data-testid="season-badges-empty">
         No season badges yet. Finish a season in the top 3, the top 10 or the top 10% of a course board to earn one.
       </p>
     );
@@ -29,12 +29,12 @@ export function SeasonBadges({ badges }: { badges: readonly SeasonBadgeView[] })
         return (
           <li
             key={`${badge.seasonId}|${badge.courseId}`}
-            className={`flex items-start gap-4 border-l-4 py-3 pl-4 ${
+            className={`flex items-start gap-4 rounded-md border p-4 ${
               badge.tier === "top3"
-                ? "border-highlight"
+                ? "border-highlight-border bg-highlight-subtle"
                 : badge.tier === "top10"
-                  ? "border-primary"
-                  : "border-info"
+                  ? "border-primary-border bg-primary-subtle"
+                  : "border-info-border bg-info-subtle"
             }`}
           >
             <span

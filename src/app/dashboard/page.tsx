@@ -93,7 +93,7 @@ export default async function DashboardPage() {
   const finalPassed = Boolean(finalExam && finalExam.best / finalExam.total >= FINAL_PASS_RATIO);
 
   const stats = [
-    { label: "Lifetime XP", value: progress.xp.toLocaleString(), hint: `Level ${levelForXp(progress.xp)}, from lessons and server-marked quizzes and exams` },
+    { label: "Lifetime XP", value: progress.xp.toLocaleString(), hint: `Level ${levelForXp(progress.xp)}` },
     {
       label: "Season rank",
       value: seasonRank ? `#${seasonRank.toLocaleString()}` : "-",
@@ -108,65 +108,66 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-12">
-      <section aria-labelledby="dashboard-title" className="space-y-6">
-        <div className="grid gap-x-16 gap-y-4 lg:grid-cols-12 lg:items-end">
+      <div className="space-y-5">
+      <section aria-labelledby="dashboard-title" className="space-y-3">
+        <div className="grid gap-x-16 gap-y-3 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <h1 id="dashboard-title" className="text-page">
-              {`Welcome back, ${user.name}.`}
+              {`Welcome back, ${user.name}`}
             </h1>
-            <div className="mt-2 -ml-3 flex flex-wrap">
+            <div className="-ml-3 flex flex-wrap">
               <ButtonLink href="/certificate" variant="ghost" size="sm" data-testid="link-header-certificate">
-                <Award aria-hidden="true" /> {certificateReady ? "View Certificate" : "Certificate"}
+                <Award aria-hidden="true" /> {certificateReady ? "View certificate" : "Certificate"}
               </ButtonLink>
               <ButtonLink href="/leaderboard" variant="ghost" size="sm" data-testid="link-header-leaderboard">
                 <Trophy aria-hidden="true" /> Season board
               </ButtonLink>
             </div>
           </div>
-          <Link href="/xp" className="row-link block rounded-md p-2 -m-2 hover:bg-muted lg:col-span-4" data-testid="dashboard-level">
+          <Link href="/xp" className="row-link -mx-3 -my-2 block rounded-md py-2 hover:bg-muted lg:col-span-4" data-testid="dashboard-level">
             <span className="sr-only">Your level, see XP and level: </span>
             <LevelMeter xp={progress.xp} />
           </Link>
         </div>
 
         {/* The one bold thing on the page: what to do next. */}
-        <div className="field grid gap-x-16 gap-y-8 rounded-lg p-6 sm:p-10 lg:grid-cols-12 lg:items-end" data-testid="dashboard-next">
+        <div className="field grid gap-x-16 gap-y-6 rounded-lg px-5 py-3 sm:px-8 lg:grid-cols-12 lg:items-center" data-testid="dashboard-next">
           <div className="lg:col-span-8">
             {nextLesson ? (
               <>
                 <p className="text-base font-semibold">
                   Continue learning, {nextLesson.minutes} min
                 </p>
-                <h2 className="mt-1 text-headline">{nextLesson.title}</h2>
-                <p className="mt-3 max-w-2xl text-base leading-relaxed">{nextLesson.summary}</p>
-                <ButtonLink href={lessonHref(nextLesson.id)} variant="inverse" size="lg" className="mt-6">
+                <h2 className="text-title">{nextLesson.title}</h2>
+                <p className="mt-1 max-w-2xl text-base leading-relaxed lg:line-clamp-2">{nextLesson.summary}</p>
+                <ButtonLink href={lessonHref(nextLesson.id)} variant="inverse" className="mt-3">
                   <Pointer /> Continue lesson
                 </ButtonLink>
               </>
             ) : finalPassed ? (
               <>
-                <h2 className="text-headline">Course and exam complete</h2>
-                <p className="mt-3 max-w-2xl text-base leading-relaxed">
+                <h2 className="text-title">Course and exam complete</h2>
+                <p className="mt-1 max-w-2xl text-base leading-relaxed">
                   You completed all {courseLessons.length} lessons of {course.name} and passed its final exam. Your certificate is ready.
                 </p>
-                <ButtonLink href={certificateHref(course.id)} variant="inverse" size="lg" className="mt-6" data-testid="button-dashboard-certificate">
-                  <Award aria-hidden="true" /> View Certificate
+                <ButtonLink href={certificateHref(course.id)} variant="inverse" className="mt-4" data-testid="button-dashboard-certificate">
+                  <Award aria-hidden="true" /> View certificate
                 </ButtonLink>
               </>
             ) : (
               <>
-                <h2 className="text-headline">Course complete</h2>
-                <p className="mt-3 max-w-2xl text-base leading-relaxed">
+                <h2 className="text-title">Course complete</h2>
+                <p className="mt-1 max-w-2xl text-base leading-relaxed">
                   You have completed every lesson of {course.name}. Score 80% or more on its final exam to earn the course certificate.
                 </p>
-                <ButtonLink href={finalExamHref(course.id)} variant="inverse" size="lg" className="mt-6">
+                <ButtonLink href={finalExamHref(course.id)} variant="inverse" className="mt-4">
                   <Pointer /> Take final exam
                 </ButtonLink>
               </>
             )}
           </div>
           <div className="lg:col-span-4">
-            <p className="mb-3 text-sm">
+            <p className="mb-2 text-sm">
               {course.name}, {courseLessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length} of {courseLessons.length} lessons
             </p>
             <Minimap
@@ -180,32 +181,34 @@ export default async function DashboardPage() {
                   done: Boolean(progress.lessons[lesson.id]?.completed),
                 })),
               }))}
-              className="max-w-56"
+              className="max-w-56 [--mm-gap:0.125rem] [--mm-h:0.1875rem]"
             />
           </div>
         </div>
       </section>
 
-      <section className="grid gap-x-12 gap-y-10 md:grid-cols-2 lg:grid-cols-3" aria-label="Today">
-        <article className="border-t-2 border-foreground pt-4" data-testid="card-daily-goal">
-          <h2 className="text-lg font-bold tracking-tight">Daily goal</h2>
-          <p className="mt-2 text-headline tabular-nums">
-            {dailyGoal.done}/{dailyGoal.goal}
-          </p>
+      <section className="grid gap-x-12 gap-y-8 md:grid-cols-2 lg:grid-cols-3" aria-label="Today">
+        <article className="border-t-2 border-foreground pt-3" data-testid="card-daily-goal">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-lg font-bold tracking-tight">Daily goal</h2>
+            <p className="text-2xl font-bold tabular-nums">
+              {dailyGoal.done}/{dailyGoal.goal}
+            </p>
+          </div>
           <p className="text-base text-muted-foreground">
             {dailyGoal.met ? "You have reached today’s goal." : "Activities completed today."}
           </p>
-          <Progress value={dailyGoal.pct} label="Daily goal progress" className="mt-3" />
-          <div className="mt-4">
+          <Progress value={dailyGoal.pct} label="Daily goal progress" className="mt-2" />
+          <div className="mt-3">
             <DailyGoalForm initialGoal={dailyGoal.goal} compact />
           </div>
         </article>
 
-        <article className="border-t-2 border-foreground pt-4" data-testid="card-review-due">
+        <article className="border-t-2 border-foreground pt-3" data-testid="card-review-due">
           <h2 className="text-lg font-bold tracking-tight">Due for review</h2>
           {reviews.due ? (
             <>
-              <p className="mt-2 text-headline tabular-nums">{reviews.due}</p>
+              <p className="text-2xl font-bold tabular-nums">{reviews.due}</p>
               <p className="text-base text-muted-foreground">
                 {reviews.due === 1 ? "card is ready" : "cards are ready"} for a quick recall session.
               </p>
@@ -227,7 +230,7 @@ export default async function DashboardPage() {
           )}
         </article>
 
-        <article className="border-t-2 border-foreground pt-4" data-testid="card-weak-areas">
+        <article className="border-t-2 border-foreground pt-3" data-testid="card-weak-areas">
           <h2 className="text-lg font-bold tracking-tight">Weak areas</h2>
           {weakAreas.length ? (
             <ul className="mt-1 divide-y divide-border-subtle">
@@ -239,9 +242,9 @@ export default async function DashboardPage() {
                       ? `/exam/module/${area.targetId}`
                       : finalAttemptHref(area.targetId);
                 return (
-                  <li key={area.key} className="flex items-center gap-3 py-2.5">
+                  <li key={area.key} className="flex items-center gap-3 py-1">
                     <div className="min-w-0 flex-1">
-                      <p className="text-base leading-snug font-medium">{targetLabel(area.scope, area.targetId)}</p>
+                      <p className="truncate text-base leading-snug font-medium" title={targetLabel(area.scope, area.targetId)}>{targetLabel(area.scope, area.targetId)}</p>
                       <p className="text-sm tabular-nums text-muted-foreground">
                         Best {area.best}/{area.total}, {area.accuracy}%
                       </p>
@@ -258,6 +261,8 @@ export default async function DashboardPage() {
           )}
         </article>
       </section>
+
+      </div>
 
       <StatStrip label="Learning statistics" stats={stats} />
 

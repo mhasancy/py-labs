@@ -31,14 +31,9 @@ export async function Crumbs({
       nonce={nonce}
       dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
-    <nav aria-label="Breadcrumb" className="crumbs mb-4 flex flex-wrap items-center gap-x-2 text-sm">
+    <nav aria-label="Breadcrumb" className="crumbs mb-2 flex flex-wrap items-center gap-x-2 text-sm">
       {items.map((item, index) => (
         <span key={`${item.label}-${index}`} className="flex items-center gap-x-2">
-          {index > 0 ? (
-            <span aria-hidden="true" className="text-muted-foreground">
-              /
-            </span>
-          ) : null}
           {item.href ? (
             <Link
               href={item.href}
@@ -52,6 +47,12 @@ export async function Crumbs({
               {item.label}
             </span>
           )}
+          {/* After its item, so a wrapped line never starts with the slash. */}
+          {index < items.length - 1 ? (
+            <span aria-hidden="true" className="text-muted-foreground">
+              /
+            </span>
+          ) : null}
         </span>
       ))}
     </nav>

@@ -3,8 +3,8 @@ import { PageHeroSkeleton } from "@/components/run-it";
 
 export default function LabLoading() {
   return (
-    <div className="space-y-10" role="status" aria-label="Loading the Lab" aria-live="polite">
-      <PageHeroSkeleton panel />
+    <div className="space-y-6" role="status" aria-label="Loading the Lab" aria-live="polite">
+      <PageHeroSkeleton size="compact" panel />
       <Skeleton className="h-11 w-full max-w-2xl" />
       {Array.from({ length: 3 }, (_, i) => (
         <div key={i} className="grid gap-x-16 gap-y-4 border-t border-border pt-8 lg:grid-cols-12">

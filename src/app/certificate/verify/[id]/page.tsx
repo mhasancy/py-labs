@@ -19,9 +19,10 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
           <p className={cn("flex items-center gap-2 text-base font-semibold", result.valid ? "text-success-text" : "text-danger-text")}>
             <Icon size={18} aria-hidden="true" /> {status}
           </p>
-          <h1 id="verify-title" className="mt-2 text-headline">
+          <h1 id="verify-title" className="mt-1 text-page">
             {result.valid ? "Certificate verified" : "Certificate is not valid"}
           </h1>
+          {found ? null : <p className="mt-2 text-lg font-semibold">No matching valid issuance record was found.</p>}
           <p className="mt-4 max-w-2xl text-lede text-muted-foreground">
             A PyLabs certificate confirms course completion and an 80% server-scored final exam. It is not a proctored identity or
             skills qualification.
@@ -30,9 +31,8 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
             Check another certificate
           </ButtonLink>
         </div>
-        <div className="lg:col-span-5">
-          {found ? (
-            <>
+        {found ? (
+          <div className="lg:col-span-5">
               <dl className="border-b border-border-subtle text-lg">
                 <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-border-subtle py-3">
                   <dt className="text-muted-foreground">Recipient</dt>
@@ -48,11 +48,8 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
                 </div>
               </dl>
               {result.revoked ? <p className="pt-3 text-base text-danger-text">This certificate has been revoked.</p> : null}
-            </>
-          ) : (
-            <p className="scope py-1 text-lg font-semibold text-danger-text">No matching valid issuance record was found.</p>
-          )}
-        </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { ButtonLink } from "@/components/ui";
 export function adminDenied() {
   return (
     <div className="page-center">
-      <section className="scope max-w-xl space-y-4 py-2" aria-labelledby="admin-denied-title">
+      <section className="max-w-xl space-y-4 py-2" aria-labelledby="admin-denied-title">
         <h1 id="admin-denied-title" className="text-page">
           You need an admin account
         </h1>

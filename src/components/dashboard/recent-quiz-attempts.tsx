@@ -41,17 +41,17 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
     <section>
       <h2 className="pb-4 text-title">Recent quiz attempts</h2>
       {recentQuizzes.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-205 border-b border-border-subtle text-left text-base">
+          <div className="scroll-cue">
+            <table className="w-full border-b lg:min-w-205 border-border-subtle text-left text-base">
               <caption className="sr-only">Your ten most recent quiz attempts</caption>
               <thead className="text-sm text-muted-foreground">
                 <tr>
-                  <th scope="col" className="py-3 pr-6 font-medium">Category</th>
+                  <th scope="col" className="py-3 pr-6 font-medium max-lg:hidden">Category</th>
                   <th scope="col" className="py-3 pr-6 font-medium">Quiz</th>
-                  <th scope="col" className="py-3 pr-6 font-medium">Score</th>
-                  <th scope="col" className="py-3 pr-6 font-medium">Accuracy</th>
-                  <th scope="col" className="py-3 pr-6 font-medium">Date</th>
-                  <th scope="col" className="py-3 pr-6 text-right font-medium">Actions</th>
+                  <th scope="col" className="py-3 pr-6 text-right font-medium">Score</th>
+                  <th scope="col" className="py-3 pr-6 text-right font-medium max-sm:hidden">Accuracy</th>
+                  <th scope="col" className="py-3 pr-6 font-medium max-sm:hidden">Date</th>
+                  <th scope="col" className="py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -62,7 +62,7 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
                   );
                   return (
                     <tr key={quiz.id} className="row-sweep border-t border-border-subtle">
-                      <td className="py-3 pr-6">
+                      <td className="py-3 pr-6 max-lg:hidden">
                         <span className="inline-flex items-center gap-2 whitespace-nowrap text-muted-foreground">
                           <Icon size={15} aria-hidden="true" />
                           {label}
@@ -71,17 +71,17 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
                       <td className="py-3 pr-6 font-medium">
                         {targetLabel(quiz.scope, quiz.targetId)}
                       </td>
-                      <td className="py-3 pr-6 tabular-nums">
+                      <td className="py-3 pr-6 text-right tabular-nums">
                         {quiz.score}/{quiz.total}
                       </td>
-                      <td className="py-3 pr-6 tabular-nums">
+                      <td className="py-3 pr-6 text-right tabular-nums max-sm:hidden">
                         {percent(quiz.score, quiz.total)}%
                       </td>
-                      <td className="whitespace-nowrap py-3 pr-6 text-muted-foreground">
+                      <td className="whitespace-nowrap py-3 pr-6 text-muted-foreground max-sm:hidden">
                         {formatDateTime(quiz.createdAt)}
                       </td>
                       <td className="py-2">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-2 max-sm:flex-col max-sm:items-end">
                           <ButtonLink
                             href={retake}
                             size="sm"

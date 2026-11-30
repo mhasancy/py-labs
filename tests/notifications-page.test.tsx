@@ -32,7 +32,7 @@ describe("NotificationsPageClient (R5)", () => {
     const html = renderToStaticMarkup(
       <NotificationsPageClient initialNotifications={[item(1, false), item(2, true)]} initialUnreadCount={1} isSignedIn />,
     );
-    expect(html).toContain("All Notifications");
+    expect(html).toContain("Notifications</h1>");
     expect(html).toContain('aria-labelledby="notifications-title"');
     expect(html).toContain("unread of");
     expect(html).toContain('data-testid="button-mark-all-read-page"');

@@ -80,11 +80,20 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
   ];
 
   const nextLesson = courseModule.lessons.find((lesson) => !progress.lessons[lesson.id]?.completed) ?? courseModule.lessons[0];
+  // What to do next: the lessons, then the exam, then the module after this one.
+  const read = Boolean(user) && completed === lessonCount;
+  const action = !read
+    ? { href: lessonHref(nextLesson.id), label: completed > 0 ? "Continue" : "Start the module" }
+    : !examPassed
+      ? { href: `/exam/module/${courseModule.id}`, label: "Take the module exam" }
+      : next
+        ? { href: `/module/${next.id}`, label: "Next module" }
+        : { href: finalExamHref(course.id), label: "Final exam" };
   const toneIndex = Math.max(0, COURSES.findIndex((item) => item.id === course.id)) + 1;
   // Lessons keep their line number in the whole course.
   const firstLine = siblings.slice(0, position).reduce((total, unit) => total + unit.lessons.length, 1);
   const facts = [
-    `${lessonCount} lessons`,
+    `Module ${position + 1} of ${siblings.length}: ${lessonCount} lessons`,
     `${minutes} min of reading`,
     `${questions} quiz questions`,
     user ? `${passedExercises} of ${exerciseIds.length} exercises done` : `${exerciseIds.length} coding exercises`,
@@ -92,9 +101,9 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
   ];
 
   return (
-    <div className="space-y-14" data-course-tone={toneIndex}>
-      <section aria-labelledby="module-title" className="grid gap-x-16 gap-y-8 lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-7">
+    <div className="space-y-12" data-course-tone={toneIndex}>
+      <section aria-labelledby="module-title" className="page-head mb-0 grid gap-x-16 gap-y-5 border-b border-border pb-5 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-8">
           <Crumbs
             items={[
               { label: "Courses", href: COURSES_PATH },
@@ -102,37 +111,39 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
               { label: courseModule.title },
             ]}
           />
-          <p className="text-base text-muted-foreground">
-            Module {position + 1} of {siblings.length}
-          </p>
           <ViewTransition name={`module-title-${courseModule.id}`} default="none" share="auto">
-            <h1 id="module-title" className="w-fit text-headline">
+            <h1 id="module-title" className="w-fit text-page">
               {courseModule.title}
             </h1>
           </ViewTransition>
-          <p className="mt-4 max-w-2xl text-lede text-muted-foreground">{courseModule.blurb}</p>
-          <p className="mt-3 max-w-2xl text-sm text-muted-foreground">{facts.join(", ")}.</p>
-          <div className="mt-6 flex flex-wrap gap-2.5">
-            {nextLesson ? (
-              <ButtonLink href={lessonHref(nextLesson.id)} size="lg" data-testid="button-module-next">
-                <Pointer /> {completed > 0 && completed < lessonCount ? "Continue" : "Start the module"}
+          <p className="mt-1 max-w-3xl text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
+          <p className="max-w-3xl text-sm text-muted-foreground">{facts.join(", ")}.</p>
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            <ButtonLink href={action.href} data-testid="button-module-next">
+              <Pointer /> {action.label}
+            </ButtonLink>
+            {read ? (
+              <ButtonLink href={lessonHref(courseModule.lessons[0].id)} variant="outline">
+                Read again
               </ButtonLink>
             ) : null}
-            <ButtonLink href={labModuleHref(courseModule.id)} size="lg" variant="outline" data-testid="button-lab">
+            <ButtonLink href={labModuleHref(courseModule.id)} variant="outline" data-testid="button-lab">
               <FlaskConical aria-hidden="true" /> Module Lab
             </ButtonLink>
-            <ButtonLink href={`/exam/module/${courseModule.id}`} size="lg" variant="outline" data-testid="button-module-exam">
-              <GraduationCap aria-hidden="true" /> Module exam
-            </ButtonLink>
+            {read && !examPassed ? null : (
+              <ButtonLink href={`/exam/module/${courseModule.id}`} variant="outline" data-testid="button-module-exam">
+                <GraduationCap aria-hidden="true" /> Module exam
+              </ButtonLink>
+            )}
             {sheet ? (
-              <ButtonLink href={`/cheatsheet/${courseModule.id}`} size="lg" variant="ghost">
+              <ButtonLink href={`/cheatsheet/${courseModule.id}`} variant="ghost">
                 <FileText aria-hidden="true" /> Cheat sheet
               </ButtonLink>
             ) : null}
           </div>
         </div>
 
-        <div className="lg:col-span-5" data-testid="module-checklist">
+        <div className="lg:col-span-4" data-testid="module-checklist">
           <p className="flex items-baseline justify-between gap-3 pb-2 text-sm">
             <span className="font-semibold">To finish this module</span>
             <span className="text-muted-foreground">{user ? "Your progress" : "Sign in to track"}</span>
@@ -141,7 +152,7 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
             {checklist.map((row) => {
               const pass = Boolean(user) && row.done >= row.total;
               return (
-                <li key={row.label} className="flex items-center gap-3 py-3 text-base">
+                <li key={row.label} className="flex items-center gap-3 py-1.5 text-base">
                   <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
                     {pass ? <Check size={17} className="text-success-text" /> : <span className="size-1.5 rounded-full bg-border" />}
                   </span>
@@ -152,17 +163,17 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
               );
             })}
           </ul>
-          {user ? (
+          {user && examBest ? (
             <p className="pt-2 text-sm text-muted-foreground">
-              {completed}/{lessonCount} complete
-              {examBest ? `, best module exam ${examBest.best}/${examBest.total}` : ""}
+              Best module exam {examBest.best}/{examBest.total}
             </p>
           ) : null}
         </div>
       </section>
 
       <section aria-labelledby="module-lessons">
-        <h2 id="module-lessons" className="pb-4 text-title">
+        {/* The list under a module's own head needs no second heading to the eye. */}
+        <h2 id="module-lessons" className="sr-only">
           Lessons
         </h2>
         <ol className="lines" aria-label={`Lessons in ${courseModule.title}`}>
@@ -179,19 +190,19 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
                 </span>
                 <Link
                   href={lessonHref(lesson.id)}
-                  className="line-hit grid gap-x-10 gap-y-1 py-5 pr-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_auto] lg:items-baseline"
+                  className="line-hit grid gap-x-10 gap-y-1 py-2.5 pr-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)_auto] lg:items-baseline"
                   data-testid={`link-module-lesson-${lesson.id}`}
                 >
-                  <span className="text-xl leading-snug font-bold tracking-tight">
+                  <span className="text-lg leading-snug font-bold tracking-tight">
                     {lesson.title}
                     {done ? <span className="sr-only">, completed</span> : null}
                   </span>
-                  <span className="text-base leading-relaxed text-muted-foreground">{lesson.summary}</span>
+                  <span className="text-sm leading-snug text-muted-foreground lg:line-clamp-2">{lesson.summary}</span>
                   <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground lg:min-w-44 lg:justify-end">
                     {exercise?.passed ? <Badge tone="good">Exercise completed</Badge> : null}
                     {quiz ? (
                       <Badge tone="good">
-                        Quiz completed ({quiz.best}/{quiz.total})
+                        Quiz {quiz.best}/{quiz.total}
                       </Badge>
                     ) : null}
                     {exercise?.passed || quiz ? null : (

@@ -80,7 +80,7 @@ export function GuessCards({ activity }: { activity: GuessActivity }) {
                 <span className="mr-1.5 text-muted-foreground">{index + 1}.</span>
                 {inlineCode(question.q)}
               </p>
-              {question.code ? <PythonCode code={question.code} className="bg-muted" /> : null}
+              {question.code ? <PythonCode code={question.code} /> : null}
               <div className="flex flex-wrap gap-2" role="group" aria-label={`Answers for question ${index + 1}`}>
                 {question.options.map((option, at) => {
                   const state = !done ? "idle" : at === question.answer ? "right" : at === choice ? "wrong" : "idle";
@@ -141,7 +141,7 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
     <div className="space-y-4 rounded-lg border border-border p-4 sm:p-6">
       <Stepper index={active} count={activity.tabs.length} noun="Language" title={`Python vs ${tab.name}`} onChange={setActive} />
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2 rounded-lg border border-primary-border bg-primary-subtle p-4">
+        <div className="min-w-0 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-sm font-bold text-primary-text">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Python
@@ -150,15 +150,15 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
               {activity.python.split("\n").length} {activity.python.split("\n").length === 1 ? "line" : "lines"}
             </span>
           </div>
-          <PythonCode code={activity.python} className="bg-card" />
+          <PythonCode code={activity.python} />
           <p className="text-sm text-foreground">{inlineCode(activity.pythonNote)}</p>
         </div>
-        <div key={tab.name} className="slide-up space-y-2 rounded-lg border border-border bg-muted p-4">
+        <div key={tab.name} className="slide-up min-w-0 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-bold text-foreground">{tab.name}</span>
             <span className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{tab.badge}</span>
           </div>
-          <pre role="region" tabIndex={0} aria-label={`${tab.name} code`} className="overflow-x-auto rounded-lg border border-border bg-card p-3 font-mono text-code leading-relaxed text-syn-fg">
+          <pre role="region" tabIndex={0} aria-label={`${tab.name} code`} className="overflow-x-auto rounded-md border border-border bg-code-ground p-3 font-mono text-sm leading-relaxed text-syn-fg">
             {tab.code}
           </pre>
           <p className="text-sm text-foreground">{inlineCode(tab.note)}</p>

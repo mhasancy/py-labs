@@ -74,7 +74,7 @@ export function LessonLab({
           {note}
         </p>
       ) : null}
-      <ol className="space-y-14 pt-6">
+      <ol className="space-y-14 pt-4">
         {tasks.map((task, index) => (
           <li
             key={task.progressId}
@@ -205,7 +205,7 @@ function TaskRail({
                     {passed ? null : number}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{task.title}</span>
+                    <span className="block leading-snug font-medium">{task.title}</span>
                     <span className="block text-xs font-normal text-muted-foreground">{LAB_KIND_INFO[task.kind].label}</span>
                   </span>
                   <span className="sr-only">{passed ? ", passed" : ""}</span>

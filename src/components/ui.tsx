@@ -195,11 +195,16 @@ export function Field({
   label,
   htmlFor,
   hint,
+  note,
+  noteId,
   children,
 }: {
   label: string;
   htmlFor?: string;
   hint?: string;
+  /** A short rule beside the label. Give the control `aria-describedby={noteId}`. */
+  note?: string;
+  noteId?: string;
   children: ReactNode;
 }) {
   // Without `htmlFor`, the label names the first child control: its own id,
@@ -215,9 +220,20 @@ export function Field({
       });
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={target} className="text-sm font-medium">
-        {label}
-      </Label>
+      {note ? (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <Label htmlFor={target} className="text-sm font-medium">
+            {label}
+          </Label>
+          <span id={noteId} className="text-xs text-muted-foreground">
+            {note}
+          </span>
+        </div>
+      ) : (
+        <Label htmlFor={target} className="text-sm font-medium">
+          {label}
+        </Label>
+      )}
       {content}
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
@@ -225,7 +241,7 @@ export function Field({
 }
 
 export const inputClass =
-  "h-11 w-full rounded-md border border-border bg-popover px-3 text-base md:text-sm outline-none placeholder:text-muted-foreground hover:border-muted-foreground focus:border-primary transition-colors duration-(--motion-quick)";
+  "h-11 pointer-fine:h-10 w-full rounded-md border border-border bg-popover px-3 text-base md:text-sm outline-none placeholder:text-muted-foreground hover:border-muted-foreground focus:border-primary transition-colors duration-(--motion-quick)";
 
 export function Input({
   className,
@@ -234,7 +250,7 @@ export function Input({
   return (
     <ShadInput
       className={cn(
-        "h-11 rounded-md border-border bg-popover shadow-none placeholder:text-muted-foreground hover:border-muted-foreground",
+        "h-11 pointer-fine:h-10 rounded-md border-border bg-popover shadow-none placeholder:text-muted-foreground hover:border-muted-foreground",
         className,
       )}
       {...rest}
@@ -278,7 +294,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="scope space-y-3 py-6">
+    <div className="space-y-3 py-6">
       <p className="text-xl font-bold tracking-tight">{title}</p>
       <p className="max-w-lg text-base leading-relaxed text-muted-foreground">{body}</p>
       {action ? <div className="flex flex-wrap gap-2.5 pt-1">{action}</div> : null}

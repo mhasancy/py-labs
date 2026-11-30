@@ -34,7 +34,7 @@ export function LessonCheatSheet({ rows, moduleHref, label = "Lesson cheat sheet
         <ul className="grid gap-x-8 sm:grid-cols-2">
           {rows.map((row, index) => (
             <li key={index} className="space-y-2 border-t border-border-subtle py-4">
-              <PythonCode code={row.code} className="bg-muted" />
+              <PythonCode code={row.code} />
               {row.note ? <p className="text-sm leading-relaxed text-foreground">{row.note}</p> : null}
             </li>
           ))}

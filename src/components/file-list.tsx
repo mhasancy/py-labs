@@ -110,15 +110,16 @@ export function FileList({ files, emptyBody }: FileListProps) {
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto">
+      {/* Positioned, so the screen-reader text of its cells is cut off with the rest. */}
+      <div className="relative scroll-cue">
         <table className="w-full border-collapse border-b border-border-subtle text-left text-base">
           <thead>
             <tr className="text-sm font-medium text-muted-foreground">
               <th scope="col" className="sr-only">Number</th>
               <th scope="col" className="py-3 pr-6">Filename</th>
-              <th scope="col" className="py-3 pr-6 whitespace-nowrap">Size</th>
-              <th scope="col" className="py-3 pr-6 whitespace-nowrap">Added</th>
-              <th scope="col" className="py-3 pr-6">Shared with</th>
+              <th scope="col" className="py-3 pr-6 text-right whitespace-nowrap max-sm:hidden">Size</th>
+              <th scope="col" className="py-3 pr-6 whitespace-nowrap max-sm:hidden">Added</th>
+              <th scope="col" className="py-3 pr-6 whitespace-nowrap max-sm:hidden">Shared with</th>
               <th scope="col" className="py-2 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
@@ -137,7 +138,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                 >
                   <td className="sr-only">{index + 1}</td>
                   <td className="py-3 pr-6">
-                    <div className="flex items-start gap-2.5 min-w-[200px]">
+                    <div className="flex items-start gap-2.5 sm:min-w-50">
                       <Icon
                         size={17}
                         className="mt-0.5 shrink-0 text-primary-text"
@@ -184,7 +185,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                                 Cancel
                               </Button>
                             </div>
-                            <p className="text-2xs text-muted-foreground leading-tight">
+                            <p className="text-xs text-muted-foreground leading-tight">
                               Keep the same file extension, since it decides how the file is served.
                             </p>
                           </div>
@@ -194,13 +195,13 @@ export function FileList({ files, emptyBody }: FileListProps) {
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 pr-6 text-sm text-muted-foreground tabular-nums whitespace-nowrap">
+                  <td className="py-3 pr-6 text-right text-sm text-muted-foreground tabular-nums whitespace-nowrap max-sm:hidden">
                     {file.sizeLabel}
                   </td>
-                  <td className="py-3 pr-6 whitespace-nowrap">
+                  <td className="py-3 pr-6 whitespace-nowrap max-sm:hidden">
                     <ClientDate stamp={normalizedStamp} twoLine />
                   </td>
-                  <td className="py-3 pr-6">
+                  <td className="py-3 pr-6 max-sm:hidden">
                     {file.shares.length ? (
                       <ul className="flex flex-wrap items-center gap-1.5">
                         {file.shares.map((share) => {
@@ -238,10 +239,10 @@ export function FileList({ files, emptyBody }: FileListProps) {
                         })}
                       </ul>
                     ) : (
-                      <span className="text-sm text-muted-foreground">Private (only you)</span>
+                      <span className="text-sm whitespace-nowrap text-muted-foreground">Private<span className="sr-only"> (only you)</span></span>
                     )}
                   </td>
-                  <td className="py-3 pr-6 text-right whitespace-nowrap">
+                  <td className="py-3 text-right whitespace-nowrap">
                     <div className="inline-flex items-center justify-end gap-1">
                       <FileReportControl fileId={file.id} />
                     <NavTooltip label="Download file" side="top">
@@ -255,17 +256,20 @@ export function FileList({ files, emptyBody }: FileListProps) {
                         </a>
                       </NavTooltip>
                       {isPythonOrCode ? (
-                        <NavTooltip label="Open in Python Playground" side="top">
+                        <NavTooltip label="Open in the playground" side="top">
                           <Link
                             href={`/playground?fileId=${file.id}`}
-                            aria-label="Open in Python Playground"
+                            aria-label="Open in the playground"
                             className="inline-flex size-10 items-center justify-center rounded-md text-primary-text transition-colors hover:bg-primary-subtle"
                             data-testid={`link-playground-${file.id}`}
                           >
                             <Play size={18} />
                           </Link>
                         </NavTooltip>
-                      ) : null}
+                      ) : (
+                        // Only a program can be opened, and the icons still line up.
+                        <span className="size-10" aria-hidden="true" />
+                      )}
                       <NavTooltip label="Share file" side="top">
                         <button
                           type="button"

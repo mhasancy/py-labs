@@ -23,7 +23,8 @@ export function ExamBrief({
   action,
 }: {
   id: string;
-  eyebrow: ReactNode;
+  /** Only when it says something the title and the breadcrumb do not. */
+  eyebrow?: ReactNode;
   title: string;
   lede: string;
   facts: ExamFact[];
@@ -32,22 +33,24 @@ export function ExamBrief({
   action?: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="grid gap-x-12 gap-y-6 border-b border-border pb-7 lg:grid-cols-12">
+    <section aria-labelledby={id} className="page-head grid gap-x-12 gap-y-5 border-b border-border pb-6 lg:grid-cols-12">
       <div className="min-w-0 space-y-3 lg:col-span-7">
-        <Eyebrow>{eyebrow}</Eyebrow>
+        {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
         <h1 id={id} className="text-page">
           {title}
         </h1>
         <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">{lede}</p>
-        <dl className="flex flex-wrap gap-x-6 gap-y-1 pt-1 text-sm">
-          {facts.map((fact) => (
-            <div key={fact.label} className="flex gap-1.5">
-              <dt className="text-muted-foreground">{fact.label}</dt>
-              <dd className="font-semibold tabular-nums text-foreground">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-        {action ? <div className="flex flex-wrap gap-2 pt-1">{action}</div> : null}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <dl className="contents">
+            {facts.map((fact) => (
+              <div key={fact.label} className="flex gap-1.5">
+                <dt className="text-muted-foreground">{fact.label}</dt>
+                <dd className="font-semibold tabular-nums text-foreground">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {action}
+        </div>
       </div>
       {checks ? (
         <div className="lg:col-span-5" data-testid="exam-checks">
@@ -59,7 +62,7 @@ export function ExamBrief({
             {checks.map((check) => {
               const pass = signedIn && check.done >= check.total;
               return (
-                <li key={check.label} className="flex items-center gap-3 py-2.5 text-sm">
+                <li key={check.label} className="flex items-center gap-3 py-2 text-sm">
                   <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
                     {pass ? <Check size={16} className="text-success-text" /> : <span className="size-1.5 rounded-full bg-border" />}
                   </span>

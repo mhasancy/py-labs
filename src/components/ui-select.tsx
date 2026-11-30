@@ -63,8 +63,8 @@ export function Select({
         aria-label={ariaLabel}
         data-testid={dataTestId}
         className={cn(
-          "h-11 w-full rounded-md border border-border bg-popover px-3 text-base text-foreground shadow-none transition-colors duration-(--motion-quick) hover:border-muted-foreground md:text-sm",
-          "data-[size=default]:h-11 data-[size=sm]:h-10",
+          "h-11 pointer-fine:h-10 w-full rounded-md border border-border bg-popover px-3 text-base text-foreground shadow-none transition-colors duration-(--motion-quick) hover:border-muted-foreground md:text-sm",
+          "data-[size=default]:h-11 pointer-fine:data-[size=default]:h-10 data-[size=sm]:h-10",
           "",
           "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary-border focus-visible:outline-none",
           "data-[placeholder]:text-muted-foreground",

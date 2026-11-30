@@ -89,7 +89,7 @@ export default async function FileReportsPage() {
                 <FileModerationControl fileId={report.fileId} quarantined={!!report.quarantined} />
               </div>
 
-              <blockquote className="scope max-w-3xl py-1 text-base leading-relaxed">{report.reason}</blockquote>
+              <blockquote className="max-w-3xl rounded-md border border-border-subtle bg-muted px-4 py-3 text-base leading-relaxed">{report.reason}</blockquote>
 
               <dl className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
                 <div className="min-w-0">

@@ -17,9 +17,9 @@ export const metadata: Metadata = {
   description: "PyLabs administrative overview, telemetry, and management.",
 };
 
-const titleCase = (text: string) =>
+const asLabel = (text: string) =>
   text
-    .replace(/([A-Z])/g, " $1")
+    .replace(/([A-Z])/g, (capital) => ` ${capital.toLowerCase()}`)
     .replace(/^./, (match) => match.toUpperCase());
 
 const targetLabel = (scope: string, id: string) => {
@@ -56,8 +56,8 @@ export default async function AdminPage() {
       <StatStrip
         label="Platform totals"
         stats={Object.entries(overview.totals).map(([label, value]) => ({
-          label: titleCase(label),
-          value: value.toLocaleString(),
+          label: asLabel(label),
+          value: label === "verifiedQuizAverage" ? `${value}%` : value.toLocaleString(),
         }))}
       />
 
@@ -80,7 +80,7 @@ export default async function AdminPage() {
       />
 
       {/* Breakdown Row: hardest quiz, practice completion, most-viewed lesson */}
-      <div className="grid grid-cols-1 items-start gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-x-12 gap-y-12 xl:grid-cols-2">
         <DataList
           title="Hardest quizzes"
           lead="Lowest average scores across server-verified quizzes."
@@ -93,17 +93,6 @@ export default async function AdminPage() {
           ])}
         />
         <DataList
-          title="Practice completion"
-          lead="Self-reported completion rates across practice attempts."
-          empty="No exercise attempts to compare yet."
-          headers={["Lesson", "Attempts", "Completed"]}
-          rows={overview.hardestExercises.map((exercise) => [
-            getLesson(exercise.lessonId)?.title ?? exercise.lessonId,
-            exercise.attempts,
-            `${exercise.passRate}%`,
-          ])}
-        />
-        <DataList
           title="Most-viewed lessons"
           lead="Most opened lessons, with completed lesson counts."
           empty="No lesson progress has been recorded yet."
@@ -112,6 +101,17 @@ export default async function AdminPage() {
             getLesson(lesson.lessonId)?.title ?? lesson.lessonId,
             lesson.learners,
             lesson.completions,
+          ])}
+        />
+        <DataList
+          title="Practice completion"
+          lead="Self-reported completion rates across practice attempts."
+          empty="No exercise attempts to compare yet."
+          headers={["Lesson", "Attempts", "Completed"]}
+          rows={overview.hardestExercises.map((exercise) => [
+            getLesson(exercise.lessonId)?.title ?? exercise.lessonId,
+            exercise.attempts,
+            `${exercise.passRate}%`,
           ])}
         />
       </div>
@@ -137,7 +137,7 @@ function DataList({
       <h2 className="text-xl font-bold tracking-tight">{title}</h2>
       <p className="mt-1 text-base text-muted-foreground">{lead}</p>
       {rows.length ? (
-        <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-label={title}>
+        <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-label={title}>
           <table className="data-table">
             <thead>
               <tr>
@@ -162,7 +162,7 @@ function DataList({
           </table>
         </div>
       ) : (
-        <p className="scope mt-4 py-1 text-base text-muted-foreground">{empty}</p>
+        <p className="mt-4 py-1 text-base text-muted-foreground">{empty}</p>
       )}
     </section>
   );

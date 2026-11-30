@@ -72,7 +72,7 @@ export function ExerciseCollection({
   if (!items.length) {
     return (
       <section
-        className="scope py-3 text-base text-muted-foreground"
+        className="py-3 text-base text-muted-foreground"
         id={sectionId}
       >
         No coding exercises are available in this section yet.
@@ -104,7 +104,7 @@ export function ExerciseCollection({
       </div>
 
       {!signedIn ? (
-        <p className="scope py-1 text-base text-muted-foreground">
+        <p className="py-1 text-base text-muted-foreground">
           The Lab needs an account.{" "}
           <Link href={signInNext ? `/signin?next=${encodeURIComponent(signInNext)}` : "/signin"} className="font-medium text-primary-text underline">
             Sign in

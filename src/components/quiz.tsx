@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleCheck, CircleX } from "lucide-react";
+import { PromptText, renderInlineCode } from "@/components/python-code";
 import { AnswerReview } from "@/components/quiz-answer";
 import { Badge } from "@/components/ui";
 import { QUIZ_KIND_INFO, wasAnswered } from "@/lib/quiz-kinds";
@@ -25,19 +26,21 @@ export function QuizReview({ questions, answers }: { questions: QuizQuestion[]; 
             key={item.id}
             data-testid={`review-${item.id}`}
             data-answer-state={correct ? "correct" : "incorrect"}
-            className={`border-l-4 px-4 py-4 ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}
+            className={`rounded-md border px-4 py-4 ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}
           >
             <div className={`mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold ${correct ? "text-success-text" : "text-danger-text"}`}>
               {correct ? <CircleCheck aria-hidden="true" className="h-5 w-5 shrink-0" /> : <CircleX aria-hidden="true" className="h-5 w-5 shrink-0" />}
               <span>{correct ? "Correct" : wasAnswered(answer) ? "Incorrect" : "Unanswered"}</span>
               {!correct && <span className="sr-only">Incorrect or unanswered</span>}
-              <Badge tone="neutral" className="text-2xs font-medium">
+              <Badge tone="neutral">
                 {QUIZ_KIND_INFO[item.kind].label}
               </Badge>
             </div>
-            <div className="quiz-prompt mb-2 min-w-0 text-base font-semibold" dangerouslySetInnerHTML={{ __html: `${position + 1}. ${item.q}` }} />
+            <div className="quiz-prompt mb-2 min-w-0 text-base font-semibold">
+              {position + 1}. <PromptText html={item.q} />
+            </div>
             <AnswerReview question={item} answer={answer} />
-            <p className="mt-2 mb-0 max-w-3xl text-base leading-relaxed text-foreground">{item.explain}</p>
+            <p className="mt-2 mb-0 max-w-3xl text-base leading-relaxed text-foreground">{renderInlineCode(item.explain)}</p>
           </li>
         );
       })}

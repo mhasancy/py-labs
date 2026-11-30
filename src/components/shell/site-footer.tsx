@@ -1,8 +1,8 @@
 import Link from "@/components/link";
 import { NextBand } from "@/components/flow/next-band";
-import { WordmarkLines } from "@/components/flow/wordmark-lines";
 import { Logo } from "@/components/logo";
 import { DISPLAY_VERSION } from "@/lib/version";
+import { FooterFrame, FooterWordmark } from "./footer-frame";
 import { DOCS_NAV, MORE_NAV, PRIMARY_NAV, type NavItem } from "./nav-items";
 import { PauseMotionButton } from "./pause-motion";
 import { WhatsAppMark } from "./whatsapp-mark";
@@ -35,10 +35,10 @@ function Column({ title, items, children }: { title: string; items: readonly Nav
  */
 export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
   return (
-    <footer className="relative border-t border-border bg-background" data-testid="site-footer">
+    <FooterFrame>
       <NextBand />
-      <div className="shell-container grid gap-x-12 gap-y-12 pt-16 pb-8 sm:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="space-y-3">
+      <div className="foot shell-container grid gap-x-12 gap-y-12 pt-16 pb-8 sm:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="foot-brand space-y-3">
           <Link href="/" className="inline-flex min-h-11 items-center gap-3 text-xl font-bold tracking-tight text-foreground">
             <Logo size={28} className="text-primary" />
             PyLabs
@@ -48,7 +48,7 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
           </p>
         </div>
 
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+        <nav aria-label="Footer" className="foot-links grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
           <Column title="Learn" items={PRIMARY_NAV} />
           <Column title="Look up" items={MORE_NAV} />
           <Column title="About" items={[DOCS_NAV]}>
@@ -88,14 +88,7 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
           </a>
         </div>
       </div>
-      {/* The name once more, at the width of the page; the first link says it in words. */}
-      <div className="shell-container" aria-hidden="true">
-        <p className="wordmark">
-          <span className="wordmark-rest">PyLabs</span>
-          <span className="wordmark-ink">PyLabs</span>
-          <WordmarkLines text="PyLabs" />
-        </p>
-      </div>
-    </footer>
+      <FooterWordmark />
+    </FooterFrame>
   );
 }

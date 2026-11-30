@@ -69,7 +69,7 @@ describe("Home page", () => {
     expect(page).toContain("Start module 1");
     expect(page).toContain("Open playground");
     expect(page).toContain('id="why-sign-up"');
-    expect(page).toContain("What an ID Gets You");
+    expect(page).toContain("What an ID gets you");
     expect(page).toContain('data-testid="button-signup-benefits"');
     expect(page).toContain(`href="${lessonHref(LESSONS[0].id)}"`);
     expect(page).not.toContain('data-testid="button-up-next"');
