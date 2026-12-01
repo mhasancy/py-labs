@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-12-01 Home as the source
+
+Scope: local Windows 11, Chrome, dark, motion reduced, against the build of f17d953 on the same database. Owner rule: no full suites.
+
+| Check | Result |
+|---|---|
+| Home pixel by pixel (difference over 24 of 255) | signed in 1366 and 390: 0 px; signed out 1366: 0 px; signed out 390: 34,109 px, all in rows 216 to 436, the WebGL drawing. Not compared: light, motion on |
+| All 469 pages at 1366, one build earlier (before the exact line heights) | 469 answered 200; `h1` 48 on 463, 64 on 4, Home 102, playground hidden; no overflow or cut text |
+| 64 visits at 1366, 390 and 320 | no overflow or cut text |
+| `tsc`, lint, 7 Vitest files | pass, 156 |
+| `verify`, `build:cf`, `verify:bundle`, `analyze:bundle`, production audit | pass; `audit:deps` fails as before (same 3, developer tools) |
+| Deploy `pylabs-staging-prod` | version b0540282-aefc-42a1-addd-808f4d5cb231 |
+| Hosted, signed out, 16 pages | 15 answered 200, the unknown path 404; sizes as above, no page error |
+
 ## Addendum, 2026-12-01 type and space
 
 Scope: local Windows 11, Chrome, production builds of f17d953 (before) and of the working tree (after) on one seeded throwaway database, motion reduced. The after figures of the 64 visits are from the last local build before c9a3a35; the edits after it are three (the side line of sign-up, the module names on Courses, test text) and were checked hosted only. 64 page visits are 32 signed-out, 23 learner and 9 admin routes. Owner rule: no full unit, coverage, e2e, visual or a11y runs.
