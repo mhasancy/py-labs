@@ -199,7 +199,7 @@ export function TraceDemo({ className }: { className?: string }) {
         onClick={flip}
         aria-label={`Change ${remainder} to ${remainder === 0 ? 1 : 0} on line 4`}
         data-testid="button-trace-flip"
-        className="cm-number -my-1 inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-sm border border-dashed border-highlight bg-highlight-subtle px-1 align-baseline font-mono hover:border-solid"
+        className="cm-number -my-1 inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-sm border border-dashed border-highlight bg-code-focus px-1 align-baseline font-mono hover:border-solid"
       >
         {remainder}
       </button>
@@ -229,7 +229,7 @@ export function TraceDemo({ className }: { className?: string }) {
             </span>
           </p>
           <div
-            className="code-window cm-s-PyLabs overflow-x-auto py-3 font-mono text-code leading-loose text-syn-fg sm:text-sm sm:leading-loose"
+            className="code-window cm-s-PyLabs overflow-x-auto bg-code-ground py-3 font-mono text-code leading-loose text-syn-fg sm:text-sm sm:leading-loose"
             aria-hidden={blank || undefined}
           >
             {lines.map((line, i) => {

@@ -24,7 +24,7 @@
  *             X-border     tint border (solid at 30%)
  *   Neutrals  background muted card popover border border-subtle input (field edges)
  *             foreground muted-foreground
- *   Code      --syn-*  text colours of code, one hue a role, 5.8:1 or more on every code ground
+ *   Code      --code-ground, and --syn-* text colours of code: AA or better on it
  *
  * Components use these utilities only. Tailwind's default palette is removed,
  * and opacity modifiers on colour tokens are not allowed (tests/theme-tokens):
@@ -62,17 +62,21 @@
   /* Text on any solid family fill. */
   --on-solid: #ffffff;
 
-  /* Code text: Catppuccin Latte hues, darkened (R7 axe, 2026-11-27) to at
-     least 4.6:1 on every light code ground, the darkest included. */
-  --syn-fg: #18241a;
-  --syn-keyword: #0a4db0;
-  --syn-string: #2a640d;
-  --syn-number: #9b3800;
-  --syn-comment: #445143;
-  --syn-operator: #a3154f;
-  --syn-def: #6f4d00;
-  --syn-builtin: #00646a;
-  --syn-meta: #6b4a2a;
+  /* Code text in light: few, bright hues on a white ground (owner, 2026-12-01,
+     Option 1). A 14px stroke is half ground, so a dark brown, green or teal
+     reads as ink. Names of functions share one hue, bold where defined. */
+  --code-ground: #ffffff;
+  /* How strong a marked line is: light code keeps 4.5:1 on it. */
+  --code-mark: 6%;
+  --syn-fg: #0f1a10;
+  --syn-keyword: #0a4dff;
+  --syn-string: #0a7d1f;
+  --syn-number: #cf3600;
+  --syn-comment: #666d66;
+  --syn-operator: #00788c;
+  --syn-def: #c8007a;
+  --syn-builtin: #c8007a;
+  --syn-meta: #c8007a;
   --syn-line-number: #5f6b5d;
   --syn-cursor: #2f6a12;
 
@@ -112,16 +116,19 @@
   --info-text: #8fd3e8;
   --on-solid: #0f1f10;
 
-  /* Code text: Catppuccin Mocha. */
-  --syn-fg: #eef4ea;
-  --syn-keyword: #8cc8ff;
-  --syn-string: #c6f19d;
-  --syn-number: #ffb86b;
-  --syn-comment: #a3b59f;
-  --syn-operator: #f2a9bd;
-  --syn-def: #ffe07a;
-  --syn-builtin: #6ee7d0;
-  --syn-meta: #e6c79a;
+  /* Code text in dark, on the theme's own ground (owner, 2026-12-01). Strings
+     are gold, not lime: lime is the brand and the output. */
+  --code-ground: var(--background);
+  --code-mark: 10%;
+  --syn-fg: #f4f8f1;
+  --syn-keyword: #74b2f8;
+  --syn-string: #ffdd23;
+  --syn-number: #fb7e49;
+  --syn-comment: #93a58f;
+  --syn-operator: #d988b6;
+  --syn-def: #83fa9c;
+  --syn-builtin: #26f7f4;
+  --syn-meta: #26f7f4;
   --syn-line-number: #82957e;
   --syn-cursor: #c6f19d;
 
@@ -415,7 +422,11 @@ html[data-motion="off"] *::after {
   /* Dimmer behind dialogs; the one token that takes an opacity (bg-scrim/60). */
   --color-scrim: var(--shadow-ink);
 
-  /* Code text. */
+  /* Code: its ground, the three line marks, and the text. */
+  --color-code-ground: var(--code-ground);
+  --color-code-line: color-mix(in srgb, var(--primary) var(--code-mark), transparent);
+  --color-code-focus: color-mix(in srgb, var(--highlight) var(--code-mark), transparent);
+  --color-code-error: color-mix(in srgb, var(--danger) var(--code-mark), transparent);
   --color-syn-fg: var(--syn-fg);
   --color-syn-keyword: var(--syn-keyword);
   --color-syn-string: var(--syn-string);
@@ -601,7 +612,7 @@ html[data-motion="off"] *::after {
     max-width: 70ch;
   }
   .prose-lesson code {
-    background: var(--muted);
+    background: var(--code-ground);
     border: 1px solid var(--border);
     border-radius: 0.3rem;
     padding: 0.1rem 0.32rem;
@@ -897,7 +908,7 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
 /* ---- Quiz prompt code & whitespace visibility -------------------------- */
 
 .quiz-prompt pre {
-  background: var(--muted);
+  background: var(--code-ground);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
@@ -914,7 +925,7 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
   font-size: 0.875em;
   border-radius: 0.25rem;
   padding: 0.15rem 0.35rem;
-  background: var(--muted);
+  background: var(--code-ground);
   border: 1px solid var(--border);
 }
 
@@ -968,16 +979,16 @@ body {
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 .code-window .code-line[data-mark="now"] {
-  background: var(--primary-subtle);
+  background: var(--color-code-line);
 }
 .code-window .code-line[data-mark="bug"] {
-  background: var(--danger-subtle);
+  background: var(--color-code-error);
 }
 .code-window .code-line[data-mark="bug"]::after {
   background: var(--danger-text);
 }
 .code-window .code-line[data-mark="focus"] {
-  background: var(--highlight-subtle);
+  background: var(--color-code-focus);
 }
 .code-window .code-line[data-mark="focus"]::after {
   background: var(--highlight-text);
@@ -1026,13 +1037,13 @@ body {
    scoped under .cm-s-PyLabs (the `theme` passed to CodeMirror in code.tsx and
    playground-client.tsx) wins.
 
-   Text colours are the --syn-* tokens; backgrounds are the site's own --muted and --border.
+   Text colours are the --syn-* tokens; the ground is --code-ground.
    ------------------------------------------------------------------------- */
 .cm-s-PyLabs.CodeMirror {
   height: auto !important;
   min-height: 3.5rem;
   color: var(--syn-fg);
-  background-color: var(--muted);
+  background-color: var(--code-ground);
   font-family: var(--font-mono);
   font-weight: var(--code-weight);
   font-size: 0.875rem;
@@ -1056,7 +1067,7 @@ body {
   border-radius: 0;
 }
 .cm-s-PyLabs .CodeMirror-gutters {
-  background-color: var(--muted);
+  background-color: var(--code-ground);
   border-right: 1px solid var(--border);
 }
 .cm-s-PyLabs .CodeMirror-linenumber {
@@ -1081,6 +1092,9 @@ body {
    (axe, Lighthouse) misread the mixed colour and report the code on the
    active line as unreadable (R7, 2026-11-27). */
 .cm-s-PyLabs .CodeMirror-activeline-background {
+  background: var(--background);
+}
+.dark .cm-s-PyLabs .CodeMirror-activeline-background {
   background: var(--card);
 }
 .cm-s-PyLabs .CodeMirror-matchingbracket {
@@ -1117,11 +1131,14 @@ body {
 }
 /* Plain and stored variables (pygments .n, .nv) */
 .cm-s-PyLabs .cm-variable,
-.cm-s-PyLabs .cm-variable-2 {
+.cm-s-PyLabs .cm-variable-2,
+.cm-s-PyLabs .cm-property {
   color: var(--syn-fg);
 }
-/* Built-in names like print and len (pygments .nb) */
-.cm-s-PyLabs .cm-builtin {
+/* Built-in names like print and len (pygments .nb), and any name being called:
+   average(...), words.append(...). */
+.cm-s-PyLabs .cm-builtin,
+.cm-s-PyLabs .cm-call {
   color: var(--syn-builtin);
 }
 /* Decorators (pygments .nd) */
@@ -1138,7 +1155,7 @@ body {
 /* The line an error names: as strong as its code can stand on and stay AA, so
    its line number carries the rest. */
 .cm-s-PyLabs .cm-error-line {
-  background: var(--danger-subtle);
+  background: var(--color-code-error);
 }
 .cm-s-PyLabs .cm-error-gutter {
   background: color-mix(in srgb, var(--danger) 22%, transparent);
@@ -1156,7 +1173,7 @@ body {
   padding: 0.6rem 0;
   overflow: auto;
   border-radius: 0.5rem;
-  background-color: var(--muted);
+  background-color: var(--code-ground);
   color: var(--syn-fg);
   font-family: var(--font-mono);
   font-size: 0.875rem;
@@ -1191,7 +1208,7 @@ body {
   }
   .cm-s-PyLabs .CodeMirror-scroll {
     background-image:
-      linear-gradient(to left, var(--muted) 40%, transparent),
+      linear-gradient(to left, var(--code-ground) 40%, transparent),
       linear-gradient(to left, color-mix(in srgb, var(--foreground) 24%, transparent), transparent);
     background-position: right 50px top;
     background-size:

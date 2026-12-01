@@ -17,7 +17,7 @@ import {
   AlertTriangle,
   LogIn,
 } from "lucide-react";
-import { loadCodeMirror, type CmEditor, type CmLineHandle } from "@/lib/editor";
+import { loadCodeMirror, PYTHON_MODE, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { buildWhenNear } from "@/lib/editor-queue";
 import { pythonHtml } from "@/lib/python-tokens";
 import { TerminalText } from "@/components/terminal-text";
@@ -108,7 +108,7 @@ function useEditor({
           sizeSnippet(text.split("\n").length);
           const editor = CodeMirror(host, {
             value: text,
-            mode: "python",
+            mode: PYTHON_MODE,
             screenReaderLabel: "Python code editor. Press Escape to leave the editor.",
             theme: "PyLabs",
             lineNumbers: true,
@@ -449,7 +449,7 @@ export function CodeCard({
             readOnly={!runnable}
             rows={Math.max(5, source.split("\n").length + 1)}
             aria-label={caption ? `${caption} code` : "Python code"}
-            className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code leading-relaxed text-foreground"
+            className="w-full resize-y rounded-md border border-input bg-code-ground p-3 font-mono text-code leading-relaxed text-foreground"
           />
         </div>
       ) : null}
@@ -899,7 +899,7 @@ export function ExerciseCard({
               }}
               rows={Math.max(6, source.split("\n").length + 2)}
               aria-label={`${title} code`}
-              className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code leading-relaxed text-foreground"
+              className="w-full resize-y rounded-md border border-input bg-code-ground p-3 font-mono text-code leading-relaxed text-foreground"
             />
           </div>
         ) : null}
@@ -1094,7 +1094,7 @@ export function ExerciseCard({
             Use the solution to understand the approach, then try again on your own. Browser checks record practice, not verified mastery.
           </p>
           <pre
-            className="overflow-x-auto rounded-md border border-border bg-muted p-3 font-mono text-code text-foreground select-none"
+            className="overflow-x-auto rounded-md border border-border bg-code-ground p-3 font-mono text-code text-foreground select-none"
             onCopy={(e) => e.preventDefault()}
           >
             {solution}

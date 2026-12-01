@@ -754,7 +754,7 @@ input[type="range"] {
   background-attachment: local, local, scroll, scroll;
 }
 .cm-s-PyLabs {
-  --cue-ground: var(--muted);
+  --cue-ground: var(--code-ground);
 }
 @utility tab {
   display: inline-flex;

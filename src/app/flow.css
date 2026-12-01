@@ -784,7 +784,7 @@ html.lenis-smooth {
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--popover);
+  background: var(--code-ground);
   padding-block-end: 0.75rem;
   font-family: var(--font-mono);
   font-size: var(--text-base);
@@ -806,13 +806,13 @@ html.lenis-smooth {
   width: 100%;
   text-align: start;
   cursor: pointer;
-  background: linear-gradient(var(--primary-subtle), var(--primary-subtle)) no-repeat 0 0 / calc(var(--run, 0) * 100%) 100%;
+  background: linear-gradient(var(--color-code-line), var(--color-code-line)) no-repeat 0 0 / calc(var(--run, 0) * 100%) 100%;
 }
 .code-window .story-line[data-mark="now"] {
   background-color: transparent;
 }
 .code-window .story-line:hover {
-  background-color: var(--muted);
+  background-color: var(--color-code-line);
 }
 .story-steps {
   display: grid;
@@ -1069,7 +1069,7 @@ html.lenis-smooth {
   overflow: clip;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--popover);
+  background: var(--code-ground);
   font-family: var(--font-mono);
 }
 .wrf-bar {

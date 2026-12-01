@@ -184,7 +184,7 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
                     {pitfall.how_to_fix?.trim() ? (
                       <div className="space-y-2">
                         <BlockLabel tone="success">Write this instead</BlockLabel>
-                        <PythonCode code={pitfall.how_to_fix} className="bg-card" />
+                        <PythonCode code={pitfall.how_to_fix} />
                       </div>
                     ) : null}
                     {pitfall.why_it_happens ? (

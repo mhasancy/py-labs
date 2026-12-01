@@ -133,7 +133,7 @@ describe("feedback fixes regression test suite", () => {
     expect(css).toContain(".cm-s-PyLabs .CodeMirror-linenumber");
     // Editor colours are --syn-* tokens declared with the palette.
     expect(css).toContain("color: var(--syn-line-number);");
-    expect(css).toContain("--syn-comment: #445143;");
+    expect(css).toContain("--syn-comment: #666d66;");
 
     const codeWindowFile = fs.readFileSync(
       path.resolve(__dirname, "../src/components/run-it/code-window.tsx"),

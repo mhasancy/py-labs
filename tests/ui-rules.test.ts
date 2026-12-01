@@ -132,6 +132,9 @@ describe("code", () => {
     const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
     return (high + 0.05) / (low + 0.05);
   };
+  /** One colour laid over another: a marked line on the code ground. */
+  const over = (ink: string, ground: string, share: number) =>
+    "#" + [1, 3, 5].map(at => Math.round(parseInt(ink.slice(at, at + 2), 16) * share + parseInt(ground.slice(at, at + 2), 16) * (1 - share)).toString(16).padStart(2, "0")).join("");
   const hue = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
     const high = Math.max(r, g, b), span = high - Math.min(r, g, b);
@@ -142,11 +145,28 @@ describe("code", () => {
   const ROLES = ["fg", "keyword", "string", "number", "comment", "operator", "def", "builtin", "meta"];
   for (const selector of [":root", ".dark"] as const) {
     const block = css.slice(css.indexOf(`${selector} {`)).split("\n}")[0];
-    const token = (name: string) => block.match(new RegExp(`--${name}: (#[0-9a-f]{6})`))![1];
+    const token = (name: string): string => {
+      const [, hex, alias] = block.match(new RegExp(`--${name}: (?:(#[0-9a-f]{6})|var\\(--([a-z-]+)\\))`))!;
+      return hex ?? token(alias);
+    };
+    // Code stands on the code ground, its active line and its marked lines, and code fields on the page,
+    // a card or a popover. Light keeps AA on them (owner, 2026-12-01, Option 1), dark a step more.
+    const floor = selector === ".dark" ? 5.8 : 4.5;
     it(`${selector}: every role of code text is read easily on every code ground`, () => {
-      for (const role of ROLES) for (const ground of ["muted", "popover"])
-        expect(contrast(token(`syn-${role}`), token(ground)), `${role} on ${ground}`).toBeGreaterThanOrEqual(5.8);
-      for (const ground of ["muted", "popover"]) expect(contrast(token("syn-line-number"), token(ground))).toBeGreaterThanOrEqual(4.5);
+      for (const ground of ["code-ground", "background", "card", "popover"]) {
+        for (const role of ROLES) expect(contrast(token(`syn-${role}`), token(ground)), `${role} on ${ground}`).toBeGreaterThanOrEqual(floor);
+        expect(contrast(token("syn-line-number"), token(ground)), `line number on ${ground}`).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+    it(`${selector}: every role of code text is read on a marked line`, () => {
+      const share = Number(block.match(/--code-mark: (\d+)%/)![1]) / 100;
+      for (const mark of ["primary", "highlight", "danger"]) for (const role of ROLES)
+        expect(contrast(token(`syn-${role}`), over(token(mark), token("code-ground"), share)), `${role} on ${mark}`).toBeGreaterThanOrEqual(4.5);
+    });
+    it(`${selector}: code stands on the ground the owner chose`, () => {
+      expect(token("code-ground")).toBe(selector === ".dark" ? token("background") : "#ffffff");
+      // Text of code on the page's grey well would fall under AA in light.
+      expect(find(code, /bg-muted[^"`]*text-syn-(?!fg)|cm-s-PyLabs[^"`]*bg-muted|<PythonCode\b[^>]*className="[^"]*bg-/)).toEqual([]);
     });
     it(`${selector}: no role is violet`, () => {
       for (const role of ROLES) {

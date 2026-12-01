@@ -37,7 +37,7 @@ const UTIL = "(?:bg|text|border(?:-[trblxyse])?|ring|from|to|via|fill|stroke|out
 const VARIANTS = "(?<![\\w-])(?:[\\w\\[\\]&>*=.\\-]+:)*";
 const FAMILIES = "primary|success|warning|danger|highlight|info";
 /** Every colour name a class may use, including the shadcn aliases its primitives need. */
-const TOKEN = `(?:${FAMILIES})(?:-foreground|-text|-subtle|-border)?|background|muted-foreground|muted|card-foreground|card|popover-foreground|popover|border-subtle|border|foreground|scrim|syn-[a-z]+|secondary-foreground|secondary|accent-foreground|accent|destructive-foreground|destructive|input|ring|sidebar[a-z-]*|chart-\\d`;
+const TOKEN = `(?:${FAMILIES})(?:-foreground|-text|-subtle|-border)?|background|muted-foreground|muted|card-foreground|card|popover-foreground|popover|border-subtle|border|foreground|scrim|syn-[a-z]+|code-(?:ground|line|focus|error)|secondary-foreground|secondary|accent-foreground|accent|destructive-foreground|destructive|input|ring|sidebar[a-z-]*|chart-\\d`;
 
 describe("token-only theme", () => {
   it("uses no Tailwind default-palette or retired colour names", () => {

@@ -80,7 +80,7 @@ export function GuessCards({ activity }: { activity: GuessActivity }) {
                 <span className="mr-1.5 text-muted-foreground">{index + 1}.</span>
                 {inlineCode(question.q)}
               </p>
-              {question.code ? <PythonCode code={question.code} className="bg-muted" /> : null}
+              {question.code ? <PythonCode code={question.code} /> : null}
               <div className="flex flex-wrap gap-2" role="group" aria-label={`Answers for question ${index + 1}`}>
                 {question.options.map((option, at) => {
                   const state = !done ? "idle" : at === question.answer ? "right" : at === choice ? "wrong" : "idle";
@@ -150,7 +150,7 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
               {activity.python.split("\n").length} {activity.python.split("\n").length === 1 ? "line" : "lines"}
             </span>
           </div>
-          <PythonCode code={activity.python} className="bg-card" />
+          <PythonCode code={activity.python} />
           <p className="text-base text-foreground">{inlineCode(activity.pythonNote)}</p>
         </div>
         <div key={tab.name} className="slide-up space-y-2 rounded-lg border border-border bg-muted p-4">
@@ -158,7 +158,7 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
             <span className="text-sm font-bold text-foreground">{tab.name}</span>
             <span className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{tab.badge}</span>
           </div>
-          <pre role="region" tabIndex={0} aria-label={`${tab.name} code`} className="overflow-x-auto rounded-lg border border-border bg-card p-3 font-mono text-code leading-relaxed text-syn-fg">
+          <pre role="region" tabIndex={0} aria-label={`${tab.name} code`} className="overflow-x-auto rounded-lg border border-border bg-code-ground p-3 font-mono text-code leading-relaxed text-syn-fg">
             {tab.code}
           </pre>
           <p className="text-base text-foreground">{inlineCode(tab.note)}</p>

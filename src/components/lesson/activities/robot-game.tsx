@@ -278,7 +278,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
               </div>
             </div>
             {/* Three rows, filled top to bottom then across: 1-3, 4-6, 7-9, 10-12 as columns. */}
-            <div role="group" aria-label="Your program" className="min-h-24 rounded-md border border-border bg-popover p-3 font-mono text-code leading-relaxed">
+            <div role="group" aria-label="Your program" className="min-h-24 rounded-md border border-border bg-code-ground p-3 font-mono text-code leading-relaxed">
               {program.length ? (
                 <ol
                   className="grid grid-flow-col grid-rows-3 gap-x-4 gap-y-0.5"
@@ -288,7 +288,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
                     <li
                       key={index}
                       aria-current={active === index ? "step" : undefined}
-                      className={`flex min-w-0 gap-2 rounded px-1 ${active === index ? "bg-primary-subtle" : ""}`}
+                      className={`flex min-w-0 gap-2 rounded px-1 ${active === index ? "bg-code-line" : ""}`}
                     >
                       <span className="w-5 shrink-0 text-right text-muted-foreground">{index + 1}</span>
                       <span className="truncate text-syn-builtin">{CALL[move]}</span>
