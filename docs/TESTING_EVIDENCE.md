@@ -2,7 +2,7 @@
 
 ## Addendum, 2026-12-01 type and space
 
-Scope: local Windows 11, Chrome, production builds of f17d953 (before) and c9a3a35 (after) on one seeded throwaway database, motion reduced. 64 page visits are 32 signed-out, 23 learner and 9 admin routes. Owner rule: no full unit, coverage, e2e, visual or a11y runs.
+Scope: local Windows 11, Chrome, production builds of f17d953 (before) and of the working tree (after) on one seeded throwaway database, motion reduced. The after figures of the 64 visits are from the last local build before c9a3a35; the edits after it are three (the side line of sign-up, the module names on Courses, test text) and were checked hosted only. 64 page visits are 32 signed-out, 23 learner and 9 admin routes. Owner rule: no full unit, coverage, e2e, visual or a11y runs.
 
 | Check | Before | After |
 |---|---|---|
@@ -10,20 +10,20 @@ Scope: local Windows 11, Chrome, production builds of f17d953 (before) and c9a3a
 | `h1` at 390x844 | 46, 34, 32, 28 | 30; 44 on Home and a course |
 | `h2` sizes | 89, 64, 32, 24, 18, 16 | 32 (band), 26, 20 (panel), 16 (row), 72 (the closing line of Home) |
 | Distinct size, line height and weight | 86 | 54 |
-| Distinct text sizes | 19 | 10: 13, 14, 16, 18, 20, 24, 26, 32, 40, 72 |
+| Distinct text sizes | 16 | 10: 13, 14, 16, 18, 20, 24, 26, 32, 40, 72 |
 | Space between the blocks of a page root | 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, and 134 to 144 of padding on Home | 56, 32 under the head, 24 for what belongs to it, 8 where the head's rule is a list's first rule; a bench keeps 12 |
 | Heading class combinations in the source | 44 | one a role |
 
-| Check on c9a3a35 | Result |
+| Check | Result |
 |---|---|
-| All 469 pages at 1366x610 | 469 answered 200; `h1` 40 on 464, 72 on 4 (Home and the three courses), hidden on the playground |
-| Horizontal overflow and cut text at 320, 768 and 1366 | 0 |
+| All 469 pages at 1366x610, one build earlier (before the last space fixes, with the same type) | 469 answered 200; one more size, 12.3, is code inside 14px text; `h1` 40 on 464, 72 on 4 (Home and the three courses), hidden on the playground |
+| Horizontal overflow and cut text, that same build: 64 visits at 320 and 768, 469 pages at 1366 | 0 |
 | Both themes at 1366x610 and dark at 390x844, looked at as contact sheets | looked at; light was looked at on a part of the pages |
 | `tsc --noEmit`, `tsc -p tsconfig.worker.json`, `pnpm lint --max-warnings=0` | pass |
-| 8 Vitest files (ui-rules, theme and accessibility tokens, legal pages, page smoke, motion, lesson body, quiz kinds) | 177 passed. Eight assertions of page-smoke read the head's removed second size and were changed |
+| 8 Vitest files (ui-rules, theme and accessibility tokens, legal pages, page smoke, motion, lesson body, quiz kinds) | 177 passed. Five assertions of page-smoke (seven tests) read the head's removed second size and were changed |
 | The new rules, broken on purpose 11 ways (size, leading, weight, tracking, five spaces, corner, heading level) | 11 of 11 failed the right test |
 | Impeccable detector, scopes type and layout, `src/app` and `src/components` | 0 findings |
-| `deploy-preflight`, pending migrations, `cf:types:check`, `docs:validate`, `verify`, `build:cf`, `verify:bundle`, `analyze:bundle` | pass; no migrations pending; Worker 17,966,788 bytes (17,996,008 before) |
+| `deploy-preflight`, pending migrations, `cf:types:check`, `docs:validate`, `verify`, `build:cf`, `verify:bundle`, `analyze:bundle` | pass; no migrations pending; Worker 17,966,788 bytes (17,996,008 in the report of 2026-11-30) |
 | `pnpm audit:deps` | FAIL: 1 critical (cross-spawn 7.0.6 under shadcn) and 2 high (vite-plus 1.5.0), new since the morning, developer tools only. `pnpm audit:dependencies` (production): 0. The owner chose to deploy with this recorded and the tools unchanged |
 | Deploy `pylabs-staging-prod` | version 38cb0868-82a9-4cbd-9092-711f5984c36b |
 | Hosted, signed out, Chrome, 16 pages, one each 5 s | 15 answered 200, the unknown path 404; sizes as above, no overflow, no page error, no 1102 |
