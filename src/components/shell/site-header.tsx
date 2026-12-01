@@ -33,7 +33,7 @@ function DrawerSection({ title, items }: { title: string; items: readonly NavIte
   return (
     <div className="border-t border-border pt-4">
       <p className="pb-1 text-sm text-muted-foreground">{title}</p>
-      <div className="grid gap-x-block sm:grid-cols-2">
+      <div className="grid gap-x-6 sm:grid-cols-2">
         {items.map((item) => (
           <DrawerLink key={item.href} item={item} />
         ))}
@@ -76,7 +76,7 @@ export async function SiteHeader() {
         <div className="shell-container flex h-14 items-center gap-2 sm:gap-3">
           <HomeLogoLink />
 
-          <NavGlide label="Primary navigation" className="relative ml-block hidden items-center gap-1 lg:flex">
+          <NavGlide label="Primary navigation" className="relative ml-5 hidden items-center gap-1 lg:flex">
             {PRIMARY_NAV.map((item) => (
               <NavLink key={item.href} item={item} />
             ))}
@@ -130,7 +130,7 @@ export async function SiteHeader() {
                 className="fixed inset-x-0 top-14 z-50 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto group-open:block overscroll-contain border-t border-border bg-background text-left"
                 data-testid="menu-panel"
               >
-                <div className="menu-sheet shell-container space-y-block pt-panel pb-section">
+                <div className="menu-sheet shell-container space-y-5 pt-5 pb-10">
                   <form action="/search" role="search">
                     <label htmlFor="mobile-menu-search" className="sr-only">
                       Search the course
@@ -143,7 +143,7 @@ export async function SiteHeader() {
                         type="search"
                         autoComplete="off"
                         placeholder="Search lessons and methods"
-                        className="h-12 w-full rounded-md border border-input bg-popover pl-affix pr-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
+                        className="h-12 w-full rounded-md border border-input bg-popover pl-10 pr-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
                         data-testid="input-mobile-search"
                       />
                     </div>

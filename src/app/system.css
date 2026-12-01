@@ -4,10 +4,9 @@
  * A page picks a role by its name and never a number; Tailwind's own sizes,
  * leadings and trackings are switched off, so one off the scale does nothing.
  *
- * Type: each step is about 1.25 times the one below (16, 20, 26, 32, 40), and
- * display is two steps above page. Size, line height, tracking and weight
- * travel together. rem plus vw, so a step follows both the reader's text size
- * and the screen.
+ * Type and space are Home's: its titles, its line heights, its gaps. Size, line
+ * height, tracking and weight travel together, and follow both the reader's text
+ * size and the screen.
  */
 @theme {
   --text-*: initial;
@@ -16,67 +15,85 @@
   /* Program lines that carry a value beside them. */
   --leading-loose: 2;
 
-  /* The title of a page that opens on a field (Home, a course), and nothing else. 72 / 44 on a phone. */
-  --text-display: clamp(2.5rem, 1.75rem + 4vw, 4.5rem);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.04em;
+  /* Home's own: the hero, its signed-in title and its closing line. */
+  --text-hero: clamp(2.875rem, 0.9rem + 6.4vw, 7rem);
+  --text-hero--line-height: 0.96;
+  --text-hero--letter-spacing: -0.046em;
+  --text-hero--font-weight: 800;
+  --text-display: clamp(2.875rem, 0.6rem + 8.6vw, 8.5rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.048em;
   --text-display--font-weight: 800;
+  --text-close: clamp(2.5rem, 0.8rem + 5.6vw, 6rem);
+  --text-close--line-height: 0.98;
+  --text-close--letter-spacing: -0.044em;
+  --text-close--font-weight: 800;
 
-  /* h1: the title of every other page, whatever the page is for. 40 / 30. */
-  --text-page: clamp(1.875rem, 1.6rem + 1.2vw, 2.5rem);
-  --text-page--line-height: 1.1;
-  --text-page--letter-spacing: -0.032em;
-  --text-page--font-weight: 800;
-
-  /* A band of a browse page: a Home section, a course on its colour. 32 / 26. */
-  --text-headline: clamp(1.625rem, 1.45rem + 0.65vw, 2rem);
-  --text-headline--line-height: 1.15;
-  --text-headline--letter-spacing: -0.028em;
+  /* A band of Home, and the h1 of Courses, a course and a gate's side. 64 / 34. */
+  --text-headline: clamp(2.125rem, 1.3rem + 3.4vw, 4rem);
+  --text-headline--line-height: 1.02;
+  --text-headline--letter-spacing: -0.038em;
   --text-headline--font-weight: 800;
 
-  /* h2: a section of a page. 26 / 22. */
-  --text-title: clamp(1.375rem, 1.3rem + 0.4vw, 1.625rem);
-  --text-title--line-height: 1.2;
-  --text-title--letter-spacing: -0.022em;
+  /* h1 of every other page; the name of a course on its colour. 48 / 32. */
+  --text-page: clamp(2rem, 1.55rem + 1.9vw, 3rem);
+  --text-page--line-height: 1.06;
+  --text-page--letter-spacing: -0.034em;
+  --text-page--font-weight: 800;
+
+  /* h2: a section. 32 / 24. */
+  --text-title: clamp(1.5rem, 1.28rem + 0.95vw, 2rem);
+  --text-title--line-height: 1.12;
+  --text-title--letter-spacing: -0.028em;
   --text-title--font-weight: 750;
 
-  /* h3: a part of a section, the title of a panel, a question. 20 / 18. */
-  --text-subtitle: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
-  --text-subtitle--line-height: 1.3;
-  --text-subtitle--letter-spacing: -0.015em;
+  /* h3: a part of a section, a panel, a question. 24 / 19. */
+  --text-subtitle: clamp(1.1875rem, 1.1rem + 0.45vw, 1.5rem);
+  --text-subtitle--line-height: 1.2;
+  --text-subtitle--letter-spacing: -0.02em;
   --text-subtitle--font-weight: 700;
 
-  /* The name of a thing in a list, a card or a row, at any heading level. 16. */
-  --text-item: 1rem;
-  --text-item--line-height: 1.4;
-  --text-item--letter-spacing: -0.005em;
-  --text-item--font-weight: 600;
+  /* The name of a thing in a list, a row or a card: Home's list titles. 18. */
+  --text-item: 1.125rem;
+  --text-item--line-height: 1.375;
+  --text-item--letter-spacing: -0.025em;
+  --text-item--font-weight: 700;
 
-  /* A number that is read as a figure. 24. */
+  /* A number read as a figure. 24. */
   --text-figure: 1.5rem;
-  --text-figure--line-height: 1.2;
-  --text-figure--letter-spacing: -0.02em;
+  --text-figure--line-height: 1.3333;
+  --text-figure--letter-spacing: -0.025em;
   --text-figure--font-weight: 700;
 
-  /* The sentence under a display or a headline. 18 / 17. */
-  --text-lede: clamp(1.0625rem, 1.03rem + 0.15vw, 1.125rem);
-  --text-lede--line-height: 1.6;
+  --text-lede: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem);
+  --text-lede--line-height: 1.55;
 
-  /* Text that is read, and what a control says. 16. */
   --text-base: 1rem;
-  --text-base--line-height: 1.6;
-
-  /* Metadata, table cells, labels, hints. 14. */
+  --text-base--line-height: 1.5;
   --text-sm: 0.875rem;
-  --text-sm--line-height: 1.5;
-
-  /* Status words, table notes, key caps: the floor. 13, 14 on a phone. */
+  --text-sm--line-height: calc(1.25 / 0.875);
+  /* The floor: 13, 14 on a phone. */
   --text-xs: 0.8125rem;
-  --text-xs--line-height: 1.4;
-
-  /* Code blocks and program output. */
+  --text-xs--line-height: calc(1 / 0.75);
   --text-code: 0.8125rem;
-  --text-code--line-height: 1.6;
+
+  /* Used by Home and the shell as they were drawn; other pages use the roles. */
+  --text-3xs: 0.6875rem;
+  --text-2xs: 0.75rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0em;
+  --tracking-widest: 0.1em;
 
   /*
    * Space. Inside a component: 0.5, 1, 1.5, 2, 3, 4 (2 to 16px). Between
@@ -93,8 +110,8 @@
   --spacing-group: clamp(1.75rem, 1.6rem + 0.6vw, 2rem);
   /* Between the sections of a page. 56 / 40. */
   --spacing-section: clamp(2.5rem, 2.1rem + 1.65vw, 3.5rem);
-  /* Above and below a band of a browse page. 96 / 64. */
-  --spacing-band: clamp(4rem, 3rem + 4vw, 6rem);
+  /* Above and below a band of a browse page. 144 / 80. */
+  --spacing-band: clamp(5rem, 3rem + 7vw, 10rem);
   /* Between two columns: the gap of the frame. */
   --spacing-column: 2rem;
   /* Room in a field for the icon or button that stands in it. */
@@ -110,40 +127,46 @@
   }
 }
 
+/* Reading text on every other page has the line height of Home's. */
+:is(.page-stack, .page-gate, .lesson-grid, .legal-grid),
+.page-head {
+  --text-base--line-height: 1.625;
+}
+
 @layer base {
-  /* A heading is right before anyone styles it. */
-  h1 {
+  :is(h1, h2, h3, h4) {
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  /* Outside Home a heading is right before anyone styles it. */
+  :where(.page-stack, .legal-grid, .lesson-grid) h1 {
     font-size: var(--text-page);
     line-height: var(--text-page--line-height);
     letter-spacing: var(--text-page--letter-spacing);
     font-weight: var(--text-page--font-weight);
   }
-  h2 {
+  :where(.page-stack, .legal-grid, .lesson-grid) h2 {
     font-size: var(--text-title);
     line-height: var(--text-title--line-height);
     letter-spacing: var(--text-title--letter-spacing);
     font-weight: var(--text-title--font-weight);
   }
-  h3 {
+  :where(.page-stack, .legal-grid, .lesson-grid) h3 {
     font-size: var(--text-subtitle);
     line-height: var(--text-subtitle--line-height);
     letter-spacing: var(--text-subtitle--letter-spacing);
     font-weight: var(--text-subtitle--font-weight);
   }
-  :is(h4, h5, h6) {
+  :where(.page-stack, .legal-grid, .lesson-grid) h4 {
     font-size: var(--text-item);
     line-height: var(--text-item--line-height);
     letter-spacing: var(--text-item--letter-spacing);
     font-weight: var(--text-item--font-weight);
   }
-  :is(h1, h2, h3, h4, h5, h6) {
-    text-wrap: balance;
+  :where(.page-stack, .legal-grid, .lesson-grid) :where(:not(.flex), .flex-col) > h2 + p {
+    margin-block-start: 0.75rem;
   }
-  /* A sentence under its heading stands as close everywhere; a row lays itself out. */
-  :where(:not(.flex), .flex-col) > h2 + p {
-    margin-block-start: 0.5rem;
-  }
-  :where(:not(.flex), .flex-col) > h3 + p {
+  :where(.page-stack, .legal-grid, .lesson-grid) :where(:not(.flex), .flex-col) > h3 + p {
     margin-block-start: 0.25rem;
   }
 }

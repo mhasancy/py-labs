@@ -489,13 +489,17 @@ html[data-motion="off"] *::after {
   .nav-spacer,
   [data-slot="dropdown-menu-content"] {
     --spacing: calc(0.25rem / var(--font-scale, 1));
+    --text-3xs: calc(0.6875rem / var(--font-scale, 1));
+    --text-2xs: calc(0.75rem / var(--font-scale, 1));
     --text-xs: calc(0.8125rem / var(--font-scale, 1));
     --text-code: calc(0.8125rem / var(--font-scale, 1));
     --text-sm: calc(0.875rem / var(--font-scale, 1));
+    --text-md: calc(0.9375rem / var(--font-scale, 1));
     --text-base: calc(1rem / var(--font-scale, 1));
+    --text-lg: calc(1.125rem / var(--font-scale, 1));
+    --text-xl: calc(1.25rem / var(--font-scale, 1));
+    --text-2xl: calc(1.5rem / var(--font-scale, 1));
     --text-item: calc(1rem / var(--font-scale, 1));
-    --text-subtitle: calc(1.125rem / var(--font-scale, 1));
-    --text-title: calc(1.5rem / var(--font-scale, 1));
     --spacing-panel: calc(1.25rem / var(--font-scale, 1));
     --spacing-block: calc(1.5rem / var(--font-scale, 1));
     --spacing-group: calc(2rem / var(--font-scale, 1));

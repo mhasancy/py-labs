@@ -89,7 +89,7 @@ export function NavTooltip({
               ref={tip}
               id={id}
               role="tooltip"
-              className="pointer-events-none fixed z-[60] w-max max-w-64 rounded-sm bg-foreground px-3 py-1 text-sm text-balance text-background"
+              className="pointer-events-none fixed z-[60] w-max max-w-64 rounded-sm bg-foreground px-2.5 py-1 text-sm text-balance text-background"
             >
               {label}
             </span>,

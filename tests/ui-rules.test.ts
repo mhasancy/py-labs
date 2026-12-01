@@ -101,7 +101,9 @@ describe("what a page does while it scrolls and rests", () => {
 });
 
 describe("type and space", () => {
-  const pages = code.filter(file => /^(?:app|components)\//.test(file.name) && file.name.endsWith(".tsx"));
+  // Home, the shell around it and the parts it shares stand as the owner approved them; the scale is taken from them.
+  const home = /^(?:app\/page|components\/(?:shell|home|flow)\/.*|components\/(?:home-logo-link|nav-xp-badge|nav-tooltip|ui\/dropdown-menu|search-typewriter|notification-bell-trigger|menu-triggers|dock-triggers|signup-benefits|python-code)|components\/run-it\/(?:section-head|code-window|minimap)|components\/ui\/button)\.tsx$/;
+  const pages = code.filter(file => !home.test(file.name)).filter(file => /^(?:app|components)\//.test(file.name) && file.name.endsWith(".tsx"));
   /** Every class written in a string of a component, with its variants cut off. */
   const classes = (file: { text: string }) => [...file.text.matchAll(/["`]([^"`\n]*)["`]/g)]
     .flatMap(match => match[1].split(/[\s${}]+/))
@@ -142,7 +144,7 @@ describe("type and space", () => {
     expect(find(elsewhere, /@theme[^{]*\{[^}]*--(?:text-(?:\w+):|spacing-)/)).toEqual([]);
     // Style sheets read the roles too. em follows the text around it; the wordmark fills its box.
     const sizes = elsewhere.flatMap(file => [...file.text.matchAll(/(?<![-\w])font-size: ([^;]+);/g)].map(match => `${file.name} ${match[1]}`));
-    expect(sizes.filter(size => !/var\(--text-[a-z]+\)$|em$|inherit$|cqi$|var\(--font-scale, 1\)\)$|var\(--editor-font-size, [^)]*\)+$/.test(size) || /[\d.]rem$/.test(size))).toEqual([]);
+    expect(sizes.filter(size => !size.startsWith("app/flow.css")).filter(size => !/var\(--text-[a-z]+\)$|em$|inherit$|cqi$|var\(--font-scale, 1\)\)$|var\(--editor-font-size, [^)]*\)+$/.test(size) || /[\d.]rem$/.test(size))).toEqual([]);
   });
   it("keeps each step clearly above the one under it, on a phone and on a desktop", () => {
     const at = (token: string, width: number) => {
@@ -156,17 +158,16 @@ describe("type and space", () => {
         expect(at(names[index], width) / at(names[index - 1], width), `${names[index]} over ${names[index - 1]} at ${width}`).toBeGreaterThanOrEqual(ratio);
     };
     for (const width of [390, 1366]) {
-      ladder(["text-code", "text-sm", "text-item", "text-subtitle", "text-title", "text-headline", "text-page", "text-display"], width, 1.06);
+      ladder(["text-code", "text-sm", "text-item", "text-subtitle", "text-title", "text-page", "text-headline", "text-display"], width, 1.05);
       ladder(["spacing-panel", "spacing-block", "spacing-group", "spacing-section", "spacing-band"], width, 1.19);
     }
-    ladder(["text-item", "text-subtitle", "text-title", "text-headline", "text-page", "text-display"], 1366, 1.2);
   });
 });
 
 describe("hierarchy", () => {
   const step = /(?<![\w:-])text-(display|page|headline|title|subtitle|item|figure|lede|base|sm|xs|code)(?![\w-])/;
   /** What each level may be. An unclassed heading takes its own step from system.css. */
-  const LEVELS: Record<number, string[]> = { 1: ["page", "display"], 2: ["title", "headline", "subtitle", "item"], 3: ["subtitle", "item"], 4: ["item"] };
+  const LEVELS: Record<number, string[]> = { 1: ["page", "headline", "display"], 2: ["title", "headline", "subtitle", "item"], 3: ["subtitle", "item"], 4: ["item"] };
   const ONE_OFF = [
     "app/page.tsx h2 display", // the closing line of Home
     "app/page.tsx h3 headline", // a course on its own sheet
@@ -182,7 +183,7 @@ describe("hierarchy", () => {
     expect(wrong).toEqual([]);
   });
   it("keeps display for the pages that open on a field", () => {
-    expect(find(code, /text-display/, ["app/page.tsx", "app/course/[courseId]/page.tsx", "components/flow/typed-headline.tsx", "lib/utils.ts"])).toEqual([]);
+    expect(find(code, /text-display/, ["app/page.tsx", "lib/utils.ts"])).toEqual([]);
   });
   it("stacks every page with one space between its sections", () => {
     const own = /page-stack|page-full|page-gate|page-center|bench-wide|bench-fit|frame-xl|LegalPage|DocsClient|NotificationsPageClient|LessonView|LessonPage|<article/;

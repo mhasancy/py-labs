@@ -83,7 +83,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
           <div className="lg:col-span-8">
             <Crumbs items={[{ label: "Courses", href: COURSES_PATH }, { label: course.name }]} />
             <ViewTransition name={`course-title-${course.id}`} default="none" share="auto">
-              <h1 id="course-title" className="rise-block w-fit text-display">
+              <h1 id="course-title" className="rise-block w-fit text-headline">
                 {course.name}
               </h1>
             </ViewTransition>

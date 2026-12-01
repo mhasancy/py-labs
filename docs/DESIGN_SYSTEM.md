@@ -40,11 +40,11 @@ These are binding for any AI agent or person changing UI. `tests/theme-tokens.te
 14. **A client component never imports, at any depth,** `zod`, `@/content`, `@/lib/version`, `@/lib/assessment-contract` or `@/lib/notification-validation`. Types are fine. A constant or a small function it needs lives in a file of its own (`pass-mark.ts`, `account-rules.ts`, `notification-unread.ts`).
 15. **The shell loads its menus on demand.** What every page carries (header, dock, bell, tooltips, `ui.tsx`) imports no menu, popover, dialog, select or toast. Wrap a new one in `OnIntent`.
 16. **`body` and `html` are never the subject of `:has()`,** scrolling is read through `useScrollFrame`, and a custom property a script writes while scrolling is registered with `inherits: false`.
-17. **One step for each heading level, on every page:** `h1` page (display only where the page opens on a field: Home and a course), `h2` title (headline for a band of a browse page, subtitle for a panel), `h3` subtitle, `h4` item. The name of a thing in a list is `text-item` at any level. A heading without a class is already right. Never add a weight, a line height or a tracking to a role.
+17. **One step for each heading level, taken from Home:** `h1` page (headline on Courses, a course and beside a gate; hero, display and close are Home's alone), `h2` title (subtitle for a panel), `h3` subtitle, `h4` item. The name of a thing in a list is `text-item` at any level. Never add a weight, a line height or a tracking to a role.
 18. **All code is `font-mono`** (JetBrains Mono, weight 500, keywords and names 700). Never set a font family, a lighter weight or a ligature on code.
 19. **44px on touch.** Kit buttons, fields, `tab`, `row-link`, `text-link`, `press` and `tap` grow by themselves under `(pointer: coarse)`. A control of your own gets `tap`.
 20. **One frame.** A page is laid out on `frame` (or `frame-xl`): 12 columns, 2rem gaps, and only 3 / 9, 6 / 6 or 8 / 4. No `lg:grid-cols-12` of your own and no other split ([Frame](#frame-and-page-head)).
-21. **One head, one stack.** Every page that does not open on a field starts with `PageHero`, which has one size, and its root is `page-stack`: one space between any two sections. What belongs to the thing above it is `stack-near`, what leads the thing below it is `stack-lead` ([Space](#space)). Neither rhythm is repeated in classes.
+21. **One head, one stack.** Every page that does not open on a field starts with `PageHero`, which has one size (headline on Courses), and its root is `page-stack`: one space between any two sections. What belongs to the thing above it is `stack-near`, what leads the thing below it is `stack-lead` ([Space](#space)). Neither rhythm is repeated in classes.
 22. **Reading text is 16px.** Lesson text is `text-base` in `foreground`. Text that explains something else (a page's lede, a list description, the help under a section title, a label beside a figure, an empty state) is `text-base text-muted-foreground` (owner, 2026-12-01: the staging grey, `#adb6ad` in dark). `text-sm text-muted-foreground` is for metadata: dates, counts, sizes, kinds.
 
 ## Color tokens
@@ -171,26 +171,24 @@ A Python program is read one line at a time, and the fastest way to learn it is 
 
 ## Type
 
-`src/app/system.css` is the only place a text size is decided. A page picks a role; size, line height, tracking and weight come with it. Each title is about 1.25 times the one below it (16, 20, 26, 32, 40), and display is two steps above page. Before this there were five `h1` sizes (36 to 127px), seven `h2` sizes and 86 combinations of size, line height and weight; what was measured is in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-01 type and space".
+`src/app/system.css` is the only place a text size is decided. **Home is the source** (owner, 2026-12-01): its sizes, line heights and gaps are the scale, and every other page picks from them. Home, the header and footer and the parts Home shares (listed in `tests/ui-rules.test.ts`) stand as they were drawn and are changed only with the owner; raw `text-lg`, `leading-relaxed` and the like exist for them alone.
 
-| Role | 1366px | 390px | Line | Weight | Use for |
-|---|---|---|---|---|---|
-| `text-display` | 72 | 44 | 1 | 800 | The `h1` of a page that opens on a field (Home, a course) and the closing line of Home. Nothing else |
-| `text-page` | 40 | 30 | 1.1 | 800 | The `h1` of every other page, whatever the page is for, and the line on the side of a gate |
-| `text-headline` | 32 | 26 | 1.15 | 800 | A band of a browse page: a Home section, a course on its colour, the next page above the footer |
-| `text-title` | 26 | 22 | 1.2 | 750 | `h2`: a section of a page |
-| `text-subtitle` | 20 | 18 | 1.3 | 700 | `h3`: a part of a section, the title of a panel, callout or dialog, a question |
-| `text-item` | 16 | 16 | 1.4 | 600 | The name of a thing in a list, a row or a card, at any heading level |
-| `text-figure` | 24 | 24 | 1.2 | 700 | A number read as a figure, with `tabular-nums` |
-| `text-lede` | 18 | 17 | 1.6 | 400 | The sentence under a display or a headline |
-| `text-base` | 16 | 16 | 1.6 | 400 | Text that is read, and what a control says |
-| `text-sm` | 14 | 14 | 1.5 | 400 | Metadata, table cells, labels, hints |
-| `text-xs` | 13 | 14 | 1.4 | 400 | Status words, table notes, key caps. The floor |
-| `text-code` | 13 | 13 | 1.6 | 500 | Code blocks and program output |
+| Role | 1366px | 390px | Use for |
+|---|---|---|---|
+| `text-hero`, `text-display`, `text-close` | 102, 127, 89 | 46, 46, 40 | Home only: hero, signed-in title, closing line |
+| `text-headline` | 64 | 34 | A band of Home; the `h1` of Courses and a course; the line beside a gate |
+| `text-page` | 48 | 32 | The `h1` of every other page; a course on its colour |
+| `text-title` | 32 | 24 | `h2`: a section |
+| `text-subtitle` | 24 | 19 | `h3`: a part of a section, a panel, a question |
+| `text-item` | 18 | 18 | The name of a thing in a list, a row or a card |
+| `text-figure` | 24 | 24 | A number read as a figure |
+| `text-lede` | 20 | 17 | The sentence under a display or a headline |
+| `text-base` | 16 | 16 | Text that is read (line 1.625, as Home's) and controls |
+| `text-sm`, `text-xs`, `text-code` | 14, 13, 13 | 14, 14, 13 | Metadata, status words, code |
 
 - **Weight:** a title brings its own. Outside titles there are two steps of emphasis: `font-medium` for labels and controls, `font-semibold` for what is stressed. Never `font-bold`.
-- **Line height and tracking** belong to the role. `leading-none` (one line in a box) and `leading-loose` (program lines with a value beside them) are the only two left.
-- **Off the scale does nothing.** `text-lg`, `text-2xl`, `leading-relaxed` and `tracking-tight` no longer exist, and `tests/ui-rules.test.ts` fails on them.
+- **Line height and tracking** belong to the role.
+- **Off the scale is a fault.** `text-lg`, `text-2xl`, `leading-relaxed` and `tracking-tight` outside Home and the shell fail `tests/ui-rules.test.ts`.
 - **Choosing:** ask what the text is, not how large it should look. If two things on a page have the same job they have the same role; if one must stand out, it has another job.
 
 ## Space
@@ -208,15 +206,15 @@ Two ranges, and the line between them is the edge of a component.
 | `block` | 24 | 20 | A section's heading to its content, and the blocks of a section. The large panel of a page (`p-block`) |
 | `group` | 32 | 28 | The groups of a section, and the page head to the page |
 | `section` | 56 | 40 | The sections of a page (`page-stack`) |
-| `band` | 96 | 64 | Above and below a band of a browse page (`section-y`) |
+| `band` | 144 | 80 | Above and below a band of a browse page (`section-y`) |
 | `column` | 32 | 32 | Between two columns of text: the gap of the frame |
 | `affix` | 36 | 36 | Room in a field for the icon or button that stands in it |
 
-Every utility takes them: `space-y-section`, `gap-y-group`, `p-panel`, `gap-x-column`. Each is at least 1.2 times the one before it, so what belongs together is always visibly closer than what does not.
+Every utility takes them: `space-y-section`, `gap-y-group`, `p-panel`, `gap-x-column`. They are the gaps Home is drawn with. Each is at least 1.2 times the one before it, so what belongs together is always visibly closer than what does not.
 
 | Where | Space |
 |---|---|
-| Heading to the sentence under it | 8 under an `h2`, 4 under an `h3`, without a class |
+| Heading to the sentence under it | 12 under an `h2`, 4 under an `h3`, without a class |
 | A rule to the text under it | 16 in a card with a title, 12 in a row |
 | Section to section | `page-stack` on the root, nothing on the sections |
 | A notice, a note or a filter that belongs to what is above it | `stack-near` |

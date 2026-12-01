@@ -35,14 +35,14 @@ export function SectionHead({
   lede?: ReactNode;
   action?: ReactNode;
   as?: "h1" | "h2" | "h3";
-  /** `xl` opens a band of a browse page, `lg` a section of any page, `md` a panel beside or inside one. */
+  /** `xl` opens a band on a public page, `lg` a section of a content page, `md` a section of a page people work on. */
   size?: "md" | "lg" | "xl";
   className?: string;
 }) {
   return (
     // Beside its list it stands at the top of it, never at its foot.
-    <div className={cn("flex flex-wrap items-end justify-between gap-x-column gap-y-4 self-start", className)}>
-      <div className="max-w-3xl space-y-2">
+    <div className={cn("flex flex-wrap items-end justify-between gap-x-8 gap-y-4 self-start", className)}>
+      <div className={cn("max-w-3xl", size === "md" ? "space-y-1.5" : "space-y-3")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
         <Heading
           id={id}
@@ -51,7 +51,7 @@ export function SectionHead({
           {size === "xl" && typeof title === "string" ? <TypedText text={title} when="view" /> : title}
         </Heading>
         {lede ? (
-          <p className={cn("max-w-2xl text-muted-foreground", size === "xl" ? "text-lede" : "text-base")}>{lede}</p>
+          <p className={cn("max-w-2xl text-muted-foreground", size === "xl" ? "text-lede" : "text-base leading-relaxed")}>{lede}</p>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

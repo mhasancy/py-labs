@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-01: Home restored, the scale taken from Home
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude
+- **Goal:** Owner: Home looks bad after c9a3a35; put its type and spacing back as they were and base the other pages on Home.
+- **Task list:**
+  - [x] Restore Home, the header and footer from f17d953
+  - [x] Make Home's type and gaps the scale of every other page
+  - [x] Compare Home with f17d953 pixel by pixel; measure all pages
+  - [x] Docs, commit, deploy staging-prod
+- **Files changed:** `system.css`, `flow.css`, `trace.css`, `globals.css`, `lib/utils.ts`, Home and shell components (restored), Courses, the course page, gates, `page-hero.tsx`, `ui-rules.test.ts`, DESIGN_SYSTEM.md, AGENTS.md.
+- **Rationale:** Home's inner gaps already were the shared steps; its type and bands had been flattened. Titles Home keeps to itself (hero, display, close) are not used elsewhere, which is what had made Courses too big.
+- **Risks:** Other pages are larger than in c9a3a35 (h1 48, h2 32). Home and the shell are exempt from the class rules.
+- **Rollback:** revert this commit and deploy staging-prod again.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-01 Home as the source".
+
 ## 2026-12-01: One type and spacing system
 
 - **Agent:** Claude Code (Opus 5.5), branch redesign-claude

@@ -22,6 +22,7 @@ export function PageHero({
   children,
   className,
   testId,
+  size = "page",
 }: {
   id: string;
   /** `<Crumbs>`, a server component, so the page brings it. */
@@ -38,6 +39,8 @@ export function PageHero({
   children?: ReactNode;
   className?: string;
   testId?: string;
+  /** `headline` only over course names set in `text-page` (Courses). */
+  size?: "page" | "headline";
 }) {
   return (
     <section aria-labelledby={id} data-testid={testId} className={cn("page-head", className)}>
@@ -45,7 +48,7 @@ export function PageHero({
       {eyebrow ? <Eyebrow className="mb-2">{eyebrow}</Eyebrow> : null}
       <div className={panel ? "frame" : undefined}>
         <div className="head-main min-w-0">
-          <h1 id={id} className="text-page">
+          <h1 id={id} className={size === "headline" ? "text-headline" : "text-page"}>
             {title}
           </h1>
           {lede ? <div className="head-lede text-base text-muted-foreground">{lede}</div> : null}

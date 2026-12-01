@@ -45,7 +45,7 @@ export function CourseCard({
         <div>
           <p className="text-base">{open ? course.badge : "Coming soon"}</p>
           <ViewTransition name={`course-title-${course.id}`} default="none" share="auto">
-            <Heading id={`course-${course.id}-title`} className="mt-1 w-fit text-headline">
+            <Heading id={`course-${course.id}-title`} className="mt-1 w-fit text-page">
               {course.name}
             </Heading>
           </ViewTransition>

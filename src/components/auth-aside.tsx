@@ -7,7 +7,7 @@ import { CodeWindow } from "@/components/run-it";
 export function SignInAside() {
   return (
     <div className="flex h-full flex-col justify-center gap-group" data-testid="signin-aside">
-      <p className="max-w-xl text-page text-balance">Pick up where you left off</p>
+      <p className="max-w-xl text-headline text-balance">Pick up where you left off</p>
       <div className="max-w-xl space-y-block">
         <CodeWindow
           file="welcome_back.py"
@@ -35,7 +35,7 @@ export function RecoverAside() {
   return (
     <div className="flex h-full flex-col justify-center gap-group" data-testid="recover-aside">
       <div>
-        <p className="max-w-xl text-page text-balance">Locked out? Use a method you set up</p>
+        <p className="max-w-xl text-headline text-balance">Locked out? Use a method you set up</p>
         <p className="mt-4 max-w-lg text-lede">
           Recovery works with the methods saved on your ID from the Account page. Then you choose a new password, and other devices
           are signed out.
