@@ -31,9 +31,14 @@ Template:
   - [x] Commit the UI review plan, steps 1 to 5 (96f63a2)
   - [x] Code colours: `--code-ground`, the two palettes, every code surface on that ground
   - [x] Rule tests for the colours, typecheck, lint, DESIGN_SYSTEM.md; commit (8bdebe7)
-  - [ ] staging-prod: own D1, R2, runner Worker, secrets, config and scripts
-  - [ ] Build, bundle check, deploy runner and app, migrate
-  - [ ] Smoke check, TESTING_EVIDENCE.md, this entry; commit
+  - [x] staging-prod: own D1, R2, runner Worker, secrets, config and scripts
+  - [x] Build, bundle check, deploy runner and app, migrate
+  - [x] Smoke check, TESTING_EVIDENCE.md, this entry; commit
+- **Files changed:** 8bdebe7: `globals.css` (`--code-ground`, `--code-mark`, both palettes, `--color-code-*`), `trace.css`, `flow.css`, `lib/editor.ts` and `lib/python-tokens.ts` (calls and f-string braces, taken from dcee0bb), every component that sets code, tests, DESIGN_SYSTEM.md, AGENTS.md. 3269f65 and 58fef94: `wrangler.jsonc`, `runner/wrangler.jsonc`, `cloudflare-env.d.ts`, `script/deploy.mjs`, `deploy-preflight.mjs`, `with-wrangler-env.mjs`, `package.json`, `tests/canonical-host.test.ts`, CLOUDFLARE_DEPLOYMENT.md.
+- **Rationale:** "The last edit" of the dark code colours is the palette with gold strings (da19160, dcee0bb), not the one before it in 220a088. "The theme's dark" is read as `--background` (`#0f1f10`), the page's own ground, and the token points at it so the two cannot drift; dcee0bb had used the well (`#0b170c`). The active line in light is the page ground, because the card is now the same white as the code.
+- **Risks:** Light code on a grey well falls under AA, so `bg-muted` under code is a test failure. Syntax colours in light and dark are no longer the same hue a role. Visual baselines are stale. Staging-prod has no cron triggers, so no hourly or daily maintenance runs there; it has no ADMIN_EMAIL, so nobody is an administrator; it has no Google sign-in. Like staging, its Turnstile uses Cloudflare's always-pass test keys.
+- **Rollback:** colours: `git revert 8bdebe7`. Staging-prod: `pnpm exec wrangler delete --env staging-prod`, the same with `--config runner/wrangler.jsonc`, then delete D1 and R2 `mahadi-labs-staging-prod`, and revert 58fef94 and 3269f65. Production and the old staging were not touched.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-01 code colours and staging-prod".
 
 ## 2026-12-01: UI review plan, steps 1 to 5
 
