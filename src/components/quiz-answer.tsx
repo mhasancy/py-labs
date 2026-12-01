@@ -17,7 +17,7 @@ import { tokenizePython } from "@/lib/python-tokens";
 import { BLANK, MAX_BLANK_LENGTH, QUIZ_KIND_INFO, isChoiceKind, optionId, publicQuestion, wasAnswered } from "@/lib/quiz-kinds";
 import type { GradedAnswer, PublicQuestion, QuizQuestion, QuizResponse } from "@/lib/quiz-kinds";
 
-const CODE_BLOCK = "cm-s-PyLabs scroll-cue rounded-md border border-border bg-muted px-4 py-3 font-mono text-code leading-relaxed whitespace-pre text-syn-fg";
+const CODE_BLOCK = "cm-s-PyLabs scroll-cue rounded-md border border-border bg-code-ground px-4 py-3 font-mono text-code leading-relaxed whitespace-pre text-syn-fg";
 const letter = (index: number) => String.fromCharCode(65 + index);
 const shownOutput = (text: string) => (text === "" ? "(prints nothing)" : text);
 
@@ -464,7 +464,7 @@ const Mono = ({ text }: { text: string }) =>
   text.includes("\n") ? (
     <pre className={`${CODE_BLOCK} m-0`}>{renderQuizOptionText(text)}</pre>
   ) : (
-    <span className="rounded-sm border border-border-subtle bg-muted px-1.5 py-0.5 font-mono text-sm whitespace-pre-wrap text-syn-fg">{renderQuizOptionText(text)}</span>
+    <span className="rounded-sm border border-border-subtle bg-code-ground px-1.5 py-0.5 font-mono text-sm whitespace-pre-wrap text-syn-fg">{renderQuizOptionText(text)}</span>
   );
 /** One or more options of a question, in the face they had when it was answered. */
 const Options = ({ question, texts }: { question: { kind: string; options: readonly string[] }; texts: string[] }): ReactNode =>

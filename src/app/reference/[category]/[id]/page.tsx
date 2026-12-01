@@ -89,7 +89,7 @@ export default async function ReferenceEntryPage({
             <dl className="border-b border-border-subtle">
               {entry.params.map((param) => (
                 <div key={param.name} className="grid gap-x-8 gap-y-1 border-t border-border-subtle py-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
-                  <dt className="font-mono text-base font-semibold text-syn-def">{param.name}</dt>
+                  <dt className="font-mono text-base font-semibold text-syn-fg">{param.name}</dt>
                   <dd className="prose-lesson text-base leading-relaxed" dangerouslySetInnerHTML={{ __html: param.desc }} />
                 </div>
               ))}

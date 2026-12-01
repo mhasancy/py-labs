@@ -40,12 +40,52 @@ function scanString(code: string, start: number): number {
   return code.length;
 }
 
+/** The end of the `{...}` field that starts at `start`, or -1 while it is still being typed. */
+function fieldEnd(text: string, start: number): number {
+  let depth = 0;
+  for (let i = start; i < text.length; i += 1) {
+    const char = text[i];
+    if (char === '"' || char === "'") {
+      const end = scanString(text, i);
+      // A lone quote is the f-string's own end: the field never closed.
+      if (end >= text.length) return -1;
+      i = end - 1;
+    } else if (char === "{") depth += 1;
+    else if (char === "}" && (depth -= 1) === 0) return i;
+  }
+  return -1;
+}
+
+/** An f-string is text with code in its braces, coloured as the editor colours both. */
+function formatString(text: string, add: (className: string | undefined, text: string) => void): void {
+  let from = 0;
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === "\\" || text.startsWith("{{", i) || text.startsWith("}}", i)) {
+      i += 2;
+      continue;
+    }
+    const end = text[i] === "{" ? fieldEnd(text, i) : -1;
+    if (end === -1) {
+      i += 1;
+      continue;
+    }
+    add("cm-string", text.slice(from, i));
+    add(undefined, "{");
+    for (const token of tokenizePython(text.slice(i + 1, end))) add(token.className, token.text);
+    add(undefined, "}");
+    from = i = end + 1;
+  }
+  if (from < text.length) add("cm-string", text.slice(from));
+}
+
 export function tokenizePython(code: string): PythonToken[] {
   const tokens: PythonToken[] = [];
   let i = 0;
   let expectName = false;
   // Neighbours of one kind are one token, so plain text costs no element of its own.
   const add = (className: string | undefined, text: string) => {
+    if (text === "") return;
     const last = tokens[tokens.length - 1];
     if (last && last.className === className) last.text += text;
     else tokens.push({ className, text });
@@ -81,7 +121,8 @@ export function tokenizePython(code: string): PythonToken[] {
           (after === '"' || after === "'")
         ) {
           const end = scanString(code, i + word.length);
-          add("cm-string", code.slice(i, end));
+          if (/f/i.test(word)) formatString(code.slice(i, end), add);
+          else add("cm-string", code.slice(i, end));
           i = end;
           continue;
         }
@@ -92,8 +133,8 @@ export function tokenizePython(code: string): PythonToken[] {
         } else if (KEYWORDS.has(word)) {
           add("cm-keyword", word);
           expectName = word === "def" || word === "class";
-        } else if (BUILTINS.has(word)) add("cm-builtin", word);
-        else add(undefined, word);
+        } else if (BUILTINS.has(word) && code[i - 1] !== ".") add("cm-builtin", word);
+        else add(after === "(" ? "cm-call" : undefined, word);
         i += word.length;
         continue;
       }

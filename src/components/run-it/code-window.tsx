@@ -36,7 +36,7 @@ export function CodeWindow({
 }) {
   return (
     <figure
-      className={cn("code-window overflow-hidden rounded-lg border border-border bg-popover text-foreground", className)}
+      className={cn("code-window overflow-hidden rounded-lg border border-border bg-code-ground text-foreground", className)}
       aria-label={label ?? file}
     >
       <figcaption className="flex min-h-10 items-center justify-between gap-3 border-b border-border px-4 text-xs">

@@ -32,7 +32,7 @@ export function PythonCode({
 }) {
   return (
     <pre
-      className={`cm-s-PyLabs scroll-cue rounded-md border border-border bg-muted p-3 font-mono text-sm leading-relaxed text-syn-fg ${className ?? ""}`}
+      className={`cm-s-PyLabs scroll-cue rounded-md border border-border bg-code-ground p-3 font-mono text-sm leading-relaxed text-syn-fg ${className ?? ""}`}
     >
       <code>{highlightPython(code)}</code>
     </pre>
@@ -132,7 +132,7 @@ function isCodeBlockLine(line: string): boolean {
 
 /** Shading shared by every inline Python token so it reads as code. */
 const INLINE_CODE_CLASS =
-  "cm-s-PyLabs mx-0.5 rounded-md border border-border-subtle bg-muted px-1 py-0.5 font-mono text-[0.9em] font-normal tracking-normal text-syn-fg";
+  "cm-s-PyLabs mx-0.5 rounded-md border border-border-subtle bg-code-ground px-1 py-0.5 font-mono text-[0.9em] font-normal tracking-normal text-syn-fg";
 
 /**
  * Python words a sentence can shade by themselves, because they are never
@@ -213,7 +213,7 @@ export function QuizCodeBlock({ code }: { code: string }) {
   return (
     <div
       data-testid="quiz-code-block"
-      className="my-3 flex overflow-hidden rounded-lg border border-border bg-muted font-normal tracking-normal"
+      className="my-3 flex overflow-hidden rounded-lg border border-border bg-code-ground font-normal tracking-normal"
     >
       <div
         aria-hidden="true"

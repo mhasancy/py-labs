@@ -193,7 +193,7 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
             <Slider label={shape.move === "circle" ? "Circle size" : "Line length"} value={shape.size} min={10} max={160} onChange={(size) => update({ size })} />
             <Slider label="Turn (degrees)" value={shape.turn} min={0} max={180} onChange={(turn) => update({ turn })} />
           </div>
-          <pre role="region" aria-label="Turtle code" tabIndex={0} className="cm-s-PyLabs h-full overflow-x-auto rounded-md border border-border bg-muted p-4 font-mono text-code leading-relaxed text-syn-fg">
+          <pre role="region" aria-label="Turtle code" tabIndex={0} className="cm-s-PyLabs h-full overflow-x-auto rounded-md border border-border bg-code-ground p-4 font-mono text-code leading-relaxed text-syn-fg">
             {highlightPython(code)}
           </pre>
           {activity.challenges?.length ? (

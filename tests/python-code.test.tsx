@@ -30,6 +30,28 @@ describe("cheat-sheet Python highlighting", () => {
     expect(html).toContain("cm-number");
   });
 
+  it("colours a name being called, by itself or on a value", () => {
+    const html = renderToStaticMarkup(<code>{highlightPython("total = average(scores)\nwords.append(x)\ndef f(x):")}</code>);
+    expect(html).toContain('<span class="cm-call">average</span>');
+    expect(html).toContain('<span class="cm-call">append</span>');
+    expect(html).toContain('<span class="cm-def">f</span>');
+    expect(html).not.toContain('<span class="cm-call">scores</span>');
+  });
+
+  it("colours the code inside an f-string's braces as code, as the editor does", () => {
+    const html = renderToStaticMarkup(<code>{highlightPython('print(f"Hi {name}, {len(xs) + 1} {{raw}}")')}</code>);
+    expect(textOf(html)).toContain("Hi {name}, {len(xs) + 1} {{raw}}");
+    expect(html).toContain('<span class="cm-string">f&quot;Hi </span>{name}');
+    expect(html).toContain('<span class="cm-builtin">len</span>');
+    expect(html).toContain('<span class="cm-number">1</span>');
+    expect(html).toContain("{{raw}}&quot;</span>");
+  });
+
+  it("leaves a field that is still being typed as text", () => {
+    const html = renderToStaticMarkup(<code>{highlightPython('print(f"Hi {na')}</code>);
+    expect(html).toContain('<span class="cm-string">f&quot;Hi {na</span>');
+  });
+
   it("escapes code text instead of injecting markup", () => {
     const html = renderToStaticMarkup(<PythonCode code={"1 < 2 and 3 > 1"} />);
     expect(html).toContain("&lt;");
@@ -145,7 +167,7 @@ describe("quiz answer text", () => {
       <QuizText text="What type of value does input() return?" />,
     );
     expect(html).toContain("cm-builtin");
-    expect(html).toContain("bg-muted");
+    expect(html).toContain("bg-code-ground");
     expect(html).not.toContain('data-testid="quiz-code-block"');
   });
 
@@ -163,8 +185,8 @@ describe("quiz answer text", () => {
     for (const [text, code] of [
       ["Which values does range(1, 5) produce?", "cm-builtin"],
       ["What does `in` leave behind?", "cm-keyword"],
-      ["It raises ValueError instead", "bg-muted"],
-      ["What does __eq__ compare?", "bg-muted"],
+      ["It raises ValueError instead", "bg-code-ground"],
+      ["What does __eq__ compare?", "bg-code-ground"],
       ["A tuple such as (10, 20)", "cm-number"],
     ]) {
       const html = renderToStaticMarkup(<QuizPrompt html={text} />);

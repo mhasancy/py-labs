@@ -159,8 +159,8 @@ const KIND_CLASS: Record<string, string> = {
   string: "text-syn-string",
   number: "text-syn-number",
   operator: "text-syn-operator",
-  punctuation: "text-syn-operator",
-  name: "text-syn-def",
+  punctuation: "text-syn-fg",
+  name: "text-syn-fg",
   comment: "text-syn-comment",
 };
 
@@ -229,7 +229,7 @@ export function CodeAnatomyInspector({
       {/* A two-row table of the line: code on top, each part's job under it, one column per labelled part. Wide lines scroll sideways. */}
       <div className="overflow-x-auto">
         <div
-          className="mx-auto flex w-max divide-x divide-border-subtle overflow-hidden rounded-md border border-border bg-popover font-code"
+          className="mx-auto flex w-max divide-x divide-border-subtle overflow-hidden rounded-md border border-border bg-code-ground font-code"
           aria-label={`Code: ${anatomy.code}`}
           role="group"
         >
@@ -245,7 +245,7 @@ export function CodeAnatomyInspector({
                 aria-label={`${pieces.map((bit) => bit.text).join("").trim()} ${piece.label}`}
                 onClick={() => choose(index)}
                 className={`press group flex flex-col transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-border ${
-                  active ? "bg-primary-subtle" : "hover:bg-muted"
+                  active ? "bg-code-line" : "hover:bg-code-line"
                 }`}
               >
                 <span className="flex flex-1 items-center justify-center whitespace-pre px-3 py-3 text-lg leading-tight sm:px-4 sm:text-2xl" aria-hidden="true">
@@ -341,7 +341,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Left: the program with its output under it, like an editor and console. Right: what Python does and the names it holds. Both columns stretch to one height. */}
         <div className="flex flex-col gap-3">
-        <ol aria-label="Program" tabIndex={0} className="cm-s-PyLabs flex-1 overflow-x-auto rounded-md border border-border bg-muted py-3 font-mono text-code leading-relaxed">
+        <ol aria-label="Program" tabIndex={0} className="cm-s-PyLabs flex-1 overflow-x-auto rounded-md border border-border bg-code-ground py-3 font-mono text-code leading-relaxed">
           {lines.map((text, index) => {
             const number = index + 1;
             const active = current?.line === number;
@@ -350,7 +350,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
                 key={index}
                 aria-current={active ? "step" : undefined}
                 className={`flex gap-3 px-3 py-0.5 whitespace-pre transition-colors duration-(--motion-quick) ease-crisp ${
-                  active ? "bg-primary-subtle" : ""
+                  active ? "bg-code-line" : ""
                 }`}
               >
                 <span aria-hidden="true" className="w-5 shrink-0 text-right text-muted-foreground">
