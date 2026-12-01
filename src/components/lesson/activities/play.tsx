@@ -20,9 +20,9 @@ export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }
   const [active, setActive] = useState(0);
   const preset = activity.presets[active];
   return (
-    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-6">
+    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
       {activity.tip ? (
-        <p className="flex items-start gap-2 rounded-md border border-highlight-border bg-highlight-subtle p-3 text-sm leading-relaxed text-foreground">
+        <p className="flex items-start gap-2 rounded-md border border-highlight-border bg-highlight-subtle p-3 text-base leading-relaxed text-foreground">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-highlight-text" aria-hidden="true" />
           <span>{inlineCode(activity.tip)}</span>
         </p>
@@ -40,8 +40,8 @@ export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }
         }
         onChange={setActive}
       />
-      <p className="text-sm leading-relaxed text-muted-foreground">{inlineCode(preset.about)}</p>
-      <p className="flex items-start gap-2 rounded-md border border-primary-border bg-primary-subtle p-3 text-sm leading-relaxed text-foreground">
+      <p className="text-base leading-relaxed">{inlineCode(preset.about)}</p>
+      <p className="flex items-start gap-2 rounded-md border border-primary-border bg-primary-subtle p-3 text-base leading-relaxed text-foreground">
         <Target className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
         <span>
           <strong className="text-primary-text">Your turn: </strong>
@@ -52,7 +52,7 @@ export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }
       {/* No caption: the stepper already names the example, so the editor header keeps its default "Python". */}
       <CodeCard key={preset.label} code={preset.code} flush />
       {preset.tip ? (
-        <p className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
+        <p className="flex items-start gap-2 text-base leading-relaxed">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-highlight-text" aria-hidden="true" />
           <span>{inlineCode(preset.tip)}</span>
         </p>
@@ -95,7 +95,7 @@ export function GuessCards({ activity }: { activity: GuessActivity }) {
                           ? "border-success-border bg-success-subtle text-success-text"
                           : state === "wrong"
                             ? "border-danger-border bg-danger-subtle text-danger-text"
-                            : "border-border bg-card text-foreground hover:border-primary-border hover:bg-muted"
+                            : "border-input bg-card text-foreground hover:border-foreground"
                       }`}
                     >
                       {inlineCode(option)}
@@ -105,7 +105,7 @@ export function GuessCards({ activity }: { activity: GuessActivity }) {
               </div>
               <div role="status" aria-live="polite">
                 {done ? (
-                  <p className="pop-in flex items-start gap-2 border-t border-border-subtle pt-3 text-sm leading-relaxed text-foreground">
+                  <p className="pop-in flex items-start gap-2 border-t border-border-subtle pt-3 text-base leading-relaxed text-foreground">
                     {correct ? (
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success-text" aria-hidden="true" />
                     ) : (
@@ -138,7 +138,7 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
   const [active, setActive] = useState(0);
   const tab = activity.tabs[active];
   return (
-    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-6">
+    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
       <Stepper index={active} count={activity.tabs.length} noun="Language" title={`Python vs ${tab.name}`} onChange={setActive} />
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2 rounded-lg border border-primary-border bg-primary-subtle p-4">
@@ -151,7 +151,7 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
             </span>
           </div>
           <PythonCode code={activity.python} className="bg-card" />
-          <p className="text-sm text-foreground">{inlineCode(activity.pythonNote)}</p>
+          <p className="text-base text-foreground">{inlineCode(activity.pythonNote)}</p>
         </div>
         <div key={tab.name} className="slide-up space-y-2 rounded-lg border border-border bg-muted p-4">
           <div className="flex items-center justify-between gap-2">
@@ -161,7 +161,7 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
           <pre role="region" tabIndex={0} aria-label={`${tab.name} code`} className="overflow-x-auto rounded-lg border border-border bg-card p-3 font-mono text-code leading-relaxed text-syn-fg">
             {tab.code}
           </pre>
-          <p className="text-sm text-foreground">{inlineCode(tab.note)}</p>
+          <p className="text-base text-foreground">{inlineCode(tab.note)}</p>
         </div>
       </div>
     </div>

@@ -23,8 +23,8 @@ export async function ActivityHeatmap({
   const columns = Math.ceil(heatmap.length / HEATMAP_ROWS);
   return (
         <section data-testid="heatmap" aria-labelledby="heatmap-title">
-          <h2 id="heatmap-title" className="text-title">Learning activity</h2>
-          <p className="mt-1 max-w-2xl text-base text-muted-foreground">
+          <h2 id="heatmap-title" className="text-subtitle">Learning activity</h2>
+          <p className="mt-1 max-w-2xl text-base">
             Completed lessons, saved coding practice, and finished quizzes over
             your first 120 days, starting the day you joined.
           </p>

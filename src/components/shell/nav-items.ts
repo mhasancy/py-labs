@@ -21,6 +21,7 @@ export type NavIconName =
   | "account"
   | "files"
   | "achievements"
+  | "notes"
   | "docs"
   | "admin";
 
@@ -61,8 +62,9 @@ export const PROFILE_NAV: readonly NavItem[] = [
   { href: "/files", label: "Files", icon: "files", match: ["/files"], testId: "link-profile-files" },
 ];
 
-/** Kept reachable below the profile list: pages that had a menu entry before the shell. */
+/** Kept reachable below the profile list: pages with no other way in. */
 export const PROFILE_EXTRA_NAV: readonly NavItem[] = [
+  { href: "/notes", label: "Your notes", icon: "notes", match: ["/notes"], testId: "link-profile-notes" },
   { href: "/achievements", label: "Achievements", icon: "achievements", match: ["/achievements"], testId: "link-profile-achievements" },
 ];
 

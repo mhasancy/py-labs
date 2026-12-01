@@ -66,7 +66,7 @@ test.describe("signup benefits", () => {
       .poll(() => page.evaluate(() => window.location.hash))
       .toBe("");
     await expect(page).toHaveURL(/\/$/);
-    await expect(section).toContainText("What an ID Gets You");
+    await expect(section).toContainText("What an ID gets you");
     await expect(section).toContainText(/drive for your own files/i);
     await expect(section).toContainText(/progress/i);
     await expect(section).toContainText(/every device/i);

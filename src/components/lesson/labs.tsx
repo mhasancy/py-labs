@@ -70,7 +70,7 @@ function GuidedLab({ lab, secrets }: { lab: EnrichedGuidedExercise; secrets: Sec
   const solution = lab.solutionPath ? secrets.get<string>(lab.solutionPath) : undefined;
   const expectedOutput = lab.expectedOutputPath ? secrets.get<string>(lab.expectedOutputPath) : undefined;
   return (
-    <div className="scope space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <TitleWithTier title={lab.title} />
         {lab.difficulty ? <Badge className="capitalize">{lab.difficulty}</Badge> : null}
@@ -80,7 +80,7 @@ function GuidedLab({ lab, secrets }: { lab: EnrichedGuidedExercise; secrets: Sec
       {lab.common_mistakes?.length ? (
         <div className="space-y-2">
           <BlockLabel>Watch out for</BlockLabel>
-          <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
+          <ul className="list-disc space-y-1 pl-5 text-base leading-relaxed">
             {lab.common_mistakes.map((mistake, index) => (
               <li key={index}>{inlineCode(mistake)}</li>
             ))}
@@ -96,7 +96,7 @@ function GuidedLab({ lab, secrets }: { lab: EnrichedGuidedExercise; secrets: Sec
             hide="Hide hints"
             icon={<Lightbulb size={14} aria-hidden="true" />}
           >
-            <ol className="list-decimal space-y-1.5 rounded-md border border-warning-border bg-warning-subtle py-3 pr-4 pl-9 text-sm leading-relaxed text-foreground">
+            <ol className="list-decimal space-y-1.5 rounded-md border border-warning-border bg-warning-subtle py-3 pr-4 pl-9 text-base leading-relaxed text-foreground">
               {hints.map((hint, index) => (
                 <li key={index}>{inlineCode(hint)}</li>
               ))}
@@ -149,7 +149,7 @@ export function GuidedLabsSection({
 function PracticeTask({ task, secrets }: { task: EnrichedPracticeTask; secrets: Secrets }) {
   const solution = task.solutionPath ? secrets.get<string>(task.solutionPath) : undefined;
   return (
-    <div className="scope space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h3 className="text-lg font-bold leading-snug text-foreground">{task.title}</h3>
         {task.time ? <Badge>About {task.time} min</Badge> : null}
@@ -158,7 +158,7 @@ function PracticeTask({ task, secrets }: { task: EnrichedPracticeTask; secrets: 
       {task.requirements?.length ? (
         <div className="space-y-2">
           <BlockLabel>Your program should</BlockLabel>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-foreground">
+          <ul className="list-disc space-y-1.5 pl-5 text-base leading-relaxed text-foreground">
             {task.requirements.map((requirement, index) => (
               <li key={index}>{inlineCode(requirement)}</li>
             ))}

@@ -26,7 +26,7 @@ export function ForceNameChangeBanner({
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1 space-y-2 py-1">
           <p className="text-base font-bold text-warning-text">Use your real name</p>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="text-base leading-relaxed">
             Please update your profile to your real <strong className="text-foreground">First &amp; Last Name</strong>
             {currentName ? ` (currently "${currentName}")` : ""} to avoid penalties.
           </p>

@@ -109,7 +109,7 @@ export async function SiteHeader() {
                   Sign in
                 </ButtonLink>
                 <ButtonLink href="/signup" size="sm" data-testid="link-signup">
-                  Start free
+                  Create<span className="max-xl:hidden"> a free</span> ID
                 </ButtonLink>
               </>
             )}
@@ -143,7 +143,7 @@ export async function SiteHeader() {
                         type="search"
                         autoComplete="off"
                         placeholder="Search lessons and methods"
-                        className="h-12 w-full rounded-md border border-border bg-popover pl-10 pr-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
+                        className="h-12 w-full rounded-md border border-input bg-popover pl-10 pr-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
                         data-testid="input-mobile-search"
                       />
                     </div>
@@ -170,7 +170,7 @@ export async function SiteHeader() {
                     ) : (
                       <div className="grid grid-cols-2 gap-2">
                         <ButtonLink href="/signup" size="lg" data-testid="link-mobile-signup">
-                          Start free
+                          Create a free ID
                         </ButtonLink>
                         <ButtonLink href="/signin" variant="outline" size="lg">
                           Sign in

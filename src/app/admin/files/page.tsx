@@ -50,15 +50,17 @@ export default async function AdminFilesPage() {
 
   return (
     <div className="space-y-10">
-      <Crumbs
-        items={[
-          { label: "Admin console", href: "/admin", testId: "link-admin" },
-          { label: "Stored files" },
-        ]}
-      />
       <PageHero
+        crumbs={
+          <Crumbs
+            items={[
+              { label: "Admin console", href: "/admin", testId: "link-admin" },
+              { label: "Stored files" },
+            ]}
+          />
+        }
         id="admin-files-title"
-        size="compact"
+        size="work"
         title="Stored files and storage quota"
         lede="Storage in use, the Cloudflare R2 safety limits, and files shared with administrators."
       />
@@ -74,10 +76,10 @@ export default async function AdminFilesPage() {
 
       <section data-testid="card-storage-quota" aria-labelledby="admin-quota-title" className="space-y-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 id="admin-quota-title" className="text-xl font-bold tracking-tight">
-            Cloudflare Storage Shield
+          <h2 id="admin-quota-title" className="text-subtitle">
+            Cloudflare storage shield
           </h2>
-          <p className="flex flex-wrap items-center gap-x-3 text-base text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-3 text-base">
             <span>
               {storageBackendLabel(globalStatus.backend)}
               {process.env.R2_BUCKET_NAME ? ` (${process.env.R2_BUCKET_NAME})` : ""}
@@ -101,7 +103,7 @@ export default async function AdminFilesPage() {
           </p>
         </div>
 
-        <div className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
           <QuotaMetric
             label="Data volume, lifetime limit"
             value={`${globalStatus.activeLabel} / ${globalStatus.maxLabel}`}
@@ -124,20 +126,20 @@ export default async function AdminFilesPage() {
 
       {files.length ? (
         <section aria-labelledby="admin-shared-title">
-          <h2 id="admin-shared-title" className="text-xl font-bold tracking-tight">
+          <h2 id="admin-shared-title" className="text-subtitle">
             Shared with admin
           </h2>
-          <p className="mt-1 text-base text-muted-foreground">
+          <p className="mt-1 text-base">
             Up to 200 recent files whose owners granted administrator access.
           </p>
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-3 scroll-cue">
             <table className="data-table">
               <thead>
                 <tr>
                   <th scope="col" className="row-head">Owner</th>
                   <th scope="col">File</th>
                   <th scope="col">Kind</th>
-                  <th scope="col">Size</th>
+                  <th scope="col" className="text-right">Size</th>
                   <th scope="col">Uploaded</th>
                   <th scope="col" className="text-right">Actions</th>
                 </tr>
@@ -164,7 +166,7 @@ export default async function AdminFilesPage() {
                     <td>
                       <Badge>{file.kind}</Badge>
                     </td>
-                    <td className="whitespace-nowrap text-muted-foreground tabular-nums">{formatBytes(file.size)}</td>
+                    <td className="text-right whitespace-nowrap text-muted-foreground tabular-nums">{formatBytes(file.size)}</td>
                     <td className="whitespace-nowrap text-muted-foreground tabular-nums">
                       <span className="block">{formatTimeOnly(file.createdAt)}</span>
                       <span className="block">{dateLabel(file.createdAt)}</span>

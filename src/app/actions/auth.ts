@@ -173,13 +173,11 @@ export async function signUp(
     });
     await logActivity(user.id, "signup", username);
     await startSession(user.id);
-    // New IDs land on Account first: that page carries the recovery-method
-    // notice, so adding a phone or Google is one obvious next step. Someone sent
-    // to sign-up from a page that needed an ID goes back to that page instead
-    // the form carries the same hidden `next` field sign-in uses, and it was
-    // being ignored here, dropping people on Account with no way back to what
-    // they were doing.
-    const redirectTo = safeInternalDestination(formData.get("next"), "/account");
+    // New IDs land on the dashboard: the first lesson is the next step, and the
+    // recovery-method notice stands there as one line. Someone sent to sign-up
+    // from a page that needed an ID goes back to that page instead: the form
+    // carries the same hidden `next` field sign-in uses.
+    const redirectTo = safeInternalDestination(formData.get("next"), "/dashboard");
 
     // Hydrated `useActionState` submissions receive a normal HTTP 200 action
     // response. Returning the destination lets the client deliberately perform

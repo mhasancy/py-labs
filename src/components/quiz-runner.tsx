@@ -5,10 +5,11 @@ import { RotateCcw } from "lucide-react";
 import { beginQuiz, submitQuiz } from "@/actions/quiz-submit";
 import { withTimeout } from "@/lib/with-timeout";
 import { QuizReview, QuizXpAward } from "@/components/quiz";
-import { AnswerInput, QuestionPrompt } from "@/components/quiz-answer";
+import { AnswerInput, QuestionPrompt, hasProgram } from "@/components/quiz-answer";
 import { Pointer } from "@/components/run-it/section-head";
-import { Button, ButtonLink, Progress, Badge } from "@/components/ui";
+import { Button, ButtonLink, Progress } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
 import { FINAL_PASS_RATIO } from "@/lib/pass-mark";
 import { emitXpToast } from "@/components/xp-toast";
 import { assessmentXpRule } from "@/lib/xp/rules";
@@ -26,6 +27,8 @@ type QuizRunnerProps = {
   /** Where sign-in returns to; defaults to this quiz's own page. */
   signInHref?: string;
   lessonUrl?: string;
+  /** Where a pass leads, and where a miss leads back to: the one main action of the result. */
+  after: { pass: { href: string; label: string }; miss: { href: string; label: string } };
 };
 
 /** Guest quizzes are local practice. Signed-in results always come from a server-issued attempt. */
@@ -39,6 +42,7 @@ export function QuizRunner({
   signedIn,
   signInHref,
   lessonUrl,
+  after,
 }: QuizRunnerProps) {
   const [attempt, setAttempt] = useState<IssuedAssessment | null>(null);
   const [picked, setPicked] = useState<Record<string, QuizResponse>>({});
@@ -99,7 +103,7 @@ export function QuizRunner({
       if (response.ok) {
         setResult(response.data);
         if (response.data.xpEarned !== null && response.data.xpEarned !== 0) {
-          emitXpToast(response.data.xpEarned, "Quiz completed");
+          emitXpToast(response.data.xpEarned, mode === "exam" ? "Exam completed" : "Quiz completed");
         }
       } else setMessage(response.message);
     } catch {
@@ -115,8 +119,8 @@ export function QuizRunner({
     const signinUrl = signInHref ?? `/signin?next=${encodeURIComponent(nextPath)}`;
     const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
     return (
-      <section className="field space-y-5 rounded-lg p-6 sm:p-10" data-testid="quiz-signin">
-        <div className="max-w-2xl space-y-2">
+      <section className="field flex flex-wrap items-center justify-between gap-x-10 gap-y-4 rounded-lg p-5 sm:p-6" data-testid="quiz-signin">
+        <div className="max-w-2xl space-y-1">
           <h2 className="text-subtitle">{title}</h2>
           <p className="text-base leading-relaxed">
             Sign in to take this {mode === "exam" ? "exam" : "quiz"}. Your answers are graded on the server, saved to your progress and earn XP.
@@ -127,69 +131,66 @@ export function QuizRunner({
             <Pointer /> Sign in to start {mode === "exam" ? "exam" : "quiz"}
           </ButtonLink>
           <ButtonLink href={signupUrl} variant="inverse-outline">
-            Create free account
+            Create a free ID
           </ButtonLink>
         </div>
       </section>
     );
   }
 
+  const noun = mode === "exam" ? "exam" : "quiz";
   const question = attempt?.questions[index];
   const percent = result && result.total > 0 ? Math.round(result.score / result.total * 100) : 0;
+  const passed = Boolean(result && result.total > 0 && result.score / result.total >= FINAL_PASS_RATIO);
+  const next = passed ? after.pass : after.miss;
   const answered = Object.keys(picked).length;
 
   return (
-    <div className="space-y-4">
+    // While it runs the page's own head steps aside (quiz-page in trace.css) and the question is the page.
+    <div className="quiz-runner space-y-4" data-running={question && !result ? "true" : undefined} data-done={result ? "true" : undefined}>
       {message ? <p role="alert" className="rounded-md border border-danger-border bg-danger-subtle p-3 text-base">{message}</p> : null}
       {!attempt ? (
-        <section className="scope space-y-4 py-2" data-testid="quiz-start">
-          <h2 className="text-title">{title}</h2>
-          <p className="measure text-lede">
-            {questions.length} questions. Take your time: there is no timer. Answers and explanations appear after final submission.
+        <section className="space-y-4 py-2" data-testid="quiz-start">
+          {/* The page head says what this is, how long it is and your best; here is what it pays and by when, then Start. */}
+          <p className="measure text-base" data-testid="quiz-xp-rule">
+            {assessmentXpRule(scope, targetId.endsWith(":placement"))} Finish {ATTEMPT_LIMIT}; there is no timer on the page.
           </p>
-          <p className="measure text-base text-muted-foreground" data-testid="quiz-xp-rule">
-            {signedIn ? assessmentXpRule(scope, targetId.endsWith(":placement")) : "Guest practice awards no XP. Sign in to earn XP for verified results."}
-          </p>
-          {best ? (
-            <div className="space-y-1">
-              <Badge tone="good">
-                Completed ({best.best}/{best.total})
-              </Badge>
-              <p className="measure text-base text-muted-foreground">
-                You have completed this before. A retake earns XP only for a result you have not been credited for yet.
-              </p>
-            </div>
-          ) : (
-            <p className="text-base text-muted-foreground">XP is added when you submit your answers.</p>
-          )}
           <Button size="lg" onClick={start} disabled={busy || questions.length === 0} data-testid="button-start-quiz">
             <Pointer />
-            {busy ? "Preparing…" : best ? "Retake quiz" : "Start quiz"}
+            {busy ? "Preparing…" : best ? `Retake ${noun}` : `Start ${noun}`}
           </Button>
         </section>
       ) : result ? (
         <section className="space-y-5" data-testid="quiz-results">
           <div>
-            <h2 ref={resultHeading} tabIndex={-1} className="scroll-mt-20 text-headline outline-none">
+            <h1 ref={resultHeading} tabIndex={-1} className="scroll-mt-20 text-page outline-none">
               {result.score} / {result.total} correct <span className="text-muted-foreground">({percent}%)</span>
-            </h2>
-            <div className="mt-3">
+            </h1>
+            <p className="mt-2 text-base">
+              {title}. {passed ? "Passed." : `${Math.round(FINAL_PASS_RATIO * 100)}% is a pass.`}
+            </p>
+            <div className="mt-1">
               <QuizXpAward earnedXp={result.xpEarned} />
             </div>
-            <p className="mt-2 text-base text-muted-foreground">{result.xpEarned === null ? "Your result was saved." : "Your result and XP award were saved."}</p>
           </div>
           <Progress value={percent} label="Assessment score" />
           <div className="flex flex-wrap gap-2.5">
-            <Button variant="outline" onClick={start} disabled={busy} data-testid="button-retry-quiz"><RotateCcw aria-hidden="true" className="h-4 w-4" />{busy ? "Preparing…" : "Retake quiz for practice"}</Button>
-            {scope === "final" ? <ButtonLink href="/certificate">{result.score / result.total >= FINAL_PASS_RATIO ? "View certificate status" : "Check certificate requirements"}</ButtonLink> : null}
+            <ButtonLink href={next.href} size="lg" data-testid="button-quiz-next">
+              <Pointer /> {next.label}
+            </ButtonLink>
+            <Button variant="outline" size="lg" onClick={start} disabled={busy} data-testid="button-retry-quiz"><RotateCcw aria-hidden="true" className="h-4 w-4" />{busy ? "Preparing…" : `Retake ${noun}`}</Button>
           </div>
           <QuizReview questions={result.questions} answers={result.answers} />
         </section>
       ) : question ? (
-        <section ref={quizTop} className="scroll-mt-20 space-y-6" data-testid="quiz" aria-busy={busy}>
+        <section ref={quizTop} className="w-full scroll-mt-20 space-y-3" data-testid="quiz" aria-busy={busy}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h2 className="text-base font-bold">{title}</h2>
-            <p role="status" aria-live="polite" className="text-base tabular-nums text-muted-foreground">Question {index + 1} of {attempt.questions.length}</p>
+            <h1 className="text-lg font-bold">{title}</h1>
+            <p className="flex flex-wrap gap-x-4 text-base tabular-nums text-muted-foreground">
+              {/* The server stops taking this attempt then; the page runs no countdown. */}
+              <span>Finish by {new Date(attempt.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
+              <span role="status" aria-live="polite">Question {index + 1} of {attempt.questions.length}</span>
+            </p>
           </div>
           {/* Every question as a step: filled when answered, the pointer on the one shown. Press one to go to it. */}
           <nav aria-label="Questions">
@@ -211,7 +212,7 @@ export function QuizRunner({
                           ? "border-foreground text-foreground"
                           : done
                             ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground",
+                            : "border-input text-muted-foreground hover:border-foreground hover:text-foreground",
                       )}
                     >
                       {here ? <Pointer className="mr-1 text-xs text-primary-text" /> : null}
@@ -222,27 +223,29 @@ export function QuizRunner({
               })}
             </ol>
           </nav>
-          <QuestionPrompt key={`prompt-${question.id}`} question={question} id={questionLabelId} />
-          <AnswerInput
-            key={question.id}
-            question={question}
-            value={picked[question.id]}
-            disabled={busy}
-            labelledBy={questionLabelId}
-            onChange={response => setPicked(previous => ({ ...previous, [question.id]: response }))}
-          />
-          <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-5">
+          {/* A program stands beside its answers, so both are on one screen. */}
+          <div className={cn("grid gap-x-8 gap-y-4", hasProgram(question) ? "lg:grid-cols-2 lg:items-start" : "max-w-4xl")}>
+            <QuestionPrompt key={`prompt-${question.id}`} question={question} id={questionLabelId} />
+            <AnswerInput
+              key={question.id}
+              question={question}
+              value={picked[question.id]}
+              disabled={busy}
+              labelledBy={questionLabelId}
+              onChange={response => setPicked(previous => ({ ...previous, [question.id]: response }))}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-3">
             <Button variant="outline" size="lg" disabled={index === 0 || busy} onClick={() => setIndex(value => value - 1)}>Back</Button>
             {index < attempt.questions.length - 1 ? (
               <Button size="lg" disabled={busy} onClick={() => setIndex(value => value + 1)} data-testid="button-next-question"><Pointer /> Next</Button>
             ) : (
-              <Button size="lg" onClick={finish} disabled={busy} data-testid="button-finish-quiz">{busy ? "Submitting…" : "Finish quiz"}</Button>
+              <Button size="lg" onClick={finish} disabled={busy} data-testid="button-finish-quiz">{busy ? "Submitting…" : `Finish ${noun}`}</Button>
             )}
             <p className="text-sm text-muted-foreground sm:ml-3">
-              {answered} of {attempt.questions.length} answered. Missing answers count as incorrect.
+              {answered} of {attempt.questions.length} answered. Missing answers count as incorrect; correct ones appear after you finish.
             </p>
           </div>
-          <p className="text-sm text-muted-foreground">Your answer is kept when you move between questions. Correct answers appear after you finish.</p>
         </section>
       ) : null}
     </div>

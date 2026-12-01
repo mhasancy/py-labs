@@ -144,7 +144,7 @@ export default async function HomePage() {
       {/* Hero. The field is the first screen; the tracer stands on its lower edge. */}
       {user ? (
         <section id="start" aria-labelledby="home-title" className="bleed field today overflow-hidden">
-          <div className="grid gap-x-16 gap-y-12 py-12 sm:py-16 lg:grid-cols-12 lg:items-end">
+          <div className="frame gap-y-12 py-12 sm:py-16 lg:items-end">
             <div className="lg:col-span-8" data-testid="home-today">
               <p className="text-lede">
                 {completed} of {LESSONS.length} lessons complete, {progress.xp} XP
@@ -346,7 +346,7 @@ export default async function HomePage() {
               <p className="font-note text-highlight-text">sample</p>
             </div>
             <div>
-              <p className="text-base text-muted-foreground">This certifies that</p>
+              <p className="text-base">This certifies that</p>
               <p className="signed text-headline">Your name here</p>
               <p className="mt-2 max-w-md text-base leading-relaxed">completed the course and scored 80% or more on its final exam.</p>
             </div>
@@ -381,7 +381,7 @@ export default async function HomePage() {
           <SectionHead
             id="home-id"
             size="xl"
-            title="What an ID Gets You"
+            title="What an ID gets you"
             lede="Your progress, quiz marks and files stay with you on any device. The course itself is open without an account."
             action={
               <ButtonLink href="/signup" size="lg" data-testid="button-signup-benefits">

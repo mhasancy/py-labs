@@ -72,7 +72,7 @@ export function FontSizePanel({
         </span>
 
         {/* Scope selector pill */}
-        <div className="flex rounded-md border border-border-subtle bg-muted p-0.5 text-2xs">
+        <div className="flex rounded-md border border-border-subtle bg-muted p-0.5 text-xs">
           <button
             type="button"
             onClick={() => setScope("global")}
@@ -238,7 +238,7 @@ export function FontSizePanel({
                   <span>This page</span>
                 </button>
               </div>
-              <p className="mt-1.5 text-xs text-muted-foreground">
+              <p className="mt-1.5 text-sm">
                 {scope === "global"
                   ? "Changes apply to all pages."
                   : "Overrides size on the current page only."}

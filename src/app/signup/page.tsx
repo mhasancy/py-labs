@@ -21,7 +21,7 @@ export default async function SignUpPage({
 }) {
   const { next, error } = await searchParams;
   if (await currentUser()) {
-    redirect(safeInternalDestination(next, "/account"));
+    redirect(safeInternalDestination(next, "/dashboard"));
   }
 
   return (

@@ -94,16 +94,19 @@ export default async function AdminLearnerPage({
   return (
     <div className="space-y-12">
       <div>
-        <Crumbs
-          items={[
-            { label: "Admin console", href: "/admin", testId: "link-admin" },
-            { label: "Learners", href: "/admin/learners" },
-            { label: user.name },
-          ]}
-        />
+
         <PageHero
+          crumbs={
+            <Crumbs
+              items={[
+                { label: "Admin console", href: "/admin", testId: "link-admin" },
+                { label: "Learners", href: "/admin/learners" },
+                { label: user.name },
+              ]}
+            />
+          }
           id="admin-user-title"
-          size="compact"
+          size="work"
           title={user.name}
           lede={
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -235,7 +238,7 @@ export default async function AdminLearnerPage({
         </div>
       </section>
 
-      <div className="grid gap-x-12 gap-y-12 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+      <div className="grid gap-x-8 gap-y-12 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
         <section aria-labelledby="admin-modules-title">
           <SectionHead size="md" id="admin-modules-title" title="Module progress" lede="Completed lessons in every module." />
           <ul className="mt-3 border-b border-border-subtle">
@@ -308,7 +311,7 @@ export default async function AdminLearnerPage({
       <section aria-labelledby="admin-achievements-title">
         <SectionHead size="md" id="admin-achievements-title" title={`Achievements (${earnedAchievements.length})`} />
         {earnedAchievements.length ? (
-          <ul className="mt-3 grid gap-x-12 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
             {earnedAchievements.map((achievement) => (
               <li
                 key={achievement.code}
@@ -321,15 +324,16 @@ export default async function AdminLearnerPage({
             ))}
           </ul>
         ) : (
-          <p className="scope mt-4 py-1 text-base text-muted-foreground">No achievements earned yet.</p>
+          <p className="mt-4 py-1 text-base">No achievements earned yet.</p>
         )}
       </section>
 
-      <div className="grid gap-x-12 gap-y-12 xl:grid-cols-2">
+      {/* One with nothing in it does not take half the width from the other. */}
+      <div className={profile.exerciseAttempts.length && profile.quizAttempts.length ? "grid gap-x-8 gap-y-12 xl:grid-cols-2" : "grid gap-y-12"}>
         <section className="min-w-0" aria-labelledby="admin-quizzes-title">
           <SectionHead size="md" id="admin-quizzes-title" title="Recent quiz attempts" lede="The last 20 finished quizzes and exams." />
           {profile.quizAttempts.length ? (
-            <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-labelledby="admin-quizzes-title">
+            <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-quizzes-title">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -359,14 +363,14 @@ export default async function AdminLearnerPage({
               </table>
             </div>
           ) : (
-            <p className="scope mt-4 py-1 text-base text-muted-foreground">No quiz attempts yet.</p>
+            <p className="mt-4 py-1 text-base">No quiz attempts yet.</p>
           )}
         </section>
 
         <section className="min-w-0" aria-labelledby="admin-exercises-title">
           <SectionHead size="md" id="admin-exercises-title" title="Recent exercise attempts" lede="The last 20 submitted code challenges." />
           {profile.exerciseAttempts.length ? (
-            <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-labelledby="admin-exercises-title">
+            <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-exercises-title">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -391,7 +395,7 @@ export default async function AdminLearnerPage({
               </table>
             </div>
           ) : (
-            <p className="scope mt-4 py-1 text-base text-muted-foreground">No exercise attempts yet.</p>
+            <p className="mt-4 py-1 text-base">No exercise attempts yet.</p>
           )}
         </section>
       </div>
@@ -410,13 +414,13 @@ export default async function AdminLearnerPage({
           }
         />
         {profile.files.length ? (
-          <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-labelledby="admin-user-files-title">
+          <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-user-files-title">
             <table className="data-table">
               <thead>
                 <tr>
                   <th scope="col" className="row-head">File</th>
                   <th scope="col">Kind</th>
-                  <th scope="col">Size</th>
+                  <th scope="col" className="text-right">Size</th>
                   <th scope="col">Uploaded</th>
                   <th scope="col" className="text-right">Actions</th>
                 </tr>
@@ -428,7 +432,7 @@ export default async function AdminLearnerPage({
                     <td>
                       <Badge tone="neutral">{file.kind}</Badge>
                     </td>
-                    <td className="whitespace-nowrap text-muted-foreground tabular-nums">{formatBytes(file.size)}</td>
+                    <td className="text-right whitespace-nowrap text-muted-foreground tabular-nums">{formatBytes(file.size)}</td>
                     <td className="whitespace-nowrap text-muted-foreground tabular-nums">{dateLabel(file.createdAt)}</td>
                     <td className="text-right">
                       <div className="inline-flex items-center justify-end gap-3 whitespace-nowrap">
@@ -448,7 +452,7 @@ export default async function AdminLearnerPage({
             </table>
           </div>
         ) : (
-          <p className="scope mt-4 max-w-2xl py-1 text-base text-muted-foreground">
+          <p className="mt-4 max-w-2xl py-1 text-base">
             This learner has not shared any files with administrators. Private filenames are not shown.
           </p>
         )}
@@ -457,7 +461,7 @@ export default async function AdminLearnerPage({
       <section className="min-w-0" aria-labelledby="admin-user-activity-title">
         <SectionHead size="md" id="admin-user-activity-title" title="Recent activity" lede="The last 30 recorded events for this account." />
         {profile.activity.length ? (
-          <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-labelledby="admin-user-activity-title">
+          <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-user-activity-title">
             <table className="data-table">
               <thead>
                 <tr>
@@ -480,7 +484,7 @@ export default async function AdminLearnerPage({
             </table>
           </div>
         ) : (
-          <p className="scope mt-4 py-1 text-base text-muted-foreground">No activity yet.</p>
+          <p className="mt-4 py-1 text-base">No activity yet.</p>
         )}
       </section>
 
@@ -492,7 +496,7 @@ export default async function AdminLearnerPage({
           lede={`${profile.sessions.length} active ${profile.sessions.length === 1 ? "session" : "sessions"}.`}
         />
         {profile.sessions.length ? (
-          <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-labelledby="admin-sessions-title">
+          <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-sessions-title">
             <table className="data-table">
               <thead>
                 <tr>
@@ -515,12 +519,12 @@ export default async function AdminLearnerPage({
             </table>
           </div>
         ) : (
-          <p className="scope mt-4 py-1 text-base text-muted-foreground">No active device sessions found.</p>
+          <p className="mt-4 py-1 text-base">No active device sessions found.</p>
         )}
 
         <div className="mt-8 space-y-4">
           <h3 className="text-lg font-bold tracking-tight">Account controls</h3>
-          <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+          <p className="max-w-3xl text-base leading-relaxed">
             <strong className="text-foreground">Ban</strong> stops this learner from signing in. <strong className="text-foreground">Sign out</strong> ends
             every session on every device. <strong className="text-foreground">Edit ID</strong> changes the username.{" "}
             <strong className="text-foreground">Delete</strong> permanently destroys all learning progress, submissions, and stored files.

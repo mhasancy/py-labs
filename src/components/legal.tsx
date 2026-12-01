@@ -36,7 +36,6 @@ export function LegalHero({
     <>
       <PageHero
         id={id}
-        size="compact"
         title={title}
         lede={
           <p>
@@ -44,8 +43,8 @@ export function LegalHero({
           </p>
         }
       />
-      <nav aria-label={`${title} sections`} className="pt-6 xl:pt-10">
-        <ol className="xl:reader-rail max-xl:grid max-xl:gap-x-8 max-xl:border-b max-xl:border-border-subtle max-xl:pb-6 max-xl:sm:grid-cols-2">
+      <nav aria-label={`${title} sections`} className="pt-6 xl:pt-8">
+        <ol className="rail-out xl:reader-rail max-xl:grid max-xl:gap-x-8 max-xl:border-b max-xl:border-border-subtle max-xl:pb-6 max-xl:sm:grid-cols-2">
           {sections.map((section, index) => (
             <li key={section.id}>
               <a href={`#${section.id}`} className="rail-link max-xl:min-h-11">
@@ -67,7 +66,7 @@ export function LegalPrinciple({ title, children }: { title: string; children: R
   return (
     <div className="space-y-1.5 border-t-2 border-primary pt-3">
       <h3 className="text-lg font-bold tracking-tight text-foreground">{title}</h3>
-      <p className="text-base leading-relaxed text-muted-foreground">{children}</p>
+      <p className="text-base leading-relaxed">{children}</p>
     </div>
   );
 }
@@ -75,7 +74,7 @@ export function LegalPrinciple({ title, children }: { title: string; children: R
 /** The commitments row: a named group of three `LegalPrinciple` blocks. */
 export function LegalPrinciples({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section aria-labelledby="legal-principles" className="pt-8 xl:pt-10">
+    <section aria-labelledby="legal-principles" className="pt-8">
       <h2 id="legal-principles" className="sr-only">
         {label}
       </h2>
@@ -99,13 +98,13 @@ export function LegalSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-16 space-y-6 pt-14">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-16 space-y-5 pt-10">
       <div className="border-t border-border pt-5">
         <h2 id={`${id}-title`} className="text-title">
           <span className="text-muted-foreground">{index + 1}. </span>
           {title}
         </h2>
-        <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">{lede}</p>
+        <p className="measure mt-2 text-base leading-relaxed">{lede}</p>
       </div>
       {children}
     </section>
@@ -133,8 +132,8 @@ export function LegalBox({
       className={cn(
         "space-y-1.5 text-base",
         tone === "neutral" ? "border-t border-border-subtle pt-3" : null,
-        tone === "success" ? "border-l-4 border-success bg-success-subtle py-3 pr-4 pl-5" : null,
-        tone === "danger" ? "border-l-4 border-danger bg-danger-subtle py-3 pr-4 pl-5" : null,
+        tone === "success" ? "rounded-md border border-success-border bg-success-subtle px-5 py-3" : null,
+        tone === "danger" ? "rounded-md border border-danger-border bg-danger-subtle px-5 py-3" : null,
       )}
     >
       {title ? (
@@ -152,7 +151,7 @@ export function LegalBox({
           {tag ? <Badge tone={tag.tone ?? "neutral"}>{tag.label}</Badge> : null}
         </div>
       ) : null}
-      <div className={cn("space-y-2 leading-relaxed", tone === "neutral" ? "text-muted-foreground" : "text-foreground")}>{children}</div>
+      <div className={"space-y-2 leading-relaxed text-foreground [&>:is(p,ul,ol)]:max-w-[68ch]"}>{children}</div>
     </div>
   );
 }

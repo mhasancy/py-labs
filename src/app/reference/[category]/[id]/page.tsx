@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/link";
 import { CodeCard } from "@/components/code";
-import { CodeWindow, SectionHead } from "@/components/run-it";
+import { CodeWindow, PageHero, SectionHead } from "@/components/run-it";
 import { getReferenceEntry, REFERENCE } from "@/content";
 import { Crumbs } from "@/components/crumbs";
 
@@ -43,20 +43,27 @@ export default async function ReferenceEntryPage({
   const next = group.entries[position + 1];
 
   return (
-    <article className="grid gap-x-16 xl:grid-cols-[13rem_minmax(0,1fr)]">
-      <div className="xl:col-span-2">
-        <Crumbs
-          items={[
-            { label: "Reference", href: "/reference" },
-            { label: group.label, href: `/reference/${group.category}` },
-            { label: entry.name },
-          ]}
+    <article className="frame-xl gap-y-8">
+      <div className="xl:col-span-12">
+        <PageHero
+          id="reference-entry-title"
+          crumbs={
+            <Crumbs
+              items={[
+                { label: "Reference", href: "/reference" },
+                { label: group.label, href: `/reference/${group.category}` },
+                { label: entry.name },
+              ]}
+            />
+          }
+          title={<span className="font-mono">{entry.name}</span>}
+          lede={entry.summary}
         />
       </div>
 
       {/* Every entry of the group, so looking up the next method is one press. */}
-      <nav aria-label={`${group.label} entries`} className="max-xl:hidden">
-        <ul className="reader-rail">
+      <nav aria-label={`${group.label} entries`} className="max-xl:hidden xl:col-span-3">
+        <ul className="reader-rail rail-out">
           {group.entries.map((item) => (
             <li key={item.id}>
               <Link
@@ -71,14 +78,8 @@ export default async function ReferenceEntryPage({
         </ul>
       </nav>
 
-      <div className="min-w-0 space-y-12">
-        <header className="space-y-5 border-b border-border pb-8">
-          <h1 id="reference-entry-title" className="font-mono text-headline">
-            {entry.name}
-          </h1>
-          <p className="max-w-2xl text-lede text-muted-foreground">{entry.summary}</p>
-          <CodeWindow file="signature" lines={[entry.signature]} label={`${entry.name} signature`} />
-        </header>
+      <div className="min-w-0 space-y-8 xl:col-span-9">
+        <CodeWindow file="signature" lines={[entry.signature]} label={`${entry.name} signature`} />
 
         <div className="prose-lesson text-base" dangerouslySetInnerHTML={{ __html: entry.description }} />
 
@@ -108,8 +109,8 @@ export default async function ReferenceEntryPage({
         </section>
 
         {entry.notes?.length ? (
-          <section aria-labelledby="reference-notes" className="scope space-y-2">
-            <h2 id="reference-notes" className="text-xl font-bold tracking-tight">
+          <section aria-labelledby="reference-notes" className="space-y-2">
+            <h2 id="reference-notes" className="text-title">
               Worth knowing
             </h2>
             <ul className="prose-lesson space-y-2 text-base leading-relaxed">
@@ -122,7 +123,7 @@ export default async function ReferenceEntryPage({
 
         {entry.related?.length ? (
           <section aria-labelledby="reference-related" className="space-y-2">
-            <h2 id="reference-related" className="text-xl font-bold tracking-tight">
+            <h2 id="reference-related" className="text-title">
               Related entries
             </h2>
             <ul className="flex flex-wrap gap-x-6">

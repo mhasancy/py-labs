@@ -67,11 +67,11 @@ export default async function FilesPage() {
 
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <DriveRefresh />
       <PageHero
         id="files-title"
-        size="compact"
+        size="work"
         title="PyLabs Drive"
         lede="Your uploads are private by default. Download them again anytime, or explicitly share one with administrators or another learner ID."
         panel={
@@ -80,7 +80,7 @@ export default async function FilesPage() {
               <span className="font-bold tabular-nums">
                 {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
               </span>
-              <span className="text-muted-foreground tabular-nums">
+              <span className="text-sm text-muted-foreground tabular-nums">
                 {files.length} {files.length === 1 ? "file" : "files"}, {formatBytes(remaining)} left,
                 up to {formatBytes(MAX_FILE_BYTES)} each
               </span>
@@ -90,10 +90,10 @@ export default async function FilesPage() {
         }
       />
 
-      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 space-y-12">
+      <div className="frame-xl gap-y-10">
+        <div className="min-w-0 space-y-10 xl:col-span-8">
           <section aria-labelledby="files-yours" className="space-y-4">
-            <SectionHead id="files-yours" title="Your files" />
+            <SectionHead id="files-yours" size="md" title="Your files" />
             <FileList
               files={files}
               emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${formatBytes(MAX_FILE_BYTES)} per file and ${formatBytes(MAX_TOTAL_BYTES)} in total.`}
@@ -103,6 +103,7 @@ export default async function FilesPage() {
           <section aria-labelledby="files-shared" className="space-y-4" data-testid="shared-with-me">
             <SectionHead
               id="files-shared"
+              size="md"
               title="Shared with you"
               lede="Files other learners have deliberately made available to your ID."
             />
@@ -110,8 +111,8 @@ export default async function FilesPage() {
           </section>
         </div>
 
-        <section aria-labelledby="files-upload" className="space-y-4 max-lg:order-first">
-          <h2 id="files-upload" className="text-title">
+        <section aria-labelledby="files-upload" className="space-y-4 max-xl:order-first xl:col-span-4">
+          <h2 id="files-upload" className="text-subtitle">
             Add a file
           </h2>
           <FileUploader

@@ -38,9 +38,9 @@ export function FurtherReading({
   if (!references.length) return null;
 
   return (
-    <section className="grid gap-x-12 gap-y-3 lg:grid-cols-[14rem_minmax(0,1fr)]" data-testid="further-reading">
-      <h2 className="text-lg font-bold tracking-tight">Look it up</h2>
-      <ul className="border-t border-border-subtle">
+    <section className="frame gap-y-3" data-testid="further-reading">
+      <h2 className="text-title lg:col-span-3">Look it up</h2>
+      <ul className="border-t border-border-subtle lg:col-span-9">
         {references.map((reference) => (
           <li key={reference.url} className="border-b border-border-subtle">
             <Link
@@ -48,7 +48,7 @@ export function FurtherReading({
               className="row-link flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted"
             >
               <span className="font-semibold underline decoration-border underline-offset-4">{reference.label}</span>
-              {reference.note ? <span className="text-muted-foreground">{reference.note}</span> : null}
+              {reference.note ? <span>{reference.note}</span> : null}
             </Link>
           </li>
         ))}
@@ -65,7 +65,6 @@ function WorkedExampleCard({
   if (!example) return null;
   return (
     <div
-      className="scope"
       data-testid="worked-example"
     >
       <h2 className="text-title">Worked example</h2>

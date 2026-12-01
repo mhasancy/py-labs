@@ -60,7 +60,7 @@ export function AdminLeaderboardToggle({
           ? isVisibleOnBoard
             ? "border-success-border bg-success-subtle text-success-text hover:bg-success-subtle"
             : "border-warning-border bg-warning-subtle text-warning-text hover:bg-warning-subtle"
-          : "border-border bg-muted text-muted-foreground hover:border-foreground hover:text-foreground"
+          : "border-input bg-muted text-muted-foreground hover:border-foreground hover:text-foreground"
       }`}
       data-testid={`toggle-leaderboard-${userId}`}
     >

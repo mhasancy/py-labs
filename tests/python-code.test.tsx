@@ -1,10 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 import {
+  PromptText,
   PythonCode,
   QuizPrompt,
   QuizText,
   highlightPython,
+  optionsAreCode,
 } from "../src/components/python-code";
 
 /** Visible text, ignoring the inline wrapping spans. */
@@ -145,6 +147,43 @@ describe("quiz answer text", () => {
     expect(html).toContain("cm-builtin");
     expect(html).toContain("bg-muted");
     expect(html).not.toContain('data-testid="quiz-code-block"');
+  });
+
+  it("leaves an English word alone even when a built-in has its name", () => {
+    for (const text of ["Which of these print Total: 5? Choose all that apply.", "The next letter of the list, whatever its type", "Open the file and set the range"]) {
+      const html = renderToStaticMarkup(<QuizPrompt html={text} />);
+      expect(html, text).not.toContain("cm-");
+      expect(textOf(html)).toBe(text);
+    }
+    expect(renderToStaticMarkup(<QuizPrompt html="True or false: it repeats." />)).not.toContain("cm-atom");
+    expect(renderToStaticMarkup(<QuizPrompt html="Python's list isn't changed" />)).not.toContain("cm-");
+  });
+
+  it("shades calls, values, dunders and errors inside a sentence, and drops the backticks that mark code", () => {
+    for (const [text, code] of [
+      ["Which values does range(1, 5) produce?", "cm-builtin"],
+      ["What does `in` leave behind?", "cm-keyword"],
+      ["It raises ValueError instead", "bg-muted"],
+      ["What does __eq__ compare?", "bg-muted"],
+      ["A tuple such as (10, 20)", "cm-number"],
+    ]) {
+      const html = renderToStaticMarkup(<QuizPrompt html={text} />);
+      expect(html, text).toContain(code);
+      expect(html).not.toContain("`");
+    }
+  });
+
+  it("sets a quiz question's prompt with the same rules", () => {
+    const html = renderToStaticMarkup(<PromptText html={"Which values does range(1, 5) produce? Choose all that apply.<pre>for n in range(3):\n    print(n)</pre>"} />);
+    expect((html.match(/<pre/g) ?? []).length).toBe(1);
+    expect(textOf(html)).toContain("range(1, 5)");
+    expect(html).not.toContain('<span class="cm-builtin">all</span>');
+  });
+
+  it("tells options that are code from options that are sentences", () => {
+    expect(optionsAreCode(["1, 2, 3, 4", "0, 1, 2"])).toBe(true);
+    expect(optionsAreCode(["func", "def", "function"])).toBe(true);
+    expect(optionsAreCode(["A second list", "An index and an item"])).toBe(false);
   });
 
   it("does not shade common English words that are also Python keywords", () => {

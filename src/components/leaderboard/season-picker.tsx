@@ -23,7 +23,7 @@ export function SeasonPicker({ options, value }: { options: SeasonPickerOption[]
         const href = options.find((option) => option.value === next)?.href;
         if (href) router.push(href, { scroll: false });
       }}
-      className="sm:w-80"
+      className="min-w-0 shrink sm:w-80"
     />
   );
 }

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BookOpen } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
+import Link from "@/components/link";
 import { ExerciseCollection, ModuleLabs, type ExerciseCollectionItem } from "@/components/module-labs";
 import { FurtherReading } from "@/components/practice";
-import { ButtonLink, Progress } from "@/components/ui";
-import { PrevNext } from "@/components/run-it";
+import { Progress } from "@/components/ui";
+import { PageHero, PrevNext } from "@/components/run-it";
 import { exerciseIdsForModule, getModule, loadLesson, MODULES, practiceLabProgressId } from "@/content";
 import { currentUser } from "@/lib/session";
 import { LAB_PATH, labModuleHref } from "@/lib/course-url";
@@ -64,30 +64,31 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
   );
 
   return (
-    <div className="space-y-12">
-      <section aria-labelledby="module-lab-title" className="grid gap-x-16 gap-y-6 border-b border-border pb-8 lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-8">
-          <Crumbs items={[{ label: "Lab", href: LAB_PATH }, { label: courseModule.title }]} />
-          <h1 id="module-lab-title" className="text-headline">
-            {`${courseModule.title} Lab`}
-          </h1>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            Start with the lesson drills, then combine the ideas in the capstone tasks. Every task has automatic checks, hints one at a time, reset and a solution.
+    <div className="space-y-8">
+      <PageHero
+        id="module-lab-title"
+        crumbs={<Crumbs items={[{ label: "Lab", href: LAB_PATH }, { label: courseModule.title }]} />}
+        title={`${courseModule.title} Lab`}
+        lede={
+          <p>
+            Start with the lesson drills, then combine the ideas in the capstone tasks.{" "}
+            <Link href={`/module/${courseModule.id}`} className="text-link font-medium">
+              Open the module lessons
+            </Link>
           </p>
-          <ButtonLink href={`/module/${courseModule.id}`} variant="outline" size="sm" className="mt-4">
-            <BookOpen aria-hidden="true" /> Open the module lessons
-          </ButtonLink>
-        </div>
-        <div className="space-y-2 lg:col-span-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 text-base">
-            <span className="font-semibold">Module Lab progress</span>
-            <span className="tabular-nums text-muted-foreground">
-              {user ? `${passed}/${taskIds.length} passed` : `${taskIds.length} tasks`}
-            </span>
+        }
+        panel={
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 text-base">
+              <span className="font-semibold">{user ? "Module Lab progress" : "In this Lab"}</span>
+              <span className="tabular-nums text-muted-foreground">
+                {user ? `${passed}/${taskIds.length} passed` : `${taskIds.length} tasks`}
+              </span>
+            </div>
+            {user ? <Progress value={taskIds.length ? (passed / taskIds.length) * 100 : 0} label={`${courseModule.title} Lab progress`} /> : null}
           </div>
-          <Progress value={user && taskIds.length ? (passed / taskIds.length) * 100 : 0} label={`${courseModule.title} Lab progress`} />
-        </div>
-      </section>
+        }
+      />
 
       {!user ? (
         <SignInPrompt

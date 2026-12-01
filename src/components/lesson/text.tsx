@@ -20,7 +20,7 @@ export function inlineCode(text: string): ReactNode {
 /** Paragraphs separated by a blank line, each with inline code chips. */
 export function Paragraphs({ text, className }: { text: string; className?: string }) {
   return (
-    <div className={className ?? "space-y-3 text-sm leading-relaxed text-foreground"}>
+    <div className={className ?? "space-y-3 text-base leading-relaxed text-foreground"}>
       {text.split(/\n\s*\n/).map((paragraph, index) => (
         <p key={index}>{inlineCode(paragraph)}</p>
       ))}

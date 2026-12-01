@@ -1,5 +1,38 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-12-01 UI review plan, steps 1 to 5
+
+Code under test: uncommitted working tree on `redesign-claude`, based on 277aa47. Production build with a throwaway, seeded database on 127.0.0.1:3320; Python on localhost:3000 with the local runner. Chrome on one Windows machine.
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit --incremental false`, `pnpm lint --max-warnings=0`, `pnpm docs:validate` | pass |
+| Component and rule tests that touch what changed, 54 files | 736 of 736 pass, with new rules for the frame, the page head, the field edge (3:1 on every ground) and the traceback |
+| `script/ui-audit.mjs` (speed, axe, edges at 1366, 768, 390 and 320, targets), all pages | 52 pages, 0 with findings. Run on the build before the last four class changes (row margins on Courses and notes, the header search field, the season picker); five pages run again on the final build, 0 with findings |
+| Own layout measures, 68 views x light 1366x610, light 390x844, light 768x1024, dark 1366x610 | 272 of 272 captured; 0 text contrast failures on flat grounds, 0 sideways overflow, 0 page errors, 0 raw backticks |
+| Page heads, 44 pages at 1366x610 | Title 39 px under the bar on 20 and 87 px (breadcrumb) on 22; the other two are flashcards (15, one-screen bench) and the not-found certificate (119, a status line above). Lede 19 px under the title on 40 of 44. Before: 9 and 6 different values |
+| Frame, 31 pages at 1366x610 | Content starts at 48 and ends at 1303 on every page with a head; inner columns at 370, 692 and 906 only, rails hang their pointers 16 to 20 px left. At 390, 16 and 374 on every page. Before: panels at 5 places, content beside a rail at 13 |
+| Type, 68 light views | Under 13 px: 690 runs before, 0 after. Muted grey: 47% before, 37% after. 16 px: 25% before, 31% after. All pages together are 260,984 px tall before, 203,979 after |
+| Footer | 854 or 1,083 px before; 146 px on 52 views after, in full on Home, Courses and the course pages |
+| Account menu pressed 0, 10, 30 and 120 ms after the pointer arrives, More menu used before | 8 of 8 open at each, keyboard and touch open it too. Before: 2 of 4 at 0 ms |
+| Real Python | Two-line program that fails on line 2: the traceback names line 2 only and the playground marks line 2, both themes; both status lines say "Finished with errors"; "Waiting" keeps its contrast |
+| Section bar of Home while reading on, 1366 and 1440 | Over text at 0 steps (6 before the last change) |
+| Course buttons, steps of 30 px where the button is inside the window | First course 30 of 66, second 29 of 38, third 19 of 19 at 1366x610 (8 of 45 before for the first). The rest are steps where the next sheet has covered it |
+| Taste inspector, 66 light views | 466 FAIL, 321 WARN before; 463 FAIL, 311 WARN after. Down: small-body 24 to 16, cut-text 21 to 15, off-centre 9 to 4, small-text 5 to 0, hero-not-alone 15 to 11, no-nav, dead-scroll and sticky-band to 0. Up: wordy-page 52 to 60 and section-air 0 to 11 (the pages are shorter), gradient 52 to 58 (the hover fill), duplicate-action 6 to 10, eyebrow 12 to 16 (code rows read as labels), button-family 7 to 10. Run before its last findings were fixed |
+| Not run | Full unit, e2e, visual, a11y, runner and Worker suites (owner rule); Firefox, Safari, real phones, assistive technology; a valid certificate on the verify page; review with cards due |
+
+## Addendum, 2026-12-01 taste review from scratch
+
+Code under test: working tree at 277aa47 (no source difference from d182889, the staging version 39eeef84). Chrome on one Windows machine. Read-only review; no test suite was run.
+
+| Check | Result |
+|---|---|
+| `design-taste-frontend` inspector (Taste Code bundle), 97 page views | 31 on localhost:3000 (dark, 1440 and 390): 272 FAIL, 161 WARN. 66 in light on a production build with a throwaway database (1440, 768, 390): 466 FAIL, 321 WARN. Distinct rules a page; the rules that do not apply here are listed in UI_REVIEW_PLAN.md |
+| Own layout measures, 68 views x light 1366x610, light 390x844, dark 1366x610 | 204 of 204 captured; 0 text contrast failures on flat grounds, 0 sideways overflow, 0 page errors. Field and outline-button border 1.28:1 in light |
+| States (new account, quiz, exam, result, run output, error, input, lesson, Lab, menus, dialogs, form errors, earned certificate) | Captured in Chrome on the throwaway database; Python output on localhost:3000 with the local runner. Screens in `.taste-skill/before/_screens/states` |
+| Menu pressed 0 ms after the pointer arrives, after another menu was used | Account menu opened in 2 of 4 tries, twice; from 30 ms 4 of 4 |
+| Not run | Firefox, Safari, real phones, assistive technology, unit, e2e, visual and a11y suites |
+
 ## Addendum, 2026-11-30 staging deploy of d182889, smoke check
 
 Runner version ffc8cf74-5ff7-404e-b1f1-daee11ad7fb7, app version 39eeef84-9026-43a5-bace-9f82964c7e26, no pending migrations. Signed-out checks only, from one machine; no account was created and no form submitted.

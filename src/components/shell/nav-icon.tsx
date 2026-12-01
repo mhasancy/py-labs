@@ -11,6 +11,7 @@ import {
   Layers,
   ListChecks,
   Medal,
+  NotebookPen,
   RotateCcw,
   Shield,
   TerminalSquare,
@@ -37,6 +38,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   account: UserRound,
   files: HardDrive,
   achievements: Medal,
+  notes: NotebookPen,
   docs: Compass,
   admin: Shield,
 };

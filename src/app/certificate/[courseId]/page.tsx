@@ -69,12 +69,10 @@ export default async function CertificatePage({ params }: Params) {
       { label: "Score 80% on the final exam", pass: finalPassed, value: `${finalScore}%` },
     ];
     return (
-      <div className="space-y-10">
-        <div>
-          <Crumbs items={[{ label: "Certificates", href: "/certificate" }, { label: course.name }]} />
+      <div className="space-y-5">
           <PageHero
+            crumbs={<Crumbs items={[{ label: "Certificates", href: "/certificate" }, { label: course.name }]} />}
             id="certificate-title"
-            size="compact"
             title="Keep going"
             lede={
               issuance?.revoked
@@ -82,12 +80,11 @@ export default async function CertificatePage({ params }: Params) {
                 : `Two checks stand between you and the ${course.name} certificate.`
             }
           />
-        </div>
         <ol className="lines" data-testid="certificate-checks">
           {checks.map((check, index) => (
             <li key={check.label} className="line" data-state={check.pass ? "done" : index === checks.findIndex((item) => !item.pass) ? "now" : undefined}>
               <span className="line-no pl-3">{index + 1}</span>
-              <div className="flex items-center gap-4 py-4 pr-3">
+              <div className="flex items-center gap-4 py-2.5 pr-3">
                 <span className="min-w-0 flex-1 text-lg font-bold tracking-tight">{check.label}</span>
                 <span className="text-lg font-bold tabular-nums">{check.value}</span>
                 <span className="flex size-5 items-center justify-center" aria-hidden="true">
@@ -98,17 +95,17 @@ export default async function CertificatePage({ params }: Params) {
             </li>
           ))}
         </ol>
-        <div className="grid gap-x-16 gap-y-8 md:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-8 pt-2 md:grid-cols-2">
           {!courseComplete ? (
-            <section aria-labelledby="certificate-lessons" className="border-t-2 border-foreground pt-4">
-              <h2 id="certificate-lessons" className="text-xl font-bold tracking-tight">
+            <section aria-labelledby="certificate-lessons" className="border-t-2 border-foreground pt-3">
+              <h2 id="certificate-lessons" className="text-subtitle">
                 Complete every lesson
               </h2>
-              <p className="mt-1 text-base text-muted-foreground">
+              <p className="mt-1 text-base">
                 {lessonsLeft} lesson{lessonsLeft === 1 ? " remains" : "s remain"}.
               </p>
-              <Progress value={(lessonsCompleted / LESSONS.length) * 100} label="Lessons completed" className="mt-4" />
-              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <Progress value={(lessonsCompleted / LESSONS.length) * 100} label="Lessons completed" className="mt-3" />
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
                 <ButtonLink
                   href={nextIncompleteLesson ? lessonHref(nextIncompleteLesson.id) : courseHref(course.id)}
                   className="max-w-full"
@@ -124,17 +121,17 @@ export default async function CertificatePage({ params }: Params) {
             </section>
           ) : null}
           {!finalPassed ? (
-            <section aria-labelledby="certificate-final" className="border-t-2 border-foreground pt-4">
-              <h2 id="certificate-final" className="text-xl font-bold tracking-tight">
+            <section aria-labelledby="certificate-final" className="border-t-2 border-foreground pt-3">
+              <h2 id="certificate-final" className="text-subtitle">
                 Score 80% on the final exam
               </h2>
-              <p className="mt-1 text-base text-muted-foreground">
+              <p className="mt-1 text-base">
                 {finalExam
                   ? `Your best score is ${finalExam.best}/${finalExam.total} (${finalScore}%). You need 80% to pass.`
                   : `Take the final exam covering all ${modules.length} modules of ${course.name} to certify your skills.`}
               </p>
-              <Progress value={finalScore} label="Final exam score" className="mt-4" />
-              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <Progress value={finalScore} label="Final exam score" className="mt-3" />
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
                 <ButtonLink href={finalExamHref(course.id)} data-testid="button-take-final-exam">
                   <Pointer /> {finalExam ? "Retake final exam" : "Take final exam"}
                 </ButtonLink>
@@ -153,7 +150,6 @@ export default async function CertificatePage({ params }: Params) {
     <div className="certificate-page space-y-8">
       <PageHero
         id="certificate-title"
-        size="compact"
         title="Your certificate is ready"
         lede="Print it now or save it as a PDF for your records."
         actions={<PrintCertificateButton />}
@@ -171,18 +167,18 @@ export default async function CertificatePage({ params }: Params) {
           <p className="text-right text-base text-muted-foreground">Certificate of completion</p>
         </div>
         <div>
-          <p className="text-lede text-muted-foreground">This certifies that</p>
+          <p className="text-lede">This certifies that</p>
           <h2 className="text-headline">{issuance.recipient_name}</h2>
           <p className="mt-4 text-lede">
             has completed <span className="font-bold">{course.name}</span>
           </p>
-          <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
+          <p className="mt-2 max-w-xl text-base leading-relaxed">
             The course lessons were completed and the server-scored final exam was passed with a score of at least 80%.
           </p>
         </div>
         <div className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-            <dl className="grid flex-1 gap-x-10 gap-y-4 text-base sm:grid-cols-[auto_auto_minmax(0,1fr)]">
+            <dl className="grid flex-1 gap-x-8 gap-y-4 text-base sm:grid-cols-[auto_auto_minmax(0,1fr)]">
               <div>
                 <dt className="text-sm text-muted-foreground">Issue date</dt>
                 <dd className="font-semibold">{formatDate(completionAt)}</dd>

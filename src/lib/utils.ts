@@ -10,7 +10,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ["3xs", "2xs", "code", "md", "lede", "title", "headline", "display"],
+      text: ["3xs", "2xs", "code", "md", "lede", "subtitle", "title", "work", "page", "headline", "hero", "close", "display"],
     },
   },
 });

@@ -55,7 +55,7 @@ export function ForcePasswordChangeForm() {
           <h2 id="password-upgrade-title" className="text-title">
             Choose a stronger password
           </h2>
-          <p className="text-base leading-relaxed text-muted-foreground">
+          <p className="text-base leading-relaxed">
             Your account currently has a 6- or 7-character password. PyLabs now requires passwords to be at least 8
             characters with a mix of uppercase, lowercase, numbers, and symbols. Upgrade it to continue.
           </p>
@@ -66,7 +66,7 @@ export function ForcePasswordChangeForm() {
             <CheckCircle2 size={20} className="shrink-0" />
             <div>
               <p className="text-base font-semibold">Password upgraded.</p>
-              <p className="text-sm">Taking you back to what you were doing.</p>
+              <p className="text-base">Taking you back to what you were doing.</p>
             </div>
           </div>
         ) : (

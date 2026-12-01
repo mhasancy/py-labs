@@ -17,9 +17,9 @@ describe("/docs (R6)", () => {
     const facts = docsFacts();
     expect(facts.lessons).toBe(STATS.lessons);
     expect(facts.courses.reduce((sum, course) => sum + course.lessons, 0)).toBe(STATS.lessons);
-    expect(html).toContain(`${STATS.labTasks} Lab Tasks`);
+    expect(html).toContain(`${STATS.labTasks} Lab tasks`);
     for (const course of facts.courses) expect(html).toContain(course.name);
-    expect(html).not.toContain("29 Lesson Quizzes");
+    expect(html).not.toContain("29 Lesson quizzes");
     expect(html).not.toContain("53 Coding Challenges");
   });
 

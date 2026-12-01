@@ -34,7 +34,7 @@ describe("quiz economy copy matches the atomic finalization rules", () => {
     expect(runner).not.toContain("active-timer-bar");
     expect(docs).toContain("No countdown");
     expect(docs).toContain("Submit within one hour of starting.");
-    expect(docs).toContain("{facts.finalExamSize} Qs · 1 hour");
+    expect(docs).toContain("{facts.finalExamSize} questions, {ATTEMPT_LIMIT}");
     expect(docs).not.toContain("15 Min");
     expect(docs).not.toContain("15 sec / question");
     expect(docs).not.toContain("50 Qs");

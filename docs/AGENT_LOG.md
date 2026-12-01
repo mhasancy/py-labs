@@ -23,6 +23,54 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-01: Code colours in both themes, new staging-prod deployment
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude
+- **Goal:** Owner asked to commit steps 1 to 5, put on code colour Option 1 in light and the last edited code palette in dark on the dark theme's own ground, change nothing but code colour this time, and deploy to a new staging named staging-prod.
+- **Task list:**
+  - [ ] Commit the UI review plan, steps 1 to 5
+  - [ ] Code colours: `--code-ground`, the two palettes, every code surface on that ground
+  - [ ] Rule tests for the colours, typecheck, lint, DESIGN_SYSTEM.md; commit
+  - [ ] staging-prod: own D1, R2, runner Worker, secrets, config and scripts
+  - [ ] Build, bundle check, deploy runner and app, migrate
+  - [ ] Smoke check, TESTING_EVIDENCE.md, this entry; commit
+
+## 2026-12-01: UI review plan, steps 1 to 5
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude
+- **Goal:** Owner said to build steps 1 to 5 of `docs/UI_REVIEW_PLAN.md` (2026-12-01). Step 6 (L9 to L12) is not asked for. Code colour Option 1 stays off.
+- **Task list:**
+  - [x] Step 1: F1 to F18, the faults
+  - [x] Step 2: L1 to L4, L13, L14, field edges and reading text
+  - [x] Step 3: G1 to G13 and L5 to L8, one frame and one head
+  - [x] Step 4: V1 to V10, one view and the task flow
+  - [x] Step 5: P1 to P5, phone and tablet
+  - [x] Rule tests, typecheck and lint; measure the pages again with the same scripts; fix what they find
+  - [x] Docs: plan ticks, DESIGN_SYSTEM.md, TESTING_EVIDENCE.md, this entry
+- **Files changed:** about 200. The frame, head and work title in `src/app/trace.css`; `--input` and the 13 px floor in `globals.css`; `flow.css`; `src/components/run-it/` (PageHero rewritten, `fact-list.tsx` new); every page under `src/app`; `quiz-runner`, `quiz`, `quiz-answer`, `playground-client`, `code`, `on-intent`, the lists and the forms; `shell/footer-frame.tsx` and `lib/attempt-limit.ts` (from the backup branch); `lib/python.ts` (traceback); `actions/auth.ts` and `signup/page.tsx` (sign-up lands on the dashboard); `script/content/build.mjs` and `search-lessons.json` (search excerpts); tests; DESIGN_SYSTEM.md, AGENTS.md, `script/ui-audit.mjs`.
+- **Rationale:** [B] items were read in `backup/ui-plan-built-2026-12-01` and taken over file by file. Left out of it: code colour Option 1, and the colour changes that belong to step 6. The frame and the head are one CSS block and one component with a rule test each, so a page cannot drift from them by its classes. The field edges are a step darker than the plan proposed, because the proposed values missed 3:1 on two grounds.
+- **Risks:** Not looked at in Firefox, Safari or on a real phone. The e2e specs were edited to match (headings, sign-up landing, the learners table) and not run. The inspector run was made before its last findings were fixed. A grid row that is a flex row on a phone (Drive) relies on the browser keeping table semantics.
+- **Rollback:** revert the commit `feat(ui): UI review plan, steps 1 to 5`. The code on the old staging is 277aa47.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-01 UI review plan, steps 1 to 5". Screens and the before/after board in `.taste-skill/after/_screens` (ignored).
+
+## 2026-12-01: Back to the staging code, taste review from scratch
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude, uncommitted
+- **Goal:** Owner asked to go back to the code deployed on staging and to review every page from scratch with the design-taste-frontend skill, changing no code and sharing the plan first.
+- **Task list:**
+  - [x] Keep the whole uncommitted tree on `backup/ui-plan-built-2026-12-01` (dcee0bb): the built review plan and code colour Option 1
+  - [x] Working tree back on 277aa47, the same source as the deployed d182889
+  - [x] Build and serve that code on a throwaway database, seed it
+  - [x] Inspect every page into `.taste-skill/before`
+  - [x] Critique the screenshots with `references/critique.md`
+  - [x] Findings, measurements, top three and plan in `docs/UI_REVIEW_PLAN.md`
+  - [x] Owner decision on the plan (steps 1 to 5)
+- **Files changed:** this file, `docs/UI_REVIEW_PLAN.md`, `docs/TESTING_EVIDENCE.md`. No code. `.taste-skill/` ignores itself; the captures of 2026-11-30 moved to `.taste-skill/before-2026-11-30`.
+- **Rationale:** The earlier work is set aside on a branch instead of discarded.
+- **Risks:** None to the product.
+- **Rollback:** `git switch backup/ui-plan-built-2026-12-01` brings the set-aside work back.
+- **Evidence:** TESTING_EVIDENCE.md, addendum "2026-12-01 taste review from scratch".
+
 ## 2026-11-30: Second verification pass on committed code, then staging deploy
 
 - **Agent:** Claude Code (Opus 5.5), branch redesign-claude, at 1d72897

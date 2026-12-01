@@ -72,8 +72,8 @@ export function PhoneForm({
             data-testid="input-phone"
           />
         </Field>
-        <p className="-mt-2 text-xs text-muted-foreground">
-          Use an international number such as <span className="font-mono">+880 1712-345678</span>.
+        <p className="-mt-2 text-sm">
+          Use an international number such as <span className="font-mono whitespace-nowrap">+880 1712-345678</span>.
           Standard SMS charges from your operator may apply.
         </p>
         <Button
@@ -88,7 +88,7 @@ export function PhoneForm({
       </form>
 
       {!currentPhone && unverifiedPhone ? (
-        <p className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-xs font-medium text-warning-text">
+        <p className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm font-medium text-warning-text">
           A number from an older version is on this profile but is not trusted
           for recovery. Send and confirm a code to verify it.
         </p>
@@ -119,7 +119,7 @@ export function PhoneForm({
       ) : null}
 
       {confirm?.ok ? null : start?.ok && start.stage === "code" ? (
-        <form action={confirmSubmit} className="scope space-y-3 py-1">
+        <form action={confirmSubmit} className="space-y-3 rounded-md border border-border-subtle bg-muted p-4">
           <Field
             label="Verification code"
             hint={`Six digits sent to ${start.maskedPhone}. The code expires in ten minutes.`}

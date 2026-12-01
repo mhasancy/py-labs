@@ -90,7 +90,7 @@ export function ProfileMenu({ user, defaultOpen = false, openedByKeyboard = fals
         <DropdownMenuLabel className="px-2.5 py-2 font-normal">
           <span className="flex items-center justify-between gap-2">
             <span className="truncate text-sm font-semibold text-foreground">{user.name}</span>
-            <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">{isAdmin ? "Admin" : "Learner"}</span>
+            <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{isAdmin ? "Admin" : "Learner"}</span>
           </span>
           <span className="mt-0.5 block truncate text-xs text-muted-foreground">{user.handle}</span>
         </DropdownMenuLabel>

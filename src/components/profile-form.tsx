@@ -47,12 +47,13 @@ export function ProfileNameForm({
 
   return (
     <form action={submit} className="space-y-4">
+      <div className="grid items-start gap-x-8 gap-y-4 sm:grid-cols-2">
       <Field
-        label="Your Login ID/Username"
+        label="Your login ID or username"
         hint="Usernames are permanent and cannot be changed."
       >
         <p
-          className="flex h-10 items-center rounded-lg border border-border bg-muted px-3"
+          className="flex h-11 items-center rounded-md border border-border bg-muted px-3 pointer-fine:h-10"
           data-testid="text-profile-username"
         >
           <UserHandle username={username} size="sm" />
@@ -61,10 +62,25 @@ export function ProfileNameForm({
 
       <input type="hidden" name="name" value={fullName} readOnly />
       <Field
+        label="School name (optional)"
+        hint="Up to 60 characters. This stays on your profile and is not used to sign in."
+      >
+        <Input
+          name="school"
+          defaultValue={currentSchool ?? ""}
+          maxLength={60}
+          autoComplete="organization"
+          placeholder="Your school or learning group"
+          data-testid="input-school"
+        />
+      </Field>
+      </div>
+
+      <Field
         label="Display name"
         hint="4–30 characters. Shown on your profile, leaderboards and certificates."
       >
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
           <Input
             aria-label="First name"
             placeholder="First name"
@@ -88,20 +104,6 @@ export function ProfileNameForm({
             data-testid="input-last-name"
           />
         </div>
-      </Field>
-
-      <Field
-        label="School name (optional)"
-        hint="Up to 60 characters. This stays on your profile and is not used to sign in."
-      >
-        <Input
-          name="school"
-          defaultValue={currentSchool ?? ""}
-          maxLength={60}
-          autoComplete="organization"
-          placeholder="Your school or learning group"
-          data-testid="input-school"
-        />
       </Field>
 
       {state && (state.ok ? showSuccess : true) ? (

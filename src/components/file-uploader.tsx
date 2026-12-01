@@ -192,7 +192,7 @@ export function FileUploader({
                 ? "block cursor-not-allowed rounded-lg border-2 border-dashed border-border-subtle px-4 py-8 text-center opacity-60"
                 : dragging
                   ? "block cursor-pointer rounded-lg border-2 border-dashed border-primary bg-primary-subtle px-4 py-8 text-center transition-colors"
-                  : "block cursor-pointer rounded-lg border-2 border-dashed border-border px-4 py-8 text-center transition-colors focus-within:border-primary hover:border-muted-foreground"
+                  : "block cursor-pointer rounded-lg border-2 border-dashed border-input px-4 py-8 text-center transition-colors focus-within:border-primary hover:border-muted-foreground"
             }
             data-testid="dropzone"
           >

@@ -110,15 +110,16 @@ export function FileList({ files, emptyBody }: FileListProps) {
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto">
+      {/* Positioned, so the screen-reader text of its cells is cut off with the rest. */}
+      <div className="relative scroll-cue">
         <table className="w-full border-collapse border-b border-border-subtle text-left text-base">
           <thead>
-            <tr className="text-sm font-medium text-muted-foreground">
+            <tr className="text-sm font-medium text-muted-foreground max-sm:sr-only">
               <th scope="col" className="sr-only">Number</th>
-              <th scope="col" className="py-3 pr-6">Filename</th>
-              <th scope="col" className="py-3 pr-6 whitespace-nowrap">Size</th>
-              <th scope="col" className="py-3 pr-6 whitespace-nowrap">Added</th>
-              <th scope="col" className="py-3 pr-6">Shared with</th>
+              <th scope="col" className="py-3 pr-5">Filename</th>
+              <th scope="col" className="py-3 pr-5 text-right whitespace-nowrap max-lg:hidden">Size</th>
+              <th scope="col" className="py-3 pr-5 whitespace-nowrap max-sm:hidden">Added</th>
+              <th scope="col" className="py-3 pr-5 whitespace-nowrap max-sm:hidden">Shared with</th>
               <th scope="col" className="py-2 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
@@ -132,12 +133,12 @@ export function FileList({ files, emptyBody }: FileListProps) {
               return (
                 <tr
                   key={file.id}
-                  className="transition-colors hover:bg-muted group"
+                  className="group transition-colors hover:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center"
                   data-testid={`file-row-${file.id}`}
                 >
                   <td className="sr-only">{index + 1}</td>
-                  <td className="py-3 pr-6">
-                    <div className="flex items-start gap-2.5 min-w-[200px]">
+                  <td className="py-3 pr-5 max-sm:w-full max-sm:pb-0">
+                    <div className="flex items-start gap-2.5 sm:min-w-50">
                       <Icon
                         size={17}
                         className="mt-0.5 shrink-0 text-primary-text"
@@ -184,7 +185,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                                 Cancel
                               </Button>
                             </div>
-                            <p className="text-2xs text-muted-foreground leading-tight">
+                            <p className="text-sm leading-tight">
                               Keep the same file extension, since it decides how the file is served.
                             </p>
                           </div>
@@ -194,13 +195,13 @@ export function FileList({ files, emptyBody }: FileListProps) {
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 pr-6 text-sm text-muted-foreground tabular-nums whitespace-nowrap">
+                  <td className="py-3 pr-5 text-right text-sm text-muted-foreground tabular-nums whitespace-nowrap max-lg:hidden">
                     {file.sizeLabel}
                   </td>
-                  <td className="py-3 pr-6 whitespace-nowrap">
+                  <td className="py-3 pr-5 whitespace-nowrap max-sm:hidden">
                     <ClientDate stamp={normalizedStamp} twoLine />
                   </td>
-                  <td className="py-3 pr-6">
+                  <td className="py-3 pr-5 max-sm:hidden">
                     {file.shares.length ? (
                       <ul className="flex flex-wrap items-center gap-1.5">
                         {file.shares.map((share) => {
@@ -238,34 +239,37 @@ export function FileList({ files, emptyBody }: FileListProps) {
                         })}
                       </ul>
                     ) : (
-                      <span className="text-sm text-muted-foreground">Private (only you)</span>
+                      <span className="text-sm whitespace-nowrap text-muted-foreground">Private<span className="sr-only"> (only you)</span></span>
                     )}
                   </td>
-                  <td className="py-3 pr-6 text-right whitespace-nowrap">
+                  <td className="py-3 text-right whitespace-nowrap max-sm:-ml-3 max-sm:py-0.5 max-sm:text-left">
                     <div className="inline-flex items-center justify-end gap-1">
                       <FileReportControl fileId={file.id} />
                     <NavTooltip label="Download file" side="top">
                         <a
                           href={`/api/files/${file.id}`}
                           aria-label="Download file"
-                          className="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+                          className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
                           data-testid={`link-download-${file.id}`}
                         >
                           <Download size={18} />
                         </a>
                       </NavTooltip>
                       {isPythonOrCode ? (
-                        <NavTooltip label="Open in Python Playground" side="top">
+                        <NavTooltip label="Open in the playground" side="top">
                           <Link
                             href={`/playground?fileId=${file.id}`}
-                            aria-label="Open in Python Playground"
-                            className="inline-flex size-10 items-center justify-center rounded-md text-primary-text transition-colors hover:bg-primary-subtle"
+                            aria-label="Open in the playground"
+                            className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-primary-text transition-colors hover:bg-primary-subtle"
                             data-testid={`link-playground-${file.id}`}
                           >
                             <Play size={18} />
                           </Link>
                         </NavTooltip>
-                      ) : null}
+                      ) : (
+                        // Only a program can be opened, and the icons still line up.
+                        <span className="size-10 pointer-coarse:size-11" aria-hidden="true" />
+                      )}
                       <NavTooltip label="Share file" side="top">
                         <button
                           type="button"
@@ -275,7 +279,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                             setMessage(null);
                             setSharingFileId(file.id);
                           }}
-                          className="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
+                          className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
                           data-testid={`button-share-${file.id}`}
                         >
                           <Share2 size={18} />
@@ -287,7 +291,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                           aria-label="Rename file"
                           disabled={pending}
                           onClick={() => startRename(file)}
-                          className="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
+                          className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
                           data-testid={`button-rename-${file.id}`}
                         >
                           <Pencil size={18} />
@@ -299,7 +303,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                           aria-label="Delete file"
                           disabled={pending}
                           onClick={() => setDeletingFile(file)}
-                          className="inline-flex size-10 items-center justify-center rounded-md text-danger-text transition-colors hover:bg-danger-subtle hover:text-danger-text cursor-pointer"
+                          className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-danger-text transition-colors hover:bg-danger-subtle hover:text-danger-text cursor-pointer"
                           data-testid={`button-delete-${file.id}`}
                         >
                           <Trash2 size={18} />

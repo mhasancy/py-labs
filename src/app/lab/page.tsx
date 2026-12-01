@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Check } from "lucide-react";
 import { ButtonLink, EmptyState } from "@/components/ui";
-import { Pointer } from "@/components/run-it";
+import { FactList, PageHero, Pointer } from "@/components/run-it";
 import { exerciseIdsForModule, MODULES, STATS, type LessonMeta } from "@/content";
 import { courseCatalog } from "@/lib/course-catalog";
 import { LAB_PATH, labModuleHref } from "@/lib/course-url";
@@ -40,41 +40,33 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
   const total = STATS.labTasks + capstoneIds.length;
 
   return (
-    <div className="space-y-10">
-      <section aria-labelledby="lab-title" className="grid gap-x-16 gap-y-6 lg:grid-cols-12 lg:items-end">
-        <div className="space-y-3 lg:col-span-8">
-          <h1 id="lab-title" className="text-headline">
-            Learn Python by writing Python
-          </h1>
-          <p className="max-w-2xl text-lede text-muted-foreground">
-            Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in drills and a capstone.
-            Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP.
-          </p>
-        </div>
-        <dl className="border-b border-border-subtle lg:col-span-4" aria-label="Lab statistics">
-          {[
-            { label: "Lesson Lab tasks", value: STATS.labTasks },
-            { label: "Drills and capstone tasks", value: STATS.exercises },
-            { label: user ? "You have done" : "Your progress", value: user ? `${donePasses}/${total}` : "Sign in" },
-          ].map((row) => (
-            <div key={row.label} className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-2 text-base">
-              <dt className="text-muted-foreground">{row.label}</dt>
-              <dd className="font-bold tabular-nums">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+    <div className="space-y-6">
+      <PageHero
+        id="lab-title"
+        title="Learn Python by writing Python"
+        lede="Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in drills and a capstone. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP."
+        panel={
+          <FactList
+            label="Lab statistics"
+            facts={[
+              { label: "Lesson Lab tasks", value: STATS.labTasks },
+              { label: "Drills and capstone tasks", value: STATS.exercises },
+              { label: user ? "You have done" : "All tasks", value: user ? `${donePasses}/${total}` : total },
+            ]}
+          />
+        }
+      />
 
       {!user ? (
         <section
           aria-labelledby="lab-sign-in"
-          className="field flex flex-col gap-4 rounded-lg p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          className="field flex flex-col gap-3 rounded-lg px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <h2 id="lab-sign-in" className="text-xl font-bold tracking-tight">
+            <h2 id="lab-sign-in" className="text-subtitle">
               Sign in to use the Lab
             </h2>
-            <p className="mt-1 max-w-2xl text-base">
+            <p className="max-w-3xl text-base">
               Lab tasks need a free ID, which keeps your progress on every device. Lessons, worked examples and the playground stay
               open without one.
             </p>
@@ -97,7 +89,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
             ))}
           </ul>
         </nav>
-        {kind ? <p className="pt-3 text-base text-muted-foreground">{LAB_KIND_INFO[kind].instruction}</p> : null}
+        {kind ? <p className="pt-3 text-base">{LAB_KIND_INFO[kind].instruction}</p> : null}
       </div>
 
       {courses.length === 0 ? (
@@ -128,16 +120,16 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                   return (
                     <li key={courseModule.id}>
                       <article
-                        className="grid gap-x-16 gap-y-4 border-t border-border py-8 first:border-t-0 lg:grid-cols-12"
+                        className="frame gap-y-4 border-t border-border py-6 first:border-t-0"
                         data-testid={`lab-module-${courseModule.id}`}
                         aria-labelledby={`lab-module-${courseModule.id}-title`}
                       >
-                        <header className="space-y-2 lg:col-span-4">
-                          <h3 id={`lab-module-${courseModule.id}-title`} className="text-lg font-bold tracking-tight">
+                        <header className="space-y-2 lg:col-span-3">
+                          <h3 id={`lab-module-${courseModule.id}-title`} className="text-lg leading-snug font-bold tracking-tight">
                             <span className="sr-only">Module {index + 1}: </span>
                             {courseModule.title}
                           </h3>
-                          <p className="text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
+                          <p className="text-base leading-relaxed">{courseModule.blurb}</p>
                           <p className="text-sm tabular-nums text-muted-foreground">
                             {user ? `${moduleDone}/${moduleTotal} passed` : `${moduleTotal} ${moduleTotal === 1 ? "task" : "tasks"}`},{" "}
                             {user ? `capstone ${capstonePassed}/${capstone.length}` : `capstone of ${capstone.length} tasks`}
@@ -152,13 +144,13 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                           </ButtonLink>
                         </header>
                         {lessons.length ? (
-                          <ul className="content-start border-b border-border-subtle lg:col-span-8" aria-label={`${courseModule.title} lesson Labs`}>
+                          <ul className="grid content-start gap-x-8 border-b border-border-subtle md:grid-cols-2 lg:col-span-9" aria-label={`${courseModule.title} lesson Labs`}>
                             {lessons.map(({ lesson, tasks, done }) => {
                               const all = user && done === tasks.length;
                               return (
                                 <li key={lesson.id} className="line border-t border-border-subtle">
-                                  <Link href={labLessonHref(lesson.id)} className="line-hit flex min-h-14 items-center gap-4 py-2.5">
-                                    <span className="min-w-0 flex-1 text-lg leading-snug font-medium">
+                                  <Link href={labLessonHref(lesson.id)} className="line-hit flex min-h-12 items-center gap-3 py-2">
+                                    <span className="min-w-0 flex-1 text-base leading-snug font-medium">
                                       {lesson.title}
                                       {all ? <Check size={17} className="ml-2 inline text-success-text" aria-label="All done" /> : null}
                                     </span>
@@ -174,7 +166,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                                         />
                                       ))}
                                     </span>
-                                    <span className="w-16 shrink-0 text-right text-sm tabular-nums text-muted-foreground">
+                                    <span className="min-w-14 shrink-0 text-right text-sm tabular-nums text-muted-foreground">
                                       {user ? `${done}/${tasks.length}` : `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`}
                                     </span>
                                   </Link>
@@ -183,7 +175,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                             })}
                           </ul>
                         ) : (
-                          <p className="text-base text-muted-foreground lg:col-span-8">No lesson Labs in this module yet.</p>
+                          <p className="text-base lg:col-span-9">No lesson Labs in this module yet.</p>
                         )}
                       </article>
                     </li>

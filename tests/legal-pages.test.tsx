@@ -9,7 +9,7 @@ import PrivacyPolicyPage from "../src/app/privacy/page";
 import TermsPage from "../src/app/terms/page";
 
 const pages = [
-  { name: "/privacy", Page: PrivacyPolicyPage, title: "Privacy Policy", heroId: "privacy-title", updated: "November 28, 2026", sections: 8 },
+  { name: "/privacy", Page: PrivacyPolicyPage, title: "Privacy policy", heroId: "privacy-title", updated: "November 28, 2026", sections: 8 },
   { name: "/terms", Page: TermsPage, title: "Terms and Conditions", heroId: "terms-title", updated: "November 28, 2026", sections: 9 },
 ];
 
@@ -39,7 +39,7 @@ describe.each(pages)("$name (R6)", ({ Page, title, heroId, updated, sections }) 
   });
 
   it("keeps the support channel and drops the kit header's prompt and cursor", () => {
-    expect(html).toContain("WhatsApp Support");
+    expect(html).toContain("WhatsApp support");
     expect(html).not.toContain("terminal-cursor");
     expect(html).not.toContain("gradient-heading");
     expect(html).not.toContain("bg-gradient-to-b");
@@ -50,8 +50,8 @@ describe("/privacy policy copy (R6)", () => {
   const html = renderToStaticMarkup(<PrivacyPolicyPage />);
 
   it("keeps the XP and season retention cards from X6", () => {
-    expect(html).toContain("Season Final Standings");
-    expect(html).toContain("Leaderboard Visibility");
+    expect(html).toContain("Season final standings");
+    expect(html).toContain("Leaderboard visibility");
     expect(html).toContain("never your name");
   });
 

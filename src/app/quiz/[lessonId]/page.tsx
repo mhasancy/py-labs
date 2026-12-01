@@ -2,11 +2,11 @@ import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
+import { PageHero } from "@/components/run-it";
 import { QuizRunner } from "@/components/quiz-runner";
 import { LESSONS, getLesson, loadLesson, moduleForLesson, nextLesson, previousLesson } from "@/content";
 import Link from "@/components/link";
 import { ButtonLink } from "@/components/ui";
-import { QUIZ_KIND_INFO, type QuizKind } from "@/lib/quiz-kinds";
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
 import { progressSnapshot } from "@/db/queries/analytics";
@@ -46,35 +46,35 @@ export default async function LessonQuizPage({
   const prev = previousLesson(lesson.id);
   const next = nextLesson(lesson.id);
 
-  const kinds = Object.keys(getLesson(lesson.id)?.quizKinds ?? {}) as QuizKind[];
   const count = lesson.quiz.length;
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-8">
-      <Crumbs
-        items={[
-          { label: "Quizzes", href: "/quizzes" },
-          {
-            label: courseModule.title,
-            href: `/module/${courseModule.id}`,
-          },
-          { label: lesson.title },
-        ]}
+    <div className="quiz-page space-y-6">
+      <PageHero
+        id="quiz-title"
+        className="quiz-head"
+        crumbs={
+          <Crumbs
+            items={[
+              { label: "Quizzes", href: "/quizzes" },
+              { label: courseModule.title, href: `/module/${courseModule.id}` },
+              { label: lesson.title },
+            ]}
+          />
+        }
+        title={lesson.title}
+        lede={
+          <p>
+            {count} questions. Answers and explanations appear when you finish.
+            {best ? (
+              <span className="font-semibold text-success-text">
+                {" "}
+                Best {best.best}/{best.total}.
+              </span>
+            ) : null}
+          </p>
+        }
       />
-      <header className="border-b border-border pb-6">
-        <h1 className="text-page">{lesson.title}</h1>
-        <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
-          {count} questions. The server marks every answer, and the keys and explanations stay hidden until you finish.
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {kinds.map((kind) => QUIZ_KIND_INFO[kind]?.label ?? kind).join(", ")}
-          {best ? (
-            <span className="font-semibold text-success-text">
-              . Best {best.best}/{best.total}
-            </span>
-          ) : null}
-        </p>
-      </header>
       <QuizRunner
         questions={lesson.quiz.map(publicQuestion)}
         title={`${lesson.title} quiz`}
@@ -84,8 +84,12 @@ export default async function LessonQuizPage({
         best={best}
         signedIn={Boolean(user)}
         lessonUrl={lessonHref(lesson.id)}
+        after={{
+          pass: next ? { href: lessonHref(next.id), label: `Next lesson: ${next.title}` } : { href: "/dashboard", label: "Open the dashboard" },
+          miss: { href: lessonHref(lesson.id), label: "Read the lesson again" },
+        }}
       />
-      <nav aria-label="Quiz navigation" className="space-y-4">
+      <nav aria-label="Quiz navigation" className="quiz-foot space-y-3">
         <div className="grid border-y border-border sm:grid-cols-2">
           {prev ? (
             <Link href={`/quiz/${prev.id}`} data-dir="back" className="row-link flex min-h-16 flex-col justify-center py-3 hover:bg-muted" data-testid="button-prev-quiz">

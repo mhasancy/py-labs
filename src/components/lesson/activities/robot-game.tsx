@@ -167,7 +167,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
   };
 
   return (
-    <div className="space-y-5 rounded-lg border border-border p-4 sm:p-6">
+    <div className="space-y-5 rounded-lg border border-border p-4 sm:p-5">
       <Stepper
         index={level}
         count={activity.levels.length}
@@ -242,7 +242,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
               );
             })}
           </div>
-          <p className="text-xs text-muted-foreground md:col-start-1 md:row-start-2">The robot starts top left, facing right.</p>
+          <p className="text-sm md:col-start-1 md:row-start-2">The robot starts top left, facing right.</p>
         </div>
 
         <div className="space-y-4 rounded-lg border border-border bg-muted p-4 sm:p-5 md:col-start-2 md:row-start-1">
@@ -255,7 +255,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
                   type="button"
                   disabled={running || program.length >= maxSteps}
                   onClick={() => add(move)}
-                  className="press min-h-11 rounded-lg border border-border bg-card px-3 font-mono text-sm text-syn-builtin transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9"
+                  className="press min-h-11 rounded-lg border border-input bg-card px-3 font-mono text-sm text-syn-builtin transition-colors duration-(--motion-quick) ease-crisp hover:border-primary-border hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9"
                 >
                   {CALL[move]}
                 </button>
@@ -296,7 +296,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
                   ))}
                 </ol>
               ) : (
-                <p className="font-sans text-sm text-muted-foreground">Tap the moves above to write your program.</p>
+                <p className="font-sans text-base">Tap the moves above to write your program.</p>
               )}
             </div>
           </div>
@@ -310,13 +310,13 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
             </Button>
           </div>
           {hint ? (
-            <p className="slide-up rounded-lg border border-highlight-border bg-highlight-subtle p-3 text-sm leading-relaxed text-foreground">{current.hint}</p>
+            <p className="slide-up rounded-lg border border-highlight-border bg-highlight-subtle p-3 text-base leading-relaxed text-foreground">{current.hint}</p>
           ) : null}
 
           <div role="status" aria-live="polite">
             {outcome ? (
               <div
-                className={`pop-in flex flex-wrap items-start gap-2 rounded-md border p-3 text-sm leading-relaxed ${
+                className={`pop-in flex flex-wrap items-start gap-2 rounded-md border p-3 text-base leading-relaxed ${
                   outcome.ok ? "border-success-border bg-success-subtle text-success-text" : "border-danger-border bg-danger-subtle text-danger-text"
                 }`}
                 data-testid="text-robot-outcome"

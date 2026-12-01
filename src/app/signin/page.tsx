@@ -31,7 +31,7 @@ export default async function SignInPage({
     <div className="page-gate">
       <div className="gate-form gap-4">
         {reason === "reauthenticate" ? (
-          <p role="status" className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm">
+          <p role="status" className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-base">
             Confirm your sign-in again to continue with this security-sensitive action.
           </p>
         ) : null}

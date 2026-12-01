@@ -33,15 +33,23 @@ export function OnIntent<P extends object>({
   const pressed = useRef(false);
   const byKeyboard = useRef(false);
   const focused = useRef(false);
+  const holding = useRef(false);
+  const arrived = useRef<ComponentType<P & Opening> | null>(null);
   const [loaded, setLoaded] = useState<{ Control: ComponentType<P & Opening>; open: boolean } | null>(null);
 
+  const show = () => {
+    const Control = arrived.current;
+    if (!Control) return;
+    focused.current = host.current?.contains(document.activeElement) ?? false;
+    setLoaded({ Control, open: pressed.current });
+  };
   const start = () => {
     if (started.current) return;
     started.current = true;
     load().then(
       (Control) => {
-        focused.current = host.current?.contains(document.activeElement) ?? false;
-        setLoaded({ Control, open: pressed.current });
+        arrived.current = Control;
+        if (!holding.current) show();
       },
       () => {
         // Offline or a replaced build: the next reach tries again.
@@ -49,14 +57,38 @@ export function OnIntent<P extends object>({
       },
     );
   };
-  const press = (event?: MouseEvent) => {
+  /**
+   * While a press is held down the trigger stays the one that was pressed. Swapped
+   * between press and release, the menu would open, lose the focus the browser
+   * gives to what was pressed, and shut again.
+   */
+  const hold = () => {
     pressed.current = true;
-    // A click with no pointer behind it (detail 0) is Enter or Space.
-    if (event?.type === "click" && event.detail === 0) byKeyboard.current = true;
-    // A cached control can arrive between the focus that fetched it and this
-    // press, before React has swapped it in: open the pending one instead.
-    setLoaded((pending) => (pending && !pending.open ? { ...pending, open: true } : pending));
+    holding.current = true;
+    // A cached control can arrive with the pointer, before React has swapped it in: it waits too.
+    setLoaded(null);
     start();
+    const release = () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      // A click on the trigger comes first; without one the press was let go elsewhere.
+      window.setTimeout(() => {
+        if (!holding.current) return;
+        holding.current = false;
+        pressed.current = false;
+        show();
+      }, 0);
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+  };
+  const press = (event: MouseEvent) => {
+    pressed.current = true;
+    holding.current = false;
+    // A click with no pointer behind it (detail 0) is Enter or Space.
+    if (event.detail === 0) byKeyboard.current = true;
+    start();
+    show();
   };
 
   useEffect(() => {
@@ -79,7 +111,7 @@ export function OnIntent<P extends object>({
     );
   }
   return (
-    <span ref={host} className="contents" onPointerEnter={start} onTouchStart={start} onFocus={start} onPointerDown={press} onClick={press}>
+    <span ref={host} className="contents" onPointerEnter={start} onTouchStart={start} onFocus={start} onPointerDown={hold} onClick={press}>
       {children}
     </span>
   );

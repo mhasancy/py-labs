@@ -381,7 +381,7 @@ test("the reference can be browsed from group to entry", async ({ page }) => {
 test("a module cheat sheet lists its sections", async ({ page }) => {
   await page.goto("/cheatsheets");
   await expect(
-    page.getByRole("heading", { name: "Python Cheat Sheets", level: 1 }),
+    page.getByRole("heading", { name: "Python cheat sheets", level: 1 }),
   ).toBeVisible();
 
   await page.goto("/cheatsheet/basics");

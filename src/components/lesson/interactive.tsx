@@ -76,7 +76,7 @@ export function PredictOutput({ expected, children }: { expected: string; childr
           <Target className="h-4 w-4 text-highlight-text" aria-hidden="true" />
           <BlockLabel tone="highlight">Predict first</BlockLabel>
         </div>
-        <label htmlFor={inputId} className="block text-sm leading-relaxed text-foreground">
+        <label htmlFor={inputId} className="block text-base leading-relaxed text-foreground">
           Read the code. What will it print? Type it line by line, then check.
         </label>
         <textarea
@@ -90,7 +90,7 @@ export function PredictOutput({ expected, children }: { expected: string; childr
             setGuess(event.target.value);
             if (verdict) setVerdict(null);
           }}
-          className="w-full resize-y rounded-md border border-border bg-popover p-3 font-mono text-code leading-relaxed text-syn-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border"
+          className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code leading-relaxed text-syn-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border"
           placeholder="Your prediction"
         />
         <div className="flex flex-wrap gap-2">
@@ -140,7 +140,7 @@ export function PredictOutput({ expected, children }: { expected: string; childr
           onToggle={(event) => setExplained((event.currentTarget as HTMLDetailsElement).open)}
           className="group space-y-2"
         >
-          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
             <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
             How it works
             <span className="font-medium normal-case tracking-normal group-open:hidden">(open after your guess)</span>
@@ -200,7 +200,7 @@ export function CodeAnatomyInspector({
   });
 
   return (
-    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-6">
+    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
       <Stepper
         index={Math.max(0, position)}
         count={labelled.length}
@@ -209,7 +209,7 @@ export function CodeAnatomyInspector({
         onChange={(at) => choose(labelled[at])}
         aside={
           <>
-            <span className="flex items-center gap-2 text-sm text-foreground">
+            <span className="flex items-center gap-2 text-base text-foreground">
               <Target className="h-4 w-4 shrink-0 text-highlight-text" aria-hidden="true" />
               <span>
                 <strong>Tap</strong> any part of the code below, or press <strong>Next</strong>.
@@ -271,7 +271,7 @@ export function CodeAnatomyInspector({
       </div>
       <div role="status" aria-live="polite">
         {part?.label ? (
-          <p key={selected} className="pop-in rounded-md border border-primary-border bg-primary-subtle p-4 text-sm leading-relaxed text-foreground [&_code]:font-code [&_code]:text-sm">
+          <p key={selected} className="pop-in rounded-md border border-primary-border bg-primary-subtle p-4 text-base leading-relaxed text-foreground [&_code]:font-code [&_code]:text-sm">
             <span className="mr-2 font-bold text-primary-text">{part.label}:</span>
             {inlineCode(part.note ?? "")}
           </p>
@@ -305,7 +305,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
   const vars = Object.entries(current?.vars ?? {});
 
   return (
-    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-6">
+    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-semibold text-foreground" aria-live="polite">
           {step < 0 ? (
@@ -376,7 +376,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
           {/* flex-1 on both boxes (with basis 0), so they split the column height half and half. */}
           <div role="status" aria-live="polite" className="min-h-20 flex-1 rounded-md border border-highlight-border lg:basis-0 bg-highlight-subtle p-4">
             <BlockLabel tone="highlight">What Python does</BlockLabel>
-            <p key={step} className="pop-in mt-1.5 text-sm leading-relaxed text-foreground">
+            <p key={step} className="pop-in mt-1.5 text-base leading-relaxed text-foreground">
               {current ? inlineCode(current.note) : "Python reads the program from the top. Nothing has run yet."}
             </p>
           </div>
@@ -398,7 +398,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
         </div>
       </div>
       {finished ? (
-        <p className="pop-in text-sm font-bold text-success-text">
+        <p className="pop-in text-base font-bold text-success-text">
           Program finished. Every line ran once, top to bottom.
         </p>
       ) : null}
@@ -487,7 +487,7 @@ export function TakeawayChecklist({ lessonId, points }: { lessonId: string; poin
       <div role="status" aria-live="polite">
         {allDone ? (
           <div className="pop-in flex flex-wrap items-center justify-between gap-3 rounded-md border border-success-border bg-success-subtle p-4">
-            <p className="text-sm font-bold text-success-text">All ticked. You are ready for the lesson quiz.</p>
+            <p className="text-base font-bold text-success-text">All ticked. You are ready for the lesson quiz.</p>
             <a href={`/quiz/${lessonId}`} className={buttonClass({ size: "sm" })}>
               Take the quiz
             </a>

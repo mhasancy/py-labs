@@ -1,65 +1,63 @@
 import type { ReactNode } from "react";
-import { TypedText } from "@/components/flow/typed-text";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Eyebrow } from "./section-head";
 
 /**
- * The head of a page: one title on the page ground, a plain lede, actions and
- * an optional panel beside it from `lg`, closed by a single rule. No card
- * around it: the title is the page, not an item on it. Server-safe. `id` names
- * the heading for the section's `aria-labelledby`.
+ * The head of a page: one title on the page ground, a plain lede, facts, actions
+ * and an optional panel beside it from `lg`, closed by a single rule. No card
+ * around it: the title is the page, not an item on it. Its rhythm and its lines
+ * are one set for every page (trace.css, Page head). Server-safe. `id` names the
+ * heading for the section's `aria-labelledby`.
  */
 export function PageHero({
   id,
+  crumbs,
   eyebrow,
   title,
   lede,
+  facts,
   actions,
   panel,
   children,
   className,
   testId,
-  size = "full",
+  size = "page",
 }: {
   id: string;
+  /** `<Crumbs>`, a server component, so the page brings it. */
+  crumbs?: ReactNode;
   eyebrow?: ReactNode;
   title: ReactNode;
   lede?: ReactNode;
+  /** One line of facts under the lede. */
+  facts?: ReactNode;
   actions?: ReactNode;
-  /** A `Window` (or any block) shown beside the heading from `lg`. */
+  /** Figures, a checklist or a search field beside the heading from `lg`. */
   panel?: ReactNode;
-  /** Extra content under the lede and actions (fact lines, a form). */
+  /** Extra content at the end of the heading's column. */
   children?: ReactNode;
   className?: string;
   testId?: string;
-  /** `compact` for tool pages whose work area must stay near the fold. */
-  size?: "full" | "compact";
+  /** `work` for pages people work on (dashboard, account, files, console). */
+  size?: "page" | "work";
 }) {
-  const compact = size === "compact";
   return (
-    <section
-      aria-labelledby={id}
-      data-testid={testId}
-      className={cn(
-        "page-head grid border-b border-border",
-        compact ? "gap-5 pb-6" : "gap-8 pb-10 lg:gap-12 lg:pb-14",
-        panel ? "lg:grid-cols-12 lg:items-end" : null,
-        className,
-      )}
-    >
-      <div className={cn("min-w-0", compact ? "space-y-2" : "space-y-4", panel ? "lg:col-span-7" : "max-w-4xl")}>
-        {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h1 id={id} className={compact ? "text-page" : "text-headline"}>
-          {!compact && typeof title === "string" ? <TypedText text={title} when="nav" /> : title}
-        </h1>
-        {lede ? (
-          <div className={cn("max-w-2xl text-muted-foreground", compact ? "text-base leading-relaxed" : "text-lede")}>{lede}</div>
-        ) : null}
-        {actions ? <div className="flex flex-wrap items-center gap-2.5 pt-1">{actions}</div> : null}
-        {children}
+    <section aria-labelledby={id} data-testid={testId} className={cn("page-head", className)}>
+      {crumbs}
+      {eyebrow ? <Eyebrow className="mb-2">{eyebrow}</Eyebrow> : null}
+      <div className={panel ? "frame" : undefined}>
+        <div className="head-main min-w-0">
+          <h1 id={id} className={size === "work" ? "text-work" : "text-page"}>
+            {title}
+          </h1>
+          {lede ? <div className="head-lede text-base leading-relaxed text-foreground">{lede}</div> : null}
+          {facts ? <div className="head-facts text-sm text-muted-foreground">{facts}</div> : null}
+          {actions ? <div className="head-actions">{actions}</div> : null}
+          {children}
+        </div>
+        {panel ? <div className="head-panel">{panel}</div> : null}
       </div>
-      {panel ? <div className="min-w-0 lg:col-span-5">{panel}</div> : null}
     </section>
   );
 }
@@ -120,12 +118,15 @@ export function StatStrip({
   testId?: string;
 }) {
   return (
+    <div className={cn("stat-strip", className)}>
     <dl
       aria-label={label}
       data-testid={testId}
       className={cn(
-        "grid grid-cols-2 overflow-hidden border-y border-border",
-        stats.length >= 6
+        "grid grid-cols-2",
+        stats.length >= 7
+          ? "sm:grid-cols-4"
+          : stats.length === 6
           ? "sm:grid-cols-3 lg:grid-cols-6"
           : stats.length === 5
             ? "sm:grid-cols-3 lg:grid-cols-5"
@@ -134,38 +135,32 @@ export function StatStrip({
               : stats.length === 3
                 ? "sm:grid-cols-3"
                 : null,
-        className,
       )}
     >
       {stats.map((stat) => (
-        // The -1px margins hide the outer rules, whatever the column count.
-        <div key={stat.label} className="-mb-px -ml-px border-b border-l border-border px-4 py-4">
+        <div key={stat.label}>
           <dt className="text-sm text-muted-foreground">{stat.label}</dt>
           <dd className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums text-foreground">{stat.value}</dd>
           {stat.hint ? <dd className="mt-0.5 text-xs leading-snug text-muted-foreground">{stat.hint}</dd> : null}
         </div>
       ))}
     </dl>
+    </div>
   );
 }
 
 /** Loading shape of `PageHero`, for `loading.tsx` files. */
-export function PageHeroSkeleton({ panel = false, size = "full" }: { panel?: boolean; size?: "full" | "compact" }) {
-  const compact = size === "compact";
+export function PageHeroSkeleton({ panel = false, size = "page", crumbs = false }: { panel?: boolean; size?: "page" | "work"; crumbs?: boolean }) {
   return (
-    <div
-      className={cn(
-        "grid border-b border-border",
-        compact ? "gap-5 pb-6" : "gap-8 pb-10 lg:gap-12 lg:pb-14",
-        panel ? "lg:grid-cols-12 lg:items-end" : null,
-      )}
-    >
-      <div className={cn(compact ? "space-y-2" : "space-y-4", panel ? "lg:col-span-7" : "max-w-4xl")}>
-        <Skeleton className={cn("w-3/4 max-w-lg", compact ? "h-12" : "h-14")} />
-        <Skeleton className="h-5 w-full max-w-xl" />
-        <Skeleton className="h-5 w-2/3 max-w-lg" />
+    <div className="page-head">
+      {crumbs ? <Skeleton className="mt-3 mb-5 h-4 w-56" /> : null}
+      <div className={panel ? "frame" : undefined}>
+        <div className="head-main">
+          <Skeleton className={cn("w-3/4 max-w-lg", size === "work" ? "h-10" : "h-12")} />
+          <Skeleton className="mt-4 h-5 w-full max-w-xl" />
+        </div>
+        {panel ? <Skeleton className="head-panel h-28 rounded-lg" /> : null}
       </div>
-      {panel ? <Skeleton className="h-40 rounded-lg lg:col-span-5" /> : null}
     </div>
   );
 }

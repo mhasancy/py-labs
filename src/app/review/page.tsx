@@ -10,7 +10,7 @@ import { intervalLabel, MASTERED_BOX } from "@/lib/review";
 import { requireUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: "Spaced Memory Review",
+  title: "Spaced memory review",
   description:
     "Revisit missed questions with a simple spaced-repetition schedule.",
 };
@@ -37,24 +37,16 @@ export default async function ReviewPage() {
     : "Miss a question in a lesson quiz and it appears here straight away, ready to answer.";
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-10">
       <div className="space-y-6">
         <PageHero
           id="review-title"
-          size="compact"
-          title="Spaced Memory Review"
+          size="work"
+          title="Spaced memory review"
           lede="Questions you missed in a quiz or an exam come back here, just before you would forget them."
-          panel={
-            <div className="flex items-baseline gap-4 lg:justify-end" data-testid="review-due-panel">
-              <p className="text-headline tabular-nums">{stats.due}</p>
-              <p className="max-w-60 text-base text-muted-foreground">
-                {stats.due === 1 ? "card" : "cards"} due now. {cards.length ? "Each one takes a few seconds." : nextCardCopy}
-              </p>
-            </div>
-          }
         />
         {cards.length ? (
-          <section id="review-session" aria-label="Review session" className="mx-auto w-full max-w-4xl scroll-mt-20">
+          <section id="review-session" aria-label="Review session" className="max-w-4xl scroll-mt-20">
             <ReviewSession cards={cards} />
           </section>
         ) : (
@@ -72,6 +64,7 @@ export default async function ReviewPage() {
 
       <StatStrip
         label="Review statistics"
+        testId="review-due-panel"
         stats={[
           { label: "Due now", value: stats.due, hint: "Ready for recall" },
           { label: "Tracked cards", value: stats.total, hint: "Missed quiz questions" },
@@ -80,14 +73,14 @@ export default async function ReviewPage() {
         ]}
       />
 
-      <section aria-labelledby="review-schedule" className="grid gap-x-16 gap-y-6 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+      <section aria-labelledby="review-schedule" className="frame gap-y-6">
+        <div className="lg:col-span-6">
           <SectionHead
             id="review-schedule"
             title="How the schedule works"
             lede={`A missed question starts again at ${intervalLabel(0)}. Each correct recall moves it one box on, so the wait grows. A wrong answer returns it to the first box.`}
           />
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed">
             The schedule follows evidence that spreading practice supports lasting retention. Read{" "}
             <a className="font-semibold text-foreground underline underline-offset-4" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6760123/">
               Latimier et al.
@@ -100,7 +93,7 @@ export default async function ReviewPage() {
           </p>
         </div>
         {/* The ladder: each box waits longer than the one before it, drawn as a longer line. */}
-        <ol className="lines lg:col-span-7" aria-label="Review boxes" data-testid="review-boxes">
+        <ol className="lines lg:col-span-6" aria-label="Review boxes" data-testid="review-boxes">
           {boxes.map((label, box) => (
             <li key={box} className="line items-center" data-state={box === MASTERED_BOX ? "done" : undefined}>
               <span className="line-no">{box + 1}</span>

@@ -73,8 +73,9 @@ export const SIGNUP_EASE: Item[] = [
 ];
 
 /**
- * `aside` stands beside the sign-up form on the brand field; the full list is a
- * ruled two-column ledger on Home. Text first: what is kept, in plain words.
+ * `aside` stands beside the sign-up form on the brand field and fits the height
+ * of a laptop screen with it; the full list is a ruled two-column ledger on
+ * Home. Text first: what is kept, in plain words.
  */
 export function SignupBenefits({
   variant = "full",
@@ -83,33 +84,17 @@ export function SignupBenefits({
 }) {
   if (variant === "aside") {
     return (
-      <div className="flex h-full flex-col justify-between gap-10" data-testid="signup-benefits">
-        <div>
-          <p className="text-headline">Signing up takes a minute</p>
-          <p className="mt-4 text-lede">No email address, no card, nothing to confirm.</p>
-          <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            {SIGNUP_EASE.map(({ title, body }) => (
-              <li key={title} className="border-t-2 border-primary-foreground pt-3">
-                <p className="font-bold">{title}</p>
-                <p className="text-sm leading-relaxed">{body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h2 className="text-lg font-bold tracking-tight">And then it keeps your work</h2>
-          <ul className="mt-3 grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
-            {ACCOUNT_BENEFITS.map(({ title }) => (
-              <li key={title} className="flex items-baseline gap-2.5">
-                <span className="pointer translate-y-px" aria-hidden="true" />
-                {title}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 max-w-md text-sm leading-relaxed">
-            The course itself is open without an account. An ID is what saves what you did in it.
-          </p>
-        </div>
+      <div className="flex h-full flex-col justify-center" data-testid="signup-benefits">
+        <p className="text-headline text-balance">Signing up takes a minute</p>
+        <p className="mt-4 max-w-lg text-lede">Your ID remembers where you stopped and keeps your marks, notes and files.</p>
+        <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          {SIGNUP_EASE.map(({ title, body }) => (
+            <li key={title} className="border-t-2 border-primary-foreground pt-3">
+              <p className="font-bold">{title}</p>
+              <p className="text-sm leading-relaxed">{body}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     );
   }
@@ -120,7 +105,7 @@ export function SignupBenefits({
         {ACCOUNT_BENEFITS.map(({ title, body }) => (
           <li key={title} className="border-t border-border py-5">
             <h3 className="text-lg font-bold tracking-tight">{title}</h3>
-            <p className="mt-1 max-w-md text-base leading-relaxed text-muted-foreground">{body}</p>
+            <p className="mt-1 max-w-md text-base leading-relaxed">{body}</p>
           </li>
         ))}
       </ul>

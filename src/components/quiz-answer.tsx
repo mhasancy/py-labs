@@ -12,10 +12,12 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Check, CircleCheck, CircleX } from "lucide-react";
 import { Button, Input } from "@/components/ui";
 import { Select } from "@/components/ui-select";
+import { PromptText, highlightPython, optionsAreCode, renderInlineCode } from "@/components/python-code";
+import { tokenizePython } from "@/lib/python-tokens";
 import { BLANK, MAX_BLANK_LENGTH, QUIZ_KIND_INFO, isChoiceKind, optionId, publicQuestion, wasAnswered } from "@/lib/quiz-kinds";
 import type { GradedAnswer, PublicQuestion, QuizQuestion, QuizResponse } from "@/lib/quiz-kinds";
 
-const CODE_BLOCK = "overflow-x-auto rounded-md border border-border bg-muted px-4 py-3 font-mono text-code leading-relaxed whitespace-pre text-syn-fg";
+const CODE_BLOCK = "cm-s-PyLabs scroll-cue rounded-md border border-border bg-muted px-4 py-3 font-mono text-code leading-relaxed whitespace-pre text-syn-fg";
 const letter = (index: number) => String.fromCharCode(65 + index);
 const shownOutput = (text: string) => (text === "" ? "(prints nothing)" : text);
 
@@ -63,7 +65,8 @@ export function renderQuizOptionText(text: string) {
 export type QuizOptionState = "unselected" | "selected" | "correct" | "incorrect";
 
 const OPTION_TONES: Record<QuizOptionState, string> = {
-  unselected: "border-border text-foreground hover:border-muted-foreground hover:bg-muted",
+  // Hover moves the edge only: a fill is what chosen looks like.
+  unselected: "border-input text-foreground hover:border-foreground",
   selected: "border-primary bg-primary-subtle text-foreground",
   correct: "border-success bg-success-subtle text-success-text",
   incorrect: "border-danger bg-danger-subtle text-danger-text",
@@ -78,6 +81,7 @@ export function QuizOptionButton({
   onChoose,
   disabled = false,
   marker,
+  code = true,
 }: {
   option: string;
   index: number;
@@ -87,6 +91,8 @@ export function QuizOptionButton({
   disabled?: boolean;
   /** "box" for choose-all options; a letter otherwise. */
   marker?: "box";
+  /** Code or printed output, set in the code face; a sentence is set as text. */
+  code?: boolean;
 }) {
   return (
     <button
@@ -94,17 +100,21 @@ export function QuizOptionButton({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onChoose}
-      className={`flex min-h-13 w-full cursor-pointer items-start gap-3 rounded-md border px-4 py-3.5 text-left text-base transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default ${OPTION_TONES[state]}`}
+      className={`flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-md border px-4 py-2 text-left text-base transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default ${OPTION_TONES[state]}`}
       data-answer-state={state}
       data-testid={`option-${index}`}
     >
       <span
         aria-hidden="true"
-        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-current text-2xs font-semibold ${marker === "box" ? "rounded-[2px]" : "rounded-full"}`}
+        className={`mt-0.5 flex size-6 shrink-0 items-center justify-center border text-xs font-semibold ${marker === "box" ? "rounded-[2px]" : "rounded-full"} ${state === "selected" ? "border-primary bg-primary text-primary-foreground" : "border-current"}`}
       >
         {marker === "box" ? (selected ? <Check className="h-3.5 w-3.5" /> : null) : letter(index)}
       </span>
-      <span className="min-w-0 flex-1 break-words font-mono text-sm whitespace-pre-wrap leading-relaxed">{renderQuizOptionText(option)}</span>
+      {code ? (
+        <span className="min-w-0 flex-1 break-words font-mono text-sm whitespace-pre-wrap leading-relaxed">{renderQuizOptionText(option)}</span>
+      ) : (
+        <span className="min-w-0 flex-1 break-words">{renderInlineCode(option)}</span>
+      )}
       {state !== "unselected" && (
         <span className="flex shrink-0 items-center gap-1 self-center text-xs font-semibold">
           {state === "incorrect" ? (
@@ -125,16 +135,25 @@ export function QuizOptionButton({
 
 /** The program of a fill-blank question, with the blank marked visually and for screen readers. */
 function BlankProgram({ code }: { code: string }) {
-  const [before, after] = code.split(BLANK);
+  // Coloured as one program, so a blank inside a string does not cut the string in two.
+  const tokens = tokenizePython(code);
   return (
     <pre className={CODE_BLOCK} data-testid="fill-blank-code" role="region" tabIndex={0} aria-label="Program with a blank">
       <code>
-        {before}
-        <span className="rounded border border-highlight-border bg-highlight-subtle px-1 text-highlight-text">
-          <span aria-hidden="true">{BLANK}</span>
-          <span className="sr-only">(blank)</span>
-        </span>
-        {after}
+        {tokens.map(({ className, text }, index) => {
+          const [before, after] = text.split(BLANK);
+          if (after === undefined) return <span key={index} className={className}>{text}</span>;
+          return (
+            <span key={index} className={className}>
+              {before}
+              <span className="rounded border border-highlight-border bg-highlight-subtle px-1 text-highlight-text">
+                <span aria-hidden="true">{BLANK}</span>
+                <span className="sr-only">(blank)</span>
+              </span>
+              {after}
+            </span>
+          );
+        })}
       </code>
     </pre>
   );
@@ -156,15 +175,20 @@ export function QuestionPrompt({ question, id, className = "text-xl font-semibol
       <p className="text-sm text-muted-foreground" data-testid="question-kind">
         {QUIZ_KIND_INFO[question.kind].label}
       </p>
-      {/* Prompts are build-time authored HTML from the content bundle, as before. */}
-      <div id={id} className={`quiz-prompt ${className}`} dangerouslySetInnerHTML={{ __html: focusableCode(question.q) }} />
+      <div id={id} className={`quiz-prompt ${className}`}>
+        <PromptText html={question.q} />
+      </div>
       <QuestionExtras question={question} />
     </div>
   );
 }
 
-/** A prompt's code block can scroll sideways, so keyboard users must be able to focus it (WCAG 2.1.1). */
-const focusableCode = (html: string) => html.replaceAll("<pre>", '<pre tabindex="0">');
+/** Whether a question stands beside its answers on a wide screen: it shows a program, so together they are taller than a screen. */
+export const hasProgram = (question: PublicQuestion) => question.kind === "fill-blank" || question.q.includes("<pre>") || question.q.includes("\n");
+
+/** Which face a question's options take. What a program prints and lines of code are always code. */
+const codeOptions = (question: { kind: string; options: readonly string[] }) =>
+  ["predict-output", "syntax", "spot-the-bug"].includes(question.kind) || optionsAreCode(question.options);
 
 /** A kind's fixed parts beside the prompt: the fill-blank program and the output a fill-blank or order-lines program prints. */
 export function QuestionExtras({ question }: { question: PublicQuestion }) {
@@ -216,14 +240,14 @@ function OrderLinesInput({ question, value, onChange, disabled, labelledBy }: In
 
   return (
     <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">Use the arrow buttons to move a line up or down. Indentation is part of each line.</p>
+      <p className="text-base">Use the arrow buttons to move a line up or down. Indentation is part of each line.</p>
       <ol aria-labelledby={labelledBy} className="border-b border-border-subtle" data-testid="order-lines">
         {order.map((id, position) => (
           <li key={id} className="flex items-center gap-2 border-t border-border-subtle py-1.5" data-testid={`order-line-${position}`}>
             <span aria-hidden="true" className="w-5 shrink-0 text-xs tabular-nums text-muted-foreground">
               {position + 1}
             </span>
-            <code className="min-w-0 flex-1 overflow-x-auto font-mono text-code whitespace-pre text-syn-fg">{text.get(id)}</code>
+            <code className="cm-s-PyLabs min-w-0 flex-1 overflow-x-auto font-mono text-code whitespace-pre text-syn-fg">{highlightPython(text.get(id) ?? "")}</code>
             <Button
               ref={(node: HTMLButtonElement | null) => {
                 if (node) buttons.current.set(`${id}:up`, node);
@@ -275,36 +299,37 @@ function MatchOutputInput({ question, value, onChange, disabled, labelledBy }: I
   }
 
   return (
-    <div role="group" aria-labelledby={labelledBy} className="space-y-4" data-testid="match-output">
+    <div role="group" aria-labelledby={labelledBy} className="grid items-start gap-x-8 gap-y-3 lg:grid-cols-[11rem_minmax(0,1fr)]" data-testid="match-output">
       <section aria-label="Outputs">
-        <ul className="grid gap-x-8 sm:grid-cols-2">
+        <ul className="grid gap-x-8 border-b border-border-subtle max-lg:sm:grid-cols-2">
           {question.outputs.map((output, index) => (
-            <li key={output.id} className="border-t border-border-subtle py-3">
+            <li key={output.id} className="border-t border-border-subtle py-2">
               <p className="text-sm font-semibold text-muted-foreground">{`Output ${letter(index)}`}</p>
               <pre className="mt-1 font-mono text-code whitespace-pre-wrap text-syn-fg">{shownOutput(output.text)}</pre>
             </li>
           ))}
         </ul>
       </section>
-      <ol className="space-y-6">
+      <ol className="border-b border-border-subtle">
         {question.snippets.map((snippet, index) => {
           const selectId = `${baseId}-${snippet.id}`;
           return (
-            <li key={snippet.id} className="scope space-y-2">
-              <p className="text-xs font-semibold text-muted-foreground">{`Snippet ${index + 1}`}</p>
-              <pre className={CODE_BLOCK}>{snippet.code}</pre>
-              <label htmlFor={selectId} className="block text-sm font-medium">
-                {`Snippet ${index + 1} prints`}
-              </label>
-              <Select
-                id={selectId}
-                options={options}
-                value={picked.get(snippet.id) ?? ""}
-                onValueChange={(outputId) => choose(snippet.id, outputId)}
-                disabled={disabled}
-                placeholder="Choose an output"
-                data-testid={`match-${index}`}
-              />
+            <li key={snippet.id} className="grid items-center gap-x-6 gap-y-2 border-t border-border-subtle py-2 sm:grid-cols-[minmax(0,1fr)_13rem]">
+              <pre className={CODE_BLOCK}>{highlightPython(snippet.code)}</pre>
+              <div className="space-y-1">
+                <label htmlFor={selectId} className="block text-sm font-medium lg:sr-only">
+                  {`Snippet ${index + 1} prints`}
+                </label>
+                <Select
+                  id={selectId}
+                  options={options}
+                  value={picked.get(snippet.id) ?? ""}
+                  onValueChange={(outputId) => choose(snippet.id, outputId)}
+                  disabled={disabled}
+                  placeholder="Choose an output"
+                  data-testid={`match-${index}`}
+                />
+              </div>
             </li>
           );
         })}
@@ -340,8 +365,8 @@ export function AnswerInput({ question, value, onChange, disabled = false, label
       const chosen = value && "chosenOptionIds" in value ? value.chosenOptionIds : [];
       return (
         <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">Select every option that applies.</p>
-          <div role="group" aria-labelledby={labelledBy} className="space-y-2">
+          <p className="text-base">Select every option that applies.</p>
+          <div role="group" aria-labelledby={labelledBy} className="space-y-1.5">
             {question.options.map((option, index) => {
               const id = optionId(question.id, index);
               const selected = chosen.includes(id);
@@ -350,6 +375,7 @@ export function AnswerInput({ question, value, onChange, disabled = false, label
                   key={id}
                   option={option}
                   index={index}
+                  code={codeOptions(question)}
                   marker="box"
                   selected={selected}
                   state={selected ? "selected" : "unselected"}
@@ -386,7 +412,7 @@ export function AnswerInput({ question, value, onChange, disabled = false, label
             className="font-mono"
             data-testid="input-blank"
           />
-          <p className="text-sm text-muted-foreground">Spaces around your answer are ignored; capitals and spaces inside it count.</p>
+          <p className="text-base">Spaces around your answer are ignored; capitals and spaces inside it count.</p>
         </div>
       );
     case "order-lines":
@@ -404,6 +430,7 @@ export function AnswerInput({ question, value, onChange, disabled = false, label
                 key={id}
                 option={option}
                 index={index}
+                code={codeOptions(question)}
                 selected={selected}
                 state={selected ? "selected" : "unselected"}
                 disabled={disabled}
@@ -421,18 +448,40 @@ export const answersOnChoose = (question: PublicQuestion) => isChoiceKind(questi
 
 /* ----------------------------------------------------------------- review */
 
+/** The label on its own line, so an answer of two lines starts and stays at one edge. */
 function Row({ label, tone, children }: { label: string; tone: "good" | "bad" | "plain"; children: ReactNode }) {
   const color = tone === "good" ? "text-success-text" : tone === "bad" ? "text-danger-text" : "text-foreground";
   return (
-    <div className="mt-1 text-sm">
-      <span className={`font-medium ${color}`}>{label}: </span>
-      {children}
+    <div className="mt-3 space-y-1 text-base">
+      <p className={`m-0 text-sm font-semibold ${color}`}>{label}</p>
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }
 
-const Mono = ({ text }: { text: string }) => <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(text)}</span>;
-const ProgramText = ({ text }: { text: string }) => <pre className={`${CODE_BLOCK} mt-1`}>{text}</pre>;
+/** Code or printed output: in a block of its own when it has lines of its own. */
+const Mono = ({ text }: { text: string }) =>
+  text.includes("\n") ? (
+    <pre className={`${CODE_BLOCK} m-0`}>{renderQuizOptionText(text)}</pre>
+  ) : (
+    <span className="rounded-sm border border-border-subtle bg-muted px-1.5 py-0.5 font-mono text-sm whitespace-pre-wrap text-syn-fg">{renderQuizOptionText(text)}</span>
+  );
+/** One or more options of a question, in the face they had when it was answered. */
+const Options = ({ question, texts }: { question: { kind: string; options: readonly string[] }; texts: string[] }): ReactNode =>
+  texts.length > 1 ? (
+    <ul className="space-y-1">
+      {texts.map((text) => (
+        <li key={text}>
+          <Options question={question} texts={[text]} />
+        </li>
+      ))}
+    </ul>
+  ) : codeOptions(question) ? (
+    <Mono text={texts[0] ?? ""} />
+  ) : (
+    <span>{renderInlineCode(texts[0] ?? "")}</span>
+  );
+const ProgramText = ({ text }: { text: string }) => <pre className={`${CODE_BLOCK} m-0`}>{highlightPython(text)}</pre>;
 
 /** The key and the learner's answer for one finalized question, by kind. */
 export function AnswerReview({ question, answer }: { question: QuizQuestion; answer: GradedAnswer | undefined }) {
@@ -443,7 +492,7 @@ export function AnswerReview({ question, answer }: { question: QuizQuestion; ans
     return (
       <>
         <KeyRows question={question} />
-        <p className="mt-1 mb-0 text-sm text-danger-text">No answer given. This counts as incorrect.</p>
+        <p className="mt-3 mb-0 text-base text-danger-text">No answer given. This counts as incorrect.</p>
       </>
     );
   }
@@ -456,7 +505,7 @@ export function AnswerReview({ question, answer }: { question: QuizQuestion; ans
     case "multi-select": {
       const ids = response && "chosenOptionIds" in response ? response.chosenOptionIds : [];
       const texts = question.options.filter((_, i) => ids.includes(optionId(question.id, i)));
-      given = texts.length ? <Mono text={texts.join("\n")} /> : <span className="text-muted-foreground">nothing selected</span>;
+      given = texts.length ? <Options question={question} texts={texts} /> : <span className="text-muted-foreground">nothing selected</span>;
       break;
     }
     case "fill-blank": {
@@ -474,7 +523,7 @@ export function AnswerReview({ question, answer }: { question: QuizQuestion; ans
       const { snippets, outputs } = shown.kind === "match-output" ? shown : { snippets: [], outputs: [] };
       const picked = new Map((response && "matches" in response ? response.matches : []).map((match) => [match.snippetId, match.outputId]));
       given = (
-        <ul className="mt-1 space-y-1">
+        <ul className="space-y-1">
           {snippets.map((snippet, index) => {
             const position = outputs.findIndex((output) => output.id === picked.get(snippet.id));
             return (
@@ -488,15 +537,21 @@ export function AnswerReview({ question, answer }: { question: QuizQuestion; ans
       break;
     }
     default:
-      given = <Mono text={question.options[answer!.chosen] ?? "Unavailable option"} />;
+      given = <Options question={question} texts={[question.options[answer!.chosen] ?? "Unavailable option"]} />;
   }
+  const yourRow = (
+    <Row label={question.kind === "order-lines" ? "Your order" : "You answered"} tone={yours}>
+      {given}
+    </Row>
+  );
+  // A right answer is the key: saying it twice says nothing. A blank can have several right answers.
+  if (correct) return question.kind === "fill-blank" ? yourRow : <KeyRows question={question} />;
   return (
-    <>
+    // What was said beside what is right, so the difference is one look.
+    <div className="grid items-start gap-x-8 md:grid-cols-2">
+      {yourRow}
       <KeyRows question={question} />
-      <Row label={question.kind === "order-lines" ? "Your order" : "You answered"} tone={yours}>
-        {given}
-      </Row>
-    </>
+    </div>
   );
 }
 
@@ -511,7 +566,7 @@ function KeyRows({ question }: { question: QuizQuestion }) {
     case "multi-select":
       return (
         <Row label="Correct options" tone="good">
-          <Mono text={question.answer.map((index) => question.options[index]).join("\n")} />
+          <Options question={question} texts={question.answer.map((index) => question.options[index])} />
         </Row>
       );
     case "fill-blank":
@@ -529,7 +584,7 @@ function KeyRows({ question }: { question: QuizQuestion }) {
     case "match-output":
       return (
         <Row label="Correct pairs" tone="good">
-          <ul className="mt-1 space-y-1">
+          <ul className="space-y-1">
             {question.pairs.map((pair, index) => (
               <li key={index}>
                 Snippet {index + 1}: <Mono text={shownOutput(pair.output)} />
@@ -541,7 +596,7 @@ function KeyRows({ question }: { question: QuizQuestion }) {
     default:
       return (
         <Row label="Correct answer" tone="good">
-          <Mono text={question.options[question.answer]} />
+          <Options question={question} texts={[question.options[question.answer]]} />
         </Row>
       );
   }

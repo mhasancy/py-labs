@@ -72,7 +72,6 @@ export function DailyGoalForm({
           </span>
           <Button
             type="submit"
-            size="sm"
             disabled={isPending}
             className="ml-auto"
             data-testid="button-save-daily-goal"

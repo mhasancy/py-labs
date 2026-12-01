@@ -86,7 +86,7 @@ export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, i
           )}
           <div>
             <h3 className="text-xl font-bold tracking-tight text-foreground">{done ? "Lesson complete" : "Finished this lesson?"}</h3>
-            <p className="text-base text-muted-foreground">
+            <p className="text-base">
               {done
                 ? `Saved to your progress. You earned ${lessonXp} XP for this lesson.`
                 : signedIn
@@ -102,7 +102,7 @@ export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, i
           </Button>
         ) : (
           <ButtonLink href={`/signup?next=${lessonHref(lessonId)}`} data-testid="button-create-id-completion">
-            Create ID to save
+            Create a free ID
           </ButtonLink>
         )}
       </div>
@@ -116,7 +116,7 @@ export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, i
         <Progress value={(moduleCompleted / moduleLessonIds.length) * 100} label="Lessons done in this module" />
       </div>
       {note ? (
-        <p className="mt-3 rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm text-foreground">
+        <p className="mt-3 rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-base text-foreground">
           {note}
           {!signedIn ? (
             <>

@@ -65,15 +65,17 @@ export default async function AdminLearnersPage({
 
   return (
     <div className="space-y-8">
-      <Crumbs
-        items={[
-          { label: "Admin console", href: "/admin", testId: "link-admin" },
-          { label: "Learners" },
-        ]}
-      />
       <PageHero
+        crumbs={
+          <Crumbs
+            items={[
+              { label: "Admin console", href: "/admin", testId: "link-admin" },
+              { label: "Learners" },
+            ]}
+          />
+        }
         id="admin-learners-title"
-        size="compact"
+        size="work"
         title="Learners"
         lede="Search learners, update account access, adjust administrator privileges, and review learner activity."
       />

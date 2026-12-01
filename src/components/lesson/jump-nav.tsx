@@ -65,7 +65,7 @@ export function LessonJumpNav({
       const node = document.getElementById(id);
       if (node) observer.observe(node);
     }
-    const head = document.querySelector(".lesson-grid > header");
+    const head = document.querySelector(".lesson-grid > .page-head");
     if (head) observer.observe(head);
     return () => observer.disconnect();
   }, [present, watched]);
@@ -96,11 +96,11 @@ export function LessonJumpNav({
       aria-label="Lesson sections navigation"
       className={cn(
         "lesson-jump sticky z-30 -mx-(--gutter) bg-background px-(--gutter)",
-        "xl:z-0 xl:mx-0 xl:max-h-[calc(100dvh-var(--nav-h)-2rem)] xl:overflow-y-auto xl:px-0",
+        "xl:z-0 xl:mx-0 xl:-ml-4 xl:max-h-[calc(100dvh-var(--nav-h)-2rem)] xl:overflow-y-auto xl:px-0",
         className,
       )}
     >
-      <div ref={track} className="max-xl:overflow-x-auto max-xl:[scrollbar-width:none] max-xl:[&::-webkit-scrollbar]:hidden">
+      <div ref={track} className="max-xl:scroll-cue max-xl:[scrollbar-width:none] max-xl:[&::-webkit-scrollbar]:hidden">
         <ol className="flex w-max items-center gap-5 max-xl:pr-6 xl:w-full xl:flex-col xl:items-stretch xl:gap-0">
           {present.map(({ id, label }) => {
             const finished = progress?.done.has(id) ?? false;

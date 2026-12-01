@@ -116,7 +116,8 @@ The design and owner decisions are in docs/XP_SEASONS_PLAN.md; the schema, deplo
 - Never write a colour value, a Tailwind default-palette class (bg-slate-100, text-emerald-600, bg-white), an opacity modifier on a colour token (bg-primary/10; bg-scrim is the one exception), a dark: colour class, or a pixel text size (text-[11px]). tests/theme-tokens.test.ts fails on each.
 - Colour values exist only in src/app/globals.css. A new colour or a new strength is a new named token in both :root and .dark and needs owner approval; do not edit token values to restyle one screen.
 - Code is one face and one weight: `font-mono` is JetBrains Mono at weight 500 with keywords and defined names at 700, no ligatures. Code colours are the syn tokens, one hue a role, 5.8:1 or more on both code grounds, never violet.
-- Each heading level has its own text step: h1 display, hero, headline or page; h2 headline or title; h3 subtitle or smaller. Controls are 44px on touch: the kit, `row-link`, `text-link` and `press` grow by themselves, a control of your own gets `tap`.
+- Each heading level has its own text step: h1 display, hero, headline, page or work; h2 headline or title (subtitle under a work h1); h3 subtitle or smaller. Controls are 44px on touch: the kit, `row-link`, `text-link` and `press` grow by themselves, a control of your own gets `tap`.
+- Pages are laid out on `frame` (3 / 9, 6 / 6 or 8 / 4 columns, nothing else) and start with `PageHero`. Reading text is `text-base` in ink; `text-sm text-muted-foreground` is for metadata. The edge of a field or an outline button is `border-input`.
 
 ## UI speed
 

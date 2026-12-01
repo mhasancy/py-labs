@@ -26,15 +26,41 @@ export default async function CoursesPage() {
 
   return (
     <div className="page-full flush-bottom">
-      <header className="grid gap-x-16 gap-y-5 pt-6 pb-14 sm:pt-10 sm:pb-20 lg:grid-cols-12 lg:items-end">
-        <h1 className="rise-block text-display lg:col-span-7">Choose a course</h1>
-        <p className="max-w-xl text-lede text-muted-foreground lg:col-span-5">
-          Every course is open from the start. Each lesson has a Lab and a quiz, and each course ends with a final exam and a
-          certificate.
+      {/* Every course is on the first screen as one line; the sheets below show what is in each. */}
+      <header className="pb-8">
+        <h1 className="rise-block text-display">Choose a course</h1>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed">
+          Every course is open from the start. Each lesson has a Lab and a quiz, and each course ends with a final exam and a certificate.
         </p>
+        <ul className="mt-5 border-b border-border" aria-label="Courses">
+          {catalog.map((summary, index) => (
+            <li key={summary.course.id} className="border-t border-border" data-course-tone={index + 1}>
+              {summary.availability === "open" && summary.href ? (
+                <Link href={summary.href} className="row-link block hover:bg-muted" data-testid={`link-course-${summary.course.id}`}>
+                  {/* The room of the chevron is given back, so the columns stand on the page's lines. */}
+                  <span className="frame min-h-13 items-center lg:-mr-9">
+                  <span className="flex items-center gap-3 text-lg leading-snug font-bold tracking-tight lg:col-span-6">
+                    <span className="h-5 w-2 shrink-0 rounded-[1px] bg-(--mm-ink)" aria-hidden="true" />
+                    {summary.course.name}
+                  </span>
+                  <span className="text-base tabular-nums max-lg:pl-5 lg:col-span-6">
+                    {summary.modules.length} modules, {summary.lessons} lessons
+                    {user ? `, ${summary.completed} done` : ""}
+                  </span>
+                  </span>
+                </Link>
+              ) : (
+                <p className="frame min-h-13 items-center">
+                  <span className="text-lg font-bold lg:col-span-6">{summary.course.name}</span>
+                  <span className="text-base lg:col-span-6">Coming soon</span>
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
       </header>
 
-      <div className="band-full sheets">
+      <div className="band-full sheets sheets-pick">
         {catalog.map((summary, index) =>
           summary.availability === "open" ? (
             <section key={summary.course.id} className="sheet field" data-course-tone={index + 1} aria-label={summary.course.name}>
@@ -50,11 +76,11 @@ export default async function CoursesPage() {
         )}
       </div>
 
-      <section aria-labelledby="courses-start" className="section-y grid gap-x-16 gap-y-10 lg:grid-cols-12">
-        <h2 id="courses-start" className="text-title lg:col-span-5">
+      <section aria-labelledby="courses-start" className="section-y frame gap-y-8">
+        <h2 id="courses-start" className="text-title lg:col-span-6">
           Not sure where to start?
         </h2>
-        <dl className="lg:col-span-7">
+        <dl className="lg:col-span-6">
           {[
             {
               term: "Never programmed before",
@@ -81,9 +107,9 @@ export default async function CoursesPage() {
               body: <>Each course has its own. Score {passPercent}% or more on that course&apos;s final exam and it is issued in your name.</>,
             },
           ].map((row) => (
-            <div key={row.term} className="grid gap-x-8 gap-y-1 border-t border-border py-5 last:border-b sm:grid-cols-[14rem_minmax(0,1fr)]">
+            <div key={row.term} className="grid gap-x-8 gap-y-1 border-t border-border py-4 last:border-b sm:grid-cols-[12rem_minmax(0,1fr)]">
               <dt className="text-base font-bold">{row.term}</dt>
-              <dd className="text-base leading-relaxed text-muted-foreground">{row.body}</dd>
+              <dd className="text-base leading-relaxed">{row.body}</dd>
             </div>
           ))}
         </dl>
