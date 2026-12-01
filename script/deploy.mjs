@@ -2,13 +2,13 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { parsePendingMigrations, planMigrations } from "./deploy-migrations.mjs";
 const target = process.argv[2] ?? "staging";
-if (!["staging", "production"].includes(target)) throw new Error("Use staging or production");
+if (!["staging", "staging-prod", "production"].includes(target)) throw new Error("Use staging, staging-prod or production");
 const root = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
-const config = target === "staging" ? { ...root, ...root.env.staging } : root;
+const config = target === "production" ? root : { ...root, ...root.env[target] };
 const deployEnv = {
   ...process.env,
   DEPLOY_ENV: target,
-  CLOUDFLARE_ENV: target === "staging" ? "staging" : "",
+  CLOUDFLARE_ENV: target === "production" ? "" : target,
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL ?? config.vars.NEXT_PUBLIC_APP_URL,
   NEXT_PUBLIC_PYTHON_RUNNER_URL: process.env.NEXT_PUBLIC_PYTHON_RUNNER_URL ?? config.vars.NEXT_PUBLIC_PYTHON_RUNNER_URL,
 };
@@ -42,7 +42,7 @@ if (output("git", ["status", "--porcelain", "--untracked-files=no"]).trim()) {
 // must not reach a database that lacks its schema), contract migrations after it
 // (the live code may still read what they drop). Planning happens before the
 // gates so an unsafe mix fails early. See docs/MIGRATION_RUNBOOK.md.
-const envArgs = target === "staging" ? ["--env", "staging"] : [];
+const envArgs = target === "production" ? [] : ["--env", target];
 const listPending = () => parsePendingMigrations(output("pnpm", ["exec", "wrangler", "d1", "migrations", "list", "DB", "--remote", ...envArgs]));
 let plan;
 try {
@@ -66,7 +66,7 @@ function applyMigrations() {
 
 for (const task of ["cf:types:check", "typecheck", "lint", "test:coverage:check", "docs:validate", "audit:deps", "verify", "build:cf", "verify:bundle", "analyze:bundle", "test:worker"]) run("pnpm", [task]);
 if (plan.phase === "before-deploy") applyMigrations();
-run("pnpm", ["exec", "opennextjs-cloudflare", "deploy", ...(target === "staging" ? ["--env", "staging"] : ["--env", ""])]);
+run("pnpm", ["exec", "opennextjs-cloudflare", "deploy", "--env", target === "production" ? "" : target]);
 if (plan.phase === "after-deploy") {
   // The drop is irreversible: archive the tables as they are now, then apply.
   // backups/ is gitignored; move the file to access-controlled storage.
@@ -79,7 +79,7 @@ if (plan.phase === "after-deploy") {
   const archived = exported === 0 && existsSync(archive) && statSync(archive).size > 0
     && plan.archiveTables.every((table) => readFileSync(archive, "utf8").includes(table));
   if (!archived) {
-    console.error(`Archive failed, so ${plan.migrations.join(", ")} was NOT applied. The new Worker is live and does not need it; archive the tables, then run pnpm db:migrate:d1${target === "staging" ? ":staging" : ""}.`);
+    console.error(`Archive failed, so ${plan.migrations.join(", ")} was NOT applied. The new Worker is live and does not need it; archive the tables, then run pnpm db:migrate:d1${target === "production" ? "" : `:${target}`}.`);
     process.exit(1);
   }
   applyMigrations();

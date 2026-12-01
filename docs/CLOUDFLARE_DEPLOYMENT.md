@@ -8,6 +8,7 @@ Audit reference: §1, §8, §9 and §11. Use [DEPLOYMENT_CHECKLIST.md](DEPLOYMEN
 |---|---|---|
 | Production | `pylabs` at `https://mahadi.net`; independent runner at `https://runner.mahadi.net/python-runner.html` | Binding `DB` database `mahadi-labs`; binding `BUCKET` bucket `mahadi-labs`. Confirm IDs in `wrangler.jsonc`. |
 | Staging | `pylabs-staging` and `pylabs-python-runner-staging` on operator-provisioned origins | Separate database/bucket `mahadi-labs-staging`; replace all-zero database ID and `YOUR_SUBDOMAIN` placeholders before deployment. |
+| Staging-prod | `pylabs-staging-prod` and `pylabs-python-runner-staging-prod` on `mhasancy.workers.dev` (Wrangler environment `staging-prod`) | Separate database/bucket `mahadi-labs-staging-prod`, its own secrets. Deploy with `pnpm runner:deploy:staging-prod`, then `pnpm deploy:cf:staging-prod`. |
 
 Keep runner bindings isolated from the app. Do not place both origins on the same authenticated application handler. `NEXT_PUBLIC_*` values are build inputs and must match the selected environment. Keep local database/storage fallback flags out of Workers vars/secrets. D1 Sessions uses the same logical `DB` with native read replication; do not invent a separate `DB_READ` database as a replica. Follow [D1_READ_REPLICAS.md](D1_READ_REPLICAS.md).
 
