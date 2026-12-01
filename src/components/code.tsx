@@ -440,7 +440,7 @@ export function CodeCard({
       {!ready && !failedToLoad && <StillCode source={source} />}
       {failedToLoad ? (
         <div className="bg-muted p-3">
-          <p className="mb-2 text-sm">
+          <p className="mb-2 text-sm text-muted-foreground">
             The enhanced editor is unavailable, so a basic editor is shown.
           </p>
           <textarea
@@ -507,7 +507,7 @@ export function CodeCard({
             data-testid="text-output"
           >
             {output === null && !busy ? (
-              <span className="font-sans text-base">Press Run to see what it prints.</span>
+              <span className="font-sans text-base text-muted-foreground">Press Run to see what it prints.</span>
             ) : (
               <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
             )}
@@ -830,7 +830,7 @@ export function ExerciseCard({
         </div>
 
         <div
-          className="prose-lesson text-base select-none"
+          className="prose-lesson text-base select-none text-muted-foreground"
           dangerouslySetInnerHTML={{ __html: exercise.prompt }}
         />
       </section>
@@ -887,7 +887,7 @@ export function ExerciseCard({
         {!ready && !failedToLoad && <StillCode source={source} />}
         {failedToLoad ? (
           <div className="bg-muted p-3">
-            <p className="mb-2 text-sm">
+            <p className="mb-2 text-sm text-muted-foreground">
               The enhanced editor is unavailable, so a basic editor is shown.
             </p>
             <textarea
@@ -914,7 +914,7 @@ export function ExerciseCard({
         </div>
       )}
 
-      <p className="mt-3 mb-2 text-sm">
+      <p className="mt-3 mb-2 text-sm text-muted-foreground">
         Tip: Make sure variable names and printed values match the prompt instructions.
       </p>
 
@@ -1090,7 +1090,7 @@ export function ExerciseCard({
               {predict ? "What the program prints" : "One possible solution"}
             </p>
           </div>
-          <p className="mb-2 text-sm">
+          <p className="mb-2 text-sm text-muted-foreground">
             Use the solution to understand the approach, then try again on your own. Browser checks record practice, not verified mastery.
           </p>
           <pre

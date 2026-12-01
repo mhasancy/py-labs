@@ -89,7 +89,7 @@ export function ExerciseCollection({
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
           <h2 className="text-title">{title}</h2>
-          <p className="mt-1 max-w-2xl text-base">
+          <p className="mt-1 max-w-2xl text-base text-muted-foreground">
             {description}{" "}
             <span className="tabular-nums">
               ({signedIn ? `${passedCount}/${items.length} passed` : `${items.length} exercises`})
@@ -104,7 +104,7 @@ export function ExerciseCollection({
       </div>
 
       {!signedIn ? (
-        <p className="py-1 text-base">
+        <p className="py-1 text-base text-muted-foreground">
           The Lab needs an account.{" "}
           <Link href={signInNext ? `/signin?next=${encodeURIComponent(signInNext)}` : "/signin"} className="font-medium text-primary-text underline">
             Sign in

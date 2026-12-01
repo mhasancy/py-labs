@@ -197,7 +197,7 @@ export default async function LeaderboardPage({
 
       <section aria-label="Choose a board" className="grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         {view.kind === "all-time" ? (
-          <p className="text-base" data-testid="leaderboard-courses-note">
+          <p className="text-base text-muted-foreground" data-testid="leaderboard-courses-note">
             All time is one board across every course. Pick a season to see a course board.
           </p>
         ) : (

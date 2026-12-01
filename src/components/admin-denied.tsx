@@ -8,7 +8,7 @@ export function adminDenied() {
         <h1 id="admin-denied-title" className="text-page">
           You need an admin account
         </h1>
-        <p className="text-lede">This console is only available to administrators.</p>
+        <p className="text-lede text-muted-foreground">This console is only available to administrators.</p>
         <ButtonLink href="/dashboard">Go to your dashboard</ButtonLink>
       </section>
     </div>

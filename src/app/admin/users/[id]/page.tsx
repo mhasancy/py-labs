@@ -324,7 +324,7 @@ export default async function AdminLearnerPage({
             ))}
           </ul>
         ) : (
-          <p className="mt-4 py-1 text-base">No achievements earned yet.</p>
+          <p className="mt-4 py-1 text-base text-muted-foreground">No achievements earned yet.</p>
         )}
       </section>
 
@@ -363,7 +363,7 @@ export default async function AdminLearnerPage({
               </table>
             </div>
           ) : (
-            <p className="mt-4 py-1 text-base">No quiz attempts yet.</p>
+            <p className="mt-4 py-1 text-base text-muted-foreground">No quiz attempts yet.</p>
           )}
         </section>
 
@@ -395,7 +395,7 @@ export default async function AdminLearnerPage({
               </table>
             </div>
           ) : (
-            <p className="mt-4 py-1 text-base">No exercise attempts yet.</p>
+            <p className="mt-4 py-1 text-base text-muted-foreground">No exercise attempts yet.</p>
           )}
         </section>
       </div>
@@ -452,7 +452,7 @@ export default async function AdminLearnerPage({
             </table>
           </div>
         ) : (
-          <p className="mt-4 max-w-2xl py-1 text-base">
+          <p className="mt-4 max-w-2xl py-1 text-base text-muted-foreground">
             This learner has not shared any files with administrators. Private filenames are not shown.
           </p>
         )}
@@ -484,7 +484,7 @@ export default async function AdminLearnerPage({
             </table>
           </div>
         ) : (
-          <p className="mt-4 py-1 text-base">No activity yet.</p>
+          <p className="mt-4 py-1 text-base text-muted-foreground">No activity yet.</p>
         )}
       </section>
 
@@ -519,12 +519,12 @@ export default async function AdminLearnerPage({
             </table>
           </div>
         ) : (
-          <p className="mt-4 py-1 text-base">No active device sessions found.</p>
+          <p className="mt-4 py-1 text-base text-muted-foreground">No active device sessions found.</p>
         )}
 
         <div className="mt-8 space-y-4">
           <h3 className="text-lg font-bold tracking-tight">Account controls</h3>
-          <p className="max-w-3xl text-base leading-relaxed">
+          <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
             <strong className="text-foreground">Ban</strong> stops this learner from signing in. <strong className="text-foreground">Sign out</strong> ends
             every session on every device. <strong className="text-foreground">Edit ID</strong> changes the username.{" "}
             <strong className="text-foreground">Delete</strong> permanently destroys all learning progress, submissions, and stored files.

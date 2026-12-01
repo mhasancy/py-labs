@@ -126,7 +126,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
         <h2 id="lesson-quizzes-heading" className="text-title">
           Lesson quizzes
         </h2>
-        <p className="mt-1 max-w-2xl text-base">
+        <p className="mt-1 max-w-2xl text-base text-muted-foreground">
           One quiz per lesson, grouped by course and module. Filter by question kind to find the lessons that practise it.
         </p>
         <nav aria-label="Filter by question kind" data-testid="quiz-kind-filter" className="mt-4">
@@ -140,7 +140,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
             ))}
           </ul>
         </nav>
-        {kind ? <p className="pt-3 text-base">{QUIZ_KIND_INFO[kind].instruction}</p> : null}
+        {kind ? <p className="pt-3 text-base text-muted-foreground">{QUIZ_KIND_INFO[kind].instruction}</p> : null}
         {shown.length === 0 ? (
           <EmptyState
             title={kind ? `No ${QUIZ_KIND_INFO[kind].label.toLowerCase()} questions yet` : "No lesson quizzes yet"}
@@ -199,7 +199,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
           <h2 id="module-exams-title" className="text-title">
             Module exams
           </h2>
-          <p className="mt-1 text-base">A shuffled exam for each module, with answers revealed only when you submit.</p>
+          <p className="mt-1 text-base text-muted-foreground">A shuffled exam for each module, with answers revealed only when you submit.</p>
         </div>
         <ol className="lines lg:col-span-9">
           {MODULES.map((courseModule, index) => {

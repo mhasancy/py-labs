@@ -79,7 +79,7 @@ export default async function AdminFilesPage() {
           <h2 id="admin-quota-title" className="text-subtitle">
             Cloudflare storage shield
           </h2>
-          <p className="flex flex-wrap items-center gap-x-3 text-base">
+          <p className="flex flex-wrap items-center gap-x-3 text-base text-muted-foreground">
             <span>
               {storageBackendLabel(globalStatus.backend)}
               {process.env.R2_BUCKET_NAME ? ` (${process.env.R2_BUCKET_NAME})` : ""}
@@ -129,7 +129,7 @@ export default async function AdminFilesPage() {
           <h2 id="admin-shared-title" className="text-subtitle">
             Shared with admin
           </h2>
-          <p className="mt-1 text-base">
+          <p className="mt-1 text-base text-muted-foreground">
             Up to 200 recent files whose owners granted administrator access.
           </p>
           <div className="mt-3 scroll-cue">

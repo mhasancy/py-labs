@@ -304,7 +304,7 @@ export function NotificationPanel({
               </div>
             ))
           ) : (
-            <p className="px-4 py-8 text-base">No notifications right now</p>
+            <p className="px-4 py-8 text-base text-muted-foreground">No notifications right now</p>
           )}
         </div>
 

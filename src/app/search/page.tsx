@@ -105,7 +105,7 @@ export default async function SearchPage({
                           </span>
                           <span className="text-sm text-muted-foreground">{result.subtitle}</span>
                         </span>
-                        <span className="measure mt-0.5 line-clamp-2 text-base leading-relaxed">{excerptText(result.snippet)}</span>
+                        <span className="measure mt-0.5 line-clamp-2 text-base leading-relaxed text-muted-foreground">{excerptText(result.snippet)}</span>
                       </Link>
                     </li>
                   ))}

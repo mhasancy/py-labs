@@ -40,7 +40,7 @@ export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }
         }
         onChange={setActive}
       />
-      <p className="text-base leading-relaxed">{inlineCode(preset.about)}</p>
+      <p className="text-base leading-relaxed text-muted-foreground">{inlineCode(preset.about)}</p>
       <p className="flex items-start gap-2 rounded-md border border-primary-border bg-primary-subtle p-3 text-base leading-relaxed text-foreground">
         <Target className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
         <span>
@@ -52,7 +52,7 @@ export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }
       {/* No caption: the stepper already names the example, so the editor header keeps its default "Python". */}
       <CodeCard key={preset.label} code={preset.code} flush />
       {preset.tip ? (
-        <p className="flex items-start gap-2 text-base leading-relaxed">
+        <p className="flex items-start gap-2 text-base leading-relaxed text-muted-foreground">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-highlight-text" aria-hidden="true" />
           <span>{inlineCode(preset.tip)}</span>
         </p>

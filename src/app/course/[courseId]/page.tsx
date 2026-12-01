@@ -148,7 +148,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
             <h2 id="course-builds-on-title" className="text-lg font-bold tracking-tight">
               Builds on {prerequisite.name}
             </h2>
-            <p className="max-w-2xl text-base leading-relaxed">
+            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
               Everything here is open. If {prerequisite.name} is new to you, start there, or take its placement exam to check what
               you already know.
             </p>
@@ -193,7 +193,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                         </Link>
                       </h3>
                     </ViewTransition>
-                    <p className="max-w-md text-base leading-relaxed">{courseModule.blurb}</p>
+                    <p className="max-w-md text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
                     <p className="text-sm text-muted-foreground">
                       {user ? `${done}/${courseModule.lessons.length} complete, ` : ""}
                       {minutes} min, {moduleQuestions} questions

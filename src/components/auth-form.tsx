@@ -180,7 +180,7 @@ export function AuthForm({
     <div className="space-y-4">
       <div className="space-y-1">
         <h1 className="text-page">{isSignup ? "Create your ID" : "Welcome back"}</h1>
-        <p className="text-base">
+        <p className="text-base text-muted-foreground">
           {isSignup ? "Already have an ID? " : "New here? "}
           <Link href={isSignup ? "/signin" : "/signup"} className="text-link font-semibold text-foreground">
             {isSignup ? "Sign in" : "Create a free ID"}

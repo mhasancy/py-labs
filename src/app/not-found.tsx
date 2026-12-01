@@ -18,7 +18,7 @@ export default function NotFound() {
           <span className="text-danger-text">PageNotFoundError</span>: 404
         </pre>
         <h1 className="mt-4 text-headline">That page is not here</h1>
-        <p className="mt-3 max-w-xl text-lede">
+        <p className="mt-3 max-w-xl text-lede text-muted-foreground">
           The address may be outdated, or the page may have moved. You can pick a course or look something up instead.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-2.5">

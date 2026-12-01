@@ -45,7 +45,7 @@ const tooltipStyle = {
 const panelClass = "flex h-full min-w-0 flex-col";
 const chartBox = "mt-4 h-40";
 const emptyBox =
-  "mt-4 flex h-40 items-center text-base";
+  "mt-4 flex h-40 items-center text-base text-muted-foreground";
 
 export function AdminCharts({
   signups,
@@ -70,7 +70,7 @@ function SignupsCard({ signups }: { signups: SignupPoint[] }) {
   return (
     <section className={panelClass}>
       <h2 className="text-subtitle">New signups</h2>
-      <p className="mt-1 text-base">
+      <p className="mt-1 text-base text-muted-foreground">
         Daily accounts created over the last 30 days.
       </p>
       {signups.length ? (
@@ -128,7 +128,7 @@ function StorageQuotaCard({ storage }: { storage: StorageQuotaPoint }) {
   return (
     <section className={panelClass}>
       <h2 className="text-subtitle">Stored files and storage quota</h2>
-      <p className="mt-1 text-base">
+      <p className="mt-1 text-base text-muted-foreground">
         Lifetime storage and monthly Class A write limits.
       </p>
       <div
@@ -219,7 +219,7 @@ function LearningActivityCard({ activity }: { activity: ActivityPoint[] }) {
   return (
     <section className={panelClass}>
       <h2 className="text-subtitle">Learning activity</h2>
-      <p className="mt-1 text-base">
+      <p className="mt-1 text-base text-muted-foreground">
         Lesson views, quizzes, and exercise attempts over 14 days.
       </p>
       {activity.length ? (

@@ -62,7 +62,7 @@ export function ActiveSessionsCard({
         <h3 id="sessions-title" className="text-lg font-bold tracking-tight">
           Active logins and sessions
         </h3>
-        <p className="text-base">
+        <p className="text-base text-muted-foreground">
           {sessions.length} active {sessions.length === 1 ? "device" : "devices"}
         </p>
       </div>

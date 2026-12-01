@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-01: The staging grey of secondary text put back
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude
+- **Goal:** Owner asked that every text which was `#adb6ad` on the old staging and became white in the UI steps goes back to that colour, and that staging-prod is deployed with it.
+- **Task list:**
+  - [ ] Find every text that is `muted-foreground` at 277aa47 and `foreground` now
+  - [ ] Put `muted-foreground` back on it, nothing else
+  - [ ] Compare the two builds page by page, signed out, signed in and as admin
+  - [ ] Rule tests, typecheck, lint, DESIGN_SYSTEM.md; commit
+  - [ ] Deploy staging-prod, smoke check, TESTING_EVIDENCE.md, this entry; commit
+
 ## 2026-12-01: Code colours in both themes, new staging-prod deployment
 
 - **Agent:** Claude Code (Opus 5.5), branch redesign-claude

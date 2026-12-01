@@ -61,7 +61,7 @@ export function NoteEditor({
       <div className="mt-12 flex flex-col gap-4 border-y border-border py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-title">Your notes</h2>
-          <p className="text-base">Sign in to keep private notes alongside this lesson.</p>
+          <p className="text-base text-muted-foreground">Sign in to keep private notes alongside this lesson.</p>
         </div>
         <ButtonLink href={`/signin?next=${encodeURIComponent(lessonHref(lessonId))}`} size="sm" variant="outline" className="w-fit shrink-0">
           Sign in to take notes
@@ -77,7 +77,7 @@ export function NoteEditor({
       <div className="flex items-baseline justify-between gap-4">
         <div>
           <h2 className="text-title">Your notes</h2>
-          <p className="mt-1 text-base">
+          <p className="mt-1 text-base text-muted-foreground">
             Keep the details you want to revisit in one place.{" "}
             <Link href="/notes" className="text-link font-medium">
               All your notes

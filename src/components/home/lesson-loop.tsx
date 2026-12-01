@@ -124,7 +124,7 @@ export function LessonLoop({ steps, header }: { steps: readonly LoopStep[]; head
               <div className="story-text">
                 <p className="story-call font-mono text-code text-primary-text">{step.call}</p>
                 <h3 className="text-subtitle">{step.title}</h3>
-                <p className="max-w-xl text-lede">{step.body}</p>
+                <p className="max-w-xl text-lede text-muted-foreground">{step.body}</p>
               </div>
               <div className="story-show">{step.show}</div>
             </li>

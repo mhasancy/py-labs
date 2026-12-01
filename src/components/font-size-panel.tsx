@@ -238,7 +238,7 @@ export function FontSizePanel({
                   <span>This page</span>
                 </button>
               </div>
-              <p className="mt-1.5 text-sm">
+              <p className="mt-1.5 text-sm text-muted-foreground">
                 {scope === "global"
                   ? "Changes apply to all pages."
                   : "Overrides size on the current page only."}

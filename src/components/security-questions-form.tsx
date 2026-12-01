@@ -27,7 +27,7 @@ export function SecurityQuestionsForm({
 
   return (
     <form action={submit} className="space-y-4">
-      <p className="flex items-start gap-2 rounded-lg border border-primary-border bg-accent px-3 py-2 text-base">
+      <p className="flex items-start gap-2 rounded-lg border border-primary-border bg-accent px-3 py-2 text-base text-muted-foreground">
         <ShieldQuestion size={16} className="mt-0.5 shrink-0 text-primary-text" />
         Answers are stored as one-way hashes. Choose facts you will remember but
         other people are unlikely to know.

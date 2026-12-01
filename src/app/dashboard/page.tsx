@@ -213,7 +213,7 @@ export default async function DashboardPage() {
               {dailyGoal.done}/{dailyGoal.goal}
             </p>
           </div>
-          <p className="text-base">
+          <p className="text-base text-muted-foreground">
             {dailyGoal.met ? "You have reached today’s goal." : "Activities completed today."}
           </p>
           <Progress value={dailyGoal.pct} label="Daily goal progress" className="mt-2" />
@@ -227,7 +227,7 @@ export default async function DashboardPage() {
           {reviews.due ? (
             <>
               <p className="text-2xl font-bold tabular-nums">{reviews.due}</p>
-              <p className="text-base">
+              <p className="text-base text-muted-foreground">
                 {reviews.due === 1 ? "card is ready" : "cards are ready"} for a quick recall session.
               </p>
               <ButtonLink href="/review" variant="outline" className="mt-4">
@@ -236,7 +236,7 @@ export default async function DashboardPage() {
             </>
           ) : (
             <>
-              <p className="mt-2 text-base">
+              <p className="mt-2 text-base text-muted-foreground">
                 {reviews.total
                   ? "Nothing is due right now. Your next cards will appear here when they are ready."
                   : "Missed quiz and exam questions become review cards here."}
@@ -275,7 +275,7 @@ export default async function DashboardPage() {
               })}
             </ul>
           ) : (
-            <p className="mt-2 text-base">Finish a quiz to see which ones are worth another try.</p>
+            <p className="mt-2 text-base text-muted-foreground">Finish a quiz to see which ones are worth another try.</p>
           )}
         </article>
       </section>

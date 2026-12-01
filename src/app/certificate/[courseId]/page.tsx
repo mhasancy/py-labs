@@ -101,7 +101,7 @@ export default async function CertificatePage({ params }: Params) {
               <h2 id="certificate-lessons" className="text-subtitle">
                 Complete every lesson
               </h2>
-              <p className="mt-1 text-base">
+              <p className="mt-1 text-base text-muted-foreground">
                 {lessonsLeft} lesson{lessonsLeft === 1 ? " remains" : "s remain"}.
               </p>
               <Progress value={(lessonsCompleted / LESSONS.length) * 100} label="Lessons completed" className="mt-3" />
@@ -125,7 +125,7 @@ export default async function CertificatePage({ params }: Params) {
               <h2 id="certificate-final" className="text-subtitle">
                 Score 80% on the final exam
               </h2>
-              <p className="mt-1 text-base">
+              <p className="mt-1 text-base text-muted-foreground">
                 {finalExam
                   ? `Your best score is ${finalExam.best}/${finalExam.total} (${finalScore}%). You need 80% to pass.`
                   : `Take the final exam covering all ${modules.length} modules of ${course.name} to certify your skills.`}
@@ -167,12 +167,12 @@ export default async function CertificatePage({ params }: Params) {
           <p className="text-right text-base text-muted-foreground">Certificate of completion</p>
         </div>
         <div>
-          <p className="text-lede">This certifies that</p>
+          <p className="text-lede text-muted-foreground">This certifies that</p>
           <h2 className="text-headline">{issuance.recipient_name}</h2>
           <p className="mt-4 text-lede">
             has completed <span className="font-bold">{course.name}</span>
           </p>
-          <p className="mt-2 max-w-xl text-base leading-relaxed">
+          <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
             The course lessons were completed and the server-scored final exam was passed with a score of at least 80%.
           </p>
         </div>

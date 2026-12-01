@@ -12,7 +12,7 @@ export function DeleteAccountForm() {
   const [confirmation, setConfirmation] = useState("");
   return (
     <form action={action} className="space-y-3" aria-describedby="account-erasure-description">
-      <p id="account-erasure-description" className="text-base leading-relaxed">
+      <p id="account-erasure-description" className="text-base leading-relaxed text-muted-foreground">
         Download files you want to keep first. Deletion removes your profile, progress,
         certificates, shares and linked feedback, then signs out every device. Stored
         files enter a monitored deletion queue. This cannot be undone from this account.

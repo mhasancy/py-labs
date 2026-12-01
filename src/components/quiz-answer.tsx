@@ -240,7 +240,7 @@ function OrderLinesInput({ question, value, onChange, disabled, labelledBy }: In
 
   return (
     <div className="space-y-2">
-      <p className="text-base">Use the arrow buttons to move a line up or down. Indentation is part of each line.</p>
+      <p className="text-base text-muted-foreground">Use the arrow buttons to move a line up or down. Indentation is part of each line.</p>
       <ol aria-labelledby={labelledBy} className="border-b border-border-subtle" data-testid="order-lines">
         {order.map((id, position) => (
           <li key={id} className="flex items-center gap-2 border-t border-border-subtle py-1.5" data-testid={`order-line-${position}`}>
@@ -365,7 +365,7 @@ export function AnswerInput({ question, value, onChange, disabled = false, label
       const chosen = value && "chosenOptionIds" in value ? value.chosenOptionIds : [];
       return (
         <div className="space-y-2">
-          <p className="text-base">Select every option that applies.</p>
+          <p className="text-base text-muted-foreground">Select every option that applies.</p>
           <div role="group" aria-labelledby={labelledBy} className="space-y-1.5">
             {question.options.map((option, index) => {
               const id = optionId(question.id, index);
@@ -412,7 +412,7 @@ export function AnswerInput({ question, value, onChange, disabled = false, label
             className="font-mono"
             data-testid="input-blank"
           />
-          <p className="text-base">Spaces around your answer are ignored; capitals and spaces inside it count.</p>
+          <p className="text-base text-muted-foreground">Spaces around your answer are ignored; capitals and spaces inside it count.</p>
         </div>
       );
     case "order-lines":

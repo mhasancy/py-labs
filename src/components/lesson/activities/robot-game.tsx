@@ -242,7 +242,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
               );
             })}
           </div>
-          <p className="text-sm md:col-start-1 md:row-start-2">The robot starts top left, facing right.</p>
+          <p className="text-sm md:col-start-1 md:row-start-2 text-muted-foreground">The robot starts top left, facing right.</p>
         </div>
 
         <div className="space-y-4 rounded-lg border border-border bg-muted p-4 sm:p-5 md:col-start-2 md:row-start-1">
@@ -296,7 +296,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
                   ))}
                 </ol>
               ) : (
-                <p className="font-sans text-base">Tap the moves above to write your program.</p>
+                <p className="font-sans text-base text-muted-foreground">Tap the moves above to write your program.</p>
               )}
             </div>
           </div>

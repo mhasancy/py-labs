@@ -89,7 +89,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
             ))}
           </ul>
         </nav>
-        {kind ? <p className="pt-3 text-base">{LAB_KIND_INFO[kind].instruction}</p> : null}
+        {kind ? <p className="pt-3 text-base text-muted-foreground">{LAB_KIND_INFO[kind].instruction}</p> : null}
       </div>
 
       {courses.length === 0 ? (
@@ -129,7 +129,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                             <span className="sr-only">Module {index + 1}: </span>
                             {courseModule.title}
                           </h3>
-                          <p className="text-base leading-relaxed">{courseModule.blurb}</p>
+                          <p className="text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
                           <p className="text-sm tabular-nums text-muted-foreground">
                             {user ? `${moduleDone}/${moduleTotal} passed` : `${moduleTotal} ${moduleTotal === 1 ? "task" : "tasks"}`},{" "}
                             {user ? `capstone ${capstonePassed}/${capstone.length}` : `capstone of ${capstone.length} tasks`}
@@ -175,7 +175,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                             })}
                           </ul>
                         ) : (
-                          <p className="text-base lg:col-span-9">No lesson Labs in this module yet.</p>
+                          <p className="text-base lg:col-span-9 text-muted-foreground">No lesson Labs in this module yet.</p>
                         )}
                       </article>
                     </li>

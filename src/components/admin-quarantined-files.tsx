@@ -56,7 +56,7 @@ export function AdminQuarantinedFiles({
       <h2 id="admin-quarantine-title" className="text-subtitle">
         Quarantined files ({files.length})
       </h2>
-      <p className="mt-1 max-w-2xl text-base">
+      <p className="mt-1 max-w-2xl text-base text-muted-foreground">
         These files are blocked from downloads and sharing. Delete them for good, or lift the quarantine.
       </p>
 
@@ -145,7 +145,7 @@ export function AdminQuarantinedFiles({
           </table>
         </div>
       ) : (
-        <p className="mt-4 py-1 text-base">No quarantined files.</p>
+        <p className="mt-4 py-1 text-base text-muted-foreground">No quarantined files.</p>
       )}
 
       {activeFile && (

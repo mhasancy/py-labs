@@ -42,7 +42,7 @@ export function ExamBrief({
           <dl className="contents">
             {facts.map((fact) => (
               <div key={fact.label} className="flex gap-1.5">
-                <dt>{fact.label}</dt>
+                <dt className="text-muted-foreground">{fact.label}</dt>
                 <dd className="font-semibold tabular-nums text-foreground">{fact.value}</dd>
               </div>
             ))}

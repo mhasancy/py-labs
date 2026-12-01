@@ -180,7 +180,7 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
           <Button type="button" size="sm" variant="outline" onClick={() => setReplay((count) => count + 1)} className="w-full">
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Draw again
           </Button>
-          <p className="text-base leading-relaxed">
+          <p className="text-base leading-relaxed text-muted-foreground">
             Real Python opens the turtle in its own window, so here the drawing is a preview of what the code does.
           </p>
         </div>

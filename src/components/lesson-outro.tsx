@@ -30,7 +30,7 @@ function QuizCompletesLesson({ lessonId }: { lessonId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-xl font-bold tracking-tight text-foreground">Finished this lesson?</h3>
-          <p className="measure text-base">
+          <p className="measure text-base text-muted-foreground">
             {`Score ${Math.round(FINAL_PASS_RATIO * 100)}% or more on the lesson quiz to mark it complete (+${XP_RULES.lessonComplete} XP).`}
           </p>
         </div>
@@ -44,7 +44,7 @@ function QuizCompletesLesson({ lessonId }: { lessonId: string }) {
 }
 
 const h2 = "text-title text-foreground";
-const lead = "measure mt-1.5 text-base";
+const lead = "measure mt-1.5 text-base text-muted-foreground";
 
 export function LessonOutro({
   lessonId,
@@ -129,7 +129,7 @@ export function LessonOutro({
           <div className="flex flex-col gap-4 border-y border-border py-3 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <h3 className="text-lg font-bold tracking-tight text-foreground">{cheatRows.length > 0 ? "This lesson at a glance" : "This module at a glance"}</h3>
-              <p className="measure mt-0.5 text-base leading-relaxed">
+              <p className="measure mt-0.5 text-base leading-relaxed text-muted-foreground">
                 {cheatRows.length > 0
                   ? `The ${cheatRows.length} lines of code this lesson uses, each with a short note. Keep it open while you do the quiz and the Lab.`
                   : "The code this module uses, one line each with a short note. Keep it open while you do the quiz and the Lab."}
@@ -164,7 +164,7 @@ export function LessonOutro({
                 <Search size={17} className="mt-1 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span>
                   <span className="block text-base font-bold text-link">{item.query}</span>
-                  <span className="block text-base leading-relaxed">{item.desc}</span>
+                  <span className="block text-base leading-relaxed text-muted-foreground">{item.desc}</span>
                 </span>
               </a>
             ))}
@@ -184,7 +184,7 @@ export function LessonOutro({
                 <Link href={reference.url} className="row-link block h-full py-4 hover:bg-muted">
                   <span className="font-mono text-base font-semibold text-primary-text">{reference.label}</span>
                   {reference.note ? (
-                    <span className="block text-base leading-relaxed">{reference.note}</span>
+                    <span className="block text-base leading-relaxed text-muted-foreground">{reference.note}</span>
                   ) : null}
                 </Link>
               </li>
@@ -196,7 +196,7 @@ export function LessonOutro({
                     <span className="text-link">{doc.label}</span>
                     <ExternalLink size={15} className="mt-1 shrink-0" aria-hidden="true" />
                   </span>
-                  <span className="block text-base leading-relaxed">Official Python documentation</span>
+                  <span className="block text-base leading-relaxed text-muted-foreground">Official Python documentation</span>
                 </a>
               </li>
             ))}
@@ -236,7 +236,7 @@ function NextStep({
           {kicker}
         </p>
         <h3 className="text-xl font-bold leading-snug tracking-tight text-foreground">{title}</h3>
-        <p className="text-base leading-relaxed">{text}</p>
+        <p className="text-base leading-relaxed text-muted-foreground">{text}</p>
       </div>
       <div className="mt-5">
         {action ??

@@ -80,7 +80,7 @@ export default async function ReviewPage() {
             title="How the schedule works"
             lede={`A missed question starts again at ${intervalLabel(0)}. Each correct recall moves it one box on, so the wait grows. A wrong answer returns it to the first box.`}
           />
-          <p className="mt-4 max-w-2xl text-base leading-relaxed">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
             The schedule follows evidence that spreading practice supports lasting retention. Read{" "}
             <a className="font-semibold text-foreground underline underline-offset-4" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6760123/">
               Latimier et al.

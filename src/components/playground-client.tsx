@@ -1336,7 +1336,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                     Recommended
                   </span>
                 </div>
-                <p className="text-sm mt-1 pl-5.5">
+                <p className="text-sm mt-1 pl-5.5 text-muted-foreground">
                   Keep the existing file and save your current code under an incremental name.
                 </p>
               </button>
@@ -1357,7 +1357,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                   <RefreshCw size={15} className="shrink-0" />
                   <span>Overwrite &ldquo;{duplicateInfo?.filename}&rdquo;</span>
                 </div>
-                <p className="text-sm mt-1 pl-5.5">
+                <p className="text-sm mt-1 pl-5.5 text-muted-foreground">
                   Replace the content of the existing file in your Drive.
                 </p>
               </button>
@@ -1447,7 +1447,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 <p className="text-sm font-medium text-foreground">
                   No Python files yet
                 </p>
-                <p className="text-sm max-w-xs mx-auto">
+                <p className="text-sm max-w-xs mx-auto text-muted-foreground">
                   Click the Save button in the playground to store your code in
                   PyLabs Drive.
                 </p>
