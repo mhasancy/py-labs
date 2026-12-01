@@ -41,7 +41,7 @@ export function DrawerLink({ item, size = "md" }: { item: NavItem; size?: "md" |
       data-testid={`drawer-${item.testId}`}
       className={cn(
         "flex items-center gap-3 transition-colors duration-(--motion-quick) ease-crisp",
-        size === "lg" ? "min-h-12 text-title" : "min-h-11 text-base font-medium",
+        size === "lg" ? "min-h-12 text-2xl font-bold tracking-tight" : "min-h-11 text-base font-medium",
         active ? "text-primary-text" : "text-foreground hover:text-primary-text",
       )}
     >

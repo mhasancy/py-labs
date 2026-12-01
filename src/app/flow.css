@@ -48,7 +48,7 @@
 
 /* The room a section takes on a browse page. */
 @utility section-y {
-  padding-block: var(--spacing-band);
+  padding-block: clamp(5rem, 3rem + 7vw, 10rem);
 }
 
 /* A band across the whole page whose children lay themselves out. It is a block,
@@ -748,7 +748,7 @@ html.lenis-smooth {
   position: relative;
   z-index: 2;
   background: var(--background);
-  padding-block: var(--spacing-band) var(--spacing-group);
+  padding-block: clamp(3rem, 8vw, 7rem) clamp(1rem, 4vw, 3rem);
 }
 .today {
   min-height: min(44rem, calc(100svh - var(--nav-h)));
@@ -939,7 +939,7 @@ html.lenis-smooth {
   }
   html:not([data-motion="off"]) .story-show .code-window pre {
     padding-block: 1.25rem;
-    font-size: var(--text-base);
+    font-size: var(--text-lg);
     line-height: 2;
   }
   /* Below the stage, not only invisible: a demo that plays when it is seen waits its turn. */
@@ -951,6 +951,10 @@ html.lenis-smooth {
 
 /* The same stage on a laptop: 1366 x 768 leaves the page about 600px. */
 @media (width >= 48rem) and (height >= 30rem) and (height < 46rem), (width >= 48rem) and (width < 72rem) {
+  .story .story-head :is(h2) {
+    font-size: var(--text-title);
+    line-height: 1.1;
+  }
   .story .story-head p {
     display: none;
   }
@@ -963,7 +967,7 @@ html.lenis-smooth {
     line-height: 1.5;
   }
   .story .story-text > h3 {
-    font-size: var(--text-subtitle);
+    font-size: var(--text-2xl);
   }
   html:not([data-motion="off"]) .story-show {
     padding: clamp(1rem, 2vw, 2rem);
@@ -983,16 +987,16 @@ html.lenis-smooth {
    five steps. */
 .wrf-stage {
   display: grid;
-  gap: var(--spacing-group);
+  gap: 2rem;
   width: 100%;
   max-width: var(--shell-max);
   margin-inline: auto;
-  padding: var(--spacing-band) var(--gutter);
+  padding: clamp(4rem, 8vw, 8rem) var(--gutter);
 }
 .wrf-steps {
   display: grid;
   gap: 1rem;
-  margin-block-start: var(--spacing-block);
+  margin-block-start: 1.75rem;
 }
 .wrf-steps > li {
   position: relative;
@@ -1014,10 +1018,10 @@ html.lenis-smooth {
     opacity var(--motion-base) var(--ease-crisp);
 }
 .wrf-step-title {
-  font-size: var(--text-subtitle);
-  line-height: var(--text-subtitle--line-height);
-  font-weight: var(--text-subtitle--font-weight);
-  letter-spacing: var(--text-subtitle--letter-spacing);
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   transition: color var(--motion-base) var(--ease-crisp);
 }
 .wrf-step-body {
@@ -1084,7 +1088,7 @@ html.lenis-smooth {
   color: var(--primary-foreground);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 650;
   transition: scale var(--motion-press) var(--ease-crisp);
 }
 .wrf-run[data-pressed] {
@@ -1253,6 +1257,10 @@ html.lenis-smooth {
   .wrf-terminal {
     font-size: var(--text-xs);
   }
+  .wrf-copy :is(h2) {
+    font-size: var(--text-title);
+    line-height: 1.1;
+  }
   .wrf-steps {
     gap: 0.25rem;
     margin-block-start: 1rem;
@@ -1265,6 +1273,10 @@ html.lenis-smooth {
   }
 }
 @media (width >= 48rem) and (height < 46rem), (width >= 48rem) and (width < 72rem) {
+  .wrf-copy :is(h2) {
+    font-size: var(--text-title);
+    line-height: 1.1;
+  }
   .wrf-steps {
     gap: 0.75rem;
     margin-block-start: 1.25rem;
@@ -1285,8 +1297,8 @@ html.lenis-smooth {
 }
 .sheet-in {
   display: grid;
-  gap: var(--spacing-group) var(--spacing-column);
-  padding-block: var(--spacing-section);
+  gap: 3rem 5rem;
+  padding-block: clamp(2rem, 8svh, 7rem);
 }
 .sheet-copy {
   align-self: center;
@@ -1327,17 +1339,16 @@ html.lenis-smooth {
 .sheet-row-title {
   display: flex;
   align-items: center;
-  font-size: var(--text-subtitle);
-  line-height: var(--text-subtitle--line-height);
-  font-weight: 600;
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  font-weight: 650;
   transition:
     color var(--motion-base) var(--ease-crisp),
     translate var(--motion-slow) var(--ease-settle);
 }
-/* The picker lists modules two to a row, so their names are items there. */
+/* The picker sets modules two to a row, so their names are items there. */
 .sheets-pick .sheet-row-title {
   font-size: var(--text-item);
-  line-height: var(--text-item--line-height);
 }
 .sheet-row .minimap {
   position: relative;
@@ -1362,14 +1373,17 @@ html.lenis-smooth {
 @media (width >= 48rem) {
   .sheet-in {
     grid-template-columns: var(--split);
-    gap: var(--spacing-group) 1.5rem;
+    gap: 2rem 1.5rem;
   }
   .sheet-copy {
     padding-inline-end: var(--split-room);
   }
+  .sheet-in h3 {
+    font-size: min(var(--text-page), 5.4vw);
+  }
   .sheet-in:has(> [role="group"]) {
     grid-template-columns: minmax(0, 1fr);
-    padding-block: var(--spacing-group);
+    padding-block: 2rem;
   }
 }
 @keyframes sheet-recede {
@@ -1512,7 +1526,7 @@ html.lenis-smooth {
   }
   .page-guide a[aria-current] {
     color: var(--foreground);
-    font-weight: 600;
+    font-weight: 650;
   }
   .page-guide a[aria-current]::before {
     translate: 0 -50%;

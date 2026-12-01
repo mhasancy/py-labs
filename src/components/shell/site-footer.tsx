@@ -37,18 +37,18 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
   return (
     <FooterFrame>
       <NextBand />
-      <div className="foot shell-container grid gap-x-column gap-y-section pt-section pb-group lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="foot shell-container grid gap-x-12 gap-y-12 pt-16 pb-8 sm:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="foot-brand space-y-3">
-          <Link href="/" className="inline-flex min-h-11 items-center gap-3 text-subtitle text-foreground">
+          <Link href="/" className="inline-flex min-h-11 items-center gap-3 text-xl font-bold tracking-tight text-foreground">
             <Logo size={28} className="text-primary" />
             PyLabs
           </Link>
-          <p className="max-w-xs text-sm text-muted-foreground">
+          <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
             Python courses you learn by writing the code, running it, and fixing what breaks. It all happens in your browser.
           </p>
         </div>
 
-        <nav aria-label="Footer" className="foot-links grid grid-cols-2 gap-x-block gap-y-group sm:grid-cols-3">
+        <nav aria-label="Footer" className="foot-links grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
           <Column title="Learn" items={PRIMARY_NAV} />
           <Column title="Look up" items={MORE_NAV} />
           <Column title="About" items={[DOCS_NAV]}>
@@ -70,7 +70,7 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
           </Column>
         </nav>
 
-        <div className="flex flex-wrap items-center gap-x-block gap-y-1 border-t border-border-subtle pt-4 text-sm text-muted-foreground lg:col-span-2">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border-subtle pt-3 text-sm text-muted-foreground lg:col-span-2">
           <span>
             &copy; {new Date().getFullYear()} PyLabs <span className="font-mono text-xs">{DISPLAY_VERSION}</span>
           </span>

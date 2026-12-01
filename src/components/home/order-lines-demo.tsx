@@ -49,8 +49,8 @@ export function OrderLinesDemo() {
   const wrong = verdict ? verdict.right.filter((ok) => !ok).length : 0;
 
   return (
-    <div className="rounded-lg border border-border bg-popover p-panel" data-testid="home-order-lines">
-      <p className="text-base font-semibold">Put the lines in order so the program prints 6.</p>
+    <div className="rounded-lg border border-border bg-popover p-4 sm:p-5" data-testid="home-order-lines">
+      <p className="text-md font-semibold">Put the lines in order so the program prints 6.</p>
       <ol ref={list} className="cm-s-PyLabs mt-4 space-y-2" aria-label="Program lines">
         {order.map((line, index) => {
           const state = verdict ? (verdict.right[index] ? "right" : "wrong") : undefined;

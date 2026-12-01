@@ -30,6 +30,7 @@ export default async function CoursesPage() {
       {/* Every course is on the first screen as one line; the sheets below show what is in each. */}
       <PageHero
         id="courses-title"
+        size="headline"
         title="Choose a course"
         lede={<p>Every course is open from the start. Each lesson has a Lab and a quiz, and each course ends with a final exam and a certificate.</p>}
       />

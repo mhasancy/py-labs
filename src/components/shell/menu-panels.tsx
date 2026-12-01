@@ -22,7 +22,7 @@ import { MoreTrigger, ProfileTrigger, type ProfileMenuUser } from "./menu-trigge
 
 const MENU_CONTENT = "w-72 rounded-lg border border-border bg-popover p-1.5 shadow-card z-50";
 const MENU_ITEM =
-  "cursor-pointer rounded-md px-3 py-2 text-sm text-foreground transition-colors duration-(--motion-quick) ease-crisp focus:bg-muted focus:text-foreground";
+  "cursor-pointer rounded-md px-2.5 py-2 text-sm text-foreground transition-colors duration-(--motion-quick) ease-crisp focus:bg-muted focus:text-foreground";
 
 /**
  * A menu opened by Enter or Space before it had loaded focuses its first item,
@@ -42,12 +42,12 @@ function MenuLink({ item, pathname, withDescription = false }: { item: NavItem; 
   const active = isNavActive(pathname, item);
   return (
     <DropdownMenuItem asChild className={MENU_ITEM}>
-      <Link href={item.href} aria-current={active ? "page" : undefined} data-testid={item.testId} className="flex w-full items-start gap-2">
+      <Link href={item.href} aria-current={active ? "page" : undefined} data-testid={item.testId} className="flex w-full items-start gap-2.5">
         <NavIcon name={item.icon} className={cn("mt-0.5 shrink-0", active ? "text-primary-text" : "text-muted-foreground")} />
         <span className="min-w-0 flex-1">
           <span className={cn("block", active ? "font-semibold" : "font-medium")}>{item.label}</span>
           {withDescription && item.description ? (
-            <span className="mt-0.5 block text-xs text-muted-foreground">{item.description}</span>
+            <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{item.description}</span>
           ) : null}
         </span>
       </Link>
@@ -87,7 +87,7 @@ export function ProfileMenu({ user, defaultOpen = false, openedByKeyboard = fals
         <ProfileTrigger user={user} open={open} />
       </DropdownMenuTrigger>
       <DropdownMenuContent ref={entry} align="end" sideOffset={8} className={MENU_CONTENT}>
-        <DropdownMenuLabel className="px-3 py-2 font-normal">
+        <DropdownMenuLabel className="px-2.5 py-2 font-normal">
           <span className="flex items-center justify-between gap-2">
             <span className="truncate text-sm font-semibold text-foreground">{user.name}</span>
             <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{isAdmin ? "Admin" : "Learner"}</span>
@@ -113,7 +113,7 @@ export function ProfileMenu({ user, defaultOpen = false, openedByKeyboard = fals
             <button
               type="submit"
               data-testid="button-logout"
-              className="flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-danger-text transition-colors duration-(--motion-quick) ease-crisp hover:bg-danger-subtle"
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-danger-text transition-colors duration-(--motion-quick) ease-crisp hover:bg-danger-subtle"
             >
               <LogOut size={15} aria-hidden="true" /> Sign out
             </button>

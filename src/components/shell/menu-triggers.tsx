@@ -44,7 +44,7 @@ export function ProfileTrigger({ user, open = false, ...rest }: ComponentProps<"
       data-testid="link-account"
       aria-label={`Account menu for ${initial} ${user.name}`}
     >
-      <span aria-hidden="true" className="flex size-6.5 shrink-0 items-center justify-center rounded-sm bg-primary text-xs font-semibold text-primary-foreground">
+      <span aria-hidden="true" className="flex size-6.5 shrink-0 items-center justify-center rounded-sm bg-primary text-xs font-bold text-primary-foreground">
         {initial}
       </span>
       {/* The space keeps axe's visible text ("A Name") inside the label. */}
