@@ -305,7 +305,7 @@ export function FaqSection({ items }: { items: EnrichedFaq[] }) {
               <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
               <span>{item.question}</span>
             </summary>
-            <p className="slide-up measure pt-2 pl-6 text-base leading-relaxed">{inlineCode(item.answer)}</p>
+            <p className="slide-up measure pt-2 pl-6 text-base leading-relaxed text-muted-foreground">{inlineCode(item.answer)}</p>
           </details>
         ))}
       </div>

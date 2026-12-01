@@ -37,7 +37,7 @@ function Cards({ activity }: { activity: CardsActivity }) {
               {card.icon ? <ActivityIcon name={card.icon} className="size-5 shrink-0 text-primary-text" /> : null}
               <h3 className="text-lg font-bold tracking-tight text-foreground">{card.title}</h3>
             </div>
-            <p className="text-base leading-relaxed">{inlineCode(card.body)}</p>
+            <p className="text-base leading-relaxed text-muted-foreground">{inlineCode(card.body)}</p>
           </li>
         ))}
       </ul>
@@ -45,7 +45,7 @@ function Cards({ activity }: { activity: CardsActivity }) {
         <div className="space-y-3">
           <div className="space-y-1">
             <h3 className="text-xl font-bold tracking-tight text-foreground">{activity.more.title}</h3>
-            {activity.more.intro ? <p className="measure text-base leading-relaxed">{inlineCode(activity.more.intro)}</p> : null}
+            {activity.more.intro ? <p className="measure text-base leading-relaxed text-muted-foreground">{inlineCode(activity.more.intro)}</p> : null}
           </div>
           <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
             {activity.more.cards.map((card) => (
@@ -53,7 +53,7 @@ function Cards({ activity }: { activity: CardsActivity }) {
                 {card.icon ? <ActivityIcon name={card.icon} className="mt-0.5 size-5 shrink-0 text-muted-foreground" /> : null}
                 <span className="min-w-0">
                   <span className="block text-base font-bold text-foreground">{card.title}</span>
-                  <span className="block text-base leading-relaxed">{inlineCode(card.body)}</span>
+                  <span className="block text-base leading-relaxed text-muted-foreground">{inlineCode(card.body)}</span>
                   {card.tag ? (
                     <span className="block pt-1 font-mono text-xs font-medium text-primary-text">{inlineCode(card.tag)}</span>
                   ) : null}

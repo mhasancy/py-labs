@@ -51,7 +51,7 @@ export function PageHero({
           <h1 id={id} className={size === "work" ? "text-work" : "text-page"}>
             {title}
           </h1>
-          {lede ? <div className="head-lede text-base leading-relaxed text-foreground">{lede}</div> : null}
+          {lede ? <div className="head-lede text-base leading-relaxed text-muted-foreground">{lede}</div> : null}
           {facts ? <div className="head-facts text-sm text-muted-foreground">{facts}</div> : null}
           {actions ? <div className="head-actions">{actions}</div> : null}
           {children}

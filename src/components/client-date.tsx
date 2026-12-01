@@ -116,12 +116,12 @@ export function ClientDate({
         suppressHydrationWarning
         className={cn("inline-flex flex-col text-left text-sm leading-tight", className)}
       >
-        <span className="text-foreground">
+        <span className="text-muted-foreground">
           {prefix}
           {datePart}
           {suffix}
         </span>
-        {timePart ? <span className="text-xs text-muted-foreground">{timePart}</span> : null}
+        {timePart ? <span className="text-xs text-foreground">{timePart}</span> : null}
       </time>
     );
   }

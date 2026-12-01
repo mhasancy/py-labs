@@ -53,7 +53,7 @@ export default async function ReferenceGroupPage({
                   <code className="text-lg font-semibold text-primary-text">{entry.name}</code>
                   <span className="min-w-0 font-mono text-sm wrap-anywhere text-foreground">{entry.signature}</span>
                 </span>
-                <span className="block text-base leading-normal">{entry.summary}</span>
+                <span className="block text-base leading-normal text-muted-foreground">{entry.summary}</span>
               </Link>
             </li>
           ))}

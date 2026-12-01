@@ -96,7 +96,7 @@ export default async function XpPage() {
             {data ? (
               <LevelMeter xp={data.xp} titled={false} />
             ) : (
-              <p className="text-base leading-relaxed">
+              <p className="text-base leading-relaxed text-muted-foreground">
                 Sign in to earn XP for verified results. Your level comes from lifetime XP: level 1 at 50 XP, level 5 at 750 and level 10 at 2,750.
               </p>
             )}
@@ -126,7 +126,7 @@ export default async function XpPage() {
               ))}
             </dl>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-base">
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
               <p>Streaks and Lab tasks count toward badges, never XP.</p>
               <ButtonLink href="/leaderboard" variant="ghost" size="sm">
                 <Trophy aria-hidden="true" /> Season leaderboard
@@ -173,7 +173,7 @@ export default async function XpPage() {
               lede={`Every award is one ledger row, written once by the request that earned it. Your latest ${HISTORY_SIZE} are below.`}
             />
             {data.events.length === 0 ? (
-              <p className="py-1 text-base">
+              <p className="py-1 text-base text-muted-foreground">
                 No XP awards yet. Complete a lesson or pass a quiz to see your history.
               </p>
             ) : (
@@ -243,7 +243,7 @@ export default async function XpPage() {
         <div className="grid gap-x-8 gap-y-8 lg:grid-cols-2">
           <div className="space-y-3 border-t-2 border-foreground pt-4">
             <h3 className="text-lg font-bold tracking-tight">Levels</h3>
-            <p className="text-base leading-relaxed">
+            <p className="text-base leading-relaxed text-muted-foreground">
               Level <span className="font-mono">n</span> needs <span className="font-mono">25 × n × (n + 1)</span> lifetime XP. Your level is worked out from lifetime XP each time, so it always matches your awards.
             </p>
             <ol className="grid grid-cols-4 gap-x-6" data-testid="xp-level-steps">
@@ -257,7 +257,7 @@ export default async function XpPage() {
           </div>
           <div className="space-y-3 border-t-2 border-foreground pt-4">
             <h3 className="text-lg font-bold tracking-tight">Seasons</h3>
-            <p className="text-base leading-relaxed">
+            <p className="text-base leading-relaxed text-muted-foreground">
               Three seasons a year, in UTC: January to April, May to August and September to December. Each award counts on its course board and the all-courses board for the season it was earned in. When a season ends its final standings are kept, and lifetime XP carries on.
             </p>
             <p className="text-base">

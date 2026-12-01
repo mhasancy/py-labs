@@ -66,7 +66,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         description:
           "Learn how PyLabs works, how to create an ID without mandatory email, and how to configure your profile.",
         content: (
-          <div className="space-y-5 text-base leading-relaxed text-foreground">
+          <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
             <p>
               PyLabs is a modern, interactive platform designed to teach Python by
               actually writing and running code directly in your browser. No
@@ -80,7 +80,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                   </span>
                   Username-first account
                 </h3>
-                <p className="mt-1.5 text-base leading-relaxed">
+                <p className="mt-1.5 text-base leading-relaxed text-muted-foreground">
                   You can register with just a unique username (4–15 characters:
                   lowercase letters, digits, dots, hyphens and underscores,
                   starting with a letter) and a password. An email address is
@@ -94,7 +94,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                   </span>
                   Personalized learning profile
                 </h3>
-                <p className="mt-1.5 text-base leading-relaxed">
+                <p className="mt-1.5 text-base leading-relaxed text-muted-foreground">
                   Set your display name and optional school, manage your recovery
                   methods, or delete your account and its data in your{" "}
                   <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline">
@@ -120,7 +120,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         badge: "Course",
         description: `Explore ${facts.courses.length} courses, ${facts.modules} modules and ${facts.lessons} lessons, and the in-browser Python engine.`,
         content: (
-          <div className="space-y-5 text-base leading-relaxed text-foreground">
+          <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
             <p>
               The courses run in order, from your first program to iterators, decorators and
               tested, robust code. Every course is open from the start; each builds on the one
@@ -179,7 +179,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         description:
           "Write any script, adjust font size, auto-save to PyLabs Drive, and resize code/output panes.",
         content: (
-          <div className="space-y-5 text-base leading-relaxed text-foreground">
+          <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
             <p>
               The{" "}
               <Link href="/playground" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
@@ -196,7 +196,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Cloud saving and autosave
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Click <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">Save</kbd> to store scripts into PyLabs Drive. Toggle <strong>Autosave</strong> to automatically back up your code after a 1.5-second typing pause.
                 </p>
               </div>
@@ -208,7 +208,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Conflict and duplicate protection
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   When saving an existing file, choose to overwrite with optimistic version checking or click <strong>Save a copy</strong> to create a new script branch without losing changes.
                 </p>
               </div>
@@ -220,7 +220,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Interactive console (input)
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   When your code calls <code>input(&quot;prompt&quot;)</code>, the program pauses and a text field appears right after the prompt on the same terminal line. Type your answer and press Enter to continue the same run.
                 </p>
               </div>
@@ -232,7 +232,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Customizable editor
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Scale editor typography with <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">- 14px +</kbd> controls, and drag the central split divider to balance editor and console pane sizes.
                 </p>
               </div>
@@ -247,7 +247,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         badge: "Credentials",
         description: `Test your knowledge with ${facts.questions} quiz questions, pass module exams, and earn a certificate for each course.`,
         content: (
-          <div className="space-y-5 text-base leading-relaxed text-foreground">
+          <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
             <p>
               Every lesson has a quiz, every module has a {facts.moduleExamSize}-question exam, and
               every course ends with a final exam. All of them are marked on the server, so only
@@ -310,7 +310,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                   </div>
                 </div>
 
-                <p className="text-base border-t border-border-subtle pt-2">
+                <p className="text-base border-t border-border-subtle pt-2 text-muted-foreground">
                   <strong className="text-foreground">Retakes count:</strong> a retake earns only the improvement over your previous best score, so studying and trying again is always worth it.
                 </p>
 
@@ -386,7 +386,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         description:
           "Upload supported project files, grant specific recipients access, and open scripts in Playground.",
         content: (
-          <div className="space-y-5 text-base leading-relaxed text-foreground">
+          <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
             <p>
               Every registered learner receives a private Drive, backed by Cloudflare R2 storage, for saving scripts and project files:
             </p>
@@ -400,7 +400,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                   </h3>
                   <Badge tone="neutral" className="text-sm">10 MiB / file</Badge>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Store Python scripts (<code>.py</code>), data files such as CSV and JSON, documents, images, web files and archives, up to your account allowance.
                 </p>
               </div>
@@ -412,7 +412,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     1-click playground launch
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Open any saved <code>.py</code> file directly into the Playground editor with one click to test, run, and continue coding without manual downloads.
                 </p>
               </div>
@@ -424,7 +424,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Controlled file sharing
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Grant access to specific learners or share with the administrator. Shared files open in read-only mode, and recipients can clone them to their own Drive via <em>Save a copy</em>.
                 </p>
               </div>
@@ -436,7 +436,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Data ownership and privacy
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Download or delete your files at any time. File deletion instantly revokes access and queues underlying storage for automated garbage collection.
                 </p>
               </div>
@@ -451,7 +451,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         badge: "Practice",
         description: `Work through ${facts.labTasks} Lab tasks, run worked examples, and review with flashcards and spaced review.`,
         content: (
-          <div className="space-y-5 text-base leading-relaxed text-foreground">
+          <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
             <p>
               Practice is where you write the code yourself. It is hands-on and earns no XP:
             </p>
@@ -466,7 +466,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     </div>
                     <div>
                       <h3 className="font-bold text-foreground text-sm">{facts.labTasks} Lab tasks</h3>
-                      <p className="text-base">
+                      <p className="text-base text-muted-foreground">
                         {facts.labTaskKinds} kinds, from write and fix to trace, refactor and challenge
                       </p>
                     </div>
@@ -476,7 +476,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                   </Badge>
                 </div>
 
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Every lesson has a{" "}
                   <Link href="/lab" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
                     Lab
@@ -485,7 +485,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                   practice needs a free account. Every lab is open from the start.
                 </p>
 
-                <p className="border-t border-border-subtle pt-2 text-base">
+                <p className="border-t border-border-subtle pt-2 text-base text-muted-foreground">
                   Practice earns no XP: output produced in your browser never proves mastery. Solved tasks count toward Lab progress, badges and streaks, and hints or a revealed solution never cost you anything.
                 </p>
               </div>
@@ -509,13 +509,13 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     </Badge>
                   </div>
 
-                  <div className="space-y-2 text-base">
+                  <div className="space-y-2 text-base text-muted-foreground">
                     <p className="leading-relaxed">
                       Every lesson provides a runnable worked example demonstrating key concepts in action.
                     </p>
                     <div className="space-y-1 rounded-md border border-success-border bg-success-subtle px-4 py-3 text-foreground">
                       <span className="font-semibold text-base block text-success-text">Try it:</span>
-                      <p className="text-base leading-relaxed">
+                      <p className="text-base leading-relaxed text-muted-foreground">
                         Change the starter code and run it to see what happens. Examples are for exploring and earn no XP.
                       </p>
                     </div>
@@ -548,7 +548,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     </p>
                     <div className="border-t border-border-subtle pt-2 space-y-1 text-foreground">
                       <span className="font-semibold text-base block text-foreground">Spaced Review:</span>
-                      <p className="text-base leading-relaxed">
+                      <p className="text-base leading-relaxed text-muted-foreground">
                         Questions you miss in quizzes and exams return on a fixed box ladder, from ten minutes up to weeks. A correct recall moves a card up one box; a miss sends it back to the first.
                       </p>
                     </div>
@@ -567,7 +567,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         description:
           "Earn XP from completed lessons and verified quiz and exam results, level up, and compete on season boards for each course.",
         content: (
-          <div className="space-y-5 text-base leading-relaxed text-foreground">
+          <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
             <p>
               XP rewards verified learning only: server-graded quizzes and exams, plus a small step for each completed lesson. There are no penalties. See the full table on the{" "}
               <Link href="/xp" className="text-primary-text underline underline-offset-4 hover:no-underline font-semibold">
@@ -703,7 +703,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         description:
           "Set up recovery with security questions, a verified phone, or a linked Google account.",
         content: (
-          <div className="space-y-5 text-base leading-relaxed text-foreground">
+          <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
             <p>
               PyLabs does not require an email at signup. To protect your access, three automated recovery methods are provided in your{" "}
               <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
@@ -720,7 +720,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Security questions
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Choose two private security questions and set your answers. Answers are stored only as hashes, and answering both on the Forgot Password page lets you reset your password yourself.
                 </p>
               </div>
@@ -732,7 +732,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Verified mobile phone
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Attach an SMS-verified phone number to your account to receive one-time SMS passcodes for instantaneous password recovery.
                 </p>
               </div>
@@ -744,7 +744,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Google account link
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Link your Google identity for 1-click sign-in convenience and instant account recovery without remembering separate passwords.
                 </p>
               </div>
@@ -756,7 +756,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Supervised admin help
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   If you lose access without any automated recovery channel configured, you can submit a recovery request directly to platform administrators.
                 </p>
               </div>
@@ -778,7 +778,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         description:
           "Boost your learning speed with keyboard navigation and editor commands.",
         content: (
-          <div className="space-y-5 text-base leading-relaxed text-foreground">
+          <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
             <p>Use these keyboard shortcuts inside any PyLabs code editor:</p>
             <div className="grid gap-x-8 sm:grid-cols-2 text-sm">
               <div className="flex items-center justify-between border-t border-border-subtle py-2.5">
@@ -823,7 +823,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         description:
           "Scale reading and editor fonts globally or per-page, with persistent settings synced to your profile.",
         content: (
-          <div className="space-y-5 text-base leading-relaxed text-foreground">
+          <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
             <p>
               PyLabs includes a dedicated typography scaling engine designed for comfortable reading across all screen sizes and visual preferences:
             </p>
@@ -836,7 +836,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Two scope modes
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Choose <strong>All pages</strong> to apply text scaling globally across every course lesson and reference guide, or select <strong>This page only</strong> to set a custom zoom level exclusively on the current route.
                 </p>
               </div>
@@ -848,7 +848,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Dual-layer persistence
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Your chosen zoom factor (from {facts.minFontPercent}% up to {facts.maxFontPercent}%) is cached in your browser for flicker-free rendering and, when you are signed in, saved to your account so it follows you to other devices.
                 </p>
               </div>
@@ -873,7 +873,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         description:
           "Send feedback with a screenshot and get replies from the administrator in your notifications.",
         content: (
-          <div className="space-y-5 text-base leading-relaxed text-foreground">
+          <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
             <p>
               We continuously improve PyLabs based on learner bug reports, suggestions, and feedback:
             </p>
@@ -886,7 +886,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     The feedback button
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   It is in the right margin on a wide screen and at the end of the page on a phone or tablet. Describe what happened and send it.
                 </p>
               </div>
@@ -898,7 +898,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     Screenshot attachment
                   </h3>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   Attach an image file to show what you saw. Screenshots are downscaled, and messages and screenshots are kept for 30 days with basic browser details. Remove passwords and personal information before sending.
                 </p>
               </div>
@@ -945,7 +945,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                   {isOpen ? (
                     <div
                       id={`faq-${index}-answer`}
-                      className="measure pb-5 text-base leading-relaxed"
+                      className="measure pb-5 text-base leading-relaxed text-muted-foreground"
                     >
                       {item.a}
                     </div>
@@ -1030,7 +1030,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
           ) : (
             <div className="space-y-3">
               <h2 className="text-title">No documentation sections found</h2>
-              <p className="text-base">
+              <p className="text-base text-muted-foreground">
                 Try searching for something else, like &quot;playground&quot;, &quot;saving&quot;, or &quot;certificate&quot;.
               </p>
               <Button variant="outline" size="sm" onClick={() => setSearch("")}>

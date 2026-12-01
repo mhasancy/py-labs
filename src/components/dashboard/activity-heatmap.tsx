@@ -24,7 +24,7 @@ export async function ActivityHeatmap({
   return (
         <section data-testid="heatmap" aria-labelledby="heatmap-title">
           <h2 id="heatmap-title" className="text-subtitle">Learning activity</h2>
-          <p className="mt-1 max-w-2xl text-base">
+          <p className="mt-1 max-w-2xl text-base text-muted-foreground">
             Completed lessons, saved coding practice, and finished quizzes over
             your first 120 days, starting the day you joined.
           </p>

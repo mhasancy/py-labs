@@ -80,7 +80,7 @@ function GuidedLab({ lab, secrets }: { lab: EnrichedGuidedExercise; secrets: Sec
       {lab.common_mistakes?.length ? (
         <div className="space-y-2">
           <BlockLabel>Watch out for</BlockLabel>
-          <ul className="list-disc space-y-1 pl-5 text-base leading-relaxed">
+          <ul className="list-disc space-y-1 pl-5 text-base leading-relaxed text-muted-foreground">
             {lab.common_mistakes.map((mistake, index) => (
               <li key={index}>{inlineCode(mistake)}</li>
             ))}

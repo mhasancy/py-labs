@@ -46,7 +46,7 @@ export default async function AdminActivityPage() {
           <h2 id="admin-activity-feed" className="text-subtitle">
             Audit log
           </h2>
-          <p className="mt-1 text-base">
+          <p className="mt-1 text-base text-muted-foreground">
             The last {activity.length} recorded {activity.length === 1 ? "event" : "events"}, newest first.
           </p>
           <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-activity-feed">

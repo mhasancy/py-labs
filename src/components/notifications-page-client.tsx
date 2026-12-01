@@ -256,7 +256,7 @@ export function NotificationsPageClient({
             <h2 className="text-subtitle">
               {filter === "unread" ? "No unread notifications" : "No notifications yet"}
             </h2>
-            <p className="text-base">
+            <p className="text-base text-muted-foreground">
               {filter === "unread"
                 ? (unreadCount > 0 ? "Older unread notifications remain outside this page. Use Mark all as read to acknowledge them." : "You are caught up.")
                 : "You don't have any notifications at the moment."}

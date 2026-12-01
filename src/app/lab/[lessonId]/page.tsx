@@ -80,7 +80,7 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
         lede={
           <p>
             {`${tasks.length} tasks, easy to hard. Hints come one at a time and you can see each answer. `}
-            <Link href={lessonHref(lesson.id)} className="text-link font-medium">
+            <Link href={lessonHref(lesson.id)} className="text-link font-medium text-foreground">
               Open the lesson
             </Link>
           </p>
@@ -93,7 +93,7 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
                 <span className="tabular-nums text-muted-foreground">{`${passed}/${tasks.length} done`}</span>
               </div>
               <Progress value={tasks.length ? (passed / tasks.length) * 100 : 0} label={`${lesson.title} Lab progress`} />
-              <p className="text-base">Practice is saved; it earns no XP. Quizzes do.</p>
+              <p className="text-base text-muted-foreground">Practice is saved; it earns no XP. Quizzes do.</p>
             </div>
           ) : undefined
         }

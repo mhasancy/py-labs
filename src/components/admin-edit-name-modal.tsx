@@ -159,7 +159,7 @@ export function AdminEditNameModal({
                 </div>
               </div>
 
-              <p className="text-base">
+              <p className="text-base text-muted-foreground">
                 Sets this learner&apos;s display name and clears any request to change it.
               </p>
 
@@ -188,7 +188,7 @@ export function AdminEditNameModal({
           {/* Option 2: Issue Warning / Reset Name */}
           {activeTab === "warn" && (
             <div className="space-y-3.5 pt-1">
-              <p className="text-base leading-relaxed">
+              <p className="text-base leading-relaxed text-muted-foreground">
                 The learner sees a warning at the top of every page until they set a valid first and last name.
               </p>
 

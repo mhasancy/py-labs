@@ -296,7 +296,7 @@ export function EmptyState({
   return (
     <div className="space-y-3 py-6">
       <p className="text-xl font-bold tracking-tight">{title}</p>
-      <p className="max-w-lg text-base leading-relaxed">{body}</p>
+      <p className="max-w-lg text-base leading-relaxed text-muted-foreground">{body}</p>
       {action ? <div className="flex flex-wrap gap-2.5 pt-1">{action}</div> : null}
     </div>
   );

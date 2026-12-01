@@ -16,7 +16,7 @@ export default async function VerifyLookup({ searchParams }: { searchParams: Pro
             <h1 id="verify-title" className="text-page">
               Verify a certificate
             </h1>
-            <p className="text-base">Enter the verification ID printed on a PyLabs certificate.</p>
+            <p className="text-base text-muted-foreground">Enter the verification ID printed on a PyLabs certificate.</p>
           </div>
           <form method="get" className="space-y-4">
             <div>

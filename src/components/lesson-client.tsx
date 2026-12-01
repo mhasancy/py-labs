@@ -86,7 +86,7 @@ export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, i
           )}
           <div>
             <h3 className="text-xl font-bold tracking-tight text-foreground">{done ? "Lesson complete" : "Finished this lesson?"}</h3>
-            <p className="text-base">
+            <p className="text-base text-muted-foreground">
               {done
                 ? `Saved to your progress. You earned ${lessonXp} XP for this lesson.`
                 : signedIn

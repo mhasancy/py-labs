@@ -134,7 +134,7 @@ function AchievementCard({
       </span>
       <div className="flex min-w-0 flex-col">
         <h3 className="text-lg leading-snug font-bold tracking-tight">{achievement.title}</h3>
-        <p className="mt-0.5 text-base leading-relaxed">{achievement.body}</p>
+        <p className="mt-0.5 text-base leading-relaxed text-muted-foreground">{achievement.body}</p>
         {earned ? <p className="mt-1 text-sm font-semibold text-success-text">Earned {formatDate(earnedAt)}</p> : null}
         {stats ? (
           <div className="mt-auto space-y-1.5 pt-3">
@@ -297,7 +297,7 @@ export default async function AchievementsPage() {
                 {earnedCount}
                 <span className="text-muted-foreground">/{all.length}</span>
               </span>
-              <span className="text-base">
+              <span className="text-base text-muted-foreground">
                 {inProgressList.length} in progress, {lockedList.length} still ahead
               </span>
             </p>

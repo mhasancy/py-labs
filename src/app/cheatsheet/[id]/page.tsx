@@ -72,7 +72,7 @@ export default async function CheatSheetPage({
                 <div key={row.code} className="grid gap-x-8 gap-y-2 border-t border-border-subtle py-3 md:grid-cols-2 md:items-center">
                   <PythonCode code={row.code} />
                   <div
-                    className="prose-lesson text-base leading-relaxed"
+                    className="prose-lesson text-base leading-relaxed text-muted-foreground"
                     dangerouslySetInnerHTML={{ __html: row.note }}
                   />
                 </div>

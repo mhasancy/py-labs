@@ -71,7 +71,7 @@ export default function ReferencePage() {
                   <h3 className="text-lg font-bold tracking-tight">{group.label}</h3>
                   <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{group.entries.length} entries</span>
                 </div>
-                <p className="text-base leading-relaxed">{group.blurb}</p>
+                <p className="text-base leading-relaxed text-muted-foreground">{group.blurb}</p>
               </Link>
             </li>
           ))}

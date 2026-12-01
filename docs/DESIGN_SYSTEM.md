@@ -44,7 +44,7 @@ These are binding for any AI agent or person changing UI. `tests/theme-tokens.te
 19. **44px on touch.** Kit buttons, fields, `tab`, `row-link`, `text-link`, `press` and `tap` grow by themselves under `(pointer: coarse)`. A control of your own gets `tap`.
 20. **One frame.** A page is laid out on `frame` (or `frame-xl`): 12 columns, 2rem gaps, and only 3 / 9, 6 / 6 or 8 / 4. No `lg:grid-cols-12` of your own and no other split ([Frame](#frame-and-page-head)).
 21. **One head.** Every page that does not open on a field starts with `PageHero`; its rhythm is in `trace.css` and is not repeated in classes.
-22. **Reading text is 16px ink.** Ledes, list descriptions, help under a section title and lesson text are `text-base` in `foreground`. `text-sm text-muted-foreground` is for metadata: dates, counts, sizes, kinds.
+22. **Reading text is 16px.** Lesson text is `text-base` in `foreground`. Text that explains something else (a page's lede, a list description, the help under a section title, a label beside a figure, an empty state) is `text-base text-muted-foreground` (owner, 2026-12-01: the staging grey, `#adb6ad` in dark). `text-sm text-muted-foreground` is for metadata: dates, counts, sizes, kinds.
 
 ## Color tokens
 

@@ -156,7 +156,7 @@ export default async function AccountPage({
             <h2 id="account-admin" className="text-lg font-bold tracking-tight">
               You are an administrator
             </h2>
-            <p className="text-base">
+            <p className="text-base text-muted-foreground">
               Manage learners, approve account recovery, watch storage, and read feedback.
             </p>
           </div>
@@ -285,7 +285,7 @@ export default async function AccountPage({
             </div>
             </div>
 
-            <p className="text-base">
+            <p className="text-base text-muted-foreground">
               If you are ever locked out, choose Forgot your password on the sign-in page.
             </p>
           </div>
@@ -350,7 +350,7 @@ function SettingsRow({
         <h2 id={id} className={`scroll-mt-20 text-subtitle ${tone === "danger" ? "text-danger-text" : ""}`}>
           {title}
         </h2>
-        {lede ? <p className="mt-1 max-w-sm text-base leading-relaxed">{lede}</p> : null}
+        {lede ? <p className="mt-1 max-w-sm text-base leading-relaxed text-muted-foreground">{lede}</p> : null}
       </div>
       <div className="min-w-0 lg:col-span-9">{children}</div>
     </section>
@@ -391,7 +391,7 @@ function RecoveryMethod({
             <span className="text-sm text-muted-foreground">{todoLabel}</span>
           )}
         </div>
-        <p className="text-base leading-relaxed">{lede}</p>
+        <p className="text-base leading-relaxed text-muted-foreground">{lede}</p>
       </div>
       {children}
     </div>

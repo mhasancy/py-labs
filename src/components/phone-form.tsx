@@ -72,7 +72,7 @@ export function PhoneForm({
             data-testid="input-phone"
           />
         </Field>
-        <p className="-mt-2 text-sm">
+        <p className="-mt-2 text-sm text-muted-foreground">
           Use an international number such as <span className="font-mono whitespace-nowrap">+880 1712-345678</span>.
           Standard SMS charges from your operator may apply.
         </p>

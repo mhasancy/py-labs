@@ -78,7 +78,7 @@ function ReviewList({ items }: { items: { item: QuizQuestion; number: number; an
 /** What the attempt paid, once. The server supplies the amount; no amount at all is an attempt from before awards were recorded. */
 export function QuizXpAward({ earnedXp }: { earnedXp: number | null }) {
   return (
-    <p className="text-base" data-testid="quiz-xp">
+    <p className="text-base text-muted-foreground" data-testid="quiz-xp">
       {earnedXp === null ? (
         "This older attempt has no recorded XP award. Your saved total is unchanged."
       ) : earnedXp > 0 ? (

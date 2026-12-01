@@ -346,7 +346,7 @@ export default async function HomePage() {
               <p className="font-note text-highlight-text">sample</p>
             </div>
             <div>
-              <p className="text-base">This certifies that</p>
+              <p className="text-base text-muted-foreground">This certifies that</p>
               <p className="signed text-headline">Your name here</p>
               <p className="mt-2 max-w-md text-base leading-relaxed">completed the course and scored 80% or more on its final exam.</p>
             </div>

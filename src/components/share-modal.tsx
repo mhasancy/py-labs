@@ -146,7 +146,7 @@ export function ShareModal({
                 })}
               </ul>
             ) : (
-              <p className="mt-1.5 text-base">
+              <p className="mt-1.5 text-base text-muted-foreground">
                 Private: only you can access this file.
               </p>
             )}

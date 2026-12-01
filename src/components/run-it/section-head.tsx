@@ -51,7 +51,7 @@ export function SectionHead({
           {size === "xl" && typeof title === "string" ? <TypedText text={title} when="view" /> : title}
         </Heading>
         {lede ? (
-          <p className={cn("max-w-2xl", size === "xl" ? "text-lede" : "text-base leading-relaxed")}>{lede}</p>
+          <p className={cn("max-w-2xl text-muted-foreground", size === "xl" ? "text-lede" : "text-base leading-relaxed")}>{lede}</p>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

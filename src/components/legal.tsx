@@ -66,7 +66,7 @@ export function LegalPrinciple({ title, children }: { title: string; children: R
   return (
     <div className="space-y-1.5 border-t-2 border-primary pt-3">
       <h3 className="text-lg font-bold tracking-tight text-foreground">{title}</h3>
-      <p className="text-base leading-relaxed">{children}</p>
+      <p className="text-base leading-relaxed text-muted-foreground">{children}</p>
     </div>
   );
 }
@@ -104,7 +104,7 @@ export function LegalSection({
           <span className="text-muted-foreground">{index + 1}. </span>
           {title}
         </h2>
-        <p className="measure mt-2 text-base leading-relaxed">{lede}</p>
+        <p className="measure mt-2 text-base leading-relaxed text-muted-foreground">{lede}</p>
       </div>
       {children}
     </section>
@@ -151,7 +151,7 @@ export function LegalBox({
           {tag ? <Badge tone={tag.tone ?? "neutral"}>{tag.label}</Badge> : null}
         </div>
       ) : null}
-      <div className={"space-y-2 leading-relaxed text-foreground [&>:is(p,ul,ol)]:max-w-[68ch]"}>{children}</div>
+      <div className={cn("space-y-2 leading-relaxed [&>:is(p,ul,ol)]:max-w-[68ch]", tone === "neutral" ? "text-muted-foreground" : "text-foreground")}>{children}</div>
     </div>
   );
 }

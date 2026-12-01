@@ -100,7 +100,7 @@ export default async function AdminNotificationsPage() {
               </table>
             </div>
           ) : (
-            <p className="mt-4 py-1 text-base">
+            <p className="mt-4 py-1 text-base text-muted-foreground">
               Nothing sent yet. Use the form to send the first one.
             </p>
           )}

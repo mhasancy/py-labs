@@ -135,7 +135,7 @@ function DataList({
   return (
     <section className="min-w-0">
       <h2 className="text-subtitle">{title}</h2>
-      <p className="mt-1 text-base">{lead}</p>
+      <p className="mt-1 text-base text-muted-foreground">{lead}</p>
       {rows.length ? (
         <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-label={title}>
           <table className="data-table">
@@ -162,7 +162,7 @@ function DataList({
           </table>
         </div>
       ) : (
-        <p className="mt-4 py-1 text-base">{empty}</p>
+        <p className="mt-4 py-1 text-base text-muted-foreground">{empty}</p>
       )}
     </section>
   );

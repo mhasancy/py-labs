@@ -22,7 +22,7 @@ export function LessonSection({
         <h2 id={`${id}-title`} className="text-title">
           {title}
         </h2>
-        {intro ? <p className="measure text-base leading-relaxed">{inlineCode(intro)}</p> : null}
+        {intro ? <p className="measure text-base leading-relaxed text-muted-foreground">{inlineCode(intro)}</p> : null}
       </div>
       {/* A boundary per section: React hydrates a long lesson in slices and answers input between them. */}
       <Suspense fallback={null}>{children}</Suspense>

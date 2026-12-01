@@ -48,7 +48,7 @@ export function FurtherReading({
               className="row-link flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted"
             >
               <span className="font-semibold underline decoration-border underline-offset-4">{reference.label}</span>
-              {reference.note ? <span>{reference.note}</span> : null}
+              {reference.note ? <span className="text-muted-foreground">{reference.note}</span> : null}
             </Link>
           </li>
         ))}

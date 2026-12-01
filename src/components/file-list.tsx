@@ -185,7 +185,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                                 Cancel
                               </Button>
                             </div>
-                            <p className="text-sm leading-tight">
+                            <p className="text-sm leading-tight text-muted-foreground">
                               Keep the same file extension, since it decides how the file is served.
                             </p>
                           </div>

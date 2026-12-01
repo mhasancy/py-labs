@@ -152,7 +152,7 @@ export function QuizRunner({
       {!attempt ? (
         <section className="space-y-4 py-2" data-testid="quiz-start">
           {/* The page head says what this is, how long it is and your best; here is what it pays and by when, then Start. */}
-          <p className="measure text-base" data-testid="quiz-xp-rule">
+          <p className="measure text-base text-muted-foreground" data-testid="quiz-xp-rule">
             {assessmentXpRule(scope, targetId.endsWith(":placement"))} Finish {ATTEMPT_LIMIT}; there is no timer on the page.
           </p>
           <Button size="lg" onClick={start} disabled={busy || questions.length === 0} data-testid="button-start-quiz">
@@ -166,7 +166,7 @@ export function QuizRunner({
             <h1 ref={resultHeading} tabIndex={-1} className="scroll-mt-20 text-page outline-none">
               {result.score} / {result.total} correct <span className="text-muted-foreground">({percent}%)</span>
             </h1>
-            <p className="mt-2 text-base">
+            <p className="mt-2 text-base text-muted-foreground">
               {title}. {passed ? "Passed." : `${Math.round(FINAL_PASS_RATIO * 100)}% is a pass.`}
             </p>
             <div className="mt-1">

@@ -29,7 +29,7 @@ export default async function CoursesPage() {
       {/* Every course is on the first screen as one line; the sheets below show what is in each. */}
       <header className="pb-8">
         <h1 className="rise-block text-display">Choose a course</h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed">
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
           Every course is open from the start. Each lesson has a Lab and a quiz, and each course ends with a final exam and a certificate.
         </p>
         <ul className="mt-5 border-b border-border" aria-label="Courses">
@@ -109,7 +109,7 @@ export default async function CoursesPage() {
           ].map((row) => (
             <div key={row.term} className="grid gap-x-8 gap-y-1 border-t border-border py-4 last:border-b sm:grid-cols-[12rem_minmax(0,1fr)]">
               <dt className="text-base font-bold">{row.term}</dt>
-              <dd className="text-base leading-relaxed">{row.body}</dd>
+              <dd className="text-base leading-relaxed text-muted-foreground">{row.body}</dd>
             </div>
           ))}
         </dl>

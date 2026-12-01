@@ -82,7 +82,7 @@ export function LessonLab({
             className="scroll-mt-28"
             aria-label={`Task ${index + 1}: ${task.title}`}
           >
-            <p className="measure m-0 text-base leading-relaxed">
+            <p className="measure m-0 text-base leading-relaxed text-muted-foreground">
               <span className="font-bold text-foreground">Task {index + 1}.</span>{" "}
               {/* How a kind of task works is said at the first one of it. */}
               {tasks.findIndex((item) => item.kind === task.kind) === index ? LAB_KIND_INFO[task.kind].instruction : LAB_KIND_INFO[task.kind].label}

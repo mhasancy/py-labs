@@ -117,7 +117,7 @@ The design and owner decisions are in docs/XP_SEASONS_PLAN.md; the schema, deplo
 - Colour values exist only in src/app/globals.css. A new colour or a new strength is a new named token in both :root and .dark and needs owner approval; do not edit token values to restyle one screen.
 - Code is one face and one weight: `font-mono` is JetBrains Mono at weight 500 with keywords and defined names at 700, no ligatures. Code stands on `bg-code-ground` (white in light, the theme's `--background` in dark), never on `bg-muted`; its colours are the syn tokens, one hue a role, AA in light and 5.8:1 in dark, never violet.
 - Each heading level has its own text step: h1 display, hero, headline, page or work; h2 headline or title (subtitle under a work h1); h3 subtitle or smaller. Controls are 44px on touch: the kit, `row-link`, `text-link` and `press` grow by themselves, a control of your own gets `tap`.
-- Pages are laid out on `frame` (3 / 9, 6 / 6 or 8 / 4 columns, nothing else) and start with `PageHero`. Reading text is `text-base` in ink; `text-sm text-muted-foreground` is for metadata. The edge of a field or an outline button is `border-input`.
+- Pages are laid out on `frame` (3 / 9, 6 / 6 or 8 / 4 columns, nothing else) and start with `PageHero`. Lesson text is `text-base` in ink; ledes, descriptions, help and empty states are `text-base text-muted-foreground`; `text-sm text-muted-foreground` is for metadata. The edge of a field or an outline button is `border-input`.
 
 ## UI speed
 

@@ -202,7 +202,7 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
                     {lesson.title}
                     {done ? <span className="sr-only">, completed</span> : null}
                   </span>
-                  <span className="text-base leading-snug lg:truncate" title={lesson.summary}>{lesson.summary}</span>
+                  <span className="text-base leading-snug lg:truncate text-muted-foreground" title={lesson.summary}>{lesson.summary}</span>
                   <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground lg:min-w-44 lg:justify-end">
                     {exercise?.passed ? <Badge tone="good">Exercise completed</Badge> : null}
                     {quiz ? (

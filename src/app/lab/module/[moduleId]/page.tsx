@@ -72,7 +72,7 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
         lede={
           <p>
             Start with the lesson drills, then combine the ideas in the capstone tasks.{" "}
-            <Link href={`/module/${courseModule.id}`} className="text-link font-medium">
+            <Link href={`/module/${courseModule.id}`} className="text-link font-medium text-foreground">
               Open the module lessons
             </Link>
           </p>

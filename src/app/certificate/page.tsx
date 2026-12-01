@@ -56,7 +56,7 @@ export default async function CertificatesPage() {
         lede={`Complete every lesson of a course, then score ${passPercent}% or more on its final exam. Each certificate has its own verification code.`}
       />
       {rows.length === 0 ? (
-        <p className="py-1 text-base">No course is open yet.</p>
+        <p className="py-1 text-base text-muted-foreground">No course is open yet.</p>
       ) : (
         <ul className="grid gap-6 md:grid-cols-3" data-testid="certificate-list">
           {rows.map(({ course, summary, state, final, earned }, index) => (

@@ -439,7 +439,7 @@ export function AdminLearnersTable({
       ) : (
         <div className="mt-6 space-y-2 py-2">
           <p className="text-xl font-bold tracking-tight">No learners found</p>
-          <p className="text-base">
+          <p className="text-base text-muted-foreground">
             {hasActiveFilters
               ? "No learners match your current search or filter combination."
               : "No learners have registered yet."}

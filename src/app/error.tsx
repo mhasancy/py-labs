@@ -21,7 +21,7 @@ export default function ErrorPage({
       <div className="max-w-3xl">
         <p className="font-mono text-code text-danger-text">Something went wrong</p>
         <h1 className="mt-4 text-headline">This page could not load.</h1>
-        <p className="mt-4 max-w-xl text-lede">
+        <p className="mt-4 max-w-xl text-lede text-muted-foreground">
           The request could not finish. If you were saving something, check its latest state before you try again.
         </p>
         <Button type="button" size="lg" onClick={retry} className="mt-8">

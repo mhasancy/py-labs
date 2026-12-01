@@ -105,7 +105,7 @@ export function SignupBenefits({
         {ACCOUNT_BENEFITS.map(({ title, body }) => (
           <li key={title} className="border-t border-border py-5">
             <h3 className="text-lg font-bold tracking-tight">{title}</h3>
-            <p className="mt-1 max-w-md text-base leading-relaxed">{body}</p>
+            <p className="mt-1 max-w-md text-base leading-relaxed text-muted-foreground">{body}</p>
           </li>
         ))}
       </ul>
