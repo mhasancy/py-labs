@@ -1,6 +1,6 @@
 # UI review plan, 2026-12-01 (design-taste-frontend, from scratch)
 
-Status: steps 1 to 5 built on 2026-12-01 (owner: "go for step 1-5") on `redesign-claude`. Step 6 (L9 to L12) is not built and waits for the owner. Code colours are the staging ones. What was measured afterwards is in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-01 UI review plan, steps 1 to 5"; what came out different from the plan is at the end of this file, [Built, and what is different](#built-and-what-is-different).
+Status: steps 1 to 5 built on 2026-12-01 (owner: "go for step 1-5") on `redesign-claude`. Step 6 (L9 to L12) is not built and waits for the owner. Code colours: Option 1 in light and the last dark palette on the theme's dark, built afterwards (2026-12-01). What was measured afterwards is in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-01 UI review plan, steps 1 to 5"; what came out different from the plan is at the end of this file, [Built, and what is different](#built-and-what-is-different).
 
 Reviewed code: the staging code (277aa47, same source as the deployed d182889, staging version 39eeef84).
 
@@ -139,7 +139,7 @@ Caps that bind without the false alarms: unequal margins (25 views), small grey 
 
 1. Which steps to build (1 to 5 recommended; step 6 after you have seen 3).
 2. L1: the new field edge colours.
-3. Code colour: this tree has the staging colours again. Bring Option 1 back or not.
+3. Code colour: decided 2026-12-01, Option 1 in light, the last dark palette on the theme's own dark. Built.
 4. L12: dark green fields in the dark theme, or keep the lime.
 5. Start from the backup branch (faster, unchecked) or build from this clean tree (slower, each item checked). Recommended: this clean tree, taking [B] items over one at a time.
 

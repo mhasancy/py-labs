@@ -1,5 +1,27 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-12-01 code colours and staging-prod
+
+Scope: local Windows 11, Chrome, branch `redesign-claude`. Colours at 8bdebe7, deployed code 58fef94. Owner rule: no full unit, coverage, e2e, visual or a11y runs.
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit`, `tsc -p tsconfig.worker.json`, `pnpm lint --max-warnings=0` | pass |
+| `cf:types:check`, `docs:validate`, `verify`, `deploy-preflight.mjs staging-prod` | pass |
+| `audit:deps` | exit 0 at the high gate; 2 low and 6 moderate advisories |
+| 9 Vitest files about code, tokens, editor, pages | 173 passed; `canonical-host` 7 passed (one new: a staging may not share a database or bucket) |
+| Code text in Chrome at 1366x768, 13 signed-in pages, a full quiz run and its result, both themes | 0 pieces under 4.5:1. Light ground `#ffffff`, dark `#0f1f10`. The first pass found lesson code on `bg-muted` (4.24 to 4.49:1) and Home's trace on the popover; both fixed and measured again |
+| D1 `mahadi-labs-staging-prod` (APAC), R2 `mahadi-labs-staging-prod` | created; migrations 0001 to 0035 applied, none pending |
+| Runner `pylabs-python-runner-staging-prod` | version 54c5a05d-1c43-4efd-955c-e2be1c195bc5 |
+| `opennextjs-cloudflare build`, `verify:bundle`, `analyze:bundle` with the staging-prod values | pass; no other environment's origin in the output |
+| App `pylabs-staging-prod` | first deploy uploaded the Worker and failed on the cron triggers (code 10072, Workers Free limit of 5 per account); `crons` set to none; second deploy passed, version fb227355-bfb8-4a0b-b541-244918b5eb5a |
+| Secrets | RECOVERY_PEPPER, RATE_LIMIT_SECRET, CRON_SECRET, HEALTH_CHECK_TOKEN random for this environment; TURNSTILE_SECRET_KEY is the published test key. Not set: ADMIN_EMAIL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET |
+| Signed-out smoke, 24 paths, one request each | 200, with `/login` 308 and an unknown path 404 |
+| Python in the hosted playground, Chrome, light and dark | ran; ground, calls, keywords and strings have the new colours; no page error and no failed request |
+| 40 requests over five pages, 400 ms apart | 40 of 40 answered 200 |
+
+Not done: `test:coverage:check` and `test:worker`, the two gates of `pnpm deploy:cf:staging-prod` left out by the owner rule, so the deploy ran step by step instead of through that script; no signed-in journey, no account and no upload on staging-prod; no load, alert or rollback rehearsal; Firefox, Safari and real phones.
+
 ## Addendum, 2026-12-01 UI review plan, steps 1 to 5
 
 Code under test: uncommitted working tree on `redesign-claude`, based on 277aa47. Production build with a throwaway, seeded database on 127.0.0.1:3320; Python on localhost:3000 with the local runner. Chrome on one Windows machine.
