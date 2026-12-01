@@ -28,11 +28,16 @@ Template:
 - **Agent:** Claude Code (Opus 5.5), branch redesign-claude
 - **Goal:** Owner asked that every text which was `#adb6ad` on the old staging and became white in the UI steps goes back to that colour, and that staging-prod is deployed with it.
 - **Task list:**
-  - [ ] Find every text that is `muted-foreground` at 277aa47 and `foreground` now
-  - [ ] Put `muted-foreground` back on it, nothing else
-  - [ ] Compare the two builds page by page, signed out, signed in and as admin
-  - [ ] Rule tests, typecheck, lint, DESIGN_SYSTEM.md; commit
-  - [ ] Deploy staging-prod, smoke check, TESTING_EVIDENCE.md, this entry; commit
+  - [x] Find every text that is `muted-foreground` at 277aa47 and `foreground` now
+  - [x] Put `muted-foreground` back on it, nothing else
+  - [x] Compare the two builds page by page, signed out, signed in and as admin
+  - [x] Rule tests, typecheck, lint, DESIGN_SYSTEM.md; commit
+  - [x] Deploy staging-prod, smoke check, TESTING_EVIDENCE.md, this entry; commit
+- **Files changed:** bfb0264: 79 components and pages (class `text-muted-foreground`), DESIGN_SYSTEM.md rule 22, AGENTS.md, UI_REVIEW_PLAN.md L3.
+- **Rationale:** Colour only; the 16px size and the layout of the UI steps stay. Found from the source diff against 277aa47, then proved by reading every visible text and its computed colour on both builds. Links inside a lede and the time under a date keep the white they had on staging. Left white: the 12 cheat sheet headings, which are titles now and were a small line under another title then.
+- **Risks:** In light the same texts are the light grey of staging (`#4c574c`), since it is one token.
+- **Rollback:** `git revert bfb0264` and deploy staging-prod again.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-01 staging grey".
 
 ## 2026-12-01: Code colours in both themes, new staging-prod deployment
 
