@@ -15,7 +15,7 @@ Scope: local Windows 11, Chrome, branch `redesign-claude`. Colours at 8bdebe7, d
 | Runner `pylabs-python-runner-staging-prod` | version 54c5a05d-1c43-4efd-955c-e2be1c195bc5 |
 | `opennextjs-cloudflare build`, `verify:bundle`, `analyze:bundle` with the staging-prod values | pass; no other environment's origin in the output |
 | App `pylabs-staging-prod` | first deploy uploaded the Worker and failed on the cron triggers (code 10072, Workers Free limit of 5 per account); `crons` set to none; second deploy passed, version fb227355-bfb8-4a0b-b541-244918b5eb5a |
-| Secrets | RECOVERY_PEPPER, RATE_LIMIT_SECRET, CRON_SECRET, HEALTH_CHECK_TOKEN random for this environment; TURNSTILE_SECRET_KEY is the published test key. Not set: ADMIN_EMAIL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET |
+| Secrets | RECOVERY_PEPPER, RATE_LIMIT_SECRET, CRON_SECRET, HEALTH_CHECK_TOKEN random for this environment; TURNSTILE_SECRET_KEY is the published test key. ADMIN_EMAIL set afterwards, with the owner's yes; the database has no users yet, so no administrator account exists. Not set: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET |
 | Signed-out smoke, 24 paths, one request each | 200, with `/login` 308 and an unknown path 404 |
 | Python in the hosted playground, Chrome, light and dark | ran; ground, calls, keywords and strings have the new colours; no page error and no failed request |
 | 40 requests over five pages, 400 ms apart | 40 of 40 answered 200 |
