@@ -24,7 +24,7 @@ const map = () => screen.getByRole("navigation", { name: "Questions" });
 const step = (name: string) => within(map()).getByRole("button", { name });
 
 async function startQuiz() {
-  render(<QuizRunner questions={questions.map(publicQuestion)} title="Quiz" mode="practice" scope="lesson" targetId="first-program" signedIn />);
+  render(<QuizRunner questions={questions.map(publicQuestion)} title="Quiz" mode="practice" scope="lesson" targetId="first-program" signedIn after={{ pass: { href: "/lesson/variables", label: "Next lesson" }, miss: { href: "/lesson/first-program", label: "Read the lesson again" } }} />);
   fireEvent.click(screen.getByTestId("button-start-quiz"));
   await screen.findByTestId("quiz");
 }

@@ -105,12 +105,12 @@ test("the console lists learners with their progress columns", async ({
     .filter({ hasText: name });
   await expect(row).toHaveCount(1);
   // A brand new learner: learner role, active, and nothing earned yet.
-  await expect(row.locator("td").nth(3)).toHaveText("learner");
+  await expect(row.locator("td").nth(1)).toHaveText("learner");
   await expect(row).toContainText("Active");
   await expect(row.getByRole("button", { name: /promote|make admin/i })).toHaveCount(0);
 
-  // The table identifies people by display name and email. The username is
-  // deliberately absent, so a search has to be phrased in those terms.
+  // The table identifies people by display name, handle and, when there is a
+  // real one, email, all in the name column.
   // The console also draws quiz and lesson breakdown tables once there is data
   // for them, so the header row has to be read off the learners table rather
   // than off whichever table comes first.
@@ -119,9 +119,7 @@ test("the console lists learners with their progress columns", async ({
     .filter({ has: page.locator('[data-testid^="row-admin-user-"]:visible') })
     .locator("thead th");
   await expect(headers).toHaveText([
-    "SL",
     "Name",
-    "Email",
     "Role",
     "Status",
     "XP",
@@ -129,12 +127,7 @@ test("the console lists learners with their progress columns", async ({
     "Accuracy",
     "Leaderboard",
     "Last seen",
-    "View",
-    "Ban",
-    "Sign out",
-    "Edit ID",
-    "Edit name",
-    "Delete",
+    "Actions",
   ]);
 });
 

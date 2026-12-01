@@ -69,7 +69,7 @@ export function ForgotForm() {
       <div className="space-y-5">
         <header className="space-y-1.5">
           <h1 className="text-page">Recover your ID</h1>
-          <p className="text-base text-muted-foreground">
+          <p className="text-base">
             Enter your username first. Then pick one of the recovery methods that are ready on that ID.
           </p>
         </header>
@@ -151,7 +151,7 @@ export function ForgotForm() {
           <p className="mt-2 font-mono text-xs">
             PyLabs code: 123456. It expires in 10 minutes.
           </p>
-          <p className="mt-1.5 flex items-center gap-1 text-xs text-warning-text">
+          <p className="mt-1.5 flex items-center gap-1 text-sm text-warning-text">
             <AlertTriangle size={12} /> 123456 is a sample, not your real code.
           </p>
         </div>
@@ -371,7 +371,7 @@ export function ForgotForm() {
         <h2 className="text-base font-bold">
           Don’t remember or cannot use these methods?
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 text-base">
           Ask an administrator to approve a one-time reset in this browser.
           Approval does not reveal your files or profile secrets.
         </p>
@@ -406,7 +406,7 @@ export function ForgotForm() {
         ) : !approvedAdmin ? (
           <form action={requestSubmit} className="mt-3 space-y-3">
             {start.admin.status === "pending" ? (
-              <p className="text-sm text-muted-foreground" data-testid="text-admin-recovery-pending-elsewhere">
+              <p className="text-base" data-testid="text-admin-recovery-pending-elsewhere">
                 A request for this account is waiting from another browser. If
                 that was not you, send a new request from this browser. It
                 replaces the other one, and you will get a reference code to

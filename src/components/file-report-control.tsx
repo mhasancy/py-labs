@@ -38,7 +38,7 @@ export function FileReportControl({fileId}:{fileId:number}) {
      aria-label="Report file"
      aria-haspopup="dialog"
      onClick={()=>{setOpen(true);setMessage(null);}}
-     className="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+     className="inline-flex size-10 cursor-pointer pointer-coarse:size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
      data-testid={`button-report-${fileId}`}
     >
      <Flag size={18}/>
@@ -73,7 +73,7 @@ export function FileReportControl({fileId}:{fileId:number}) {
        disabled={pending}
        placeholder="What feels unsafe about this file?"
        data-testid={`input-report-reason-${fileId}`}
-       className="w-full rounded-md border border-border bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary md:text-sm"
+       className="w-full rounded-md border border-input bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary"
       />
       {message?(
        <p

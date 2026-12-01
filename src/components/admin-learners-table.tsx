@@ -82,7 +82,7 @@ function SortHeader({
       <button
         type="button"
         onClick={() => onSort(field)}
-        className="tap group inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-sm font-medium select-none hover:text-foreground"
+        className="tap group inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-sm font-medium select-none hover:text-foreground in-[.text-right]:flex-row-reverse"
         title={`Sort by ${label}`}
       >
         <span>{label}</span>
@@ -251,7 +251,7 @@ export function AdminLearnersTable({
   return (
     <section className="min-w-0" aria-labelledby="admin-directory-title">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <h2 id="admin-directory-title" className="text-xl font-bold tracking-tight" aria-live="polite">
+        <h2 id="admin-directory-title" className="text-subtitle" aria-live="polite">
           {filteredUsers.length}{" "}
           {filteredUsers.length !== initialUsers.length
             ? `of ${totalLearners} learners`
@@ -334,41 +334,28 @@ export function AdminLearnersTable({
       </div>
 
       {sortedUsers.length ? (
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 scroll-cue">
           <table className="data-table" data-dense="">
             <thead>
               <tr>
-                <th scope="col">SL</th>
                 <SortHeader field="name" label="Name" className="row-head" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
-                <th scope="col">Email</th>
                 <th scope="col">Role</th>
                 <SortHeader field="status" label="Status" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
-                <SortHeader field="xp" label="XP" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
-                <SortHeader field="lessons" label="Lessons" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
-                <SortHeader field="accuracy" label="Accuracy" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
+                <SortHeader field="xp" label="XP" className="text-right" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
+                <SortHeader field="lessons" label="Lessons" className="text-right" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
+                <SortHeader field="accuracy" label="Accuracy" className="text-right" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
                 <SortHeader field="leaderboard" label="Leaderboard" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
                 <SortHeader field="lastSeen" label="Last seen" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
-                <th scope="col">View</th>
-                <th scope="col">Ban</th>
-                <th scope="col">Sign out</th>
-                <th scope="col">Edit ID</th>
-                <th scope="col">Edit name</th>
-                <th scope="col">Delete</th>
+                <th scope="col">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {sortedUsers.map((row, index) => {
-                const serial = (currentPage - 1) * 25 + index + 1;
+              {sortedUsers.map((row) => {
                 return (
                   <tr
                     key={row.id}
                     data-testid={`row-admin-user-${row.id}`}
                   >
-                    {/* 3. SL cell */}
-                    <td className="text-muted-foreground tabular-nums">
-                      {serial}
-                    </td>
-
                     {/* Name */}
                     <td className="row-head whitespace-nowrap">
                       <div className="flex flex-col whitespace-nowrap">
@@ -385,16 +372,12 @@ export function AdminLearnersTable({
                         >
                           <UserHandle username={row.username} size="xs" />
                         </div>
+                        {isPlaceholderEmail(row.email) ? null : (
+                          <span className="block max-w-48 truncate text-xs text-muted-foreground" title={row.email}>
+                            {row.email}
+                          </span>
+                        )}
                       </div>
-                    </td>
-
-                    {/* Email */}
-                    <td className="text-muted-foreground">
-                      <span className="block max-w-48 truncate">
-                        {isPlaceholderEmail(row.email)
-                          ? (row.username ? `${row.username}@mahadi.net` : "No email")
-                          : row.email}
-                      </span>
                     </td>
 
                     {/* Role */}
@@ -412,15 +395,15 @@ export function AdminLearnersTable({
                     </td>
 
                     {/* XP */}
-                    <td className="font-semibold tabular-nums">
+                    <td className="text-right font-semibold tabular-nums">
                       {row.xp.toLocaleString()}
                     </td>
 
                     {/* Lessons */}
-                    <td className="tabular-nums">{row.lessonsCompleted}</td>
+                    <td className="text-right tabular-nums">{row.lessonsCompleted}</td>
 
                     {/* Accuracy */}
-                    <td className="tabular-nums">{row.accuracy}%</td>
+                    <td className="text-right tabular-nums">{row.accuracy}%</td>
 
                     {/* Leaderboard toggle */}
                     <td className="whitespace-nowrap">
@@ -437,7 +420,7 @@ export function AdminLearnersTable({
                       <ClientDate stamp={row.lastSeenAt} twoLine />
                     </td>
 
-                    {/* 2 & 6: Action cells (View, Ban, Sign out, Edit ID, Edit Name, Delete with confirmation modals) */}
+                    {/* Actions (View, Ban, Sign out, Edit ID, Edit Name, Delete with confirmation modals) */}
                     <AdminUserActions
                       userId={row.id}
                       name={row.name ?? row.username ?? "Learner"}
@@ -454,9 +437,9 @@ export function AdminLearnersTable({
           </table>
         </div>
       ) : (
-        <div className="scope mt-6 space-y-2 py-2">
+        <div className="mt-6 space-y-2 py-2">
           <p className="text-xl font-bold tracking-tight">No learners found</p>
-          <p className="text-base text-muted-foreground">
+          <p className="text-base">
             {hasActiveFilters
               ? "No learners match your current search or filter combination."
               : "No learners have registered yet."}

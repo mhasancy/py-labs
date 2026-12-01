@@ -8,11 +8,13 @@ export type GuideStop = { id: string; label: string };
 /**
  * Where you are on a long page, in words: every section by name in one bar, the
  * pointer on the one being read, and a press to go there. It waits until the
- * first screen has been left and steps aside for the footer. Wide screens only.
+ * first screen has been left and steps aside for the footer. It floats over the
+ * words, so it comes only when the reader turns back up. Wide screens only.
  */
 export function PageGuide({ stops }: { stops: readonly GuideStop[] }) {
   const root = useRef<HTMLElement>(null);
   const last = useRef("");
+  const from = useRef(0);
 
   useScrollFrame(() => {
     const nav = root.current;
@@ -24,8 +26,12 @@ export function PageGuide({ stops }: { stops: readonly GuideStop[] }) {
       if (box && box.top <= middle) current = index;
     });
     const footer = document.querySelector('[data-testid="site-footer"]')?.getBoundingClientRect();
-    const shown = window.scrollY > window.innerHeight * 0.6 && (!footer || footer.top > window.innerHeight - 64);
-    const next = String(shown || nav.contains(document.activeElement));
+    // A few pixels of drift do not count as turning back.
+    const travel = window.scrollY - from.current;
+    if (Math.abs(travel) > 12) from.current = window.scrollY;
+    const turned = travel < -12 || (travel <= 12 && nav.dataset.shown === "true");
+    const there = window.scrollY > window.innerHeight * 0.6 && (!footer || footer.top > window.innerHeight - 64);
+    const next = String((there && turned) || nav.contains(document.activeElement));
     const key = `${current} ${next}`;
     if (key === last.current) return;
     return () => {

@@ -4,10 +4,10 @@ import { PageHeroSkeleton } from "@/components/run-it";
 export default function ReferenceLoading() {
   return (
     <div className="space-y-12" role="status" aria-label="Loading reference library" aria-live="polite">
-      <PageHeroSkeleton size="compact" />
-      <div className="grid gap-x-16 gap-y-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <PageHeroSkeleton />
+      <div className="grid gap-x-8 gap-y-4 lg:grid-cols-[3fr_9fr]">
         <Skeleton className="h-9 w-44" />
-        <div className="grid gap-x-12 sm:grid-cols-2">
+        <div className="grid gap-x-8 sm:grid-cols-2">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className="space-y-2 border-t border-border-subtle py-4">
               <Skeleton className="h-6 w-40" />

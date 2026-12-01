@@ -36,12 +36,11 @@ export default async function CheatSheetPage({
   if (!sheet) notFound();
 
   return (
-    <div className="grid gap-x-16 gap-y-8 xl:grid-cols-[13rem_minmax(0,1fr)]">
-      <div className="xl:col-span-2">
-        <Crumbs items={[{ label: "Cheat sheets", href: "/cheatsheets" }, { label: sheet.title }]} />
+    <div className="frame-xl gap-y-8">
+      <div className="xl:col-span-12">
         <PageHero
+          crumbs={<Crumbs items={[{ label: "Cheat sheets", href: "/cheatsheets" }, { label: sheet.title }]} />}
           id="cheatsheet-title"
-          size="compact"
           title={sheet.title}
           lede={sheet.intro}
           actions={
@@ -53,8 +52,8 @@ export default async function CheatSheetPage({
           }
         />
       </div>
-      <nav aria-label="On this sheet" className="xl:reader-rail max-xl:border-b max-xl:border-border-subtle max-xl:pb-6">
-        <ol className="max-xl:grid max-xl:grid-cols-2">
+      <nav aria-label="On this sheet" className="xl:reader-rail max-xl:border-b max-xl:border-border-subtle max-xl:pb-6 xl:col-span-3 xl:self-start">
+        <ol className="rail-out max-xl:grid max-xl:grid-cols-2">
           {sheet.sections.map((section) => (
             <li key={section.heading}>
               <a href={`#${anchor(section.heading)}`} className="rail-link max-xl:min-h-11">
@@ -64,16 +63,16 @@ export default async function CheatSheetPage({
           ))}
         </ol>
       </nav>
-      <div className="min-w-0 space-y-14">
+      <div className="min-w-0 space-y-10 xl:col-span-9">
         {sheet.sections.map((section) => (
           <section key={section.heading} aria-labelledby={anchor(section.heading)} className="scroll-mt-20">
             <SectionHead id={anchor(section.heading)} title={section.heading} className="scroll-mt-20 pb-4" />
             <div className="border-b border-border-subtle">
               {section.rows.map((row) => (
-                <div key={row.code} className="grid gap-x-10 gap-y-2 border-t border-border-subtle py-4 md:grid-cols-2 md:items-center">
+                <div key={row.code} className="grid gap-x-8 gap-y-2 border-t border-border-subtle py-3 md:grid-cols-2 md:items-center">
                   <PythonCode code={row.code} />
                   <div
-                    className="prose-lesson text-base leading-relaxed text-muted-foreground"
+                    className="prose-lesson text-base leading-relaxed"
                     dangerouslySetInnerHTML={{ __html: row.note }}
                   />
                 </div>

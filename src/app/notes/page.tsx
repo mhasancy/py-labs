@@ -27,12 +27,12 @@ export default async function NotesPage() {
     <div className="space-y-8">
       <PageHero
         id="notes-title"
-        size="compact"
+        size="work"
         title="Your notes"
         lede={
           <p data-testid="notes-count">
-            {notes.length} {notes.length === 1 ? "note" : "notes"}, the one you changed last on top. Write a note from any lesson page
-            and it is saved to your ID.
+            {notes.length ? `${notes.length} ${notes.length === 1 ? "note" : "notes"}, the one you changed last on top. ` : ""}
+            Write a note from any lesson page and it is saved to your ID.
           </p>
         }
       />

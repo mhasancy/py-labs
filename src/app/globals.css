@@ -22,7 +22,7 @@
  *             X-text       coloured text on a page, card or tint (AA 4.5:1)
  *             X-subtle     tint fill   (solid at 10%)
  *             X-border     tint border (solid at 30%)
- *   Neutrals  background muted card popover border border-subtle
+ *   Neutrals  background muted card popover border border-subtle input (field edges)
  *             foreground muted-foreground
  *   Code      --syn-*  text colours of code, one hue a role, 5.8:1 or more on every code ground
  *
@@ -40,6 +40,8 @@
   --card: #ffffff;
   --popover: #ffffff;
   --border: #0f1f101f;
+  /* The edge of a field or an outline button: 3:1 on every ground (WCAG 1.4.11). */
+  --input: #7f8a7f;
   --foreground: #0f1f10;
   --muted-foreground: #4c574c;
 
@@ -92,6 +94,7 @@
   --card: #162a17;
   --popover: #122413;
   --border: #ffffff24;
+  --input: #657366;
   --foreground: #ffffff;
   --muted-foreground: #adb6ad;
 
@@ -164,7 +167,6 @@
   --accent-foreground: var(--primary-text);
   --destructive: var(--danger);
   --destructive-foreground: var(--danger-foreground);
-  --input: var(--border);
   --ring: var(--primary-border);
   --radius: 0.5rem;
   --sidebar: var(--card);
@@ -193,8 +195,10 @@
  * the smallest text allowed. Not `inline`: the navigation lock redefines them.
  */
 @theme {
-  --text-3xs: 0.625rem;
-  --text-2xs: 0.6875rem;
+  /* 13px is the floor for anything read; 2xs and 3xs are counters and key caps. */
+  --text-3xs: 0.6875rem;
+  --text-2xs: 0.75rem;
+  --text-xs: 0.8125rem;
   --text-code: 0.8125rem;
   --text-md: 0.9375rem;
 
@@ -219,6 +223,13 @@
   --motion-enter: 900ms;
   --motion-rise: 0.75rem;
   --motion-press-scale: 0.96;
+}
+
+/* On a phone nothing that is read is under 14px. */
+@media (width < 40rem) {
+  :root {
+    --text-xs: 0.875rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -486,9 +497,9 @@ html[data-motion="off"] *::after {
   .nav-spacer,
   [data-slot="dropdown-menu-content"] {
     --spacing: calc(0.25rem / var(--font-scale, 1));
-    --text-3xs: calc(0.625rem / var(--font-scale, 1));
-    --text-2xs: calc(0.6875rem / var(--font-scale, 1));
-    --text-xs: calc(0.75rem / var(--font-scale, 1));
+    --text-3xs: calc(0.6875rem / var(--font-scale, 1));
+    --text-2xs: calc(0.75rem / var(--font-scale, 1));
+    --text-xs: calc(0.8125rem / var(--font-scale, 1));
     --text-code: calc(0.8125rem / var(--font-scale, 1));
     --text-sm: calc(0.875rem / var(--font-scale, 1));
     --text-md: calc(0.9375rem / var(--font-scale, 1));
@@ -642,11 +653,11 @@ html[data-motion="off"] *::after {
     background: color-mix(in srgb, var(--muted-foreground) 5%, transparent);
   }
   .prose-lesson blockquote {
-    border-left: 3px solid var(--primary);
+    border: 1px solid var(--primary-border);
     background: var(--accent);
     padding: 0.75rem 1rem;
     margin-block: 1rem;
-    border-radius: 0 0.5rem 0.5rem 0;
+    border-radius: 0.5rem;
   }
   .prose-lesson hr {
     border: 0;
@@ -1051,6 +1062,14 @@ body {
 .cm-s-PyLabs .CodeMirror-linenumber {
   color: var(--syn-line-number);
 }
+/* Room on both sides of the gutter's rule, the same as .code-still below. */
+.cm-s-PyLabs.CodeMirror .CodeMirror-linenumber {
+  padding: 0 8px;
+}
+.cm-s-PyLabs.CodeMirror pre.CodeMirror-line,
+.cm-s-PyLabs.CodeMirror pre.CodeMirror-line-like {
+  padding-inline: 12px 4px;
+}
 .cm-s-PyLabs .CodeMirror-cursor {
   border-left-color: var(--syn-cursor);
 }
@@ -1070,9 +1089,10 @@ body {
 }
 
 /* Token colours: one rule set for both themes, via --syn-*. */
+/* Upright: no italic cut of the code face is loaded, and a slanted upright is
+   a face nobody drew. The colour alone sets a comment apart. */
 .cm-s-PyLabs .cm-comment {
   color: var(--syn-comment);
-  font-style: italic;
 }
 /* True/False/None are keyword constants (.kc): cm-atom in CodeMirror 5 */
 .cm-s-PyLabs .cm-keyword,
@@ -1115,11 +1135,17 @@ body {
   color: var(--syn-keyword);
   font-weight: var(--code-weight-strong);
 }
+/* The line an error names: as strong as its code can stand on and stay AA, so
+   its line number carries the rest. */
 .cm-s-PyLabs .cm-error-line {
-  background: color-mix(in oklab, var(--danger) 16%, transparent);
+  background: var(--danger-subtle);
 }
-.dark .cm-s-PyLabs .cm-error-line {
-  background: color-mix(in oklab, var(--danger) 24%, transparent);
+.cm-s-PyLabs .cm-error-gutter {
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+}
+.cm-s-PyLabs .cm-error-gutter ~ .CodeMirror-gutter-wrapper .CodeMirror-linenumber {
+  color: var(--foreground);
+  font-weight: var(--code-weight-strong);
 }
 /* A snippet before its editor is built (lib/editor-queue.ts): the same size,
    font, gutter and colours, so building it moves and repaints nothing. */
@@ -1144,7 +1170,7 @@ body {
   min-width: 20px;
   height: max-content;
   min-height: 100%;
-  padding: 4px 3px 4px 5px;
+  padding: 4px 8px;
   border-right: 1px solid var(--border);
   color: var(--syn-line-number);
   text-align: right;
@@ -1152,8 +1178,28 @@ body {
   user-select: none;
 }
 .code-still > code {
-  padding: 4px;
+  padding: 4px 4px 4px 12px;
   white-space: pre;
+}
+
+/* A phone: 13px code, and the shade of `scroll-cue` on an editor whose lines go
+   on. CodeMirror hides its scroller's last 50px, so the shade stands before them. */
+@media (width < 40rem) {
+  .cm-bounded > .cm-s-PyLabs.CodeMirror,
+  .code-still {
+    font-size: 0.8125rem;
+  }
+  .cm-s-PyLabs .CodeMirror-scroll {
+    background-image:
+      linear-gradient(to left, var(--muted) 40%, transparent),
+      linear-gradient(to left, color-mix(in srgb, var(--foreground) 24%, transparent), transparent);
+    background-position: right 50px top;
+    background-size:
+      2.5rem 100%,
+      0.625rem 100%;
+    background-repeat: no-repeat;
+    background-attachment: local, scroll;
+  }
 }
 
 /* Playground split: the editor pane's width is a draggable percentage,

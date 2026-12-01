@@ -40,15 +40,17 @@ export default async function AdminRecoveryPage() {
   const requests = await listAdminRecoveryRequests();
   return (
     <div className="space-y-8">
-      <Crumbs
-        items={[
-          { label: "Admin console", href: "/admin", testId: "link-admin" },
-          { label: "Recovery requests" },
-        ]}
-      />
       <PageHero
+        crumbs={
+          <Crumbs
+            items={[
+              { label: "Admin console", href: "/admin", testId: "link-admin" },
+              { label: "Recovery requests" },
+            ]}
+          />
+        }
         id="admin-recovery-title"
-        size="compact"
+        size="work"
         title="Recovery requests"
         lede="Approve a supervised reset only after confirming the learner’s identity outside PyLabs. Approval unlocks a one-time reset in the requesting browser for 24 hours; no code needs to be shared."
       />
@@ -58,7 +60,7 @@ export default async function AdminRecoveryPage() {
           {requests.map((request) => (
             <li
               key={request.id}
-              className="grid gap-x-10 gap-y-4 border-t border-border-subtle py-6 lg:grid-cols-[minmax(0,1fr)_auto]"
+              className="grid gap-x-8 gap-y-4 border-t border-border-subtle py-6 lg:grid-cols-[minmax(0,1fr)_auto]"
               data-testid={`card-recovery-request-${request.id}`}
             >
               <div className="min-w-0 space-y-3">

@@ -629,6 +629,11 @@ html.lenis-smooth {
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+/* The bars run behind these words, so they stand on the field's own colour. */
+.hero-actions > :last-child,
+.lesson-field-hint {
+  background-color: var(--primary);
+}
 .lesson-field {
   position: absolute;
   inset: 0;
@@ -715,6 +720,8 @@ html.lenis-smooth {
   max-width: 19rem;
   min-height: 2.75rem;
   align-items: center;
+  border-radius: var(--radius-md);
+  padding-inline: 0.75rem;
   text-align: end;
   font-size: var(--text-sm);
   line-height: 1.35;
@@ -1603,6 +1610,33 @@ html.lenis-smooth {
   }
 }
 
+/* ---- Footer ------------------------------------------------------------------
+   Under a page people work on: the mark and every link in one band. */
+footer[data-foot="compact"] > .foot {
+  gap: 0.25rem 2.5rem;
+  padding-block: 1rem 0.75rem;
+}
+footer[data-foot="compact"] .foot-brand p,
+footer[data-foot="compact"] .foot-links p {
+  display: none;
+}
+footer[data-foot="compact"] .foot-links,
+footer[data-foot="compact"] .foot-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  row-gap: 0;
+}
+@media (width >= 64rem) {
+  footer[data-foot="compact"] > .foot {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  footer[data-foot="compact"] .foot-links {
+    justify-content: flex-end;
+  }
+}
+
 /* ---- Wordmark ---------------------------------------------------------------- */
 .wordmark {
   position: relative;
@@ -1700,7 +1734,7 @@ html.lenis-smooth {
       animation: none;
     }
   }
-  @media (prefers-reduced-motion: no-preference) and (width >= 48rem) {
+  @media (prefers-reduced-motion: no-preference) and (width >= 64rem) {
     html:not([data-motion="off"]) .hero-stage {
       position: sticky;
       inset-block-start: 0;
@@ -1726,6 +1760,14 @@ html.lenis-smooth {
       min-height: 100svh;
       overflow: clip;
       display: grid;
+    }
+    /* Courses: each sheet rests a while before the next one comes, and what can be
+       pressed stands in its upper half, so the next sheet reaches it last. */
+    html:not([data-motion="off"]) .sheets-pick > .sheet:not(:last-child) {
+      margin-block-end: 34svh;
+    }
+    html:not([data-motion="off"]) .sheets-pick > .sheet > .sheet-in {
+      align-content: start;
     }
     html:not([data-motion="off"]) .sheet:nth-child(2) {
       view-timeline: --sheet-2 block;
@@ -1773,9 +1815,23 @@ html[data-keys] .page-guide:not(:focus-within) {
   .tap {
     min-height: 2.75rem;
   }
-  [data-slot="button"]:is([data-size^="icon"], :has(> .max-sm\:sr-only)),
+  [data-slot="button"]:is([data-size^="icon"], :has(> .max-sm\:sr-only), .px-2),
+  .press,
+  .tab,
+  .crumbs a,
   .tap {
     min-width: 2.75rem;
+  }
+  .tab {
+    justify-content: center;
+  }
+  .crumbs a {
+    min-height: 2.75rem;
+  }
+  /* A field is pressed too. */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [data-terminal-input]),
+  [data-slot="select-trigger"] {
+    min-height: 2.75rem;
   }
   .text-link:not(p .text-link, li p .text-link) {
     display: inline-flex;

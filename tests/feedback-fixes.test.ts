@@ -31,7 +31,8 @@ describe("feedback fixes regression test suite", () => {
     expect(runner).toContain("assessmentXpRule(scope");
     expect(runner).not.toContain("-2 XP");
     const quizFile = fs.readFileSync(path.resolve(__dirname, "../src/components/quiz.tsx"), "utf-8");
-    expect(quizFile).toContain("Guest practice awards no XP.");
+    // The award is said once, and an attempt that pays nothing is not called an award.
+    expect(quizFile).toContain("No new XP: this result does not beat what you are already credited for.");
     expect(quizFile).not.toContain("XP deducted");
   });
 
@@ -149,7 +150,7 @@ describe("feedback fixes regression test suite", () => {
     );
     // Admin badge now uses the shared --good token (light/dark aware) instead
     // of the one-off emerald palette.
-    expect(accountFile).toContain("border-success-border bg-success-subtle px-2 py-0.5 text-2xs font-semibold text-success-text");
+    expect(accountFile).toContain("border-success-border bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-text");
   });
 
   it("verifies dark mode contrast tokens and search box readability", () => {
@@ -157,9 +158,10 @@ describe("feedback fixes regression test suite", () => {
       path.resolve(__dirname, "../src/app/globals.css"),
       "utf-8",
     );
-    // Borders are palette surfaces in both flavours; inputs get the stronger one.
+    // Borders are palette surfaces in both flavours; fields get an edge of their own (3:1, accessibility-tokens).
     expect(css).toContain("--border: #0f1f101f;");
-    expect(css).toContain("--input: var(--border);");
+    expect(css).toContain("--input: #7f8a7f;");
+    expect(css).toContain("--input: #657366;");
     expect(css).toContain("--border: #ffffff24;");
 
     const searchTypewriterFile = fs.readFileSync(

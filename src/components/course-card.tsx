@@ -34,14 +34,14 @@ export function CourseCard({
   return (
     <div
       className={cn(
-        "grid w-full gap-x-16 gap-y-10 py-12 sm:py-16 lg:grid-cols-12 lg:items-center",
+        "frame w-full gap-y-6 py-4 sm:py-6 lg:items-start",
         open ? null : "border-t border-dashed border-border",
       )}
       data-testid={`course-card-${course.id}`}
       aria-labelledby={`course-${course.id}-title`}
       role="group"
     >
-      <div className="flex flex-col items-start gap-5 lg:col-span-5">
+      <div className="flex flex-col items-start gap-4 lg:col-span-6">
         <div>
           <p className="text-base">{open ? course.badge : "Coming soon"}</p>
           <ViewTransition name={`course-title-${course.id}`} default="none" share="auto">
@@ -72,7 +72,7 @@ export function CourseCard({
       </div>
 
       {open ? (
-        <ul className="grid content-start gap-x-8 sm:grid-cols-2 lg:col-span-7" aria-label={`Modules in ${course.name}`} data-course-tone={tone}>
+        <ul className="grid content-start gap-x-8 sm:grid-cols-2 lg:col-span-6" aria-label={`Modules in ${course.name}`} data-course-tone={tone}>
           {modules.map((unit) => (
             <li key={unit.id} className="sheet-line">
               <Link

@@ -79,15 +79,17 @@ export default async function AdminFeedbackPage() {
 
   return (
     <div className="space-y-8">
-      <Crumbs
-        items={[
-          { label: "Admin console", href: "/admin", testId: "link-admin" },
-          { label: "Learner feedback" },
-        ]}
-      />
       <PageHero
+        crumbs={
+          <Crumbs
+            items={[
+              { label: "Admin console", href: "/admin", testId: "link-admin" },
+              { label: "Learner feedback" },
+            ]}
+          />
+        }
         id="admin-feedback-title"
-        size="compact"
+        size="work"
         title="Learner feedback"
         lede="Feedback is retained for 30 days. Screenshots may contain personal information; use them only to investigate the reported issue."
       />
@@ -98,8 +100,8 @@ export default async function AdminFeedbackPage() {
             const { messageText, screenshotUrl, telemetry } = parseFeedbackMessage(item.message);
             const device = telemetry ? [telemetry.device, telemetry.os, telemetry.browser].filter(Boolean).join(", ") : "";
             return (
-              <li key={item.id} className="grid gap-x-10 gap-y-4 border-t border-border-subtle py-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-                <div className="space-y-1 text-sm text-muted-foreground">
+              <li key={item.id} className="grid gap-x-8 gap-y-4 border-t border-border-subtle py-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+                <div className="flex min-w-0 flex-col items-start gap-1 text-sm text-muted-foreground">
                   {item.userId ? (
                     <>
                       <Link

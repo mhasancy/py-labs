@@ -104,9 +104,21 @@ describe("hierarchy", () => {
   const heading = (level: number, sizes: string) => new RegExp(`<h${level}\\b[^>]*className="[^"]*(?<![\\w:-])(?:${sizes})(?![\\w-])`);
   it("gives each heading level its own step", () => {
     expect(find(code, heading(1, "text-title|text-subtitle")), "h1").toEqual([]);
-    expect(find(code, heading(2, "text-page|text-display|text-hero")), "h2").toEqual([]);
+    expect(find(code, heading(2, "text-page|text-work|text-display|text-hero")), "h2").toEqual([]);
     // The course sheets of Home are the one h3 set large (flow.css sizes it under its h2).
-    expect(find(code, heading(3, "text-title|text-page|text-headline|text-display|text-close"), ["app/page.tsx"]), "h3").toEqual([]);
+    expect(find(code, heading(3, "text-title|text-page|text-work|text-headline|text-display|text-close"), ["app/page.tsx"]), "h3").toEqual([]);
+  });
+});
+
+describe("frame", () => {
+  it("puts every page on one grid with three inner lines", () => {
+    // The page grid is `frame` (trace.css): 3 / 9, 6 / 6 and 8 / 4, with a 2rem gap.
+    expect(find(code, /lg:grid-cols-12|xl:grid-cols-12/)).toEqual([]);
+    // Two grids of their own, two columns wide, inside a panel and the footer.
+    expect(find(code, /(?:lg|xl):col-span-(?:1|2|5|7|10|11)(?!\d)/, ["components/lesson/activities/turtle-draw.tsx", "components/shell/site-footer.tsx"])).toEqual([]);
+  });
+  it("sets the head of a page with PageHero, so its rhythm is one", () => {
+    expect(find(code, /className="[^"]*(?<![\w-])page-head(?![\w-])/, ["components/run-it/page-hero.tsx"])).toEqual([]);
   });
 });
 

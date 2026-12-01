@@ -72,7 +72,7 @@ export function ExerciseCollection({
   if (!items.length) {
     return (
       <section
-        className="scope py-3 text-base text-muted-foreground"
+        className="py-3 text-base text-muted-foreground"
         id={sectionId}
       >
         No coding exercises are available in this section yet.
@@ -89,7 +89,7 @@ export function ExerciseCollection({
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
           <h2 className="text-title">{title}</h2>
-          <p className="mt-1 max-w-2xl text-base text-muted-foreground">
+          <p className="mt-1 max-w-2xl text-base">
             {description}{" "}
             <span className="tabular-nums">
               ({signedIn ? `${passedCount}/${items.length} passed` : `${items.length} exercises`})
@@ -104,7 +104,7 @@ export function ExerciseCollection({
       </div>
 
       {!signedIn ? (
-        <p className="scope py-1 text-base text-muted-foreground">
+        <p className="py-1 text-base">
           The Lab needs an account.{" "}
           <Link href={signInNext ? `/signin?next=${encodeURIComponent(signInNext)}` : "/signin"} className="font-medium text-primary-text underline">
             Sign in

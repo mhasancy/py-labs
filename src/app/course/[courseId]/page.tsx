@@ -68,7 +68,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
         ? { tone: "bad" as const, label: "Certificate revoked", body: "This certificate was revoked. Contact support for a review." }
         : allLessonsDone
           ? { tone: "primary" as const, label: "Ready for the final", body: `Every lesson is complete. Score ${passPercent}% or more on the final exam to earn the certificate.` }
-          : { tone: "warn" as const, label: "In progress", body: `Complete all ${summary.lessons} lessons, then score ${passPercent}% or more on the final exam to earn the certificate.` };
+          : { tone: summary.completed > 0 ? ("warn" as const) : ("neutral" as const), label: summary.completed > 0 ? "In progress" : "Not started", body: `Complete all ${summary.lessons} lessons, then score ${passPercent}% or more on the final exam to earn the certificate.` };
 
   const toneIndex = Math.max(0, COURSES.findIndex((item) => item.id === course.id)) + 1;
   // Where each module's lessons start in the course's continuous numbering.
@@ -79,19 +79,19 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
   return (
     <div className="page-full flush-top" data-top-field={toneIndex}>
       <section aria-labelledby="course-title" className="bleed field" data-course-tone={toneIndex}>
-        <div className="grid gap-x-16 gap-y-10 pt-8 pb-16 sm:pb-24 lg:grid-cols-12 lg:items-end">
+        <div className="frame gap-y-8 pt-(--page-y) pb-12 sm:pb-16 lg:items-end">
           <div className="lg:col-span-8">
             <Crumbs items={[{ label: "Courses", href: COURSES_PATH }, { label: course.name }]} />
             <ViewTransition name={`course-title-${course.id}`} default="none" share="auto">
-              <h1 id="course-title" className="rise-block w-fit pt-4 text-display">
+              <h1 id="course-title" className="rise-block w-fit text-display">
                 {course.name}
               </h1>
             </ViewTransition>
-            <p className="mt-5 max-w-2xl text-lede">
+            <p className="mt-4 max-w-2xl text-lede">
               {course.badge} level. {summary.modules.length} modules, {summary.lessons} lessons and {questions} quiz
               questions, about {formatStudyTime(summary.minutes)} of study. Each module has a Lab, a cheat sheet and an exam.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-2.5">
               {allLessonsDone && finalHref ? (
                 // Nothing is left to read: the final is the next line, and the lessons stay below.
                 <ButtonLink href={finalHref} size="lg" variant="inverse" data-testid="button-course-next">
@@ -144,11 +144,11 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
           className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
           data-testid="course-builds-on"
         >
-          <div className="scope">
+          <div>
             <h2 id="course-builds-on-title" className="text-lg font-bold tracking-tight">
               Builds on {prerequisite.name}
             </h2>
-            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+            <p className="max-w-2xl text-base leading-relaxed">
               Everything here is open. If {prerequisite.name} is new to you, start there, or take its placement exam to check what
               you already know.
             </p>
@@ -166,7 +166,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
         </section>
       ) : null}
 
-      <section aria-labelledby="course-modules" className="mt-12 sm:mt-16" data-course-tone={toneIndex}>
+      <section aria-labelledby="course-modules" className="mt-10" data-course-tone={toneIndex}>
         <h2 id="course-modules" className="sr-only">
           Modules
         </h2>
@@ -178,8 +178,8 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
             const moduleQuestions = courseModule.lessons.reduce((total, lesson) => total + lesson.quizCount, 0);
             const sheet = getCheatSheet(courseModule.id);
             return (
-              <li key={courseModule.id} className="grid gap-x-16 gap-y-6 border-t border-border py-10 sm:py-14 lg:grid-cols-12">
-                <div className="lg:col-span-5">
+              <li key={courseModule.id} className="frame gap-y-6 border-t border-border py-8">
+                <div className="lg:col-span-6">
                   <div className="space-y-3 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
                     <ViewTransition name={`module-title-${courseModule.id}`} default="none" share="auto">
                       <h3 className="w-fit text-subtitle">
@@ -193,7 +193,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                         </Link>
                       </h3>
                     </ViewTransition>
-                    <p className="max-w-md text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
+                    <p className="max-w-md text-base leading-relaxed">{courseModule.blurb}</p>
                     <p className="text-sm text-muted-foreground">
                       {user ? `${done}/${courseModule.lessons.length} complete, ` : ""}
                       {minutes} min, {moduleQuestions} questions
@@ -219,7 +219,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                     </div>
                   </div>
                 </div>
-                <ul className="lines content-start lg:col-span-7" aria-label={`Lessons in ${courseModule.title}`}>
+                <ul className="lines content-start lg:col-span-6" aria-label={`Lessons in ${courseModule.title}`}>
                   {courseModule.lessons.map((lesson, lessonIndex) => {
                     const lessonDone = Boolean(progress.lessons[lesson.id]?.completed);
                     const isNext = Boolean(user) && !lessonDone && lesson.id === nextLesson?.id;
@@ -230,7 +230,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                         </span>
                         <Link
                           href={lessonHref(lesson.id)}
-                          className="line-hit flex min-h-14 items-center gap-4 py-2.5 pr-3"
+                          className="line-hit flex min-h-12 items-center gap-4 py-2 pr-3"
                           data-testid={`link-lesson-${lesson.id}`}
                         >
                           <span className="min-w-0 flex-1 text-lg leading-snug font-medium">{lesson.title}</span>
@@ -249,16 +249,16 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
 
       <section
         aria-labelledby="course-final-title"
-        className="grid gap-x-16 gap-y-6 border-t border-border pt-10 sm:pt-14 lg:grid-cols-12"
+        className="frame gap-y-6 border-t border-border pt-10"
         data-testid="course-final"
       >
-        <div className="space-y-3 lg:col-span-5">
+        <div className="space-y-3 lg:col-span-6">
           <h2 id="course-final-title" className="text-title">
             Final exam and certificate
           </h2>
           <Badge tone={certificateState.tone}>{certificateState.label}</Badge>
         </div>
-        <div className="space-y-5 lg:col-span-7">
+        <div className="space-y-5 lg:col-span-6">
           <p className="max-w-2xl text-lede">{certificateState.body}</p>
           {finalScore !== undefined ? (
             <p className="text-base">

@@ -42,7 +42,7 @@ export function NotesList({ notes }: NotesListProps) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <label className="block max-w-md">
         <span className="sr-only">Search notes</span>
         <Input
@@ -56,19 +56,22 @@ export function NotesList({ notes }: NotesListProps) {
       {filteredNotes.length ? (
         <ul className="border-b border-border-subtle" role="list">
           {filteredNotes.map((note) => (
-            <li key={note.id} className="border-t border-border-subtle">
+            <li key={note.id} className="border-t border-border-subtle first:border-t-0">
               <Link
                 href={lessonHref(note.lessonId)}
-                className="row-link grid gap-x-10 gap-y-1 py-5 hover:bg-muted lg:grid-cols-[18rem_minmax(0,1fr)]"
+                className="row-link block py-2.5 hover:bg-muted"
                 data-testid={`link-note-${note.id}`}
               >
-                <div>
+                {/* The room of the chevron is given back, so the columns stand on the page's lines. */}
+                <div className="frame gap-y-1 lg:-mr-9">
+                <div className="lg:col-span-3">
                   <h2 className="text-lg leading-snug font-bold tracking-tight">{note.title}</h2>
                   <time dateTime={new Date(note.updatedAt).toISOString()} className="text-sm text-muted-foreground">
                     Updated {formatDate(note.updatedAt)}
                   </time>
                 </div>
-                <p className="measure line-clamp-4 text-base leading-relaxed whitespace-pre-wrap">{note.body}</p>
+                <p className="measure line-clamp-4 text-base leading-relaxed whitespace-pre-wrap lg:col-span-9">{note.body}</p>
+                </div>
               </Link>
             </li>
           ))}

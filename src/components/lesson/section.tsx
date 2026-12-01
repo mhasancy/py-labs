@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { inlineCode } from "./text";
 
 /** One entry in the lesson's jump navigation; `id` is the section's anchor. */
 export type LessonSectionLink = { id: string; label: string };
@@ -16,12 +17,12 @@ export function LessonSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 space-y-5 xl:scroll-mt-20">
-      <div className="space-y-2">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 space-y-4 xl:scroll-mt-20">
+      <div className="space-y-1">
         <h2 id={`${id}-title`} className="text-title">
           {title}
         </h2>
-        {intro ? <p className="measure text-base leading-relaxed text-muted-foreground">{intro}</p> : null}
+        {intro ? <p className="measure text-base leading-relaxed">{inlineCode(intro)}</p> : null}
       </div>
       {/* A boundary per section: React hydrates a long lesson in slices and answers input between them. */}
       <Suspense fallback={null}>{children}</Suspense>

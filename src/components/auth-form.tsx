@@ -78,6 +78,8 @@ export function AuthForm({
   // Why the check is not usable (script blocked, timeout, widget error). Without this the form shows an empty box and a dead button.
   const [checkError, setCheckError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // The check shows itself only when Cloudflare needs a press; until then it takes no room.
+  const [interactive, setInteractive] = useState(false);
   // Explicit render: the script is added once, then one widget lives inside the form so its token is posted with it.
   useEffect(() => {
     if (!turnstileSiteKey) return;
@@ -86,8 +88,10 @@ export function AuthForm({
       if (cancelled || !widgetBox.current || !window.turnstile || widgetId.current) return;
       widgetId.current = window.turnstile.render(widgetBox.current, {
         sitekey: turnstileSiteKey,
-        // Full form width; 65px is Cloudflare's smallest visible widget height.
+        // Full form width when it has to be seen, nothing at all when it does not.
         size: "flexible",
+        appearance: "interaction-only",
+        "before-interactive-callback": () => setInteractive(true),
         // Follow the site's own light/dark choice (the theme toggle sets .dark on <html>), not the OS.
         theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
         callback: () => {
@@ -153,6 +157,7 @@ export function AuthForm({
   // hidden field rather than changing the signup contract.
   const fullName = `${firstName} ${lastName}`.trim();
   // The checklist only shows once typing starts, so the empty form stays calm.
+  const checking = Boolean(turnstileSiteKey) && !verified && !checkError;
   const showRules = isSignup && (password.length > 0 || confirm.length > 0);
   const confirmState =
     confirm.length === 0
@@ -172,11 +177,14 @@ export function AuthForm({
   }, [state]);
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-2">
+    <div className="space-y-4">
+      <div className="space-y-1">
         <h1 className="text-page">{isSignup ? "Create your ID" : "Welcome back"}</h1>
-        <p className="text-base text-muted-foreground">
-          {isSignup ? "A username, your name and a password. That is all." : "Sign in with your username or linked email."}
+        <p className="text-base">
+          {isSignup ? "Already have an ID? " : "New here? "}
+          <Link href={isSignup ? "/signin" : "/signup"} className="text-link font-semibold text-foreground">
+            {isSignup ? "Sign in" : "Create a free ID"}
+          </Link>
         </p>
       </div>
 
@@ -195,7 +203,7 @@ export function AuthForm({
 
         {isSignup ? (
           <>
-            <Field label="Username">
+            <Field label="Username" note="4 to 15: a-z, 0-9, . _ - (letter first)" noteId="signup-username-rule">
               <Input
                 name="username"
                 autoComplete="username"
@@ -203,23 +211,20 @@ export function AuthForm({
                 minLength={4}
                 maxLength={15}
                 required
+                title="Start with a letter. Use 4 to 15 letters, digits, dots, hyphens or underscores."
+                aria-describedby="signup-username-rule"
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 data-testid="input-username"
               />
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                You sign in with this. 4 to 15 characters, starting with a letter: a-z, 0-9, dot, hyphen, underscore.
-              </p>
             </Field>
-            <Field
-              label="Full name"
-              hint="2–30 characters. Shown on certificates and the leaderboard."
-            >
+            <Field label="Full name" note="Shown on certificates and boards" noteId="signup-name-use">
               <input type="hidden" name="name" value={fullName} readOnly />
               <div className="grid grid-cols-2 gap-3">
                 <Input
                   autoComplete="given-name"
                   aria-label="First name"
+                  aria-describedby="signup-name-use"
                   required
                   maxLength={30}
                   placeholder="First name"
@@ -254,7 +259,7 @@ export function AuthForm({
           </Field>
         )}
 
-        <div className={isSignup ? "grid gap-4 sm:grid-cols-2 sm:gap-3" : ""}>
+        <div className={isSignup ? "grid gap-4 sm:grid-cols-2 sm:gap-3" : "relative"}>
           <Field label="Password">
             <PasswordInput
               name="password"
@@ -271,6 +276,14 @@ export function AuthForm({
               data-testid="input-password"
             />
           </Field>
+          {/* After the field, so Tab goes from the username to the password; beside its label from sm. */}
+          {isSignup ? null : (
+            <div className="pointer-events-none mt-1.5 flex text-sm sm:absolute sm:-top-3 sm:right-0 sm:mt-0 sm:h-11 sm:items-center">
+              <Link href="/forgot" className="text-link pointer-events-auto inline-flex min-h-6 items-center font-medium text-muted-foreground" data-testid="link-forgot">
+                Forgot your password?
+              </Link>
+            </div>
+          )}
 
           {isSignup ? (
             <Field label="Confirm password">
@@ -318,7 +331,6 @@ export function AuthForm({
           </p>
         ) : null}
 
-        {turnstileSiteKey ? <div ref={widgetBox} data-testid="turnstile-widget" className="min-h-[65px] w-full" /> : null}
         {turnstileSiteKey && checkError && !verified ? (
           <div
             role="alert"
@@ -343,24 +355,33 @@ export function AuthForm({
           </div>
         ) : null}
 
-        <Button
-          type="submit"
-          size="lg"
-          className="w-full"
-          disabled={pending || navigating || !verified}
-          data-testid="button-submit-auth"
-        >
-          {pending || navigating ? (
-            <Loader2 size={16} className="animate-spin" />
+        <div>
+          {turnstileSiteKey ? (
+            <div ref={widgetBox} data-testid="turnstile-widget" className={interactive ? "mb-4 min-h-[65px] w-full" : "w-full"} />
           ) : null}
-          {navigating
-            ? isSignup
-              ? "ID created! Signing you in…"
-              : "Signed in! Opening dashboard…"
-            : isSignup
-              ? "Create my ID"
-              : "Sign in"}
-        </Button>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={pending || navigating || !verified}
+            data-testid="button-submit-auth"
+          >
+            {pending || navigating || (checking && !interactive) ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : null}
+            {navigating
+              ? isSignup
+                ? "ID created. Signing you in…"
+                : "Signed in. Opening dashboard…"
+              : checking
+                ? interactive
+                  ? "Confirm the check above"
+                  : "Checking your browser…"
+                : isSignup
+                  ? "Create my ID"
+                  : "Sign in"}
+          </Button>
+        </div>
       </form>
 
       {googleEnabled ? (
@@ -384,29 +405,6 @@ export function AuthForm({
         </>
       ) : null}
 
-      <div className="space-y-1 border-t border-border-subtle pt-4 text-sm text-muted-foreground">
-        {!isSignup ? (
-          <p>
-            Forgot your password?{" "}
-            <Link
-              href="/forgot"
-              className="inline-flex min-h-8 items-center font-semibold text-foreground underline underline-offset-4"
-              data-testid="link-forgot"
-            >
-              Recover your ID
-            </Link>
-          </p>
-        ) : null}
-        <p>
-          {isSignup ? "Already have an ID? " : "New here? "}
-          <Link
-            href={isSignup ? "/signin" : "/signup"}
-            className="inline-flex min-h-8 items-center font-semibold text-foreground underline underline-offset-4"
-          >
-            {isSignup ? "Sign in" : "Create one free"}
-          </Link>
-        </p>
-      </div>
     </div>
   );
 }

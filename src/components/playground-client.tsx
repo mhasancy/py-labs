@@ -49,7 +49,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { RuntimeChip } from "@/components/code";
-import { loadCodeMirror, type CmEditor } from "@/lib/editor";
+import { loadCodeMirror, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
 import { isPythonPrepared, prewarmPython, runPython, submitPythonInput, type InputRequest } from "@/lib/python";
 import { logPlaygroundRun } from "@/app/actions/learn";
@@ -81,9 +81,24 @@ export type PlaygroundClientProps = {
   initialFile?: { id: number; name: string; code: string; version?: number; readOnly?: boolean } | null;
 };
 
+/** Marks the line an error names, as lessons do, and takes the last mark off. */
+function markErrorLine(editor: CmEditor | null, mark: { current: CmLineHandle | null }, line: number | null) {
+  if (!editor) return;
+  if (mark.current) {
+    editor.removeLineClass(mark.current, "background", "cm-error-line");
+    editor.removeLineClass(mark.current, "gutter", "cm-error-gutter");
+    mark.current = null;
+  }
+  if (line === null || line < 1 || line > editor.lineCount()) return;
+  mark.current = editor.addLineClass(line - 1, "background", "cm-error-line");
+  editor.addLineClass(line - 1, "gutter", "cm-error-gutter");
+  editor.scrollIntoView?.({ line: line - 1, ch: 0 }, 40);
+}
+
 export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<CmEditor | null>(null);
+  const errorMarkRef = useRef<CmLineHandle | null>(null);
   const initialCode = initialFile?.code ?? START;
   const sourceRef = useRef(initialCode);
   const lastSavedCode = useRef(initialCode);
@@ -307,6 +322,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         );
       } else {
         setFailed(!result.ok && !result.cancelled);
+        markErrorLine(editorRef.current, errorMarkRef, result.ok || result.cancelled ? null : result.errorLine);
         setOutput(
           result.ok
             ? result.output || "(no output)"
@@ -528,6 +544,8 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         editor.getInputField().setAttribute("role", "textbox");
         editor.getInputField().setAttribute("aria-multiline", "true");
         editor.on("change", () => {
+          // A changed program is no longer the one that failed.
+          markErrorLine(editor, errorMarkRef, null);
           sourceRef.current = editor.getValue();
           setSource(sourceRef.current);
           if (!saveQueue.currentBusy) setSaveStatus(
@@ -769,10 +787,10 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       }
       data-testid="playground-workspace"
     >
-      {sharedSource && <p role="status" className="scope py-1 text-sm">Shared file: you have read-only access to the original. Edits stay in this editor; Save creates your own copy.</p>}
+      {sharedSource && <p role="status" className="rounded-md border border-border-subtle bg-muted px-3 py-2 text-sm">Shared file: you have read-only access to the original. Edits stay in this editor; Save creates your own copy.</p>}
       {/* ---------------------------------------------------- top bar */}
       <div className="flex flex-wrap items-center gap-2">
-        <RuntimeChip stableWidth />
+        <RuntimeChip stableWidth failed={failed && !busy} />
 
         <Button
           size="sm"
@@ -808,13 +826,13 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             <>
               <Minimize2 size={14} />
               <span className="max-sm:sr-only">Exit fullscreen</span>
-              <kbd className="hidden text-3xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded border border-border text-muted-foreground sm:inline">Esc</kbd>
+              <kbd className="hidden text-xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded border border-border text-muted-foreground sm:inline">Esc</kbd>
             </>
           ) : (
             <>
               <Maximize2 size={14} />
               <span className="max-sm:sr-only">Fullscreen</span>
-              <kbd className="hidden text-3xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded border border-border text-muted-foreground sm:inline">F</kbd>
+              <kbd className="hidden text-xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded border border-border text-muted-foreground sm:inline">F</kbd>
             </>
           )}
         </Button>
@@ -867,7 +885,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                     setFilenameInput(filename);
                     setEditingFilename(true);
                   }}
-                  className="tap group flex min-h-8 items-center gap-1 rounded-sm border border-border px-1.5 font-mono text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                  className="tap group flex min-h-8 items-center gap-1 rounded-sm border border-input px-1.5 font-mono text-sm font-medium text-foreground transition-colors hover:bg-muted"
                   title="Click to rename file"
                   data-testid="button-filename"
                 >
@@ -889,7 +907,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               {/* Save Status Badge */}
               {user ? (
                 <span
-                  className={`inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-2xs font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs font-medium transition-colors ${
                     saveStatus === "saving"
                       ? "text-warning-text bg-warning-subtle"
                       : saveStatus === "saved"
@@ -930,7 +948,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             <div className="flex min-w-0 items-center gap-1.5 max-sm:order-3 max-sm:w-full max-sm:justify-between">
             {/* Font size control */}
             <div
-              className="flex items-center rounded-md border border-border"
+              className="flex items-center rounded-md border border-input"
               role="group"
               aria-label="Editor font size"
             >
@@ -938,7 +956,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-7 w-7 rounded-r-none p-0"
+                className="h-7 w-7 rounded-r-none p-0 pointer-coarse:size-11"
                 onClick={() =>
                   setEditorFontSize((current) =>
                     Math.max(MIN_EDITOR_FONT_SIZE, current - 1),
@@ -952,7 +970,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 <Minus size={13} />
               </Button>
               <span
-                className="min-w-9 border-x border-border px-1 text-center text-2xs tabular-nums text-muted-foreground"
+                className="min-w-9 border-x border-border px-1 text-center text-xs tabular-nums text-muted-foreground"
                 aria-live="polite"
                 data-testid="text-editor-font-size"
               >
@@ -962,7 +980,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-7 w-7 rounded-l-none p-0"
+                className="h-7 w-7 rounded-l-none p-0 pointer-coarse:size-11"
                 onClick={() =>
                   setEditorFontSize((current) =>
                     Math.min(MAX_EDITOR_FONT_SIZE, current + 1),
@@ -1035,7 +1053,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                   checked={autosave}
                   onChange={(e) => setAutosave(e.target.checked)}
                   style={{ accentColor: "var(--primary)" }}
-                  className="size-4 cursor-pointer accent-primary"
+                  className="size-5 cursor-pointer accent-primary"
                   data-testid="checkbox-autosave"
                 />
                 <span className="hidden xl:inline">Autosave</span>
@@ -1073,7 +1091,8 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               size="sm"
               onClick={run}
               disabled={busy}
-              className="w-24"
+              // Busy, it still says what is happening, so it keeps its contrast.
+              className="w-24 disabled:opacity-100"
               type="button"
               data-testid="button-run"
             >
@@ -1205,7 +1224,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               if (prompt && !window.getSelection()?.toString()) promptRef.current?.focus({ preventScroll: true });
             }}>
             {showPreviousOutput && output ? (
-              <div className="h-5 shrink-0 px-4 pt-1 text-3xs text-muted-foreground" data-testid="previous-output-label">
+              <div className="h-5 shrink-0 px-4 pt-1 text-xs text-muted-foreground" data-testid="previous-output-label">
                 {busy ? "Previous run’s output, waiting for new output" : "Previous run’s output"}
               </div>
             ) : null}
@@ -1317,7 +1336,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                     Recommended
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground mt-1 pl-5.5">
+                <p className="text-sm mt-1 pl-5.5">
                   Keep the existing file and save your current code under an incremental name.
                 </p>
               </button>
@@ -1338,7 +1357,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                   <RefreshCw size={15} className="shrink-0" />
                   <span>Overwrite &ldquo;{duplicateInfo?.filename}&rdquo;</span>
                 </div>
-                <p className="text-xs text-muted-foreground mt-1 pl-5.5">
+                <p className="text-sm mt-1 pl-5.5">
                   Replace the content of the existing file in your Drive.
                 </p>
               </button>
@@ -1389,7 +1408,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
           <DialogHeader>
             <div className="flex items-center gap-2 text-primary-text font-semibold">
               <HardDrive size={18} />
-              <DialogTitle>PyLabs Drive Files</DialogTitle>
+              <DialogTitle>PyLabs Drive files</DialogTitle>
             </div>
             <DialogDescription>
               Select any Python file from your Drive to open and run in the
@@ -1428,7 +1447,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 <p className="text-sm font-medium text-foreground">
                   No Python files yet
                 </p>
-                <p className="text-xs text-muted-foreground max-w-xs mx-auto">
+                <p className="text-sm max-w-xs mx-auto">
                   Click the Save button in the playground to store your code in
                   PyLabs Drive.
                 </p>
@@ -1453,12 +1472,12 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                             {f.name}
                           </span>
                           {isCurrent ? (
-                            <span className="text-3xs bg-primary-subtle text-primary-text px-1.5 rounded font-medium">
+                            <span className="text-xs bg-primary-subtle text-primary-text px-1.5 rounded font-medium">
                               Current
                             </span>
                           ) : null}
                         </div>
-                        <div className="mt-0.5 text-2xs text-muted-foreground">
+                        <div className="mt-0.5 text-xs text-muted-foreground">
                           {formatByteSize(f.size)} ·{" "}
                           <ClientDate stamp={f.createdAt} />
                         </div>

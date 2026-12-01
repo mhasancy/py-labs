@@ -200,11 +200,11 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     it("renders profile and sign-out controls for a signed-in learner", async () => {
       await asUser(1);
       const tree = await render();
-      expect(tree.text).toContain("Account & Profile");
+      expect(tree.text).toContain("Account and profile");
       expect(tree.text).toContain("text-account-name");
       expect(tree.text).toContain("button-account-signout");
       expect(tree.text).toContain("account-stats");
-      expect(tree.text).toContain("Ways Back In");
+      expect(tree.text).toContain("Ways back in");
     });
   });
 
@@ -301,7 +301,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const { default: ForgotPage } = await import("@/app/forgot/page");
       await asUser(1);
       await expect(SignInPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/dashboard");
-      await expect(SignUpPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/account");
+      await expect(SignUpPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/dashboard");
       await expect(ForgotPage()).rejects.toThrow("REDIRECT:/account");
       const again = inspect(await SignInPage({ searchParams: Promise.resolve({ reason: "reauthenticate" }) }));
       expect(again.text).toContain("Confirm your sign-in again");
@@ -331,7 +331,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       await expect(ReviewPage()).rejects.toThrow("REDIRECT:/signin?next=%2Freview");
       await asUser(1);
       const tree = inspect(await ReviewPage());
-      expect(tree.text).toContain("Spaced Memory Review");
+      expect(tree.text).toContain("Spaced memory review");
       expect(tree.text).toContain("review-due-panel");
       expect(tree.text).toContain("review-boxes");
       expect(find(tree, "stats", "label")).toMatchObject({ label: "Review statistics" });
@@ -426,7 +426,9 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       for (const id of ["python-foundations-v1", "practical-python-v1", "python-in-depth-v1"]) {
         expect(tree.elements.some((props) => props.href === `/certificate/${id}`)).toBe(true);
       }
-      expect(tree.text).toContain("In progress");
+      // Nothing is completed yet, and the page says so.
+      expect(tree.text).toContain("Not started");
+      expect(tree.text).not.toContain("In progress");
       expect(tree.text).not.toContain("Locked");
     });
 
@@ -523,15 +525,16 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const { default: QuizzesPage } = await import("@/app/quizzes/page");
       return inspect(await QuizzesPage({ searchParams: Promise.resolve(kind === undefined ? {} : { kind }) }));
     };
-    const signInFor = (lessonId: string) => `/signin?next=${encodeURIComponent(`/quiz/${lessonId}`)}`;
+    // Signed out too, a row opens its quiz: the page there asks to sign in, once.
+    const quizOf = (lessonId: string) => `/quiz/${lessonId}`;
 
     it("lists only lessons whose quiz has that kind and marks the active filter", async () => {
       asGuest();
       const tree = await render("order-lines");
-      expect(tree.elements.some((props) => props.href === signInFor("for-loop"))).toBe(true);
-      expect(tree.elements.some((props) => props.href === signInFor("lists"))).toBe(true);
+      expect(tree.elements.some((props) => props.href === quizOf("for-loop"))).toBe(true);
+      expect(tree.elements.some((props) => props.href === quizOf("lists"))).toBe(true);
       // syntax-comments merged into first-program in 2.0 and has no quiz of its own.
-      expect(tree.elements.some((props) => props.href === signInFor("syntax-comments"))).toBe(false);
+      expect(tree.elements.some((props) => props.href === quizOf("syntax-comments"))).toBe(false);
       expect(tree.elements.some((props) => props.href === "/quizzes?kind=order-lines#lesson-quizzes" && props["aria-current"] === "page")).toBe(true);
       expect(tree.text).toContain("Move the lines into the order that makes a working program.");
     });
@@ -541,7 +544,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       for (const kind of [undefined, "<script>"]) {
         const tree = await render(kind);
         expect(tree.elements.some((props) => props.href === "/quizzes#lesson-quizzes" && props["aria-current"] === "page")).toBe(true);
-        expect(tree.elements.some((props) => props.href === signInFor("first-program"))).toBe(true);
+        expect(tree.elements.some((props) => props.href === quizOf("first-program"))).toBe(true);
       }
     });
   });
@@ -652,7 +655,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       await asUser(1);
       const tree = await render("python-foundations-v1");
       expect(tree.text).toContain("Your progress");
-      expect(tree.text).toContain("In progress");
+      expect(tree.text).toContain("Not started");
     });
 
     it.each(["python-from-scratch-v1", "no-such-course"])(
@@ -718,11 +721,12 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const { MODULES } = await import("@/content");
       await asUser(1);
       const tree = await render();
-      expect(tree.text).toContain("Welcome back,");
-      expect(tree.text).toContain("Continue learning");
+      // Learner 1 has done nothing yet, so nobody is welcomed back.
+      expect(tree.text).toContain("Welcome,");
+      expect(tree.text).toContain("Start your first lesson");
       expect(tree.text).toContain("Season rank");
       expect(tree.elements.some((props) => props.href === "/xp" && props["data-testid"] === "dashboard-level")).toBe(true);
-      for (const testId of ["dashboard-next", "card-daily-goal", "card-review-due", "card-weak-areas", "link-header-certificate", "link-header-leaderboard"]) {
+      for (const testId of ["dashboard-next", "card-daily-goal", "card-review-due", "card-weak-areas", "link-header-notes", "link-header-certificate", "link-header-leaderboard"]) {
         expect(tree.elements.some((props) => props["data-testid"] === testId), testId).toBe(true);
       }
       for (const courseModule of MODULES) {
@@ -789,7 +793,6 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const { lessonHref } = await import("@/lib/lesson-url");
       asGuest();
       const tree = await render("basics");
-      expect(tree.text).toContain("Sign in to track");
       expect(tree.text).toContain("Module exam passed at 80%");
       for (const lesson of getModule("basics")!.lessons) {
         expect(tree.elements.some((props) => props.href === lessonHref(lesson.id))).toBe(true);
@@ -801,7 +804,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     it("shows a signed-in learner their module checks", async () => {
       await asUser(1);
       const tree = await render("basics");
-      expect(tree.text).toContain("Your progress");
+      expect(tree.text).toContain("To finish this module");
       expect(tree.text).toContain("Lessons complete");
     });
 
@@ -854,10 +857,10 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     it("R6: opens the console with a compact Run it hero and the totals as one stat strip", async () => {
       await asUser(7);
       const tree = await render();
-      expect(find(tree, "id", "size", "title")).toMatchObject({ id: "admin-title", size: "compact", title: "Admin console" });
+      expect(find(tree, "id", "size", "title")).toMatchObject({ id: "admin-title", size: "work", title: "Admin console" });
       const strip = find(tree, "stats", "label") as { stats: { label: string }[]; label: string } | undefined;
       expect(strip?.label).toBe("Platform totals");
-      expect(strip?.stats.map((stat) => stat.label)).toContain("Active Week");
+      expect(strip?.stats.map((stat) => stat.label)).toContain("Active week");
     });
 
     it("wraps pages in the admin shell only for the administrator", async () => {
@@ -883,12 +886,12 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const { default: AdminLearnerPage } = await import("@/app/admin/users/[id]/page");
       await asUser(7);
       const learners = inspect(await AdminLearnersPage({ searchParams: Promise.resolve({}) }));
-      expect(find(learners, "id", "size", "title")).toMatchObject({ id: "admin-learners-title", size: "compact" });
+      expect(find(learners, "id", "size", "title")).toMatchObject({ id: "admin-learners-title", size: "work" });
       const activity = inspect(await AdminActivityPage());
-      expect(find(activity, "id", "size", "title")).toMatchObject({ id: "admin-activity-title", size: "compact" });
+      expect(find(activity, "id", "size", "title")).toMatchObject({ id: "admin-activity-title", size: "work" });
       expect(activity.text).toContain("Recent activity");
       const detail = inspect(await AdminLearnerPage({ params: Promise.resolve({ id: "1" }) }));
-      expect(find(detail, "id", "size", "title")).toMatchObject({ id: "admin-user-title", size: "compact" });
+      expect(find(detail, "id", "size", "title")).toMatchObject({ id: "admin-user-title", size: "work" });
       const strip = find(detail, "stats", "label") as { stats: { label: string }[]; label: string } | undefined;
       expect(strip?.label).toBe("Learner statistics");
       expect(strip?.stats).toHaveLength(6);
@@ -911,7 +914,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const { default: Page } = await opsPages[route]();
       await asUser(7);
       const tree = inspect(await Page());
-      expect(find(tree, "id", "size", "title")).toMatchObject({ id: heroId, size: "compact" });
+      expect(find(tree, "id", "size", "title")).toMatchObject({ id: heroId, size: "work" });
       expect(tree.text).not.toContain("You need an admin account");
     });
 

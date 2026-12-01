@@ -1,3 +1,4 @@
+import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
 import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -53,20 +54,22 @@ export default async function FinalExamPage({ params }: Params) {
   ];
 
   return (
-    <div className="space-y-8">
-      <Crumbs
-        items={[
-          { label: course.name, href: courseHref(course.id) },
-          { label: "Final exam" },
-        ]}
-      />
+    <div className="quiz-page space-y-6">
       <ExamBrief
+        crumbs={
+          <Crumbs
+            items={[
+              { label: course.name, href: courseHref(course.id) },
+              { label: "Final exam" },
+            ]}
+          />
+        }
         id="final-exam-title"
-        eyebrow={`${course.name}`}
         title="Final exam"
-        lede={`${questions.length} questions drawn from every module of ${course.name}. Answers stay hidden until you finish. Score 80%+ to qualify for your course certificate.`}
+        lede={`Drawn from every module of ${course.name}. Answers stay hidden until you finish. A pass qualifies you for the course certificate.`}
         facts={[
           { label: "Questions", value: String(questions.length) },
+          { label: "Finish", value: ATTEMPT_LIMIT },
           { label: "Pass mark", value: "80%" },
           { label: "XP", value: String(XP_RULES.courseFinalPass) },
           ...(best ? [{ label: "Best", value: `${best.best}/${best.total}` }] : []),
@@ -74,7 +77,7 @@ export default async function FinalExamPage({ params }: Params) {
         checks={checks}
         signedIn={Boolean(user)}
         action={
-          <ButtonLink href={certificateHref(course.id)} variant="outline" data-testid="button-final-exam-certificate">
+          <ButtonLink href={certificateHref(course.id)} variant="outline" size="sm" data-testid="button-final-exam-certificate">
             Certificate
           </ButtonLink>
         }
@@ -88,6 +91,10 @@ export default async function FinalExamPage({ params }: Params) {
         best={best}
         signedIn={Boolean(user)}
         signInHref={`/signin?next=${encodeURIComponent(examHref)}`}
+        after={{
+          pass: { href: certificateHref(course.id), label: "Go to your certificate" },
+          miss: { href: courseHref(course.id), label: "Go through the course again" },
+        }}
       />
     </div>
   );

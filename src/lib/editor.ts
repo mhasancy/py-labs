@@ -17,6 +17,8 @@ export type CmEditor = {
   addLineClass: (line: number, where: string, className: string) => CmLineHandle;
   removeLineClass: (line: number | CmLineHandle, where: string, className?: string) => void;
   lineCount: () => number;
+  /** Scrolls the editor's own viewport; optional because test doubles leave it out. */
+  scrollIntoView?: (position: { line: number; ch: number }, margin?: number) => void;
   on: (event: string, handler: (...args: unknown[]) => void) => void;
 };
 

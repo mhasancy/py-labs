@@ -40,7 +40,7 @@ export function SearchTypewriter() {
           spellCheck={false}
           placeholder="Search lessons"
           aria-label="Search the course"
-          className={cn(inputClass, "h-9 w-48 bg-transparent pr-9 pl-9 2xl:w-60")}
+          className={cn(inputClass, "h-9 w-48 bg-transparent pr-9 pl-9 text-sm pointer-fine:h-9 2xl:w-60")}
           data-testid="input-search"
         />
         <kbd

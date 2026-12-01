@@ -89,24 +89,22 @@ export function ShareModal({
             className="flex flex-col gap-2 sm:flex-row"
           >
             <label className="min-w-0 flex-1">
-              <span className="sr-only">Learner Username</span>
+              <span className="sr-only">Learner username</span>
               <Input
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
-                placeholder="Learner Username (@username)"
+                placeholder="Learner username (@username)"
                 minLength={4}
                 maxLength={15}
                 pattern={"[A-Za-z][A-Za-z0-9._\\-]{3,14}"}
                 autoCapitalize="none"
                 autoCorrect="off"
                 data-testid={`input-share-id-${file.id}`}
-                className="h-11"
               />
             </label>
             <Button
               type="submit"
-              size="sm"
-              className="h-11 shrink-0"
+              className="shrink-0"
               disabled={pending || !username.trim()}
               data-testid={`button-share-id-${file.id}`}
             >
@@ -148,7 +146,7 @@ export function ShareModal({
                 })}
               </ul>
             ) : (
-              <p className="mt-1.5 text-sm text-muted-foreground">
+              <p className="mt-1.5 text-base">
                 Private: only you can access this file.
               </p>
             )}

@@ -38,7 +38,7 @@ export function ProfileTrigger({ user, open = false, ...rest }: ComponentProps<"
       aria-expanded={open}
       {...rest}
       className={cn(
-        "tap inline-flex h-9 cursor-pointer select-none items-center gap-1.5 rounded-md border border-border bg-transparent py-1 pl-1 pr-2 text-sm font-medium text-foreground outline-hidden transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted",
+        "tap inline-flex h-9 cursor-pointer select-none items-center gap-1.5 rounded-md border border-input bg-transparent py-1 pl-1 pr-2 text-sm font-medium text-foreground outline-hidden transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted",
         open && "border-primary-border",
       )}
       data-testid="link-account"

@@ -28,7 +28,7 @@ function optionClass(state: "idle" | "correct" | "wrong" | "other") {
     case "other":
       return "border-border-subtle bg-muted text-muted-foreground";
     default:
-      return "border-border bg-card text-foreground hover:border-primary-border hover:bg-muted";
+      return "border-input bg-card text-foreground hover:border-foreground";
   }
 }
 
@@ -71,7 +71,7 @@ function Question({
                 aria-pressed={chosen === index}
                 disabled={answered || busy}
                 onClick={() => onChoose(index)}
-                className={`flex w-full items-center gap-3 rounded-md border p-3.5 text-left text-sm leading-relaxed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border disabled:cursor-default ${optionClass(state)}`}
+                className={`flex w-full items-center gap-3 rounded-md border p-3.5 text-left text-base leading-relaxed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border disabled:cursor-default ${optionClass(state)}`}
               >
                 <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border bg-card font-mono text-xs text-muted-foreground">
                   {LETTERS[index] ?? index + 1}
@@ -91,7 +91,7 @@ function Question({
             <p className={`text-sm font-bold ${correct ? "text-success-text" : "text-danger-text"}`}>
               {correct ? "Correct." : `Not quite. The answer is ${LETTERS[answer ?? -1] ?? "marked above"}.`}
             </p>
-            {explanation ? <p className="text-sm leading-relaxed text-foreground">{inlineCode(explanation)}</p> : null}
+            {explanation ? <p className="text-base leading-relaxed text-foreground">{inlineCode(explanation)}</p> : null}
           </div>
         ) : null}
       </div>

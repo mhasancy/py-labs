@@ -52,7 +52,7 @@ function form(values: Record<string, string>): FormData {
 const password = "Critical-flow-Password-7!";
 async function signup(username: string) {
   const result = await auth.signUp(null, form({ username, name: "Flow Learner", password, confirm: password }));
-  expect(result).toEqual({ ok: true, data: { redirectTo: "/account" } });
+  expect(result).toEqual({ ok: true, data: { redirectTo: "/dashboard" } });
   const user = await session.requireUser();
   expect(user.username).toBe(username);
   return user;

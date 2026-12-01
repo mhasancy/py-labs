@@ -12,13 +12,14 @@ import { gradeResponse, InvalidResponseError, unanswered } from "@/lib/quiz-kind
 import type { GradedAnswer, QuizResponse } from "@/lib/quiz-kinds";
 import { MASTERED_BOX, schedule } from "@/lib/review";
 import { findExercise, practicePassed } from "@/lib/exercise-projection";
+import { ATTEMPT_HOURS } from "@/lib/attempt-limit";
 
 const issueSchema = z.object({scope:z.enum(["lesson","module","final"]),targetId:z.string().min(1).max(100)}).strict();
 /**
  * Issued attempts expire after a fixed hour. This is an integrity bound on a
  * stale attempt, not a countdown: the UI shows no timer and never auto-submits.
  */
-export const MAX_ATTEMPT_MS = 60 * 60_000;
+export const MAX_ATTEMPT_MS = ATTEMPT_HOURS * 3600_000;
 const storedRevisions = new Map<string, Promise<void>>();
 export class AssessmentError extends Error {}
 export async function sha256(value: string): Promise<string> {

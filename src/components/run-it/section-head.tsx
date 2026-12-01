@@ -35,22 +35,23 @@ export function SectionHead({
   lede?: ReactNode;
   action?: ReactNode;
   as?: "h1" | "h2" | "h3";
-  /** `xl` opens a band on a public page; `md` is for sections inside a reading column or a tool page. */
+  /** `xl` opens a band on a public page, `lg` a section of a content page, `md` a section of a page people work on. */
   size?: "md" | "lg" | "xl";
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap items-end justify-between gap-x-8 gap-y-4", className)}>
+    // Beside its list it stands at the top of it, never at its foot.
+    <div className={cn("flex flex-wrap items-end justify-between gap-x-8 gap-y-4 self-start", className)}>
       <div className={cn("max-w-3xl", size === "md" ? "space-y-1.5" : "space-y-3")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
         <Heading
           id={id}
-          className={size === "xl" ? "text-headline" : size === "lg" ? "text-title" : "text-xl font-bold leading-snug tracking-tight"}
+          className={size === "xl" ? "text-headline" : size === "lg" ? "text-title" : "text-subtitle"}
         >
           {size === "xl" && typeof title === "string" ? <TypedText text={title} when="view" /> : title}
         </Heading>
         {lede ? (
-          <p className={cn("max-w-2xl text-muted-foreground", size === "xl" ? "text-lede" : "text-base leading-relaxed")}>{lede}</p>
+          <p className={cn("max-w-2xl", size === "xl" ? "text-lede" : "text-base leading-relaxed")}>{lede}</p>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

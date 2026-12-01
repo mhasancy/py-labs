@@ -23,9 +23,9 @@ export function SignInPrompt({
   testId?: string;
 }) {
   return (
-    <section className={cn("field space-y-5 rounded-lg p-6 sm:p-10", className)} data-testid={testId}>
-      <div className="max-w-2xl space-y-2">
-        <h2 className="text-title">{title}</h2>
+    <section className={cn("field flex flex-wrap items-center justify-between gap-x-10 gap-y-4 rounded-lg p-5 sm:p-6", className)} data-testid={testId}>
+      <div className="max-w-2xl space-y-1">
+        <h2 className="text-subtitle">{title}</h2>
         <p className="text-base leading-relaxed [&_strong]:text-current">{body}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
@@ -33,7 +33,7 @@ export function SignInPrompt({
           <Pointer /> Sign in
         </ButtonLink>
         <ButtonLink href={`/signup?next=${encodeURIComponent(next)}`} variant="inverse-outline">
-          Create a free account
+          Create a free ID
         </ButtonLink>
       </div>
     </section>

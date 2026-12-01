@@ -6,7 +6,7 @@ import { PageHero } from "@/components/run-it";
 import { REFERENCE, STATS } from "@/content";
 
 export const metadata: Metadata = {
-  title: "Python Reference Library",
+  title: "Python reference library",
   description:
     "A searchable reference for Python built-ins and common methods, with runnable examples.",
 };
@@ -27,11 +27,10 @@ const letters = [...byLetter.keys()].sort();
 
 export default function ReferencePage() {
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <PageHero
         id="reference-title"
-        size="compact"
-        title="Python Reference Library"
+        title="Python reference library"
         lede={`${STATS.referenceEntries} built-ins and methods, each with a plain-English explanation, its signature and an example you can run.`}
         panel={
           <form action="/search" className="flex gap-2">
@@ -53,34 +52,34 @@ export default function ReferencePage() {
                 data-testid="input-search"
               />
             </div>
-            <Button type="submit" className="h-11">
+            <Button type="submit">
               Search
             </Button>
           </form>
         }
       />
 
-      <section aria-labelledby="reference-groups" className="grid gap-x-16 gap-y-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <h2 id="reference-groups" className="text-title">
+      <section aria-labelledby="reference-groups" className="frame gap-y-4">
+        <h2 id="reference-groups" className="text-title lg:col-span-3">
           Browse by group
         </h2>
-        <ul className="grid gap-x-12 border-b border-border-subtle sm:grid-cols-2">
+        <ul className="grid gap-x-8 border-b border-border-subtle sm:grid-cols-2 lg:col-span-9">
           {REFERENCE.map((group) => (
             <li key={group.category} className="border-t border-border-subtle">
-              <Link href={`/reference/${group.category}`} className="row-link block h-full py-4 hover:bg-muted">
+              <Link href={`/reference/${group.category}`} className="row-link block h-full py-3 hover:bg-muted">
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="text-lg font-bold tracking-tight">{group.label}</h3>
                   <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{group.entries.length} entries</span>
                 </div>
-                <p className="text-base leading-relaxed text-muted-foreground">{group.blurb}</p>
+                <p className="text-base leading-relaxed">{group.blurb}</p>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="reference-index" className="grid gap-x-16 gap-y-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <div className="lg:reader-rail">
+      <section aria-labelledby="reference-index" className="frame gap-y-6">
+        <div className="lg:reader-rail lg:col-span-3 lg:self-start">
           <h2 id="reference-index" className="text-title">
             A to Z
           </h2>
@@ -89,14 +88,14 @@ export default function ReferencePage() {
               <a
                 key={letter}
                 href={`#letter-${letter}`}
-                className="tap inline-flex size-10 items-center justify-center rounded-md border border-border font-mono text-base font-semibold hover:border-muted-foreground hover:bg-muted"
+                className="tap inline-flex size-10 items-center justify-center rounded-md border border-input font-mono text-base font-semibold hover:border-foreground hover:bg-muted"
               >
                 {letter}
               </a>
             ))}
           </nav>
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 lg:col-span-9">
           {letters.map((letter) => {
             const entries = byLetter.get(letter) ?? [];
             return (
@@ -109,7 +108,7 @@ export default function ReferencePage() {
                 <h3 id={`letter-${letter}-head`} className="text-xl font-bold">
                   {letter}
                 </h3>
-                <ul className="grid gap-x-10 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
                   {entries
                     .sort((a, b) => a.name.localeCompare(b.name))
                     .map((entry) => {
@@ -120,8 +119,8 @@ export default function ReferencePage() {
                             href={`/reference/${group.category}/${entry.id}`}
                             className="row-link flex min-h-10 min-w-0 items-center justify-between gap-3 hover:bg-muted"
                           >
-                            <code className="min-w-0 py-1 text-sm font-semibold wrap-anywhere text-primary-text">{entry.name}</code>
-                            <span className="shrink-0 text-xs text-muted-foreground">{group.label}</span>
+                            <code className="min-w-0 py-1 text-base font-semibold wrap-anywhere text-primary-text">{entry.name}</code>
+                            <span className="shrink-0 text-sm text-muted-foreground">{group.label}</span>
                           </Link>
                         </li>
                       ) : null;

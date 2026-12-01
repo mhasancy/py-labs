@@ -30,7 +30,8 @@ import {
   runPython,
   type RuntimeState,
 } from "@/lib/python";
-import { Button, ButtonLink, Badge } from "@/components/ui";
+import Link from "@/components/link";
+import { Button, Badge } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import { revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
@@ -420,7 +421,8 @@ export function CodeCard({
               size="sm"
               onClick={run}
               disabled={busy}
-              className="w-24 shrink-0"
+              // Busy, it still says what is happening, so it keeps its contrast.
+              className="w-24 shrink-0 disabled:opacity-100"
               data-testid="button-run"
             >
               {busy ? (
@@ -438,7 +440,7 @@ export function CodeCard({
       {!ready && !failedToLoad && <StillCode source={source} />}
       {failedToLoad ? (
         <div className="bg-muted p-3">
-          <p className="mb-2 text-xs text-muted-foreground">
+          <p className="mb-2 text-sm">
             The enhanced editor is unavailable, so a basic editor is shown.
           </p>
           <textarea
@@ -447,7 +449,7 @@ export function CodeCard({
             readOnly={!runnable}
             rows={Math.max(5, source.split("\n").length + 1)}
             aria-label={caption ? `${caption} code` : "Python code"}
-            className="w-full resize-y rounded-md border border-border bg-background p-3 font-mono text-code leading-relaxed text-foreground"
+            className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code leading-relaxed text-foreground"
           />
         </div>
       ) : null}
@@ -463,7 +465,7 @@ export function CodeCard({
             onChange={(event) => setStdin(event.target.value)}
             disabled={busy}
             rows={2}
-            className="mt-1 w-full rounded-md border border-input bg-background p-2 font-mono text-xs"
+            className="mt-1 w-full rounded-md border border-input bg-popover p-2 font-mono text-code"
             placeholder="42"
           />
         </div>
@@ -492,7 +494,7 @@ export function CodeCard({
             </Button>
           </div>
           {previousOutput && output ? (
-            <div className="h-5 px-4 text-3xs text-muted-foreground" data-testid="previous-output-label">
+            <div className="h-5 px-4 text-xs text-muted-foreground" data-testid="previous-output-label">
               {busy ? "Previous run’s output, waiting for new output" : "Previous run’s output"}
             </div>
           ) : null}
@@ -505,7 +507,7 @@ export function CodeCard({
             data-testid="text-output"
           >
             {output === null && !busy ? (
-              <span className="font-sans text-sm text-muted-foreground">Press Run to see what it prints.</span>
+              <span className="font-sans text-base">Press Run to see what it prints.</span>
             ) : (
               <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
             )}
@@ -814,37 +816,23 @@ export function ExerciseCard({
     const nextUrl = encodeURIComponent(pathname || "/courses");
     return (
       <section
-        className="my-8 rounded-lg border border-border bg-card p-5 sm:p-6"
+        className="my-2 border-t border-border-subtle pt-4 pb-2"
         id={`exercise-${exerciseId.replace(/[^a-z0-9_-]/gi, "-")}`}
         data-exercise-id={exerciseId}
         data-testid="exercise-signin"
       >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <h2 className="m-0 text-xl font-bold tracking-tight">{title}</h2>
-          </div>
-          <span className="text-xs text-muted-foreground">Sign-in required</span>
+        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 className="m-0 text-lg font-bold tracking-tight">{title}</h2>
+          {/* The page says once what signing in opens; each task only offers the way. */}
+          <Link href={`/signin?next=${nextUrl}`} className="text-link inline-flex min-h-6 items-center text-sm font-medium">
+            Sign in to write it<span className="sr-only">: {title}</span>
+          </Link>
         </div>
 
         <div
-          className="prose-lesson text-md text-muted-foreground select-none"
+          className="prose-lesson text-base select-none"
           dangerouslySetInnerHTML={{ __html: exercise.prompt }}
         />
-
-        <div className="scope mt-5 py-1">
-          <h3 className="text-lg font-bold tracking-tight text-foreground">Sign in to practise</h3>
-          <p className="mt-1 max-w-xl text-base text-muted-foreground leading-relaxed">
-            Sign in to access the interactive Python editor, write and run code checks against automated tests, use hints, and save your practice. Practice does not award XP.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-2.5">
-            <ButtonLink href={`/signin?next=${nextUrl}`} variant="primary" size="sm">
-              <LogIn size={14} aria-hidden="true" /> Sign in to practise
-            </ButtonLink>
-            <ButtonLink href={`/signup?next=${nextUrl}`} variant="outline" size="sm">
-              Create free account
-            </ButtonLink>
-          </div>
-        </div>
       </section>
     );
   }
@@ -857,7 +845,7 @@ export function ExerciseCard({
       data-exercise-id={exerciseId}
     >
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="m-0 text-xl font-bold tracking-tight">{title}</h2>
+        <h2 className="m-0 text-subtitle">{title}</h2>
         {badge}
         {passed || (verdict?.ok && !solutionEverRevealed) ? (
           <Badge tone="good" className="gap-1">
@@ -888,7 +876,7 @@ export function ExerciseCard({
             rows={4}
             spellCheck={false}
             autoComplete="off"
-            className="w-full resize-y rounded-md border border-border bg-background p-3 font-mono text-code leading-relaxed text-foreground"
+            className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code leading-relaxed text-foreground"
             data-testid="input-prediction"
           />
         </div>
@@ -899,7 +887,7 @@ export function ExerciseCard({
         {!ready && !failedToLoad && <StillCode source={source} />}
         {failedToLoad ? (
           <div className="bg-muted p-3">
-            <p className="mb-2 text-xs text-muted-foreground">
+            <p className="mb-2 text-sm">
               The enhanced editor is unavailable, so a basic editor is shown.
             </p>
             <textarea
@@ -911,7 +899,7 @@ export function ExerciseCard({
               }}
               rows={Math.max(6, source.split("\n").length + 2)}
               aria-label={`${title} code`}
-              className="w-full resize-y rounded-md border border-border bg-background p-3 font-mono text-code leading-relaxed text-foreground"
+              className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code leading-relaxed text-foreground"
             />
           </div>
         ) : null}
@@ -926,7 +914,7 @@ export function ExerciseCard({
         </div>
       )}
 
-      <p className="mt-3 mb-2 text-xs text-muted-foreground">
+      <p className="mt-3 mb-2 text-sm">
         Tip: Make sure variable names and printed values match the prompt instructions.
       </p>
 
@@ -935,7 +923,7 @@ export function ExerciseCard({
           type="button"
           onClick={check}
           disabled={busy}
-          className={`${predict ? "w-44" : "w-36"} shrink-0`}
+          className={`${predict ? "w-44" : "w-36"} shrink-0 disabled:opacity-100`}
           data-testid="button-check"
         >
           {busy ? (
@@ -1049,7 +1037,7 @@ export function ExerciseCard({
             <Terminal className="h-3.5 w-3.5" /> Output
           </div>
           {previousOutput && output ? (
-            <div className="h-5 px-3 text-3xs text-muted-foreground" data-testid="previous-output-label">
+            <div className="h-5 px-3 text-xs text-muted-foreground" data-testid="previous-output-label">
               {busy ? "Previous run’s output, waiting for new output" : "Previous run’s output"}
             </div>
           ) : null}
@@ -1102,11 +1090,11 @@ export function ExerciseCard({
               {predict ? "What the program prints" : "One possible solution"}
             </p>
           </div>
-          <p className="mb-2 text-xs text-muted-foreground">
+          <p className="mb-2 text-sm">
             Use the solution to understand the approach, then try again on your own. Browser checks record practice, not verified mastery.
           </p>
           <pre
-            className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-code text-foreground select-none"
+            className="overflow-x-auto rounded-md border border-border bg-muted p-3 font-mono text-code text-foreground select-none"
             onCopy={(e) => e.preventDefault()}
           >
             {solution}
@@ -1173,7 +1161,7 @@ const LABELS: Record<RuntimeState, string> = {
   error: "Python error",
 };
 
-export function RuntimeChip({ compact = false, stableWidth = false }: { compact?: boolean; stableWidth?: boolean }) {
+export function RuntimeChip({ compact = false, stableWidth = false, failed = false }: { compact?: boolean; stableWidth?: boolean; /** The program ended with an error, so "Finished" alone would say otherwise. */ failed?: boolean }) {
   const [state, setState] = useState<RuntimeState>("idle");
   const activeSinceRef = useRef<number | null>(null);
   const holdTimerRef = useRef<number | undefined>(undefined);
@@ -1203,10 +1191,12 @@ export function RuntimeChip({ compact = false, stableWidth = false }: { compact?
     };
   }, []);
 
+  const broken = failed && state === "finished";
+  const label = broken ? "Finished with errors" : LABELS[state];
   const dot =
-    state === "ready" || state === "finished"
+    state === "ready" || (state === "finished" && !broken)
       ? "bg-primary"
-      : state === "error"
+      : state === "error" || broken
         ? "bg-danger"
         : state === "idle" || state === "stopped"
           ? "bg-border"
@@ -1215,13 +1205,13 @@ export function RuntimeChip({ compact = false, stableWidth = false }: { compact?
   return (
     <span
       className={`inline-flex h-8 items-center gap-2 text-xs text-muted-foreground${stableWidth ? " w-40 shrink-0" : ""}`}
-      title={LABELS[state]}
+      title={label}
       data-testid="chip-runtime"
       role="status"
       aria-live="polite"
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
-      {!compact && LABELS[state]}
+      {!compact && label}
     </span>
   );
 }

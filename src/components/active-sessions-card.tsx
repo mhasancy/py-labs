@@ -59,10 +59,10 @@ export function ActiveSessionsCard({
   return (
     <section id="sessions" className={className} aria-labelledby="sessions-title">
       <div className="flex flex-wrap items-baseline justify-between gap-3 pb-3">
-        <h3 id="sessions-title" className="text-xl font-bold tracking-tight">
-          Active Logins & Sessions
+        <h3 id="sessions-title" className="text-lg font-bold tracking-tight">
+          Active logins and sessions
         </h3>
-        <p className="text-base text-muted-foreground">
+        <p className="text-base">
           {sessions.length} active {sessions.length === 1 ? "device" : "devices"}
         </p>
       </div>
@@ -83,7 +83,7 @@ export function ActiveSessionsCard({
 
       <ul className="border-b border-border-subtle">
         {sessions.map((session, idx) => (
-          <li key={session.id || idx} className="flex items-start gap-4 border-t border-border-subtle py-4">
+          <li key={session.id || idx} className="flex items-start gap-4 border-t border-border-subtle py-3">
             <span className={session.isCurrent ? "mt-0.5 text-primary-text" : "mt-0.5 text-muted-foreground"}>
               <DeviceIcon type={session.deviceType} />
             </span>

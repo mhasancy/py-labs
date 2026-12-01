@@ -70,7 +70,7 @@ export function AdminFeedbackSolutionModal({
           <DialogDescription>They receive it as a notification inside PyLabs.</DialogDescription>
         </DialogHeader>
 
-        <div className="scope space-y-1 py-1 text-sm">
+        <div className="space-y-1 rounded-md border border-border-subtle bg-muted px-3 py-2 text-sm">
           <p className="font-semibold">@{userUsername ?? `user${userId}`} wrote</p>
           <p className="line-clamp-3 text-muted-foreground">{feedbackMessage}</p>
         </div>
@@ -87,7 +87,7 @@ export function AdminFeedbackSolutionModal({
               required
               placeholder="Explain the fix, resolution, or instructions for this learner..."
               defaultValue={`Hi ${userName?.split(" ")[0] ?? "there"},\n\nWe have resolved the issue you reported. Please try again, and feel free to let us know if you need any more help!`}
-              className="w-full rounded-md border border-border bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary md:text-sm"
+              className="w-full rounded-md border border-input bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary"
             />
           </div>
 

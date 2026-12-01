@@ -32,6 +32,9 @@ describe("WCAG theme token contrast", () => {
         }
       }
     });
+    it(`${selector} the edge of a field or an outline button meets 3:1 on every ground it stands on`, () => {
+      for (const surface of [...surfaces, "card"]) expect(contrast(tokens.get("input")!, tokens.get(surface)!), surface).toBeGreaterThanOrEqual(3.0);
+    });
     it(`${selector} text on a solid family fill meets the 3:1 component requirement`, () => {
       for (const family of FAMILIES) {
         expect(contrast(tokens.get("on-solid")!, tokens.get(family)!), family).toBeGreaterThanOrEqual(3.0);

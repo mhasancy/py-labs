@@ -153,7 +153,7 @@ export function FeedbackPanel({ defaultOpen = false }: { defaultOpen?: boolean }
                       if (file) { event.preventDefault(); void attach(file); }
                     }}
                     placeholder="What happened, and what did you expect?"
-                    className="mt-1 w-full resize-y rounded-md border border-border bg-background px-3 py-2 text-base md:text-sm"
+                    className="mt-1 w-full resize-y rounded-md border border-input bg-popover px-3 py-2 text-base"
                     rows={3}
                     maxLength={2000}
                     data-testid="input-feedback"

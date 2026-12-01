@@ -35,16 +35,19 @@ export default async function FileReportsPage() {
 
   return (
     <div className="space-y-8">
-      <Crumbs
-        items={[
-          { label: "Admin console", href: "/admin", testId: "link-admin" },
-          { label: "File safety reports" },
-        ]}
-      />
+
 
       <PageHero
+        crumbs={
+          <Crumbs
+            items={[
+              { label: "Admin console", href: "/admin", testId: "link-admin" },
+              { label: "File safety reports" },
+            ]}
+          />
+        }
         id="admin-reports-title"
-        size="compact"
+        size="work"
         title="File safety reports"
         lede="Reports filed by owners or recipients of a file. Review each concern and restrict access when needed; file contents stay bound to the owner's sharing grants."
       />
@@ -89,7 +92,7 @@ export default async function FileReportsPage() {
                 <FileModerationControl fileId={report.fileId} quarantined={!!report.quarantined} />
               </div>
 
-              <blockquote className="scope max-w-3xl py-1 text-base leading-relaxed">{report.reason}</blockquote>
+              <blockquote className="max-w-3xl rounded-md border border-border-subtle bg-muted px-4 py-3 text-base leading-relaxed">{report.reason}</blockquote>
 
               <dl className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
                 <div className="min-w-0">

@@ -39,9 +39,12 @@ These are binding for any AI agent or person changing UI. `tests/theme-tokens.te
 14. **A client component never imports, at any depth,** `zod`, `@/content`, `@/lib/version`, `@/lib/assessment-contract` or `@/lib/notification-validation`. Types are fine. A constant or a small function it needs lives in a file of its own (`pass-mark.ts`, `account-rules.ts`, `notification-unread.ts`).
 15. **The shell loads its menus on demand.** What every page carries (header, dock, bell, tooltips, `ui.tsx`) imports no menu, popover, dialog, select or toast. Wrap a new one in `OnIntent`.
 16. **`body` and `html` are never the subject of `:has()`,** scrolling is read through `useScrollFrame`, and a custom property a script writes while scrolling is registered with `inherits: false`.
-17. **One text step for each heading level:** `h1` display, hero, headline or page; `h2` headline or title; `h3` subtitle or smaller.
+17. **One text step for each heading level:** `h1` display, hero, headline, page or work; `h2` headline or title (`text-subtitle` under a work `h1`); `h3` subtitle or smaller. `work` is for pages people work on: dashboard, account, files, notes, notifications, review, console.
 18. **All code is `font-mono`** (JetBrains Mono, weight 500, keywords and names 700). Never set a font family, a lighter weight or a ligature on code.
-19. **44px on touch.** Kit buttons, `row-link`, `text-link`, `press` and `tap` grow by themselves under `(pointer: coarse)`. A control of your own gets `tap`.
+19. **44px on touch.** Kit buttons, fields, `tab`, `row-link`, `text-link`, `press` and `tap` grow by themselves under `(pointer: coarse)`. A control of your own gets `tap`.
+20. **One frame.** A page is laid out on `frame` (or `frame-xl`): 12 columns, 2rem gaps, and only 3 / 9, 6 / 6 or 8 / 4. No `lg:grid-cols-12` of your own and no other split ([Frame](#frame-and-page-head)).
+21. **One head.** Every page that does not open on a field starts with `PageHero`; its rhythm is in `trace.css` and is not repeated in classes.
+22. **Reading text is 16px ink.** Ledes, list descriptions, help under a section title and lesson text are `text-base` in `foreground`. `text-sm text-muted-foreground` is for metadata: dates, counts, sizes, kinds.
 
 ## Color tokens
 
@@ -85,11 +88,12 @@ A callout is always `border border-X-border bg-X-subtle` with `text-X-text` for 
 | `card` | `bg-card` | Cards and raised panels (translucent in dark) |
 | `popover` | `bg-popover` | Opaque surfaces: inputs, dialogs, menus, terminal |
 | `border` | `border-border` | Borders and dividers |
+| `input` | `border-input` | The edge of a field, an outline button or an answer that can be pressed: 3:1 on every ground. Never a rule or a card |
 | `border-subtle` | `border-border-subtle` | Hairlines inside a card |
 | `foreground` | `text-foreground` | Body text and headings |
 | `muted-foreground` | `text-muted-foreground` | Secondary text, labels, captions |
 
-`bg-scrim/60` dims the page behind a dialog. The shadcn names (`secondary`, `accent`, `destructive`, `input`, `ring`, `sidebar-*`, `chart-*`) are aliases for the primitives in `src/components/ui/`; do not use them in app code.
+`bg-scrim/60` dims the page behind a dialog. The shadcn names (`secondary`, `accent`, `destructive`, `ring`, `sidebar-*`, `chart-*`) are aliases for the primitives in `src/components/ui/`; do not use them in app code.
 
 ### Code text
 
@@ -105,9 +109,9 @@ A callout is always `border border-X-border bg-X-subtle` with `text-X-text` for 
 | `number` | orange | `#ffb86b` | `#9b3800` | 500 |
 | `operator` `=`, `+`, `!=` | rose | `#f2a9bd` | `#a3154f` | 500 |
 | `meta` decorators | sand | `#e6c79a` | `#6b4a2a` | 500 |
-| `comment` | grey green, italic | `#a3b59f` | `#445143` | 500 |
+| `comment` | grey green, upright (no italic is loaded) | `#a3b59f` | `#445143` | 500 |
 
-Every role reaches 5.8:1 on both code grounds and none is violet; `tests/ui-rules.test.ts` measures both. Keywords and names also differ by weight and comments by slant, so the colours are never the only signal. One tokenizer, `src/lib/python-tokens.ts`, colours all static code; brackets, commas, colons and dots are plain, as they are in the editor.
+Every role reaches 5.8:1 on both code grounds and none is violet; `tests/ui-rules.test.ts` measures both. Keywords and names also differ by weight, and comments start with their `#`, so the colours are never the only signal. One tokenizer, `src/lib/python-tokens.ts`, colours all static code; brackets, commas, colons and dots are plain, as they are in the editor.
 
 **Contrast rule.** Every `X-text`, `foreground` and `muted-foreground` reaches WCAG AA 4.5:1 on `background`, `muted` and `popover` in both themes, and text on a solid fill reaches 3:1. `tests/accessibility-tokens.test.ts` measures it.
 
@@ -138,6 +142,22 @@ A Python program is read one line at a time, and the fastest way to learn it is 
 
 **Page grid.** `src/app/template.tsx` renders `page-enter`, a subgrid with `full` and `content` columns. A page is a plain block and lands on the content edge. A page that needs the whole width makes its root `page-full` and marks its bands `bleed`; `flush-top` and `flush-bottom` drop the page padding. `page-gate` (form beside a field), `bench-wide` (to the gutters) and `admin-dashboard-shell` are the other roots. `band-full` is a full-width child that lays itself out: use it, not `bleed`, when something inside must be sticky, because a sticky grid item cannot leave its row. `section-y` is the room of a section on a browse page, and `split` (`--split`, `--split-room`) its one split line: a section in two parts starts its right part five columns in, with a 24px gutter, and the left part pads the rest. A page that opens on a field sets `data-top-field="1|2|3"` on its root, and the header takes that field's ground and ink until it has scrolled past. Never set `max-w-*` on a page root or padding on `main`.
 
+### Frame and page head
+
+`src/app/trace.css` owns both. `tests/ui-rules.test.ts` fails on a grid or a head of your own.
+
+| Line | At 1366px | Used by |
+|---|---|---|
+| Content edge | 48 | Titles, lists, rail links (`rail-out` hangs their pointers in the gutter) |
+| 3 / 9 | 370 | Text beside a rail or beside a section's own heading (`lg:col-span-3`, `lg:col-span-9`) |
+| 6 / 6 | 692 | Two equal halves, a course beside its lessons |
+| 8 / 4 | 906 | The side panel of a head (`FactList`, a checklist, a search field), an upload beside its list |
+| Content end | 1303 | Tables, rules, the last column |
+
+- **Head:** the title stands 40px under the bar, 88 under a breadcrumb; a line above it 8, the lede 16, the facts 16, the buttons 24 below. The panel shares the title's first baseline. `crumbs`, `eyebrow`, `lede`, `facts`, `actions`, `panel` are props of `PageHero`.
+- **Under the head** one rule, not two: `stat-strip`, `lines` and a first `ul` give theirs up.
+- **Windows start on the column line.** An editor or an activity panel stands at the line its heading stands at, and only its padding (20px) insets what is in it. No `scope` around a panel.
+
 ## Shape, type and elevation
 
 - **Radius:** `--radius` is `0.5rem`. `rounded-sm` tags and segments, `rounded-md` controls and messages, `rounded-lg` windows and dialogs. `rounded-full` is for the switch knob and spinners only: no pills.
@@ -148,15 +168,17 @@ A Python program is read one line at a time, and the fastest way to learn it is 
 
   | Utility | Size at 100% | Use for |
   |---|---|---|
-  | `text-3xs`, `text-2xs` | 10px, 11px | Counters on an icon. Nothing a learner has to read |
+  | `text-3xs`, `text-2xs` | 11px, 12px | Counters on an icon, key caps. Nothing a learner has to read |
+  | `text-xs` | 13px, 14px on a phone | Status words, table notes. The floor for anything that is read |
   | `text-sm` | 14px | Metadata, table cells, hints, labels |
   | `text-code` | 13px | Code blocks and program output |
   | `text-base` | 16px | Interface text and descriptions |
   | `text-md` | 15px | Lesson prose and quiz prompts |
   | `text-lede` | 17 to 20px | The one sentence under a page title |
   | `text-subtitle` | 19 to 24px | `h3`: a part of a section, a card with a title of its own |
-  | `text-title` | 24 to 32px | `h2`: section titles |
-  | `text-page` | 32 to 48px | `h1` of a compact page (reader, bench, ledger, console) |
+  | `text-title` | 24 to 32px | `h2`: section titles of a content page |
+  | `text-work` | 28 to 36px | `h1` of a page people work on; its `h2` is `text-subtitle` |
+  | `text-page` | 32 to 48px | `h1` of a content page (module, lesson, Lab, quiz, reference, ranking) |
   | `text-headline` | 34 to 64px | Page titles, large figures |
   | `text-hero` | 46 to 112px | The headline of the Home hero, beside the scene |
   | `text-close` | 40 to 96px | The closing line of Home, always under the hero |
@@ -224,6 +246,8 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `statement`, `statement-words` | A sentence lit word by word; every word stays AA |
 | `signed` | The certificate name is written as it arrives |
 | `flood` (+ `flood-stage`, `flood-layer`, `flood-over`) | The wedge grows until it is the screen |
+| `scroll-cue` | A shade on the side of a row or table that goes on past its edge |
+| `bench-fit`, `quiz-page` | A bench that is one screen; a quiz whose head steps aside while it runs and on its result |
 | `page-guide`, `next-band`, `wordmark`, `run-line` | The way through: a bar that names every section of Home, the next page above the footer, the name at the end, how far the page has been read |
 | `page-center` | Vertically centered sparse pages (errors, admin denied) |
 
@@ -351,7 +375,7 @@ One rule a reader learns once and can then predict every press. A new control fo
 
 Shared by every page (`src/components/run-it/`, server components):
 
-- `PageHero`: the head of a page on the page ground, closed by one rule: an optional `eyebrow` (a plain line, only when it says something the title does not), the `h1`, a lede, actions and an optional `panel` beside it from `lg`. `size="compact"` for tool pages. `PageHeroSkeleton`, `RowsSkeleton` and `StatStripSkeleton` hold its place in `loading.tsx`.
+- `PageHero`: the head of a page on the page ground, closed by one rule: `crumbs`, an optional `eyebrow` (a plain line, only when it says something the title does not), the `h1`, a lede, one line of `facts`, actions and an optional `panel` beside it from `lg` ([Frame and page head](#frame-and-page-head)). `size="work"` for pages people work on. `FactList`: two or three figures for the panel. `PageHeroSkeleton`, `RowsSkeleton` and `StatStripSkeleton` hold its place in `loading.tsx`.
 - `SectionHead`: a heading with an `id` for `aria-labelledby`, one lede, an optional action. `size` `xl` opens a band on a public page, `lg` a section, `md` a section inside a reading column or a tool page.
 - `StatStrip`: figures between two rules, in reading order. `Window`: a label bar over an opaque body, for things that are windows.
 - `CodeWindow`: a file name, a status, numbered lines highlighted with the editor's `.cm-*` classes, an optional output well and footer. Lines may be marked `bug`, `focus` or `now` and carry a `values` remark. Static, so it never moves the editor rule.
@@ -368,10 +392,10 @@ Home's client demos live in `src/components/home/`: `TraceDemo` (under the hero:
 
 The R3 shell, in the Run it direction (`src/components/shell/`).
 
-- **One list of places.** `nav-items.ts` holds every destination as plain data (the icon is a name, mapped in `nav-icon.tsx`), so the server header can pass items to client islands. Top level: Courses, Lab, Quiz, Leaderboard, Playground. "More": Reference, Cheat sheets, Review, Flashcards. Profile: Dashboard, XP and level, Certificates, Account, Files, then Achievements, Bookmarks and (for the administrator) Admin console.
+- **One list of places.** `nav-items.ts` holds every destination as plain data (the icon is a name, mapped in `nav-icon.tsx`), so the server header can pass items to client islands. Top level: Courses, Lab, Quiz, Leaderboard, Playground. "More": Reference, Cheat sheets, Review, Flashcards. Profile: Dashboard, XP and level, Certificates, Account, Files, then Your notes, Achievements and (for the administrator) Admin console.
 - **Gliding pointer.** `NavGlide` holds one pointer for the primary nav. It follows the mouse and the keyboard and returns to the current section; the links' own pointers stand until it is live. `NavGround` tells the header when a field has scrolled out from under it.
 - **Header.** `SiteHeader` is a server component on the page ground (`nav-glass` is opaque) that hides while reading (`nav-scroll-hide`). The current section carries the pointer and `aria-current="page"`. Below `lg` the top level and More move into a full-sheet mobile menu (a native `details`), which also carries the profile pages when signed in. Search is a field at `md` and from `xl`, an icon at `lg`.
-- **Footer.** `SiteFooter`: wordmark and one line, the top-level sections, Docs and certificate lookup, then a legal row with the version, "Pause motion" and the maker link.
+- **Footer.** `SiteFooter`: wordmark and one line, the top-level sections, Docs and certificate lookup, then a legal row with the version, "Pause motion" and the maker link. In full on Home, Courses and a course (`closesInFull`), with the next page's band; everywhere else one line of the same links, about 150px (`FooterFrame`).
 - **Pause motion.** A button with a constant label and `aria-pressed`. It sets `<html data-motion="off">` and a `pylabs_motion=off` cookie; the root layout reads the cookie, so the first byte already rests and no inline script is needed. Paused, every motion token is zero, the header stops hiding, smooth scrolling stops, and drawn ticks land on their end states.
 - **Layout grid.** `shell-container` and the page grid share one content edge (`--shell-max` 86rem, `--gutter` from 1rem to 3rem).
 - **Page transition.** `src/app/template.tsx` wraps each page in `page-enter`: a short rise from 40% opacity with the motion tokens, no fill mode (nothing is left on the wrapper, so `position: fixed` inside a page keeps the viewport) and never from zero opacity (first paint still counts for LCP). Reduced or paused motion makes it instant. The template remounts per top-level section, so moving between two lessons does not replay it.

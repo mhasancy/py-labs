@@ -6,8 +6,8 @@ import { CodeWindow } from "@/components/run-it";
  */
 export function SignInAside() {
   return (
-    <div className="flex h-full flex-col justify-between gap-10" data-testid="signin-aside">
-      <p className="max-w-xl text-headline">Pick up where you left off</p>
+    <div className="flex h-full flex-col justify-center gap-8" data-testid="signin-aside">
+      <p className="max-w-xl text-headline text-balance">Pick up where you left off</p>
       <div className="max-w-xl space-y-6">
         <CodeWindow
           file="welcome_back.py"
@@ -33,9 +33,9 @@ const METHODS = [
 /** The recovery methods the forgot form offers, in plain words. */
 export function RecoverAside() {
   return (
-    <div className="flex h-full flex-col justify-between gap-10" data-testid="recover-aside">
+    <div className="flex h-full flex-col justify-center gap-8" data-testid="recover-aside">
       <div>
-        <p className="max-w-xl text-headline">Locked out? Use a method you set up</p>
+        <p className="max-w-xl text-headline text-balance">Locked out? Use a method you set up</p>
         <p className="mt-4 max-w-lg text-lede">
           Recovery works with the methods saved on your ID from the Account page. Then you choose a new password, and other devices
           are signed out.

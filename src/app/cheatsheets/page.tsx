@@ -4,7 +4,7 @@ import { PageHero } from "@/components/run-it";
 import { CHEATSHEETS, getModule, STATS } from "@/content";
 
 export const metadata: Metadata = {
-  title: "Python Cheat Sheets",
+  title: "Python cheat sheets",
   description:
     "Six concise Python cheat sheets, organized to match the course modules.",
 };
@@ -27,8 +27,7 @@ export default function CheatSheetsPage() {
     <div className="space-y-10">
       <PageHero
         id="cheatsheets-title"
-        size="compact"
-        title="Python Cheat Sheets"
+        title="Python cheat sheets"
         lede={`One page of syntax per module: ${CHEATSHEET_CARDS.length} sheets, ${STATS.cheatsheetRows} rows. Keep one open while you write code.`}
       />
       <ol className="lines" aria-label="Cheat sheets">
@@ -39,13 +38,15 @@ export default function CheatSheetsPage() {
             </span>
             <Link
               href={`/cheatsheet/${sheet.moduleId}`}
-              className="line-hit grid gap-x-10 gap-y-1 py-4 pr-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_auto] lg:items-baseline"
+              className="line-hit grid gap-x-8 gap-y-1 py-2.5 pr-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)_auto] lg:items-baseline"
             >
               <span>
-                <h2 className="text-xl leading-snug font-bold tracking-tight">{sheet.title}</h2>
-                {sheet.moduleTitle !== sheet.title ? <span className="text-sm text-muted-foreground">{sheet.moduleTitle}</span> : null}
+                <h2 className="text-lg leading-snug font-bold tracking-tight">
+                  {sheet.moduleTitle}
+                  <span className="sr-only">, cheat sheet</span>
+                </h2>
               </span>
-              <span className="text-base leading-relaxed text-muted-foreground">{sheet.intro}</span>
+              <span className="text-sm leading-snug text-muted-foreground">{sheet.intro}</span>
               <span className="text-sm tabular-nums text-muted-foreground lg:min-w-20 lg:text-right">{sheet.rows} rows</span>
             </Link>
           </li>

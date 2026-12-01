@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "@/components/link";
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { Pointer } from "@/components/run-it/section-head";
-import { Button, Field } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { Select } from "@/components/ui-select";
 import { QuizPrompt, QuizText } from "@/components/python-code";
 import { QuestionExtras } from "@/components/quiz-answer";
@@ -26,6 +26,10 @@ type CardBack =
 type FlashcardDeckProps = {
   decks: Deck[];
   signedIn: boolean;
+  /** The page's h1, beside the deck picker so both take one row. */
+  heading: ReactNode;
+  /** The shortcut list, under the card. */
+  children?: ReactNode;
 };
 
 const ALL_DECKS = "all";
@@ -51,7 +55,7 @@ function shuffle<T>(items: T[]): T[] {
   return cards;
 }
 
-export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
+export function FlashcardDeck({ decks, signedIn, heading, children }: FlashcardDeckProps) {
   const allQuestions = useMemo(
     () => decks.flatMap((deck) => deck.questions),
     [decks],
@@ -147,39 +151,41 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
   }
 
   if (!currentCard) {
-    return <p className="scope py-2 text-lede">This deck has no cards yet.</p>;
+    return <p className="py-2 text-lede">This deck has no cards yet.</p>;
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <Field label="Deck" htmlFor="flashcard-deck">
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        {heading}
+        <div className="flex min-w-0 items-center gap-4 max-sm:w-full max-sm:justify-between">
           <Select
             id="flashcard-deck"
             value={deckId}
             onValueChange={resetDeck}
             aria-label="Choose a deck"
             data-testid="select-deck"
-            className="w-72 max-w-full"
+            className="w-72 max-w-full min-w-0"
             options={[
               { value: ALL_DECKS, label: "All modules" },
               ...decks.map((deck) => ({ value: deck.id, label: deck.title })),
             ]}
           />
-        </Field>
-        <p className="text-base text-muted-foreground">
-          <span className="sr-only">{deckTitle}, card </span>
-          <span className="tabular-nums">
-            {cardIndex + 1}/{cards.length}
-          </span>
-        </p>
+          <p className="shrink-0 text-base text-muted-foreground">
+            <span className="sr-only">{deckTitle}, card </span>
+            <span className="tabular-nums">
+              {cardIndex + 1}/{cards.length}
+            </span>
+          </p>
+        </div>
       </div>
 
-      <div className="flashcard-perspective">
-        {/* The card turns over: question on the page ground, answer on the brand field. */}
+      <div className="bench-work flashcard-perspective">
+        {/* The card turns over: question on the page ground, answer on the brand field.
+            A long question scrolls inside it; its controls stay at its foot. */}
         <div
           className={cn(
-            "flex min-h-104 cursor-pointer flex-col justify-between gap-6 rounded-lg border p-5 transition-colors duration-(--motion-base) ease-crisp sm:p-8",
+            "flex h-full min-h-88 cursor-pointer flex-col overflow-y-auto rounded-lg border px-5 transition-colors duration-(--motion-base) ease-crisp sm:px-8",
             flipped ? "field border-primary" : "border-border bg-popover",
           )}
           tabIndex={0}
@@ -187,9 +193,9 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
           onClick={handleCardClick}
           aria-label="Flashcard. Click, or press space or enter to flip. Use arrow keys to move between cards."
         >
-          <div className="flex flex-1 flex-col">
+          <div className="flex shrink-0 grow flex-col py-5">
             {flipped ? (
-              <div key="answer" className="flashcard-face-in flex flex-1 flex-col justify-center" data-testid="text-card-back">
+              <div key="answer" className="flashcard-face-in my-auto flex flex-col" data-testid="text-card-back">
                 <p className="text-base font-semibold">Correct answer</p>
                 {currentBack?.status === "ready" ? (
                   <>
@@ -214,7 +220,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                 )}
               </div>
             ) : (
-              <div key="question" className="flashcard-face-in flex flex-1 flex-col justify-center" data-testid="text-card-front">
+              <div key="question" className="flashcard-face-in my-auto flex flex-col" data-testid="text-card-front">
                 {/*
                   Prompts are authored HTML in the content bundle, some embed a
                   <pre> code block, so QuizPrompt keeps the same trust boundary
@@ -228,16 +234,15 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                     <QuestionExtras question={currentCard} />
                   </div>
                 ) : null}
-                <p className="mt-6 text-sm text-muted-foreground">Press the card, or Space, to see the answer.</p>
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className={cn("sticky bottom-0 z-10 grid grid-cols-2 items-center gap-2.5 border-t bg-inherit py-3 sm:flex sm:justify-between", flipped ? "border-primary-foreground" : "border-border-subtle")}>
             <Button type="button" variant={flipped ? "inverse-outline" : "outline"} onClick={() => moveCard(-1)} aria-label="Previous card">
               Previous
             </Button>
-            <Button type="button" variant={flipped ? "inverse-outline" : "outline"} onClick={flip} data-testid="button-flip">
+            <Button type="button" variant={flipped ? "inverse-outline" : "outline"} onClick={flip} className="max-sm:order-first max-sm:col-span-2" data-testid="button-flip">
               <RotateCcw aria-hidden="true" /> {flipped ? "Show question" : "Flip to answer"}
             </Button>
             <Button type="button" variant={flipped ? "inverse" : "primary"} onClick={() => moveCard(1)} data-testid="button-next-card">
@@ -247,15 +252,17 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
         </div>
       </div>
 
-      {!signedIn ? (
-        <p className="text-base text-muted-foreground">
-          Flashcards work without an account.{" "}
-          <Link href="/signin?next=/flashcards" className="font-semibold text-foreground underline underline-offset-4">
-            Sign in
-          </Link>{" "}
-          to save quiz results, review cards, and course progress.
-        </p>
-      ) : null}
-    </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-sm text-muted-foreground">
+        {children}
+        {!signedIn ? (
+          <p>
+            <Link href="/signin?next=/flashcards" className="font-semibold text-foreground underline underline-offset-4">
+              Sign in
+            </Link>{" "}
+            to save quiz results and course progress.
+          </p>
+        ) : null}
+      </div>
+    </>
   );
 }

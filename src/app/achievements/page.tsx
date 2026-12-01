@@ -123,7 +123,7 @@ function AchievementCard({
   const earned = earnedAt !== undefined;
 
   return (
-    <article className="grid h-full min-w-0 grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-t border-border py-5">
+    <article className="grid h-full min-w-0 grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-t border-border py-4">
       <span
         className={cn(
           "flex size-10 items-center justify-center rounded-md",
@@ -134,14 +134,14 @@ function AchievementCard({
       </span>
       <div className="flex min-w-0 flex-col">
         <h3 className="text-lg leading-snug font-bold tracking-tight">{achievement.title}</h3>
-        <p className="mt-0.5 text-base leading-relaxed text-muted-foreground">{achievement.body}</p>
+        <p className="mt-0.5 text-base leading-relaxed">{achievement.body}</p>
         {earned ? <p className="mt-1 text-sm font-semibold text-success-text">Earned {formatDate(earnedAt)}</p> : null}
         {stats ? (
           <div className="mt-auto space-y-1.5 pt-3">
             {progress ? (
               <>
                 <div className="flex justify-between gap-3 text-sm text-muted-foreground">
-                  <span>In progress</span>
+                  <span>{progress.value > 0 ? "In progress" : "Not started"}</span>
                   <span className="font-semibold tabular-nums">
                     {progress.value.toLocaleString()}/{progress.target.toLocaleString()}
                   </span>
@@ -153,7 +153,7 @@ function AchievementCard({
               // count it reports the best score against the pass mark.
               <>
                 <div className="flex justify-between gap-3 text-sm text-muted-foreground">
-                  <span>In progress</span>
+                  <span>{stats.finalExamScore > 0 ? "Best score" : "Not started"}</span>
                   <span className="font-semibold tabular-nums">
                     {stats.finalExamScore}/{Math.round(FINAL_PASS_RATIO * 100)}
                   </span>
@@ -167,7 +167,7 @@ function AchievementCard({
         ) : null}
         {achievement.code === "final-exam" && earned ? (
           <ButtonLink href="/certificate" size="sm" variant="outline" className="mt-3 w-fit" data-testid="link-badge-certificate">
-            <Award aria-hidden="true" /> View Certificate
+            <Award aria-hidden="true" /> View certificate
           </ButtonLink>
         ) : null}
       </div>
@@ -190,9 +190,9 @@ function AchievementTier({
   render: (achievement: Achievement) => ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="grid gap-x-16 gap-y-4 lg:grid-cols-12">
+    <section aria-labelledby={id} className="frame gap-y-4">
       <SectionHead id={id} title={title} lede={lede ?? `${achievements.length} ${achievements.length === 1 ? "badge" : "badges"}`} className="content-start lg:col-span-3" />
-      <ul className="grid gap-x-12 border-b border-border lg:col-span-9 md:grid-cols-2">
+      <ul className="grid gap-x-8 border-b border-border md:grid-cols-2 lg:col-span-9">
         {achievements.map((achievement) => (
           <li key={achievement.code}>{render(achievement)}</li>
         ))}
@@ -209,10 +209,9 @@ export default async function AchievementsPage() {
   if (!user) {
     const all = ACHIEVEMENTS;
     return (
-      <div className="space-y-12">
+      <div className="space-y-8">
         <PageHero
           id="achievements-title"
-          size="compact"
           title="Milestones worth keeping"
           lede={`${all.length} badges. Browse every course badge, then sign in to track your own progress. ${NO_XP_NOTE}`}
           actions={
@@ -228,7 +227,7 @@ export default async function AchievementsPage() {
         />
         <section aria-labelledby="achievements-catalogue" className="space-y-4">
           <SectionHead id="achievements-catalogue" title="Every badge" />
-          <ul className="grid gap-x-12 border-b border-border sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-8 border-b border-border sm:grid-cols-2 lg:grid-cols-3">
             {all.map((achievement) => (
               <li key={achievement.code}>
                 <AchievementCard achievement={achievement} />
@@ -281,25 +280,24 @@ export default async function AchievementsPage() {
   });
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-10">
       <PageHero
         id="achievements-title"
-        size="compact"
         title="Achievements"
         lede={`Each badge marks a piece of the learning you have done. ${NO_XP_NOTE}`}
         actions={
           <ButtonLink href="/certificate" variant="outline" size="sm">
-            <Award aria-hidden="true" /> Course Certificate
+            <Award aria-hidden="true" /> Course certificate
           </ButtonLink>
         }
         panel={
           <div data-testid="achievements-panel">
             <p className="flex items-baseline justify-between gap-4">
-              <span className="text-headline tabular-nums">
+              <span className="text-page tabular-nums">
                 {earnedCount}
                 <span className="text-muted-foreground">/{all.length}</span>
               </span>
-              <span className="text-base text-muted-foreground">
+              <span className="text-base">
                 {inProgressList.length} in progress, {lockedList.length} still ahead
               </span>
             </p>

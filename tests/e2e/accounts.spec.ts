@@ -36,12 +36,13 @@ test("a new ID needs only a username, a name and a password", async ({
   const username = uniqueUsername("fresh");
   await signUp(page, username, GOOD_PASSWORD, "Olivia Brown");
 
-  // Signup lands on /account rather than the dashboard, because a brand new ID
-  // has no way back in and that is the moment to say so.
-  await expect(page).toHaveURL(/\/account/);
+  // Signup lands on the dashboard, where the first lesson is the next step and
+  // the missing way back in is one line.
+  await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByRole("main").getByTestId("text-no-recovery")).toContainText(
     /No recovery method configured/i,
   );
+  await page.goto("/account");
   await expect(page.getByTestId("text-account-username")).toContainText(
     `@${username}`,
   );
@@ -168,8 +169,8 @@ test("a refused sign-up keeps every field, and the retry goes through", async ({
   const free = uniqueUsername("freed");
   await page.getByTestId("input-username").fill(free);
   await page.getByTestId("button-submit-auth").click();
-  // A new ID lands on Account, which carries the recovery-method notice.
-  await page.waitForURL(/\/account/);
+  // A new ID lands on the dashboard, which carries the recovery-method notice.
+  await page.waitForURL(/\/dashboard/);
   await expect(page.getByTestId("text-no-recovery")).toBeVisible();
 });
 

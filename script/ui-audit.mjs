@@ -130,7 +130,7 @@ async function audit(only) {
     await page.getByTestId("input-password").fill(LEARNER.password);
     await page.getByTestId("input-confirm").fill(LEARNER.password);
     await page.getByTestId("button-submit-auth").click();
-    await page.waitForURL(/account/, { timeout: 30_000 });
+    await page.waitForURL(/dashboard/, { timeout: 30_000 });
     await context.close();
   };
   const made = join(store, "learner.txt");
